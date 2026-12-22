@@ -43,7 +43,7 @@ import {
   Recorder,
   type RunFile,
   machine,
-  shortHost,
+  hostLabel,
   writeRun,
 } from "./results.ts";
 
@@ -514,7 +514,7 @@ const run: RunFile = {
   schema: 2,
   meta: {
     date: startedAt,
-    host: shortHost(),
+    host: hostLabel(),
     machine: machine(),
     node: process.version,
     versions: {

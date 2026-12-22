@@ -2,3 +2,5 @@
 /.data/
 next-env.d.ts
 *.tsbuildinfo
+# Next.js writes its own agent notes here on `next dev` and `next build`
+/AGENTS.md

@@ -2,7 +2,7 @@
 // min and max, run metadata, and results/index.json listing the runs newest first.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { cpus, hostname, release, totalmem, type } from "node:os";
+import { cpus, release, totalmem, type } from "node:os";
 import { join } from "node:path";
 import { FULLSTACK } from "./apps.ts";
 
@@ -132,11 +132,12 @@ export function machine(): RunFile["meta"]["machine"] {
   };
 }
 
-export const shortHost = (): string =>
-  hostname()
-    .replace(/\.local$/, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, "-");
+/** Names the machine by its CPU (`apple-m1-max`): results are public, and a hostname can name a person. */
+export const hostLabel = (): string =>
+  machine()
+    .cpu.toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 
 /**
  * Writes `results/<YYYY-MM-DD>T<HHMMSS>-<host>.json` (UTC start of the run) and refreshes

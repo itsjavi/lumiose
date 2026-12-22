@@ -589,9 +589,9 @@ function summarize(names: Map<string, string>): string {
     "  compiler-runtime contract (src/hand-compiled.js), the target for the compiler's output",
     ...(columns.includes("solid-2")
       ? [
-          "- solid-2: frameworks/keyed/solid-2, krausest's solid entry ported to the Solid 2 release",
-          "  candidate (createProjection for the selection, automatic batching), compiled with the",
-          "  matching @solidjs/babel-plugin; a pre-release, shown next to stable Solid. krausest has no",
+          "- solid-2: frameworks/keyed/solid-2, krausest's solid entry ported to Solid 2",
+          "  (createProjection for the selection, automatic batching), compiled with the matching",
+          "  @solidjs/babel-plugin; shown next to Solid 1.9, which SolidStart still uses. krausest has no",
           "  Solid 2 entry",
         ]
       : []),
@@ -600,7 +600,7 @@ function summarize(names: Map<string, string>): string {
       : []),
     ...(columns.includes("remix-v3")
       ? [
-          "- remix-v3: frameworks/keyed/remix-v3, remix@3.0.0 (remix/component 1.0) bundled and minified",
+          "- remix-v3: frameworks/keyed/remix-v3, Remix 3's remix/component bundled and minified",
           "  by esbuild like the Remix team's own benchmark app; krausest has no Remix 3 entry, so it has",
           "  no published factor",
         ]

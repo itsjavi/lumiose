@@ -224,7 +224,7 @@ ${modes.join("\n")}
   server \`attr()\` (TASK-168) cost about 7%, and evaluating deep prop reads at most once per
   instance (decision-28, TASK-151) about 4% without flattening (none with it). Since TASK-246,
   Lumiose renders the page as fast as a5d73ef without flattening, and 7-10% faster with it.
-- Versions are pinned exactly in \`package.json\` and are the latest stable releases when
+- Versions are pinned exactly in \`package.json\` and were the latest stable releases at least a day old when
   measured (decision-41). Solid has two entries: 2.0, and 1.9, which SolidStart still uses.
 - **Astro** renders through the Container API, the documented way to render \`.astro\`
   components to a string. Each render is a partial (no doctype or head) but still goes through

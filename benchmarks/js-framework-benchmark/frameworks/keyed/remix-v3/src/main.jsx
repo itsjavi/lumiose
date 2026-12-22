@@ -1,4 +1,4 @@
-// Keyed js-framework-benchmark implementation for remix/component 1.0 (remix@3.0.0).
+// Keyed js-framework-benchmark implementation for Remix 3's remix/component.
 //
 // Written the way Remix's component docs and the Remix team's own benchmark app
 // (remix-run/remix packages/component/bench/frameworks/remix) write components: setup runs once,
