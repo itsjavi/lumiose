@@ -2,7 +2,7 @@
 // `dist/<framework>/` (plain ESM importing the framework's server runtime), plus a
 // `dist/<framework>/render.js` exporting `render(data)`: string or Promise<string>.
 //
-// Solid 2 (release candidate) is installed next to Solid 1.9 as `solid-js-2`. Its runtime,
+// Solid 2 is installed next to Solid 1.9 as `solid-js-2`. Its runtime,
 // `@solidjs/web`, imports `solid-js`, which resolves to 1.9 here, so `dist/solid-2/render.js`
 // bundles that runtime with `solid-js` resolved to the 2.0 package.
 //
@@ -77,7 +77,7 @@ export const render = (data) => renderToString(() => createComponent(Page, { dat
   });
 }
 
-/** Solid 2 RC: its own compiler (`@solidjs/compiler`, the Oxc compiler `@solidjs/vite-plugin` uses). */
+/** Solid 2: its own compiler (`@solidjs/compiler`, the Oxc compiler `@solidjs/vite-plugin` uses). */
 async function buildSolid2(): Promise<void> {
   const file = join(src, "solid/Page.jsx");
   const result = transformSolid2(await readFile(file, "utf8"), {
