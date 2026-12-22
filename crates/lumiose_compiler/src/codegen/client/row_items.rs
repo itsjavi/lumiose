@@ -277,7 +277,7 @@ fn check_item_pattern(pattern: &BindingPattern<'_>, reason: &mut Option<&'static
                 return;
             }
             for property in &object.properties {
-                if property.computed || property_key_name(&property.key).is_none() {
+                if property.key.is_computed() || property_key_name(&property.key).is_none() {
                     *reason = Some("a computed key");
                     return;
                 }
@@ -289,8 +289,10 @@ fn check_item_pattern(pattern: &BindingPattern<'_>, reason: &mut Option<&'static
                 *reason = Some("a rest element");
                 return;
             }
-            for element in array.elements.iter().flatten() {
-                check_item_pattern(element, reason);
+            for element in &array.elements {
+                if let Some(element) = element.as_binding_pattern() {
+                    check_item_pattern(element, reason);
+                }
             }
         }
     }
@@ -345,7 +347,7 @@ fn collect_paths<'a>(
         }
         BindingPattern::ArrayPattern(array) => {
             for (index, element) in array.unbox().elements.into_iter().enumerate() {
-                let Some(element) = element else {
+                let Ok(element) = BindingPattern::try_from(element) else {
                     continue;
                 };
                 let (segment, default, pattern) = step(Segment::Index(index), element);

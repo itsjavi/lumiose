@@ -65,7 +65,8 @@ impl Collector {
                     let ObjectPropertyKind::ObjectProperty(property) = property else {
                         continue;
                     };
-                    if let PropertyKey::StringLiteral(key) = &property.key
+                    if let PropertyKey::StaticStringLiteral(key) | PropertyKey::StringLiteral(key) =
+                        &property.key
                         && let Some(name) = key.value.as_str()
                         && is_custom_property(name)
                     {

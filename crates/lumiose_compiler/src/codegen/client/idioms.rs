@@ -651,7 +651,7 @@ fn plain_bindings(pattern: &BindingPattern<'_>) -> Vec<SymbolId> {
         BindingPattern::ObjectPattern(object) if object.rest.is_none() => {
             let mut symbols = Vec::new();
             for property in &object.properties {
-                if property.computed {
+                if property.key.is_computed() {
                     return Vec::new();
                 }
                 match &property.value {

@@ -56,7 +56,10 @@ fn source_map_points_at_the_stsx_source() {
     let source = "export function A() {\n  return (\n    <p class=\"a\">\n      <style>.a { color: red; }</style>\n      {label}\n    </p>\n  );\n}\n";
     let result = compile("map.stsx", &format!("// @tsx class\n{source}"));
     let map = oxc_sourcemap::SourceMap::from_json_string(result.map.as_deref().unwrap()).unwrap();
-    assert_eq!(map.get_sources().collect::<Vec<_>>(), ["/src/map.stsx"]);
+    assert_eq!(
+        map.get_sources().collect::<Vec<_>>(),
+        [Some("/src/map.stsx")]
+    );
     // `{label}` sits two lines lower in the output (the import line and nothing else shift it).
     let line = result
         .code

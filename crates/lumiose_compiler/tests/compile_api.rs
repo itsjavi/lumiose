@@ -157,7 +157,10 @@ fn source_map_points_at_the_original_source() {
     let result = compile(COUNTER, "/src/Counter.stsx", &CompileOptions::default());
     let json = result.map.expect("a source map");
     let map = SourceMap::from_json_string(&json).expect("valid JSON");
-    assert_eq!(map.get_sources().collect::<Vec<_>>(), ["/src/Counter.stsx"]);
+    assert_eq!(
+        map.get_sources().collect::<Vec<_>>(),
+        [Some("/src/Counter.stsx")]
+    );
     assert_eq!(map.get_source_contents().next().flatten(), Some(COUNTER));
 
     let table = map.generate_lookup_table();
@@ -489,7 +492,7 @@ fn css_source_map_points_into_the_stsx() {
     let css = result.css.expect("css");
     let json = result.css_map.expect("css map");
     let map = SourceMap::from_json_string(&json).expect("valid JSON");
-    assert_eq!(map.get_sources().collect::<Vec<_>>(), ["/src/A.stsx"]);
+    assert_eq!(map.get_sources().collect::<Vec<_>>(), [Some("/src/A.stsx")]);
     let table = map.generate_lookup_table();
     // Lightning CSS maps rules (selectors), not declarations.
     let (line, column) = position(&css, ".x[");
@@ -1521,6 +1524,26 @@ fn scoped_styles_choose_the_markers() {
 
 /// oxc reads a `<` as type arguments first and parses the text again when that fails, so nested
 /// readings double its parse time: this valid file took 48 s before the limit (TASK-600).
+/// Two nightly fuzz runs of `compile_client` timed out on inputs like this one: several `<` in each
+/// bracket multiplied the parses that `depth::MAX_SPECULATION` allows. OXC 0.160 parses each once.
+#[test]
+fn many_less_than_signs_in_nested_brackets_compile_quickly() {
+    let less_than = "x<".repeat(12);
+    let nested =
+        format!("{less_than}{{[{less_than}").repeat(lumiose_compiler::depth::MAX_SPECULATION / 2);
+    let started = std::time::Instant::now();
+    for file in ["/app/src/fuzz.tsx", "/app/src/fuzz.stsx"] {
+        let result = compile(&nested, file, &CompileOptions::default());
+        assert!(!result.diagnostics.is_empty(), "{file}");
+        assert_ne!(
+            result.diagnostics[0].code,
+            Code::SourceNestedTooDeep,
+            "{file}"
+        );
+    }
+    assert!(started.elapsed() < std::time::Duration::from_secs(2));
+}
+
 #[test]
 fn lum1010_bounds_nested_speculative_type_arguments() {
     let source = format!(

@@ -222,7 +222,7 @@ impl<'a> Codegen<'a, '_> {
             }
         };
         for property in &pattern.properties {
-            if property.computed || property_key_name(&property.key).is_none() {
+            if property.key.is_computed() || property_key_name(&property.key).is_none() {
                 return false;
             }
             if !nested_ok(&property.value) {
@@ -344,7 +344,9 @@ fn nested_ok(pattern: &BindingPattern<'_>) -> bool {
         BindingPattern::ObjectPattern(object) => {
             object.rest.is_none()
                 && object.properties.iter().all(|p| {
-                    !p.computed && property_key_name(&p.key).is_some() && nested_ok(&p.value)
+                    !p.key.is_computed()
+                        && property_key_name(&p.key).is_some()
+                        && nested_ok(&p.value)
                 })
         }
         BindingPattern::ArrayPattern(_) => false,

@@ -245,8 +245,8 @@ pub fn compile(source: &str, filename: &str, options: &CompileOptions) -> Compil
     }
 
     let allocator = Allocator::default();
-    let ast = Ast::new(&allocator);
     let parsed = Parser::new(&allocator, scan.masked(), source_type(scan.kind, filename)).parse();
+    let ast = Ast::for_program(&allocator, &parsed.program);
     diagnostics.extend(
         parsed
             .diagnostics
