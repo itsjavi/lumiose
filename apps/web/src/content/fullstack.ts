@@ -138,11 +138,11 @@ export function implementations(): ImplementationRow[] {
     ...app,
     versions: app.packages
       .filter((name) => latest?.versions?.[name] !== undefined)
-      .map((name) =>
-        name === "lumiose"
-          ? `lumiose ${latest!.versions![name]} (commit)`
-          : `${name} ${latest!.versions![name]}`,
-      ),
+      .map((name) => {
+        const version = latest!.versions![name]!;
+        // Between releases, a run records Lumiose's commit instead of a version.
+        return `${name} ${version}${version.includes(".") ? "" : " (commit)"}`;
+      }),
     server: latest?.servers?.[app.id]?.prod?.command,
     source: `${REPOSITORY}/tree/main/benchmarks/fullstack/apps/${app.id}`,
   }));

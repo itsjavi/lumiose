@@ -510,6 +510,14 @@ for (const app of apps) {
   };
 }
 
+/** `0.9.0` on a release's commit, else the short commit. */
+function lumioseVersion(): string {
+  const git = (...args: string[]) =>
+    execFileSync("git", args, { cwd: REPO, encoding: "utf8" }).trim();
+  const release = git("tag", "--points-at", "HEAD", "--list", "v[0-9]*").split("\n")[0]!;
+  return release === "" ? git("rev-parse", "--short", "HEAD") : release.slice(1);
+}
+
 const run: RunFile = {
   schema: 2,
   meta: {
@@ -518,10 +526,7 @@ const run: RunFile = {
     machine: machine(),
     node: process.version,
     versions: {
-      lumiose: execFileSync("git", ["rev-parse", "--short", "HEAD"], {
-        cwd: REPO,
-        encoding: "utf8",
-      }).trim(),
+      lumiose: lumioseVersion(),
       react: versionOf("react", "next"),
       "react-dom": versionOf("react-dom", "next"),
       "react-router": versionOf("react-router", "react-router"),
