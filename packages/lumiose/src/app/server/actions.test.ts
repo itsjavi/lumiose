@@ -370,6 +370,10 @@ describe("Origin check (CSRF)", () => {
     expect(
       (await fetch("/api/hook", post("x", { ...evil, "content-type": "text/plain" }))).status,
     ).toBe(403);
+    // Sent by `<a ping>`, without a preflight.
+    expect(
+      (await fetch("/api/hook", post("PING", { ...evil, "content-type": "text/ping" }))).status,
+    ).toBe(403);
     expect((await fetch("/api/hook", { method: "POST", headers: evil })).status).toBe(403);
     const json = await fetch(
       "/api/hook",

@@ -14,6 +14,8 @@ const FORM_TYPES = new Set([
   "application/x-www-form-urlencoded",
   "multipart/form-data",
   "text/plain",
+  // `<a ping>`: Chromium posts it to other sites with their cookies.
+  "text/ping",
 ]);
 
 /**
