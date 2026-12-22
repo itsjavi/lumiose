@@ -254,7 +254,8 @@ export default function stsx(options: StsxOptions): Plugin {
       const resolved = await this.resolve(bare, importer, { ...resolveOptions, skipSelf: true });
       if (resolved === null || resolved.external) return resolved;
       const path = resolved.id.split("?")[0]!;
-      if (importer !== undefined) imported.add(path);
+      // Vite resolves the URLs a browser requests as if `index.html` imported them.
+      if (importer !== undefined && !importer.endsWith(".html")) imported.add(path);
       if (query !== undefined && RAW_QUERY.test(query)) return `${path}?${query}`;
       return path + JS_SUFFIX + (query === undefined ? "" : `?${query}`);
     },

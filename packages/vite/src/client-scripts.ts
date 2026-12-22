@@ -34,7 +34,7 @@ import {
   type ResolvedConfig,
   type Rollup,
 } from "vite";
-import { allowInBrowser } from "./fs-access.ts";
+import { allowInBrowser, assertLoadingAllowed } from "./fs-access.ts";
 import { resolvesByEnvironment } from "./packages.ts";
 import { reachedPackageModules } from "./reachable.ts";
 import { runtimeFile } from "./runtime-files.ts";
@@ -78,6 +78,9 @@ export function clientScriptsPlugin(options: ClientScriptsOptions): Plugin[] {
   /** Client environments: module id → the `?client` specifiers it only calls conditionally. */
   const conditional = new Map<string, Set<string>>();
 
+  /** Files that a module imports with `?client`, unlike those a browser only names in a URL. */
+  const imported = new Set<string>();
+
   let client: DevEnvironment | undefined;
 
   const plugin: Plugin = {
@@ -102,6 +105,8 @@ export function clientScriptsPlugin(options: ClientScriptsOptions): Plugin[] {
           },
         );
         if (resolved === null || resolved.external) return null;
+        // Vite resolves the URLs a browser requests as if `index.html` imported them.
+        if (importer !== undefined && !importer.endsWith(".html")) imported.add(resolved.id);
         const lazy =
           this.environment.config.consumer === "client" &&
           importer !== undefined &&
@@ -117,6 +122,9 @@ export function clientScriptsPlugin(options: ClientScriptsOptions): Plugin[] {
         const file = id.slice((lazy ? LAZY_PREFIX : PREFIX).length);
         const config = this.environment.config;
         if (config.consumer === "client") {
+          // Vite lets the browser load what this module imports, so a URL that names the file is not
+          // enough outside `server.fs.allow` or for a denied file, such as `.env` (./fs-access.ts).
+          if (!imported.has(file)) assertLoadingAllowed(this.environment, file);
           scripts.add(file);
           if (lazy) {
             // The first call imports it; the page may have loaded it already (the same chunk).

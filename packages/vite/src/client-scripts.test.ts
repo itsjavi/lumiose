@@ -12,6 +12,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
@@ -162,6 +163,62 @@ export default function Home() {
 });
 
 const conditional = (code: string) => conditionalClientScripts(parseAst(code, { lang: "tsx" }));
+
+describe.skipIf(binding === undefined)("a client script the browser names in a URL", () => {
+  it("is refused outside server.fs.allow or when denied, and does not make its file load", async () => {
+    const root = fixture(
+      {
+        "app/package.json": `{ "name": "app", "type": "module" }`,
+        "app/main.ts": `import run from "../linked/imported.ts?client";\nrun();\n`,
+        "app/.env": `SECRET=1\n`,
+        "linked/imported.ts": `export const linked = true;\n`,
+        "linked/private.ts": `export const secret = true;\n`,
+      },
+      {},
+    );
+    const linked = join(dirname(root), "linked").replaceAll("\\", "/");
+    const env = join(root, ".env").replaceAll("\\", "/");
+    const server = await createServer({
+      root,
+      configFile: false,
+      logLevel: "silent",
+      plugins: [lumiose()],
+      server: { port: 0, host: "127.0.0.1", fs: { allow: [root, LUMIOSE_ROOT] } },
+      optimizeDeps: { noDiscovery: true },
+    });
+    try {
+      await server.listen();
+      const { port } = server.httpServer!.address() as AddressInfo;
+      const get = async (path: string) => {
+        const response = await fetch(`http://127.0.0.1:${port}${path}`);
+        return [path, response.status, await response.text()] as const;
+      };
+      // Vite's /@fs/ URL: on Windows the path starts with a drive letter, not a slash.
+      const fsUrl = (file: string) => `/@fs/${file.replace(/^\//, "")}`;
+      for (const file of [`${linked}/private.ts`, env]) {
+        for (const path of [
+          `${fsUrl(file)}?client`,
+          `/@id/__x00__lumiose:client-script:${file}`,
+          `/@id/__x00__lumiose:client-script-lazy:${file}`,
+          // Last: the requests above must not have let the file itself through.
+          fsUrl(file),
+        ]) {
+          const [, status, body] = await get(path);
+          expect([path, status]).toEqual([path, 403]);
+          expect(body).not.toMatch(/secret = |SECRET=/);
+        }
+      }
+      // One that a module imports loads, wherever it is (a linked package's).
+      expect((await get("/main.ts"))[1]).toBe(200);
+      const [, status, body] = await get(`/@id/__x00__lumiose:client-script:${linked}/imported.ts`);
+      expect(status).toBe(200);
+      expect(body).toContain("imported.ts");
+      expect((await get(fsUrl(`${linked}/imported.ts`)))[1]).toBe(200);
+    } finally {
+      await server.close();
+    }
+  });
+});
 
 describe("conditionalClientScripts", () => {
   it("finds the scripts a module calls only under a condition", () => {

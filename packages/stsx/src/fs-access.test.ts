@@ -72,9 +72,16 @@ describe.skipIf(!binding)("server.fs.allow", () => {
       }
       // `?raw` is Vite's own file import, which the plugin leaves alone: Vite refuses it, with a 403
       // on macOS and Linux and a 404 on Windows CI.
-      const [raw, rawBody] = await get(`${fsUrl}/Secret.stsx?raw`);
+      for (const query of ["?raw", "?import&raw", "?url", "?import&url"]) {
+        const [, rawBody] = await get(`${fsUrl}/Secret.stsx${query}`);
+        expect(rawBody).not.toContain("top secret");
+        // Naming the file in a URL is no import: it does not let the browser load it afterwards.
+        const [after, afterBody] = await get(`${fsUrl}/Secret.stsx`);
+        expect([query, after]).toEqual([query, 403]);
+        expect(afterBody).not.toContain("top secret");
+      }
+      const [raw] = await get(`${fsUrl}/Secret.stsx?raw`);
       expect([403, 404]).toContain(raw);
-      expect(rawBody).not.toContain("secret");
       // Files inside it load.
       const [status, body] = await get("/App.stsx");
       expect(status).toBe(200);
