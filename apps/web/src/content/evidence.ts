@@ -36,6 +36,15 @@ export interface Evidence {
   serverJsByApp: Record<string, number>;
   /** Requests per second on the fullstack issue tracker's home page, by app id. */
   requestsByApp: Record<string, number>;
+  /** The package versions each benchmark's results recorded, by npm package name. */
+  versions: {
+    /** Of the fullstack runs the payloads and the request throughput come from. */
+    fullstack: Record<string, string>[];
+    /** Of the js-framework-benchmark run. */
+    client: Record<string, string>;
+    /** Of the SSR benchmark run. */
+    server: Record<string, string>;
+  };
   /** Where and when the fullstack page payloads were measured. */
   fullstackRun: string;
   /** Where and when the fullstack request throughput was measured. */
@@ -59,6 +68,28 @@ const NAMES: Record<string, string> = {
   "preact-hooks": "Preact",
 };
 
+/** The npm package whose version the js-framework-benchmark results list for a column. */
+const CLIENT_PACKAGES: Record<string, string> = {
+  solid: "solid-js",
+  svelte: "svelte",
+  vue: "vue",
+  "preact-hooks": "preact",
+  "react-hooks": "react",
+  "remix-v3": "remix",
+};
+
+/** The npm package whose version the SSR results list for a framework. */
+const SERVER_PACKAGES: Record<string, string> = {
+  Lumiose: "lumiose",
+  Solid: "solid-js",
+  Svelte: "svelte",
+  Vue: "vue",
+  Preact: "preact",
+  React: "react",
+  Astro: "astro",
+  "Remix 3": "remix",
+};
+
 /** Display names of the fullstack comparison's apps (benchmarks/fullstack/apps). */
 const FULLSTACK_NAMES: Record<string, string> = {
   lumiose: "Lumiose",
@@ -78,6 +109,8 @@ export interface FullstackRun {
     quick: boolean;
     machine: { cpu: string; cores: number; os: string };
     node: string;
+    /** By package name; `lumiose` is the commit it was built from. */
+    versions?: Record<string, string>;
   };
   results: Record<string, Record<string, { median: number } | undefined>>;
 }
@@ -163,6 +196,12 @@ function newestFull(
   return { run, byApp };
 }
 
+/** The npm versions a fullstack run recorded, without Lumiose's commit, which is not a version. */
+function npmVersions({ meta }: FullstackRun): Record<string, string> {
+  const { lumiose: _commit, ...versions } = meta.versions ?? {};
+  return versions;
+}
+
 /** `2026-10-09 · Apple M1 Max (10 cores) · macOS · Node 26.8.1`. */
 function runLabel({ meta }: FullstackRun): string {
   return [
@@ -179,7 +218,10 @@ function runLabel({ meta }: FullstackRun): string {
  */
 export function readFullstack(
   runs: FullstackRun[],
-): Pick<Evidence, "serverJs" | "serverJsByApp" | "fullstackRun" | "requestsByApp" | "requestsRun"> {
+): Pick<
+  Evidence,
+  "serverJs" | "serverJsByApp" | "fullstackRun" | "requestsByApp" | "requestsRun"
+> & { fullstackVersions: Record<string, string>[] } {
   const payloads = newestFull(runs, SERVER_JS);
   if (payloads === undefined) throw new Error("No full fullstack run measured the page payloads.");
   const serverJsByApp = Object.fromEntries(
@@ -195,7 +237,22 @@ export function readFullstack(
     fullstackRun: runLabel(payloads.run),
     requestsByApp: requests?.byApp ?? {},
     requestsRun: requests === undefined ? "" : runLabel(requests.run),
+    fullstackVersions: [payloads.run, ...(requests === undefined ? [] : [requests.run])].map(
+      npmVersions,
+    ),
   };
+}
+
+/** `Framework versions (…): solid 1.9.17, solid-2 (RC) 2.0.0-rc.14` → versions by package name. */
+function clientVersions(jsfb: string): Record<string, string> {
+  const list = /^- Framework versions[^:]*: (.+)$/m.exec(jsfb)?.[1] ?? "";
+  return Object.fromEntries(
+    list.split(", ").flatMap((entry) => {
+      const separator = entry.lastIndexOf(" ");
+      const name = CLIENT_PACKAGES[entry.slice(0, separator)];
+      return name === undefined ? [] : [[name, entry.slice(separator + 1)]];
+    }),
+  );
 }
 
 export function readEvidence(jsfb: string, ssr: string, fullstack: FullstackRun[]): Evidence {
@@ -225,8 +282,19 @@ export function readEvidence(jsfb: string, ssr: string, fullstack: FullstackRun[
       value: number(cells[2]!),
       self: cells[0] === "Lumiose",
     }));
+  const { fullstackVersions, ...fullstackResults } = readFullstack(fullstack);
   return {
-    ...readFullstack(fullstack),
+    ...fullstackResults,
+    versions: {
+      fullstack: fullstackVersions,
+      client: clientVersions(jsfb),
+      server: Object.fromEntries(
+        ssrTable.rows.flatMap((cells) => {
+          const name = SERVER_PACKAGES[cells[0]!];
+          return name === undefined ? [] : [[name, cells[1]!]];
+        }),
+      ),
+    },
     cpu: bars(cpuTable, cpuRow),
     cpuByColumn: Object.fromEntries(
       cpuTable.header.slice(1).map((column, index) => [column, number(cpuRow[index + 1]!)]),

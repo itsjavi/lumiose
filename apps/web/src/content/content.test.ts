@@ -16,7 +16,7 @@ import {
   uiPages,
 } from "./docs.ts";
 import { schemeStyle, themeProperties } from "./ui-theme.ts";
-import { evidence, readFullstack, type FullstackRun } from "./evidence.ts";
+import { evidence, readFullstack, type Evidence, type FullstackRun } from "./evidence.ts";
 import { factor, headlines, kilobytes, perSecond, readStacks, stacks } from "./stacks.ts";
 import { llmsText, uiLlmsText } from "./llms.ts";
 import { fillReadme, generateReadme, readmeRegions } from "./readme.ts";
@@ -249,13 +249,16 @@ describe("evidence", () => {
   });
 });
 
+const NO_VERSIONS = { fullstack: [], client: {}, server: {} };
+
 /** The stack table with only server speed results. */
 function pending(results: {
   rendersByFramework: Record<string, number>;
   requestsByApp: Record<string, number>;
   serverJsByApp?: Record<string, number>;
+  versions?: Evidence["versions"];
 }) {
-  return readStacks({ cpuByColumn: {}, serverJsByApp: {}, ...results });
+  return readStacks({ cpuByColumn: {}, serverJsByApp: {}, versions: NO_VERSIONS, ...results });
 }
 
 describe("stack table", () => {
@@ -314,12 +317,36 @@ describe("stack table", () => {
     expect(cells).not.toContainEqual({ kind: "measuring" });
   });
 
+  it("shows the versions the committed results measured", () => {
+    // Every package of every row has a version, and Lumiose shows a version, not a commit.
+    for (const row of stacks()) {
+      expect(row.versions.length, row.stack).toBeGreaterThan(0);
+      for (const version of row.versions) expect(version).toMatch(/^\S+ \d+\.\d+\.\d+/);
+    }
+
+    const rows = pending({
+      rendersByFramework: {},
+      requestsByApp: {},
+      versions: {
+        fullstack: [{ next: "16.4.0", react: "19.3.0", astro: "7.3.8", preact: "10.29.8" }],
+        client: { react: "19.3.0", preact: "11.0.1" },
+        server: { react: "19.3.0", astro: "7.3.8", preact: "11.0.1" },
+      },
+    });
+    const versions = (stack: string) => rows.find((row) => row.stack === stack)!.versions;
+    expect(versions("React + Next.js")).toEqual(["react 19.3.0", "next 16.4.0"]);
+    // The benchmarks measured different Preact versions; the Preact row has no fullstack app.
+    expect(versions("Astro (Preact islands)")).toEqual(["astro 7.3.8", "preact 10.29.8, 11.0.1"]);
+    expect(versions("Preact")).toEqual(["preact 11.0.1"]);
+  });
+
   it("fills a 'measuring' cell as soon as its results are committed", () => {
     const rows = readStacks({
       cpuByColumn: { vue: 1.1, lumiose: 1.05 },
       serverJsByApp: { nuxt: 54.3, lumiose: 0 },
       rendersByFramework: {},
       requestsByApp: {},
+      versions: NO_VERSIONS,
     });
     const vue = rows.find((row) => row.stack === "Vue + Nuxt")!;
     expect(vue.serverJs).toEqual({ kind: "measured", text: "54 kB" });

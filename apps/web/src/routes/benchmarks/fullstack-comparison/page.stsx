@@ -7,7 +7,7 @@ import { color, font, label, layout, space, text } from "@lumiose/site-kit/token
 import { PageMeta } from "../../../components/PageMeta.tsx";
 import { Marked } from "marked";
 import method from "../../../content/fullstack-method.md?raw";
-import { implementations, runs } from "../../../content/fullstack.ts";
+import { implementations, runs, versionsRun } from "../../../content/fullstack.ts";
 import { PageHead } from "../../../components/Showcase.stsx";
 import { REPOSITORY } from "../../../content/showcase.ts";
 import { link } from "../../../lib/site.ts";
@@ -27,6 +27,7 @@ function utc(date: string): string {
 export default function FullstackComparison() {
   const all = runs();
   const apps = implementations();
+  const measured = versionsRun();
   const viewer = link("/benchmarks/fullstack/");
 
   return (
@@ -58,7 +59,8 @@ export default function FullstackComparison() {
       <section class="block" aria-labelledby="implementations-title">
         <h2 id="implementations-title">The implementations</h2>
         <p>
-          Versions and production servers as the newest run recorded them. Shared code lives in{" "}
+          Versions and production servers as the newest run
+          {measured && ` (${measured.meta.date.slice(0, 10)})`} recorded them. Shared code lives in{" "}
           <a href={`${REPOSITORY}/tree/main/benchmarks/fullstack/packages`}>packages</a> (data,
           stylesheet, React components), and the runner and the conformance suite in{" "}
           <a href={`${REPOSITORY}/tree/main/benchmarks/fullstack/harness`}>harness</a>.
@@ -68,6 +70,7 @@ export default function FullstackComparison() {
             <thead>
               <tr>
                 <th scope="col">Stack</th>
+                <th scope="col">Versions measured</th>
                 <th scope="col">How it is built</th>
                 <th scope="col">Production server</th>
               </tr>
@@ -77,8 +80,12 @@ export default function FullstackComparison() {
                 <tr>
                   <th scope="row">
                     <a href={app.source}>{app.name}</a>
-                    <span class="versions">{app.versions}</span>
                   </th>
+                  <td>
+                    {app.versions.map((version) => (
+                      <span class="version">{version}</span>
+                    ))}
+                  </td>
                   <td>{inline(app.approach)}</td>
                   <td>{app.server === undefined ? "—" : <code>{app.server}</code>}</td>
                 </tr>
@@ -206,6 +213,12 @@ export default function FullstackComparison() {
   .prose :deep(code) {
     font-family: $font.mono;
     font-size: 0.9em;
+  }
+  .version {
+    display: block;
+    font-family: $font.mono;
+    font-size: $text.xs;
+    white-space: nowrap;
   }
   .versions {
     display: block;

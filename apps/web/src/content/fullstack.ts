@@ -118,17 +118,22 @@ export const IMPLEMENTATIONS: Implementation[] = [
 ];
 
 export interface ImplementationRow extends Implementation {
-  /** `astro 7.3.8 · preact 10.29.8`, from the newest run that recorded versions. */
-  versions: string;
+  /** `astro 7.3.8`, `preact 10.29.8`: from the newest run that recorded versions. */
+  versions: string[];
   /** The production server command of the newest run, `next start --port …`. */
   server: string | undefined;
   /** The app's source folder. */
   source: string;
 }
 
+/** The newest run that recorded versions. */
+export function versionsRun(): Run | undefined {
+  return runs().find((run) => run.meta.versions !== undefined);
+}
+
 /** The implementations with the versions and production servers of the newest run. */
 export function implementations(): ImplementationRow[] {
-  const latest = runs().find((run) => run.meta.versions !== undefined)?.meta;
+  const latest = versionsRun()?.meta;
   return IMPLEMENTATIONS.map((app) => ({
     ...app,
     versions: app.packages
@@ -137,8 +142,7 @@ export function implementations(): ImplementationRow[] {
         name === "lumiose"
           ? `lumiose ${latest!.versions![name]} (commit)`
           : `${name} ${latest!.versions![name]}`,
-      )
-      .join(" · "),
+      ),
     server: latest?.servers?.[app.id]?.prod?.command,
     source: `${REPOSITORY}/tree/main/benchmarks/fullstack/apps/${app.id}`,
   }));

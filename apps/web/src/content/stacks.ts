@@ -15,6 +15,8 @@ export type Cell =
 
 export interface StackRow {
   stack: string;
+  /** The versions the row's results measured, one entry per package: `next 16.4.0`. */
+  versions: string[];
   fullStack: Cell;
   styles: Cell;
   serverJs: Cell;
@@ -42,6 +44,8 @@ const fact = (text: string, tone?: "yes" | "no"): Cell => ({ kind: "fact", text,
 
 interface StackSource {
   stack: string;
+  /** The npm packages whose measured versions the row shows, in the order of its name. */
+  packages: string[];
   fullStack: string;
   styles: string;
   /** The fullstack comparison's app (benchmarks/fullstack/apps/<id>), or a fact without one. */
@@ -63,6 +67,7 @@ export const DOWNLOADS_PERIOD = "2026-09-10 to 2026-10-09";
 const STACKS: StackSource[] = [
   {
     stack: "Lumiose",
+    packages: ["lumiose"],
     fullStack: "Built in",
     styles: "Built in",
     serverJs: { app: "lumiose" },
@@ -73,6 +78,7 @@ const STACKS: StackSource[] = [
   },
   {
     stack: "React + Next.js",
+    packages: ["react", "next"],
     downloads: { package: "next", lastMonth: 281966992 },
     fullStack: "Separate project",
     styles: "Pick a library",
@@ -83,6 +89,7 @@ const STACKS: StackSource[] = [
   },
   {
     stack: "React Router",
+    packages: ["react-router", "react"],
     downloads: { package: "react-router", lastMonth: 255689984 },
     fullStack: "Built in",
     styles: "Pick a library",
@@ -93,6 +100,7 @@ const STACKS: StackSource[] = [
   },
   {
     stack: "Solid + SolidStart",
+    packages: ["solid-js", "@solidjs/start"],
     downloads: { package: "@solidjs/start", lastMonth: 676365 },
     fullStack: "Separate project",
     styles: "Pick a library",
@@ -103,6 +111,7 @@ const STACKS: StackSource[] = [
   },
   {
     stack: "Svelte + SvelteKit",
+    packages: ["svelte", "@sveltejs/kit"],
     downloads: { package: "@sveltejs/kit", lastMonth: 13199804 },
     fullStack: "Separate project",
     styles: "Built in",
@@ -113,6 +122,7 @@ const STACKS: StackSource[] = [
   },
   {
     stack: "Vue + Nuxt",
+    packages: ["vue", "nuxt"],
     downloads: { package: "nuxt", lastMonth: 10008198 },
     fullStack: "Separate project",
     styles: "Built in",
@@ -123,6 +133,7 @@ const STACKS: StackSource[] = [
   },
   {
     stack: "Preact",
+    packages: ["preact"],
     downloads: { package: "preact", lastMonth: 162826174 },
     fullStack: "None official",
     styles: "Pick a library",
@@ -133,6 +144,7 @@ const STACKS: StackSource[] = [
   },
   {
     stack: "Remix 3",
+    packages: ["remix"],
     downloads: { package: "remix", lastMonth: 114691 },
     fullStack: "Built in",
     styles: "Built in",
@@ -144,6 +156,7 @@ const STACKS: StackSource[] = [
   {
     // Named after what was measured (decision-74): the fullstack port's islands are Preact.
     stack: "Astro (Preact islands)",
+    packages: ["astro", "preact"],
     downloads: { package: "astro", lastMonth: 28464424 },
     fullStack: "Built in",
     styles: "Built in",
@@ -188,8 +201,27 @@ function measured(value: number | undefined, text: (value: number) => string): C
   return value === undefined ? { kind: "measuring" } : { kind: "measured", text: text(value) };
 }
 
+/**
+ * The versions behind a row's numbers. The benchmarks pin their packages separately, so a package
+ * they measured at different versions lists each one: `preact 10.29.8, 11.0.1`.
+ */
+function measuredVersions(source: StackSource, versions: Evidence["versions"]): string[] {
+  const runs = [
+    ...("app" in source.serverJs ? versions.fullstack : []),
+    versions.client,
+    versions.server,
+  ];
+  return source.packages.flatMap((name) => {
+    const found = new Set(runs.map((run) => run[name]).filter((version) => version !== undefined));
+    return found.size === 0 ? [] : [`${name} ${[...found].join(", ")}`];
+  });
+}
+
 export function readStacks(
-  results: Pick<Evidence, "cpuByColumn" | "serverJsByApp" | "rendersByFramework" | "requestsByApp">,
+  results: Pick<
+    Evidence,
+    "cpuByColumn" | "serverJsByApp" | "rendersByFramework" | "requestsByApp" | "versions"
+  >,
 ): StackRow[] {
   return ordered(STACKS).map((source) => {
     const serverJs =
@@ -198,6 +230,7 @@ export function readStacks(
       "column" in source.clientSpeed ? results.cpuByColumn[source.clientSpeed.column] : undefined;
     return {
       stack: source.stack,
+      versions: measuredVersions(source, results.versions),
       fullStack: fact(source.fullStack, source.fullStack === "Built in" ? "yes" : undefined),
       styles: fact(source.styles, source.styles === "Built in" ? "yes" : undefined),
       serverJs:

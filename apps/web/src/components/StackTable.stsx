@@ -40,7 +40,12 @@ export function StackTable(props: StackTableProps) {
         <tbody>
           {props.rows.map((row) => (
             <tr class={{ self: row.self === true }}>
-              <th scope="row">{row.stack}</th>
+              <th scope="row">
+                {row.stack}
+                {row.versions.map((version) => (
+                  <span class="version">{version}</span>
+                ))}
+              </th>
               <td>
                 <TableCell cell={row.fullStack} />
               </td>
@@ -99,6 +104,13 @@ export function StackTable(props: StackTableProps) {
   }
   td {
     color: $color.muted;
+  }
+  .version {
+    display: block;
+    color: $color.muted;
+    font-family: $font.mono;
+    font-size: $text.xs;
+    font-weight: $weight.regular;
   }
   .number .measured {
     font-family: $font.mono;

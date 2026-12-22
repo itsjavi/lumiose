@@ -360,7 +360,9 @@ test("/benchmarks compares the stacks from the committed results", async ({ page
   const table = page.locator("#stacks table");
   await expect(table.locator("tbody tr")).toHaveCount(9);
   await expect(table.locator("tbody tr").first()).toHaveClass(/self/);
-  await expect(table.locator("tbody tr.self th")).toHaveText("Lumiose");
+  await expect(table.locator("tbody tr.self th")).toHaveText(/^Lumiose\s*lumiose \d+\.\d+\.\d+$/);
+  // Every stack names the versions its numbers were measured with.
+  await expect(table.locator("tbody th:has(.version)")).toHaveCount(9);
   await expect(table.locator("tbody tr.self td").nth(2)).toHaveText("0 kB");
   await expect(table).not.toContainText(/not measured/i);
   // Server speed: one header over two cells, renders/s (SSR benchmark) then req/s (fullstack).
@@ -368,7 +370,8 @@ test("/benchmarks compares the stacks from the committed results", async ({ page
   await expect(table.locator("thead th").last()).toHaveAttribute("colspan", "2");
   await expect(table.locator("tbody tr.self td").nth(4)).toHaveText(/^\d[\d,]* renders\/s$/);
   await expect(table.locator("tbody tr.self td").nth(5)).toHaveText(/^\d[\d,]* req\/s$/);
-  await expect(page.locator("#stacks .note").first()).toContainText(/^JS on a server page:/);
+  await expect(page.locator("#stacks .note").first()).toContainText(/^The versions under each/);
+  await expect(page.locator("#stacks .note").nth(1)).toContainText(/^JS on a server page:/);
   // Four charts, Lumiose's row marked in each.
   await expect(page.locator("figure.chart")).toHaveCount(4);
   await expect(page.locator("figure.chart li.self")).toHaveCount(4);

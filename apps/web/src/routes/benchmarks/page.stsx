@@ -37,6 +37,10 @@ export default function Benchmarks() {
       <section class="block" id="stacks" aria-labelledby="stacks-title">
         <h2 id="stacks-title">Compare the stacks</h2>
         <StackTable rows={rows} labelledBy="stacks-title" />
+        <p class="note">
+          The versions under each stack are the ones these runs measured, not the latest releases.
+          Two versions of a package mean that the benchmarks measured different ones.
+        </p>
         <p class="note">{tableNote(results, rows)}</p>
         <p class="note">{ASTRO_NOTE}</p>
       </section>
