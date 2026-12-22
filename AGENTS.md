@@ -69,9 +69,6 @@ Docs ship inside the packages and agents read them from there, so a stale page m
 - Commit early, in small Conventional Commits that name the task if there is one, so the user can
   follow progress. Commit only what belongs to the change, and leave edits you didn't make alone.
 - Add commits rather than amending, resetting or rewriting existing ones.
-- Ask before pushing `main` or a tag: `main` deploys the website and a tag starts a release. One
-  approval covers one push. Batch commits, and don't push backlog-only commits on their own.
-- Push other branches and open pull requests freely. Merging is the user's.
 - Tag, publish or release only when the user asks, and only through
   `pnpm release:version <x.y.z>` (`--package @lumiose/ui` for the UI package). It writes the
   versions, the changelogs, `packages/compiler/index.js` and `llms.txt`, so don't edit those by hand.
