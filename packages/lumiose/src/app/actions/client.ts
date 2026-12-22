@@ -117,7 +117,7 @@ async function post(
   const method = (
     options.method ??
     submitter?.getAttribute("formmethod") ??
-    form?.method ??
+    (form && formMethod(form)) ??
     "post"
   ).toUpperCase();
   if (method === "GET" || method === "HEAD" || method === "DIALOG") {
@@ -328,6 +328,12 @@ function readTarget(target: SubmitTarget): ReadTarget {
     for (const item of Array.isArray(value) ? value : [value]) body.append(key, item);
   }
   return { body };
+}
+
+/** `form.method`, which a field named `method` hides: its attribute, `get` unless it is known. */
+function formMethod(form: HTMLFormElement): string {
+  const method = form.getAttribute("method")?.toLowerCase();
+  return method === "post" || method === "dialog" ? method : "get";
 }
 
 function fromForm(form: HTMLFormElement, submitter: HTMLElement | null): ReadTarget {

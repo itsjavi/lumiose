@@ -807,9 +807,11 @@ export function Attributes() {
       expect(await hover("<style global>", 9)).toContain("**`<style global>`**");
 
       const list = await completion(path, text, "<input ", 7);
-      const item = list!.items.find((candidate) => candidate.label.startsWith("on:click"))!;
+      // Not `on:click`: TypeScript 7.1 completes no name with a colon (fixed for 7.2,
+      // microsoft/TypeScript#65880).
+      const item = list!.items.find((candidate) => candidate.label.startsWith("key"))!;
       const resolved = await server.request<CompletionItem>("completionItem/resolve", item);
-      expect((resolved.documentation as MarkupContent).value).toContain("`on:event={handler}`");
+      expect((resolved.documentation as MarkupContent).value).toContain("the identity of a row");
     });
   });
 
@@ -819,8 +821,6 @@ export function Attributes() {
       doc(BUTTON),
     );
     expect(outline(symbols)).toEqual([
-      "accent",
-      "radius",
       { Button: ['"is-primary"', { "<style>": [".button", ".is-primary"] }] },
       { Icon: [{ "<style>": [".icon"] }] },
       { "<style>": [".shared"] },

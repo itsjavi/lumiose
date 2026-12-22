@@ -470,6 +470,14 @@ describe("lumiose/router", () => {
     expect(text()).toBe("path /home");
   });
 
+  it("finishes a navigation whose fragment is not a valid escape", async () => {
+    await boot("/");
+    await navigate("/users/1#100%");
+    await settled();
+    expect(location.hash).toBe("#100%");
+    expect(text()).toBe("path /users/1users of 1user 1");
+  });
+
   it("routes href() links below the base, with trailing slashes (TASK-101)", async () => {
     vi.stubEnv("BASE_URL", "/sub/");
     vi.stubGlobal("__LUMIOSE_TRAILING_SLASH__", "always");

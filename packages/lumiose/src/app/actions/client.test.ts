@@ -207,6 +207,16 @@ describe("submit()", () => {
     expect(client.isSubmitting()).toBe(false);
   });
 
+  it("posts a form that has a field named method", async () => {
+    serve(() => actionResult({ type: "success", status: 200 }));
+    const form = render('<form method="POST"><input name="method" value="card"></form>');
+    // Browsers expose the field as `form.method`; happy-dom may not.
+    Object.defineProperty(form, "method", { value: form.querySelector("input") });
+    await client.submit(form);
+    expect(requests[0]!.method).toBe("POST");
+    expect((await requests[0]!.formData()).get("method")).toBe("card");
+  });
+
   it("sends records as form data, with repeated fields for arrays", async () => {
     serve(() => actionResult({ type: "success", status: 200 }));
     await client.submit({ tag: ["a", "b"], title: "milk" }, { action: "?/tag" });
