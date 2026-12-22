@@ -22,21 +22,21 @@ One entry per weekly maintenance run, newest first. Read [Pins](#pins) before up
 
 ## Areas reviewed
 
-| Area                                                                                                   | Last reviewed           |
-| ------------------------------------------------------------------------------------------------------ | ----------------------- |
-| `packages/lumiose/src/app/server`: handler, body limits, cookies, CSRF, CSP, static files, Node bridge | 2026-12-22              |
-| `packages/lumiose/src/server`: escaping, attributes, serialization, strict styles                      | 2026-12-22              |
-| `packages/lumiose/src/app/routes`, `app/headers.ts`, `app/i18n`                                        | 2026-12-22              |
-| `packages/adapter-*`, `packages/vite/src/app/production/prerender.ts`                                  | 2026-12-22              |
-| `crates/lumiose_compiler`: parsing limits only                                                         | 2026-12-22              |
-| `packages/lumiose/src/core`: stores, `reconcile()`, `snapshot()`                                       | 2026-12-22 (second run) |
-| `packages/lumiose/src/core` otherwise, and `dom` (reactive core, async runs, hydration)                | not yet                 |
-| `packages/lumiose/src/app/router`, `app/cache`, `app/actions` in the browser                           | 2026-12-22 (second run) |
-| `packages/vite/src` beyond the dev server's file access and prerendering                               | not yet                 |
-| `crates/lumiose_css`, `lumiose_svg`, `lumiose_content`, codegen                                        | not yet                 |
-| `packages/cli/src/mcp`, `packages/create/src/scaffold.ts`, `packages/query`                            | 2026-12-22 (second run) |
-| `packages/cli` otherwise, `language-server`, `eslint-plugin`, `prettier-plugin`, `vscode`              | not yet                 |
-| `packages/ui`, `packages/stsx`                                                                         | not yet                 |
+| Area                                                                                                                                   | Last reviewed           |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `packages/lumiose/src/app/server`: handler, body limits, cookies, CSRF, CSP, static files, Node bridge                                 | 2026-12-22              |
+| `packages/lumiose/src/server`: escaping, attributes, serialization, strict styles                                                      | 2026-12-22              |
+| `packages/lumiose/src/app/routes`, `app/headers.ts`, `app/i18n`                                                                        | 2026-12-22              |
+| `packages/adapter-*`, `packages/vite/src/app/production/prerender.ts`                                                                  | 2026-12-22              |
+| `crates/lumiose_compiler`: parsing limits only                                                                                         | 2026-12-22              |
+| `packages/lumiose/src/core`: stores, `reconcile()`, `snapshot()`, `resource()`, `optimistic()`; `dom/list.ts`, `spread.ts`, `state.ts` | 2026-12-22 (second run) |
+| the rest of `packages/lumiose/src/core` and `dom` (reactive core, async runs, hydration)                                               | not yet                 |
+| `packages/lumiose/src/app/router`, `app/cache`, `app/actions` in the browser                                                           | 2026-12-22 (second run) |
+| `packages/vite/src` beyond the dev server's file access and prerendering                                                               | not yet                 |
+| `crates/lumiose_css`, `lumiose_svg`, `lumiose_content`, codegen                                                                        | not yet                 |
+| `packages/cli/src/mcp`, `packages/create/src/scaffold.ts`, `packages/query`                                                            | 2026-12-22 (second run) |
+| `packages/cli` otherwise, `language-server`, `eslint-plugin`, `prettier-plugin`, `vscode`                                              | not yet                 |
+| `packages/ui`, `packages/stsx`                                                                                                         | not yet                 |
 
 ## 2026-12-22, second run
 
@@ -44,7 +44,7 @@ Started three hours after the first, with all of its pull requests still open, s
 
 **Pull requests** (updated, none opened)
 
-- #3 security: one more hardening commit, for plain data in stores and the async cache
+- #3 security: two more hardening commits, for plain data in stores, restored state and the async cache
 - #5 fixes: `submit()` with a form field named `method`, and links to a fragment that is not a valid escape in browsers without the Navigation API
 - #10 records: this file and the ledger
 
@@ -57,7 +57,7 @@ Started three hours after the first, with all of its pull requests still open, s
 **Skipped, or next**
 
 - Dependencies and benchmarks: not checked again, three hours after the first run.
-- `packages/lumiose/src/dom` and the async part of `core` next, then `crates/lumiose_css`.
+- The rest of `packages/lumiose/src/dom` and `core` next, then `crates/lumiose_css`.
 
 ## 2026-12-22
 
