@@ -62,7 +62,11 @@ function element(tag: string, props: Record<string, unknown>): Html {
     // text (`innerHTML` included), and `rawText` keeps it from ending the element or, inside
     // `<svg>` or `<math>`, opening a tag (TASK-495).
     const json = name === "script" && isJsonScriptType(props.type);
-    const own = rawText(innerHTML ?? textContent, name, json);
+    let own = rawText(innerHTML ?? textContent, name, json);
+    // Escaped apart from the children: a `<` that ends the one must not meet a `/` that starts them.
+    if (children != null && own.endsWith("<")) {
+      own = own.slice(0, -1) + (name === "style" ? "\\3c " : "\\u003c");
+    }
     const text = typeof children === "string" || typeof children === "number";
     const inner = text ? rawText(children, name, json) : (insert(children) as Html);
     return wrap(open + own, inner, `</${tag}>`);
