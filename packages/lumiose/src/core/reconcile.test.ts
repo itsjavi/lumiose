@@ -191,6 +191,23 @@ describe("reconcile", () => {
     expect(() => reconcile(store<unknown[]>([]), {} as unknown[])).toThrow(TypeError);
   });
 
+  it.each([
+    ["the browser", <T extends object>(data: T) => store(data), reconcile],
+    ["the server", <T extends object>(data: T) => data, serverReconcile],
+  ])("ignores a __proto__ key of parsed JSON in %s", (_, create, patch) => {
+    const data = JSON.parse('{"a":1,"nested":{"b":2,"__proto__":{"x":1}},"__proto__":{"x":1}}');
+    const state = create<Record<string, any>>({ a: 0, nested: { b: 0 } });
+    try {
+      patch(state, data);
+      expect(({} as { x?: number }).x).toBeUndefined();
+    } finally {
+      delete (Object.prototype as { x?: number }).x;
+    }
+    expect(state.x).toBeUndefined();
+    expect(state.nested.x).toBeUndefined();
+    expect(JSON.stringify(state)).toBe('{"a":1,"nested":{"b":2}}');
+  });
+
   it("patches plain objects on the server", () => {
     const books: Book[] = [{ id: 1, title: "A" }];
     const first = books[0];

@@ -36,6 +36,8 @@ function patch(prev: Plain, next: Plain, key: string, raw: (v: unknown) => unkno
     }
   }
   for (const k of Object.keys(next)) {
+    // Parsed JSON can hold this key; through assignment it names the prototype, not a property.
+    if (k === "__proto__") continue;
     const value = next[k];
     let result = value;
     if (isPlain(value)) {

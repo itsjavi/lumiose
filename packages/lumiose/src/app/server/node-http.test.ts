@@ -56,6 +56,13 @@ describe("toWebRequest / sendWebResponse", () => {
     expect(await response.text()).toBe("created");
   });
 
+  it("cuts a response whose body is longer than its content-length", async () => {
+    const base = await serve(
+      () => new Response("longer than declared", { headers: { "content-length": "6" } }),
+    );
+    await expect(fetch(`${base}/`).then((response) => response.text())).rejects.toThrow();
+  });
+
   it("flushes streamed chunks as they come", async () => {
     let release!: () => void;
     const gate = new Promise<void>((resolve) => (release = resolve));

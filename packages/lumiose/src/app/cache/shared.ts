@@ -28,7 +28,8 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> =>
 export function hashKey(key: QueryKey): string {
   return JSON.stringify(key, (_, value: unknown) => {
     if (!isPlainObject(value)) return value;
-    const sorted: Record<string, unknown> = {};
+    // No prototype, so that a `__proto__` key is a property like the others.
+    const sorted: Record<string, unknown> = Object.create(null);
     for (const name of Object.keys(value).toSorted()) sorted[name] = value[name];
     return sorted;
   });

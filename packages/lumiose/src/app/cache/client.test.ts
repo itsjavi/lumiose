@@ -11,7 +11,7 @@ import { Suspense } from "../../dom/boundaries.ts";
 import { $async, $await, $leave, createComponent, render } from "../../dom/index.ts";
 import { invalidate } from "../actions/client.ts";
 import { fetchJSON } from "../fetch-json.ts";
-import { GC_TIME, query } from "./client.ts";
+import { GC_TIME, query, replaceEqualDeep } from "./client.ts";
 import { hashKey, matchKey } from "./shared.ts";
 
 interface Call {
@@ -107,6 +107,14 @@ describe("keys", () => {
       hashKey(["stats", { a: [2, { c: 0, d: 1 }], b: 1 }]),
     );
     expect(hashKey(["a", 1])).not.toBe(hashKey(["a", "1"]));
+  });
+
+  it("keeps a __proto__ key of parsed JSON a plain property", () => {
+    const parse = (n: number) => JSON.parse(`{"a":1,"__proto__":{"x":${n}}}`);
+    expect(hashKey([parse(1)])).not.toBe(hashKey([parse(2)]));
+    const shared = replaceEqualDeep({ a: 1 }, parse(1)) as Record<string, unknown>;
+    expect(shared.x).toBeUndefined();
+    expect(JSON.stringify(shared)).toBe('{"a":1,"__proto__":{"x":1}}');
   });
 
   it("matches keys by prefix, objects partially (TanStack Query)", () => {

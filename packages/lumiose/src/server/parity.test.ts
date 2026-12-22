@@ -449,6 +449,15 @@ describe("public component parity", () => {
     expect(await renderDynamic({ component: "script", textContent: "x = '<b>'" })).toBe(
       `<script>${rawText("x = '<b>'", "script")}</script>`,
     );
+    // Neither part closes the element alone.
+    for (const component of ["style", "script"]) {
+      const html = await renderDynamic({
+        component,
+        textContent: "a <",
+        children: `/${component}><img>`,
+      });
+      expect(html.indexOf(`</${component}>`)).toBe(html.length - `</${component}>`.length);
+    }
     expect(
       await renderDynamic({ component: "script", type: "application/ld+json", children: data }),
     ).toBe(`<script type="application/ld+json">${rawText(data, "script", true)}</script>`);

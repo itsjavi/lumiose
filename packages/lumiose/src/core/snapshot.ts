@@ -23,8 +23,10 @@ export function copyPlain<T>(value: T, raw: (value: unknown) => unknown): T {
     if (proto !== Object.prototype && proto !== null) return source;
     const out: Record<string, unknown> = proto === null ? Object.create(null) : {};
     copies.set(source, out);
-    for (const key of Object.keys(source))
-      out[key] = copy((source as Record<string, unknown>)[key]);
+    for (const key of Object.keys(source)) {
+      // Left out, as `reconcile()` does: assigning it would set the copy's prototype.
+      if (key !== "__proto__") out[key] = copy((source as Record<string, unknown>)[key]);
+    }
     return out;
   };
   return copy(value) as T;

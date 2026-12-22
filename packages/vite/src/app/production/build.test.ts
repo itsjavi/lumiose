@@ -86,6 +86,9 @@ export default function Doc(props: { params: { path: string } }) { return <h1>Do
   "src/routes/old/page.stsx": `import { redirect } from "lumiose";
 export default function Old() { throw redirect("/about"); }
 `,
+  "src/routes/moved/page.stsx": `import { redirect } from "lumiose";
+export default function Moved() { throw redirect("/x/..//about"); }
+`,
   "src/routes/sitemap.xml/route.ts": `export function GET(ctx: { url: URL }) {
   return new Response(\`<urlset><url>\${ctx.url.origin}/</url></urlset>\`, { headers: { "content-type": "application/xml" } });
 }
@@ -216,6 +219,7 @@ describe.skipIf(!binding)("lumiose build", () => {
       "blog/hola mundo/index.html",
       "docs/guide/intro/index.html",
       "index.html",
+      "moved/index.html",
       "old/index.html",
       "sitemap.xml",
     ]);
@@ -255,6 +259,10 @@ describe.skipIf(!binding)("lumiose build", () => {
     expect(read(root, "docs/guide/intro/index.html")).toContain("<h1>Doc guide/intro</h1>");
     expect(read(root, "sitemap.xml")).toBe("<urlset><url>http://localhost/</url></urlset>");
     expect(read(root, "old/index.html")).toContain(
+      '<meta http-equiv="refresh" content="0;url=/about">',
+    );
+    // `//about` would be another host.
+    expect(read(root, "moved/index.html")).toContain(
       '<meta http-equiv="refresh" content="0;url=/about">',
     );
     expect(read(root, "404.html")).toContain("<h1>Missing 404</h1>");

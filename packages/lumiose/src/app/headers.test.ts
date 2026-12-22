@@ -1,6 +1,12 @@
 // `lumiose({ headers })` matching and the `_headers` file (TASK-125, decision-26 §4).
 import { describe, expect, it } from "vitest";
-import { DEFAULT_HEADERS, headersFile, headersFor, type HeaderRule } from "./headers.ts";
+import {
+  DEFAULT_HEADERS,
+  headersFile,
+  headersFor,
+  pathBelowBase,
+  type HeaderRule,
+} from "./headers.ts";
 
 const D = DEFAULT_HEADERS;
 const DEFAULTS_FILE =
@@ -58,5 +64,44 @@ describe("default headers (decision-29)", () => {
     expect(headersFile({ "x-content-type-options": "" }, "/")).toContain(
       "/*\n  ! x-content-type-options\n",
     );
+  });
+});
+
+describe("pathBelowBase()", () => {
+  it("decodes a path as the router does, so a rule covers every spelling of its routes", () => {
+    expect(pathBelowBase("/%61dmin/1", "/")).toBe("/admin/1");
+    expect(pathBelowBase("/%61dmin/%zz", "/")).toBe("/admin/%zz");
+    expect(pathBelowBase("/sub/%61dmin/%zz?q", "/sub/")).toBe("/admin/%zz");
+    // One segment, as for `[slug]`.
+    expect(pathBelowBase("/a%2Fb", "/")).toBe("/a%2Fb");
+    for (const path of ["/%61dmin/1", "/%61dmin/%zz"]) {
+      const headers = headersFor(
+        [{ path: "/admin/**", headers: { "x-a": "1" } }],
+        pathBelowBase(path, "/")!,
+      );
+      expect(headers["x-a"], path).toBe("1");
+    }
+  });
+});
+
+describe("matching long paths", () => {
+  const rule = (path: string) => [{ path, headers: { "x-a": "1" } }];
+  const hit = (pattern: string, path: string) => headersFor(rule(pattern), path)["x-a"] === "1";
+
+  it("matches `**` anywhere in a pattern", () => {
+    expect(hit("/**/a/**/b", "/x/a/y/a/z/b")).toBe(true);
+    expect(hit("/**/a/**/b", "/a/b")).toBe(true);
+    expect(hit("/**/a/**/b", "/a/b/c")).toBe(false);
+    expect(hit("/**/a/*/c", "/a/a/b/c")).toBe(true);
+    expect(hit("/a/**/**", "/a")).toBe(true);
+    expect(hit("/a/**", "/b/a")).toBe(false);
+    expect(hit("/*", "/")).toBe(false);
+  });
+
+  it("takes time in proportion to the path, whatever the pattern", () => {
+    const path = "/a".repeat(8000);
+    const started = performance.now();
+    for (const pattern of ["/**", "/**/b", "/**/a/**/b", "/**/a/**/a/**/b"]) hit(pattern, path);
+    expect(performance.now() - started).toBeLessThan(1000);
   });
 });

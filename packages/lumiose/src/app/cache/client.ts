@@ -324,6 +324,8 @@ export function replaceEqualDeep(prev: unknown, next: unknown): unknown {
   const a = prev as Record<string, unknown>;
   const b = next as Record<string, unknown>;
   const keys = Object.keys(b);
+  // Assigning this key to the copy would set its prototype: such data is not shared.
+  if (!array && Object.hasOwn(b, "__proto__")) return next;
   const copy: Record<string, unknown> = array ? ([] as unknown as Record<string, unknown>) : {};
   let same = keys.length === Object.keys(a).length;
   for (const key of keys) {
