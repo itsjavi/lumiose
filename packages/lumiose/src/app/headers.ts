@@ -58,22 +58,42 @@ function segments(path: string): string[] {
   return path.split("/").filter((segment) => segment !== "");
 }
 
+/**
+ * Glob matching without backtracking past the last `**`: on a mismatch, that `**` takes one more
+ * segment. An earlier `**` never needs to take more, so the time stays below the pattern's length
+ * times the path's, which the client chooses.
+ */
 function matches(pattern: readonly string[], path: readonly string[]): boolean {
-  if (pattern.length === 0) return path.length === 0;
-  const [head, ...rest] = pattern;
-  if (head === "**") {
-    for (let i = 0; i <= path.length; i++) if (matches(rest, path.slice(i))) return true;
-    return false;
+  let p = 0;
+  let i = 0;
+  /** After the last `**` seen, and where the segments after it start in the path. */
+  let resume = -1;
+  let from = 0;
+  while (i < path.length) {
+    const segment = pattern[p];
+    if (segment === "**") {
+      resume = ++p;
+      from = i;
+      if (resume === pattern.length) return true;
+    } else if (segment !== undefined && (segment === "*" || segment === path[i])) {
+      p++;
+      i++;
+    } else if (resume !== -1) {
+      p = resume;
+      i = ++from;
+    } else {
+      return false;
+    }
   }
-  if (path.length === 0) return false;
-  return (head === "*" || head === path[0]) && matches(rest, path.slice(1));
+  while (pattern[p] === "**") p++;
+  return p === pattern.length;
 }
 
 /** The path of a request URL below `base` (`/sub/a?x` → `/a`); undefined outside it. */
 export function pathBelowBase(url: string, base: string): string | undefined {
   // The pathname the router sees: dot segments resolved, so `/x/../admin` matches `/admin` rules
   // (TASK-167 L1).
-  const pathname = decodeURIComponentSafe(normalizePath(url.split(/[?#]/, 1)[0]!));
+  const pathname = decodePath(normalizePath(url.split(/[?#]/, 1)[0]!));
   if (base === "/" || base === "" || base === "./") return pathname;
   const prefix = base.endsWith("/") ? base.slice(0, -1) : base;
   if (pathname === prefix) return "/";
@@ -88,12 +108,21 @@ function normalizePath(path: string): string {
   }
 }
 
-function decodeURIComponentSafe(path: string): string {
-  try {
-    return decodeURIComponent(path);
-  } catch {
-    return path;
-  }
+/**
+ * `path` decoded as the router decodes it, segment by segment: a malformed segment stays as it is
+ * without keeping the others encoded, and an encoded slash (`%2F`) does not split its segment.
+ */
+function decodePath(path: string): string {
+  return path
+    .split("/")
+    .map((segment) => {
+      try {
+        return decodeURIComponent(segment).replaceAll("/", "%2F");
+      } catch {
+        return segment;
+      }
+    })
+    .join("/");
 }
 
 /**

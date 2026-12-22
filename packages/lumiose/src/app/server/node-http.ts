@@ -122,6 +122,8 @@ export function toWebRequest(
  * Cancels the body when the client disconnects.
  */
 export async function sendWebResponse(res: ServerResponse, response: Response): Promise<void> {
+  // Node checks the body against a declared `Content-Length`: a mismatch throws, and is cut below.
+  res.strictContentLength = true;
   res.statusCode = response.status;
   if (response.statusText !== "") res.statusMessage = response.statusText;
   for (const [name, value] of response.headers) {

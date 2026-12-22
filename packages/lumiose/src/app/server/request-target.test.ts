@@ -11,6 +11,7 @@ import { redirect } from "./control.ts";
 import { url } from "./scope.ts";
 import { app } from "./__fixtures__/app.ts";
 import { RejectedRequest, sendWebResponse, toWebRequest } from "./node-http.ts";
+import { trimTrailingSlashes } from "./static-files.ts";
 
 let server: Server | undefined;
 
@@ -271,6 +272,15 @@ describe("trailing-slash redirects (TASK-165)", () => {
     const always = app(pages, { trailingSlash: "always" });
     const added = await always.handle(new Request("https://lumiose.test//evil.com"));
     expect(added.headers.get("location")).toBe("/evil.com/");
+  });
+
+  it("trims the slashes in time proportional to the path", () => {
+    expect(trimTrailingSlashes("/a//b//")).toBe("/a//b");
+    expect(trimTrailingSlashes("///")).toBe("");
+    const path = `/a${"/".repeat(200_000)}b`;
+    const started = performance.now();
+    expect(trimTrailingSlashes(`${path}/`)).toBe(path);
+    expect(performance.now() - started).toBeLessThan(500);
   });
 });
 

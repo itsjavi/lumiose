@@ -10,7 +10,7 @@
     "build-prod": "esbuild src/main.jsx --bundle --minify --format=esm --jsx=automatic --jsx-import-source=remix/component --outfile=dist/main.js"
   },
   "dependencies": {
-    "remix": "3.0.0"
+    "remix": "3.5.0"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

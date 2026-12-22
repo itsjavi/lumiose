@@ -46,7 +46,7 @@ import {
   type CspOption,
 } from "./csp.ts";
 import { documentBody, documentParts, type DocumentComponent } from "./document.ts";
-import { headersFor, type HeadersOption } from "../headers.ts";
+import { headersFor, pathBelowBase, type HeadersOption } from "../headers.ts";
 import { documentRules, navigationHead, type Prefetch } from "./navigation.ts";
 import {
   createServerRenderer,
@@ -73,7 +73,7 @@ import {
   type RequestScope,
 } from "./scope.ts";
 import { resolveStreamTimeout, type StreamTimeoutOption } from "./stream-timeout.ts";
-import { sameSiteLocation } from "./static-files.ts";
+import { sameSiteLocation, trimTrailingSlashes } from "./static-files.ts";
 
 export type ModuleExports = Record<string, unknown>;
 
@@ -480,6 +480,7 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestHan
                 renderError(error, scope, errorPagesFor(match, notFoundPath), "middleware"),
               );
       }
+      response = decodedResponse(response);
       if (actionResult) response = redirectAsActionResult(response);
       return finalize(response, scope, parent === undefined);
     });
@@ -947,7 +948,7 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestHan
       !(
         options.headers !== undefined &&
         "content-security-policy" in
-          headersFor(options.headers, routePath(scope.ctx.url.pathname, base) ?? "/")
+          headersFor(options.headers, pathBelowBase(scope.ctx.url.pathname, base) ?? "/")
       );
     // Per request: the response's nonce. Prerendering: a marker nonce that tags what Lumiose and JSX
     // emit, so only those are hashed (and the marker removed) — never injected markup (TASK-165).
@@ -1201,7 +1202,25 @@ async function serveEndpoint(
       `Endpoint ${method} ${new URL(request.url).pathname} must return a Response.`,
     );
   }
-  return method === "HEAD" ? withoutBody(response) : response;
+  return method === "HEAD" ? withoutBody(response) : decodedResponse(response);
+}
+
+/**
+ * A response that `fetch()` returned (an endpoint or middleware that proxies), without the headers
+ * of the encoded body: `fetch()` decoded it, so `Content-Encoding` and `Content-Length` no longer
+ * describe the bytes. Responses the app builds are left alone: their `type` is `"default"`.
+ */
+function decodedResponse(response: Response): Response {
+  if (response.type === "default" || response.body === null) return response;
+  if (!response.headers.has("content-encoding")) return response;
+  const headers = new Headers(response.headers);
+  headers.delete("content-encoding");
+  headers.delete("content-length");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }
 
 /** The request context of a route being prerendered: request, cookies, locals and the query throw LUM5001. */
@@ -1261,7 +1280,7 @@ function trailingSlashRedirect(
   // (TASK-165), so leading slashes collapse to one.
   const path = url.pathname.replace(/^\/{2,}/, "/");
   if (policy === "always" && !slash) return `${path}/${url.search}`;
-  if (policy === "never" && slash) return `${path.replace(/\/+$/, "")}${url.search}`;
+  if (policy === "never" && slash) return `${trimTrailingSlashes(path)}${url.search}`;
   return undefined;
 }
 

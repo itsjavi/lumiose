@@ -143,6 +143,13 @@ describe("store", () => {
 });
 
 describe("snapshot", () => {
+  it("leaves out a __proto__ key of parsed JSON", () => {
+    const copy = snapshot(JSON.parse('{"a":1,"__proto__":{"x":1}}'));
+    expect(copy.x).toBeUndefined();
+    expect(Object.getPrototypeOf(copy)).toBe(Object.prototype);
+    expect(copy).toEqual({ a: 1 });
+  });
+
   it("copies nested objects and arrays into plain data that structuredClone accepts", () => {
     const date = new Date(0);
     const song = store({ title: "a", rows: [[{ note: 1 }], [{ note: 2 }]], meta: { date } });

@@ -26,6 +26,7 @@ import type { RequestHandler, TrailingSlash } from "lumiose/internal/app/server/
 import type { BuildHandler } from "lumiose/internal/app/server/serve.ts";
 import { escapeAttr } from "lumiose/internal/server/node.ts";
 import { hasActions } from "lumiose/internal/app/server/actions.ts";
+import { sameSiteLocation } from "lumiose/internal/app/server/static-files.ts";
 
 /** What `dist/server/entry.js` exports. */
 export interface ServerEntryModule {
@@ -347,7 +348,9 @@ function isRedirect(status: number): boolean {
 
 /** A static stand-in for a redirect: meta refresh plus a link. */
 function redirectPage(location: string, origin: string): string {
-  const target = location.startsWith(`${origin}/`) ? location.slice(origin.length) : location;
+  const target = location.startsWith(`${origin}/`)
+    ? sameSiteLocation(location.slice(origin.length))
+    : location;
   const link = escapeAttr(target);
   return `<!doctype html><html><head><meta charset="utf-8"><title>Redirecting…</title><meta http-equiv="refresh" content="0;url=${link}"><meta name="robots" content="noindex"><link rel="canonical" href="${link}"></head><body><a href="${link}">${link}</a></body></html>`;
 }

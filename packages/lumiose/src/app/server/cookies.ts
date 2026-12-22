@@ -51,6 +51,21 @@ const TOKEN = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
 // Path and domain attribute values may not contain control characters or ";".
 const INVALID_ATTRIBUTE_VALUE = /[;\p{Cc}]/u;
 
+const SAME_SITE: readonly string[] = ["lax", "strict", "none"];
+
+/**
+ * Strips the spaces and tabs browsers strip (RFC 6265bis). `trim()` would also strip characters that
+ * browsers keep in a name, such as U+00A0, and read another cookie as this one.
+ */
+function trimBlanks(text: string): string {
+  let start = 0;
+  let end = text.length;
+  const blank = (at: number) => text[at] === " " || text[at] === "\t";
+  while (start < end && blank(start)) start++;
+  while (end > start && blank(end - 1)) end--;
+  return text.slice(start, end);
+}
+
 /** Parses a `Cookie` request header; the first occurrence of a name wins (most specific path). */
 export function parseCookieHeader(header: string | null): Map<string, string> {
   const cookies = new Map<string, string>();
@@ -58,9 +73,9 @@ export function parseCookieHeader(header: string | null): Map<string, string> {
   for (const pair of header.split(";")) {
     const at = pair.indexOf("=");
     if (at === -1) continue;
-    const name = pair.slice(0, at).trim();
+    const name = trimBlanks(pair.slice(0, at));
     if (name === "" || cookies.has(name)) continue;
-    let value = pair.slice(at + 1).trim();
+    let value = trimBlanks(pair.slice(at + 1));
     if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) {
       value = value.slice(1, -1);
     }
@@ -84,6 +99,9 @@ export function serializeCookie(name: string, value: string, options: CookieOpti
   if (options.expires !== undefined) header += `; Expires=${options.expires.toUTCString()}`;
   if (options.httpOnly) header += "; HttpOnly";
   const sameSite = options.sameSite;
+  if (sameSite !== undefined && !SAME_SITE.includes(sameSite)) {
+    throw new TypeError(`Cookie "${name}": sameSite must be "lax", "strict" or "none".`);
+  }
   // Browsers reject SameSite=None and Partitioned cookies without Secure.
   if (options.secure || sameSite === "none" || options.partitioned) header += "; Secure";
   if (sameSite !== undefined)
