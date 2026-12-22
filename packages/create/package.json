@@ -35,7 +35,7 @@
     "@lumiose/adapter-node": "workspace:*",
     "@lumiose/ui": "workspace:*",
     "typescript": "^7.0.2",
-    "vite": "^8.3.7"
+    "vite": "^8.4.4"
   },
   "engines": {
     "node": ">=24"

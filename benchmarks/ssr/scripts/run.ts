@@ -39,6 +39,7 @@ function flatten(html: string): number {
 }
 
 /** Keeps the flattening reads observable. */
+// oxlint-disable-next-line no-unused-vars -- written so that V8 cannot drop the reads
 let sink = 0;
 
 /** Renders until `ms` elapsed; resolves to renders per second. */

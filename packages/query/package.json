@@ -32,7 +32,7 @@
     "prepack": "pnpm run build"
   },
   "dependencies": {
-    "@tanstack/query-core": "5.107.1"
+    "@tanstack/query-core": "5.108.9"
   },
   "devDependencies": {
     "lumiose": "workspace:*"

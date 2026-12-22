@@ -26,7 +26,15 @@
 
 import { basename, dirname, relative, resolve as resolvePath } from "node:path";
 import type { PackageRoot } from "@lumiose/compiler";
-import { normalizePath, parseAst, type Plugin, type ResolvedConfig, type Rollup } from "vite";
+import {
+  normalizePath,
+  parseAst,
+  type DevEnvironment,
+  type Plugin,
+  type ResolvedConfig,
+  type Rollup,
+} from "vite";
+import { allowInBrowser } from "./fs-access.ts";
 import { resolvesByEnvironment } from "./packages.ts";
 import { reachedPackageModules } from "./reachable.ts";
 import { runtimeFile } from "./runtime-files.ts";
@@ -70,12 +78,18 @@ export function clientScriptsPlugin(options: ClientScriptsOptions): Plugin[] {
   /** Client environments: module id → the `?client` specifiers it only calls conditionally. */
   const conditional = new Map<string, Set<string>>();
 
+  let client: DevEnvironment | undefined;
+
   const plugin: Plugin = {
     name: "lumiose:client-scripts",
     // Before Vite's resolver, which would resolve `x.ts?client` to the module with a query.
     enforce: "pre",
     // The client build's URLs, for the server build.
     sharedDuringBuild: true,
+
+    configureServer(server) {
+      client = server.environments.client;
+    },
 
     resolveId: {
       filter: { id: MARKER },
@@ -116,6 +130,7 @@ export default function clientScript() {
         }
         let script: Built | undefined;
         if (options.serve()) {
+          if (client !== undefined) allowInBrowser(client, file);
           script = { url: devUrl(file, config), preloads: [] };
         } else {
           script = built.get(file);

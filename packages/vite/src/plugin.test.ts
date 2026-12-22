@@ -2,6 +2,7 @@
 // written to a temp dir whose node_modules/lumiose links to this package; node_modules/@acme/kit
 // links a workspace package next to the app (outside the Vite root) with an island, and
 // node_modules/@acme/ui is a Lumiose package installed in pnpm's layout (TASK-390).
+import { allowInBrowser } from "./fs-access.ts";
 import { linkLumiose, LUMIOSE_ROOT } from "./test-links.ts";
 import {
   mkdirSync,
@@ -443,6 +444,8 @@ describe.skipIf(!binding)("@lumiose/vite", () => {
     expect(ssr!.code).toContain('island)("@acme/kit/src/Nav.stsx#Nav"');
     // Its JS and CSS hash the same package-relative path into the scope token.
     const token = /data-lum-(\w+)/.exec(ssr!.code)![1];
+    // Vite 8.4 lets the browser load it once a page names it (the kit is outside server.fs.allow).
+    allowInBrowser(server.environments.client, `${kit}/src/Header.stsx${STYLE}`);
     const css = await server.environments.client.transformRequest(`${fs}/src/Header.stsx${STYLE}`);
     expect(css!.code).toContain(`[data-lum-${token}]`);
   });
