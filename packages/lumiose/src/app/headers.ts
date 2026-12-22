@@ -93,7 +93,7 @@ function matches(pattern: readonly string[], path: readonly string[]): boolean {
 export function pathBelowBase(url: string, base: string): string | undefined {
   // The pathname the router sees: dot segments resolved, so `/x/../admin` matches `/admin` rules
   // (TASK-167 L1).
-  const pathname = decodeURIComponentSafe(normalizePath(url.split(/[?#]/, 1)[0]!));
+  const pathname = decodePath(normalizePath(url.split(/[?#]/, 1)[0]!));
   if (base === "/" || base === "" || base === "./") return pathname;
   const prefix = base.endsWith("/") ? base.slice(0, -1) : base;
   if (pathname === prefix) return "/";
@@ -108,12 +108,21 @@ function normalizePath(path: string): string {
   }
 }
 
-function decodeURIComponentSafe(path: string): string {
-  try {
-    return decodeURIComponent(path);
-  } catch {
-    return path;
-  }
+/**
+ * `path` decoded as the router decodes it, segment by segment: a malformed segment stays as it is
+ * without keeping the others encoded, and an encoded slash (`%2F`) does not split its segment.
+ */
+function decodePath(path: string): string {
+  return path
+    .split("/")
+    .map((segment) => {
+      try {
+        return decodeURIComponent(segment).replaceAll("/", "%2F");
+      } catch {
+        return segment;
+      }
+    })
+    .join("/");
 }
 
 /**

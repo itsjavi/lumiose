@@ -46,7 +46,7 @@ import {
   type CspOption,
 } from "./csp.ts";
 import { documentBody, documentParts, type DocumentComponent } from "./document.ts";
-import { headersFor, type HeadersOption } from "../headers.ts";
+import { headersFor, pathBelowBase, type HeadersOption } from "../headers.ts";
 import { documentRules, navigationHead, type Prefetch } from "./navigation.ts";
 import {
   createServerRenderer,
@@ -948,7 +948,7 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestHan
       !(
         options.headers !== undefined &&
         "content-security-policy" in
-          headersFor(options.headers, routePath(scope.ctx.url.pathname, base) ?? "/")
+          headersFor(options.headers, pathBelowBase(scope.ctx.url.pathname, base) ?? "/")
       );
     // Per request: the response's nonce. Prerendering: a marker nonce that tags what Lumiose and JSX
     // emit, so only those are hashed (and the marker removed) — never injected markup (TASK-165).
