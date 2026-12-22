@@ -94,7 +94,7 @@ export function matchStaticFile(
     const index = has(`${path}index.html`);
     if (path !== "" && trailingSlash === "never") {
       if (has(`${path.slice(0, -1)}.html`) || index) {
-        return { redirect: `${url.pathname.replace(/\/+$/, "")}${url.search}` };
+        return { redirect: `${trimTrailingSlashes(url.pathname)}${url.search}` };
       }
     }
     return index ? { file: `${path}index.html` } : undefined;
@@ -104,6 +104,15 @@ export function matchStaticFile(
   if (!has(`${path}/index.html`)) return undefined;
   if (trailingSlash === "always") return { redirect: `${url.pathname}/${url.search}` };
   return { file: `${path}/index.html` };
+}
+
+/**
+ * `path` without its trailing slashes. A loop, because `/\/+$/` takes quadratic time on some paths.
+ */
+export function trimTrailingSlashes(path: string): string {
+  let end = path.length;
+  while (end > 0 && path.charCodeAt(end - 1) === 47) end--;
+  return path.slice(0, end);
 }
 
 /** A redirect location that stays on the site: `//evil.com` (or `/\evil.com`) would leave it. */

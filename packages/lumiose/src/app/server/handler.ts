@@ -73,7 +73,7 @@ import {
   type RequestScope,
 } from "./scope.ts";
 import { resolveStreamTimeout, type StreamTimeoutOption } from "./stream-timeout.ts";
-import { sameSiteLocation } from "./static-files.ts";
+import { sameSiteLocation, trimTrailingSlashes } from "./static-files.ts";
 
 export type ModuleExports = Record<string, unknown>;
 
@@ -1261,7 +1261,7 @@ function trailingSlashRedirect(
   // (TASK-165), so leading slashes collapse to one.
   const path = url.pathname.replace(/^\/{2,}/, "/");
   if (policy === "always" && !slash) return `${path}/${url.search}`;
-  if (policy === "never" && slash) return `${path.replace(/\/+$/, "")}${url.search}`;
+  if (policy === "never" && slash) return `${trimTrailingSlashes(path)}${url.search}`;
   return undefined;
 }
 
