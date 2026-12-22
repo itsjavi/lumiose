@@ -38,7 +38,8 @@ export default function JsFrameworkBenchmark() {
           </LinkButton>
         </p>
       </PageHead>
-      <div class="results" innerHTML={html} />
+      {/* The tables scroll sideways, so the keyboard has to reach them. */}
+      <div class="results" role="region" aria-label="Results" tabindex="0" innerHTML={html} />
     </div>
   );
 }
