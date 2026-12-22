@@ -2,9 +2,11 @@
 id: TASK-185
 title: 'Evals: harder tasks and setup variants'
 status: To Do
-assignee:
-  - Quasar
-created_date: '2026-10-10 02:29'
+assignee: []
+created_date: '2026-10-10T02:29:00Z'
+updated_date: '2026-12-22T03:53:59Z'
+field_updated_at:
+  assignee: '2026-12-22T03:53:59.202Z'
 labels:
   - evals
 dependencies: []

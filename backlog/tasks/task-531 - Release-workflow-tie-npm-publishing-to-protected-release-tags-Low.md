@@ -2,9 +2,11 @@
 id: TASK-531
 title: 'Release workflow: tie npm publishing to protected release tags (Low)'
 status: To Do
-assignee:
-  - '@Photon'
-created_date: '2026-10-23 18:09'
+assignee: []
+created_date: '2026-10-23T18:09:00Z'
+updated_date: '2026-12-22T03:55:39Z'
+field_updated_at:
+  assignee: '2026-12-22T03:55:39.547Z'
 labels:
   - security
 dependencies: []

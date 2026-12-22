@@ -1,12 +1,12 @@
 ---
+labels:
+  - architecture
+  - spec
 id: doc-1
 title: Lumiose architecture specification
 type: specification
 created_date: '2026-10-08 10:28'
 updated_date: '2026-10-25 00:55'
-tags:
-  - architecture
-  - spec
 ---
 # Lumiose architecture specification
 

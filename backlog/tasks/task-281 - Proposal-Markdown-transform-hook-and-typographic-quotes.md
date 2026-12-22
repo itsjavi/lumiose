@@ -2,10 +2,12 @@
 id: TASK-281
 title: 'Proposal: Markdown transform hook and typographic quotes'
 status: To Do
-assignee:
-  - '@Lux'
-created_date: '2026-10-14 03:30'
-updated_date: '2026-10-14 03:47'
+assignee: []
+created_date: '2026-10-14T03:30:00Z'
+updated_date: '2026-12-22T03:57:13Z'
+field_updated_at:
+  assignee: '2026-12-22T03:54:38.716Z'
+  content: '2026-12-22T03:57:13.702Z'
 labels:
   - proposal
   - content
@@ -24,3 +26,13 @@ Found in the itsjavi.com port to Lumiose 0.4.0 (the port's FINDINGS.md), gap 4. 
 <!-- AC:BEGIN -->
 - [ ] #1 A decision is recorded (and the docs say what Markdown cannot be extended with)
 <!-- AC:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-22T03:57:13Z
+
+> Do you approve this proposal? Nothing is built until you do.
+<!-- SECTION:QUESTIONS:END -->

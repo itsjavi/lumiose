@@ -2,9 +2,11 @@
 id: TASK-494
 title: Public port scorecards page at /benchmarks/ports/
 status: To Do
-assignee:
-  - '@Beacon'
-created_date: '2026-10-20 21:35'
+assignee: []
+created_date: '2026-10-20T21:35:00Z'
+updated_date: '2026-12-22T03:55:19Z'
+field_updated_at:
+  assignee: '2026-12-22T03:55:19.295Z'
 labels: []
 milestone: m-13
 dependencies:

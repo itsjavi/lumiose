@@ -2,9 +2,11 @@
 id: TASK-515
 title: Hydration cost of large prerendered SPA pages
 status: To Do
-assignee:
-  - '@Spark'
-created_date: '2026-10-21 05:59'
+assignee: []
+created_date: '2026-10-21T05:59:00Z'
+updated_date: '2026-12-22T03:55:24Z'
+field_updated_at:
+  assignee: '2026-12-22T03:55:24.156Z'
 labels:
   - performance
 milestone: m-13

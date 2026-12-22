@@ -1,12 +1,12 @@
 ---
+labels:
+  - architecture
+  - contract
 id: doc-2
 title: Compiler-runtime contract
 type: specification
 created_date: '2026-10-08 12:27'
 updated_date: '2026-10-25 00:55'
-tags:
-  - architecture
-  - contract
 ---
 # Compiler-runtime contract
 

@@ -2,9 +2,12 @@
 id: TASK-561
 title: 'Proposal: SVG icon sprites (site-kit or a Vite option) and the icons guide'
 status: To Do
-assignee:
-  - Lux
-created_date: '2026-10-24 15:34'
+assignee: []
+created_date: '2026-10-24T15:34:00Z'
+updated_date: '2026-12-22T03:57:16Z'
+field_updated_at:
+  assignee: '2026-12-22T03:56:04.524Z'
+  content: '2026-12-22T03:57:16.584Z'
 labels:
   - site-kit
   - docs
@@ -24,3 +27,13 @@ From a port (2026-10-24): icon-heavy lists use one hashed sprite file (imported 
 <!-- AC:BEGIN -->
 - [ ] #1 The user chose an approach (or declined), recorded in a decision or the guide
 <!-- AC:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-22T03:57:16Z
+
+> Do you approve this proposal? Nothing is built until you do.
+<!-- SECTION:QUESTIONS:END -->

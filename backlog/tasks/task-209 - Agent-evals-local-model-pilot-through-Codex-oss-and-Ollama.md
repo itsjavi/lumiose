@@ -2,9 +2,11 @@
 id: TASK-209
 title: 'Agent evals: local-model pilot through Codex --oss and Ollama'
 status: To Do
-assignee:
-  - Quasar
-created_date: '2026-10-10 22:41'
+assignee: []
+created_date: '2026-10-10T22:41:00Z'
+updated_date: '2026-12-22T03:54:14Z'
+field_updated_at:
+  assignee: '2026-12-22T03:54:14.072Z'
 labels:
   - evals
 milestone: m-5

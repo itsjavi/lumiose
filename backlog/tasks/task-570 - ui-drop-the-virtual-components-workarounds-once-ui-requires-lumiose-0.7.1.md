@@ -2,9 +2,11 @@
 id: TASK-570
 title: 'ui: drop the virtual components'' workarounds once ui requires lumiose 0.7.1'
 status: To Do
-assignee:
-  - Halo
-created_date: '2026-10-24 18:23'
+assignee: []
+created_date: '2026-10-24T18:23:00Z'
+updated_date: '2026-12-22T03:56:24Z'
+field_updated_at:
+  assignee: '2026-12-22T03:56:24.296Z'
 labels:
   - ui
 dependencies: []

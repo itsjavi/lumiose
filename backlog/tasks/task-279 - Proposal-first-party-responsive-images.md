@@ -2,10 +2,12 @@
 id: TASK-279
 title: 'Proposal: first-party responsive images'
 status: To Do
-assignee:
-  - '@Lux'
-created_date: '2026-10-14 03:30'
-updated_date: '2026-10-14 03:47'
+assignee: []
+created_date: '2026-10-14T03:30:00Z'
+updated_date: '2026-12-22T03:57:12Z'
+field_updated_at:
+  assignee: '2026-12-22T03:54:28.928Z'
+  content: '2026-12-22T03:57:12.971Z'
 labels:
   - proposal
   - images
@@ -25,3 +27,13 @@ Found in the itsjavi.com port to Lumiose 0.4.0 (the port's FINDINGS.md), gap 2. 
 <!-- AC:BEGIN -->
 - [ ] #1 A decision is recorded: a documented recipe, or a specified first-party API approved by the user
 <!-- AC:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-22T03:57:12Z
+
+> Do you approve this proposal? Nothing is built until you do.
+<!-- SECTION:QUESTIONS:END -->

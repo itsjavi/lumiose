@@ -2,9 +2,11 @@
 id: TASK-243
 title: 'Website: /evals page with the agent eval results'
 status: To Do
-assignee:
-  - Beacon
-created_date: '2026-10-11 04:21'
+assignee: []
+created_date: '2026-10-11T04:21:00Z'
+updated_date: '2026-12-22T03:54:18Z'
+field_updated_at:
+  assignee: '2026-12-22T03:54:18.973Z'
 labels:
   - site
   - evals

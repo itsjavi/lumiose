@@ -2,9 +2,11 @@
 id: TASK-516
 title: 'Dotmatrix: /learn/composing overflows sideways at 390 px'
 status: To Do
-assignee:
-  - '@Chime'
-created_date: '2026-10-21 06:00'
+assignee: []
+created_date: '2026-10-21T06:00:00Z'
+updated_date: '2026-12-22T03:55:29Z'
+field_updated_at:
+  assignee: '2026-12-22T03:55:29.245Z'
 labels: []
 dependencies: []
 priority: low

@@ -4,10 +4,12 @@ title: >-
   Proposal: warn on scoped descendant selectors that match through other files'
   elements
 status: To Do
-assignee:
-  - '@Lux'
-created_date: '2026-10-14 03:30'
-updated_date: '2026-10-23 08:17'
+assignee: []
+created_date: '2026-10-14T03:30:00Z'
+updated_date: '2026-12-22T03:57:14Z'
+field_updated_at:
+  assignee: '2026-12-22T03:54:43.935Z'
+  content: '2026-12-22T03:57:14.055Z'
 labels:
   - proposal
   - css
@@ -33,3 +35,13 @@ Found in the itsjavi.com port to Lumiose 0.4.0 (the port's FINDINGS.md), gap 5. 
 <!-- SECTION:NOTES:BEGIN -->
 Nova (2026-10-23), from the private-app port (TASK-492): a real bug from this. A card component's rule .card:hover .tile was scoped only on .tile, so the tiles of every card in a graph took their hover style (highlighted and scaled) whenever the pointer was over the graph's section, which another component also styles as .card. The port renamed its classes to unique ones. Scoping each compound, or at least each class of a descendant selector, would have prevented it.
 <!-- SECTION:NOTES:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-22T03:57:14Z
+
+> Do you approve this proposal? Nothing is built until you do.
+<!-- SECTION:QUESTIONS:END -->

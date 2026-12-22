@@ -2,9 +2,11 @@
 id: TASK-568
 title: attach next to a spread is dropped and rendered as an attribute
 status: To Do
-assignee:
-  - Photon
-created_date: '2026-10-24 17:02'
+assignee: []
+created_date: '2026-10-24T17:02:00Z'
+updated_date: '2026-12-22T03:56:19Z'
+field_updated_at:
+  assignee: '2026-12-22T03:56:19.374Z'
 labels:
   - compiler
   - bug

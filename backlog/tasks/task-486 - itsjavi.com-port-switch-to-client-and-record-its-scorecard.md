@@ -2,10 +2,11 @@
 id: TASK-486
 title: 'itsjavi.com port: switch to ?client and record its scorecard'
 status: In Progress
-assignee:
-  - '@Lux'
-created_date: '2026-10-20 21:22'
-updated_date: '2026-10-21 12:39'
+assignee: []
+created_date: '2026-10-20T21:22:00Z'
+updated_date: '2026-12-22T03:55:14Z'
+field_updated_at:
+  assignee: '2026-12-22T03:55:14.362Z'
 labels: []
 milestone: m-13
 dependencies:

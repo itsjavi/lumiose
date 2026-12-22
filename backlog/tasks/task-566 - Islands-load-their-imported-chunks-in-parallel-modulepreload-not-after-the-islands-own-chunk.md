@@ -4,10 +4,11 @@ title: >-
   Islands load their imported chunks in parallel (modulepreload), not after the
   island's own chunk
 status: In Progress
-assignee:
-  - Nova
-created_date: '2026-10-24 16:45'
-updated_date: '2026-10-24 18:32'
+assignee: []
+created_date: '2026-10-24T16:45:00Z'
+updated_date: '2026-12-22T03:56:14Z'
+field_updated_at:
+  assignee: '2026-12-22T03:56:14.304Z'
 labels:
   - vite
   - islands

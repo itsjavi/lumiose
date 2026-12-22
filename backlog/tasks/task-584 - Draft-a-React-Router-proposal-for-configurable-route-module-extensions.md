@@ -2,10 +2,11 @@
 id: TASK-584
 title: Draft a React Router proposal for configurable route module extensions
 status: To Do
-assignee:
-  - '@Lux'
-created_date: '2026-10-25 00:31'
-updated_date: '2026-10-25 00:40'
+assignee: []
+created_date: '2026-10-25T00:31:00Z'
+updated_date: '2026-12-22T03:56:34Z'
+field_updated_at:
+  assignee: '2026-12-22T03:56:34.991Z'
 labels:
   - proposal
   - stsx

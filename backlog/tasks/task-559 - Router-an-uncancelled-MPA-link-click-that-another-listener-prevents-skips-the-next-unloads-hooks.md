@@ -4,9 +4,11 @@ title: >-
   Router: an uncancelled MPA link click that another listener prevents skips the
   next unload's hooks
 status: To Do
-assignee:
-  - Spark
-created_date: '2026-10-24 12:19'
+assignee: []
+created_date: '2026-10-24T12:19:00Z'
+updated_date: '2026-12-22T03:55:54Z'
+field_updated_at:
+  assignee: '2026-12-22T03:55:54.704Z'
 labels:
   - router
 dependencies: []

@@ -4,9 +4,11 @@ title: >-
   Move ssg-travel-journal and ssr-bookshelf design tokens to CSS custom
   properties
 status: To Do
-assignee:
-  - '@Nova'
-created_date: '2026-10-25 02:33'
+assignee: []
+created_date: '2026-10-25T02:33:00Z'
+updated_date: '2026-12-22T03:56:40Z'
+field_updated_at:
+  assignee: '2026-12-22T03:56:40.359Z'
 labels:
   - docs
   - css

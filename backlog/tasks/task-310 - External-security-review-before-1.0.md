@@ -2,10 +2,12 @@
 id: TASK-310
 title: External security review before 1.0
 status: To Do
-assignee:
-  - '@Lux'
-created_date: '2026-10-15 04:02'
-updated_date: '2026-10-15 07:41'
+assignee: []
+created_date: '2026-10-15T04:02:00Z'
+updated_date: '2026-12-22T03:57:12Z'
+field_updated_at:
+  assignee: '2026-12-22T03:55:03.695Z'
+  content: '2026-12-22T03:57:12.243Z'
 labels:
   - security
   - needs-decision
@@ -35,3 +37,13 @@ Agreed with the user on 2026-10-15 (grilling session on adoption by developers u
 
 User decision, 2026-10-15 (parked decisions review): choose the reviewer closer to 1.0, so the review covers the code that ships as 1.0; the agent review before each minor release continues meanwhile.
 <!-- SECTION:NOTES:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-22T03:57:12Z
+
+> Which external reviewer should do the security review before 1.0?
+<!-- SECTION:QUESTIONS:END -->

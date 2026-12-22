@@ -2,10 +2,11 @@
 id: TASK-595
 title: First publish of the VS Code extension to the Marketplace and Open VSX
 status: To Do
-assignee:
-  - '@Lux'
-created_date: '2026-10-25 17:09'
-updated_date: '2026-10-25 18:36'
+assignee: []
+created_date: '2026-10-25T17:09:00Z'
+updated_date: '2026-12-22T03:56:45Z'
+field_updated_at:
+  assignee: '2026-12-22T03:56:45.504Z'
 labels: []
 dependencies:
   - TASK-594

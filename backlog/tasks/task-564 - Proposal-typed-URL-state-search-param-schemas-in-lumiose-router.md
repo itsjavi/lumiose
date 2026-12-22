@@ -2,9 +2,12 @@
 id: TASK-564
 title: 'Proposal: typed URL state (search param schemas) in lumiose/router'
 status: To Do
-assignee:
-  - Lux
-created_date: '2026-10-24 15:39'
+assignee: []
+created_date: '2026-10-24T15:39:00Z'
+updated_date: '2026-12-22T03:57:16Z'
+field_updated_at:
+  assignee: '2026-12-22T03:56:09.384Z'
+  content: '2026-12-22T03:57:16.947Z'
 labels:
   - proposal
 dependencies: []
@@ -179,3 +182,13 @@ For the user to decide:
 <!-- AC:BEGIN -->
 - [ ] #1 The user chose an API (or declined), recorded in a decision
 <!-- AC:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-22T03:57:16Z
+
+> Do you approve this proposal? Nothing is built until you do.
+<!-- SECTION:QUESTIONS:END -->

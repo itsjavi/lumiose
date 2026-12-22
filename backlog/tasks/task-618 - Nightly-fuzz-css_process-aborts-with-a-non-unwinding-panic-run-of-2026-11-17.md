@@ -3,16 +3,24 @@ id: TASK-618
 title: >-
   Nightly fuzz: css_process aborts with a non-unwinding panic (run of
   2026-11-17)
-status: In Progress
+status: Done
 assignee:
   - '@Halo'
 created_date: '2026-11-17T17:37:00Z'
-updated_date: '2026-11-17T17:52:00Z'
+updated_date: '2026-12-22T03:53:54Z'
+field_updated_at:
+  status: '2026-12-22T03:53:54.156Z'
+  content: '2026-12-22T03:53:54.156Z'
 labels: []
 dependencies: []
 references:
   - https://github.com/itsjavi/lumiose/actions/runs/44079590552
 ordinal: 610000
+workflow_history:
+  - at: '2026-12-22T03:53:54Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [3]}
 ---
 
 ## Description
@@ -25,7 +33,7 @@ The scheduled Fuzz run of 2026-11-17 (commit e2ca19d4, before the redesign commi
 <!-- AC:BEGIN -->
 - [x] #1 The crash is reproduced locally from the artifact and minimised
 - [x] #2 The cause is identified: Lumiose code in lumiose_css, or the CSS dependency (then reported upstream and guarded, as TASK-600 did for OXC)
-- [ ] #3 The input is added to the fuzz corpus or a regression test, and the css_process target passes a 10 minute run
+- [x] #3 The input is added to the fuzz corpus or a regression test, and the css_process target passes a 10 minute run
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -44,4 +52,6 @@ Lux, later on 2026-11-17 (user: check for an upstream duplicate first, and unblo
 - Limits: a declaration the value checks skip (descriptors in at-rules, vendor-prefixed names, values with an unresolved $ref) is not shielded and still falls back to LUM3014; names shorter than 3 characters cannot be shielded.
 - Evidence: test `a_declaration_that_panics_is_kept_as_written` (minified, with and without a source map, with a colliding custom property, two rules); the original 987-byte crash file replays without a panic escaping; `cargo test --workspace`, fmt and clippy pass.
 - Still open: the 10 minute css_process fuzz run (AC #3, second half): cargo-fuzz was not run locally, so the next nightly run is the confirmation.
+
+2026-12-22: criterion 3 is met. The nightly Fuzz runs of 2026-12-14 to 2026-12-21 all passed on a618905b, which has the fix; css_process runs for 600 s in each (latest: https://github.com/itsjavi/lumiose/actions/runs/50784422857). The regression tests are in crates/lumiose_css/tests/robustness.rs.
 <!-- SECTION:NOTES:END -->

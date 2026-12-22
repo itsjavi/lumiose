@@ -2,10 +2,12 @@
 id: TASK-615
 title: 'Redesign review: accessibility, both themes, and the identity outside the site'
 status: In Progress
-assignee:
-  - '@Lux'
+assignee: []
 created_date: '2026-11-17T12:29:00Z'
-updated_date: '2026-11-17T17:34:00Z'
+updated_date: '2026-12-22T03:57:08Z'
+field_updated_at:
+  assignee: '2026-12-22T03:56:56.009Z'
+  content: '2026-12-22T03:57:08.727Z'
 labels: []
 milestone: m-16
 dependencies:
@@ -56,3 +58,13 @@ Screenshots: backlog/assets/redesign/final-landing-dark.jpg, final-landing-light
 
 Lux, 2026-11-17: every other M16 task is Done (602 to 614, 617). Added after planning, at the user request: syntax colours restored in code (decision-90 amended), the dev tools restyled (TASK-617), icon glyphs of the UI theme written as CSS escapes. Open: AC #4 (the user signs off; nothing is pushed) and TASK-616 (manual logo checks). Open questions for the user are R1 to R6 in doc-10; one more from the review: the amber bars and row marker on /benchmarks are outside the accent list of decision-90 and were left.
 <!-- SECTION:NOTES:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-22T03:57:08Z
+
+> Do you sign off the black-and-white redesign (criterion 4)? It has been on the site since 2026-11-18. Signing off also confirms what was decided while you were away: the playground's error colour stays red (TASK-606), the docs follow the writing guide from the pilot (TASK-609), and the guides and coming-from pages keep their length because of their mapping tables (TASK-611).
+<!-- SECTION:QUESTIONS:END -->

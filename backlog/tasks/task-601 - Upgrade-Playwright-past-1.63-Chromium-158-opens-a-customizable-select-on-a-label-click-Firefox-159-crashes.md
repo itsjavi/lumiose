@@ -4,10 +4,11 @@ title: >-
   Upgrade Playwright past 1.63: Chromium 158 opens a customizable select on a
   label click, Firefox 159 crashes
 status: To Do
-assignee:
-  - Halo
+assignee: []
 created_date: '2026-11-10T16:56:00Z'
-updated_date: '2026-11-11T02:25:00Z'
+updated_date: '2026-12-22T03:56:50Z'
+field_updated_at:
+  assignee: '2026-12-22T03:56:50.547Z'
 labels:
   - ui
   - e2e

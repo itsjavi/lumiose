@@ -2,9 +2,12 @@
 id: TASK-545
 title: 'Proposal: per-component theme stylesheets in @lumiose/ui'
 status: To Do
-assignee:
-  - Lux
-created_date: '2026-10-23 20:57'
+assignee: []
+created_date: '2026-10-23T20:57:00Z'
+updated_date: '2026-12-22T03:57:15Z'
+field_updated_at:
+  assignee: '2026-12-22T03:55:49.666Z'
+  content: '2026-12-22T03:57:15.837Z'
 labels:
   - ui
   - proposal
@@ -23,3 +26,13 @@ From a port's @lumiose/ui pass (2026-10-23). The default theme is one stylesheet
 <!-- AC:BEGIN -->
 - [ ] #1 The user chose an approach (or declined), recorded in a decision
 <!-- AC:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-22T03:57:15Z
+
+> Do you approve this proposal? Nothing is built until you do.
+<!-- SECTION:QUESTIONS:END -->

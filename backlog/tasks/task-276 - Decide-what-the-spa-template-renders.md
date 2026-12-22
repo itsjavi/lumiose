@@ -2,9 +2,12 @@
 id: TASK-276
 title: Decide what the spa template renders
 status: To Do
-assignee:
-  - Lux
-created_date: '2026-10-14 00:31'
+assignee: []
+created_date: '2026-10-14T00:31:00Z'
+updated_date: '2026-12-22T03:57:10Z'
+field_updated_at:
+  assignee: '2026-12-22T03:54:24.024Z'
+  content: '2026-12-22T03:57:10.602Z'
 labels: []
 dependencies: []
 ordinal: 278000
@@ -20,3 +23,19 @@ Found by the pre-0.4.0 docs audit (TASK-275). The spa template (packages/create/
 <!-- AC:BEGIN -->
 - [ ] #1 The user's choice is recorded and the template, its tests and its three descriptions match it
 <!-- AC:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-22T03:57:10Z
+
+> What should the spa template render?
+>
+> - (a) Prerendered pages: a static deploy, a prerendered first paint, client routing.
+> - (b) `ssr = false`: a shell only.
+> - (c) Server rendering as now, plus the Node server.
+>
+> Recommendation: (a), as the TASK-275 audit suggested. The template is unchanged meanwhile.
+<!-- SECTION:QUESTIONS:END -->

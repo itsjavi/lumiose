@@ -1,12 +1,12 @@
 ---
+labels:
+  - checkpoint
+  - resume
 id: doc-3
 title: Checkpoint and resume guide
 type: guide
 created_date: '2026-10-08 16:56'
 updated_date: '2026-10-10 00:54'
-tags:
-  - checkpoint
-  - resume
 ---
 # Checkpoint and resume guide (2026-10-09, night)
 

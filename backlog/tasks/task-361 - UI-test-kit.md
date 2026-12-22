@@ -2,10 +2,12 @@
 id: TASK-361
 title: UI test kit
 status: To Do
-assignee:
-  - '@Beacon'
-created_date: '2026-10-15 16:46'
-updated_date: '2026-10-16 09:19'
+assignee: []
+created_date: '2026-10-15T16:46:00Z'
+updated_date: '2026-12-22T03:57:09Z'
+field_updated_at:
+  assignee: '2026-12-22T03:55:08.952Z'
+  content: '2026-12-22T03:57:09.996Z'
 labels:
   - ui
 milestone: m-12
@@ -131,3 +133,13 @@ For every component, check three things. It is announced with its role, its name
 
 2026-10-16 (user, TASK-400 review): the ui-browsers workflow runs on UI path changes, as built, and its script and variable names are approved. The screen reader pass is the user's, after Prism's TASK-386 review.
 <!-- SECTION:NOTES:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-22T03:57:09Z
+
+> Can you run the VoiceOver and NVDA pass? You chose on 2026-10-16 to do it yourself. The per-component checklist is in the notes, and it includes the announcements of Combobox's Empty and Status.
+<!-- SECTION:QUESTIONS:END -->

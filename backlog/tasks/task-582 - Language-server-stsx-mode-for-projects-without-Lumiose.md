@@ -2,10 +2,11 @@
 id: TASK-582
 title: Language server stsx mode for projects without Lumiose
 status: In Progress
-assignee:
-  - '@Beacon'
-created_date: '2026-10-25 00:31'
-updated_date: '2026-10-25 01:30'
+assignee: []
+created_date: '2026-10-25T00:31:00Z'
+updated_date: '2026-12-22T03:56:29Z'
+field_updated_at:
+  assignee: '2026-12-22T03:56:29.349Z'
 labels:
   - tooling
   - stsx

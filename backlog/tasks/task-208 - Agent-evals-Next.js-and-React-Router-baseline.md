@@ -2,10 +2,11 @@
 id: TASK-208
 title: 'Agent evals: Next.js and React Router baseline'
 status: To Do
-assignee:
-  - Quasar
-created_date: '2026-10-10 22:41'
-updated_date: '2026-10-15 04:20'
+assignee: []
+created_date: '2026-10-10T22:41:00Z'
+updated_date: '2026-12-22T03:54:09Z'
+field_updated_at:
+  assignee: '2026-12-22T03:54:09.224Z'
 labels:
   - evals
   - positioning

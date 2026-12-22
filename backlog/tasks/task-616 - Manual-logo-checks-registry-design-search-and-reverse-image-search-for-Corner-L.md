@@ -4,10 +4,12 @@ title: >-
   Manual logo checks: registry design search and reverse image search for Corner
   L
 status: To Do
-assignee:
-  - '@Lux'
+assignee: []
 created_date: '2026-11-17T12:52:00Z'
-updated_date: '2026-11-17T13:06:00Z'
+updated_date: '2026-12-22T03:57:09Z'
+field_updated_at:
+  assignee: '2026-12-22T03:57:02.318Z'
+  content: '2026-12-22T03:57:09.366Z'
 labels:
   - needs-decision
 milestone: m-16
@@ -38,3 +40,15 @@ TASK-603 could only search the open web. Before the Corner L mark is final, a pe
 <!-- SECTION:NOTES:BEGIN -->
 Also for the user (from TASK-613): the default UI theme has no red. --lu-destructive defaults to the text colour, so a destructive button looks like a primary one. Confirm, or ask for a distinct destructive look.
 <!-- SECTION:NOTES:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-22T03:57:09Z
+
+> Keep, adjust or replace the Corner L mark once the manual checks are done? Recommendation: keep it if the checks find nothing similar.
+>
+> Separately, should the default UI theme give destructive and invalid states a red (TASK-613)? Recommendation: no, keep plain black and white with the override documented, as it is now.
+<!-- SECTION:QUESTIONS:END -->

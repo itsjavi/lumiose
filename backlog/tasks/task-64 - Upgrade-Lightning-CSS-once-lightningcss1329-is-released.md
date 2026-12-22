@@ -2,9 +2,11 @@
 id: TASK-64
 title: Upgrade Lightning CSS once lightningcss#1329 is released
 status: To Do
-assignee:
-  - '@Halo'
-created_date: '2026-10-08 16:05'
+assignee: []
+created_date: '2026-10-08T16:05:00Z'
+updated_date: '2026-12-22T03:57:08Z'
+field_updated_at:
+  assignee: '2026-12-22T03:57:08.179Z'
 labels: []
 milestone: m-7
 dependencies:
