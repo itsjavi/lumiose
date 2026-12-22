@@ -40,6 +40,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # GitHub's Windows runners have the checkout on D: and the temp directory on C:. Vite serves a
+      # /@fs/ URL from the current drive, so the tests' fixtures in the temp directory got a 404
+      # there, whatever the test checked. The runner's own temp directory is on the checkout's drive.
+      - name: Temp directory on the checkout's drive
+        if: runner.os == 'Windows'
+        shell: bash
+        run: printf 'TEMP=%s\nTMP=%s\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >> "$GITHUB_ENV"
+
       # rust-toolchain.toml selects the toolchain (with rustfmt and clippy).
       - name: Rust toolchain
         run: rustup toolchain install
