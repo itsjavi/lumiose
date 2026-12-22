@@ -23,4 +23,3 @@ oxc_span.workspace = true
 oxc_syntax.workspace = true
 oxc_transformer.workspace = true
 serde = { workspace = true, optional = true }
-

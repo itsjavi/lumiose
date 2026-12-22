@@ -55,6 +55,7 @@ import {
   type RouteMode,
 } from "lumiose/internal/app/routes/manifest.ts";
 import type { RequestHandler, TrailingSlash } from "lumiose/internal/app/server/handler.ts";
+import { allowInBrowser } from "../../fs-access.ts";
 import { STYLESHEETS_LOADED } from "lumiose/internal/app/server/stylesheets.ts";
 import {
   RejectedRequest,
@@ -323,6 +324,7 @@ export function lumioseDev(options: LumioseDevOptions = {}): Plugin {
     const entries = current.document === undefined ? files : [current.document, ...files];
     const linked = stylesheets(entries);
     for (const mod of linked) {
+      if (mod.id !== null) allowInBrowser(server.environments.client, mod.id);
       const href = base + mod.url.slice(1);
       html += `<link rel="stylesheet" href="${escapeAttr(href)}" data-vite-dev-id="${escapeAttr(mod.id ?? mod.url)}">`;
     }
@@ -673,6 +675,7 @@ function islandModuleUrl(base: string, module: string, server: ViteDevServer): s
   const specifier = islandModules(server.config).get(module);
   if (specifier === undefined) return module;
   if (!ABSOLUTE_ID.test(specifier)) return `${base}@id/${specifier}`;
+  allowInBrowser(server.environments.client, specifier);
   const url = `${base}@fs/${specifier.replace(/^\//, "")}`;
   return JS_MODULE.test(specifier) ? url : withImportQuery(url);
 }

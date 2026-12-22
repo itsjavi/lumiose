@@ -13,6 +13,7 @@
     ".next-router/",
     ".vscode/",
     "assets/",
+    "**/*.astro",
     "**/fixtures/**",
     "**/__fixtures__/**",
     "target/"

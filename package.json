@@ -27,13 +27,13 @@
     "@lumiose/cli": "workspace:*",
     "@types/node": "^24.19.1",
     "happy-dom": "^21.0.4",
-    "oxfmt": "^0.78.0",
-    "oxlint": "^1.93.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=24"
   },
-  "packageManager": "pnpm@11.28.11"
+  "packageManager": "pnpm@11.29.1"
 }
