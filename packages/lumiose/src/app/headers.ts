@@ -58,15 +58,35 @@ function segments(path: string): string[] {
   return path.split("/").filter((segment) => segment !== "");
 }
 
+/**
+ * Glob matching without backtracking past the last `**`: on a mismatch, that `**` takes one more
+ * segment. An earlier `**` never needs to take more, so the time stays below the pattern's length
+ * times the path's, which the client chooses.
+ */
 function matches(pattern: readonly string[], path: readonly string[]): boolean {
-  if (pattern.length === 0) return path.length === 0;
-  const [head, ...rest] = pattern;
-  if (head === "**") {
-    for (let i = 0; i <= path.length; i++) if (matches(rest, path.slice(i))) return true;
-    return false;
+  let p = 0;
+  let i = 0;
+  /** After the last `**` seen, and where the segments after it start in the path. */
+  let resume = -1;
+  let from = 0;
+  while (i < path.length) {
+    const segment = pattern[p];
+    if (segment === "**") {
+      resume = ++p;
+      from = i;
+      if (resume === pattern.length) return true;
+    } else if (segment !== undefined && (segment === "*" || segment === path[i])) {
+      p++;
+      i++;
+    } else if (resume !== -1) {
+      p = resume;
+      i = ++from;
+    } else {
+      return false;
+    }
   }
-  if (path.length === 0) return false;
-  return (head === "*" || head === path[0]) && matches(rest, path.slice(1));
+  while (pattern[p] === "**") p++;
+  return p === pattern.length;
 }
 
 /** The path of a request URL below `base` (`/sub/a?x` → `/a`); undefined outside it. */

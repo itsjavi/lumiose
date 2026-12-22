@@ -60,3 +60,25 @@ describe("default headers (decision-29)", () => {
     );
   });
 });
+
+describe("matching long paths", () => {
+  const rule = (path: string) => [{ path, headers: { "x-a": "1" } }];
+  const hit = (pattern: string, path: string) => headersFor(rule(pattern), path)["x-a"] === "1";
+
+  it("matches `**` anywhere in a pattern", () => {
+    expect(hit("/**/a/**/b", "/x/a/y/a/z/b")).toBe(true);
+    expect(hit("/**/a/**/b", "/a/b")).toBe(true);
+    expect(hit("/**/a/**/b", "/a/b/c")).toBe(false);
+    expect(hit("/**/a/*/c", "/a/a/b/c")).toBe(true);
+    expect(hit("/a/**/**", "/a")).toBe(true);
+    expect(hit("/a/**", "/b/a")).toBe(false);
+    expect(hit("/*", "/")).toBe(false);
+  });
+
+  it("takes time in proportion to the path, whatever the pattern", () => {
+    const path = "/a".repeat(8000);
+    const started = performance.now();
+    for (const pattern of ["/**", "/**/b", "/**/a/**/b", "/**/a/**/a/**/b"]) hit(pattern, path);
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+});
