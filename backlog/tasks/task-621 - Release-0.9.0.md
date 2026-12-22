@@ -4,10 +4,10 @@ title: Release 0.9.0
 status: Done
 assignee: []
 created_date: '2026-12-22T15:18:47Z'
-updated_date: '2026-12-22T17:11:05Z'
+updated_date: '2026-12-22T22:18:28Z'
 field_updated_at:
   status: '2026-12-22T17:11:05.086Z'
-  content: '2026-12-22T17:11:05.086Z'
+  content: '2026-12-22T22:18:28.458Z'
 labels: []
 dependencies: []
 priority: high
@@ -50,5 +50,7 @@ The fullstack, js-framework-benchmark and SSR results were rerun on 0.9.0 with t
 
 The first CI run of the release commit failed on Windows only: the new test expected 403, but the runner's temp directory was on another drive and Vite answered 404. 5755c36f moves the temp directory to the checkout's drive.
 
-Open: the GitHub security advisory for the two dev server holes is drafted and not published. The compiler scanner's changes since v0.8.1 were not reviewed in depth.
+Open: the compiler scanner's changes since v0.8.1 were not reviewed in depth.
+
+Update: the security advisory is published as GHSA-rr26-hjjv-937w (@lumiose/vite 0.5.0 to 0.8.1, @lumiose/stsx 0.8.0 to 0.8.1, moderate). No CVE was requested.
 <!-- SECTION:FINAL_SUMMARY:END -->
