@@ -219,14 +219,26 @@ export async function historyGo(
       const [x, y] = (entry === undefined ? undefined : state?.positions.get(entry)) ?? [0, 0];
       scrollTo(x, y);
     } else {
-      const id = decodeURIComponent(url.hash.slice(1));
-      const anchor = id === "" ? null : document.getElementById(id);
+      const anchor = fragmentTarget(url.hash.slice(1));
       if (anchor !== null) anchor.scrollIntoView();
       else scrollTo(0, 0);
     }
   }
   if (!keepFocus && !focused) resetFocus();
   navigation.done(true);
+}
+
+/** The element a URL fragment names: by its text as written, else decoded, as browsers look it up. */
+function fragmentTarget(fragment: string): Element | null {
+  if (fragment === "") return null;
+  const element = document.getElementById(fragment);
+  if (element !== null) return element;
+  try {
+    return document.getElementById(decodeURIComponent(fragment));
+  } catch {
+    // Not an escape (`#100%`): it names no other element.
+    return null;
+  }
 }
 
 /**
