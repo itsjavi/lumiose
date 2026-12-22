@@ -26,6 +26,11 @@ describe("parseCookieHeader", () => {
       ),
     ).toEqual({ a: "1", b: "two words", c: "%E0%A4%A", d: "x=y" });
     expect(parseCookieHeader(null).size).toBe(0);
+    // Browsers strip spaces and tabs only: another blank is part of another cookie's name.
+    expect([...parseCookieHeader("\u00a0__Host-id=other; \t__Host-id = mine ").entries()]).toEqual([
+      ["\u00a0__Host-id", "other"],
+      ["__Host-id", "mine"],
+    ]);
   });
 });
 
@@ -52,6 +57,9 @@ describe("serializeCookie", () => {
     expect(() => serializeCookie("bad name", "1")).toThrow(TypeError);
     expect(() => serializeCookie("x", "1", { path: "/a;b" })).toThrow(TypeError);
     expect(() => serializeCookie("x", "1", { maxAge: Number.NaN })).toThrow(TypeError);
+    expect(() => serializeCookie("x", "1", { sameSite: "lax; Domain=a.test" as never })).toThrow(
+      TypeError,
+    );
   });
 });
 
