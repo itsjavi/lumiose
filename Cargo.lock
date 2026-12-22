@@ -869,7 +869,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "lumiose_compiler"
-version = "0.8.1"
+version = "0.9.0"
 dependencies = [
  "lumiose_css",
  "oxc_allocator",
@@ -888,7 +888,7 @@ dependencies = [
 
 [[package]]
 name = "lumiose_content"
-version = "0.8.1"
+version = "0.9.0"
 dependencies = [
  "comrak",
  "html5ever",
@@ -897,7 +897,7 @@ dependencies = [
 
 [[package]]
 name = "lumiose_css"
-version = "0.8.1"
+version = "0.9.0"
 dependencies = [
  "lightningcss",
  "parcel_sourcemap",
@@ -905,7 +905,7 @@ dependencies = [
 
 [[package]]
 name = "lumiose_napi"
-version = "0.8.1"
+version = "0.9.0"
 dependencies = [
  "lumiose_compiler",
  "lumiose_content",
@@ -918,7 +918,7 @@ dependencies = [
 
 [[package]]
 name = "lumiose_svg"
-version = "0.8.1"
+version = "0.9.0"
 dependencies = [
  "cssparser",
  "lumiose_compiler",
@@ -927,7 +927,7 @@ dependencies = [
 
 [[package]]
 name = "lumiose_wasm"
-version = "0.8.1"
+version = "0.9.0"
 dependencies = [
  "getrandom 0.3.4",
  "lumiose_compiler",

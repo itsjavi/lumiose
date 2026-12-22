@@ -9,9 +9,21 @@ const { readFileSync } = require("fs");
 let nativeBinding = null;
 // Which artifact actually loaded. The WASI fallback chain overwrites it with
 // the flavor it resolved; the late native retry below leaves it alone because
-// it only runs while no WASI candidate has been loaded.
+// it only runs while no WASI candidate has been loaded. The take-over check
+// after the load-failure block can also set it.
 let __napiLoadedBindingTarget = "native";
+// What this loader's own `requireNative()` calls returned. The check after
+// the load-failure block compares it with `nativeBinding` to tell a binding
+// this loader loaded from one that code outside it put in its place.
+let __napiRequiredNativeBinding = null;
 const loadErrors = [];
+const __napiStripBuildMetadata = (version) => {
+  if (typeof version !== "string") {
+    return version;
+  }
+  const plusIndex = version.indexOf("+");
+  return plusIndex > 0 ? version.slice(0, plusIndex) : version;
+};
 
 const isMusl = () => {
   let musl = false;
@@ -96,12 +108,12 @@ function requireNative() {
         const bindingPackageVersion =
           require("@lumiose/compiler-android-arm64/package.json").version;
         if (
-          bindingPackageVersion !== "0.8.1" &&
+          __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
         ) {
           throw new Error(
-            `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+            `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
           );
         }
         return binding;
@@ -119,12 +131,12 @@ function requireNative() {
         const bindingPackageVersion =
           require("@lumiose/compiler-android-arm-eabi/package.json").version;
         if (
-          bindingPackageVersion !== "0.8.1" &&
+          __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
         ) {
           throw new Error(
-            `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+            `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
           );
         }
         return binding;
@@ -154,12 +166,12 @@ function requireNative() {
           const bindingPackageVersion =
             require("@lumiose/compiler-win32-x64-gnu/package.json").version;
           if (
-            bindingPackageVersion !== "0.8.1" &&
+            __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
           ) {
             throw new Error(
-              `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+              `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
             );
           }
           return binding;
@@ -177,12 +189,12 @@ function requireNative() {
           const bindingPackageVersion =
             require("@lumiose/compiler-win32-x64-msvc/package.json").version;
           if (
-            bindingPackageVersion !== "0.8.1" &&
+            __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
           ) {
             throw new Error(
-              `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+              `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
             );
           }
           return binding;
@@ -201,12 +213,12 @@ function requireNative() {
         const bindingPackageVersion =
           require("@lumiose/compiler-win32-ia32-msvc/package.json").version;
         if (
-          bindingPackageVersion !== "0.8.1" &&
+          __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
         ) {
           throw new Error(
-            `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+            `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
           );
         }
         return binding;
@@ -224,12 +236,12 @@ function requireNative() {
         const bindingPackageVersion =
           require("@lumiose/compiler-win32-arm64-msvc/package.json").version;
         if (
-          bindingPackageVersion !== "0.8.1" &&
+          __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
         ) {
           throw new Error(
-            `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+            `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
           );
         }
         return binding;
@@ -250,12 +262,12 @@ function requireNative() {
       const bindingPackageVersion =
         require("@lumiose/compiler-darwin-universal/package.json").version;
       if (
-        bindingPackageVersion !== "0.8.1" &&
+        __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
         process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
         process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
       ) {
         throw new Error(
-          `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+          `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
         );
       }
       return binding;
@@ -272,12 +284,12 @@ function requireNative() {
         const binding = require("@lumiose/compiler-darwin-x64");
         const bindingPackageVersion = require("@lumiose/compiler-darwin-x64/package.json").version;
         if (
-          bindingPackageVersion !== "0.8.1" &&
+          __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
         ) {
           throw new Error(
-            `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+            `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
           );
         }
         return binding;
@@ -295,12 +307,12 @@ function requireNative() {
         const bindingPackageVersion =
           require("@lumiose/compiler-darwin-arm64/package.json").version;
         if (
-          bindingPackageVersion !== "0.8.1" &&
+          __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
         ) {
           throw new Error(
-            `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+            `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
           );
         }
         return binding;
@@ -321,12 +333,12 @@ function requireNative() {
         const binding = require("@lumiose/compiler-freebsd-x64");
         const bindingPackageVersion = require("@lumiose/compiler-freebsd-x64/package.json").version;
         if (
-          bindingPackageVersion !== "0.8.1" &&
+          __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
         ) {
           throw new Error(
-            `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+            `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
           );
         }
         return binding;
@@ -344,12 +356,35 @@ function requireNative() {
         const bindingPackageVersion =
           require("@lumiose/compiler-freebsd-arm64/package.json").version;
         if (
-          bindingPackageVersion !== "0.8.1" &&
+          __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
         ) {
           throw new Error(
-            `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+            `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+          );
+        }
+        return binding;
+      } catch (e) {
+        loadErrors.push(e);
+      }
+    } else if (process.arch === "ppc64") {
+      try {
+        return require("./compiler.freebsd-ppc64.node");
+      } catch (e) {
+        loadErrors.push(e);
+      }
+      try {
+        const binding = require("@lumiose/compiler-freebsd-ppc64");
+        const bindingPackageVersion =
+          require("@lumiose/compiler-freebsd-ppc64/package.json").version;
+        if (
+          __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
+          process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
+          process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
+        ) {
+          throw new Error(
+            `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
           );
         }
         return binding;
@@ -372,12 +407,12 @@ function requireNative() {
           const bindingPackageVersion =
             require("@lumiose/compiler-linux-x64-musl/package.json").version;
           if (
-            bindingPackageVersion !== "0.8.1" &&
+            __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
           ) {
             throw new Error(
-              `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+              `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
             );
           }
           return binding;
@@ -395,12 +430,12 @@ function requireNative() {
           const bindingPackageVersion =
             require("@lumiose/compiler-linux-x64-gnu/package.json").version;
           if (
-            bindingPackageVersion !== "0.8.1" &&
+            __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
           ) {
             throw new Error(
-              `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+              `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
             );
           }
           return binding;
@@ -420,12 +455,12 @@ function requireNative() {
           const bindingPackageVersion =
             require("@lumiose/compiler-linux-arm64-musl/package.json").version;
           if (
-            bindingPackageVersion !== "0.8.1" &&
+            __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
           ) {
             throw new Error(
-              `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+              `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
             );
           }
           return binding;
@@ -443,12 +478,12 @@ function requireNative() {
           const bindingPackageVersion =
             require("@lumiose/compiler-linux-arm64-gnu/package.json").version;
           if (
-            bindingPackageVersion !== "0.8.1" &&
+            __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
           ) {
             throw new Error(
-              `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+              `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
             );
           }
           return binding;
@@ -468,12 +503,12 @@ function requireNative() {
           const bindingPackageVersion =
             require("@lumiose/compiler-linux-arm-musleabihf/package.json").version;
           if (
-            bindingPackageVersion !== "0.8.1" &&
+            __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
           ) {
             throw new Error(
-              `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+              `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
             );
           }
           return binding;
@@ -491,12 +526,12 @@ function requireNative() {
           const bindingPackageVersion =
             require("@lumiose/compiler-linux-arm-gnueabihf/package.json").version;
           if (
-            bindingPackageVersion !== "0.8.1" &&
+            __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
           ) {
             throw new Error(
-              `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+              `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
             );
           }
           return binding;
@@ -516,12 +551,12 @@ function requireNative() {
           const bindingPackageVersion =
             require("@lumiose/compiler-linux-loong64-musl/package.json").version;
           if (
-            bindingPackageVersion !== "0.8.1" &&
+            __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
           ) {
             throw new Error(
-              `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+              `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
             );
           }
           return binding;
@@ -539,12 +574,12 @@ function requireNative() {
           const bindingPackageVersion =
             require("@lumiose/compiler-linux-loong64-gnu/package.json").version;
           if (
-            bindingPackageVersion !== "0.8.1" &&
+            __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
           ) {
             throw new Error(
-              `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+              `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
             );
           }
           return binding;
@@ -564,12 +599,12 @@ function requireNative() {
           const bindingPackageVersion =
             require("@lumiose/compiler-linux-riscv64-musl/package.json").version;
           if (
-            bindingPackageVersion !== "0.8.1" &&
+            __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
           ) {
             throw new Error(
-              `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+              `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
             );
           }
           return binding;
@@ -587,12 +622,12 @@ function requireNative() {
           const bindingPackageVersion =
             require("@lumiose/compiler-linux-riscv64-gnu/package.json").version;
           if (
-            bindingPackageVersion !== "0.8.1" &&
+            __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
             process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
           ) {
             throw new Error(
-              `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+              `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
             );
           }
           return binding;
@@ -611,12 +646,12 @@ function requireNative() {
         const bindingPackageVersion =
           require("@lumiose/compiler-linux-ppc64-gnu/package.json").version;
         if (
-          bindingPackageVersion !== "0.8.1" &&
+          __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
         ) {
           throw new Error(
-            `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+            `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
           );
         }
         return binding;
@@ -634,12 +669,12 @@ function requireNative() {
         const bindingPackageVersion =
           require("@lumiose/compiler-linux-s390x-gnu/package.json").version;
         if (
-          bindingPackageVersion !== "0.8.1" &&
+          __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
         ) {
           throw new Error(
-            `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+            `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
           );
         }
         return binding;
@@ -661,12 +696,12 @@ function requireNative() {
         const bindingPackageVersion =
           require("@lumiose/compiler-openharmony-arm64/package.json").version;
         if (
-          bindingPackageVersion !== "0.8.1" &&
+          __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
         ) {
           throw new Error(
-            `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+            `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
           );
         }
         return binding;
@@ -684,12 +719,12 @@ function requireNative() {
         const bindingPackageVersion =
           require("@lumiose/compiler-openharmony-x64/package.json").version;
         if (
-          bindingPackageVersion !== "0.8.1" &&
+          __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
         ) {
           throw new Error(
-            `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+            `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
           );
         }
         return binding;
@@ -707,12 +742,12 @@ function requireNative() {
         const bindingPackageVersion =
           require("@lumiose/compiler-openharmony-arm/package.json").version;
         if (
-          bindingPackageVersion !== "0.8.1" &&
+          __napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1" &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK &&
           process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== "0"
         ) {
           throw new Error(
-            `Native binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+            `Native binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
           );
         }
         return binding;
@@ -771,6 +806,7 @@ const forceWasi =
 
 if (!forceWasi) {
   nativeBinding = requireNative();
+  __napiRequiredNativeBinding = nativeBinding;
 }
 
 if (!nativeBinding || forceWasi) {
@@ -854,9 +890,9 @@ if (!nativeBinding || forceWasi) {
         ) {
           const bindingPackageVersion =
             require("@lumiose/compiler-wasm32-wasi/package.json").version;
-          if (bindingPackageVersion !== "0.8.1") {
+          if (__napiStripBuildMetadata(bindingPackageVersion) !== "0.8.1") {
             throw new Error(
-              `WASI binding package version mismatch, expected 0.8.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
+              `WASI binding package version mismatch, expected 0.9.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`,
             );
           }
         }
@@ -876,6 +912,7 @@ if (!nativeBinding || forceWasi) {
   }
   if (!wasiBindingLoaded && forceWasi && !forceWasiError && !__napiWasiFlavorRequested) {
     nativeBinding = requireNative();
+    __napiRequiredNativeBinding = nativeBinding;
   }
   if ((forceWasiError || __napiWasiFlavorRequested) && !wasiBindingLoaded) {
     const error = new Error(
@@ -901,6 +938,37 @@ if (!nativeBinding) {
     throw error;
   }
   throw new Error(`Failed to load native binding`);
+}
+
+// A package can patch its own fallback in front of the load-failure check
+// above, e.g. a WebContainer download through `napi-postinstall/fallback`.
+// That fallback swaps `nativeBinding` for a generated WASI loader, which has
+// already stamped its own flavor, while the target above still says 'native'.
+// Take that flavor over, or the CommonJS stamp throws a conflict and the ESM
+// export reports the wrong artifact. Three limits keep the conflict check:
+// - only a binding this loader did not load itself, so a native addon whose
+//   `#[napi(module_exports)]` hook claims the name is still rejected;
+// - only an own data property, read through its descriptor, so no addon
+//   getter runs here, and it must read back the same, as the stamp reads it;
+// - only a flavor in `__napiWasiFlavors`, the ones this loader's own WASI
+//   chain can report ('wasm32-wasi' for a package without a WASI target).
+// This is metadata and never fails a load: a throwing Proxy trap keeps 'native'.
+if (__napiLoadedBindingTarget === "native" && nativeBinding !== __napiRequiredNativeBinding) {
+  try {
+    const __napiBindingTargetDescriptor = Object.getOwnPropertyDescriptor(
+      nativeBinding,
+      "__napiBindingTarget",
+    );
+    if (
+      __napiBindingTargetDescriptor &&
+      __napiWasiFlavors.indexOf(__napiBindingTargetDescriptor.value) !== -1 &&
+      nativeBinding.__napiBindingTarget === __napiBindingTargetDescriptor.value
+    ) {
+      __napiLoadedBindingTarget = __napiBindingTargetDescriptor.value;
+    }
+  } catch {
+    // keep 'native'
+  }
 }
 
 const {

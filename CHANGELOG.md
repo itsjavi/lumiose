@@ -2,6 +2,52 @@
 
 All Lumiose packages share one version, except those released outside lockstep (@lumiose/ui), which keep their own changelog in their directory.
 
+## 0.9.0 (2026-12-22)
+
+### Features
+
+- **site:** show the measured framework versions on the benchmark pages (539c8fc5)
+- **vite:** dev inspector in the new identity, with the Corner L logo (TASK-617) (1c30782b)
+- **site-kit:** syntax colours are back in code blocks and on the landing (user, 2026-11-17) (ff6de885)
+- **web:** the landing is a hero with live code, four rows, a UI strip and a closing box (TASK-607) (293c5d62)
+- **web:** /ui opens on a gallery of every component, and a component page leads with its preview, usage and props (TASK-614) (f9fe504a)
+- **web:** docs sections set words beside their code, with a step bar on step pages (TASK-608) (6e1a28c5)
+- **web:** benchmarks, showcase, playground and 404 in the black-and-white look, with the stack table on /benchmarks (TASK-606) (637c1a87)
+- **web:** favicon and Open Graph images in the Corner L identity (TASK-605) (2f782328)
+- **web:** beams of light behind every page replace the WebGL light field (TASK-605) (c26d4dc3)
+- **site-kit:** components in the black-and-white look, with the Corner L logo (TASK-604) (ddcb9d97)
+- **site-kit:** tokens in the black-and-white identity, with a contrast test (TASK-602) (6ad9886b)
+
+### Fixes
+
+- **vite,stsx:** a file a browser names with ?client or ?raw stays behind server.fs.allow (e7265e97)
+- start TypeScript 7.1 in the language server, and two browser bugs (#5) (04ccf278)
+- request and response hardening from the framework advisory review (#3) (bec92512)
+- **adapter-vercel:** @vercel/nft 1.11.6, which clears the glob and minimatch advisories (12d16292)
+- **css:** a declaration that makes Lightning CSS panic is kept as written (TASK-618) (d044db19)
+- **css:** a Lightning CSS panic in the value checks no longer escapes process (TASK-618) (d05ed1c4)
+- **web:** the search field uses the shared focus ring, and demo links and the gallery arrow take the text colour (TASK-615) (96ea0050)
+- **site-kit:** the header keeps 85% of the page background; the site drops its override and its skip link is no longer amber (TASK-615) (b002af52)
+- **web:** the landing's hero starts at the top of the code panel, with less room above (TASK-607) (197f9093)
+- **web:** the header keeps 85% of the background, so its links hold 4.5:1 over content scrolling under it (TASK-605) (d95a610c)
+- **web:** the sidebar's current-page dot is drawn, so it stays out of the link's name (TASK-608) (135c8865)
+- **web:** the /ui title breaks at 320 px and the props link is a 24 px target, with the section's contributing notes (TASK-614) (42ecc27d)
+- **web:** a demo beside words cannot widen a phone's page; sidebar links are 24 px tall (TASK-608) (0fc6808b)
+- **web:** the landing's proof numbers follow the theme; screenshots of the shell (TASK-605) (98e654bc)
+- **compiler:** LUM1010 bounds nested '<' speculation so OXC parses in bounded time (TASK-600) (03861868)
+- **compiler,css:** bound the scanner's ref-order check and catch Lightning CSS panics (TASK-599) (6a7d44f7)
+
+### Scale
+
+The large-app benchmark (1,500 routes, 5,000 components), working tree against v0.8.1 (93ba262d), medians of 3 rounds on Apple M1 Max (10 cores, 32 GB, darwin 27.0.0 arm64, Node v26.15.1). The release gate stops at a ratio above 1.2.
+
+| Metric | Previous | This release | Ratio |
+| ------ | -------- | ------------ | ----- |
+| Production build (ms) | 29021.5 | 27558.3 | 0.950 |
+| Dev cold start (ms) | 967.2 | 977.7 | 1.011 |
+| HMR latency (ms) | 79.9 | 82.8 | 1.037 |
+| Server memory, peak RSS (MB) | 492.1 | 498.8 | 1.014 |
+
 ## 0.8.1 (2026-10-25)
 
 ### Features
