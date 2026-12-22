@@ -1522,8 +1522,6 @@ fn scoped_styles_choose_the_markers() {
     assert!(css.contains(&format!(".card:where(.app-{card})")), "{css}");
 }
 
-/// oxc reads a `<` as type arguments first and parses the text again when that fails, so nested
-/// readings double its parse time: this valid file took 48 s before the limit (TASK-600).
 /// Two nightly fuzz runs of `compile_client` timed out on inputs like this one: several `<` in each
 /// bracket multiplied the parses that `depth::MAX_SPECULATION` allows. OXC 0.160 parses each once.
 #[test]
@@ -1544,6 +1542,8 @@ fn many_less_than_signs_in_nested_brackets_compile_quickly() {
     assert!(started.elapsed() < std::time::Duration::from_secs(2));
 }
 
+/// oxc reads a `<` as type arguments first and parses the text again when that fails, so nested
+/// readings double its parse time: this valid file took 48 s before the limit (TASK-600).
 #[test]
 fn lum1010_bounds_nested_speculative_type_arguments() {
     let source = format!(
