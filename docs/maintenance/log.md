@@ -22,19 +22,42 @@ One entry per weekly maintenance run, newest first. Read [Pins](#pins) before up
 
 ## Areas reviewed
 
-| Area                                                                                                   | Last reviewed |
-| ------------------------------------------------------------------------------------------------------ | ------------- |
-| `packages/lumiose/src/app/server`: handler, body limits, cookies, CSRF, CSP, static files, Node bridge | 2026-12-22    |
-| `packages/lumiose/src/server`: escaping, attributes, serialization, strict styles                      | 2026-12-22    |
-| `packages/lumiose/src/app/routes`, `app/headers.ts`, `app/i18n`                                        | 2026-12-22    |
-| `packages/adapter-*`, `packages/vite/src/app/production/prerender.ts`                                  | 2026-12-22    |
-| `crates/lumiose_compiler`: parsing limits only                                                         | 2026-12-22    |
-| `packages/lumiose/src/core` and `dom` (reactive core, hydration)                                       | not yet       |
-| `packages/lumiose/src/app/router`, `app/cache`, `app/actions` in the browser                           | not yet       |
-| `packages/vite/src` beyond the dev server's file access and prerendering                               | not yet       |
-| `crates/lumiose_css`, `lumiose_svg`, `lumiose_content`, codegen                                        | not yet       |
-| `packages/cli`, `language-server`, `eslint-plugin`, `prettier-plugin`, `create`, `vscode`              | not yet       |
-| `packages/ui`, `packages/query`, `packages/stsx`                                                       | not yet       |
+| Area                                                                                                   | Last reviewed           |
+| ------------------------------------------------------------------------------------------------------ | ----------------------- |
+| `packages/lumiose/src/app/server`: handler, body limits, cookies, CSRF, CSP, static files, Node bridge | 2026-12-22              |
+| `packages/lumiose/src/server`: escaping, attributes, serialization, strict styles                      | 2026-12-22              |
+| `packages/lumiose/src/app/routes`, `app/headers.ts`, `app/i18n`                                        | 2026-12-22              |
+| `packages/adapter-*`, `packages/vite/src/app/production/prerender.ts`                                  | 2026-12-22              |
+| `crates/lumiose_compiler`: parsing limits only                                                         | 2026-12-22              |
+| `packages/lumiose/src/core`: stores, `reconcile()`, `snapshot()`                                       | 2026-12-22 (second run) |
+| `packages/lumiose/src/core` otherwise, and `dom` (reactive core, async runs, hydration)                | not yet                 |
+| `packages/lumiose/src/app/router`, `app/cache`, `app/actions` in the browser                           | 2026-12-22 (second run) |
+| `packages/vite/src` beyond the dev server's file access and prerendering                               | not yet                 |
+| `crates/lumiose_css`, `lumiose_svg`, `lumiose_content`, codegen                                        | not yet                 |
+| `packages/cli/src/mcp`, `packages/create/src/scaffold.ts`, `packages/query`                            | 2026-12-22 (second run) |
+| `packages/cli` otherwise, `language-server`, `eslint-plugin`, `prettier-plugin`, `vscode`              | not yet                 |
+| `packages/ui`, `packages/stsx`                                                                         | not yet                 |
+
+## 2026-12-22, second run
+
+Started three hours after the first, with all of its pull requests still open, so it took the first run's open items and unreviewed code.
+
+**Pull requests** (updated, none opened)
+
+- #3 security: one more hardening commit, for plain data in stores and the async cache
+- #5 fixes: `submit()` with a form field named `method`, and links to a fragment that is not a valid escape in browsers without the Navigation API
+- #10 records: this file and the ledger
+
+**CVE review.** Node.js core (94), Deno (14) and Bun (1) advisories since 2025-12-22. None affects Lumiose's own code. Node.js 26 before 26.15.1 has a critical flaw in `JSON.parse()` (CVE-2026-143945) that any app on it inherits.
+
+**Looked into, no change**
+
+- `modulepreload` of islands imported by package name: the hint names `/@id/<package>`, and the browser imports the same module as `/@fs/…`. It answers 200 when `server.fs.allow` covers the package, and the 404 of the first run was not reproduced. In dev it is a wasted request, with no wrong behaviour.
+
+**Skipped, or next**
+
+- Dependencies and benchmarks: not checked again, three hours after the first run.
+- `packages/lumiose/src/dom` and the async part of `core` next, then `crates/lumiose_css`.
 
 ## 2026-12-22
 
@@ -57,10 +80,10 @@ First run.
 
 **Skipped, or next**
 
-- Advisories of Node.js core, Deno and Bun: not in the database used. Start there next time.
+- Advisories of Node.js core, Deno and Bun: not in the database used. Done in the second run.
 - Published benchmark numbers need a re-run on the reference machine after #6.
 - After #4: check whether `depth::MAX_SPECULATION` is still needed (TASK-600), and run the fuzz targets on the new parser.
 - TASK-601: note the WebKit finding above on the task. Whether released Safari 27.2 has the bug, and whether to report it, is open.
-- `modulepreload` links of islands imported by package name (`/@id/<package>`) answered 404 in a dev server test with a linked package. The island still loads through its manifest. Not investigated.
+- `modulepreload` links of islands imported by package name (`/@id/<package>`) answered 404 in a dev server test with a linked package. The island still loads through its manifest. See the second run.
 - `adapter-node` "skips unreadable entries" fails when tests run as root, as in the maintenance VM. It passes in CI.
 - `@lumiose/vite`'s peer range `vite: ^8.3.0` still allows 8.3.0 to 8.3.6, which have a critical dev server advisory (GHSA-p4f5-76q4-ffq7). Raising it to `^8.3.7` is Javier's call.
