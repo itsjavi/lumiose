@@ -1,0 +1,65 @@
+# Maintenance log
+
+One entry per weekly maintenance run, newest first. Read [Pins](#pins) before updating a dependency, and [Areas reviewed](#areas-reviewed) before choosing what to review.
+
+## Pins
+
+| Dependency                                                 | Stays at         | Reason                                                                                                                                     | Look again when                                    |
+| ---------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| TypeScript                                                 | 7.0.2            | 7.1 no longer completes attributes such as `on:click`, which a language-server test covers (#9)                                            | #9 is settled                                      |
+| pnpm                                                       | 11               | 12 was declined in TASK-599. Its breaking changes look harmless here (one lockfile rewrite, unknown workspace settings fail)               | Javier decides                                     |
+| OpenTelemetry (`api`, `sdk-node`, `resources`, exporter)   | 1.9, 0.223, 2.12 | held in TASK-599. `sdk-trace-base` and `sdk-trace-web` are deprecated upstream, so the Sentry and OpenTelemetry guides need a pass for 3.x | the guides are updated                             |
+| posthog-node                                               | 5                | 6 is a major that the guide's type-checked example has to follow; not tried                                                                | the guide is updated                               |
+| Prisma                                                     | 7                | npm's `latest` tag of the `prisma` CLI is an 8.0 release candidate                                                                         | 8.0 is stable                                      |
+| @babel/core (SSR benchmark)                                | 7                | `babel-preset-solid` requires 7                                                                                                            | the preset supports 8                              |
+| solid-js in SolidStart and `@lumiose/stsx`                 | 1.9              | SolidStart 2.2 and `vite-plugin-solid` 2 require 1.x                                                                                       | they support 2.0                                   |
+| typescript in the Astro, Nuxt and SvelteKit benchmark apps | 6.0.3            | their checkers need the JavaScript API. `svelte-check` now accepts 7.1                                                                     | the checkers support 7                             |
+| @types/node, Node.js in CI                                 | 24               | the lowest supported Node (`engines`)                                                                                                      | `engines` changes                                  |
+| @types/vscode                                              | 1.100            | must match the extension's `engines.vscode`                                                                                                | `engines.vscode` changes                           |
+| cssparser, getrandom (Cargo)                               | 0.37, 0.3        | must match the versions Lightning CSS uses                                                                                                 | Lightning CSS updates                              |
+| tar, for `@mapbox/node-pre-gyp` only                       | override to 8    | node-pre-gyp asks for tar 7, whose advisories are fixed only in 8                                                                          | node-pre-gyp depends on tar 8: remove the override |
+
+## Areas reviewed
+
+| Area                                                                                                   | Last reviewed |
+| ------------------------------------------------------------------------------------------------------ | ------------- |
+| `packages/lumiose/src/app/server`: handler, body limits, cookies, CSRF, CSP, static files, Node bridge | 2026-12-22    |
+| `packages/lumiose/src/server`: escaping, attributes, serialization, strict styles                      | 2026-12-22    |
+| `packages/lumiose/src/app/routes`, `app/headers.ts`, `app/i18n`                                        | 2026-12-22    |
+| `packages/adapter-*`, `packages/vite/src/app/production/prerender.ts`                                  | 2026-12-22    |
+| `crates/lumiose_compiler`: parsing limits only                                                         | 2026-12-22    |
+| `packages/lumiose/src/core` and `dom` (reactive core, hydration)                                       | not yet       |
+| `packages/lumiose/src/app/router`, `app/cache`, `app/actions` in the browser                           | not yet       |
+| `packages/vite/src` beyond the dev server's file access and prerendering                               | not yet       |
+| `crates/lumiose_css`, `lumiose_svg`, `lumiose_content`, codegen                                        | not yet       |
+| `packages/cli`, `language-server`, `eslint-plugin`, `prettier-plugin`, `create`, `vscode`              | not yet       |
+| `packages/ui`, `packages/query`, `packages/stsx`                                                       | not yet       |
+
+## 2026-12-22
+
+First run.
+
+**Pull requests**
+
+- #2 dependencies, Rust toolchain and GitHub Actions. Also fixes the `audit` job, and dev pages of linked packages with Vite 8.4
+- #3 security: hardening from the advisory review
+- #4 (draft) OXC 0.164, which needs a codegen migration and fixes a compiler hang. Merge after #2
+- #5 fix: the language server starts TypeScript 7.1
+- #6 benchmarks: current framework versions, Solid 2 stable. Merge after #2
+- the pull request with this file
+
+**Issues:** #7 Base UI 1.10 parity, #8 paths in middleware, #9 TypeScript 7.1 completions.
+
+**CI.** `main` was red only in `audit`, because of new advisories in `cross-spawn`, `tar` and `minimatch`. The nightly fuzz workflow failed on 2026-11-29 and 2026-12-04, both in `compile_client`, both the hang that #4 fixes. Later runs passed because fuzzing is random. The CI failures of October and November were already fixed.
+
+**CVE review.** 506 advisories, 11 of them affecting Lumiose, through 9 causes, all fixed in #3. See [cve-review.md](cve-review.md).
+
+**Skipped, or next**
+
+- Advisories of Node.js core, Deno and Bun: not in the database used. Start there next time.
+- Published benchmark numbers need a re-run on the reference machine after #6.
+- After #4: check whether `depth::MAX_SPECULATION` is still needed (TASK-600), and run the fuzz targets on the new parser.
+- After #2: close TASK-601 (Playwright past 1.63) if the browser suites passed.
+- `modulepreload` links of islands imported by package name (`/@id/<package>`) answered 404 in a dev server test with a linked package. The island still loads through its manifest. Not investigated.
+- `adapter-node` "skips unreadable entries" fails when tests run as root, as in the maintenance VM. It passes in CI.
+- `@lumiose/vite`'s peer range `vite: ^8.3.0` still allows 8.3.0 to 8.3.6, which have a critical dev server advisory (GHSA-p4f5-76q4-ffq7). Raising it to `^8.3.7` is Javier's call.
