@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createLogger, createServer } from "vite";
-import { cacheDirOf, copyFixture, removeDir } from "../test/project.ts";
+import { cacheDirOf, closeServer, copyFixture, removeDir } from "../test/project.ts";
 import { main } from "./cli.ts";
 import stsx from "./index.ts";
 
@@ -102,7 +102,7 @@ describe.skipIf(!binding)("stsx typegen", () => {
       server.watcher.emit("change", file);
       await expect.poll(() => readFileSync(shadow, "utf8")).toContain("clicks: {count}");
     } finally {
-      await server.close();
+      await closeServer(server);
     }
   });
 
@@ -141,7 +141,7 @@ describe.skipIf(!binding)("stsx typegen", () => {
       await updated("unlink");
       expect(readFileSync(stray, "utf8")).toBe("// not a shadow\n");
     } finally {
-      await server.close();
+      await closeServer(server);
     }
   });
 

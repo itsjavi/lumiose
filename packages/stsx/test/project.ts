@@ -11,7 +11,7 @@
 import { cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { normalizePath } from "vite";
+import { normalizePath, type ViteDevServer } from "vite";
 
 const packageDir = fileURLToPath(new URL("..", import.meta.url));
 const TMP = join(packageDir, "test/.tmp");
@@ -47,4 +47,15 @@ export function sharedCacheDir(testFile: string): string {
 
 export function removeDir(dir: string): void {
   rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+}
+
+/**
+ * Closes a dev server once its dependency optimizer is idle. Vite's `close()` does not wait for an
+ * optimizer run that is writing its files, and removing the project under it fails that run.
+ */
+export async function closeServer(server: ViteDevServer | undefined): Promise<void> {
+  const optimizer = server?.environments.client.depsOptimizer;
+  await optimizer?.scanProcessing;
+  await Promise.allSettled((optimizer?.metadata.depInfoList ?? []).map((dep) => dep.processing));
+  await server?.close();
 }

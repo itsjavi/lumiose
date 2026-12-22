@@ -7,7 +7,7 @@ import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import react from "@vitejs/plugin-react";
 import { createLogger, createServer, type ViteDevServer } from "vite";
-import { cacheDirOf, copyFixture, removeDir, tempDir } from "../test/project.ts";
+import { cacheDirOf, closeServer, copyFixture, removeDir, tempDir } from "../test/project.ts";
 import stsx from "./index.ts";
 
 const binding = await import("@lumiose/compiler").catch(() => undefined);
@@ -43,7 +43,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await server?.close();
+  await closeServer(server);
   if (base) removeDir(base);
 });
 

@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import react from "@vitejs/plugin-react";
 import { createLogger, createServer, type HotPayload, type Plugin, type ViteDevServer } from "vite";
-import { cacheDirOf, copyFixture, removeDir } from "../test/project.ts";
+import { cacheDirOf, closeServer, copyFixture, removeDir } from "../test/project.ts";
 import stsx from "./index.ts";
 
 const binding = await import("@lumiose/compiler").catch(() => undefined);
@@ -48,7 +48,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await server?.close();
+  await closeServer(server);
   if (root) removeDir(root);
 });
 
@@ -131,7 +131,7 @@ describe.skipIf(!binding)("stsx() hot updates with Solid", () => {
       await expect.poll(() => paths.length).toBeGreaterThan(0);
       await new Promise((done) => setTimeout(done, 100));
     } finally {
-      await solidServer.close();
+      await closeServer(solidServer);
       removeDir(dir);
     }
     expect(paths).toEqual(["/App.stsx.css"]);
