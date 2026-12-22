@@ -7,16 +7,21 @@
 ```astro
 ---
 // src/components/Card.astro
-interface Props { title: string }
+interface Props {
+  title: string;
+}
 const { title } = Astro.props;
 ---
+
 <article>
   <h2>{title}</h2>
   <slot />
 </article>
 
 <style>
-  h2 { margin: 0; }
+  h2 {
+    margin: 0;
+  }
 </style>
 ```
 
@@ -88,6 +93,7 @@ one subtree ([Styles](../concepts/styles.md)).
 // src/pages/index.astro
 import Counter from "../components/Counter.tsx"; // React
 ---
+
 <Counter client:load start={1} />
 ```
 
@@ -261,10 +267,13 @@ pages rendering the header load. Its data goes through a typed attribute.
 import Search from "./Search.tsx"; // React, only for this island
 const { title } = Astro.props;
 ---
+
 <header>
   <a href="/">{title}</a>
   <Search client:idle placeholder="Search posts" />
-  <button type="button" data-theme-toggle data-storage-key="theme">Theme</button>
+  <button type="button" data-theme-toggle data-storage-key="theme">
+    Theme
+  </button>
 </header>
 
 <script>
@@ -277,7 +286,11 @@ const { title } = Astro.props;
 </script>
 
 <style>
-  header { display: flex; gap: 1rem; align-items: center; }
+  header {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
 </style>
 ```
 
@@ -364,8 +377,11 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 ---
+
 <Layout title={post.data.title}>
-  <article><Content /></article>
+  <article>
+    <Content />
+  </article>
 </Layout>
 ```
 
