@@ -24,3 +24,7 @@ minimumReleaseAgeExclude:
   - vite@8.3.4
   - "@vue/language-core@3.3.13"
   - vue-tsc@3.3.13
+overrides:
+  # node-pre-gyp 2.0.3 (through @vercel/nft) asks for tar 7, whose advisories are fixed only in tar 8.
+  # nft uses its `find`, which never loads tar. Remove once node-pre-gyp depends on tar 8.
+  "@mapbox/node-pre-gyp>tar": ^8.1.12

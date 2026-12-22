@@ -21,13 +21,13 @@
     "@lumiose/adapter-node": "workspace:*",
     "@prisma/adapter-libsql": "7.10.1",
     "@prisma/client": "7.10.1",
-    "better-auth": "1.7.18",
+    "better-auth": "1.7.31",
     "lumiose": "workspace:*"
   },
   "devDependencies": {
     "@lumiose/cli": "workspace:*",
     "@lumiose/vite": "workspace:*",
-    "@playwright/test": "1.63.0",
+    "@playwright/test": "1.66.1",
     "prisma": "7.10.1"
   },
   "demo": {

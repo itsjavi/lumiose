@@ -3,7 +3,7 @@
 // `pnpm --filter lumiose test:properties [runs]` (scripts/properties.ts), which sets
 // `LUMIOSE_PROPERTY_RUNS`. A failure prints its seed and path: rerun it with
 // `LUMIOSE_PROPERTY_SEED=<seed>` (and the path in `fc.assert`'s report) to reproduce it.
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { vi } from "vitest";
 
 /** Cases per property. */
