@@ -8,7 +8,7 @@ Node ≥ 24, pnpm (the version in `package.json`'s `packageManager`) and Rust (t
 ```sh
 pnpm install
 pnpm build:compiler   # the native compiler (crates/lumiose_napi) into packages/compiler
-pnpm check            # what CI runs: build, typecheck, lint, example formatting, tests, size, cargo test
+pnpm check            # build, typecheck, lint, example formatting, tests, size, cargo test (CI adds cargo fmt, clippy, e2e, pack and audit)
 pnpm pack:check       # pack the publishable packages and check the tarballs (--smoke: build an app with them)
 pnpm release:version <x.y.z> --dry-run   # what a release would change (see Releases)
 pnpm --filter lumiose test:properties [runs]   # the property tests with many cases (default 20000)
