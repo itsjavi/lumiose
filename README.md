@@ -22,9 +22,9 @@
 <!-- generated:proof -->
 <table align="center">
   <tr>
-    <td align="center"><strong>1.08×</strong><br><sub>vanilla JS on js-framework-benchmark</sub></td>
+    <td align="center"><strong>1.05×</strong><br><sub>vanilla JS on js-framework-benchmark</sub></td>
     <td align="center"><strong>0 kB</strong><br><sub>JavaScript on server-rendered pages</sub></td>
-    <td align="center"><strong>6.4 kB</strong><br><sub>runtime and app, compressed</sub></td>
+    <td align="center"><strong>6.5 kB</strong><br><sub>runtime and app, compressed</sub></td>
   </tr>
 </table>
 <!-- /generated:proof -->
@@ -107,18 +107,18 @@ export default function Counter() {
 <table>
   <thead><tr><th>Stack</th><th>Full-stack layer</th><th>Styles</th><th>JS on a server page</th><th>Client speed</th><th colspan="2">Server speed</th></tr></thead>
   <tbody>
-    <tr><td><strong>Lumiose</strong></td><td><strong>Built in</strong></td><td><strong>Built in</strong></td><td align="right"><strong>0&nbsp;kB</strong></td><td align="right"><strong>1.08×</strong></td><td align="right"><strong>619&nbsp;renders/s</strong></td><td align="right"><strong>1,323&nbsp;req/s</strong></td></tr>
-    <tr><td>React + Next.js</td><td>Separate project</td><td>Pick a library</td><td align="right">119&nbsp;kB</td><td align="right">1.54×</td><td align="right">185&nbsp;renders/s</td><td align="right">437&nbsp;req/s</td></tr>
-    <tr><td>React Router</td><td>Built in</td><td>Pick a library</td><td align="right">101&nbsp;kB</td><td align="right">1.54×</td><td align="right">185&nbsp;renders/s</td><td align="right">683&nbsp;req/s</td></tr>
-    <tr><td>Preact</td><td>None official</td><td>Pick a library</td><td align="right">No full-stack layer</td><td align="right">1.52×</td><td align="right">208&nbsp;renders/s</td><td align="right">No full-stack layer</td></tr>
-    <tr><td>Astro (Preact islands)</td><td>Built in</td><td>Built in</td><td align="right">0&nbsp;kB</td><td align="right">1.52×</td><td align="right">206&nbsp;renders/s</td><td align="right">1,247&nbsp;req/s</td></tr>
-    <tr><td>Svelte + SvelteKit</td><td>Separate project</td><td>Built in</td><td align="right">38&nbsp;kB</td><td align="right">1.17×</td><td align="right">505&nbsp;renders/s</td><td align="right">1,067&nbsp;req/s</td></tr>
-    <tr><td>Vue + Nuxt</td><td>Separate project</td><td>Built in</td><td align="right">76&nbsp;kB</td><td align="right">1.25×</td><td align="right">204&nbsp;renders/s</td><td align="right">608&nbsp;req/s</td></tr>
-    <tr><td>Solid + SolidStart</td><td>Separate project</td><td>Pick a library</td><td align="right">33&nbsp;kB</td><td align="right">1.11×</td><td align="right">580&nbsp;renders/s</td><td align="right">999&nbsp;req/s</td></tr>
-    <tr><td>Remix 3</td><td>Built in</td><td>Built in</td><td align="right">42&nbsp;kB</td><td align="right">1.57×</td><td align="right">44&nbsp;renders/s</td><td align="right">823&nbsp;req/s</td></tr>
+    <tr><td><strong>Lumiose</strong></td><td><strong>Built in</strong></td><td><strong>Built in</strong></td><td align="right"><strong>0&nbsp;kB</strong></td><td align="right"><strong>1.05×</strong></td><td align="right"><strong>598&nbsp;renders/s</strong></td><td align="right"><strong>1,347&nbsp;req/s</strong></td></tr>
+    <tr><td>React + Next.js</td><td>Separate project</td><td>Pick a library</td><td align="right">120&nbsp;kB</td><td align="right">1.49×</td><td align="right">187&nbsp;renders/s</td><td align="right">428&nbsp;req/s</td></tr>
+    <tr><td>React Router</td><td>Built in</td><td>Pick a library</td><td align="right">103&nbsp;kB</td><td align="right">1.49×</td><td align="right">187&nbsp;renders/s</td><td align="right">697&nbsp;req/s</td></tr>
+    <tr><td>Preact</td><td>None official</td><td>Pick a library</td><td align="right">No full-stack layer</td><td align="right">1.52×</td><td align="right">217&nbsp;renders/s</td><td align="right">No full-stack layer</td></tr>
+    <tr><td>Astro (Preact islands)</td><td>Built in</td><td>Built in</td><td align="right">0&nbsp;kB</td><td align="right">1.52×</td><td align="right">229&nbsp;renders/s</td><td align="right">1,203&nbsp;req/s</td></tr>
+    <tr><td>Svelte + SvelteKit</td><td>Separate project</td><td>Built in</td><td align="right">40&nbsp;kB</td><td align="right">1.15×</td><td align="right">604&nbsp;renders/s</td><td align="right">1,133&nbsp;req/s</td></tr>
+    <tr><td>Vue + Nuxt</td><td>Separate project</td><td>Built in</td><td align="right">80&nbsp;kB</td><td align="right">1.22×</td><td align="right">201&nbsp;renders/s</td><td align="right">686&nbsp;req/s</td></tr>
+    <tr><td>Solid + SolidStart</td><td>Separate project</td><td>Pick a library</td><td align="right">34&nbsp;kB</td><td align="right">1.10×</td><td align="right">554&nbsp;renders/s</td><td align="right">995&nbsp;req/s</td></tr>
+    <tr><td>Remix 3</td><td>Built in</td><td>Built in</td><td align="right">54&nbsp;kB</td><td align="right">1.43×</td><td align="right">214&nbsp;renders/s</td><td align="right">1,241&nbsp;req/s</td></tr>
   </tbody>
 </table>
-<p><sub>JS on a server page: what the fullstack comparison's issue tracker loads for its home page, brotli (2026-10-12 · Apple M1 Max (10 cores) · macOS 27.0.1 · Node 26.8.1). Client speed: js-framework-benchmark's weighted factor, where 1.00 is the fastest framework in the run and vanilla JS scores 1.00. Server speed: renders per second of the SSR benchmark's 5,000-component page to an HTML string (2026-10-12, Node v26.8.1, Apple M1 Max (10 cores, 32 GB), darwin 27.0.0 arm64), then requests per second on the fullstack comparison's home page (2026-10-12 · Apple M1 Max (10 cores) · macOS 27.0.1 · Node 26.8.1). Both React rows use React's client and rendering entries. Rows after Lumiose are ordered by npm downloads of each stack's main package (2026-09-10 to 2026-10-09). Astro's interactive islands use a second UI framework: Preact in the fullstack comparison, so its client speed is Preact's. Solid islands would be faster on the client. Method and every run: <a href="https://lumiose.dev/benchmarks/">benchmarks</a>.</sub></p>
+<p><sub>JS on a server page: what the fullstack comparison's issue tracker loads for its home page, brotli (2026-12-22 · Apple M1 Max (10 cores) · macOS 27.0.1 · Node 26.15.1). Client speed: js-framework-benchmark's weighted factor, where 1.00 is the fastest framework in the run and vanilla JS scores 1.01. Server speed: renders per second of the SSR benchmark's 5,000-component page to an HTML string (2026-12-22, Node v26.15.1, Apple M1 Max (10 cores, 32 GB), darwin 27.0.0 arm64), then requests per second on the fullstack comparison's home page (2026-12-22 · Apple M1 Max (10 cores) · macOS 27.0.1 · Node 26.15.1). Both React rows use React's client and rendering entries. Rows after Lumiose are ordered by npm downloads of each stack's main package (2026-09-10 to 2026-10-09). Astro's interactive islands use a second UI framework: Preact in the fullstack comparison, so its client speed is Preact's. Solid islands would be faster on the client. Method and every run: <a href="https://lumiose.dev/benchmarks/">benchmarks</a>.</sub></p>
 <!-- /generated:compare -->
 
 Not every project fits: [When not to use Lumiose](https://lumiose.dev/docs/when-not-to-use/) names the cases
