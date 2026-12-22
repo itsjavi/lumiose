@@ -69,6 +69,8 @@ export const render = () =>
     </main>
   ));
 export const renderCard = () => renderToStream(() => <Card />);
+// Exported, since the browser's renderToString() only throws and builds drop its arguments.
+export { Card, Post };
 `,
 };
 

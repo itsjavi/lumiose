@@ -6,7 +6,7 @@
 // As in Vite, only the dev server's client environment is checked: server environments and
 // builds read any file.
 
-import { isFileLoadingAllowed, type Environment } from "vite";
+import { isFileLoadingAllowed, type DevEnvironment, type Environment } from "vite";
 
 /**
  * Throws when the dev server's client environment loads `file` outside `server.fs.allow`. The
@@ -15,9 +15,20 @@ import { isFileLoadingAllowed, type Environment } from "vite";
  */
 export function assertLoadingAllowed(environment: Environment, file: string): void {
   if (environment.mode !== "dev" || environment.config.consumer !== "client") return;
-  if (isFileLoadingAllowed(environment.getTopLevelConfig(), file)) return;
+  if (isFileLoadingAllowed(environment.config, file)) return;
   throw Object.assign(new Error(`Denied ID ${file}: it is outside server.fs.allow`), {
     code: "ERR_DENIED_ID",
     id: file,
   });
+}
+
+/**
+ * Lets the browser load the module `id`, whose URL the dev server is writing into a page (a linked
+ * package's stylesheet, client script or island), although it may be outside `server.fs.allow`.
+ * Vite 8.4 keeps the modules it lets through by environment, so those the server imported no longer
+ * count for the browser, and only a module's own imports are added for it. Vite 8.3 has one list
+ * for every environment, and no `addSafeModule()`.
+ */
+export function allowInBrowser(client: DevEnvironment, id: string): void {
+  (client as Partial<Pick<DevEnvironment, "addSafeModule">>).addSafeModule?.(id);
 }
