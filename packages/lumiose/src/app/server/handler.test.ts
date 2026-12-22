@@ -385,6 +385,41 @@ describe("endpoints", () => {
     expect(onError).toHaveBeenCalledTimes(2);
   });
 
+  it("passes on a fetched response with the headers of the body it holds", async () => {
+    // As `fetch()` returns it: the body decoded, the headers those of the encoded one.
+    const fetched = () => {
+      const response = new Response("decoded", {
+        status: 203,
+        headers: { "content-encoding": "gzip", "content-length": "3", "x-up": "1" },
+      });
+      Object.defineProperty(response, "type", { value: "basic" });
+      return response;
+    };
+    const own = () =>
+      new Response("zip", { headers: { "content-encoding": "gzip", "content-length": "3" } });
+    const { fetch } = app(
+      {
+        "src/routes/up/route.ts": { GET: fetched },
+        "src/routes/own/route.ts": { GET: own },
+        "src/middleware.ts": {
+          default: ((ctx, next) =>
+            ctx.url.pathname === "/proxy" ? fetched() : next()) satisfies Middleware,
+        },
+      },
+      { middleware: "src/middleware.ts" },
+    );
+    for (const path of ["/up", "/proxy"]) {
+      const response = await fetch(path);
+      expect(response.status).toBe(203);
+      expect(Object.fromEntries(response.headers)).toMatchObject({ "x-up": "1" });
+      expect(response.headers.has("content-encoding"), path).toBe(false);
+      expect(response.headers.has("content-length"), path).toBe(false);
+      expect(await response.text()).toBe("decoded");
+    }
+    // The app encoded this one itself.
+    expect((await fetch("/own")).headers.get("content-encoding")).toBe("gzip");
+  });
+
   it("shows the error in dev and keeps middleware headers the endpoint did not set", async () => {
     const { fetch } = app(
       {

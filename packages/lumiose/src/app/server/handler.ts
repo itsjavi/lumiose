@@ -480,6 +480,7 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestHan
                 renderError(error, scope, errorPagesFor(match, notFoundPath), "middleware"),
               );
       }
+      response = decodedResponse(response);
       if (actionResult) response = redirectAsActionResult(response);
       return finalize(response, scope, parent === undefined);
     });
@@ -1201,7 +1202,25 @@ async function serveEndpoint(
       `Endpoint ${method} ${new URL(request.url).pathname} must return a Response.`,
     );
   }
-  return method === "HEAD" ? withoutBody(response) : response;
+  return method === "HEAD" ? withoutBody(response) : decodedResponse(response);
+}
+
+/**
+ * A response that `fetch()` returned (an endpoint or middleware that proxies), without the headers
+ * of the encoded body: `fetch()` decoded it, so `Content-Encoding` and `Content-Length` no longer
+ * describe the bytes. Responses the app builds are left alone: their `type` is `"default"`.
+ */
+function decodedResponse(response: Response): Response {
+  if (response.type === "default" || response.body === null) return response;
+  if (!response.headers.has("content-encoding")) return response;
+  const headers = new Headers(response.headers);
+  headers.delete("content-encoding");
+  headers.delete("content-length");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }
 
 /** The request context of a route being prerendered: request, cookies, locals and the query throw LUM5001. */

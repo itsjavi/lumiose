@@ -14990,8 +14990,8 @@ compiler guards against what such files could carry:
 
 ## Cross-site form posts
 
-Form actions and form-encoded posts to endpoints are checked against
-the `Origin` header (on by default, `lumiose({ csrf })`); see [Data and actions](../concepts/data-and-actions.md).
+Form actions, and posts to endpoints that another site can send without a CORS preflight (form
+encodings, `text/plain`, `<a ping>`'s `text/ping`, no content type), are checked against the `Origin` header (on by default, `lumiose({ csrf })`); see [Data and actions](../concepts/data-and-actions.md).
 
 ## Request URLs
 
@@ -15002,6 +15002,12 @@ with that path, so `ctx.url`, `url()`, the cross-site check and `fetchJSON()`'s 
 never see another host. Targets that are not a path (`http://other/x`, or `*` other than with
 `OPTIONS`) and invalid `Host` headers get `400 Bad Request`. Behind a proxy that rewrites the
 host, set `ORIGIN` (or the adapter's `origin`) so a client cannot choose the origin through `Host`.
+
+## Proxied responses
+
+An endpoint or middleware can return what `fetch()` returned. `fetch()` decodes the body, so Lumiose
+drops the `Content-Encoding` and `Content-Length` of the encoded one. On Node, a response whose body
+does not have its declared `Content-Length` is cut off and its connection closed.
 
 ## Request body limits
 
