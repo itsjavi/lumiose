@@ -18,7 +18,8 @@ lumiose_css = { path = "crates/lumiose_css", default-features = false }
 lumiose_svg = { path = "crates/lumiose_svg" }
 lumiose_content = { path = "crates/lumiose_content" }
 
-# OXC: every oxc_* crate on the same exact version.
+# OXC: every oxc_* crate on the same exact version. 0.160+ changes the AST (computed keys,
+# object methods, elisions), which the codegen has to migrate to first.
 oxc_allocator = "=0.158.0"
 oxc_ast = "=0.158.0"
 oxc_ast_visit = "=0.158.0"
@@ -31,7 +32,7 @@ oxc_span = "=0.158.0"
 oxc_syntax = "=0.158.0"
 oxc_transformer = "=0.158.0"
 
-serde = { version = "=1.0.229", features = ["derive"] }
+serde = { version = "=1.0.230", features = ["derive"] }
 
 # CSS (lumiose_css): parcel_sourcemap is the map type Lightning CSS prints into.
 lightningcss = { version = "=1.0.0-alpha.72", default-features = false, features = [
@@ -43,17 +44,17 @@ parcel_sourcemap = { version = "=2.1.2", features = ["json"] }
 # SVG imports (lumiose_svg): the XML parser, and the CSS tokenizer Lightning CSS already ships
 # (same version) for prefixing ids in `<style>`.
 cssparser = "=0.37.0"
-roxmltree = "=0.21.2"
+roxmltree = "=0.21.3"
 
 # Markdown and HTML imports (lumiose_content): comrak for CommonMark + GFM (autolinks included),
 # html5ever for spec-compliant HTML tree building.
-comrak = { version = "=0.59.0", default-features = false }
+comrak = { version = "=1.4.0", default-features = false }
 html5ever = "=0.40.1"
 
 # Bindings
-napi = { version = "=3.16.1", default-features = false, features = ["napi4", "dyn-symbols"] }
-napi-derive = "=3.7.0"
-napi-build = "=2.6.0"
+napi = { version = "=3.17.0", default-features = false, features = ["napi4", "dyn-symbols"] }
+napi-derive = "=3.8.0"
+napi-build = "=2.7.0"
 wasm-bindgen = "=0.2.130"
 serde-wasm-bindgen = "=0.6.5"
 # lumiose_wasm in the browser: Lightning CSS's ahash seeds through getrandom (wasm_js backend).

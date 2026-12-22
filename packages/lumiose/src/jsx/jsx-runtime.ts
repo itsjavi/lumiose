@@ -293,9 +293,8 @@ export declare namespace JSX {
     ? P // an intrinsic element (TypeScript calls this for its contextual types too)
     : [P] extends [IslandProps<P>]
       ? P & IslandDirectives
-      :
-          | ((P | RequiredBindings<P>) & ComponentBindings<P> & NoIslandDirectives)
-          | (IslandProps<P> & IslandDirectives);
+      : | ((P | RequiredBindings<P>) & ComponentBindings<P> & NoIslandDirectives)
+        | (IslandProps<P> & IslandDirectives);
 
   /** The island directives (decision-9, spec §7.2). Island props must be serializable. */
   export interface IslandDirectives {

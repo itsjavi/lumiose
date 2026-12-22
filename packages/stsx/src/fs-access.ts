@@ -15,7 +15,7 @@ import { isFileLoadingAllowed, type Environment } from "vite";
  */
 export function assertLoadingAllowed(environment: Environment, file: string): void {
   if (environment.mode !== "dev" || environment.config.consumer !== "client") return;
-  if (isFileLoadingAllowed(environment.getTopLevelConfig(), file)) return;
+  if (isFileLoadingAllowed(environment.config, file)) return;
   throw Object.assign(new Error(`Denied ID ${file}: it is outside server.fs.allow`), {
     code: "ERR_DENIED_ID",
     id: file,

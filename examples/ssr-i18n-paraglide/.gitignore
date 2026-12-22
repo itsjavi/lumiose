@@ -1,2 +1,3 @@
 # Paraglide's compiled messages and runtime, written by the Vite plugin (and `pnpm typecheck`)
 src/paraglide/
+project.inlang/cache/
