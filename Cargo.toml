@@ -18,19 +18,18 @@ lumiose_css = { path = "crates/lumiose_css", default-features = false }
 lumiose_svg = { path = "crates/lumiose_svg" }
 lumiose_content = { path = "crates/lumiose_content" }
 
-# OXC: every oxc_* crate on the same exact version. 0.160+ changes the AST (computed keys,
-# object methods, elisions), which the codegen has to migrate to first.
-oxc_allocator = "=0.158.0"
-oxc_ast = "=0.158.0"
-oxc_ast_visit = "=0.158.0"
-oxc_codegen = "=0.158.0"
-oxc_diagnostics = "=0.158.0"
-oxc_parser = "=0.158.0"
-oxc_semantic = "=0.158.0"
-oxc_sourcemap = "=9.0.0"
-oxc_span = "=0.158.0"
-oxc_syntax = "=0.158.0"
-oxc_transformer = "=0.158.0"
+# OXC: every oxc_* crate on the same exact version.
+oxc_allocator = "=0.164.0"
+oxc_ast = "=0.164.0"
+oxc_ast_visit = "=0.164.0"
+oxc_codegen = "=0.164.0"
+oxc_diagnostics = "=0.164.0"
+oxc_parser = "=0.164.0"
+oxc_semantic = "=0.164.0"
+oxc_sourcemap = "=11.0.0"
+oxc_span = "=0.164.0"
+oxc_syntax = "=0.164.0"
+oxc_transformer = "=0.164.0"
 
 serde = { version = "=1.0.230", features = ["derive"] }
 

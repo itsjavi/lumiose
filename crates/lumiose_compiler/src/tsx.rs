@@ -119,8 +119,8 @@ pub fn compile_tsx(source: &str, filename: &str, options: &TsxOptions) -> TsxRes
     }
 
     let allocator = Allocator::default();
-    let ast = Ast::new(&allocator);
     let parsed = Parser::new(&allocator, scan.masked(), SourceType::tsx()).parse();
+    let ast = Ast::for_program(&allocator, &parsed.program);
     diagnostics.extend(
         parsed
             .diagnostics

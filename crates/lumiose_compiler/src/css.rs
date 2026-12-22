@@ -579,7 +579,7 @@ fn class_expression(expression: &Expression<'_>, out: &mut Vec<String>) -> bool 
     match expression.get_inner_expression() {
         Expression::ObjectExpression(object) => {
             object.properties.iter().all(|property| match property {
-                ObjectPropertyKind::ObjectProperty(property) if !property.computed => {
+                ObjectPropertyKind::ObjectProperty(property) if !property.key.is_computed() => {
                     match property_key_name(&property.key) {
                         Some(key) => {
                             out.extend(key.split_whitespace().map(str::to_owned));

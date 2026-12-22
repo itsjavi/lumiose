@@ -104,7 +104,7 @@ fn collect_object_pattern(
     symbols: &mut PropsSymbols,
 ) -> bool {
     for property in &pattern.properties {
-        if property.computed || property_key_name(&property.key).is_none() {
+        if property.key.is_computed() || property_key_name(&property.key).is_none() {
             return false;
         }
         let is_children = top_level && property_key_name(&property.key) == Some("children");
@@ -216,7 +216,9 @@ fn collect_binding(
 pub fn property_key_name<'b>(key: &'b PropertyKey<'_>) -> Option<&'b str> {
     match key {
         PropertyKey::StaticIdentifier(ident) => Some(ident.name.as_str()),
-        PropertyKey::StringLiteral(lit) => lit.value.as_str(),
+        PropertyKey::StaticStringLiteral(lit) | PropertyKey::StringLiteral(lit) => {
+            lit.value.as_str()
+        }
         _ => None,
     }
 }

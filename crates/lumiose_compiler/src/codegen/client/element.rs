@@ -1065,9 +1065,7 @@ pub(super) fn static_object_keys(object: &ObjectExpression<'_>) -> Option<Vec<St
         .iter()
         .map(|property| match property {
             ObjectPropertyKind::ObjectProperty(p)
-                if p.kind == PropertyKind::Init
-                    && !p.method
-                    && (!p.computed || matches!(p.key, PropertyKey::StringLiteral(_))) =>
+                if !p.key.is_computed() || matches!(p.key, PropertyKey::StringLiteral(_)) =>
             {
                 property_key_name(&p.key).map(str::to_owned)
             }

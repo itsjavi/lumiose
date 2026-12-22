@@ -7,7 +7,6 @@ use oxc_allocator::{Allocator, ArenaBox, ArenaVec, GetAllocator};
 use oxc_ast::ast::*;
 use oxc_ast::builder::{AstBuilder, GetAstBuilder};
 use oxc_span::Span;
-use oxc_syntax::number::NumberBase;
 use oxc_syntax::operator::{BinaryOperator, UnaryOperator};
 
 /// An AST builder plus convenience constructors for the shapes the codegen emits.
@@ -30,9 +29,11 @@ impl<'a> GetAllocator<'a> for Ast<'a> {
 }
 
 impl<'a> Ast<'a> {
-    pub fn new(allocator: &'a Allocator) -> Self {
+    /// Nodes for `program`: their ids continue its own. OXC finds a node's comments by its id, so a
+    /// generated node with an id of the program would print another node's comments.
+    pub fn for_program(allocator: &'a Allocator, program: &Program<'a>) -> Self {
         Self {
-            builder: AstBuilder::new(allocator),
+            builder: AstBuilder::from_program(allocator, program),
         }
     }
 
@@ -63,7 +64,7 @@ impl<'a> Ast<'a> {
     }
 
     pub fn number(&self, span: Span, value: f64) -> Expression<'a> {
-        Expression::new_numeric_literal(span, value, None, NumberBase::Decimal, self)
+        Expression::new_numeric_literal(span, value, None, self)
     }
 
     pub fn boolean(&self, span: Span, value: bool) -> Expression<'a> {
@@ -362,7 +363,7 @@ impl<'a> Ast<'a> {
         if is_identifier_name(name) {
             PropertyKey::new_static_identifier(span, self.str(name), self)
         } else {
-            PropertyKey::new_string_literal(span, self.str(name), None, self)
+            PropertyKey::new_static_string_literal(span, self.str(name), None, self)
         }
     }
 
@@ -374,16 +375,7 @@ impl<'a> Ast<'a> {
         value: Expression<'a>,
     ) -> ObjectPropertyKind<'a> {
         let key = self.property_key(span, name);
-        ObjectPropertyKind::new_object_property(
-            span,
-            PropertyKind::Init,
-            key,
-            value,
-            false,
-            false,
-            false,
-            self,
-        )
+        ObjectPropertyKind::new_object_property(span, key, value, false, self)
     }
 
     /// `get name() { setup; return value; }`
@@ -405,7 +397,7 @@ impl<'a> Ast<'a> {
             self,
         );
         let body = self.function_body(span, statements);
-        let function = Expression::new_function_expression(
+        let function = Function::boxed(
             span,
             FunctionType::FunctionExpression,
             None,
@@ -419,16 +411,7 @@ impl<'a> Ast<'a> {
             Some(body),
             self,
         );
-        ObjectPropertyKind::new_object_property(
-            span,
-            PropertyKind::Get,
-            key,
-            function,
-            false,
-            false,
-            false,
-            self,
-        )
+        ObjectPropertyKind::new_method_property(span, ObjectMethodKind::Get, key, function, self)
     }
 
     pub fn spread_property(&self, span: Span, argument: Expression<'a>) -> ObjectPropertyKind<'a> {

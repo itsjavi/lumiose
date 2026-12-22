@@ -456,30 +456,16 @@ impl<'s, 'p, 'h> Folder<'s, 'p, 'h> {
         for property in object.properties.iter().rev() {
             match property {
                 ObjectPropertyKind::ObjectProperty(property) => {
-                    let key = if property.computed {
-                        match property.key.as_expression() {
-                            Some(expression) => match self.expression(module, expression, &[]) {
-                                Ok(ConstValue::String(key)) => Some(key),
-                                Ok(ConstValue::Number(key)) => Some(js_number(key)),
-                                Err(error) => return Err(error),
-                            },
-                            None => None,
-                        }
-                    } else {
-                        property
-                            .key
-                            .static_name()
-                            .and_then(|name| name.as_str().map(str::to_owned))
-                    };
-                    if key.as_deref() != Some(name) {
-                        continue;
+                    if self.property_name(module, &property.key)?.as_deref() == Some(name) {
+                        return self.expression(module, &property.value, rest);
                     }
-                    if property.kind != PropertyKind::Init || property.method {
+                }
+                ObjectPropertyKind::MethodProperty(property) => {
+                    if self.property_name(module, &property.key)?.as_deref() == Some(name) {
                         return Err(FoldError::not_constant(format!(
                             "`{name}` is a getter, setter or method"
                         )));
                     }
-                    return self.expression(module, &property.value, rest);
                 }
                 ObjectPropertyKind::SpreadProperty(spread) => {
                     let mut full = vec![name.to_owned()];
@@ -492,6 +478,23 @@ impl<'s, 'p, 'h> Folder<'s, 'p, 'h> {
             }
         }
         Err(FoldError::Missing(format!("it has no member `{name}`")))
+    }
+
+    /// The name of an object member; a computed key is folded. `None` when it has no static name.
+    fn property_name(
+        &mut self,
+        module: usize,
+        key: &'p PropertyKey<'p>,
+    ) -> Result<Option<String>, FoldError> {
+        match key.as_expression() {
+            Some(expression) => match self.expression(module, expression, &[])? {
+                ConstValue::String(key) => Ok(Some(key)),
+                ConstValue::Number(key) => Ok(Some(js_number(key))),
+            },
+            None => Ok(key
+                .static_name()
+                .and_then(|name| name.as_str().map(str::to_owned))),
+        }
     }
 
     /// The module that `specifier` names from `importer`, once the host supplied it.
@@ -700,7 +703,7 @@ fn pattern_path(pattern: &BindingPattern<'_>, symbol: SymbolId) -> Option<Vec<St
             (id.symbol_id.get() == Some(symbol)).then(Vec::new)
         }
         BindingPattern::ObjectPattern(object) => object.properties.iter().find_map(|property| {
-            let key = if property.computed {
+            let key = if property.key.is_computed() {
                 None
             } else {
                 property.key.static_name()
