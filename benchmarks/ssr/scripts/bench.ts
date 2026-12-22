@@ -59,9 +59,9 @@ const FRAMEWORKS: Framework[] = [
   },
   {
     id: "solid-2",
-    name: "Solid 2 (RC)",
+    name: "Solid 2",
     pkg: "solid-js-2",
-    mode: '**pre-release** (`solid-js@next`): `renderToString` (@solidjs/web), @solidjs/compiler `generate: "ssr"`, not hydratable, from the same source as Solid',
+    mode: '`renderToString` (@solidjs/web), @solidjs/compiler `generate: "ssr"`, not hydratable, from the same source as Solid',
   },
   {
     id: "svelte",
@@ -181,7 +181,7 @@ ${modes.join("\n")}
 - \`scripts/build.ts\` compiles each implementation with the framework's own compiler, server
   target, as its bundler plugin would, into \`dist/<framework>/\`. Runtimes load from
   \`node_modules\` with \`NODE_ENV=production\` (production builds of React and Vue). The
-  exception is Solid 2 (RC): it is installed next to Solid 1.9 (as \`solid-js-2\`), and its
+  exception is Solid 2: it is installed next to Solid 1.9 (as \`solid-js-2\`), and its
   runtime \`@solidjs/web\` imports \`solid-js\`, so \`dist/solid-2/render.js\` bundles that runtime
   (production builds, not minified) with \`solid-js\` resolved to the 2.0 package.
 - \`scripts/run.ts\` renders once and checks the HTML, warms up for ${warmupMs} ms, then counts
@@ -225,8 +225,7 @@ ${modes.join("\n")}
   instance (decision-28, TASK-151) about 4% without flattening (none with it). Since TASK-246,
   Lumiose renders the page as fast as a5d73ef without flattening, and 7-10% faster with it.
 - Versions are pinned exactly in \`package.json\` and are the latest stable releases when
-  measured (decision-41). Solid 2 is a release candidate: it is an extra, labelled entry next to
-  stable Solid, not a replacement.
+  measured (decision-41). Solid has two entries: 2.0, and 1.9, which SolidStart still uses.
 - **Astro** renders through the Container API, the documented way to render \`.astro\`
   components to a string. Each render is a partial (no doctype or head) but still goes through
   a full request: a \`Request\`, the render context and \`Astro\` globals, then a \`Response\`

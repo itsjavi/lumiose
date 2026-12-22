@@ -60,12 +60,12 @@ const REFERENCE = [
  * candidates, so it runs the newest one. Check them before every measurement run.
  */
 const PINNED: Record<string, Record<string, string>> = {
-  solid: { "solid-js": "1.9.17", "babel-preset-solid": "1.9.16" },
-  svelte: { svelte: "5.57.2" },
-  vue: { vue: "3.5.43" },
-  "vue-vapor": { vue: "3.6.0-rc.11" },
-  "preact-hooks": { preact: "11.0.1" },
-  "react-hooks": { react: "19.3.0", "react-dom": "19.3.0" },
+  solid: { "solid-js": "1.9.18", "babel-preset-solid": "1.9.19" },
+  svelte: { svelte: "5.63.0" },
+  vue: { vue: "3.5.48" },
+  "vue-vapor": { vue: "3.6.0-rc.20" },
+  "preact-hooks": { preact: "11.3.0" },
+  "react-hooks": { react: "19.3.1", "react-dom": "19.3.1" },
 };
 /**
  * Keyed implementations kept in this package (frameworks/keyed/<name>, krausest's layout: package.json
@@ -88,7 +88,7 @@ const ORDER = [
   "remix-v3",
 ];
 /** Column labels of pre-release entries (decision-41). */
-const LABELS: Record<string, string> = { "solid-2": "solid-2 (RC)", "vue-vapor": "vue-vapor (RC)" };
+const LABELS: Record<string, string> = { "vue-vapor": "vue-vapor (RC)" };
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 /** krausest's CPU benchmarks, with their weights in the weighted geometric mean (webdriver-ts-results). */
@@ -589,7 +589,7 @@ function summarize(names: Map<string, string>): string {
     "  compiler-runtime contract (src/hand-compiled.js), the target for the compiler's output",
     ...(columns.includes("solid-2")
       ? [
-          "- solid-2 (RC): frameworks/keyed/solid-2, krausest's solid entry ported to the Solid 2 release",
+          "- solid-2: frameworks/keyed/solid-2, krausest's solid entry ported to the Solid 2 release",
           "  candidate (createProjection for the selection, automatic batching), compiled with the",
           "  matching @solidjs/babel-plugin; a pre-release, shown next to stable Solid. krausest has no",
           "  Solid 2 entry",
