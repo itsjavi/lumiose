@@ -510,10 +510,11 @@ for (const app of apps) {
   };
 }
 
+const git = (...options: string[]): string =>
+  execFileSync("git", options, { cwd: REPO, encoding: "utf8" }).trim();
+
 /** `0.9.0` on a release's commit, else the short commit. */
 function lumioseVersion(): string {
-  const git = (...args: string[]) =>
-    execFileSync("git", args, { cwd: REPO, encoding: "utf8" }).trim();
   const release = git("tag", "--points-at", "HEAD", "--list", "v[0-9]*").split("\n")[0]!;
   return release === "" ? git("rev-parse", "--short", "HEAD") : release.slice(1);
 }
