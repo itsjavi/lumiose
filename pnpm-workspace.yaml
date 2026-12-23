@@ -28,3 +28,7 @@ overrides:
   # node-pre-gyp 2.0.3 (through @vercel/nft) asks for tar 7, whose advisories are fixed only in tar 8.
   # nft uses its `find`, which never loads tar. Remove once node-pre-gyp depends on tar 8.
   "@mapbox/node-pre-gyp>tar": ^8.1.12
+  # svgo 4.1.0 asks for css-select 6 and css-what 7, whose advisories (domutils' too) are fixed only in
+  # these majors. Remove once svgo depends on them.
+  "svgo>css-select": ^7.0.0
+  "svgo>css-what": ^8.1.0
