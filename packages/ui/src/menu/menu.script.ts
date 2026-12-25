@@ -184,10 +184,17 @@ export class MenuElement extends HTMLElement {
     return parent ? parent.#root() : this;
   }
 
-  /** Whether `node` belongs to this menu's popup rather than to a submenu inside it. */
+  /**
+   * Whether `node` belongs to this menu's popup rather than to a submenu, or to a popover or
+   * dialog nested in it, whose keys are their own (Base UI 1.10, #6070).
+   */
   #owns(node: Element): boolean {
     const popup = this.popup;
-    return popup !== null && node.closest("[role=menu]") === popup;
+    return (
+      popup !== null &&
+      node.closest("[role=menu]") === popup &&
+      node.closest("[popover], dialog") === popup
+    );
   }
 
   /** The items of the popup, without hidden, natively disabled or submenu items. */
@@ -195,10 +202,7 @@ export class MenuElement extends HTMLElement {
     const popup = this.popup;
     if (!popup) return [];
     return [...popup.querySelectorAll<HTMLElement>(ITEM)].filter(
-      (item) =>
-        item.closest("[role=menu]") === popup &&
-        item.getClientRects().length > 0 &&
-        !item.matches(":disabled"),
+      (item) => this.#owns(item) && item.getClientRects().length > 0 && !item.matches(":disabled"),
     );
   }
 
