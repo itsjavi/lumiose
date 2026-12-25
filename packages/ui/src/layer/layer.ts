@@ -46,9 +46,22 @@ const stack: Entry[] = [];
 /** The last press while a layer was open, and whether it counts for an outside press. */
 let press: { target: Element; main: boolean; x: number; y: number } | undefined;
 
+/**
+ * Whether `entry` is inside every open modal dialog. A modal dialog that does not contain it was
+ * opened later, such as a confirmation from a popover: Escape and presses in it are the dialog's,
+ * which its script handles, not the layer's (Base UI 1.10, #5992 and #6108).
+ */
+function underModals({ layer }: Entry): boolean {
+  for (const dialog of document.querySelectorAll("dialog:modal")) {
+    if (!dialog.contains(layer.popup)) return false;
+  }
+  return true;
+}
+
 /** Whether a press at `x`, `y` on `node` is outside `layer`. */
-function outside({ layer }: Entry, node: Element, x: number, y: number): boolean {
-  if (!node.isConnected || layer.contains(node)) return false;
+function outside({ layer }: Entry, node: Node, x: number, y: number): boolean {
+  // A press can land on the document itself (Base UI 1.10, #6057).
+  if (!(node instanceof Element) || !node.isConnected || layer.contains(node)) return false;
   // Toasts persist: a press in one leaves the open layers alone (TASK-371).
   if (node.closest("lu-toast-viewport")) return false;
   const box = layer.popup.getBoundingClientRect();
@@ -96,6 +109,7 @@ function onPointerUp(event: PointerEvent) {
   for (const entry of stack.toReversed()) {
     if (
       stack.includes(entry) &&
+      underModals(entry) &&
       outside(entry, pressed.target, pressed.x, pressed.y) &&
       outside(entry, target, event.clientX, event.clientY)
     ) {
@@ -113,7 +127,7 @@ export const composing = (event: KeyboardEvent) => event.isComposing || event.ke
 function onKeyDown(event: KeyboardEvent) {
   if (event.key !== "Escape" || event.defaultPrevented || composing(event)) return;
   const top = stack.at(-1);
-  if (!top) return;
+  if (!top || !underModals(top)) return;
   // Handled: a parent dialog keeps its own close request for the next Escape.
   event.preventDefault();
   top.layer.dismiss();

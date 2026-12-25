@@ -2,7 +2,7 @@
 // The shared dismissal model (TASK-396): outside presses with their filters, close requests (the
 // Escape fallback; happy-dom has no CloseWatcher), nesting through the DOM, and layers that leave
 // the page. Menu, Popover and Combobox run it in Chromium in examples/ui-e2e.
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { openLayer } from "./layer.ts";
 
 const releases: (() => void)[] = [];
@@ -136,4 +136,47 @@ it("leaves an Escape that ends an input method's composition alone (TASK-438 M21
   expect(event.defaultPrevented).toBe(false);
   escape();
   expect(dismissed).toEqual([undefined]);
+});
+
+/** The modal dialogs `dialog:modal` finds: happy-dom has no `:modal`, so nothing matches it. */
+function modal(...dialogs: HTMLDialogElement[]) {
+  const all = document.querySelectorAll.bind(document);
+  return vi
+    .spyOn(document, "querySelectorAll")
+    .mockImplementation(((selectors: string) =>
+      selectors === "dialog:modal" ? dialogs : all(selectors)) as typeof all);
+}
+
+it("leaves Escape and presses to a modal dialog opened later that it is not inside (Base UI #5992, #6108)", () => {
+  const { popup, dismissed } = layer();
+  // A confirmation the popup opens: a modal dialog in it, so not containing the popup.
+  const dialog = popup.appendChild(document.createElement("dialog"));
+  const ok = dialog.appendChild(document.createElement("button"));
+  const spy = modal(dialog);
+  expect(escape(ok).defaultPrevented).toBe(false);
+  press(ok);
+  expect(dismissed).toEqual([]);
+  spy.mockRestore();
+  escape(popup);
+  expect(dismissed).toEqual([undefined]);
+});
+
+it("dismisses the layers inside an open modal dialog as usual", () => {
+  const dialog = document.body.appendChild(document.createElement("dialog"));
+  const spy = modal(dialog);
+  const { dismissed } = layer(dialog);
+  const outside = dialog.appendChild(document.createElement("p"));
+  press(outside);
+  expect(dismissed).toEqual([outside]);
+  spy.mockRestore();
+});
+
+it("ignores a press on the document itself (Base UI #6057)", () => {
+  const { dismissed } = layer();
+  const options = { bubbles: true, button: 0, isPrimary: true };
+  expect(() => {
+    document.dispatchEvent(new PointerEvent("pointerdown", options));
+    document.dispatchEvent(new PointerEvent("pointerup", options));
+  }).not.toThrow();
+  expect(dismissed).toEqual([]);
 });
