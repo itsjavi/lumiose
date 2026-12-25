@@ -175,6 +175,8 @@ on("focusout", (event) => {
 
 on("keydown", (event) => {
   if (event.key !== "Escape" || !current?.popup.matches(":popover-open")) return;
+  // The Escape that cancels an input method's composition (keyCode 229 in Safari) is the IME's.
+  if (event.isComposing || event.keyCode === 229) return;
   // Only the tooltip closes: a cancelled keydown is no close request for a dialog around it.
   event.preventDefault();
   hide();
