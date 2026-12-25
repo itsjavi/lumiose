@@ -46,6 +46,8 @@ const decimals = (value: number) => (String(value).split(".")[1] ?? "").length;
 export class NumberFieldElement extends HTMLElement {
   /** The number before the current edit, which an unreadable edit goes back to. */
   #committed: number | null = null;
+  /** With `format`, the number the server rendered (its hidden input's), for {@link #adopt}. */
+  #initial: number | null = null;
   /** The held button or scrub drag in progress. */
   #holding: { stop: () => void } | undefined;
   /** A pointer press on a button just stepped: its click must not step again. */
@@ -119,6 +121,8 @@ export class NumberFieldElement extends HTMLElement {
     const settle = () => {
       const hidden = this.hiddenInput;
       const input = this.input;
+      const initial = hidden?.getAttribute("value");
+      this.#initial = initial && Number.isFinite(Number(initial)) ? Number(initial) : null;
       // The keys (Alt's small step), Home, End and clamping leave the step grid on purpose: the
       // native input must not refuse to submit those values (`stepMismatch`). Without the script
       // it keeps its step (TASK-440, M32).
@@ -128,6 +132,7 @@ export class NumberFieldElement extends HTMLElement {
         hidden.name = input.name;
         input.removeAttribute("name");
       }
+      this.#adopt();
       this.#committed = this.value;
       this.#sync();
     };
@@ -159,6 +164,20 @@ export class NumberFieldElement extends HTMLElement {
       this.#numbers = formatter(options, this.getAttribute("locale"));
     }
     return this.#numbers;
+  }
+
+  /**
+   * With `format`, the server wrote the text in its own locale, which may not be the browser's:
+   * read in the browser's, "19,90 €" would be 1990. An input the user has not edited (its value is
+   * still the server HTML's) takes the number from the hidden input instead, and shows it in the
+   * browser's locale, as after a reset. The hidden input's own default can't be read then: its
+   * `value` is its attribute, which `#sync` rewrites.
+   */
+  #adopt(): void {
+    const input = this.input;
+    const number = this.#initial;
+    if (!this.formatted || !input || number === null || input.value !== input.defaultValue) return;
+    this.#write(number);
   }
 
   #usable(): boolean {
@@ -324,6 +343,7 @@ export class NumberFieldElement extends HTMLElement {
   #onReset = (event: Event) => {
     if (this.input?.form !== event.target) return;
     setTimeout(() => {
+      this.#adopt();
       this.#committed = this.value;
       this.#sync();
     });

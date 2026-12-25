@@ -195,6 +195,32 @@ it("follows a form reset", async () => {
   expect(hidden().value).toBe("5");
 });
 
+it("takes the server's number, not its text, when the server formatted in another locale", async () => {
+  // No `locale`: the server wrote German text, and the browser (this test's) reads English.
+  document.body.innerHTML = `<form><lu-number-field format='{"style":"currency","currency":"EUR"}'><input type="hidden" value="19.9"><input type="text" role="spinbutton" name="price" value="19,90\u00a0€"></lu-number-field></form>`;
+  const field = document.querySelector("lu-number-field") as NumberFieldElement;
+  await settle();
+  const english = new Intl.NumberFormat(undefined, { style: "currency", currency: "EUR" });
+  expect(field.value).toBe(19.9);
+  expect(hidden().value).toBe("19.9");
+  expect(input().value).toBe(english.format(19.9));
+  key("ArrowUp");
+  expect(field.value).toBe(20.9);
+  document.querySelector("form")!.reset();
+  await settle();
+  expect(field.value).toBe(19.9);
+  expect(input().value).toBe(english.format(19.9));
+});
+
+it("keeps text typed before the script ran", async () => {
+  document.body.innerHTML = `<form><lu-number-field format='{"maximumFractionDigits":1}' locale="en-US"><input type="hidden" value="5"><input type="text" role="spinbutton" name="n" value="5"></lu-number-field></form>`;
+  input().value = "7";
+  const field = document.querySelector("lu-number-field") as NumberFieldElement;
+  await settle();
+  expect(field.value).toBe(7);
+  expect(hidden().value).toBe("7");
+});
+
 it("falls back from format options and a locale the browser refuses (TASK-473, L12)", async () => {
   for (const attributes of [
     `format='{"style":"currency"}' locale="en-US"`,
