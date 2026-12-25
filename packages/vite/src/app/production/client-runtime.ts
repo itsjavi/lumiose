@@ -175,6 +175,9 @@ function escape(id: string): string {
  * the imports of the chunk), relative to `base`, or relative to `importerUrl` with a relative base.
  * A stylesheet that fails rejects the import; unlike Vite's helper, no `vite:preloadError` event
  * is dispatched (the router falls back to a document navigation when a page does not load).
+ *
+ * `__vitePreloadThunk`: the same for a `load` that resolves to a function, which it calls. Rolldown
+ * 1.6 imports it from the helper for some dynamic imports.
  */
 export function preloadHelper(base: string): string {
   return `const base = ${JSON.stringify(base)};
@@ -203,5 +206,7 @@ export const __vitePreload = (load, deps, importer) =>
       }));
     }),
   ).then(load);
+export const __vitePreloadThunk = (load, deps, importer) =>
+  __vitePreload(load, deps, importer).then((thunk) => thunk?.());
 `;
 }

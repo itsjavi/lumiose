@@ -12,7 +12,9 @@ const document = window.document;
 const helper = new Function(
   "document",
   "location",
-  preloadHelper("/").replace("export const __vitePreload =", "return"),
+  preloadHelper("/")
+    .replace("export const __vitePreload =", "return")
+    .replace(/^export const __vitePreloadThunk[^;]*;/m, ""),
 )(document, window.location) as Preload;
 
 afterEach(() => {
@@ -32,4 +34,17 @@ it("skips stylesheets that a merged file or an inline style already holds", () =
     ["stylesheet", "https://example.com/assets/d.css"],
     ["modulepreload", "https://example.com/assets/e.js"],
   ]);
+});
+
+it("calls the function a thunk's load resolves to (Rolldown's __vitePreloadThunk)", async () => {
+  // oxlint-disable-next-line typescript/no-implied-eval -- runs the generated helper's source
+  const thunk = new Function(
+    "document",
+    "location",
+    preloadHelper("/")
+      .replace("export const __vitePreload =", "const __vitePreload =")
+      .replace("export const __vitePreloadThunk =", "return"),
+  )(document, window.location) as Preload;
+  await expect(thunk(async () => () => 42, [])).resolves.toBe(42);
+  await expect(thunk(async () => undefined, [])).resolves.toBeUndefined();
 });
