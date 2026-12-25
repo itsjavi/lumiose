@@ -11,7 +11,7 @@ One entry per weekly maintenance run, newest first. Read [Pins](#pins) before up
 | pnpm                                                       | 11               | 12 was declined in TASK-599. Its breaking changes look harmless here (one lockfile rewrite, unknown workspace settings fail)                                                                                                             | it is decided                                      |
 | OpenTelemetry (`api`, `sdk-node`, `resources`, exporter)   | 1.9, 0.223, 2.12 | held in TASK-599. `sdk-trace-base` and `sdk-trace-web` are deprecated upstream, so the Sentry and OpenTelemetry guides need a pass for 3.x                                                                                               | the guides are updated                             |
 | posthog-node                                               | 5                | 6 is a major that the guide's type-checked example has to follow; not tried                                                                                                                                                              | the guide is updated                               |
-| Prisma                                                     | 7                | npm's `latest` tag of the `prisma` CLI is an 8.0 release candidate                                                                                                                                                                       | 8.0 is stable                                      |
+| Prisma                                                     | 7                | npm's `latest` for the `prisma` CLI is 8.0.1 since 2026-12-22, but `@prisma/client` and `@prisma/adapter-libsql` are still 7.10.1 there                                                                                                  | the client and the adapter have an 8.x on `latest` |
 | @babel/core (SSR benchmark)                                | 7                | `babel-preset-solid` requires 7                                                                                                                                                                                                          | the preset supports 8                              |
 | solid-js in SolidStart and `@lumiose/stsx`                 | 1.9              | SolidStart 2.2 and `vite-plugin-solid` 2 require 1.x                                                                                                                                                                                     | they support 2.0                                   |
 | typescript in the Astro, Nuxt and SvelteKit benchmark apps | 6.0.3            | their checkers need the JavaScript API. `svelte-check` now accepts 7.1                                                                                                                                                                   | the checkers support 7                             |
@@ -36,7 +36,42 @@ One entry per weekly maintenance run, newest first. Read [Pins](#pins) before up
 | `crates/lumiose_css`, `lumiose_svg`, `lumiose_content`, codegen                                                                        | not yet                 |
 | `packages/cli/src/mcp`, `packages/create/src/scaffold.ts`, `packages/query`                                                            | 2026-12-22 (second run) |
 | `packages/cli` otherwise, `language-server`, `eslint-plugin`, `prettier-plugin`, `vscode`                                              | not yet                 |
-| `packages/ui`, `packages/stsx`                                                                                                         | not yet                 |
+| `packages/ui`: every component against Base UI 1.10                                                                                    | 2026-12-26              |
+| `packages/stsx`                                                                                                                        | not yet                 |
+
+## 2026-12-26
+
+Started by hand on a Saturday, so the Monday work ran. It included a component-by-component comparison of `@lumiose/ui` with Base UI 1.10.
+
+**Pull requests**
+
+- #12 dependencies: npm minor and patch updates, napi 3.18, wasm-bindgen 0.2.131, Rust 1.101.0. It also fixes the client build with Vite 8.4.6, whose Rolldown 1.6 imports `__vitePreloadThunk` from the preload helper that Lumiose replaces. oxfmt 0.84 formats Svelte files, which `.oxfmtrc.json` now ignores, as it does Astro files.
+- #13 a11y-parity: ten fixes from the Base UI comparison, each with a test.
+- #14 benchmarks: Astro 7.5.3, SvelteKit 3.7, Nitro 3.0 stable for SolidStart. Vite stays at 8.4.4 in the benchmark apps until #12 is merged.
+- #15 fixes: the release script updates the compiler loader's version again.
+- the pull request with this file
+
+**Issues:** #7 now lists, by component, every finding of the Base UI comparison that #13 did not fix, and the decisions they need.
+
+**CI.** `main` was green. The red runs of 2026-12-22 were already fixed: `audit` by #11, an axe failure by ad5d183, and a Windows test by 5755c36. The nightly fuzz runs passed.
+
+**CVE review.** 2 advisories since 2026-12-22, neither affecting Lumiose:
+
+- hono, `Host` in the Lambda adapters' URL: `toWebRequest` reduces the origin to scheme, host and port.
+- sanitize-html, an SMIL `attributeName` with an extra colon: Lumiose's SVG sanitizer refuses `javascript:` values whatever the attribute, and Chromium ignores such a name.
+
+Node.js, Deno and Bun had none.
+
+**Found**
+
+- The 0.9.0 release left `packages/compiler/index.js` expecting 0.8.1 binaries. The release script's pattern no longer matched the loader that the napi CLI now generates, which wraps the version in `__napiStripBuildMetadata()`. Fixed in #15.
+- `pnpm fmt` reformats the table that the release wrote into `CHANGELOG.md`.
+
+**Skipped, or next**
+
+- GitHub Actions versions were not checked. This session's GitHub access covers this repository only.
+- From the Base UI list in #7, next: the Number Field parser, Field's `aria-describedby`, the Combobox highlight on a pointer open, and Select's controlled value.
+- Code review: `packages/lumiose/src/dom` and `core`, then `crates/lumiose_css`.
 
 ## 2026-12-22, second run
 
