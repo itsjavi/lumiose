@@ -47,6 +47,8 @@ function children(group: HTMLFieldSetElement): HTMLInputElement[] {
 
 /** Each group's checked boxes as the user last chose them, one at a time: a parent restores it. */
 const chosen = new WeakMap<HTMLFieldSetElement, HTMLInputElement[]>();
+/** The checked boxes a parent's toggle left, to tell its own changes from the app's. */
+const produced = new WeakMap<HTMLFieldSetElement, HTMLInputElement[]>();
 
 const same = (a: HTMLInputElement[], b: HTMLInputElement[]) =>
   a.length === b.length && a.every((box) => b.includes(box));
@@ -58,14 +60,23 @@ function cycle(group: HTMLFieldSetElement): void {
   // Disabled boxes keep their state: "none" keeps the checked ones, "all" leaves out the others.
   const none = boxes.filter((box) => box.disabled && box.checked);
   const all = boxes.filter((box) => !box.disabled || box.checked);
-  const choice = chosen.get(group) ?? now;
-  const partial = choice.length > 0 && choice.length < all.length;
+  // A state that is neither the user's choice nor the parent's last one was set by the app (a
+  // controlled value): it becomes the choice to come back to (Base UI 1.10, #6414).
+  let choice = chosen.get(group);
+  const last = produced.get(group);
+  if (!choice || (!same(now, choice) && !(last && same(now, last)))) {
+    choice = now;
+    chosen.set(group, choice);
+  }
+  // Only disabled boxes checked is no choice either: the toggle checks all of them.
+  const partial = !same(choice, none) && !same(choice, all);
   let next: HTMLInputElement[];
   if (!partial) next = same(now, all) ? none : all;
   else if (same(now, all)) next = none;
   else if (same(now, none)) next = choice;
   else next = all;
   for (const box of boxes) if (!box.disabled) box.checked = next.includes(box);
+  produced.set(group, next);
 }
 
 /** Sets the group's parent checkboxes from their children. */
@@ -179,6 +190,7 @@ document.addEventListener("reset", (event) => {
       const group = groupOf(parent);
       if (!group) continue;
       chosen.delete(group);
+      produced.delete(group);
       follow(group);
     }
   });
