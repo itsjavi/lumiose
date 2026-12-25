@@ -48,8 +48,13 @@ export class ToolbarElement extends HTMLElement {
       attributeFilter: ["disabled", "hidden"],
     });
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", () => this.#rove(), { once: true });
-    } else queueMicrotask(() => this.#rove());
+      document.addEventListener("DOMContentLoaded", () => this.#start(), { once: true });
+    } else queueMicrotask(() => this.#start());
+  }
+
+  /** The first tab stop: an item focused before the script ran (a Tab, `autofocus`) keeps it. */
+  #start(): void {
+    this.#rove(this.items.find((item) => item === document.activeElement));
   }
 
   disconnectedCallback(): void {
