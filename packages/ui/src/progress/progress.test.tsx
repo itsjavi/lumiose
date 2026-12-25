@@ -9,6 +9,19 @@ import { Progress } from "./progress.tsx";
 
 const text = (html: string, tag: string) => html.match(new RegExp(`<${tag}\\b[^>]*>([^<]*)<`))?.[1];
 
+describe("a formatted value out of range", () => {
+  it("is clamped, as the bar and aria-valuenow are", async () => {
+    const html = await renderToString(() => (
+      <Meter.Root value={120} max={100} format={{ maximumFractionDigits: 0 }} locale="en-US">
+        <Meter.Label>Battery</Meter.Label>
+        <Meter.Value />
+        <Meter.Track />
+      </Meter.Root>
+    ));
+    expect(text(html, "span")).toBe("100");
+  });
+});
+
 describe("Progress on the server", () => {
   it("labels a native progress and writes its value as a percentage", async () => {
     const html = await renderToString(() => (
