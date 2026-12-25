@@ -116,6 +116,10 @@ describe("versioned files", () => {
       'if (bindingPackageVersion !== "0.1.0" && process.env.X) {',
       "  throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${v}.`);",
       "}",
+      // The napi CLI's newer loader.
+      'if (__napiStripBuildMetadata(bindingPackageVersion) !== "0.1.0" && process.env.X) {',
+      "  throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${v}.`);",
+      "}",
     ].join("\n");
     const next = setLoaderVersion(loader, "0.1.0", "0.2.0");
     assert.match(next, /!== "0\.2\.0"/);

@@ -147,11 +147,15 @@ export function pinInternalDependencies(text: string, names: Set<string>, versio
   return next;
 }
 
-/** `text` (packages/compiler/index.js) expecting platform packages at `version`. */
+/**
+ * `text` (packages/compiler/index.js) expecting platform packages at `version`. The napi CLI
+ * compares `bindingPackageVersion` itself, or (since it strips build metadata)
+ * `__napiStripBuildMetadata(bindingPackageVersion)`.
+ */
 export function setLoaderVersion(text: string, current: string, version: string): string {
   const v = escapeRegExp(current);
   return text
-    .replace(new RegExp(`(bindingPackageVersion !== )"${v}"`, "g"), `$1"${version}"`)
+    .replace(new RegExp(`(bindingPackageVersion\\)? !== )"${v}"`, "g"), `$1"${version}"`)
     .replace(new RegExp(`expected ${v} but`, "g"), `expected ${version} but`);
 }
 
