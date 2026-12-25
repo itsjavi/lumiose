@@ -245,7 +245,7 @@ jobs:
       # Must match the workspace's wasm-bindgen pin in Cargo.toml.
       - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
         with:
-          tool: wasm-bindgen@0.2.130
+          tool: wasm-bindgen@0.2.131
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
