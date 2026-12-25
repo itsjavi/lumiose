@@ -419,6 +419,8 @@ function Group(props: MenuGroupProps) {
 function GroupLabel({ children, ...rest }: MenuGroupLabelProps) {
   const group = useContext(GroupContext);
   if (!group) throw notInside("Menu.GroupLabel", "<Menu.Group> or <Menu.RadioGroup>");
+  // A caller's `id` names it: the group renders its own attributes after its children.
+  if (rest.id) group.labelId = rest.id;
   register(group.labels);
   return (
     <div role="presentation" {...rest} id={group.labelId}>

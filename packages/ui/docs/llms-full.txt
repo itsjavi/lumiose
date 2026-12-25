@@ -133,7 +133,8 @@ point at yours.
 
 - **Your `id` names it**: the triggers of Accordion, Collapsible, Menu (and submenus) and Navigation
   Menu; Tabs' tabs; Combobox's `Label` and `Item`s; the `Title` and `Description` of a Dialog,
-  Drawer or Popover (the popup renders them before its own attributes); a Toast's `Root`; the
+  Drawer or Popover (the popup renders them before its own attributes); Menu's `GroupLabel`; a
+  Toast's `Root`; the
   `Label` of a Slider, Progress or Meter; and the elements that nothing points at (a Slider's
   `Root`, a Tabs or Accordion `Root`, a Toolbar, a Tooltip's trigger).
 - **It keeps its generated id**, because a part before it points at it: the popups of Dialog,
