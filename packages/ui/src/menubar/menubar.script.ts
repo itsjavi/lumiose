@@ -49,7 +49,12 @@ export class MenubarElement extends HTMLElement {
   #start(): void {
     if (!this.isConnected) return;
     const items = this.#items();
-    this.#rove(items.find((item) => item.tabIndex === 0) ?? items[0]);
+    // An item focused before the script ran (a Tab, `autofocus`) keeps the tab stop.
+    this.#rove(
+      items.find((item) => item === document.activeElement) ??
+        items.find((item) => item.tabIndex === 0) ??
+        items[0],
+    );
   }
 
   disconnectedCallback(): void {

@@ -152,6 +152,26 @@ test.describe("closing a layer closes the layers inside it (TASK-436 M1)", () =>
     await expect(page.getByRole("button", { name: "Elsewhere" })).toBeFocused();
   });
 
+  test("Escape in a modal dialog opened from a popover closes only the dialog (Base UI #5992)", async ({
+    page,
+  }) => {
+    await page.goto("/layers");
+    await page.getByRole("button", { name: "Outer", exact: true }).click();
+    const outer = dialog(page, "Outer");
+    await outer.getByRole("button", { name: "Open dialog" }).click();
+    const inner = dialog(page, "Inner dialog");
+    await expect(inner).toBeVisible();
+    // A press inside the dialog leaves both open.
+    await inner.getByRole("heading", { name: "Inner dialog" }).click();
+    await expect(inner).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(inner).toBeHidden();
+    await expect(outer).toBeVisible();
+    await expect(outer.getByRole("button", { name: "Open dialog" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(outer).toBeHidden();
+  });
+
   test("a dialog closed by script closes the menu open in it", async ({ page }) => {
     await page.goto("/layers");
     await page.waitForFunction(() => customElements.get("lu-menu"));

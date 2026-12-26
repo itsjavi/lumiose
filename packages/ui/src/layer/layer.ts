@@ -38,6 +38,7 @@ declare const CloseWatcher: (new () => EventTarget & { destroy(): void }) | unde
 
 interface Entry {
   layer: Layer;
+  priorModals: Set<Element>;
   watcher?: { destroy(): void };
 }
 
@@ -46,9 +47,23 @@ const stack: Entry[] = [];
 /** The last press while a layer was open, and whether it counts for an outside press. */
 let press: { target: Element; main: boolean; x: number; y: number } | undefined;
 
+/**
+ * Whether no modal dialog opened after `entry` sits above it. A modal dialog opened later that
+ * does not contain the layer's popup, such as a confirmation from a popover, takes Escape and
+ * presses for itself (Base UI 1.10, #5992 and #6108). Modals already open when the layer opened
+ * (such as a sibling modal underneath the dialog containing the layer) do not block it.
+ */
+function underModals({ layer, priorModals }: Entry): boolean {
+  for (const dialog of document.querySelectorAll("dialog:modal")) {
+    if (!priorModals.has(dialog) && !dialog.contains(layer.popup)) return false;
+  }
+  return true;
+}
+
 /** Whether a press at `x`, `y` on `node` is outside `layer`. */
-function outside({ layer }: Entry, node: Element, x: number, y: number): boolean {
-  if (!node.isConnected || layer.contains(node)) return false;
+function outside({ layer }: Entry, node: Node, x: number, y: number): boolean {
+  // A press can land on the document itself (Base UI 1.10, #6057).
+  if (!(node instanceof Element) || !node.isConnected || layer.contains(node)) return false;
   // Toasts persist: a press in one leaves the open layers alone (TASK-371).
   if (node.closest("lu-toast-viewport")) return false;
   const box = layer.popup.getBoundingClientRect();
@@ -96,6 +111,7 @@ function onPointerUp(event: PointerEvent) {
   for (const entry of stack.toReversed()) {
     if (
       stack.includes(entry) &&
+      underModals(entry) &&
       outside(entry, pressed.target, pressed.x, pressed.y) &&
       outside(entry, target, event.clientX, event.clientY)
     ) {
@@ -113,7 +129,7 @@ export const composing = (event: KeyboardEvent) => event.isComposing || event.ke
 function onKeyDown(event: KeyboardEvent) {
   if (event.key !== "Escape" || event.defaultPrevented || composing(event)) return;
   const top = stack.at(-1);
-  if (!top) return;
+  if (!top || !underModals(top)) return;
   // Handled: a parent dialog keeps its own close request for the next Escape.
   event.preventDefault();
   top.layer.dismiss();
@@ -142,7 +158,10 @@ export function openLayer(layer: Layer): () => void {
   for (const entry of stack.toReversed()) {
     if (stack.includes(entry) && !entry.layer.contains(layer.popup)) entry.layer.dismiss();
   }
-  const entry: Entry = { layer };
+  const entry: Entry = {
+    layer,
+    priorModals: new Set(document.querySelectorAll("dialog:modal")),
+  };
   // Without activation, a watcher would join the group of the one before (see above).
   if (typeof CloseWatcher === "function" && activated()) {
     const watcher = new CloseWatcher();

@@ -1,0 +1,69 @@
+// @vitest-environment happy-dom
+// A parent checkbox's toggle in a Checkbox Group (TASK-366), on server HTML: the user's choice →
+// all → none → the choice again, with disabled children kept as they are and a value the app set
+// from outside taken as the new choice (Base UI 1.10, #6414). examples/ui-e2e runs it in browsers.
+import { afterEach, beforeAll, expect, it } from "vitest";
+
+beforeAll(async () => {
+  await import("./checkbox.script.ts");
+});
+
+afterEach(() => {
+  document.body.innerHTML = "";
+});
+
+function group(boxes: string) {
+  document.body.innerHTML = `<form><fieldset role="group"><input type="checkbox" data-parent id="parent">${boxes}</fieldset></form>`;
+  const parent = document.getElementById("parent") as HTMLInputElement;
+  const box = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const ids = [...document.querySelectorAll("input:not([data-parent])")].map(({ id }) => id);
+  const checked = () => ids.filter((id) => box(id).checked);
+  const toggles = (count: number) =>
+    Array.from({ length: count }, () => {
+      parent.click();
+      return checked();
+    });
+  return { box, toggles };
+}
+
+const abc =
+  '<input type="checkbox" id="a"><input type="checkbox" id="b"><input type="checkbox" id="c">';
+
+it("cycles the user's choice, all, none and the choice again", () => {
+  const { box, toggles } = group(abc);
+  box("a").click();
+  expect(toggles(4)).toEqual([["a", "b", "c"], [], ["a"], ["a", "b", "c"]]);
+});
+
+it("comes back to the server's partial state", () => {
+  const { toggles } = group(
+    '<input type="checkbox" id="a" checked><input type="checkbox" id="b"><input type="checkbox" id="c">',
+  );
+  expect(toggles(3)).toEqual([["a", "b", "c"], [], ["a"]]);
+});
+
+it("checks all when only disabled children are checked", () => {
+  const { toggles } = group(
+    '<input type="checkbox" id="a"><input type="checkbox" id="b"><input type="checkbox" id="d" checked disabled>',
+  );
+  expect(toggles(3)).toEqual([["a", "b", "d"], ["d"], ["a", "b", "d"]]);
+});
+
+it("takes a value the app set from outside as the choice to come back to", () => {
+  const { box, toggles } = group(abc);
+  box("a").click();
+  // A controlled value changes the boxes without a change event.
+  box("a").checked = false;
+  box("b").checked = true;
+  expect(toggles(3)).toEqual([["a", "b", "c"], [], ["b"]]);
+});
+
+it("forgets the parent's last output once the user changes a child", () => {
+  const { box, toggles } = group(abc);
+  box("a").click();
+  expect(toggles(2)).toEqual([["a", "b", "c"], []]);
+  box("b").click();
+  // The app then clears the group externally to match the parent's earlier empty output.
+  box("b").checked = false;
+  expect(toggles(1)).toEqual([["a", "b", "c"]]);
+});

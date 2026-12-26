@@ -70,6 +70,22 @@ describe("a caller's id on the server (TASK-441 M39)", () => {
     expect(attrs(html, "div", (a) => a.id === learn.popovertarget)).toBeTruthy();
   });
 
+  it("names Menu's GroupLabel; its group points at it", async () => {
+    const html = await renderToString(() => (
+      <Menu.Root>
+        <Menu.Trigger>View</Menu.Trigger>
+        <Menu.Popup>
+          <Menu.Group>
+            <Menu.GroupLabel id="sort-label">Sort</Menu.GroupLabel>
+            <Menu.Item>Name</Menu.Item>
+          </Menu.Group>
+        </Menu.Popup>
+      </Menu.Root>
+    ));
+    expect(attrs(html, "div", (a) => a.role === "group")["aria-labelledby"]).toBe("sort-label");
+    expect(attrs(html, "div", (a) => a.id === "sort-label").role).toBe("presentation");
+  });
+
   it("names Tabs' tabs; their panels point at them", async () => {
     const html = await renderToString(() => (
       <Tabs.Root>

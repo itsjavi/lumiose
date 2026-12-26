@@ -332,6 +332,39 @@ describe("lu-menu: keyboard navigation", () => {
     expect(active()).toBe(trigger("Edit"));
   });
 
+  it("leaves the keys and items of a popover nested in the popup to it (Base UI #6070)", () => {
+    mount(() => (
+      <Menu.Root>
+        <Menu.Trigger>File</Menu.Trigger>
+        <Menu.Popup>
+          <Menu.Item>Apple</Menu.Item>
+          <Menu.Item>Banana</Menu.Item>
+          <div popover="manual" id="rename">
+            <input aria-label="Name" />
+            <button type="button" role="menuitem">
+              Inner
+            </button>
+          </div>
+        </Menu.Popup>
+      </Menu.Root>
+    ));
+    key(trigger("File"), "ArrowDown");
+    expect(active()).toBe(item("Apple"));
+    const nested = document.getElementById("rename")!;
+    nested.showPopover();
+    const field = nested.querySelector("input")!;
+    field.focus();
+    expect(key(field, "a").defaultPrevented).toBe(false);
+    expect(key(field, "ArrowDown").defaultPrevented).toBe(false);
+    expect(active()).toBe(field);
+    expect(key(field, "Tab").defaultPrevented).toBe(false);
+    expect(menuOf(item("Apple")).open).toBe(true);
+    // The menu's own keys skip the popover's item.
+    item("Banana").focus();
+    keys("ArrowDown");
+    expect(active()).toBe(item("Apple"));
+  });
+
   it("ignores keys while composing text", () => {
     openEdit();
     key(active()!, "ArrowDown", { isComposing: true });

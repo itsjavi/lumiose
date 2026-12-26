@@ -140,7 +140,10 @@ interface ManagedToast {
 }
 
 /** The manager of each managed toast, and its removal. */
-const owners = new WeakMap<object, { remove: (id: string) => void; close: (id: string) => void }>();
+const owners = new WeakMap<
+  object,
+  { remove: (record: ToastObject) => void; close: (id: string) => void }
+>();
 
 const FIELDS = [
   "title",
@@ -164,6 +167,16 @@ function managed(id: string, options: ToastOptions): ManagedToast {
   return { record, set: (next) => state.set({ ...state(), ...next }) };
 }
 
+/**
+ * The options to apply, without `transitionStatus`: a toast object passed back as options would
+ * otherwise start or keep closing (Base UI 1.10, #6433).
+ */
+function optionsOf(options: ToastOptions): ToastOptions {
+  const copy: ToastOptions & { transitionStatus?: unknown } = { ...options };
+  delete copy.transitionStatus;
+  return copy;
+}
+
 const asOptions = (value: ToastOptions | string): ToastOptions =>
   typeof value === "string" ? { title: value } : value;
 
@@ -178,8 +191,10 @@ function createToastManager(): ToastManager {
   let count = 0;
   const list = signal<ManagedToast[]>([]);
   const find = (id: string) => list().find((each) => each.record.id === id);
-  const remove = (id: string) => {
-    const toast = find(id);
+  // By record, not by id: a toast added again with the id of one that is closing replaces it,
+  // and the closing one's removal must not take the new one.
+  const remove = (record: ToastObject) => {
+    const toast = list().find((each) => each.record === record);
     if (!toast) return;
     list.set(list().filter((each) => each !== toast));
     toast.record.onRemove?.();
@@ -199,16 +214,16 @@ function createToastManager(): ToastManager {
       // An open toast with that id changes in place, as `update` would (TASK-442 L4).
       const open = find(id);
       if (open && open.record.transitionStatus !== "ending") {
-        open.set(options);
+        open.set(optionsOf(options));
         return id;
       }
-      const toast = managed(id, options);
+      const toast = managed(id, optionsOf(options));
       owners.set(toast.record, owner);
       list.set([toast, ...list().filter((each) => each.record.id !== id)]);
       return id;
     },
     update(id, options) {
-      find(id)?.set(options);
+      find(id)?.set(optionsOf(options));
     },
     close(id) {
       if (id !== undefined) close(id);
@@ -310,7 +325,7 @@ function Root({ toast, swipeDirection, children, ref: forwarded, ...rest }: Toas
     const node = element();
     if (!owner || !node || !ending()) return;
     // After the update that sets `data-ending-style`, which starts the exit.
-    queueMicrotask(() => void afterAnimations(node).then(() => owner.remove(toast.id!)));
+    queueMicrotask(() => void afterAnimations(node).then(() => owner.remove(toast as ToastObject)));
   });
 
   return (

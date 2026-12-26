@@ -8,7 +8,10 @@ export function percent(value: number, min: number, max: number): number {
   return Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100));
 }
 
-/** The value as text: a percentage of the range, or formatted with `format` when given. */
+/**
+ * The value as text: a percentage of the range, or formatted with `format` when given. Formatted,
+ * the value is clamped to the range first, as the bar and `aria-valuenow` are.
+ */
 export function formatValue(
   value: number,
   min: number,
@@ -16,7 +19,10 @@ export function formatValue(
   format: Intl.NumberFormatOptions | undefined,
   locale: Intl.LocalesArgument,
 ): string {
-  if (format) return new Intl.NumberFormat(locale, format).format(value);
+  if (format) {
+    const clamped = max > min ? Math.min(max, Math.max(min, value)) : value;
+    return new Intl.NumberFormat(locale, format).format(clamped);
+  }
   return new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(
     percent(value, min, max) / 100,
   );

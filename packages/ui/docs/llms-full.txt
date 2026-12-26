@@ -133,7 +133,8 @@ point at yours.
 
 - **Your `id` names it**: the triggers of Accordion, Collapsible, Menu (and submenus) and Navigation
   Menu; Tabs' tabs; Combobox's `Label` and `Item`s; the `Title` and `Description` of a Dialog,
-  Drawer or Popover (the popup renders them before its own attributes); a Toast's `Root`; the
+  Drawer or Popover (the popup renders them before its own attributes); Menu's `GroupLabel`; a
+  Toast's `Root`; the
   `Label` of a Slider, Progress or Meter; and the elements that nothing points at (a Slider's
   `Root`, a Tabs or Accordion `Root`, a Toolbar, a Tooltip's trigger).
 - **It keeps its generated id**, because a part before it points at it: the popups of Dialog,
@@ -3738,9 +3739,10 @@ server HTML before its island hydrated stays open, and `onOpenChange(true)` tell
 
 Each part takes the props of the element it renders (`class`, `style`, `aria-*`, `data-*`, event
 handlers, `ref`) and passes them through. Your props override the defaults (`type`, `tabindex`,
-`aria-labelledby`, `data-side`, `data-align`). A `Trigger`'s (or `SubmenuTrigger`'s) `id` names it,
-and the popup points at it; the `Popup` keeps its own `id`, which the trigger points at (see
-[Ids](README.md#ids)); the roles, `popovertarget` and the anchor stay the parts' own. Your `style` is kept, after the anchor's.
+`aria-labelledby`, `data-side`, `data-align`). A `Trigger`'s, `SubmenuTrigger`'s or
+`GroupLabel`'s `id` names it, and the popup or group points at it; the `Popup` keeps its own `id`,
+which the trigger points at (see [Ids](README.md#ids)); the roles, `popovertarget` and the anchor
+stay the parts' own. Your `style` is kept, after the anchor's.
 
 - **`Trigger`**: `aria-expanded` is left to the browser in server HTML, where `popovertarget`
   implies it, and set by the script once it runs. Disable it with the native `disabled`.
@@ -4190,14 +4192,14 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 ### Meter.Root
 
-| Prop               | Type                                                | Default             |                                                                                     |
-| ------------------ | --------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------- |
-| `value`            | `number`                                            |                     | The measurement, from `min` to `max`. Required.                                     |
-| `min`              | `number`                                            | `0`                 | The bottom of the range.                                                            |
-| `max`              | `number`                                            | `100`               | The top of the range.                                                               |
-| `format`           | `Intl.NumberFormatOptions`                          | a percentage        | How the value is written. With it, the value itself is formatted, not a percentage. |
-| `locale`           | `Intl.LocalesArgument`                              | the browser's       | The locale of the formatted value (the server's in server HTML).                    |
-| `getAriaValueText` | `(formattedValue: string, value: number) => string` | the formatted value | The text assistive technology reads.                                                |
+| Prop               | Type                                                | Default             |                                                                                                                      |
+| ------------------ | --------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `value`            | `number`                                            |                     | The measurement, from `min` to `max`. Required.                                                                      |
+| `min`              | `number`                                            | `0`                 | The bottom of the range.                                                                                             |
+| `max`              | `number`                                            | `100`               | The top of the range.                                                                                                |
+| `format`           | `Intl.NumberFormatOptions`                          | a percentage        | How the value is written. With it, the value is clamped to `[min, max]` and formatted directly, not as a percentage. |
+| `locale`           | `Intl.LocalesArgument`                              | the browser's       | The locale of the formatted value (the server's in server HTML).                                                     |
+| `getAriaValueText` | `(formattedValue: string, value: number) => string` | the formatted value | The text assistive technology reads.                                                                                 |
 
 Every other prop passes through to the `<div>`: `id`, `class`, `style`.
 
@@ -4579,7 +4581,7 @@ Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Roo
 | `smallStep`                        | `number`                          | `0.1`         | The step of Alt with an arrow key or a button.                                                                                                                          |
 | `snapOnStep`                       | `boolean`                         | `false`       | A step lands on the next multiple of its size (from `min`, or 0): 1.3 steps up to 2, not 2.3.                                                                           |
 | `format`                           | `Intl.NumberFormatOptions`        |               | How the number is shown; with it, the input is a text field and a hidden input submits the number. Options or a `locale` the browser refuses fall back to its defaults. |
-| `locale`                           | `string`                          | the browser's | The locale of the formatted number (the server's in server HTML).                                                                                                       |
+| `locale`                           | `string`                          | the browser's | The locale of the formatted number. Without it, server HTML shows the server's, and the script shows the browser's once it runs, from the number the server rendered.   |
 | `allowWheelScrub`                  | `boolean`                         | `false`       | The wheel steps the number while the input has focus and the pointer is over it.                                                                                        |
 | `allowOutOfRange`                  | `boolean`                         | `false`       | Typed numbers outside the range stay as typed, for the browser's validation to report.                                                                                  |
 | `name`, `form`                     | `string`                          |               | The name the number is submitted under, and the id of its form when it is outside it.                                                                                   |
@@ -5315,14 +5317,14 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 ### Progress.Root
 
-| Prop               | Type                                                | Default             |                                                                                     |
-| ------------------ | --------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------- |
-| `value`            | `number \| null`                                    |                     | The progress, from `min` to `max`; `null` while unknown (indeterminate). Required.  |
-| `min`              | `number`                                            | `0`                 | The start.                                                                          |
-| `max`              | `number`                                            | `100`               | The end: done.                                                                      |
-| `format`           | `Intl.NumberFormatOptions`                          | a percentage        | How the value is written. With it, the value itself is formatted, not a percentage. |
-| `locale`           | `Intl.LocalesArgument`                              | the browser's       | The locale of the formatted value (the server's in server HTML).                    |
-| `getAriaValueText` | `(formattedValue: string, value: number) => string` | the formatted value | The text assistive technology reads.                                                |
+| Prop               | Type                                                | Default             |                                                                                                                      |
+| ------------------ | --------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `value`            | `number \| null`                                    |                     | The progress, from `min` to `max`; `null` while unknown (indeterminate). Required.                                   |
+| `min`              | `number`                                            | `0`                 | The start.                                                                                                           |
+| `max`              | `number`                                            | `100`               | The end: done.                                                                                                       |
+| `format`           | `Intl.NumberFormatOptions`                          | a percentage        | How the value is written. With it, the value is clamped to `[min, max]` and formatted directly, not as a percentage. |
+| `locale`           | `Intl.LocalesArgument`                              | the browser's       | The locale of the formatted value (the server's in server HTML).                                                     |
+| `getAriaValueText` | `(formattedValue: string, value: number) => string` | the formatted value | The text assistive technology reads.                                                                                 |
 
 Every other prop passes through to the `<div>`: `id`, `class`, `style`.
 
