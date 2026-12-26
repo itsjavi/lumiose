@@ -19,7 +19,7 @@
     "@bench/ui-css": "workspace:*",
     "nuxt": "4.7.1",
     "vue": "3.5.48",
-    "vue-router": "5.7.6"
+    "vue-router": "5.7.7"
   },
   "devDependencies": {
     "@types/node": "24.19.1",

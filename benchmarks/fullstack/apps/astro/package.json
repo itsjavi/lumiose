@@ -14,11 +14,11 @@
     "clean": "rm -rf dist .astro node_modules/.vite node_modules/.astro"
   },
   "dependencies": {
-    "@astrojs/node": "11.2.1",
+    "@astrojs/node": "11.2.2",
     "@astrojs/preact": "6.1.7",
     "@bench/data": "workspace:*",
     "@bench/ui-css": "workspace:*",
-    "astro": "7.5.2",
+    "astro": "7.5.3",
     "preact": "11.3.0"
   },
   "devDependencies": {
