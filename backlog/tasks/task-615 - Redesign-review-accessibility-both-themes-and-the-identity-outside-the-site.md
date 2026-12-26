@@ -4,10 +4,10 @@ title: 'Redesign review: accessibility, both themes, and the identity outside th
 status: In Progress
 assignee: []
 created_date: '2026-11-17T12:29:00Z'
-updated_date: '2026-12-22T03:57:08Z'
+updated_date: '2026-12-26T00:54:38Z'
 field_updated_at:
   assignee: '2026-12-22T03:56:56.009Z'
-  content: '2026-12-22T03:57:08.727Z'
+  content: '2026-12-26T00:54:38.489Z'
 labels: []
 milestone: m-16
 dependencies:
@@ -67,4 +67,10 @@ Lux, 2026-11-17: every other M16 task is Done (602 to 614, 617). Added after pla
 Asked 2026-12-22T03:57:08Z
 
 > Do you sign off the black-and-white redesign (criterion 4)? It has been on the site since 2026-11-18. Signing off also confirms what was decided while you were away: the playground's error colour stays red (TASK-606), the docs follow the writing guide from the pilot (TASK-609), and the guides and coming-from pages keep their length because of their mapping tables (TASK-611).
+
+### Q2
+
+Asked 2026-12-26T00:54:38Z
+
+> Keep the amber bars and Lumiose row marker on /benchmarks (which sit outside decision-90's accent list and were left during the TASK-615 review), or switch them to monochrome?
 <!-- SECTION:QUESTIONS:END -->
