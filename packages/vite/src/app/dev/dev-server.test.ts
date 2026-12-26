@@ -694,9 +694,8 @@ export function Counter() {
     expect(island).not.toBeNull();
     expect((await fetch(new URL(island![1]!, server.url))).status).toBe(200);
     const base = urls[0]!.slice(0, urls[0]!.indexOf("/src/"));
-    // 403, or 404 on Windows.
     const secret = await fetch(new URL(`${base}/src/secret.ts`, server.url));
-    expect([403, 404]).toContain(secret.status);
+    expect(secret.status).toBe(403);
     expect(await secret.text()).not.toContain("not imported");
   });
 });

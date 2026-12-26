@@ -33,7 +33,7 @@ function write(instance: unknown, values: Values): void {
           if (Array.isArray(target)) target.length = 0;
           else for (const k in target) delete target[k];
           // As `reconcile()`: assigning a `__proto__` key would set the store's prototype.
-          for (const k in value) if (k !== "__proto__") target[k] = value[k];
+          for (const k of Object.keys(value)) if (k !== "__proto__") target[k] = value[k];
         }
       }
     }),

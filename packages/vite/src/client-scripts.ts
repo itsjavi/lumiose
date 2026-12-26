@@ -106,7 +106,8 @@ export function clientScriptsPlugin(options: ClientScriptsOptions): Plugin[] {
         );
         if (resolved === null || resolved.external) return null;
         // Vite resolves the URLs a browser requests as if `index.html` imported them.
-        if (importer !== undefined && !importer.endsWith(".html")) imported.add(resolved.id);
+        if (importer !== undefined && !importer.split("?")[0]!.endsWith(".html"))
+          imported.add(resolved.id);
         const lazy =
           this.environment.config.consumer === "client" &&
           importer !== undefined &&
