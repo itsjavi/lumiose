@@ -808,10 +808,19 @@ export function Attributes() {
 
       const list = await completion(path, text, "<input ", 7);
       // Not `on:click`: TypeScript 7.1 completes no name with a colon (fixed for 7.2,
-      // microsoft/TypeScript#65880).
+      // microsoft/TypeScript#65880; tracked by the `it.fails` guard below and issue #9).
       const item = list!.items.find((candidate) => candidate.label.startsWith("key"))!;
       const resolved = await server.request<CompletionItem>("completionItem/resolve", item);
       expect((resolved.documentation as MarkupContent).value).toContain("the identity of a row");
+    });
+
+    it.fails("completes colon-named Lumiose attributes (TypeScript 7.2, #9)", async () => {
+      const path = "src/components/Attributes.stsx";
+      const text = `export function ColonAttr() {\n  return <input />;\n}\n`;
+      await server.open(path, text);
+      const list = await completion(path, text, "<input ", 7);
+      const item = list!.items.find((candidate) => candidate.label.startsWith("on:click"));
+      expect(item).toBeDefined();
     });
   });
 
