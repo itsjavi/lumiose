@@ -14,6 +14,7 @@
     ".vscode/",
     "assets/",
     "**/*.astro",
+    "**/*.svelte",
     "**/fixtures/**",
     "**/__fixtures__/**",
     "target/"

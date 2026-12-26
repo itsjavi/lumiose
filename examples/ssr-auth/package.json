@@ -21,7 +21,7 @@
     "@lumiose/adapter-node": "workspace:*",
     "@prisma/adapter-libsql": "7.10.1",
     "@prisma/client": "7.10.1",
-    "better-auth": "1.7.31",
+    "better-auth": "1.7.32",
     "lumiose": "workspace:*"
   },
   "devDependencies": {
