@@ -39,8 +39,8 @@
     "@types/vscode": "~1.100.0",
     "@vscode/vsce": "^4.1.1",
     "ovsx": "^1.5.0",
-    "rolldown": "^1.5.1",
-    "tm-grammars": "^1.33.1",
+    "rolldown": "^1.6.0",
+    "tm-grammars": "^1.34.2",
     "vscode-languageclient": "^12.0.0",
     "vscode-oniguruma": "^2.0.1",
     "vscode-textmate": "^9.4.1"
