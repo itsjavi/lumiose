@@ -171,6 +171,16 @@ it("dismisses the layers inside an open modal dialog as usual", () => {
   spy.mockRestore();
 });
 
+it("dismisses a layer inside the topmost of two sibling modal dialogs", () => {
+  const lower = document.body.appendChild(document.createElement("dialog"));
+  const upper = document.body.appendChild(document.createElement("dialog"));
+  const spy = modal(lower, upper);
+  const { popup, dismissed } = layer(upper);
+  expect(escape(popup).defaultPrevented).toBe(true);
+  expect(dismissed).toEqual([undefined]);
+  spy.mockRestore();
+});
+
 it("ignores a press on the document itself (Base UI #6057)", () => {
   const { dismissed } = layer();
   const options = { bubbles: true, button: 0, isPrimary: true };

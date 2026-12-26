@@ -38,6 +38,7 @@ declare const CloseWatcher: (new () => EventTarget & { destroy(): void }) | unde
 
 interface Entry {
   layer: Layer;
+  priorModals: Set<Element>;
   watcher?: { destroy(): void };
 }
 
@@ -47,13 +48,14 @@ const stack: Entry[] = [];
 let press: { target: Element; main: boolean; x: number; y: number } | undefined;
 
 /**
- * Whether `entry` is inside every open modal dialog. A modal dialog that does not contain it was
- * opened later, such as a confirmation from a popover: Escape and presses in it are the dialog's,
- * which its script handles, not the layer's (Base UI 1.10, #5992 and #6108).
+ * Whether no modal dialog opened after `entry` sits above it. A modal dialog opened later that
+ * does not contain the layer's popup, such as a confirmation from a popover, takes Escape and
+ * presses for itself (Base UI 1.10, #5992 and #6108). Modals already open when the layer opened
+ * (such as a sibling modal underneath the dialog containing the layer) do not block it.
  */
-function underModals({ layer }: Entry): boolean {
+function underModals({ layer, priorModals }: Entry): boolean {
   for (const dialog of document.querySelectorAll("dialog:modal")) {
-    if (!dialog.contains(layer.popup)) return false;
+    if (!priorModals.has(dialog) && !dialog.contains(layer.popup)) return false;
   }
   return true;
 }
@@ -156,7 +158,10 @@ export function openLayer(layer: Layer): () => void {
   for (const entry of stack.toReversed()) {
     if (stack.includes(entry) && !entry.layer.contains(layer.popup)) entry.layer.dismiss();
   }
-  const entry: Entry = { layer };
+  const entry: Entry = {
+    layer,
+    priorModals: new Set(document.querySelectorAll("dialog:modal")),
+  };
   // Without activation, a watcher would join the group of the one before (see above).
   if (typeof CloseWatcher === "function" && activated()) {
     const watcher = new CloseWatcher();

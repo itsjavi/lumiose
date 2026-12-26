@@ -115,11 +115,13 @@ document.addEventListener(
     const group = groupOf(input);
     if (!group) return;
     if (input.hasAttribute("data-parent")) cycle(group);
-    else
+    else {
       chosen.set(
         group,
         children(group).filter((box) => box.checked),
       );
+      produced.delete(group);
+    }
     // Before the group's own `change` listener, which reads the checkboxes.
     follow(group);
   },

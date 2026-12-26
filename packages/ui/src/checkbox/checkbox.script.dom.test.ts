@@ -57,3 +57,13 @@ it("takes a value the app set from outside as the choice to come back to", () =>
   box("b").checked = true;
   expect(toggles(3)).toEqual([["a", "b", "c"], [], ["b"]]);
 });
+
+it("forgets the parent's last output once the user changes a child", () => {
+  const { box, toggles } = group(abc);
+  box("a").click();
+  expect(toggles(2)).toEqual([["a", "b", "c"], []]);
+  box("b").click();
+  // The app then clears the group externally to match the parent's earlier empty output.
+  box("b").checked = false;
+  expect(toggles(1)).toEqual([["a", "b", "c"]]);
+});
