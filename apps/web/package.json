@@ -25,13 +25,13 @@
     "@codemirror/language": "^6.13.1",
     "@codemirror/lint": "^6.9.8",
     "@codemirror/state": "^6.7.6",
-    "@codemirror/view": "^6.44.3",
+    "@codemirror/view": "^6.44.5",
     "@lezer/common": "^1.5.7",
     "@lezer/highlight": "^1.2.5",
     "@lumiose/site-kit": "workspace:*",
     "@lumiose/ui": "workspace:*",
     "lumiose": "workspace:*",
-    "marked": "^18.4.2"
+    "marked": "^18.4.4"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -40,7 +40,7 @@
     "@lumiose/vite": "workspace:*",
     "@playwright/test": "1.63.0",
     "@types/node": "^24.19.1",
-    "vite": "^8.4.4",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
   "demo": {
