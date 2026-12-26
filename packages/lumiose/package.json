@@ -113,6 +113,6 @@
     "@lumiose/vite": "workspace:*",
     "fast-check": "5.0.1",
     "parse5": "8.1.1",
-    "vite": "^8.4.4"
+    "vite": "^8.4.6"
   }
 }
