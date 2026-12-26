@@ -47,8 +47,8 @@ Started by hand on a Saturday, so the Monday work ran. It included a component-b
 
 - #12 dependencies: npm minor and patch updates, napi 3.18, wasm-bindgen 0.2.131, Rust 1.101.0. It also fixes the client build with Vite 8.4.6, whose Rolldown 1.6 imports `__vitePreloadThunk` from the preload helper that Lumiose replaces. oxfmt 0.84 formats Svelte files, which `.oxfmtrc.json` now ignores, as it does Astro files.
 - #13 a11y-parity: ten fixes from the Base UI comparison, each with a test.
-- #14 benchmarks: Astro 7.5.3, SvelteKit 3.7, Nitro 3.0 stable for SolidStart. Vite stays at 8.4.4 in the benchmark apps until #12 is merged.
-- #15 fixes: the release script updates the compiler loader's version again.
+- #14 benchmarks: Astro 7.5.3, SvelteKit 3.7, Nitro 3.0 stable for SolidStart. Vite 8.4.6 in the benchmark apps once #12 was merged.
+- #15 fixes: the release script updates the compiler loader's version again. It first also carried the Vite 8.4.6 fix, which reached `main` with #12.
 - the pull request with this file
 
 **Issues:** #7 now lists, by component, every finding of the Base UI comparison that #13 did not fix, and the decisions they need.
