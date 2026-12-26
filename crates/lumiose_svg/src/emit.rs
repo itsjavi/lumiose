@@ -259,9 +259,12 @@ fn unsafe_animation(element: Node, emitted: &[(String, String)]) -> bool {
 }
 
 /// Whether an animation's `attributeName` (as an HTML parser reads it: in any case, with any
-/// prefix) names an `href`, an event handler or `style`.
+/// prefix) names an `href`, an event handler or `style`, or carries an extra colon.
 fn unsafe_target(name: &str) -> bool {
     let name = name.trim().to_ascii_lowercase();
+    if name.matches(':').count() > 1 {
+        return true;
+    }
     let name = name.rsplit(':').next().unwrap_or_default();
     name.ends_with("href") || name.starts_with("on") || name == "style"
 }

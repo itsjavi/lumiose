@@ -66,6 +66,7 @@ fn drops_animations_of_links_handlers_and_script_urls_in_any_case() {
          <set ATTRIBUTENAME=\"href\" to=\"x\"/>\
          <aNIMATE attributeName=\"href\" values=\"#;javascript:alert(1)\" dur=\"1s\"/>\
          <animate attributeName=\"xlink:HREF\" to=\"#a\"/>\
+         <animate attributeName=\"xlink:href:x\" to=\"#a\"/>\
          <animate attributeName=\"onbegin\" to=\"alert(1)\"/>\
          <animate attributeName=\"fill\" values=\"red; JavaScript:alert(1)\"/>\
          <animate attributeName=\"fill\" from=\"red\" to=\"blue\" dur=\"1s\"/>\
