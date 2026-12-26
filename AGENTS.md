@@ -11,7 +11,7 @@
   recording such a decision. A question like "would X be possible?" is not a yes; keep it a proposal.
 - Technical, architecture, performance and process decisions are yours. Record the ones that guide
   future work, with their rationale (decision-16).
-- Ask before anything destructive.
+- Ask about consequential unresolved product, architecture, security, or destructive decisions.
 
 ## Commands
 
@@ -39,8 +39,9 @@
 - Claim a speedup or regression only from an in-process A/B (old and new builds in one process,
   alternating), because separate runs vary too much. For server rendering:
   `pnpm --filter @lumiose/bench-ssr ab <ref>…`.
-- For UI work, show screenshots in chat after important changes and at the end. Keep the final ones
-  in `backlog/assets/`, linked from the task.
+- For UI work, show screenshots in chat after important changes and at the end. When requesting a
+  consequential UI decision, show the current result with a disposable screenshot when practical.
+  Keep the final ones in `backlog/assets/`, linked from the task.
 
 ## Docs
 
@@ -49,8 +50,8 @@ Docs ship inside the packages and agents read them from there, so a stale page m
 - A change to user-facing API, syntax, behaviour, diagnostics or CLI output updates its pages in the
   same commit: `packages/lumiose/docs/`, `packages/ui/docs/` or `packages/stsx/docs/`.
 - Follow the writing guide in `apps/web/CONTRIBUTING.md` (Writing docs pages).
-- Regenerate with `pnpm --filter <package> docs:gen` and keep `docs:check` green, for `lumiose`,
-  `@lumiose/ui` and `@lumiose/stsx`.
+- Regenerate with `pnpm --filter <package> docs:gen` and keep `docs:check` and the docs tests
+  green, for `lumiose`, `@lumiose/ui` and `@lumiose/stsx`.
 
 ## Backlog
 
@@ -58,22 +59,29 @@ Docs ship inside the packages and agents read them from there, so a stale page m
 `backlog` CLI for every change to it, decisions included; `backlog agent-instructions` explains how.
 
 - Create a task for work that needs planning, a decision or a handoff. A small fix is just a commit.
+- Keep plans, decisions, blockers and completion evidence in the task. Append notes without
+  replacing existing ones, and don't reset, clean or rewrite backlog history.
 - Put a question for the user on its task with `backlog task ask`, then carry on with work that
   doesn't depend on the answer. `backlog task list --needs-feedback` lists the open ones.
-- Mark a task Done when its criteria are met and checked, its changes are on the working branch and
-  its docs are current. Say what you could not verify.
+- Mark a task Done only when its criteria are met and checked, its changes are on the working
+  branch and its docs are current. Say what you could not verify. Do not mark blocked or partially
+  completed work Done.
 - The architecture spec is doc-1, the compiler-runtime contract is doc-2.
 
 ## Git, pushing and releases
 
 - Commit early, in small Conventional Commits that name the task if there is one, so the user can
-  follow progress. Commit only what belongs to the change, and leave edits you didn't make alone.
+  follow progress. Never `git add -A`; commit only what belongs to the change, and leave edits you
+  didn't make alone.
 - Add commits rather than amending, resetting or rewriting existing ones.
+- Push branches and open pull requests freely; merging is the user's. Batch pushes to `main` (it
+  deploys the website) and don't push backlog-only commits on their own.
 - Tag, publish or release only when the user asks, and only through
   `pnpm release:version <x.y.z>` (`--package @lumiose/ui` for the UI package). It writes the
   versions, the changelogs, `packages/compiler/index.js` and `llms.txt`, so don't edit those by hand.
-- Before a minor release, review the security of the request handler, form actions, Origin check,
-  body parsing, sanitizers and SSR escaping, and record the findings as tasks (decision-56).
+- Before a minor release, run a security review (the `app-security-review` skill) of the request
+  handler, form actions, Origin check, body parsing, sanitizers and SSR escaping, and record the
+  findings as tasks (decision-56). Vulnerability reports follow `.github/SECURITY.md`.
 
 ## Issues, pull requests and comments
 
@@ -91,7 +99,9 @@ They are published from the user's account, so write them as the user, in first 
 
 - Don't run anything under `benchmarks/evals/`, `validate` included, without the user's permission:
   runs cost the user money. Editing the files is fine.
-- This repository is public. Keep local details out of files and commit messages: absolute paths,
-  usernames, hostnames, temp directories. Name other projects by their public URL.
+- This repository is public. Keep local details out of files and commit messages: absolute paths
+  (`/Users/…`, `~/…`), usernames, hostnames, temp directories or checkout locations. Name other
+  projects by their public URL, and check the diff for them before committing.
 - Don't read `*.prompt.txt` or `*.prompt.md` files for context.
-- Put scratch files in `.local/`, which Git ignores.
+- Put scratch files in `.local/`, which Git ignores. Preserve `.local/data/` and `.local/keep/` if
+  they exist.
