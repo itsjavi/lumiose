@@ -28,14 +28,14 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 ### Meter.Root
 
-| Prop               | Type                                                | Default             |                                                                                     |
-| ------------------ | --------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------- |
-| `value`            | `number`                                            |                     | The measurement, from `min` to `max`. Required.                                     |
-| `min`              | `number`                                            | `0`                 | The bottom of the range.                                                            |
-| `max`              | `number`                                            | `100`               | The top of the range.                                                               |
-| `format`           | `Intl.NumberFormatOptions`                          | a percentage        | How the value is written. With it, the value itself is formatted, not a percentage. |
-| `locale`           | `Intl.LocalesArgument`                              | the browser's       | The locale of the formatted value (the server's in server HTML).                    |
-| `getAriaValueText` | `(formattedValue: string, value: number) => string` | the formatted value | The text assistive technology reads.                                                |
+| Prop               | Type                                                | Default             |                                                                                                                      |
+| ------------------ | --------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `value`            | `number`                                            |                     | The measurement, from `min` to `max`. Required.                                                                      |
+| `min`              | `number`                                            | `0`                 | The bottom of the range.                                                                                             |
+| `max`              | `number`                                            | `100`               | The top of the range.                                                                                                |
+| `format`           | `Intl.NumberFormatOptions`                          | a percentage        | How the value is written. With it, the value is clamped to `[min, max]` and formatted directly, not as a percentage. |
+| `locale`           | `Intl.LocalesArgument`                              | the browser's       | The locale of the formatted value (the server's in server HTML).                                                     |
+| `getAriaValueText` | `(formattedValue: string, value: number) => string` | the formatted value | The text assistive technology reads.                                                                                 |
 
 Every other prop passes through to the `<div>`: `id`, `class`, `style`.
 
