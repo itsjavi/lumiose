@@ -13479,8 +13479,8 @@ name that looks secret (`password`, `pwd`, `token`, `otp`, `card`, `ssn`, `iban`
 @lumiose/ui's [Form](https://lumiose.dev/ui/form/) takes them as `values` and fills its
 controls by name; with your own inputs, use them as `defaultValue`s.
 
-An Origin check protects page POSTs and form-encoded endpoint requests by default (403 for
-cross-site requests).
+An Origin check protects page POSTs, form-encoded, `text/plain`, `text/ping`, and
+`Content-Type`-less endpoint requests by default (403 for cross-site requests).
 
 **Optimistic updates.** `optimistic(source)` follows `source` (a getter such as `() => props.likes`,
 or a signal) and shows an overlay while a promise is pending: `likes.update((n) => n + 1,
