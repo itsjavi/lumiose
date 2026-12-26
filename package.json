@@ -27,8 +27,8 @@
     "@lumiose/cli": "workspace:*",
     "@types/node": "^24.19.1",
     "happy-dom": "^21.0.4",
-    "oxfmt": "^0.83.0",
-    "oxlint": "^1.98.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },

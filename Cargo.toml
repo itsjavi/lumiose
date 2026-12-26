@@ -51,10 +51,10 @@ comrak = { version = "=1.4.0", default-features = false }
 html5ever = "=0.40.1"
 
 # Bindings
-napi = { version = "=3.17.0", default-features = false, features = ["napi4", "dyn-symbols"] }
-napi-derive = "=3.8.0"
-napi-build = "=2.7.0"
-wasm-bindgen = "=0.2.130"
+napi = { version = "=3.18.0", default-features = false, features = ["napi4", "dyn-symbols"] }
+napi-derive = "=3.9.0"
+napi-build = "=2.8.0"
+wasm-bindgen = "=0.2.131"
 serde-wasm-bindgen = "=0.6.5"
 # lumiose_wasm in the browser: Lightning CSS's ahash seeds through getrandom (wasm_js backend).
 getrandom = "=0.3.4"
