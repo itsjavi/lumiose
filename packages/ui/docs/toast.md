@@ -125,7 +125,7 @@ export function SaveButton() {
           <Toast.Root class="lu-toast" toast={toast}>
             <Toast.Title />
             <Toast.Description />
-            <Toast.Close aria-label="Close">×</Toast.Close>
+            <Toast.Close aria-label="Close" />
           </Toast.Root>
         ))}
       </Toast.Viewport>
@@ -172,7 +172,7 @@ export function UploadButton() {
             <Toast.Title />
             <Toast.Description />
             <Toast.Action />
-            <Toast.Close aria-label="Close">×</Toast.Close>
+            <Toast.Close aria-label="Close" />
           </Toast.Root>
         ))}
       </Toast.Viewport>

@@ -105,7 +105,7 @@ export function MainNavigation() {
       <NavigationMenu.List>
         <NavigationMenu.Item>
           <NavigationMenu.Trigger>
-            Products <NavigationMenu.Icon>▾</NavigationMenu.Icon>
+            Products <NavigationMenu.Icon />
           </NavigationMenu.Trigger>
           <NavigationMenu.Content>
             <ul>
@@ -120,7 +120,7 @@ export function MainNavigation() {
         </NavigationMenu.Item>
         <NavigationMenu.Item>
           <NavigationMenu.Trigger>
-            Learn <NavigationMenu.Icon>▾</NavigationMenu.Icon>
+            Learn <NavigationMenu.Icon />
           </NavigationMenu.Trigger>
           <NavigationMenu.Content>
             <ul>

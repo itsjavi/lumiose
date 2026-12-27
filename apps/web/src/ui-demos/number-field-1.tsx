@@ -19,9 +19,9 @@ export function PriceField() {
         <label for="price">Price</label>
       </NumberField.ScrubArea>
       <NumberField.Group>
-        <NumberField.Decrement aria-label="Lower the price">−</NumberField.Decrement>
+        <NumberField.Decrement aria-label="Lower the price" />
         <NumberField.Input />
-        <NumberField.Increment aria-label="Raise the price">+</NumberField.Increment>
+        <NumberField.Increment aria-label="Raise the price" />
       </NumberField.Group>
     </NumberField.Root>
   );

@@ -35,7 +35,7 @@ export function UploadButton() {
             <Toast.Title />
             <Toast.Description />
             <Toast.Action />
-            <Toast.Close aria-label="Close">×</Toast.Close>
+            <Toast.Close aria-label="Close" />
           </Toast.Root>
         ))}
       </Toast.Viewport>

@@ -4391,7 +4391,7 @@ export function MainNavigation() {
       <NavigationMenu.List>
         <NavigationMenu.Item>
           <NavigationMenu.Trigger>
-            Products <NavigationMenu.Icon>▾</NavigationMenu.Icon>
+            Products <NavigationMenu.Icon />
           </NavigationMenu.Trigger>
           <NavigationMenu.Content>
             <ul>
@@ -4406,7 +4406,7 @@ export function MainNavigation() {
         </NavigationMenu.Item>
         <NavigationMenu.Item>
           <NavigationMenu.Trigger>
-            Learn <NavigationMenu.Icon>▾</NavigationMenu.Icon>
+            Learn <NavigationMenu.Icon />
           </NavigationMenu.Trigger>
           <NavigationMenu.Content>
             <ul>
@@ -4660,9 +4660,9 @@ export function PriceField() {
         <label for="price">Price</label>
       </NumberField.ScrubArea>
       <NumberField.Group>
-        <NumberField.Decrement aria-label="Lower the price">−</NumberField.Decrement>
+        <NumberField.Decrement aria-label="Lower the price" />
         <NumberField.Input />
-        <NumberField.Increment aria-label="Raise the price">+</NumberField.Increment>
+        <NumberField.Increment aria-label="Raise the price" />
       </NumberField.Group>
     </NumberField.Root>
   );
@@ -6753,7 +6753,7 @@ export function SaveButton() {
           <Toast.Root class="lu-toast" toast={toast}>
             <Toast.Title />
             <Toast.Description />
-            <Toast.Close aria-label="Close">×</Toast.Close>
+            <Toast.Close aria-label="Close" />
           </Toast.Root>
         ))}
       </Toast.Viewport>
@@ -6800,7 +6800,7 @@ export function UploadButton() {
             <Toast.Title />
             <Toast.Description />
             <Toast.Action />
-            <Toast.Close aria-label="Close">×</Toast.Close>
+            <Toast.Close aria-label="Close" />
           </Toast.Root>
         ))}
       </Toast.Viewport>
