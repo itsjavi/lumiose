@@ -37,6 +37,7 @@ const COMPONENT_CATEGORIES: Readonly<Record<string, GalleryCategory>> = {
   combobox: "inputs",
   field: "inputs",
   fieldset: "inputs",
+  "file-upload": "inputs",
   form: "inputs",
   input: "inputs",
   "input-group": "inputs",

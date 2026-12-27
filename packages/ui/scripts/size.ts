@@ -264,6 +264,12 @@ const COMPONENTS: Component[] = [
     scripts: ["splitter/splitter.script.ts"],
     css: "splitter/splitter.css",
   },
+  {
+    name: "file-upload",
+    module: "file-upload/file-upload.tsx",
+    scripts: ["file-upload/file-upload.script.ts"],
+    css: "file-upload/file-upload.css",
+  },
 ];
 
 const CLIENT_SCRIPT = /\?client$/;

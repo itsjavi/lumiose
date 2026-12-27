@@ -26,6 +26,7 @@ import { NavigationDrawer } from "./drawer-2.tsx";
 import { EmailField } from "./field-1.tsx";
 import { HandleField } from "./field-3.tsx";
 import { AddressFields } from "./fieldset-1.tsx";
+import { AttachmentUpload } from "./file-upload-1.tsx";
 import { SignupForm } from "./form-1.tsx";
 import { BookSearch } from "./input-1.tsx";
 import { DocsSearchField } from "./input-group-1.tsx";
@@ -138,6 +139,8 @@ function demoById(id: string) {
       return <HandleField client:visible />;
     case "fieldset-1":
       return <AddressFields />;
+    case "file-upload-1":
+      return <AttachmentUpload client:visible />;
     case "form-1":
       return <SignupForm client:visible />;
     case "input-1":

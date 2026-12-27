@@ -325,3 +325,18 @@ export type {
   SplitterResizeTriggerProps,
   SplitterRootProps,
 } from "./splitter/splitter.tsx";
+export { FileUpload } from "./file-upload/file-upload.tsx";
+export type {
+  FileUploadClearProps,
+  FileUploadDropzoneProps,
+  FileUploadInputProps,
+  FileUploadItemNameProps,
+  FileUploadItemProps,
+  FileUploadItemRemoveProps,
+  FileUploadItemSizeProps,
+  FileUploadListProps,
+  FileUploadRejection,
+  FileUploadRejectionCode,
+  FileUploadRootProps,
+  FileUploadTriggerProps,
+} from "./file-upload/file-upload.tsx";

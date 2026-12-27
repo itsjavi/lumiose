@@ -1,0 +1,24 @@
+/*
+ * The CSS FileUpload needs to work, and nothing else (decision-62). Without JavaScript
+ * (`:not(:defined)`), the native `<input type="file">` stays visible and directly usable in forms
+ * while the script-driven trigger and clear buttons stay hidden. Once `<lu-file-upload>` upgrades
+ * (`:defined`), the native file input hides whenever a Dropzone or Trigger stands in for it.
+ * It sits in the `lu.core` layer, below `lu.theme`, so any app CSS wins.
+ */
+@layer lu.core, lu.theme;
+
+@layer lu.core {
+  lu-file-upload {
+    display: grid;
+    position: relative;
+  }
+  /* Without the script, buttons that need it stay hidden so only the working native input shows. */
+  lu-file-upload:not(:defined) [data-trigger],
+  lu-file-upload:not(:defined) [data-clear] {
+    display: none !important;
+  }
+  /* Once defined, hide the native file input whenever a dropzone or trigger drives it. */
+  lu-file-upload:defined:has([data-dropzone], [data-trigger]) input[type="file"] {
+    display: none;
+  }
+}

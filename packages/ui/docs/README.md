@@ -101,6 +101,7 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 | [Number Field](number-field.md)       | Available: native number input, or a formatted spinbutton; press-and-hold buttons         |
 | [Autocomplete](autocomplete.md)       | Available: free text with suggestions, on Combobox's `<lu-combobox>`                      |
 | [OTP Field](otp-field.md)             | Available: one native input under visual slots; autofill, paste, validation natively      |
+| [File Upload](file-upload.md)         | Available: native `<input type="file">`, dropzone, validation, and `DataTransfer` sync    |
 | [Preview Card](preview-card.md)       | Available: a link whose hover or focus opens a card; the link works without JavaScript    |
 | [Toolbar](toolbar.md)                 | Available: `<lu-toolbar>`, one tab stop across buttons, links, inputs and toggles         |
 | [Scroll Area](scroll-area.md)         | Available: native scrolling, custom scrollbars from `<lu-scroll-area>`                    |

@@ -1,0 +1,71 @@
+import { Field, FileUpload } from "@lumiose/ui";
+import { Title } from "lumiose";
+
+// Server-rendered, no island: each FileUpload wraps a real native `<input type="file">` that works
+// without JavaScript inside a native form; `<lu-file-upload>` adds drag-and-drop, validation,
+// auto-list rendering, removal, and DataTransfer syncing.
+export default function FileUploadPage() {
+  return (
+    <>
+      <Title>File Upload</Title>
+      <h1>File Upload</h1>
+      <div class="grid">
+        <form method="get" action="/file-upload">
+          <Field.Root name="documents" class="lu-field">
+            <Field.Label>Documents</Field.Label>
+            <Field.Description>PDF or PNG files up to 1 KB each, max 2 files.</Field.Description>
+            <FileUpload.Root
+              accept=".pdf,image/png"
+              multiple
+              maxFileSize={1024}
+              maxFiles={2}
+              required
+              class="lu-file-upload"
+            >
+              <FileUpload.Dropzone>
+                <p>Drop PDF or PNG files here</p>
+                <FileUpload.Trigger class="lu-button">Choose files</FileUpload.Trigger>
+              </FileUpload.Dropzone>
+              <FileUpload.Input />
+              <FileUpload.List />
+              <FileUpload.Clear class="lu-button">Clear all</FileUpload.Clear>
+            </FileUpload.Root>
+            <Field.Error />
+          </Field.Root>
+          <footer>
+            <button type="submit" class="lu-button" data-variant="primary">
+              Upload
+            </button>
+            <button type="reset" class="lu-button">
+              Reset
+            </button>
+          </footer>
+        </form>
+
+        <form method="get" action="/file-upload">
+          <Field.Root name="avatar" class="lu-field">
+            <Field.Label>Avatar</Field.Label>
+            <FileUpload.Root accept="image/*" class="lu-file-upload">
+              <FileUpload.Dropzone>
+                <p>Drop an image or press Enter</p>
+              </FileUpload.Dropzone>
+              <FileUpload.Input />
+              <FileUpload.List />
+            </FileUpload.Root>
+          </Field.Root>
+        </form>
+      </div>
+    </>
+  );
+}
+
+<style>
+  form {
+    display: grid;
+    gap: 0.75rem;
+  }
+  form footer {
+    display: flex;
+    gap: 0.5rem;
+  }
+</style>

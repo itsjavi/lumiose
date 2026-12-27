@@ -89,6 +89,9 @@ export default function Home() {
           <a href="/otp-field">OTP Field</a> (<a href="/otp-field/island">in an island</a>)
         </li>
         <li>
+          <a href="/file-upload">File Upload</a> (<a href="/file-upload/island">in an island</a>)
+        </li>
+        <li>
           <a href="/preview-card">Preview Card</a> (<a href="/preview-card/island">in an island</a>)
         </li>
         <li>

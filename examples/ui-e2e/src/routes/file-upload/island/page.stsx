@@ -1,0 +1,12 @@
+import { Title } from "lumiose";
+import { FileUploadSignals } from "../../../islands/FileUploadSignals.tsx";
+
+export default function FileUploadIslandPage() {
+  return (
+    <>
+      <Title>File Upload in an island, bound to a signal</Title>
+      <h1>File Upload in an island, bound to a signal</h1>
+      <FileUploadSignals client:load />
+    </>
+  );
+}
