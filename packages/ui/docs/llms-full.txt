@@ -393,15 +393,15 @@ The theme draws every embedded indicator (chevrons, checkmarks, clear and close 
 symbols and menu radio dots) with shared `16×16` SVG masks on `background: currentColor`, so they
 keep one stroke weight and follow light, dark and forced colours. Override any of them on `:root`:
 
-| Property                  | Used for                                                                        |
-| ------------------------- | ------------------------------------------------------------------------------- |
-| `--lu-icon-chevron-down`  | Accordion, Collapsible, Combobox, Select and Navigation Menu triggers           |
-| `--lu-icon-chevron-right` | Menu and Context Menu submenu triggers (mirrored in right-to-left)              |
-| `--lu-icon-check`         | Checkbox, Menu checkbox items, Combobox and Select selected options             |
-| `--lu-icon-minus`         | Indeterminate Checkbox and empty `NumberField.Decrement` buttons                |
-| `--lu-icon-plus`          | Empty `NumberField.Increment` buttons                                           |
-| `--lu-icon-x`             | Empty `Combobox.Clear`, Combobox chip remove buttons and empty `Toast.Close`    |
-| `--lu-icon-dot`           | Menu and Context Menu radio items                                               |
+| Property                  | Used for                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| `--lu-icon-chevron-down`  | Accordion, Collapsible, Combobox, Select and Navigation Menu triggers        |
+| `--lu-icon-chevron-right` | Menu and Context Menu submenu triggers (mirrored in right-to-left)           |
+| `--lu-icon-check`         | Checkbox, Menu checkbox items, Combobox and Select selected options          |
+| `--lu-icon-minus`         | Indeterminate Checkbox and empty `NumberField.Decrement` buttons             |
+| `--lu-icon-plus`          | Empty `NumberField.Increment` buttons                                        |
+| `--lu-icon-x`             | Empty `Combobox.Clear`, Combobox chip remove buttons and empty `Toast.Close` |
+| `--lu-icon-dot`           | Menu and Context Menu radio items                                            |
 
 Passing your own children to `Combobox.Trigger`, `Combobox.Clear`, `NavigationMenu.Icon`,
 `NumberField.Decrement`, `NumberField.Increment` or `Toast.Close` replaces the default icon.

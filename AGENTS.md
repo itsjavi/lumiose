@@ -50,6 +50,8 @@ Docs ship inside the packages and agents read them from there, so a stale page m
 - A change to user-facing API, syntax, behaviour, diagnostics or CLI output updates its pages in the
   same commit: `packages/lumiose/docs/`, `packages/ui/docs/` or `packages/stsx/docs/`.
 - Follow the writing guide in `apps/web/CONTRIBUTING.md` (Writing docs pages).
+- Follow `packages/ui/DESIGN.md` when proposing, building, styling, theming, or reviewing
+  `@lumiose/ui` components, themes, or `/ui` demos.
 - Regenerate with `pnpm --filter <package> docs:gen` and keep `docs:check` and the docs tests
   green, for `lumiose`, `@lumiose/ui` and `@lumiose/stsx`.
 
