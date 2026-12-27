@@ -1,0 +1,12 @@
+import { Title } from "lumiose";
+import { PaginationSignals } from "../../../islands/PaginationSignals.tsx";
+
+export default function PaginationIslandPage() {
+  return (
+    <>
+      <Title>Pagination in an island</Title>
+      <h1>Pagination in an island</h1>
+      <PaginationSignals client:load />
+    </>
+  );
+}

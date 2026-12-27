@@ -1,0 +1,173 @@
+// Pagination (decision-62, decision-91, TASK-631): page navigation landmark supporting both
+// server-first `<a href>` links and interactive island `<button>` controls with zero client
+// JavaScript. Root is a `<nav>` landmark (default `aria-label="Pagination"`), List is a `<ul>`,
+// Item is an `<li>`, Link renders an `<a>` when `href` is set (omitting `href` with `role="link"`
+// and `aria-disabled="true"` when disabled so it cannot navigate without JS) or a `<button
+// type="button">` when `href` is omitted (natively `disabled` when disabled), Previous and Next
+// wrap Link with default labels and `rel="prev"` / `rel="next"`, and Ellipsis is a hidden gap
+// indicator. Zero client JavaScript and no core CSS of its own.
+import { Dynamic } from "lumiose";
+
+/**
+ * `Pagination.Root` renders a `<nav>` landmark with `aria-label="Pagination"` by default (omitted
+ * when `aria-labelledby` is provided).
+ */
+export type PaginationRootProps = JSX.IntrinsicElements["nav"];
+
+/** `Pagination.List` renders a `<ul>` of pagination items. */
+export type PaginationListProps = JSX.IntrinsicElements["ul"];
+
+/** `Pagination.Item` renders an `<li>` around a page link, previous/next control, or ellipsis. */
+export type PaginationItemProps = JSX.IntrinsicElements["li"];
+
+/**
+ * `Pagination.Link` renders an `<a>` when `href` is set (omitting `href` with `role="link"` and
+ * `aria-disabled="true"` when `disabled`) or a `<button type="button">` when `href` is omitted
+ * (natively `disabled` when `disabled`).
+ */
+export type PaginationLinkProps = Omit<JSX.IntrinsicElements["a"], symbol> & {
+  /** The control for the current page: sets `aria-current="page"` and `data-active`. */
+  active?: boolean;
+  /**
+   * Disables navigation: omits `href` and sets `role="link"` and `aria-disabled="true"` on a link
+   * (preventing navigation without JavaScript), or sets native `disabled` on a button.
+   */
+  disabled?: boolean;
+};
+
+/**
+ * `Pagination.Previous` renders the previous-page link or button, defaulting its text to
+ * `"Previous"` and setting `rel="prev"` on active anchor links.
+ */
+export type PaginationPreviousProps = Omit<PaginationLinkProps, "active">;
+
+/**
+ * `Pagination.Next` renders the next-page link or button, defaulting its text to `"Next"` and
+ * setting `rel="next"` on active anchor links.
+ */
+export type PaginationNextProps = Omit<PaginationLinkProps, "active">;
+
+/**
+ * `Pagination.Ellipsis` renders a `<span role="presentation" aria-hidden="true">` representing
+ * skipped page numbers. Leave it empty for the default theme's ellipsis icon, or pass custom
+ * children.
+ */
+export type PaginationEllipsisProps = JSX.IntrinsicElements["span"];
+
+// Children are rendered explicitly: a spread does not pass them on (TASK-347).
+function Root({ children, ...rest }: PaginationRootProps) {
+  return (
+    <nav
+      {...rest}
+      aria-label={rest["aria-label"] ?? (rest["aria-labelledby"] ? undefined : "Pagination")}
+    >
+      {children}
+    </nav>
+  );
+}
+
+function List({ children, ...rest }: PaginationListProps) {
+  return <ul {...rest}>{children}</ul>;
+}
+
+function Item({ children, ...rest }: PaginationItemProps) {
+  return <li {...rest}>{children}</li>;
+}
+
+function Link({ href, active, disabled, children, onClick, ...rest }: PaginationLinkProps) {
+  const isDisabled = () => disabled === true;
+  const isActive = () => active === true;
+  const isLink = () => href !== undefined;
+  const handleAnchorClick: PaginationLinkProps["onClick"] = (event) => {
+    if (isDisabled()) {
+      event.preventDefault();
+      return;
+    }
+    onClick?.(event);
+  };
+  return (
+    <Dynamic
+      component={isLink() ? "a" : "button"}
+      {...rest}
+      type={isLink() ? undefined : "button"}
+      href={isLink() && !isDisabled() ? href : undefined}
+      role={isLink() && isDisabled() ? (rest.role ?? "link") : rest.role}
+      disabled={!isLink() && isDisabled() ? true : undefined}
+      aria-current={isActive() ? "page" : rest["aria-current"]}
+      aria-disabled={isLink() && isDisabled() ? "true" : rest["aria-disabled"]}
+      data-active={isActive() ? "" : undefined}
+      data-disabled={isDisabled() ? "" : undefined}
+      onClick={
+        isLink()
+          ? onClick
+            ? handleAnchorClick
+            : undefined
+          : (onClick as JSX.IntrinsicElements["button"]["onClick"])
+      }
+    >
+      {children}
+    </Dynamic>
+  );
+}
+
+function Previous({ children, rel, href, disabled, ...rest }: PaginationPreviousProps) {
+  return (
+    <Link
+      {...rest}
+      href={href}
+      disabled={disabled}
+      rel={href !== undefined && !disabled ? (rel ?? "prev") : rel}
+      data-action="previous"
+    >
+      {children ?? "Previous"}
+    </Link>
+  );
+}
+
+function Next({ children, rel, href, disabled, ...rest }: PaginationNextProps) {
+  return (
+    <Link
+      {...rest}
+      href={href}
+      disabled={disabled}
+      rel={href !== undefined && !disabled ? (rel ?? "next") : rel}
+      data-action="next"
+    >
+      {children ?? "Next"}
+    </Link>
+  );
+}
+
+function Ellipsis({ children, ...rest }: PaginationEllipsisProps) {
+  return (
+    <span role="presentation" aria-hidden="true" {...rest}>
+      {children}
+    </span>
+  );
+}
+
+/**
+ * Page navigation: Root, List, Item, Link, Previous, Next and Ellipsis. Renders a `<nav>` landmark
+ * with server-first `<a href>` links (omitting `href` with `aria-disabled="true"` when disabled)
+ * or interactive `<button type="button">` controls when `href` is omitted, with zero client
+ * JavaScript.
+ *
+ * @example
+ * <Pagination.Root class="lu-pagination">
+ *   <Pagination.List>
+ *     <Pagination.Item>
+ *       <Pagination.Previous href="?page=1" disabled />
+ *     </Pagination.Item>
+ *     <Pagination.Item>
+ *       <Pagination.Link href="?page=1" active>1</Pagination.Link>
+ *     </Pagination.Item>
+ *     <Pagination.Item>
+ *       <Pagination.Link href="?page=2">2</Pagination.Link>
+ *     </Pagination.Item>
+ *     <Pagination.Item>
+ *       <Pagination.Next href="?page=2" />
+ *     </Pagination.Item>
+ *   </Pagination.List>
+ * </Pagination.Root>
+ */
+export const Pagination = { Root, List, Item, Link, Previous, Next, Ellipsis };

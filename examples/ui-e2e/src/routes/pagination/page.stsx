@@ -1,0 +1,86 @@
+import { Pagination } from "@lumiose/ui";
+import { Title } from "lumiose";
+
+// Server-rendered, no island and no script (TASK-631): server-first `<a href>` links, disabled
+// Previous on page 1, disabled Next on the last page, ellipsis, and RTL mirroring. Default theme.
+export default function PaginationPage() {
+  return (
+    <>
+      <Title>Pagination</Title>
+      <h1>Pagination</h1>
+      <div class="grid">
+        <section aria-labelledby="first-heading">
+          <h2 id="first-heading">First page</h2>
+          <Pagination.Root class="lu-pagination" data-testid="first">
+            <Pagination.List>
+              <Pagination.Item>
+                <Pagination.Previous href="#prev-blocked" disabled />
+              </Pagination.Item>
+              <Pagination.Item>
+                <Pagination.Link href="#page-1" active>
+                  1
+                </Pagination.Link>
+              </Pagination.Item>
+              <Pagination.Item>
+                <Pagination.Link href="#page-2">2</Pagination.Link>
+              </Pagination.Item>
+              <Pagination.Item>
+                <Pagination.Link href="#page-3">3</Pagination.Link>
+              </Pagination.Item>
+              <Pagination.Item>
+                <Pagination.Ellipsis />
+              </Pagination.Item>
+              <Pagination.Item>
+                <Pagination.Link href="#page-10">10</Pagination.Link>
+              </Pagination.Item>
+              <Pagination.Item>
+                <Pagination.Next href="#page-2" />
+              </Pagination.Item>
+            </Pagination.List>
+          </Pagination.Root>
+        </section>
+
+        <section aria-labelledby="last-heading">
+          <h2 id="last-heading">Last page</h2>
+          <Pagination.Root aria-label="Archive pages" class="lu-pagination" data-testid="last">
+            <Pagination.List>
+              <Pagination.Item>
+                <Pagination.Previous href="#page-9" />
+              </Pagination.Item>
+              <Pagination.Item>
+                <Pagination.Link href="#page-9">9</Pagination.Link>
+              </Pagination.Item>
+              <Pagination.Item>
+                <Pagination.Link href="#page-10" active>
+                  10
+                </Pagination.Link>
+              </Pagination.Item>
+              <Pagination.Item>
+                <Pagination.Next href="#next-blocked" disabled />
+              </Pagination.Item>
+            </Pagination.List>
+          </Pagination.Root>
+        </section>
+
+        <section aria-labelledby="rtl-heading" dir="rtl">
+          <h2 id="rtl-heading">RTL pagination</h2>
+          <Pagination.Root aria-label="الصفحات" class="lu-pagination" data-testid="rtl">
+            <Pagination.List>
+              <Pagination.Item>
+                <Pagination.Previous href="#rtl-1">السابق</Pagination.Previous>
+              </Pagination.Item>
+              <Pagination.Item>
+                <Pagination.Link href="#rtl-2" active>
+                  2
+                </Pagination.Link>
+              </Pagination.Item>
+              <Pagination.Item>
+                <Pagination.Next href="#rtl-3">التالي</Pagination.Next>
+              </Pagination.Item>
+            </Pagination.List>
+          </Pagination.Root>
+        </section>
+      </div>
+    </>
+  );
+}

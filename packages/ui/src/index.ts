@@ -293,3 +293,23 @@ export type {
 } from "./alert/alert.tsx";
 export { Spinner } from "./spinner/spinner.tsx";
 export type { SpinnerProps } from "./spinner/spinner.tsx";
+export { Breadcrumb } from "./breadcrumb/breadcrumb.tsx";
+export type {
+  BreadcrumbEllipsisProps,
+  BreadcrumbItemProps,
+  BreadcrumbLinkProps,
+  BreadcrumbListProps,
+  BreadcrumbPageProps,
+  BreadcrumbRootProps,
+  BreadcrumbSeparatorProps,
+} from "./breadcrumb/breadcrumb.tsx";
+export { Pagination } from "./pagination/pagination.tsx";
+export type {
+  PaginationEllipsisProps,
+  PaginationItemProps,
+  PaginationLinkProps,
+  PaginationListProps,
+  PaginationNextProps,
+  PaginationPreviousProps,
+  PaginationRootProps,
+} from "./pagination/pagination.tsx";

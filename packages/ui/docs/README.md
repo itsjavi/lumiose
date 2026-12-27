@@ -108,6 +108,8 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 | [Drawer](drawer.md)                   | Available: a Dialog against an edge, works without JavaScript; its script adds the swipe  |
 | [Separator](separator.md)             | Available: native `<hr>`, horizontal or vertical, no script                               |
 | [Avatar](avatar.md)                   | Available: an image over its fallback, `<lu-avatar>` follows its loading status           |
+| [Breadcrumb](breadcrumb.md)           | Available: `<nav>` trail with `<ol>`, `aria-current="page"` and hidden separators, no JS  |
+| [Pagination](pagination.md)           | Available: `<nav>` page links or island buttons with accessible disabled states, no JS    |
 | [Menubar](menubar.md)                 | Available: Menus in a `role="menubar"`, `<lu-menubar>` moves between them                 |
 | [Navigation Menu](navigation-menu.md) | Available: a `<nav>` whose triggers open panels of links, works without JavaScript        |
 | [Virtual List](virtual-list.md)       | Available: a `<ul>` that renders the rows near the viewport, in islands                   |
@@ -163,15 +165,18 @@ logical properties.
 
 ## Localisation
 
-Labels and messages come from your markup, with five English defaults to override for another
+Labels and messages come from your markup, with English defaults to override for another
 language (TASK-456):
 
-| Default                | Where                                                     | Override                          |
-| ---------------------- | --------------------------------------------------------- | --------------------------------- |
-| "Notifications (F6)"   | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`  |
-| "Remove"               | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips` |
-| "Increase", "Decrease" | [Number Field](number-field.md)'s step buttons            | `aria-label` on each button       |
-| "Loading"              | [Spinner](spinner.md), the default status label           | `label` (or `lang`) on `Spinner`  |
+| Default                | Where                                                     | Override                                    |
+| ---------------------- | --------------------------------------------------------- | ------------------------------------------- |
+| "Notifications (F6)"   | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`            |
+| "Remove"               | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips`           |
+| "Increase", "Decrease" | [Number Field](number-field.md)'s step buttons            | `aria-label` on each button                 |
+| "Loading"              | [Spinner](spinner.md), the default status label           | `label` (or `lang`) on `Spinner`            |
+| "Breadcrumb"           | [Breadcrumb](breadcrumb.md)`.Root`, the landmark's name   | `aria-label` on `Breadcrumb.Root`           |
+| "Pagination"           | [Pagination](pagination.md)`.Root`, the landmark's name   | `aria-label` on `Pagination.Root`           |
+| "Previous", "Next"     | [Pagination](pagination.md)`.Previous` and `.Next` labels | Children on `Pagination.Previous` / `.Next` |
 
 Validation messages are the browser's, in its language; a Field's `validate` and a form action's
 errors are yours.

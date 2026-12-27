@@ -8,6 +8,8 @@ import { AlertVariants } from "./alert-2.tsx";
 import { TopicSearch } from "./autocomplete-1.tsx";
 import { Reviewers } from "./avatar-1.tsx";
 import { ProfilePicture } from "./avatar-2.tsx";
+import { DocsBreadcrumb } from "./breadcrumb-1.tsx";
+import { SlashBreadcrumb } from "./breadcrumb-2.tsx";
 import { SavingButton } from "./button-1.tsx";
 import { NewsletterOptIn } from "./checkbox-1.tsx";
 import { ToppingsGroup } from "./checkbox-group-1.tsx";
@@ -38,6 +40,8 @@ import { MainNavigation } from "./navigation-menu-1.tsx";
 import { SiteNavigation } from "./navigation-menu-2.tsx";
 import { PriceField } from "./number-field-1.tsx";
 import { VerifyCode } from "./otp-field-1.tsx";
+import { ServerPagination } from "./pagination-1.tsx";
+import { InteractivePagination } from "./pagination-2.tsx";
 import { Notifications } from "./popover-1.tsx";
 import { Filters } from "./popover-2.tsx";
 import { HoverAndModal } from "./popover-3.tsx";
@@ -96,6 +100,10 @@ function demoById(id: string) {
       return <Reviewers />;
     case "avatar-2":
       return <ProfilePicture client:visible />;
+    case "breadcrumb-1":
+      return <DocsBreadcrumb />;
+    case "breadcrumb-2":
+      return <SlashBreadcrumb />;
     case "button-1":
       return <SavingButton client:visible />;
     case "checkbox-1":
@@ -156,6 +164,10 @@ function demoById(id: string) {
       return <PriceField client:visible />;
     case "otp-field-1":
       return <VerifyCode client:visible />;
+    case "pagination-1":
+      return <ServerPagination />;
+    case "pagination-2":
+      return <InteractivePagination client:visible />;
     case "popover-1":
       return <Notifications />;
     case "popover-2":

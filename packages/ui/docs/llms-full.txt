@@ -119,6 +119,8 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 | [Drawer](drawer.md)                   | Available: a Dialog against an edge, works without JavaScript; its script adds the swipe  |
 | [Separator](separator.md)             | Available: native `<hr>`, horizontal or vertical, no script                               |
 | [Avatar](avatar.md)                   | Available: an image over its fallback, `<lu-avatar>` follows its loading status           |
+| [Breadcrumb](breadcrumb.md)           | Available: `<nav>` trail with `<ol>`, `aria-current="page"` and hidden separators, no JS  |
+| [Pagination](pagination.md)           | Available: `<nav>` page links or island buttons with accessible disabled states, no JS    |
 | [Menubar](menubar.md)                 | Available: Menus in a `role="menubar"`, `<lu-menubar>` moves between them                 |
 | [Navigation Menu](navigation-menu.md) | Available: a `<nav>` whose triggers open panels of links, works without JavaScript        |
 | [Virtual List](virtual-list.md)       | Available: a `<ul>` that renders the rows near the viewport, in islands                   |
@@ -174,15 +176,18 @@ logical properties.
 
 ## Localisation
 
-Labels and messages come from your markup, with five English defaults to override for another
+Labels and messages come from your markup, with English defaults to override for another
 language (TASK-456):
 
-| Default                | Where                                                     | Override                          |
-| ---------------------- | --------------------------------------------------------- | --------------------------------- |
-| "Notifications (F6)"   | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`  |
-| "Remove"               | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips` |
-| "Increase", "Decrease" | [Number Field](number-field.md)'s step buttons            | `aria-label` on each button       |
-| "Loading"              | [Spinner](spinner.md), the default status label           | `label` (or `lang`) on `Spinner`  |
+| Default                | Where                                                     | Override                                    |
+| ---------------------- | --------------------------------------------------------- | ------------------------------------------- |
+| "Notifications (F6)"   | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`            |
+| "Remove"               | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips`           |
+| "Increase", "Decrease" | [Number Field](number-field.md)'s step buttons            | `aria-label` on each button                 |
+| "Loading"              | [Spinner](spinner.md), the default status label           | `label` (or `lang`) on `Spinner`            |
+| "Breadcrumb"           | [Breadcrumb](breadcrumb.md)`.Root`, the landmark's name   | `aria-label` on `Breadcrumb.Root`           |
+| "Pagination"           | [Pagination](pagination.md)`.Root`, the landmark's name   | `aria-label` on `Pagination.Root`           |
+| "Previous", "Next"     | [Pagination](pagination.md)`.Previous` and `.Next` labels | Children on `Pagination.Previous` / `.Next` |
 
 Validation messages are the browser's, in its language; a Field's `validate` and a form action's
 errors are yours.
@@ -338,6 +343,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-avatar`          | `Avatar.Root`                                  | A 40px square on a muted surface, the image covering it, the initials centred               |
 | `lu-menubar`         | `Menubar`                                      | A bordered bar of the triggers, the open one filled; `lu-menu` on each popup                |
 | `lu-navigation-menu` | `NavigationMenu.Root`                          | The list in a row, the current page underlined and marked, contents as surfaces that slide  |
+<<<<<<< HEAD
 | `lu-alert`           | `Alert.Root`                                   | Inline status banner; `data-variant="info" \| "success" \| "warning" \| "destructive"`      |
 | `lu-spinner`         | `Spinner`                                      | Inline loading indicator (`1em`); `data-size="sm" \| "md" \| "lg"`                          |
 | `lu-textarea`        | `Textarea`                                     | A multiline text field; focused or invalid, its edge is twice as thick                      |
@@ -349,6 +355,10 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-label`           | `<label>`                                      | A standalone control label; dims when disabled (`data-disabled` or a `:disabled` child)     |
 | `lu-table`           | scroll wrapper `<div>` or `<table>`            | Data table: header, rows, hover, caption, `data-align`, `data-state="selected"`, overflow   |
 | `lu-skeleton`        | `<div aria-hidden="true">`                     | Loading placeholder; `data-shape="circle"`, pulses only when motion is allowed              |
+=======
+| `lu-breadcrumb`      | `Breadcrumb.Root`                              | A wrapping trail of links, current page in full weight, RTL-mirrored chevron separators     |
+| `lu-pagination`      | `Pagination.Root`                              | A wrapping row of 36px page controls, inverted current page, RTL-mirrored prev/next icons   |
+>>>>>>> 1ee031f3 (feat(ui): add Breadcrumb and Pagination navigation primitives (TASK-631))
 
 Its colours and radius are custom properties with shadcn/ui's names and a `--lu-` prefix:
 
@@ -408,6 +418,7 @@ The theme draws every embedded indicator (chevrons, checkmarks, clear and close 
 symbols and menu radio dots) with shared `16×16` SVG masks on `background: currentColor`, so they
 keep one stroke weight and follow light, dark and forced colours. Override any of them on `:root`:
 
+<<<<<<< HEAD
 | Property                  | Used for                                                                     |
 | ------------------------- | ---------------------------------------------------------------------------- |
 | `--lu-icon-chevron-down`  | Accordion, Collapsible, Combobox, Select and Navigation Menu triggers        |
@@ -420,6 +431,18 @@ keep one stroke weight and follow light, dark and forced colours. Override any o
 | `--lu-icon-info`          | Default and `info` Alert banners                                             |
 | `--lu-icon-warning`       | `warning` Alert banners                                                      |
 | `--lu-icon-alert`         | `destructive` and assertive Alert banners                                    |
+=======
+| Property                  | Used for                                                                                      |
+| ------------------------- | --------------------------------------------------------------------------------------------- |
+| `--lu-icon-chevron-down`  | Accordion, Collapsible, Combobox, Select and Navigation Menu triggers                         |
+| `--lu-icon-chevron-right` | Menu and Context Menu submenus, Breadcrumb separators, Pagination prev/next (mirrored in RTL) |
+| `--lu-icon-check`         | Checkbox, Menu checkbox items, Combobox and Select selected options                           |
+| `--lu-icon-minus`         | Indeterminate Checkbox and empty `NumberField.Decrement` buttons                              |
+| `--lu-icon-plus`          | Empty `NumberField.Increment` buttons                                                         |
+| `--lu-icon-x`             | Empty `Combobox.Clear`, Combobox chip remove buttons and empty `Toast.Close`                  |
+| `--lu-icon-dot`           | Menu and Context Menu radio items                                                             |
+| `--lu-icon-ellipsis`      | Empty `Breadcrumb.Ellipsis` and `Pagination.Ellipsis` indicators                              |
+>>>>>>> 1ee031f3 (feat(ui): add Breadcrumb and Pagination navigation primitives (TASK-631))
 
 Passing your own children to `Combobox.Trigger`, `Combobox.Clear`, `NavigationMenu.Icon`,
 `NumberField.Decrement`, `NumberField.Increment` or `Toast.Close` replaces the default icon.
@@ -1869,6 +1892,184 @@ told apart with `decode()`.
 
 - [UI components](README.md): the approach, styling and the other components.
 - [Theming](theming.md): the default theme's classes and custom properties.
+
+<!-- source: breadcrumb.md -->
+
+# Breadcrumb
+
+> A trail of links showing the current page's location, after the WAI-ARIA breadcrumb pattern: a `<nav aria-label="Breadcrumb">` landmark around an ordered `<ol>` list, with `aria-current="page"` on the current page and `aria-hidden="true"` separators that mirror right to left. No script and no CSS of its own.
+
+```ts
+import { Breadcrumb } from "@lumiose/ui"; // or "@lumiose/ui/breadcrumb"
+import "@lumiose/ui/themes/default.css"; // optional: the default theme
+```
+
+## Anatomy
+
+```tsx
+<Breadcrumb.Root>
+  <Breadcrumb.List>
+    <Breadcrumb.Item>
+      <Breadcrumb.Link href="/">Home</Breadcrumb.Link>
+    </Breadcrumb.Item>
+    <Breadcrumb.Separator />
+    <Breadcrumb.Item>
+      <Breadcrumb.Ellipsis />
+    </Breadcrumb.Item>
+    <Breadcrumb.Separator />
+    <Breadcrumb.Item>
+      <Breadcrumb.Page>Breadcrumb</Breadcrumb.Page>
+    </Breadcrumb.Item>
+  </Breadcrumb.List>
+</Breadcrumb.Root>
+```
+
+| Part        | Renders                                                                                            |
+| ----------- | -------------------------------------------------------------------------------------------------- |
+| `Root`      | `<nav aria-label="Breadcrumb">`, a navigation landmark.                                            |
+| `List`      | `<ol>`, an ordered list of the trail's items and separators.                                       |
+| `Item`      | `<li>`, holding a link, the current page, or an ellipsis.                                          |
+| `Link`      | `<a>`, a link to an ancestor page.                                                                 |
+| `Page`      | `<span aria-current="page">`, the non-interactive current page at the end of the trail.            |
+| `Separator` | `<li role="presentation" aria-hidden="true">`, hidden from assistive technology between items.     |
+| `Ellipsis`  | `<span role="presentation" aria-hidden="true">`, a gap indicator for collapsed intermediate steps. |
+
+Separators render as `<li role="presentation" aria-hidden="true">` so the `<ol>` stays valid HTML
+while screen readers count only the real trail items.
+
+## API
+
+### Breadcrumb.Root
+
+| Prop              | Type     | Default        |                                                                                    |
+| ----------------- | -------- | -------------- | ---------------------------------------------------------------------------------- |
+| `aria-label`      | `string` | `"Breadcrumb"` | Accessible name of the `<nav>` landmark; omitted when `aria-labelledby` is passed. |
+| `aria-labelledby` | `string` |                | ID of a visible heading that names the landmark instead of `aria-label`.           |
+
+Every other `<nav>` prop (`class`, `style`, `id`, `data-*`) passes through.
+
+### Breadcrumb.Page
+
+| Prop           | Type     | Default  |                                                          |
+| -------------- | -------- | -------- | -------------------------------------------------------- |
+| `aria-current` | `string` | `"page"` | Marks the current item in the trail; override if needed. |
+
+### The other parts
+
+Each part renders its native HTML element and passes every prop through: `href` and `target` on
+`Link`, `class` and `style` on any part. Leave `Separator` empty for the default theme's chevron or
+pass custom text or an icon (`<Breadcrumb.Separator>/</Breadcrumb.Separator>`). Leave `Ellipsis`
+empty for the default theme's ellipsis icon or place it inside a menu trigger to reveal collapsed
+items.
+
+## Example
+
+A server-rendered breadcrumb trail with a collapsed middle step, styled by the default theme:
+
+```tsx check
+import { Breadcrumb } from "@lumiose/ui";
+
+export function DocsBreadcrumb() {
+  return (
+    <Breadcrumb.Root class="lu-breadcrumb">
+      <Breadcrumb.List>
+        <Breadcrumb.Item>
+          <Breadcrumb.Link href="#home">Home</Breadcrumb.Link>
+        </Breadcrumb.Item>
+        <Breadcrumb.Separator />
+        <Breadcrumb.Item>
+          <Breadcrumb.Ellipsis />
+        </Breadcrumb.Item>
+        <Breadcrumb.Separator />
+        <Breadcrumb.Item>
+          <Breadcrumb.Link href="#components">Components</Breadcrumb.Link>
+        </Breadcrumb.Item>
+        <Breadcrumb.Separator />
+        <Breadcrumb.Item>
+          <Breadcrumb.Page>Breadcrumb</Breadcrumb.Page>
+        </Breadcrumb.Item>
+      </Breadcrumb.List>
+    </Breadcrumb.Root>
+  );
+}
+```
+
+With custom slash separators instead of the default chevron:
+
+```tsx check
+import { Breadcrumb } from "@lumiose/ui";
+
+export function SlashBreadcrumb() {
+  return (
+    <Breadcrumb.Root aria-label="File path" class="lu-breadcrumb">
+      <Breadcrumb.List>
+        <Breadcrumb.Item>
+          <Breadcrumb.Link href="#workspace">Workspace</Breadcrumb.Link>
+        </Breadcrumb.Item>
+        <Breadcrumb.Separator>/</Breadcrumb.Separator>
+        <Breadcrumb.Item>
+          <Breadcrumb.Link href="#packages">packages</Breadcrumb.Link>
+        </Breadcrumb.Item>
+        <Breadcrumb.Separator>/</Breadcrumb.Separator>
+        <Breadcrumb.Item>
+          <Breadcrumb.Page>ui</Breadcrumb.Page>
+        </Breadcrumb.Item>
+      </Breadcrumb.List>
+    </Breadcrumb.Root>
+  );
+}
+```
+
+## Styling
+
+**With the default theme**, put `lu-breadcrumb` on `Root`: a wrapping flex row of 28px-tall links,
+the current page in full foreground colour and medium weight, empty separators painted with
+`--lu-icon-chevron-right` (mirrored right to left under `[dir="rtl"]`), and empty ellipses painted
+with `--lu-icon-ellipsis`.
+
+**With your own CSS**, style the parts through `class`, `[aria-current="page"]` on the current
+page, and `li[aria-hidden="true"]` for separators:
+
+```css
+.trail ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trail [aria-current="page"] {
+  font-weight: 600;
+}
+```
+
+Breadcrumb ships no core stylesheet: it needs none to work.
+
+## Keyboard and focus
+
+| Key            | Does                                                 |
+| -------------- | ---------------------------------------------------- |
+| Tab, Shift+Tab | Moves through each `Breadcrumb.Link` in trail order. |
+| Enter          | Follows the focused link.                            |
+
+`Breadcrumb.Page`, `Breadcrumb.Separator` and `Breadcrumb.Ellipsis` are not focusable.
+
+## Without JavaScript
+
+Every part is native HTML (`<nav>`, `<ol>`, `<li>`, `<a>`, `<span>`) with ARIA attributes: it works
+in server HTML with zero client JavaScript.
+
+## Browser support
+
+Native `<nav>`, `<ol>`, `aria-current="page"` and `aria-hidden`: every browser.
+
+## Related
+
+- [Pagination](pagination.md): page-to-page navigation with previous/next controls.
+- [Navigation Menu](navigation-menu.md): site navigation with disclosure panels.
+- [UI components](README.md): the approach, styling and the other components.
 
 <!-- source: button.md -->
 
@@ -5524,6 +5725,229 @@ does not zoom into it on focus.
 - [Field](field.md): a label, a description and errors for the code.
 - [Input](input.md): a text field without slots.
 - [Form](form.md): submitting the code to a form action.
+
+<!-- source: pagination.md -->
+
+# Pagination
+
+> Page-to-page navigation in a `<nav aria-label="Pagination">` landmark: server-first `<a href>` links with `aria-current="page"` and accessible disabled states that cannot navigate without JavaScript, or interactive `<button>` controls in islands when `href` is omitted. No script and no CSS of its own.
+
+```ts
+import { Pagination } from "@lumiose/ui"; // or "@lumiose/ui/pagination"
+import "@lumiose/ui/themes/default.css"; // optional: the default theme
+```
+
+## Anatomy
+
+```tsx
+<Pagination.Root>
+  <Pagination.List>
+    <Pagination.Item>
+      <Pagination.Previous href="?page=1" />
+    </Pagination.Item>
+    <Pagination.Item>
+      <Pagination.Link href="?page=1">1</Pagination.Link>
+    </Pagination.Item>
+    <Pagination.Item>
+      <Pagination.Link href="?page=2" active>
+        2
+      </Pagination.Link>
+    </Pagination.Item>
+    <Pagination.Item>
+      <Pagination.Ellipsis />
+    </Pagination.Item>
+    <Pagination.Item>
+      <Pagination.Next href="?page=3" />
+    </Pagination.Item>
+  </Pagination.List>
+</Pagination.Root>
+```
+
+| Part       | Renders                                                                                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Root`     | `<nav aria-label="Pagination">`, a navigation landmark.                                                                                                       |
+| `List`     | `<ul>`, the list of pagination items.                                                                                                                         |
+| `Item`     | `<li>`, holding a link, button, or ellipsis.                                                                                                                  |
+| `Link`     | `<a>` when `href` is set (omitting `href` with `role="link"` and `aria-disabled="true"` when `disabled`), or `<button type="button">` when `href` is omitted. |
+| `Previous` | `Pagination.Link` defaulting its text to `"Previous"` and `rel="prev"` on enabled links.                                                                      |
+| `Next`     | `Pagination.Link` defaulting its text to `"Next"` and `rel="next"` on enabled links.                                                                          |
+| `Ellipsis` | `<span role="presentation" aria-hidden="true">`, a visual gap indicator for omitted page numbers.                                                             |
+
+## API
+
+### Pagination.Root
+
+| Prop              | Type     | Default        |                                                                                    |
+| ----------------- | -------- | -------------- | ---------------------------------------------------------------------------------- |
+| `aria-label`      | `string` | `"Pagination"` | Accessible name of the `<nav>` landmark; omitted when `aria-labelledby` is passed. |
+| `aria-labelledby` | `string` |                | ID of a visible heading that names the landmark instead of `aria-label`.           |
+
+### Pagination.Link
+
+| Prop       | Type      | Default |                                                                                                                 |
+| ---------- | --------- | ------- | --------------------------------------------------------------------------------------------------------------- |
+| `href`     | `string`  |         | Target URL. Renders an `<a>` when present, or a `<button type="button">` for island interactivity when omitted. |
+| `active`   | `boolean` | `false` | Marks the current page with `aria-current="page"` and `data-active`.                                            |
+| `disabled` | `boolean` | `false` | Omits `href` and sets `role="link"` and `aria-disabled="true"` on links, or native `disabled` on buttons.       |
+
+Every other `<a>` prop (`rel`, `target`, `class`, `style`, `onClick`, `aria-*`, `data-*`) passes
+through.
+
+### Pagination.Previous and Pagination.Next
+
+Accept every `Pagination.Link` prop except `active`. Without children they render `"Previous"` and
+`"Next"`; pass children to localise or customise the label. Enabled anchor links automatically set
+`rel="prev"` and `rel="next"` unless you pass your own `rel`.
+
+### The other parts
+
+`List` (`<ul>`), `Item` (`<li>`) and `Ellipsis` (`<span role="presentation" aria-hidden="true">`)
+pass every native prop through. Leave `Ellipsis` empty for the default theme's ellipsis icon, or
+pass custom children.
+
+## Example
+
+Server-first pagination with `<a href>` links and a disabled Previous link on page 1, styled by the
+default theme:
+
+```tsx check
+import { Pagination } from "@lumiose/ui";
+
+export function ServerPagination() {
+  return (
+    <Pagination.Root class="lu-pagination">
+      <Pagination.List>
+        <Pagination.Item>
+          <Pagination.Previous href="#page-1" disabled />
+        </Pagination.Item>
+        <Pagination.Item>
+          <Pagination.Link href="#page-1" active>
+            1
+          </Pagination.Link>
+        </Pagination.Item>
+        <Pagination.Item>
+          <Pagination.Link href="#page-2">2</Pagination.Link>
+        </Pagination.Item>
+        <Pagination.Item>
+          <Pagination.Link href="#page-3">3</Pagination.Link>
+        </Pagination.Item>
+        <Pagination.Item>
+          <Pagination.Ellipsis />
+        </Pagination.Item>
+        <Pagination.Item>
+          <Pagination.Link href="#page-10">10</Pagination.Link>
+        </Pagination.Item>
+        <Pagination.Item>
+          <Pagination.Next href="#page-2" />
+        </Pagination.Item>
+      </Pagination.List>
+    </Pagination.Root>
+  );
+}
+```
+
+In an island, omit `href` to render interactive `<button type="button">` controls bound to a signal:
+
+```tsx check
+import { Pagination } from "@lumiose/ui";
+import { signal } from "lumiose";
+
+export function InteractivePagination() {
+  const page = signal(2);
+  const pages = [1, 2, 3, 4, 5];
+
+  return (
+    <div style={{ display: "grid", gap: "0.75rem", "justify-items": "center" }}>
+      <Pagination.Root aria-label="Results pages" class="lu-pagination">
+        <Pagination.List>
+          <Pagination.Item>
+            <Pagination.Previous
+              disabled={page() <= 1}
+              onClick={() => page.set(Math.max(1, page() - 1))}
+            />
+          </Pagination.Item>
+          {pages.map((n) => (
+            <Pagination.Item>
+              <Pagination.Link active={page() === n} onClick={() => page.set(n)}>
+                {n}
+              </Pagination.Link>
+            </Pagination.Item>
+          ))}
+          <Pagination.Item>
+            <Pagination.Next
+              disabled={page() >= pages.length}
+              onClick={() => page.set(Math.min(pages.length, page() + 1))}
+            />
+          </Pagination.Item>
+        </Pagination.List>
+      </Pagination.Root>
+      <p>
+        Page {page()} of {pages.length}
+      </p>
+    </div>
+  );
+}
+```
+
+## Styling
+
+**With the default theme**, put `lu-pagination` on `Root`: a wrapping flex row of 36×36px controls,
+the current page inverted (`--lu-primary` on `--lu-primary-foreground`), disabled controls dimmed,
+Previous and Next icons drawn from `--lu-icon-chevron-right` (mirrored in `[dir="rtl"]` and omitted
+automatically if you pass an `<svg>` or `<img>`), and empty ellipses drawn from `--lu-icon-ellipsis`.
+
+**With your own CSS**, style the parts through `class`, `[aria-current="page"]`, `[data-active]`,
+`:disabled`, `[aria-disabled="true"]` and `[data-disabled]`:
+
+```css
+.pager ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pager [aria-current="page"] {
+  background: #000;
+  color: #fff;
+}
+.pager :is(:disabled, [aria-disabled="true"]) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+```
+
+Pagination ships no core stylesheet: it needs none to work.
+
+## Keyboard and focus
+
+| Key            | Does                                                  |
+| -------------- | ----------------------------------------------------- |
+| Tab, Shift+Tab | Moves through enabled page links, Previous and Next.  |
+| Enter          | Follows a focused link or activates a focused button. |
+| Space          | Activates a focused button (when `href` is omitted).  |
+
+Disabled links omit `href` and disabled buttons carry `disabled`, so neither enters the tab order
+nor navigates when clicked.
+
+## Without JavaScript
+
+With `href` set, every enabled page control is a plain `<a href>` link and every disabled link
+omits `href` with `role="link"` and `aria-disabled="true"`, so navigation and disabled states both
+work in server HTML with zero client JavaScript. Omitting `href` renders `<button type="button">`
+controls for client-side islands.
+
+## Browser support
+
+Native `<nav>`, `<ul>`, `<a>`, `<button>`, `aria-current="page"` and `aria-disabled`: every
+browser.
+
+## Related
+
+- [Breadcrumb](breadcrumb.md): hierarchical trail to the current page.
+- [Navigation Menu](navigation-menu.md): site navigation with disclosure panels.
+- [UI components](README.md): the approach, styling and the other components.
 
 <!-- source: popover.md -->
 

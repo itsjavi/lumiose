@@ -13,6 +13,10 @@ const DEFAULTS: [text: string, source: string][] = [
   ["Increase", "src/number-field/number-field.tsx"],
   ["Decrease", "src/number-field/number-field.tsx"],
   ["Loading", "src/locale/labels.ts"],
+  ["Breadcrumb", "src/breadcrumb/breadcrumb.tsx"],
+  ["Pagination", "src/pagination/pagination.tsx"],
+  ["Previous", "src/pagination/pagination.tsx"],
+  ["Next", "src/pagination/pagination.tsx"],
 ];
 
 describe("English defaults", () => {

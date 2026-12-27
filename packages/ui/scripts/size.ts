@@ -229,6 +229,8 @@ const COMPONENTS: Component[] = [
     scripts: ["navigation-menu/navigation-menu.script.ts"],
     css: "navigation-menu/navigation-menu.css",
   },
+  { name: "breadcrumb", module: "breadcrumb/breadcrumb.tsx", scripts: [] },
+  { name: "pagination", module: "pagination/pagination.tsx", scripts: [] },
   // A primitive for islands, and the components on it (TASK-565): no script, no CSS.
   { name: "virtualizer", module: "virtualizer/virtualizer.ts", scripts: [] },
   {

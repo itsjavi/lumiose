@@ -41,7 +41,9 @@ export function UiPreview(props: {
    * browser blue, without overriding `@layer lu.theme`'s inverted hover colours on menu items or
    * navigation popovers.
    */
-  .preview :deep(a:not([class], [role], [popover] a, .lu-navigation-menu a)) {
+  .preview :deep(
+    a:not([class], [role], [popover] a, .lu-navigation-menu a, .lu-breadcrumb a, .lu-pagination a)
+  ) {
     color: inherit;
   }
   .preview :deep(form:not([class])) {

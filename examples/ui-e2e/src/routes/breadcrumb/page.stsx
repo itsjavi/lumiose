@@ -1,0 +1,75 @@
+import { Breadcrumb } from "@lumiose/ui";
+import { Title } from "lumiose";
+
+// Server-rendered, no island and no script (TASK-631): default chevron separators, collapsed
+// ellipsis, custom slash separators, and an RTL trail. Default theme.
+export default function BreadcrumbPage() {
+  return (
+    <>
+      <Title>Breadcrumb</Title>
+      <h1>Breadcrumb</h1>
+      <div class="grid">
+        <section aria-labelledby="default-heading">
+          <h2 id="default-heading">Default trail</h2>
+          <Breadcrumb.Root class="lu-breadcrumb" data-testid="default">
+            <Breadcrumb.List>
+              <Breadcrumb.Item>
+                <Breadcrumb.Link href="#home">Home</Breadcrumb.Link>
+              </Breadcrumb.Item>
+              <Breadcrumb.Separator />
+              <Breadcrumb.Item>
+                <Breadcrumb.Ellipsis />
+              </Breadcrumb.Item>
+              <Breadcrumb.Separator />
+              <Breadcrumb.Item>
+                <Breadcrumb.Link href="#components">Components</Breadcrumb.Link>
+              </Breadcrumb.Item>
+              <Breadcrumb.Separator />
+              <Breadcrumb.Item>
+                <Breadcrumb.Page>Breadcrumb</Breadcrumb.Page>
+              </Breadcrumb.Item>
+            </Breadcrumb.List>
+          </Breadcrumb.Root>
+        </section>
+
+        <section aria-labelledby="custom-heading">
+          <h2 id="custom-heading">Custom separator</h2>
+          <Breadcrumb.Root aria-label="File path" class="lu-breadcrumb" data-testid="custom">
+            <Breadcrumb.List>
+              <Breadcrumb.Item>
+                <Breadcrumb.Link href="#workspace">Workspace</Breadcrumb.Link>
+              </Breadcrumb.Item>
+              <Breadcrumb.Separator>/</Breadcrumb.Separator>
+              <Breadcrumb.Item>
+                <Breadcrumb.Link href="#packages">packages</Breadcrumb.Link>
+              </Breadcrumb.Item>
+              <Breadcrumb.Separator>/</Breadcrumb.Separator>
+              <Breadcrumb.Item>
+                <Breadcrumb.Page>ui</Breadcrumb.Page>
+              </Breadcrumb.Item>
+            </Breadcrumb.List>
+          </Breadcrumb.Root>
+        </section>
+
+        <section aria-labelledby="rtl-heading" dir="rtl">
+          <h2 id="rtl-heading">RTL trail</h2>
+          <Breadcrumb.Root aria-label="مسار التنقل" class="lu-breadcrumb" data-testid="rtl">
+            <Breadcrumb.List>
+              <Breadcrumb.Item>
+                <Breadcrumb.Link href="#rtl-home">الرئيسية</Breadcrumb.Link>
+              </Breadcrumb.Item>
+              <Breadcrumb.Separator />
+              <Breadcrumb.Item>
+                <Breadcrumb.Link href="#rtl-docs">التوثيق</Breadcrumb.Link>
+              </Breadcrumb.Item>
+              <Breadcrumb.Separator />
+              <Breadcrumb.Item>
+                <Breadcrumb.Page>التنقل</Breadcrumb.Page>
+              </Breadcrumb.Item>
+            </Breadcrumb.List>
+          </Breadcrumb.Root>
+        </section>
+      </div>
+    </>
+  );
+}
