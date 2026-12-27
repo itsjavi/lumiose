@@ -4,9 +4,7 @@ import { ScrollArea } from "@lumiose/ui";
 import { onCleanup, signal } from "lumiose";
 
 export function StreamingFeed() {
-  const lines = signal(
-    Array.from({ length: 8 }, (_, i) => `Line ${i + 1}: connected`),
-  );
+  const lines = signal(Array.from({ length: 8 }, (_, i) => `Line ${i + 1}: connected`));
   const streaming = signal(false);
   let timer: ReturnType<typeof setInterval> | undefined;
 
@@ -33,9 +31,7 @@ export function StreamingFeed() {
         <button
           type="button"
           class="lu-button"
-          onClick={() =>
-            lines.set([...lines(), `Line ${lines().length + 1}: appended`])
-          }
+          onClick={() => lines.set([...lines(), `Line ${lines().length + 1}: appended`])}
         >
           Append line
         </button>

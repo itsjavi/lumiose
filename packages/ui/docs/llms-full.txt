@@ -6639,12 +6639,12 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 ### ScrollArea.Root
 
-| Prop                    | Type                          | Default |                                                                                                 |
-| ----------------------- | ----------------------------- | ------- | ----------------------------------------------------------------------------------------------- |
-| `overflowEdgeThreshold` | `number`                      | `0`     | How many px of content past an edge before `data-overflow-*-start` or `-end` applies.           |
-| `stickToBottom`         | `boolean`                     | `false` | Pins the viewport to the bottom as content grows; pauses as soon as the user scrolls up.        |
-| `stickThreshold`        | `number`                      | `24`    | How many px from the bottom still count as at the bottom for `stickToBottom`/`data-at-bottom`.  |
-| `onAtBottomChange`      | `(atBottom: boolean) => void` | —       | Called when whether the viewport is within `stickThreshold` of the bottom changes.              |
+| Prop                    | Type                          | Default |                                                                                                |
+| ----------------------- | ----------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
+| `overflowEdgeThreshold` | `number`                      | `0`     | How many px of content past an edge before `data-overflow-*-start` or `-end` applies.          |
+| `stickToBottom`         | `boolean`                     | `false` | Pins the viewport to the bottom as content grows; pauses as soon as the user scrolls up.       |
+| `stickThreshold`        | `number`                      | `24`    | How many px from the bottom still count as at the bottom for `stickToBottom`/`data-at-bottom`. |
+| `onAtBottomChange`      | `(atBottom: boolean) => void` | —       | Called when whether the viewport is within `stickThreshold` of the bottom changes.             |
 
 ### ScrollArea.Scrollbar
 
@@ -6728,9 +6728,7 @@ import { ScrollArea } from "@lumiose/ui";
 import { onCleanup, signal } from "lumiose";
 
 export function StreamingFeed() {
-  const lines = signal(
-    Array.from({ length: 8 }, (_, i) => `Line ${i + 1}: connected`),
-  );
+  const lines = signal(Array.from({ length: 8 }, (_, i) => `Line ${i + 1}: connected`));
   const streaming = signal(false);
   let timer: ReturnType<typeof setInterval> | undefined;
 
@@ -6757,9 +6755,7 @@ export function StreamingFeed() {
         <button
           type="button"
           class="lu-button"
-          onClick={() =>
-            lines.set([...lines(), `Line ${lines().length + 1}: appended`])
-          }
+          onClick={() => lines.set([...lines(), `Line ${lines().length + 1}: appended`])}
         >
           Append line
         </button>
