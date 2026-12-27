@@ -20,6 +20,11 @@
 //   a scrollbar scrolls the viewport (which the scrollbar is not inside), and the page only once
 //   the viewport cannot scroll that way (TASK-437 M18); a pinch zoom (Ctrl) is the page's.
 // - Right to left, a horizontal thumb runs from the right.
+// - Stick-to-bottom (TASK-638): with `stick-to-bottom`, appended or resized content (via
+//   MutationObserver and ResizeObserver) stays pinned to the bottom, pausing immediately when the
+//   user scrolls up (wheel, touch, keyboard, thumb drag, track press or programmatic scroll) and
+//   resuming once back within `stick-threshold` (default 24px) or via `scrollToBottom()` /
+//   `command="--scroll-to-bottom"`. Exposes `data-at-bottom` and fires `atbottomchange`.
 //
 // It must not import `lumiose`: server-rendered pages load it without the runtime.
 
@@ -27,20 +32,77 @@
 const MIN_THUMB = 16;
 /** How long `data-scrolling` stays after the last scroll. */
 const SCROLLING = 500;
+/** Default distance from the bottom (px) that still counts as at the bottom. */
+const DEFAULT_STICK_THRESHOLD = 24;
+/** Invoker command that scrolls the viewport to the bottom and re-engages stick-to-bottom. */
+const SCROLL_TO_BOTTOM_COMMAND = "--scroll-to-bottom";
+
+/** Detail of `<lu-scroll-area>`'s `atbottomchange` event. */
+export interface ScrollAreaAtBottomChangeDetail {
+  atBottom: boolean;
+}
+
+/** Options for `ScrollAreaElement.scrollToBottom()`. */
+export interface ScrollAreaScrollToBottomOptions {
+  /** `"smooth"` (default unless `prefers-reduced-motion: reduce`) or `"instant"`. */
+  behavior?: ScrollBehavior;
+}
 
 type Axis = "x" | "y";
 
+const invokers =
+  typeof HTMLButtonElement !== "undefined" && "command" in HTMLButtonElement.prototype;
+
+const reducedMotion = () =>
+  typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 export class ScrollAreaElement extends HTMLElement {
+  static observedAttributes = ["overflow-edge-threshold", "stick-to-bottom", "stick-threshold"];
+
   #resize: ResizeObserver | undefined;
+  #mutation: MutationObserver | undefined;
   #observed: Element[] = [];
   #scrolling: ReturnType<typeof setTimeout> | undefined;
   #frame = 0;
   /** The scrollbars that listen to the wheel. */
   #wheeled = new WeakSet<HTMLElement>();
+  #settled = false;
+  #stuck = false;
+  #scrollingToBottom = false;
+  #atBottom: boolean | undefined;
+  #lastScrollTop = 0;
+  #lastScrollHeight = 0;
+  #touchY: number | undefined;
 
   /** The scrolling element. */
   get viewport(): HTMLElement | null {
     return this.#own<HTMLElement>("[data-viewport]")[0] ?? null;
+  }
+
+  /** Whether stick-to-bottom auto-scroll mode is enabled (`stick-to-bottom` attribute). */
+  get stickToBottom(): boolean {
+    return this.hasAttribute("stick-to-bottom");
+  }
+
+  set stickToBottom(value: boolean) {
+    this.toggleAttribute("stick-to-bottom", Boolean(value));
+  }
+
+  /** Distance from the bottom (px) that still counts as at the bottom (`stick-threshold`). */
+  get stickThreshold(): number {
+    const raw = this.getAttribute("stick-threshold");
+    if (raw === null || raw === "") return DEFAULT_STICK_THRESHOLD;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? Math.max(0, parsed) : DEFAULT_STICK_THRESHOLD;
+  }
+
+  set stickThreshold(value: number) {
+    this.setAttribute("stick-threshold", String(value));
+  }
+
+  /** Whether the viewport is currently within `stickThreshold` of the bottom. */
+  get atBottom(): boolean {
+    return this.hasAttribute("data-at-bottom");
   }
 
   #own<T extends Element>(selector: string): T[] {
@@ -56,13 +118,36 @@ export class ScrollAreaElement extends HTMLElement {
 
   connectedCallback(): void {
     this.addEventListener("scroll", this.#onScroll, true);
+    this.addEventListener("scrollend", this.#onScrollEnd, true);
+    this.addEventListener("wheel", this.#onAreaWheel, { capture: true, passive: true });
+    this.addEventListener("touchstart", this.#onTouchStart, { capture: true, passive: true });
+    this.addEventListener("touchmove", this.#onTouchMove, { capture: true, passive: true });
+    this.addEventListener("touchend", this.#onTouchEnd, { capture: true, passive: true });
+    this.addEventListener("touchcancel", this.#onTouchEnd, { capture: true, passive: true });
+    this.addEventListener("keydown", this.#onKeyDown, true);
+    this.addEventListener("command", this.#onCommand);
     this.addEventListener("pointerdown", this.#onPress);
     this.addEventListener("pointerenter", this.#onHover);
     this.addEventListener("pointerleave", this.#onHover);
-    this.#resize ??= new ResizeObserver(() => this.#schedule());
+    this.#resize ??= new ResizeObserver(() => {
+      if (this.stickToBottom && this.#stuck) this.#onContentChange();
+      else this.#schedule();
+    });
     const settle = () => {
+      if (!this.isConnected) return;
+      this.#settled = true;
       this.#observe();
-      this.#update();
+      this.#observeMutations();
+      const viewport = this.viewport;
+      if (viewport) {
+        if (this.stickToBottom) {
+          this.#stuck = true;
+          this.#followBottom();
+        }
+        this.#lastScrollTop = viewport.scrollTop;
+        this.#lastScrollHeight = viewport.scrollHeight;
+      }
+      this.#update(false);
     };
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", settle, { once: true });
@@ -71,12 +156,85 @@ export class ScrollAreaElement extends HTMLElement {
 
   disconnectedCallback(): void {
     this.removeEventListener("scroll", this.#onScroll, true);
+    this.removeEventListener("scrollend", this.#onScrollEnd, true);
+    this.removeEventListener("wheel", this.#onAreaWheel, true);
+    this.removeEventListener("touchstart", this.#onTouchStart, true);
+    this.removeEventListener("touchmove", this.#onTouchMove, true);
+    this.removeEventListener("touchend", this.#onTouchEnd, true);
+    this.removeEventListener("touchcancel", this.#onTouchEnd, true);
+    this.removeEventListener("keydown", this.#onKeyDown, true);
+    this.removeEventListener("command", this.#onCommand);
     this.removeEventListener("pointerdown", this.#onPress);
     this.removeEventListener("pointerenter", this.#onHover);
     this.removeEventListener("pointerleave", this.#onHover);
     this.#resize?.disconnect();
+    this.#mutation?.disconnect();
     this.#observed = [];
+    clearTimeout(this.#scrolling);
     cancelAnimationFrame(this.#frame);
+    this.#settled = false;
+  }
+
+  attributeChangedCallback(name: string): void {
+    if (!this.#settled) return;
+    if (name === "stick-to-bottom") {
+      this.#observeMutations();
+      if (this.stickToBottom) {
+        this.#stuck = true;
+        this.#followBottom();
+      } else {
+        this.#stuck = false;
+      }
+      this.#update(true);
+    } else if (name === "stick-threshold" || name === "overflow-edge-threshold") {
+      this.#update(true);
+    }
+  }
+
+  /**
+   * Scrolls the viewport to the bottom and re-engages `stickToBottom` when enabled. Respects
+   * `prefers-reduced-motion: reduce` by falling back to `"instant"`.
+   */
+  scrollToBottom(options?: ScrollAreaScrollToBottomOptions): void {
+    const viewport = this.viewport;
+    if (!viewport) return;
+    if (this.stickToBottom) this.#stuck = true;
+    const max = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+    const behavior: ScrollBehavior = reducedMotion() ? "instant" : (options?.behavior ?? "smooth");
+    if (behavior === "instant" || max - viewport.scrollTop <= 0.5) {
+      this.#scrollingToBottom = false;
+      this.#scrollInstant(viewport, max);
+      this.#lastScrollTop = viewport.scrollTop;
+      this.#lastScrollHeight = viewport.scrollHeight;
+      this.#update(true);
+      return;
+    }
+    this.#scrollingToBottom = true;
+    if (typeof viewport.scrollTo === "function") {
+      viewport.scrollTo({ top: max, behavior: "smooth" });
+    } else {
+      viewport.scrollTop = max;
+      this.#scrollingToBottom = false;
+    }
+    this.#lastScrollTop = viewport.scrollTop;
+    this.#lastScrollHeight = viewport.scrollHeight;
+    if (Math.max(0, max - viewport.scrollTop) <= 0.5) this.#scrollingToBottom = false;
+    this.#update(true);
+  }
+
+  /** Handles an invoker command (native or click fallback) from `source`. */
+  invokeScrollToBottom(source: HTMLElement | null): void {
+    const viewport = this.viewport;
+    const ownJump =
+      source !== null &&
+      source.hasAttribute("data-jump-to-bottom") &&
+      source.closest("lu-scroll-area") === this;
+    const keyboardFocus = ownJump && source.matches(":focus-visible");
+    this.scrollToBottom();
+    if (ownJump && document.activeElement === source) {
+      if (keyboardFocus && viewport) viewport.focus({ preventScroll: true });
+      else source.blur();
+    }
   }
 
   /** Watches the viewport and its content for size changes. */
@@ -95,11 +253,67 @@ export class ScrollAreaElement extends HTMLElement {
     this.#observed = targets;
   }
 
+  /** Watches DOM mutations inside the viewport while `stickToBottom` is enabled. */
+  #observeMutations(): void {
+    this.#mutation?.disconnect();
+    if (!this.stickToBottom) return;
+    const viewport = this.viewport;
+    if (!viewport) return;
+    this.#mutation ??= new MutationObserver(() => this.#onContentChange());
+    this.#mutation.observe(viewport, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+  }
+
+  #onContentChange(): void {
+    this.#observe();
+    const viewport = this.viewport;
+    if (viewport && this.stickToBottom && this.#stuck) {
+      if (this.#scrollingToBottom) {
+        const max = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+        if (typeof viewport.scrollTo === "function") {
+          viewport.scrollTo({ top: max, behavior: reducedMotion() ? "instant" : "smooth" });
+        } else {
+          viewport.scrollTop = max;
+        }
+      } else {
+        this.#followBottom();
+      }
+    }
+    this.#update(this.#settled);
+  }
+
+  #pauseStick(): void {
+    this.#stuck = false;
+    this.#scrollingToBottom = false;
+  }
+
+  #scrollInstant(viewport: HTMLElement, top: number): void {
+    const before = viewport.scrollTop;
+    if (typeof viewport.scrollTo === "function") {
+      viewport.scrollTo({ top, behavior: "instant" });
+    }
+    if (viewport.scrollTop === before && before !== top) {
+      viewport.scrollTop = top;
+    }
+  }
+
+  #followBottom(): void {
+    const viewport = this.viewport;
+    if (!viewport || !this.stickToBottom || !this.#stuck) return;
+    const max = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+    if (viewport.scrollTop < max) this.#scrollInstant(viewport, max);
+    this.#lastScrollTop = viewport.scrollTop;
+    this.#lastScrollHeight = viewport.scrollHeight;
+  }
+
   #schedule(): void {
     cancelAnimationFrame(this.#frame);
     this.#frame = requestAnimationFrame(() => {
       this.#observe();
-      this.#update();
+      this.#update(this.#settled);
     });
   }
 
@@ -109,7 +323,7 @@ export class ScrollAreaElement extends HTMLElement {
   }
 
   /** Writes the overflow state, the thumbs and the corner from the viewport's scroll position. */
-  #update(): void {
+  #update(report = true): void {
     const viewport = this.viewport;
     if (!viewport) return;
     const threshold = Number(this.getAttribute("overflow-edge-threshold")) || 0;
@@ -128,6 +342,20 @@ export class ScrollAreaElement extends HTMLElement {
       target.toggleAttribute("data-has-overflow-y", has.y);
       for (const [edge, distance] of Object.entries(distances)) {
         target.toggleAttribute(`data-overflow-${edge}`, distance > threshold);
+      }
+    }
+    const atBottom = distances["y-end"] <= this.stickThreshold + 0.5;
+    this.toggleAttribute("data-at-bottom", atBottom);
+    if (!has.y && this.stickToBottom) this.#stuck = true;
+    if (this.#atBottom !== atBottom) {
+      const previous = this.#atBottom;
+      this.#atBottom = atBottom;
+      if (report && previous !== undefined) {
+        this.dispatchEvent(
+          new CustomEvent<ScrollAreaAtBottomChangeDetail>("atbottomchange", {
+            detail: { atBottom },
+          }),
+        );
       }
     }
     for (const [edge, distance] of Object.entries(distances)) {
@@ -182,7 +410,25 @@ export class ScrollAreaElement extends HTMLElement {
   #onScroll = (event: Event) => {
     const viewport = this.viewport;
     if (event.target !== viewport || !viewport) return;
-    this.#update();
+    const top = viewport.scrollTop;
+    const distance = Math.max(0, viewport.scrollHeight - viewport.clientHeight - top);
+    const atBottom = distance <= this.stickThreshold + 0.5;
+    // Content shrinking clamps scrollTop down while staying pinned at the bottom: not a user scroll.
+    const shrunk = viewport.scrollHeight < this.#lastScrollHeight && distance <= 1;
+    if (top < this.#lastScrollTop - 0.5 && !shrunk) {
+      this.#pauseStick();
+    } else if (atBottom && !this.#scrollingToBottom) {
+      if (this.stickToBottom) this.#stuck = true;
+    } else if (atBottom && this.#scrollingToBottom) {
+      if (this.stickToBottom) this.#stuck = true;
+      if (distance <= 1) this.#scrollingToBottom = false;
+    } else if (!atBottom && !this.#scrollingToBottom) {
+      if (viewport.scrollHeight === this.#lastScrollHeight) this.#stuck = false;
+    }
+    this.#lastScrollTop = top;
+    this.#lastScrollHeight = viewport.scrollHeight;
+
+    this.#update(true);
     this.toggleAttribute("data-scrolling", true);
     for (const scrollbar of this.#own<HTMLElement>("[data-scrollbar]")) {
       scrollbar.toggleAttribute("data-scrolling", true);
@@ -196,10 +442,71 @@ export class ScrollAreaElement extends HTMLElement {
     }, SCROLLING);
   };
 
+  #onScrollEnd = (event: Event) => {
+    const viewport = this.viewport;
+    if (event.target !== viewport || !viewport) return;
+    if (this.#scrollingToBottom) {
+      this.#scrollingToBottom = false;
+      if (this.stickToBottom && this.#stuck) this.#followBottom();
+      this.#update(true);
+    }
+  };
+
+  #onAreaWheel = (event: WheelEvent) => {
+    if (event.deltaY >= 0 || event.ctrlKey) return;
+    const viewport = this.viewport;
+    if (!viewport) return;
+    const target = event.target as Element | null;
+    if (target?.closest?.("lu-scroll-area") !== this) return;
+    if (viewport.scrollHeight > viewport.clientHeight + 1) this.#pauseStick();
+  };
+
+  #onTouchStart = (event: TouchEvent) => {
+    const target = event.target as Element | null;
+    if (target?.closest?.("lu-scroll-area") !== this) return;
+    this.#touchY = event.touches[0]?.clientY;
+  };
+
+  #onTouchMove = (event: TouchEvent) => {
+    if (this.#touchY === undefined) return;
+    const y = event.touches[0]?.clientY;
+    if (y === undefined) return;
+    // Finger moving down scrolls the viewport upward toward older content.
+    if (y > this.#touchY + 2) {
+      const viewport = this.viewport;
+      if (viewport && viewport.scrollHeight > viewport.clientHeight + 1) this.#pauseStick();
+    }
+    this.#touchY = y;
+  };
+
+  #onTouchEnd = () => {
+    this.#touchY = undefined;
+  };
+
+  #onKeyDown = (event: KeyboardEvent) => {
+    const viewport = this.viewport;
+    if (!viewport || event.altKey || event.ctrlKey || event.metaKey) return;
+    const target = event.target as Element | null;
+    if (!target || !viewport.contains(target) || target.closest("lu-scroll-area") !== this) return;
+    const up =
+      event.key === "ArrowUp" ||
+      event.key === "PageUp" ||
+      event.key === "Home" ||
+      (event.key === " " && event.shiftKey);
+    if (up && viewport.scrollHeight > viewport.clientHeight + 1) this.#pauseStick();
+  };
+
+  #onCommand = (event: Event) => {
+    const { command, source } = event as Event & { command?: string; source?: Element | null };
+    if (command !== SCROLL_TO_BOTTOM_COMMAND) return;
+    this.invokeScrollToBottom(source instanceof HTMLElement ? source : null);
+  };
+
   /** The wheel over a scrollbar scrolls the viewport, in pixels, lines or pages. */
   #onWheel = (event: WheelEvent) => {
     const viewport = this.viewport;
     if (!viewport || event.ctrlKey) return;
+    if (event.deltaY < 0 && viewport.scrollHeight > viewport.clientHeight + 1) this.#pauseStick();
     const line = Number.parseFloat(getComputedStyle(viewport).lineHeight) || 16;
     const [x, y] =
       event.deltaMode === WheelEvent.DOM_DELTA_LINE
@@ -232,6 +539,7 @@ export class ScrollAreaElement extends HTMLElement {
     if (!thumb) return;
     event.preventDefault();
     const vertical = scrollbar.dataset.orientation === "vertical";
+    if (vertical) this.#scrollingToBottom = false;
     const rtl = !vertical && this.#rtl(viewport);
     const sign = rtl ? -1 : 1;
     const track = vertical ? scrollbar.clientHeight : scrollbar.clientWidth;
@@ -243,8 +551,12 @@ export class ScrollAreaElement extends HTMLElement {
     const coordinate = (e: PointerEvent) => (vertical ? e.clientY : e.clientX);
     const scrollTo = (position: number) => {
       const clamped = Math.max(0, Math.min(room, position));
-      if (vertical) viewport.scrollTop = clamped;
-      else viewport.scrollLeft = clamped * sign;
+      if (vertical) {
+        if (clamped < viewport.scrollTop) this.#pauseStick();
+        viewport.scrollTop = clamped;
+      } else {
+        viewport.scrollLeft = clamped * sign;
+      }
     };
     if (!thumb.contains(target)) {
       // A press on the track: the thumb's middle goes under the pointer.
@@ -278,4 +590,18 @@ export class ScrollAreaElement extends HTMLElement {
 
 if (!customElements.get("lu-scroll-area")) {
   customElements.define("lu-scroll-area", ScrollAreaElement);
+  // Invoker commands fallback where the browser lacks `HTMLButtonElement.prototype.command`.
+  if (!invokers) {
+    document.addEventListener("click", (event) => {
+      const button = (event.target as Element | null)?.closest?.<HTMLButtonElement>(
+        `button[command="${SCROLL_TO_BOTTOM_COMMAND}"]`,
+      );
+      if (!button) return;
+      const targetId = button.getAttribute("commandfor");
+      const target = targetId
+        ? document.getElementById(targetId)
+        : button.closest("lu-scroll-area");
+      if (target instanceof ScrollAreaElement) target.invokeScrollToBottom(button);
+    });
+  }
 }

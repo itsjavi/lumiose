@@ -32,7 +32,8 @@
   }
   /* Important: a theme's display for the scrollbars must not show them without the script. */
   lu-scroll-area:not(:defined) [data-scrollbar],
-  lu-scroll-area:not(:defined) [data-corner] {
+  lu-scroll-area:not(:defined) [data-corner],
+  lu-scroll-area:not(:defined) [data-jump-to-bottom] {
     display: none !important;
   }
   lu-scroll-area [data-scrollbar] {
@@ -43,7 +44,8 @@
     user-select: none;
   }
   lu-scroll-area [data-scrollbar][hidden],
-  lu-scroll-area [data-corner][hidden] {
+  lu-scroll-area [data-corner][hidden],
+  lu-scroll-area [data-jump-to-bottom][hidden] {
     display: none;
   }
   lu-scroll-area [data-scrollbar][data-orientation="vertical"] {
@@ -68,5 +70,24 @@
     inset-inline-end: 0;
     inline-size: var(--lu-scroll-area-corner-width);
     block-size: var(--lu-scroll-area-corner-height);
+  }
+  /* Overlays the viewport's bottom edge so showing or hiding it never shifts layout. */
+  lu-scroll-area [data-jump-to-bottom] {
+    position: absolute;
+    inset-block-end: calc(0.75rem + var(--lu-scroll-area-corner-height, 0px));
+    inset-inline: 0;
+    margin-inline: auto;
+    inline-size: max-content;
+    z-index: 1;
+  }
+  lu-scroll-area[data-at-bottom] [data-jump-to-bottom] {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+  lu-scroll-area[data-at-bottom] lu-scroll-area:not([data-at-bottom]) [data-jump-to-bottom] {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
   }
 }

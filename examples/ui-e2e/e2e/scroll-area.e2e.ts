@@ -211,6 +211,89 @@ test.describe("in an island", () => {
     await expect(scrollbar(page, "Messages")).not.toHaveAttribute("hidden");
     expect(warnings).toEqual([]);
   });
+
+  test("stickToBottom follows appended content, pauses on scroll up, and resumes via JumpToBottom", async ({
+    page,
+  }) => {
+    const warnings = lumioseWarnings(page);
+    await page.goto("/scroll-area/island");
+    const logArea = area(page, "Live log");
+    const log = region(page, "Live log");
+    const jump = logArea.getByRole("button", { name: "Jump to latest" });
+    const distanceFromBottom = () =>
+      log.evaluate((el) => Math.max(0, el.scrollHeight - el.clientHeight - el.scrollTop));
+
+    await expect(logArea).toHaveAttribute("data-at-bottom", "");
+    await expect(jump).toBeHidden();
+    await expect.poll(distanceFromBottom).toBeLessThanOrEqual(1);
+    const boxBefore = (await logArea.boundingBox())!;
+
+    // Appended content stays pinned to the bottom.
+    await page.getByTestId("append-log").click();
+    await expect(log.getByText("Log line 25")).toBeAttached();
+    await expect.poll(distanceFromBottom).toBeLessThanOrEqual(1);
+    await expect(logArea).toHaveAttribute("data-at-bottom", "");
+    await expect(page.getByTestId("at-bottom-state")).toHaveText("At bottom");
+
+    // Scrolling up with the wheel pauses stick-to-bottom and shows JumpToBottom with zero shift.
+    const box = (await log.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, -180);
+    await expect(logArea).not.toHaveAttribute("data-at-bottom");
+    await expect(jump).toBeVisible();
+    await expect(page.getByTestId("at-bottom-state")).toHaveText("Scrolled up");
+    const boxAfter = (await logArea.boundingBox())!;
+    expect(boxAfter.height).toBe(boxBefore.height);
+
+    // Appended content does not yank the user back to the bottom while paused.
+    const pausedTop = await scrollTop(log);
+    await page.getByTestId("append-log").click();
+    await expect(log.getByText("Log line 30")).toBeAttached();
+    expect(await scrollTop(log)).toBe(pausedTop);
+
+    // Clicking JumpToBottom returns to the bottom, hides itself, and re-engages sticking.
+    await jump.click();
+    await expect.poll(distanceFromBottom).toBeLessThanOrEqual(1);
+    await expect(logArea).toHaveAttribute("data-at-bottom", "");
+    await expect(jump).toBeHidden();
+    await expect(page.getByTestId("at-bottom-state")).toHaveText("At bottom");
+
+    await page.getByTestId("append-log").click();
+    await expect(log.getByText("Log line 35")).toBeAttached();
+    await expect.poll(distanceFromBottom).toBeLessThanOrEqual(1);
+
+    // External button with command="--scroll-to-bottom" also jumps back.
+    await log.focus();
+    await page.keyboard.press("PageUp");
+    await expect(logArea).not.toHaveAttribute("data-at-bottom");
+    await page.getByTestId("external-jump").click();
+    await expect.poll(distanceFromBottom).toBeLessThanOrEqual(1);
+    await expect(logArea).toHaveAttribute("data-at-bottom", "");
+    expect(warnings).toEqual([]);
+  });
+
+  test("stickToBottom jumps immediately under prefers-reduced-motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/scroll-area/island");
+    const logArea = area(page, "Live log");
+    const log = region(page, "Live log");
+    const jump = logArea.getByRole("button", { name: "Jump to latest" });
+    await expect(logArea).toHaveAttribute("data-at-bottom", "");
+    await expect
+      .poll(() =>
+        log.evaluate((el) => Math.max(0, el.scrollHeight - el.clientHeight - el.scrollTop)),
+      )
+      .toBeLessThanOrEqual(1);
+    await log.focus();
+    await page.keyboard.press("Home");
+    await expect.poll(() => scrollTop(log)).toBe(0);
+    await expect(logArea).not.toHaveAttribute("data-at-bottom");
+    await jump.click();
+    expect(
+      await log.evaluate((el) => Math.max(0, el.scrollHeight - el.clientHeight - el.scrollTop)),
+    ).toBeLessThanOrEqual(1);
+    await expect(logArea).toHaveAttribute("data-at-bottom", "");
+  });
 });
 
 test.describe("WCAG 2.2 AA with the default theme (doc-9 section 17)", () => {

@@ -49,6 +49,7 @@ import { SignalsLink } from "./preview-card-1.tsx";
 import { UploadProgress } from "./progress-1.tsx";
 import { ShippingChoice } from "./radio-group-1.tsx";
 import { ReleaseList } from "./scroll-area-1.tsx";
+import { StreamingFeed } from "./scroll-area-2.tsx";
 import { PlanField } from "./select-1.tsx";
 import { ThemePicker } from "./select-2.tsx";
 import { FooterLinks } from "./separator-1.tsx";
@@ -183,6 +184,8 @@ function demoById(id: string) {
       return <ShippingChoice client:visible />;
     case "scroll-area-1":
       return <ReleaseList />;
+    case "scroll-area-2":
+      return <StreamingFeed client:visible />;
     case "select-1":
       return <PlanField />;
     case "select-2":

@@ -130,6 +130,7 @@
   :where(html) {
     --lu-icon-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
     --lu-icon-chevron-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4l4 4-4 4'/%3E%3C/svg%3E");
+    --lu-icon-arrow-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3v10m-3.5-3.5L8 13l3.5-3.5'/%3E%3C/svg%3E");
     --lu-icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
     --lu-icon-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M3.5 8h9'/%3E%3C/svg%3E");
     --lu-icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M8 3.5v9M3.5 8h9'/%3E%3C/svg%3E");
@@ -2001,6 +2002,60 @@
     .lu-scroll-area :where([data-scrollbar]) {
       transition: opacity 150ms ease-out;
     }
+    .lu-scroll-area :where([data-jump-to-bottom]) {
+      transition:
+        opacity 150ms ease-out,
+        translate 150ms ease-out,
+        visibility 150ms;
+    }
+  }
+  /* Jump-to-bottom trigger (TASK-638): sits over the bottom edge with zero layout shift. */
+  .lu-scroll-area :where([data-jump-to-bottom]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-block-size: 2rem;
+    min-inline-size: 2rem;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--lu-input);
+    border-radius: var(--lu-radius);
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+    box-shadow: 0 2px 8px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.45));
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+  .lu-scroll-area :where([data-jump-to-bottom]:empty) {
+    padding: 0;
+  }
+  .lu-scroll-area :where([data-jump-to-bottom]:empty)::before {
+    content: "";
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    background: currentColor;
+    mask: var(--lu-icon-arrow-down) center / contain no-repeat;
+  }
+  .lu-scroll-area :where([data-jump-to-bottom]):hover {
+    background: var(--lu-muted);
+  }
+  .lu-scroll-area :where([data-jump-to-bottom]):active {
+    background: var(--lu-border);
+  }
+  .lu-scroll-area :where([data-jump-to-bottom]):focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: 2px;
+  }
+  .lu-scroll-area[data-at-bottom] :where([data-jump-to-bottom]) {
+    translate: 0 4px;
+  }
+  .lu-scroll-area[data-at-bottom]
+    .lu-scroll-area:not([data-at-bottom])
+    :where([data-jump-to-bottom]) {
+    translate: 0 0;
   }
   /* The thumb: --lu-muted-foreground, 7:1 against the area. */
   .lu-scroll-area :where([data-thumb]) {
@@ -2219,6 +2274,7 @@
     .lu-toast > [command="--close-toast"]:empty::before,
     .lu-number-field :where(button[data-action="decrement"]:empty)::before,
     .lu-number-field :where(button[data-action="increment"]:empty)::before,
+    .lu-scroll-area :where([data-jump-to-bottom]:empty)::before,
     .lu-navigation-menu button > [aria-hidden="true"]:empty {
       forced-color-adjust: none;
       background: currentColor;

@@ -247,10 +247,14 @@ export type {
 } from "./toolbar/toolbar.tsx";
 export { ScrollArea } from "./scroll-area/scroll-area.tsx";
 export type {
+  ScrollAreaAtBottomChangeDetail,
   ScrollAreaContentProps,
   ScrollAreaCornerProps,
+  ScrollAreaElement,
+  ScrollAreaJumpToBottomProps,
   ScrollAreaRootProps,
   ScrollAreaScrollbarProps,
+  ScrollAreaScrollToBottomOptions,
   ScrollAreaThumbProps,
   ScrollAreaViewportProps,
 } from "./scroll-area/scroll-area.tsx";

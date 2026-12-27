@@ -1,0 +1,278 @@
+// @vitest-environment happy-dom
+// Scroll Area's client script: stick-to-bottom auto-scroll mode (TASK-638).
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ScrollAreaElement } from "./scroll-area.script.ts";
+
+let reduceMotion = false;
+
+beforeEach(async () => {
+  reduceMotion = false;
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({
+      matches: query.includes("prefers-reduced-motion: reduce") ? reduceMotion : false,
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    })),
+  );
+  await import("./scroll-area.script.ts");
+});
+
+afterEach(() => {
+  document.body.innerHTML = "";
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+function metrics(el: HTMLElement, state: { scrollHeight: number; clientHeight: number }) {
+  Object.defineProperty(el, "scrollHeight", { configurable: true, get: () => state.scrollHeight });
+  Object.defineProperty(el, "clientHeight", { configurable: true, get: () => state.clientHeight });
+  Object.defineProperty(el, "scrollWidth", { configurable: true, get: () => 200 });
+  Object.defineProperty(el, "clientWidth", { configurable: true, get: () => 200 });
+}
+
+async function setup(options: {
+  stickToBottom?: boolean;
+  stickThreshold?: number;
+  scrollHeight?: number;
+  clientHeight?: number;
+}) {
+  const state = {
+    scrollHeight: options.scrollHeight ?? 500,
+    clientHeight: options.clientHeight ?? 200,
+  };
+  const root = document.createElement("lu-scroll-area") as ScrollAreaElement;
+  root.id = "area-" + Math.random().toString(36).slice(2);
+  if (options.stickToBottom) root.setAttribute("stick-to-bottom", "");
+  if (options.stickThreshold !== undefined) {
+    root.setAttribute("stick-threshold", String(options.stickThreshold));
+  }
+
+  const viewport = document.createElement("div");
+  viewport.setAttribute("data-viewport", "");
+  metrics(viewport, state);
+
+  const calls: (ScrollToOptions | undefined)[] = [];
+  viewport.scrollTo = ((arg?: ScrollToOptions | number, y?: number) => {
+    if (typeof arg === "number") {
+      calls.push({ top: y ?? 0 });
+      viewport.scrollTop = y ?? 0;
+    } else {
+      calls.push(arg);
+      if (arg?.top !== undefined) viewport.scrollTop = arg.top;
+    }
+  }) as typeof viewport.scrollTo;
+
+  const content = document.createElement("div");
+  viewport.append(content);
+  root.append(viewport);
+
+  const jump = document.createElement("button");
+  jump.type = "button";
+  jump.setAttribute("data-jump-to-bottom", "");
+  jump.setAttribute("command", "--scroll-to-bottom");
+  jump.setAttribute("commandfor", root.id);
+  root.append(jump);
+
+  const events: boolean[] = [];
+  root.addEventListener("atbottomchange", (event) => {
+    events.push((event as CustomEvent<{ atBottom: boolean }>).detail.atBottom);
+  });
+
+  document.body.append(root);
+  // Let connectedCallback's microtask settle.
+  await Promise.resolve();
+  await Promise.resolve();
+
+  const append = (text: string, heightDelta = 40) => {
+    state.scrollHeight += heightDelta;
+    const line = document.createElement("p");
+    line.textContent = text;
+    content.append(line);
+  };
+
+  return { root, viewport, content, jump, state, calls, events, append };
+}
+
+function touch(y: number): Touch {
+  return { clientY: y } as Touch;
+}
+
+describe("ScrollArea stick-to-bottom", () => {
+  it("pins to the bottom on mount and follows appended content", async () => {
+    const { root, viewport, append, events } = await setup({
+      stickToBottom: true,
+      scrollHeight: 500,
+      clientHeight: 200,
+    });
+    expect(viewport.scrollTop).toBe(300);
+    expect(root.hasAttribute("data-at-bottom")).toBe(true);
+    expect(root.atBottom).toBe(true);
+    expect(events).toEqual([]);
+
+    append("New line");
+    await Promise.resolve();
+    expect(viewport.scrollTop).toBe(340);
+    expect(root.hasAttribute("data-at-bottom")).toBe(true);
+    expect(events).toEqual([]);
+  });
+
+  it("pauses immediately on wheel up and stops following appended content", async () => {
+    const { root, viewport, append, events } = await setup({
+      stickToBottom: true,
+      stickThreshold: 24,
+      scrollHeight: 500,
+      clientHeight: 200,
+    });
+    expect(viewport.scrollTop).toBe(300);
+
+    viewport.dispatchEvent(new WheelEvent("wheel", { deltaY: -40, bubbles: true }));
+    viewport.scrollTop = 200;
+    viewport.dispatchEvent(new Event("scroll", { bubbles: true }));
+
+    expect(root.hasAttribute("data-at-bottom")).toBe(false);
+    expect(events).toEqual([false]);
+
+    append("Another line", 60);
+    await Promise.resolve();
+    expect(viewport.scrollTop).toBe(200);
+    expect(root.hasAttribute("data-at-bottom")).toBe(false);
+  });
+
+  it("pauses immediately on upward key navigation and resumes when back within threshold", async () => {
+    const { root, viewport, append, events } = await setup({
+      stickToBottom: true,
+      stickThreshold: 30,
+      scrollHeight: 500,
+      clientHeight: 200,
+    });
+
+    viewport.dispatchEvent(new KeyboardEvent("keydown", { key: "PageUp", bubbles: true }));
+    append("Streamed while paused", 50);
+    await Promise.resolve();
+    // Paused even before a scroll event fired!
+    expect(viewport.scrollTop).toBe(300);
+    expect(root.hasAttribute("data-at-bottom")).toBe(false);
+    expect(events).toEqual([false]);
+
+    // Scroll back within threshold (350 - 20 = 330 >= 350 - 30).
+    viewport.scrollTop = 330;
+    viewport.dispatchEvent(new Event("scroll", { bubbles: true }));
+    expect(root.hasAttribute("data-at-bottom")).toBe(true);
+    expect(events).toEqual([false, true]);
+
+    append("Resumed line", 40);
+    await Promise.resolve();
+    expect(viewport.scrollTop).toBe(390);
+  });
+
+  it("pauses immediately on touch drag scrolling upward", async () => {
+    const { root, viewport, append } = await setup({
+      stickToBottom: true,
+      scrollHeight: 500,
+      clientHeight: 200,
+    });
+    const start = new Event("touchstart", { bubbles: true }) as Event & { touches: Touch[] };
+    Object.defineProperty(start, "touches", { value: [touch(100)] });
+    const move = new Event("touchmove", { bubbles: true }) as Event & { touches: Touch[] };
+    Object.defineProperty(move, "touches", { value: [touch(130)] });
+    viewport.dispatchEvent(start);
+    viewport.dispatchEvent(move);
+
+    append("Should not jump", 80);
+    await Promise.resolve();
+    expect(viewport.scrollTop).toBe(300);
+    expect(root.hasAttribute("data-at-bottom")).toBe(false);
+  });
+
+  it("handles scrollToBottom() and respects prefers-reduced-motion", async () => {
+    const { root, viewport, calls, events } = await setup({
+      stickToBottom: true,
+      scrollHeight: 500,
+      clientHeight: 200,
+    });
+    viewport.scrollTop = 50;
+    viewport.dispatchEvent(new Event("scroll", { bubbles: true }));
+    expect(root.atBottom).toBe(false);
+
+    calls.length = 0;
+    root.scrollToBottom();
+    expect(calls.at(-1)).toEqual({ top: 300, behavior: "smooth" });
+    expect(viewport.scrollTop).toBe(300);
+    expect(root.atBottom).toBe(true);
+    expect(events).toEqual([false, true]);
+
+    viewport.scrollTop = 50;
+    viewport.dispatchEvent(new Event("scroll", { bubbles: true }));
+    reduceMotion = true;
+    calls.length = 0;
+    root.scrollToBottom();
+    expect(calls.at(-1)).toEqual({ top: 300, behavior: "instant" });
+    expect(viewport.scrollTop).toBe(300);
+  });
+
+  it("handles --scroll-to-bottom invoker command and click fallback", async () => {
+    const { root, viewport, jump, append } = await setup({
+      stickToBottom: true,
+      scrollHeight: 500,
+      clientHeight: 200,
+    });
+    viewport.scrollTop = 40;
+    viewport.dispatchEvent(new Event("scroll", { bubbles: true }));
+    expect(root.atBottom).toBe(false);
+
+    // Native CommandEvent shape.
+    const commandEvent = new Event("command") as Event & { command: string; source: Element };
+    commandEvent.command = "--scroll-to-bottom";
+    commandEvent.source = jump;
+    root.dispatchEvent(commandEvent);
+    expect(viewport.scrollTop).toBe(300);
+    expect(root.atBottom).toBe(true);
+
+    // Fallback click when HTMLButtonElement lacks `.command` (happy-dom).
+    viewport.scrollTop = 20;
+    viewport.dispatchEvent(new Event("scroll", { bubbles: true }));
+    expect(root.atBottom).toBe(false);
+    jump.click();
+    expect(viewport.scrollTop).toBe(300);
+    expect(root.atBottom).toBe(true);
+
+    // Stays stuck after resuming via JumpToBottom.
+    append("After jump", 50);
+    await Promise.resolve();
+    expect(viewport.scrollTop).toBe(350);
+  });
+
+  it("tracks data-at-bottom even when stickToBottom is false without auto-scrolling", async () => {
+    const { root, viewport, append, events } = await setup({
+      stickToBottom: false,
+      scrollHeight: 500,
+      clientHeight: 200,
+    });
+    expect(viewport.scrollTop).toBe(0);
+    expect(root.atBottom).toBe(false);
+
+    append("More content", 100);
+    await Promise.resolve();
+    expect(viewport.scrollTop).toBe(0);
+    expect(root.atBottom).toBe(false);
+
+    viewport.scrollTop = 400;
+    viewport.dispatchEvent(new Event("scroll", { bubbles: true }));
+    expect(root.atBottom).toBe(true);
+    expect(events).toEqual([true]);
+  });
+
+  it("exposes stickToBottom and stickThreshold properties synced with attributes", () => {
+    const el = document.createElement("lu-scroll-area") as ScrollAreaElement;
+    expect(el.stickToBottom).toBe(false);
+    expect(el.stickThreshold).toBe(24);
+    el.stickToBottom = true;
+    el.stickThreshold = 48;
+    expect(el.hasAttribute("stick-to-bottom")).toBe(true);
+    expect(el.getAttribute("stick-threshold")).toBe("48");
+    expect(el.stickToBottom).toBe(true);
+    expect(el.stickThreshold).toBe(48);
+  });
+});

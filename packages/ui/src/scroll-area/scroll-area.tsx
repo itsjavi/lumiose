@@ -1,19 +1,36 @@
-// Scroll Area (decision-62, TASK-384): native scrolling with custom scrollbars laid over it, after
-// Base UI's ScrollArea. Root renders `<lu-scroll-area>`, whose script (scroll-area.script.ts) hides
-// the native scrollbar and sizes, moves and drags the custom ones, and writes the overflow state as
-// data attributes and CSS variables. The Viewport scrolls natively, is focusable while it
-// overflows (keyboard scrolling) and traps nothing; without JavaScript its native scrollbars show.
+// Scroll Area (decision-62, TASK-384, TASK-638): native scrolling with custom scrollbars laid
+// over it, after Base UI's ScrollArea, plus opt-in stick-to-bottom auto-scroll mode (decision-91).
+// Root renders `<lu-scroll-area>`, whose script (scroll-area.script.ts) hides the native scrollbar
+// and sizes, moves and drags the custom ones, writes the overflow and `data-at-bottom` state as
+// data attributes and CSS variables, and follows appended or resized content when `stickToBottom`
+// is set. The Viewport scrolls natively, is focusable while it overflows (keyboard scrolling) and
+// traps nothing; without JavaScript its native scrollbars show.
+import { createContext, untrack, useContext, useId } from "lumiose";
+import { batched } from "../batched.ts";
+import { notInside } from "../not-inside.ts";
 import scrollAreaScript from "./scroll-area.script.ts?client";
-import type { ScrollAreaElement } from "./scroll-area.script.ts";
+import type {
+  ScrollAreaAtBottomChangeDetail,
+  ScrollAreaElement,
+  ScrollAreaScrollToBottomOptions,
+} from "./scroll-area.script.ts";
+
+export type { ScrollAreaAtBottomChangeDetail, ScrollAreaElement, ScrollAreaScrollToBottomOptions };
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
     interface IntrinsicElements {
       /**
-       * Scroll Area's element. Attribute `overflow-edge-threshold`; the overflow data attributes
-       * and `--lu-scroll-area-corner-width` and `-height` from its script.
+       * Scroll Area's element. Attributes `overflow-edge-threshold`, `stick-to-bottom` and
+       * `stick-threshold`; the overflow and `data-at-bottom` attributes, `atbottomchange` event,
+       * `scrollToBottom()` method, and `--lu-scroll-area-corner-width` and `-height` from its
+       * script.
        */
-      "lu-scroll-area": JSX.HTMLProps<ScrollAreaElement> & { "overflow-edge-threshold"?: number };
+      "lu-scroll-area": JSX.HTMLProps<ScrollAreaElement> & {
+        "overflow-edge-threshold"?: number;
+        "stick-to-bottom"?: boolean | "";
+        "stick-threshold"?: number;
+      };
     }
   }
 }
@@ -28,6 +45,19 @@ export type ScrollAreaRootProps = JSX.HTMLProps<ScrollAreaElement> & {
    * Default `0`.
    */
   overflowEdgeThreshold?: number;
+  /**
+   * Keeps the viewport pinned to the bottom as content is appended or resized, pausing as soon as
+   * the user scrolls up and resuming once back within `stickThreshold` or via `JumpToBottom`.
+   * Default `false`.
+   */
+  stickToBottom?: boolean;
+  /**
+   * How many px from the bottom still count as at the bottom for `stickToBottom` and
+   * `data-at-bottom`. Default `24`.
+   */
+  stickThreshold?: number;
+  /** Called when whether the viewport is at the bottom changes (`atbottomchange` event). */
+  onAtBottomChange?: (atBottom: boolean) => void;
 };
 
 /**
@@ -54,13 +84,50 @@ export type ScrollAreaThumbProps = JSX.IntrinsicElements["div"];
 /** A `<div data-corner>` where the two scrollbars meet, shown while both axes overflow. */
 export type ScrollAreaCornerProps = JSX.IntrinsicElements["div"];
 
-function Root({ overflowEdgeThreshold, children, ...rest }: ScrollAreaRootProps) {
-  // The custom scrollbars and the overflow state (decision-63).
+/**
+ * A `<button>` that scrolls the viewport to the bottom and re-engages `stickToBottom`
+ * (`command="--scroll-to-bottom"`). Hidden automatically while `data-at-bottom` is set on
+ * `ScrollArea.Root`. Named `"Jump to bottom"` when left empty for an icon.
+ */
+export type ScrollAreaJumpToBottomProps = JSX.IntrinsicElements["button"];
+
+const ScrollAreaContext = createContext<{ id: string }>();
+
+function useScrollArea(): { id: string } {
+  const context = useContext(ScrollAreaContext);
+  if (!context) throw notInside("ScrollArea.JumpToBottom", "<ScrollArea.Root>");
+  return context;
+}
+
+function Root({
+  overflowEdgeThreshold,
+  stickToBottom,
+  stickThreshold,
+  onAtBottomChange,
+  children,
+  ...rest
+}: ScrollAreaRootProps) {
+  // The custom scrollbars, overflow state and stick-to-bottom (decision-63).
   scrollAreaScript();
+  const generated = useId();
+  const id = untrack(() => rest.id) ?? generated;
+  const initialAtBottom = untrack(() => (stickToBottom ? "" : undefined));
   return (
-    <lu-scroll-area {...rest} overflow-edge-threshold={overflowEdgeThreshold}>
-      {children}
-    </lu-scroll-area>
+    <ScrollAreaContext value={{ id }}>
+      <lu-scroll-area
+        {...rest}
+        id={id}
+        overflow-edge-threshold={overflowEdgeThreshold}
+        stick-to-bottom={stickToBottom ? "" : undefined}
+        stick-threshold={stickThreshold}
+        data-at-bottom={initialAtBottom}
+        on:atbottomchange={batched((event: CustomEvent<ScrollAreaAtBottomChangeDetail>) =>
+          onAtBottomChange?.(event.detail.atBottom),
+        )}
+      >
+        {children}
+      </lu-scroll-area>
+    </ScrollAreaContext>
   );
 }
 
@@ -98,12 +165,29 @@ function Corner(props: ScrollAreaCornerProps) {
   return <div {...props} data-corner="" hidden />;
 }
 
+function JumpToBottom({ children, ...rest }: ScrollAreaJumpToBottomProps) {
+  const area = useScrollArea();
+  return (
+    <button
+      type="button"
+      aria-label={children === undefined ? "Jump to bottom" : undefined}
+      {...rest}
+      data-jump-to-bottom=""
+      command="--scroll-to-bottom"
+      commandfor={area.id}
+    >
+      {children}
+    </button>
+  );
+}
+
 /**
  * A scrolling region with custom scrollbars over native scrolling, after Base UI's ScrollArea: the
  * wheel, touch, the keyboard and find-in-page scroll it as any scroller, and the scrollbars show
- * where it is. Unstyled: style the parts through `class`, `[data-orientation]`, `[data-hovering]`,
- * `[data-scrolling]`, `[data-has-overflow-y]`, `[data-overflow-y-end]` and the
- * `--lu-scroll-area-*` custom properties.
+ * where it is. Opt in to `stickToBottom` for streaming feeds and chat logs, paired with
+ * `ScrollArea.JumpToBottom`. Unstyled: style the parts through `class`, `[data-orientation]`,
+ * `[data-hovering]`, `[data-scrolling]`, `[data-has-overflow-y]`, `[data-overflow-y-end]`,
+ * `[data-at-bottom]` and the `--lu-scroll-area-*` custom properties.
  *
  * @example
  * <ScrollArea.Root style={{ height: "12rem" }}>
@@ -115,4 +199,4 @@ function Corner(props: ScrollAreaCornerProps) {
  *   </ScrollArea.Scrollbar>
  * </ScrollArea.Root>
  */
-export const ScrollArea = { Root, Viewport, Content, Scrollbar, Thumb, Corner };
+export const ScrollArea = { Root, Viewport, Content, Scrollbar, Thumb, Corner, JumpToBottom };
