@@ -1,0 +1,87 @@
+import { Field, Form, Textarea } from "@lumiose/ui";
+import { actionData, fail, Title, type ActionContext } from "lumiose";
+
+export const actions = {
+  /** Rejects "taken" on the server to test Form errors and values refill (TASK-629). */
+  async save(ctx: ActionContext<"/textarea">) {
+    const form = await ctx.formData();
+    if (form.get("bio") === "taken") {
+      return fail(400, { errors: { bio: "That bio is reserved." }, values: form });
+    }
+    return { saved: new URLSearchParams(form as unknown as Record<string, string>).toString() };
+  },
+};
+
+// Server-rendered, no island: native `<textarea>` wired by Field, refilled by Form on failed
+// actions, with an optional `autoResize` textarea. Styled with the default theme.
+export default function TextareaPage() {
+  const result = actionData<typeof actions>();
+  return (
+    <>
+      <Title>Textarea</Title>
+      <h1>Textarea</h1>
+      <Form
+        method="post"
+        action="?/save"
+        errors={result && "errors" in result ? result.errors : undefined}
+        values={result && "values" in result ? result.values : undefined}
+        class="grid"
+      >
+        <section aria-labelledby="profile-heading">
+          <h2 id="profile-heading">Profile</h2>
+          <Field.Root name="bio" class="lu-field">
+            <Field.Label>Bio</Field.Label>
+            <Textarea
+              class="lu-textarea"
+              required
+              minlength={5}
+              rows={3}
+              placeholder="Tell us about yourself…"
+            />
+            <Field.Description>At least 5 characters. Try "taken".</Field.Description>
+            <Field.Error />
+          </Field.Root>
+          <Field.Root name="note" class="lu-field">
+            <Field.Label>Auto-resizing note</Field.Label>
+            <Textarea
+              autoResize
+              defaultValue="Line 1"
+              placeholder="Write a note…"
+              class="lu-textarea"
+            />
+            <Field.Description>Grows as you type.</Field.Description>
+          </Field.Root>
+          <Field.Root name="locked" disabled class="lu-field">
+            <Field.Label>Locked note</Field.Label>
+            <Textarea defaultValue="Cannot edit" class="lu-textarea" />
+          </Field.Root>
+        </section>
+        <footer>
+          <button type="submit" class="lu-button" data-variant="primary">
+            Save
+          </button>
+          <button type="reset" class="lu-button">
+            Reset
+          </button>
+        </footer>
+      </Form>
+      <output data-testid="saved">{result && "saved" in result ? result.saved : ""}</output>
+    </>
+  );
+}
+
+<style>
+  :global(form footer) {
+    display: flex;
+    gap: 0.5rem;
+    align-self: end;
+  }
+  :global(.grid > section) {
+    width: 100%;
+    max-inline-size: 24rem;
+    gap: 1rem;
+  }
+  :global(.lu-field) {
+    inline-size: 100%;
+  }
+</style>

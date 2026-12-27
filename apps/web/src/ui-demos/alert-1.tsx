@@ -7,15 +7,11 @@ export function StatusAlert() {
     <div style={{ display: "grid", gap: "0.75rem", "inline-size": "min(24rem, 100%)" }}>
       <Alert.Root live="off" class="lu-alert">
         <Alert.Title>Scheduled maintenance</Alert.Title>
-        <Alert.Description>
-          Read-only mode starts Sunday at 02:00 UTC.
-        </Alert.Description>
+        <Alert.Description>Read-only mode starts Sunday at 02:00 UTC.</Alert.Description>
       </Alert.Root>
       <Alert.Root live="assertive" class="lu-alert" data-variant="destructive">
         <Alert.Title>Payment failed</Alert.Title>
-        <Alert.Description>
-          Update your card to keep deployments running.
-        </Alert.Description>
+        <Alert.Description>Update your card to keep deployments running.</Alert.Description>
       </Alert.Root>
     </div>
   );

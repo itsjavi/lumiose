@@ -65,6 +65,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-navigation-menu` | `NavigationMenu.Root`                          | The list in a row, the current page underlined and marked, contents as surfaces that slide  |
 | `lu-alert`           | `Alert.Root`                                   | Inline status banner; `data-variant="info" \| "success" \| "warning" \| "destructive"`      |
 | `lu-spinner`         | `Spinner`                                      | Inline loading indicator (`1em`); `data-size="sm" \| "md" \| "lg"`                          |
+| `lu-textarea`        | `Textarea`                                     | A multiline text field; focused or invalid, its edge is twice as thick                      |
 
 Its colours and radius are custom properties with shadcn/ui's names and a `--lu-` prefix:
 

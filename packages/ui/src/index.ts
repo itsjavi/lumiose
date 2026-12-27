@@ -95,6 +95,8 @@ export type { FormProps } from "./form/form.tsx";
 export type { FormErrors } from "./field/context.ts";
 export { Input } from "./input/input.tsx";
 export type { InputProps } from "./input/input.tsx";
+export { Textarea } from "./textarea/textarea.tsx";
+export type { TextareaProps } from "./textarea/textarea.tsx";
 export { Checkbox } from "./checkbox/checkbox.tsx";
 export type { CheckboxRootProps } from "./checkbox/checkbox.tsx";
 export { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";

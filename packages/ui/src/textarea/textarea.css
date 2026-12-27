@@ -1,0 +1,18 @@
+/*
+ * The CSS Textarea needs to work, and nothing else (decision-62, TASK-629). A plain Textarea needs
+ * none; with `autoResize` (`data-auto-resize`), browsers with `field-sizing: content` grow and
+ * shrink the native `<textarea>` in CSS without JavaScript. Browsers without it keep the native
+ * resize handle unless the progressive-enhancement script runs. It sits in the `lu.core` layer, so
+ * any app CSS wins.
+ */
+@layer lu.core, lu.theme;
+
+@layer lu.core {
+  @supports (field-sizing: content) {
+    textarea[data-auto-resize] {
+      field-sizing: content;
+      block-size: auto;
+      resize: none;
+    }
+  }
+}

@@ -1,0 +1,12 @@
+import { Title } from "lumiose";
+import { TextareaSignals } from "../../../islands/TextareaSignals.tsx";
+
+export default function TextareaIslandPage() {
+  return (
+    <>
+      <Title>Textarea in an island</Title>
+      <h1>Textarea in an island</h1>
+      <TextareaSignals client:load />
+    </>
+  );
+}

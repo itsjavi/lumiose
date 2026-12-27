@@ -1,0 +1,19 @@
+import { Textarea } from "@lumiose/ui";
+import { Title } from "lumiose";
+
+// Server-rendered Textarea without autoResize or Field: loads zero client scripts (TASK-629).
+export default function PlainTextareaPage() {
+  return (
+    <>
+      <Title>Plain Textarea</Title>
+      <h1>Plain Textarea</h1>
+      <label for="plain-bio">Plain bio</label>
+      <Textarea
+        id="plain-bio"
+        name="plain"
+        defaultValue="No JavaScript required."
+        class="lu-textarea"
+      />
+    </>
+  );
+}

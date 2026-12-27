@@ -54,6 +54,8 @@ import { AirplaneMode } from "./switch-1.tsx";
 import { AccountSettings } from "./tabs-1.tsx";
 import { Project } from "./tabs-2.tsx";
 import { Release } from "./tabs-3.tsx";
+import { AutoResizeNote } from "./textarea-1.tsx";
+import { FeedbackField } from "./textarea-2.tsx";
 import { SaveButton } from "./toast-1.tsx";
 import { UploadButton } from "./toast-2.tsx";
 import { PinToggle } from "./toggle-1.tsx";
@@ -177,6 +179,10 @@ function demoById(id: string) {
       return <Project client:visible />;
     case "tabs-3":
       return <Release />;
+    case "textarea-1":
+      return <AutoResizeNote client:visible />;
+    case "textarea-2":
+      return <FeedbackField />;
     case "toast-1":
       return <SaveButton client:visible />;
     case "toast-2":

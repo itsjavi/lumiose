@@ -45,6 +45,7 @@ const COMPONENT_CATEGORIES: Readonly<Record<string, GalleryCategory>> = {
   select: "inputs",
   slider: "inputs",
   switch: "inputs",
+  textarea: "inputs",
   toggle: "inputs",
   "toggle-group": "inputs",
   "context-menu": "overlays",
