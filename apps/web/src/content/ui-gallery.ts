@@ -44,6 +44,7 @@ const COMPONENT_CATEGORIES: Readonly<Record<string, GalleryCategory>> = {
   "input-group": "inputs",
   "number-field": "inputs",
   "otp-field": "inputs",
+  "password-field": "inputs",
   "radio-group": "inputs",
   select: "inputs",
   slider: "inputs",

@@ -45,6 +45,8 @@ import { PriceField } from "./number-field-1.tsx";
 import { VerifyCode } from "./otp-field-1.tsx";
 import { ServerPagination } from "./pagination-1.tsx";
 import { InteractivePagination } from "./pagination-2.tsx";
+import { SignInPasswordField } from "./password-field-1.tsx";
+import { ApiSecretField } from "./password-field-2.tsx";
 import { Notifications } from "./popover-1.tsx";
 import { Filters } from "./popover-2.tsx";
 import { HoverAndModal } from "./popover-3.tsx";
@@ -179,6 +181,10 @@ function demoById(id: string) {
       return <ServerPagination />;
     case "pagination-2":
       return <InteractivePagination client:visible />;
+    case "password-field-1":
+      return <SignInPasswordField client:visible />;
+    case "password-field-2":
+      return <ApiSecretField client:visible />;
     case "popover-1":
       return <Notifications />;
     case "popover-2":

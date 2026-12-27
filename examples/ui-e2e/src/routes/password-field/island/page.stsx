@@ -1,0 +1,12 @@
+import { Title } from "lumiose";
+import { PasswordFieldDemo } from "./Demo.tsx";
+
+export default function PasswordFieldIslandPage() {
+  return (
+    <>
+      <Title>Password Field (island)</Title>
+      <h1>Password Field (island)</h1>
+      <PasswordFieldDemo client:load />
+    </>
+  );
+}

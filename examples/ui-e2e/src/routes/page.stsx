@@ -83,6 +83,10 @@ export default function Home() {
           <a href="/input-group">Input Group</a> (<a href="/input-group/island">in an island</a>)
         </li>
         <li>
+          <a href="/password-field">Password Field</a> (
+          <a href="/password-field/island">in an island</a>)
+        </li>
+        <li>
           <a href="/autocomplete">Autocomplete</a> (<a href="/autocomplete/island">in an island</a>)
         </li>
         <li>

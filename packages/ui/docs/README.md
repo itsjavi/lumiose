@@ -170,15 +170,16 @@ logical properties.
 Labels and messages come from your markup, with English defaults to override for another
 language (TASK-456):
 
-| Default                | Where                                                     | Override                                    |
-| ---------------------- | --------------------------------------------------------- | ------------------------------------------- |
-| "Notifications (F6)"   | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`            |
-| "Remove"               | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips`           |
-| "Increase", "Decrease" | [Number Field](number-field.md)'s step buttons            | `aria-label` on each button                 |
-| "Loading"              | [Spinner](spinner.md), the default status label           | `label` (or `lang`) on `Spinner`            |
-| "Breadcrumb"           | [Breadcrumb](breadcrumb.md)`.Root`, the landmark's name   | `aria-label` on `Breadcrumb.Root`           |
-| "Pagination"           | [Pagination](pagination.md)`.Root`, the landmark's name   | `aria-label` on `Pagination.Root`           |
-| "Previous", "Next"     | [Pagination](pagination.md)`.Previous` and `.Next` labels | Children on `Pagination.Previous` / `.Next` |
+| Default                          | Where                                                     | Override                                    |
+| -------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
+| "Notifications (F6)"             | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`            |
+| "Remove"                         | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips`           |
+| "Increase", "Decrease"           | [Number Field](number-field.md)'s step buttons            | `aria-label` on each button                 |
+| "Loading"                        | [Spinner](spinner.md), the default status label           | `label` (or `lang`) on `Spinner`            |
+| "Breadcrumb"                     | [Breadcrumb](breadcrumb.md)`.Root`, the landmark's name   | `aria-label` on `Breadcrumb.Root`           |
+| "Pagination"                     | [Pagination](pagination.md)`.Root`, the landmark's name   | `aria-label` on `Pagination.Root`           |
+| "Previous", "Next"               | [Pagination](pagination.md)`.Previous` and `.Next` labels | Children on `Pagination.Previous` / `.Next` |
+| "Show password", "Hide password" | [Password Field](password-field.md)'s toggle button label | `showLabel`/`hideLabel` (or `lang`)         |
 
 Validation messages are the browser's, in its language; a Field's `validate` and a form action's
 errors are yours.

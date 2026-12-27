@@ -17,6 +17,8 @@ const DEFAULTS: [text: string, source: string][] = [
   ["Pagination", "src/pagination/pagination.tsx"],
   ["Previous", "src/pagination/pagination.tsx"],
   ["Next", "src/pagination/pagination.tsx"],
+  ["Show password", "src/locale/labels.ts"],
+  ["Hide password", "src/locale/labels.ts"],
 ];
 
 describe("English defaults", () => {

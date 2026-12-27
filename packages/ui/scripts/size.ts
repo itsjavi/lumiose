@@ -109,6 +109,12 @@ const COMPONENTS: Component[] = [
     css: "input-group/input-group.css",
   },
   {
+    name: "password-field",
+    module: "password-field/password-field.tsx",
+    scripts: ["password-field/password-field.script.ts"],
+    css: "password-field/password-field.css",
+  },
+  {
     name: "checkbox",
     module: "checkbox/checkbox.tsx",
     scripts: ["checkbox/checkbox.script.ts"],

@@ -122,6 +122,12 @@ export type {
   InlineAutocompleteTextareaProps,
   InlineAutocompleteTriggerChangeDetail,
 } from "./inline-autocomplete/inline-autocomplete.tsx";
+export { PasswordField } from "./password-field/password-field.tsx";
+export type {
+  PasswordFieldInputProps,
+  PasswordFieldRootProps,
+  PasswordFieldToggleProps,
+} from "./password-field/password-field.tsx";
 export { Checkbox } from "./checkbox/checkbox.tsx";
 export type { CheckboxRootProps } from "./checkbox/checkbox.tsx";
 export { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";

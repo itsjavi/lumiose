@@ -1,0 +1,96 @@
+import { Button, Field, Form, PasswordField } from "@lumiose/ui";
+import { Title } from "lumiose";
+
+// Server-rendered, no island: works without JavaScript as a plain masked `<input type="password">`
+// (toggle stays hidden until `<lu-password-field>` defines). With JS, the toggle preserves focus
+// and selection range, updates aria-pressed and localized labels, and reverts to masked on submit.
+export default function PasswordFieldPage() {
+  return (
+    <>
+      <Title>Password Field</Title>
+      <h1>Password Field</h1>
+      <Form
+        method="get"
+        action="/password-field"
+        errors={{ invalidPw: "Must be at least 12 characters." }}
+        class="grid"
+        data-testid="password-form"
+      >
+        <section aria-labelledby="basic-heading">
+          <h2 id="basic-heading">Sign in</h2>
+          <Field.Root name="password" class="lu-field">
+            <Field.Label>Password</Field.Label>
+            <PasswordField.Root
+              class="lu-password-field"
+              style={{ "inline-size": "16rem", "max-inline-size": "100%" }}
+            >
+              <PasswordField.Input
+                autocomplete="current-password"
+                defaultValue="hunter2secret"
+                placeholder="Enter password"
+              />
+              <PasswordField.Toggle />
+            </PasswordField.Root>
+          </Field.Root>
+          <PasswordField.Root
+            id="localized-pw"
+            name="localized"
+            lang="es"
+            class="lu-password-field"
+            style={{ "inline-size": "16rem", "max-inline-size": "100%" }}
+          >
+            <PasswordField.Input aria-label="Contraseña" defaultValue="clave123" />
+            <PasswordField.Toggle />
+          </PasswordField.Root>
+          <PasswordField.Root
+            id="custom-pw"
+            name="custom"
+            class="lu-password-field"
+            style={{ "inline-size": "16rem", "max-inline-size": "100%" }}
+          >
+            <PasswordField.Input aria-label="PIN" defaultValue="4829" />
+            <PasswordField.Toggle showLabel="Reveal PIN" hideLabel="Mask PIN">
+              Reveal
+            </PasswordField.Toggle>
+          </PasswordField.Root>
+        </section>
+
+        <section aria-labelledby="states-heading">
+          <h2 id="states-heading">Field states</h2>
+          <Field.Root name="invalidPw" class="lu-field">
+            <Field.Label>Invalid password</Field.Label>
+            <PasswordField.Root
+              class="lu-password-field"
+              data-testid="invalid-pw"
+              style={{ "inline-size": "16rem", "max-inline-size": "100%" }}
+            >
+              <PasswordField.Input defaultValue="bad" />
+              <PasswordField.Toggle />
+            </PasswordField.Root>
+            <Field.Error />
+          </Field.Root>
+          <Field.Root name="disabledPw" disabled class="lu-field">
+            <Field.Label>Disabled password</Field.Label>
+            <PasswordField.Root
+              class="lu-password-field"
+              data-testid="disabled-pw"
+              style={{ "inline-size": "16rem", "max-inline-size": "100%" }}
+            >
+              <PasswordField.Input defaultValue="locked" />
+              <PasswordField.Toggle />
+            </PasswordField.Root>
+          </Field.Root>
+        </section>
+
+        <footer>
+          <Button type="submit" class="lu-button" data-variant="primary">
+            Sign in
+          </Button>
+          <Button type="reset" class="lu-button">
+            Reset
+          </Button>
+        </footer>
+      </Form>
+    </>
+  );
+}
