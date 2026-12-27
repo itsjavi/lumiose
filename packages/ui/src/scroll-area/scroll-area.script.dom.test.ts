@@ -230,10 +230,19 @@ describe("ScrollArea stick-to-bottom", () => {
     expect(viewport.scrollTop).toBe(300);
     expect(root.atBottom).toBe(true);
 
-    // Fallback click when HTMLButtonElement lacks `.command` (happy-dom).
+    // Disabled or aria-disabled buttons are ignored by the fallback listener.
     viewport.scrollTop = 20;
     viewport.dispatchEvent(new Event("scroll", { bubbles: true }));
-    expect(root.atBottom).toBe(false);
+    jump.disabled = true;
+    jump.click();
+    expect(viewport.scrollTop).toBe(20);
+    jump.disabled = false;
+    jump.setAttribute("aria-disabled", "true");
+    jump.click();
+    expect(viewport.scrollTop).toBe(20);
+    jump.removeAttribute("aria-disabled");
+
+    // Fallback click when HTMLButtonElement lacks `.command` (happy-dom).
     jump.click();
     expect(viewport.scrollTop).toBe(300);
     expect(root.atBottom).toBe(true);

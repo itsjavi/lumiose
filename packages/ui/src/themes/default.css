@@ -2022,7 +2022,6 @@
     border-radius: var(--lu-radius);
     background: var(--lu-background);
     color: var(--lu-foreground);
-    box-shadow: 0 2px 8px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.45));
     font: inherit;
     font-size: 0.8125rem;
     font-weight: 500;

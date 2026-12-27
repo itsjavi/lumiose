@@ -596,7 +596,7 @@ if (!customElements.get("lu-scroll-area")) {
       const button = (event.target as Element | null)?.closest?.<HTMLButtonElement>(
         `button[command="${SCROLL_TO_BOTTOM_COMMAND}"]`,
       );
-      if (!button) return;
+      if (!button || button.disabled || button.getAttribute("aria-disabled") === "true") return;
       const targetId = button.getAttribute("commandfor");
       const target = targetId
         ? document.getElementById(targetId)
