@@ -45,12 +45,19 @@ import { signal } from "lumiose";
 export function PinToggle() {
   const pinned = signal(false);
   return (
-    <p>
+    <div
+      style={{
+        display: "flex",
+        "align-items": "center",
+        gap: "0.75rem",
+        "inline-size": "13.5rem",
+      }}
+    >
       <Toggle bind:pressed={pinned} class="lu-toggle">
         Pin
-      </Toggle>{" "}
-      {pinned() ? "Pinned to the top." : "Not pinned."}
-    </p>
+      </Toggle>
+      <span>{pinned() ? "Pinned to the top." : "Not pinned."}</span>
+    </div>
   );
 }
 ```
@@ -59,8 +66,8 @@ Give an icon-only toggle an `aria-label` that names the action ("Bold"), not its
 
 ## Styling
 
-**With the default theme**, put `lu-toggle` on it: a bordered 36px button that, pressed, takes a
-grey surface and a bar along its bottom edge, so the state shows by shape and not by colour alone.
+**With the default theme**, put `lu-toggle` on it: a bordered 36px button that, pressed, inverts
+to the primary fill and foreground colour, matching filled buttons and open triggers.
 
 **With your own CSS**, style the button and its state: `[aria-pressed="true"]`, `:hover`,
 `:focus-visible`, `:disabled`.

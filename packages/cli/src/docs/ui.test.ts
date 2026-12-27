@@ -64,8 +64,10 @@ const kebab = (name: string) =>
     .toLowerCase();
 
 function pageOf(component: string): Doc | undefined {
+  // Radio has no standalone page: it is documented alongside RadioGroup in radio-group.md.
+  const topic = component === "Radio" ? "radio-group" : kebab(component);
   return docs.find(
-    (doc) => isComponentPage(doc) && (doc.title === component || doc.topic === kebab(component)),
+    (doc) => isComponentPage(doc) && (doc.title === component || doc.topic === topic),
   );
 }
 

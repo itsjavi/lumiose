@@ -72,10 +72,15 @@ export function ReleaseTable() {
       role="region"
       aria-label="Releases"
       tabindex={0}
-      style={{ "inline-size": "100%", "max-block-size": "20rem", overflow: "auto" }}
+      style={{
+        "inline-size": "100%",
+        "max-block-size": "12rem",
+        overflow: "auto",
+        border: "1px solid var(--lu-border)",
+      }}
     >
       <VirtualTable
-        style={{ "border-collapse": "collapse" }}
+        style={{ "inline-size": "100%", "border-collapse": "collapse", "font-size": "0.875rem" }}
         items={RELEASES}
         itemKey={(release) => release.id}
         size={32}
@@ -84,9 +89,13 @@ export function ReleaseTable() {
         colSpan={2}
         head={
           <thead>
-            <tr aria-rowindex={1}>
-              <th scope="col">Version</th>
-              <th scope="col">Downloads</th>
+            <tr aria-rowindex={1} style={{ "border-block-end": "1px solid var(--lu-border)" }}>
+              <th scope="col" style={{ padding: "0.375rem 0.75rem", "text-align": "start" }}>
+                Version
+              </th>
+              <th scope="col" style={{ padding: "0.375rem 0.75rem", "text-align": "end" }}>
+                Downloads
+              </th>
             </tr>
           </thead>
         }
@@ -99,8 +108,8 @@ export function ReleaseTable() {
       >
         {(row) => (
           <>
-            <td>{row.item.version}</td>
-            <td>{row.item.downloads}</td>
+            <td style={{ padding: "0 0.75rem" }}>{row.item.version}</td>
+            <td style={{ padding: "0 0.75rem", "text-align": "end" }}>{row.item.downloads}</td>
           </>
         )}
       </VirtualTable>

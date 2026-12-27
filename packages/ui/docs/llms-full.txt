@@ -96,7 +96,7 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 | [Input](input.md)                     | Available: native `<input>`, no script                                                    |
 | [Checkbox](checkbox.md)               | Available: native checkbox, indeterminate and read-only                                   |
 | [Checkbox Group](checkbox-group.md)   | Available: checkboxes with one value and a parent checkbox                                |
-| [Radio](radio-group.md)               | Available: native radios in a radiogroup fieldset                                         |
+| [Radio Group](radio-group.md)         | Available: native radios in a radiogroup fieldset                                         |
 | [Switch](switch.md)                   | Available: native checkbox with the switch role                                           |
 | [Collapsible](collapsible.md)         | Available: native `<details>`, works without JavaScript                                   |
 | [Accordion](accordion.md)             | Available: native `<details>` items, `<lu-accordion>` adds the keys                       |
@@ -1153,7 +1153,7 @@ const TOPICS = ["accessibility", "animation", "forms", "islands", "routing", "si
 export function TopicSearch() {
   const query = signal("");
   return (
-    <>
+    <div style={{ display: "grid", gap: "0.5rem", "inline-size": "16rem" }}>
       <Autocomplete.Root name="q" bind:value={query} class="lu-combobox">
         <Autocomplete.Label>Search the docs</Autocomplete.Label>
         <Autocomplete.Input placeholder="Any topic" />
@@ -1167,7 +1167,7 @@ export function TopicSearch() {
         </Autocomplete.Popup>
       </Autocomplete.Root>
       <p>{query() ? `Searching for “${query()}”` : "Type to search."}</p>
-    </>
+    </div>
   );
 }
 ```
@@ -2401,8 +2401,17 @@ import { ContextMenu } from "@lumiose/ui";
 export function FileActions() {
   return (
     <ContextMenu.Root>
-      <ContextMenu.Trigger class="file" tabindex={0} aria-label="report.pdf">
-        report.pdf
+      <ContextMenu.Trigger
+        class="file"
+        tabindex={0}
+        aria-label="report.pdf"
+        style={{
+          padding: "0.75rem 1.25rem",
+          border: "1px dashed var(--lu-input)",
+          "font-size": "0.875rem",
+        }}
+      >
+        Right-click report.pdf
       </ContextMenu.Trigger>
       <ContextMenu.Popup class="lu-menu" aria-label="File actions">
         <ContextMenu.Item>Rename</ContextMenu.Item>
@@ -3562,8 +3571,15 @@ export function BookSearch() {
   const query = signal("");
   const found = () => BOOKS.filter((book) => book.toLowerCase().includes(query().toLowerCase()));
   return (
-    <search>
-      <Input type="search" aria-label="Search books" bind:value={query} class="lu-input" />
+    <search style={{ "inline-size": "15rem" }}>
+      <Input
+        type="search"
+        placeholder="Search books"
+        aria-label="Search books"
+        bind:value={query}
+        class="lu-input"
+        style={{ "inline-size": "100%" }}
+      />
       <p>{found().join(", ") || "No books."}</p>
     </search>
   );
@@ -5350,7 +5366,14 @@ import { signal } from "lumiose";
 export function UploadProgress() {
   const done = signal<number | null>(null);
   return (
-    <p>
+    <div
+      style={{ display: "grid", gap: "0.75rem", "inline-size": "15rem", "justify-items": "start" }}
+    >
+      <Progress.Root value={done()} class="lu-progress">
+        <Progress.Label>Uploading</Progress.Label>
+        <Progress.Value />
+        <Progress.Track />
+      </Progress.Root>
       <button
         type="button"
         class="lu-button"
@@ -5358,12 +5381,7 @@ export function UploadProgress() {
       >
         Upload a part
       </button>
-      <Progress.Root value={done()} class="lu-progress">
-        <Progress.Label>Uploading</Progress.Label>
-        <Progress.Value />
-        <Progress.Track />
-      </Progress.Root>
-    </p>
+    </div>
   );
 }
 ```
@@ -5405,7 +5423,7 @@ above.
 
 <!-- source: radio-group.md -->
 
-# Radio
+# Radio Group
 
 > A group of radios with one value, after Base UI's RadioGroup and Radio: native radios in a `<fieldset role="radiogroup">`. The browser gives the group one tab stop, arrow keys that move and select (skipping disabled radios), `required`, submission and reset, in server HTML and without JavaScript; a legend names the group. `bind:value` keeps a signal in sync.
 
@@ -5432,7 +5450,7 @@ Put each radio in a `<label>` (or name it with `aria-label`).
 
 ## API
 
-### RadioGroup
+### Radio GroupGroup
 
 | Prop            | Type                      | Default         |                                                                                 |
 | --------------- | ------------------------- | --------------- | ------------------------------------------------------------------------------- |
@@ -5448,7 +5466,7 @@ Put each radio in a `<label>` (or name it with `aria-label`).
 Every other `<fieldset>` prop passes through. Inside a Field, the group takes the field's
 `aria-describedby` and `aria-invalid`, and its radios the field's name.
 
-### Radio.Root
+### Radio Group.Root
 
 | Prop       | Type      | Default |                                                         |
 | ---------- | --------- | ------- | ------------------------------------------------------- |
@@ -5472,7 +5490,7 @@ import { signal } from "lumiose";
 export function ShippingChoice() {
   const speed = signal("standard");
   return (
-    <div>
+    <div style={{ display: "grid", gap: "0.75rem", "inline-size": "13rem" }}>
       <RadioGroup name="shipping" bind:value={speed} class="lu-fieldset">
         <Fieldset.Legend>Shipping</Fieldset.Legend>
         <label>
@@ -5617,12 +5635,15 @@ const RELEASES = ["1.4.0", "1.3.2", "1.3.1", "1.3.0", "1.2.0", "1.1.0", "1.0.0"]
 
 export function ReleaseList() {
   return (
-    <ScrollArea.Root class="lu-scroll-area" style={{ "block-size": "8rem" }}>
+    <ScrollArea.Root
+      class="lu-scroll-area"
+      style={{ "inline-size": "14rem", "block-size": "9rem" }}
+    >
       <ScrollArea.Viewport role="region" aria-label="Releases">
         <ScrollArea.Content>
-          <ul>
+          <ul style={{ margin: "0", padding: "0", "list-style": "none" }}>
             {RELEASES.map((release) => (
-              <li>{release}</li>
+              <li style={{ "padding-block": "0.25rem" }}>v{release}</li>
             ))}
           </ul>
         </ScrollArea.Content>
@@ -6966,12 +6987,19 @@ import { signal } from "lumiose";
 export function PinToggle() {
   const pinned = signal(false);
   return (
-    <p>
+    <div
+      style={{
+        display: "flex",
+        "align-items": "center",
+        gap: "0.75rem",
+        "inline-size": "13.5rem",
+      }}
+    >
       <Toggle bind:pressed={pinned} class="lu-toggle">
         Pin
-      </Toggle>{" "}
-      {pinned() ? "Pinned to the top." : "Not pinned."}
-    </p>
+      </Toggle>
+      <span>{pinned() ? "Pinned to the top." : "Not pinned."}</span>
+    </div>
   );
 }
 ```
@@ -6980,8 +7008,8 @@ Give an icon-only toggle an `aria-label` that names the action ("Bold"), not its
 
 ## Styling
 
-**With the default theme**, put `lu-toggle` on it: a bordered 36px button that, pressed, takes a
-grey surface and a bar along its bottom edge, so the state shows by shape and not by colour alone.
+**With the default theme**, put `lu-toggle` on it: a bordered 36px button that, pressed, inverts
+to the primary fill and foreground colour, matching filled buttons and open triggers.
 
 **With your own CSS**, style the button and its state: `[aria-pressed="true"]`, `:hover`,
 `:focus-visible`, `:disabled`.
@@ -7079,7 +7107,7 @@ import { signal } from "lumiose";
 export function TextAlignment() {
   const align = signal<string[]>(["left"]);
   return (
-    <p>
+    <div style={{ display: "grid", gap: "0.5rem", "justify-items": "center" }}>
       <ToggleGroup aria-label="Text alignment" bind:value={align} class="lu-toggle-group">
         <Toggle value="left" class="lu-toggle">
           Left
@@ -7090,9 +7118,9 @@ export function TextAlignment() {
         <Toggle value="right" class="lu-toggle">
           Right
         </Toggle>
-      </ToggleGroup>{" "}
-      Aligned: {align()[0] ?? "none"}.
-    </p>
+      </ToggleGroup>
+      <p>Aligned: {align()[0] ?? "none"}.</p>
+    </div>
   );
 }
 ```
@@ -7130,7 +7158,7 @@ The server HTML has each toggle's `aria-pressed` and the tab stop. `<lu-toggle-g
 stop's toggle goes or is disabled, or a disabled group is enabled, the first pressed (else enabled)
 toggle takes the tab stop. With no script
 at all the toggles show their state but do not change. For values a form submits, use a
-[Checkbox Group](checkbox-group.md) or a [Radio](radio-group.md) group.
+[Checkbox Group](checkbox-group.md) or a [Radio Group](radio-group.md).
 
 ## Browser support
 
@@ -7139,7 +7167,7 @@ Custom elements and `aria-pressed`: every supported browser.
 ## Related
 
 - [Toggle](toggle.md): one toggle, on its own or in a group.
-- [Radio](radio-group.md): one choice submitted with a form.
+- [Radio Group](radio-group.md): one choice submitted with a form.
 - [Tabs](tabs.md): toggles that switch panels.
 
 <!-- source: toolbar.md -->
@@ -7481,7 +7509,7 @@ export function EntryGrid() {
       role="region"
       aria-label="Entries"
       tabindex={0}
-      style={{ "inline-size": "100%", "max-block-size": "18rem", overflow: "auto" }}
+      style={{ "inline-size": "100%", "max-block-size": "12rem", overflow: "auto" }}
     >
       <VirtualGrid
         aria-label="Entries"
@@ -7490,19 +7518,23 @@ export function EntryGrid() {
           padding: "0",
           "list-style": "none",
           display: "grid",
-          "grid-template-columns": "repeat(auto-fill, minmax(96px, 1fr))",
+          "grid-template-columns": "repeat(auto-fill, minmax(76px, 1fr))",
           gap: "8px",
         }}
         items={ENTRIES}
         itemKey={(entry) => entry.id}
-        minItemWidth={96}
+        minItemWidth={76}
         gap={8}
-        size={64}
+        size={56}
         initial={48}
         scroller={() => box}
       >
         {(cell) => (
-          <button type="button" style={{ "inline-size": "100%", "block-size": "64px" }}>
+          <button
+            type="button"
+            class="lu-button"
+            style={{ "inline-size": "100%", "block-size": "56px" }}
+          >
             {cell.item.label}
           </button>
         )}
@@ -7614,8 +7646,13 @@ export function PeopleList() {
   let box: HTMLDivElement | undefined;
   let list: Virtualizer | undefined;
   return (
-    <>
-      <button type="button" onClick={() => list?.scrollToIndex(499, { align: "start" })}>
+    <div style={{ display: "grid", gap: "0.5rem", "inline-size": "100%" }}>
+      <button
+        type="button"
+        class="lu-button"
+        style={{ "justify-self": "start" }}
+        onClick={() => list?.scrollToIndex(499, { align: "start" })}
+      >
         Go to person 500
       </button>
       <div
@@ -7623,26 +7660,32 @@ export function PeopleList() {
         role="region"
         aria-label="People"
         tabindex={0}
-        style={{ "inline-size": "100%", "max-block-size": "16rem", overflow: "auto" }}
+        style={{
+          "inline-size": "100%",
+          "max-block-size": "9.5rem",
+          overflow: "auto",
+          border: "1px solid var(--lu-border)",
+          padding: "0 0.75rem",
+        }}
       >
         <VirtualList
           aria-label="People"
           style={{ margin: "0", padding: "0", "list-style": "none" }}
           items={PEOPLE}
           itemKey={(person) => person.id}
-          size={40}
+          size={36}
           initial={20}
           scroller={() => box}
           virtualizer={(v) => (list = v)}
         >
           {(row) => (
-            <span>
+            <span style={{ display: "flex", "align-items": "center", "block-size": "36px" }}>
               {row.index + 1}. {row.item.name}
             </span>
           )}
         </VirtualList>
       </div>
-    </>
+    </div>
   );
 }
 ```
@@ -7754,10 +7797,15 @@ export function ReleaseTable() {
       role="region"
       aria-label="Releases"
       tabindex={0}
-      style={{ "inline-size": "100%", "max-block-size": "20rem", overflow: "auto" }}
+      style={{
+        "inline-size": "100%",
+        "max-block-size": "12rem",
+        overflow: "auto",
+        border: "1px solid var(--lu-border)",
+      }}
     >
       <VirtualTable
-        style={{ "border-collapse": "collapse" }}
+        style={{ "inline-size": "100%", "border-collapse": "collapse", "font-size": "0.875rem" }}
         items={RELEASES}
         itemKey={(release) => release.id}
         size={32}
@@ -7766,9 +7814,13 @@ export function ReleaseTable() {
         colSpan={2}
         head={
           <thead>
-            <tr aria-rowindex={1}>
-              <th scope="col">Version</th>
-              <th scope="col">Downloads</th>
+            <tr aria-rowindex={1} style={{ "border-block-end": "1px solid var(--lu-border)" }}>
+              <th scope="col" style={{ padding: "0.375rem 0.75rem", "text-align": "start" }}>
+                Version
+              </th>
+              <th scope="col" style={{ padding: "0.375rem 0.75rem", "text-align": "end" }}>
+                Downloads
+              </th>
             </tr>
           </thead>
         }
@@ -7781,8 +7833,8 @@ export function ReleaseTable() {
       >
         {(row) => (
           <>
-            <td>{row.item.version}</td>
-            <td>{row.item.downloads}</td>
+            <td style={{ padding: "0 0.75rem" }}>{row.item.version}</td>
+            <td style={{ padding: "0 0.75rem", "text-align": "end" }}>{row.item.downloads}</td>
           </>
         )}
       </VirtualTable>

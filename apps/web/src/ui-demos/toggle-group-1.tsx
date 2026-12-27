@@ -7,7 +7,7 @@ import { signal } from "lumiose";
 export function TextAlignment() {
   const align = signal<string[]>(["left"]);
   return (
-    <p>
+    <div style={{ display: "grid", gap: "0.5rem", "justify-items": "center" }}>
       <ToggleGroup aria-label="Text alignment" bind:value={align} class="lu-toggle-group">
         <Toggle value="left" class="lu-toggle">
           Left
@@ -18,8 +18,8 @@ export function TextAlignment() {
         <Toggle value="right" class="lu-toggle">
           Right
         </Toggle>
-      </ToggleGroup>{" "}
-      Aligned: {align()[0] ?? "none"}.
-    </p>
+      </ToggleGroup>
+      <p>Aligned: {align()[0] ?? "none"}.</p>
+    </div>
   );
 }

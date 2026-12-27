@@ -6,7 +6,7 @@ import { signal } from "lumiose";
 export function ShippingChoice() {
   const speed = signal("standard");
   return (
-    <div>
+    <div style={{ display: "grid", gap: "0.75rem", "inline-size": "13rem" }}>
       <RadioGroup name="shipping" bind:value={speed} class="lu-fieldset">
         <Fieldset.Legend>Shipping</Fieldset.Legend>
         <label>

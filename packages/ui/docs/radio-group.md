@@ -1,4 +1,4 @@
-# Radio
+# Radio Group
 
 > A group of radios with one value, after Base UI's RadioGroup and Radio: native radios in a `<fieldset role="radiogroup">`. The browser gives the group one tab stop, arrow keys that move and select (skipping disabled radios), `required`, submission and reset, in server HTML and without JavaScript; a legend names the group. `bind:value` keeps a signal in sync.
 
@@ -25,7 +25,7 @@ Put each radio in a `<label>` (or name it with `aria-label`).
 
 ## API
 
-### RadioGroup
+### Radio GroupGroup
 
 | Prop            | Type                      | Default         |                                                                                 |
 | --------------- | ------------------------- | --------------- | ------------------------------------------------------------------------------- |
@@ -41,7 +41,7 @@ Put each radio in a `<label>` (or name it with `aria-label`).
 Every other `<fieldset>` prop passes through. Inside a Field, the group takes the field's
 `aria-describedby` and `aria-invalid`, and its radios the field's name.
 
-### Radio.Root
+### Radio Group.Root
 
 | Prop       | Type      | Default |                                                         |
 | ---------- | --------- | ------- | ------------------------------------------------------- |
@@ -65,7 +65,7 @@ import { signal } from "lumiose";
 export function ShippingChoice() {
   const speed = signal("standard");
   return (
-    <div>
+    <div style={{ display: "grid", gap: "0.75rem", "inline-size": "13rem" }}>
       <RadioGroup name="shipping" bind:value={speed} class="lu-fieldset">
         <Fieldset.Legend>Shipping</Fieldset.Legend>
         <label>

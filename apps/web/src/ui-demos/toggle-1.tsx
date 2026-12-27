@@ -6,11 +6,18 @@ import { signal } from "lumiose";
 export function PinToggle() {
   const pinned = signal(false);
   return (
-    <p>
+    <div
+      style={{
+        display: "flex",
+        "align-items": "center",
+        gap: "0.75rem",
+        "inline-size": "13.5rem",
+      }}
+    >
       <Toggle bind:pressed={pinned} class="lu-toggle">
         Pin
-      </Toggle>{" "}
-      {pinned() ? "Pinned to the top." : "Not pinned."}
-    </p>
+      </Toggle>
+      <span>{pinned() ? "Pinned to the top." : "Not pinned."}</span>
+    </div>
   );
 }

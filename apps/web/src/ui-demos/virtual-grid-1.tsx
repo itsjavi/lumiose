@@ -12,7 +12,7 @@ export function EntryGrid() {
       role="region"
       aria-label="Entries"
       tabindex={0}
-      style={{ "inline-size": "100%", "max-block-size": "18rem", overflow: "auto" }}
+      style={{ "inline-size": "100%", "max-block-size": "12rem", overflow: "auto" }}
     >
       <VirtualGrid
         aria-label="Entries"
@@ -21,19 +21,23 @@ export function EntryGrid() {
           padding: "0",
           "list-style": "none",
           display: "grid",
-          "grid-template-columns": "repeat(auto-fill, minmax(96px, 1fr))",
+          "grid-template-columns": "repeat(auto-fill, minmax(76px, 1fr))",
           gap: "8px",
         }}
         items={ENTRIES}
         itemKey={(entry) => entry.id}
-        minItemWidth={96}
+        minItemWidth={76}
         gap={8}
-        size={64}
+        size={56}
         initial={48}
         scroller={() => box}
       >
         {(cell) => (
-          <button type="button" style={{ "inline-size": "100%", "block-size": "64px" }}>
+          <button
+            type="button"
+            class="lu-button"
+            style={{ "inline-size": "100%", "block-size": "56px" }}
+          >
             {cell.item.label}
           </button>
         )}

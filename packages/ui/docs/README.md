@@ -85,7 +85,7 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 | [Input](input.md)                     | Available: native `<input>`, no script                                                    |
 | [Checkbox](checkbox.md)               | Available: native checkbox, indeterminate and read-only                                   |
 | [Checkbox Group](checkbox-group.md)   | Available: checkboxes with one value and a parent checkbox                                |
-| [Radio](radio-group.md)               | Available: native radios in a radiogroup fieldset                                         |
+| [Radio Group](radio-group.md)         | Available: native radios in a radiogroup fieldset                                         |
 | [Switch](switch.md)                   | Available: native checkbox with the switch role                                           |
 | [Collapsible](collapsible.md)         | Available: native `<details>`, works without JavaScript                                   |
 | [Accordion](accordion.md)             | Available: native `<details>` items, `<lu-accordion>` adds the keys                       |

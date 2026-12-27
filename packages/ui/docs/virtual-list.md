@@ -56,8 +56,13 @@ export function PeopleList() {
   let box: HTMLDivElement | undefined;
   let list: Virtualizer | undefined;
   return (
-    <>
-      <button type="button" onClick={() => list?.scrollToIndex(499, { align: "start" })}>
+    <div style={{ display: "grid", gap: "0.5rem", "inline-size": "100%" }}>
+      <button
+        type="button"
+        class="lu-button"
+        style={{ "justify-self": "start" }}
+        onClick={() => list?.scrollToIndex(499, { align: "start" })}
+      >
         Go to person 500
       </button>
       <div
@@ -65,26 +70,32 @@ export function PeopleList() {
         role="region"
         aria-label="People"
         tabindex={0}
-        style={{ "inline-size": "100%", "max-block-size": "16rem", overflow: "auto" }}
+        style={{
+          "inline-size": "100%",
+          "max-block-size": "9.5rem",
+          overflow: "auto",
+          border: "1px solid var(--lu-border)",
+          padding: "0 0.75rem",
+        }}
       >
         <VirtualList
           aria-label="People"
           style={{ margin: "0", padding: "0", "list-style": "none" }}
           items={PEOPLE}
           itemKey={(person) => person.id}
-          size={40}
+          size={36}
           initial={20}
           scroller={() => box}
           virtualizer={(v) => (list = v)}
         >
           {(row) => (
-            <span>
+            <span style={{ display: "flex", "align-items": "center", "block-size": "36px" }}>
               {row.index + 1}. {row.item.name}
             </span>
           )}
         </VirtualList>
       </div>
-    </>
+    </div>
   );
 }
 ```

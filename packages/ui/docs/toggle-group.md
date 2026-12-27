@@ -61,7 +61,7 @@ import { signal } from "lumiose";
 export function TextAlignment() {
   const align = signal<string[]>(["left"]);
   return (
-    <p>
+    <div style={{ display: "grid", gap: "0.5rem", "justify-items": "center" }}>
       <ToggleGroup aria-label="Text alignment" bind:value={align} class="lu-toggle-group">
         <Toggle value="left" class="lu-toggle">
           Left
@@ -72,9 +72,9 @@ export function TextAlignment() {
         <Toggle value="right" class="lu-toggle">
           Right
         </Toggle>
-      </ToggleGroup>{" "}
-      Aligned: {align()[0] ?? "none"}.
-    </p>
+      </ToggleGroup>
+      <p>Aligned: {align()[0] ?? "none"}.</p>
+    </div>
   );
 }
 ```
@@ -112,7 +112,7 @@ The server HTML has each toggle's `aria-pressed` and the tab stop. `<lu-toggle-g
 stop's toggle goes or is disabled, or a disabled group is enabled, the first pressed (else enabled)
 toggle takes the tab stop. With no script
 at all the toggles show their state but do not change. For values a form submits, use a
-[Checkbox Group](checkbox-group.md) or a [Radio](radio-group.md) group.
+[Checkbox Group](checkbox-group.md) or a [Radio Group](radio-group.md).
 
 ## Browser support
 
@@ -121,5 +121,5 @@ Custom elements and `aria-pressed`: every supported browser.
 ## Related
 
 - [Toggle](toggle.md): one toggle, on its own or in a group.
-- [Radio](radio-group.md): one choice submitted with a form.
+- [Radio Group](radio-group.md): one choice submitted with a form.
 - [Tabs](tabs.md): toggles that switch panels.

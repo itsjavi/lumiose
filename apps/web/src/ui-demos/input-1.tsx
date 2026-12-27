@@ -9,8 +9,15 @@ export function BookSearch() {
   const query = signal("");
   const found = () => BOOKS.filter((book) => book.toLowerCase().includes(query().toLowerCase()));
   return (
-    <search>
-      <Input type="search" aria-label="Search books" bind:value={query} class="lu-input" />
+    <search style={{ "inline-size": "15rem" }}>
+      <Input
+        type="search"
+        placeholder="Search books"
+        aria-label="Search books"
+        bind:value={query}
+        class="lu-input"
+        style={{ "inline-size": "100%" }}
+      />
       <p>{found().join(", ") || "No books."}</p>
     </search>
   );

@@ -99,7 +99,7 @@ const TOPICS = ["accessibility", "animation", "forms", "islands", "routing", "si
 export function TopicSearch() {
   const query = signal("");
   return (
-    <>
+    <div style={{ display: "grid", gap: "0.5rem", "inline-size": "16rem" }}>
       <Autocomplete.Root name="q" bind:value={query} class="lu-combobox">
         <Autocomplete.Label>Search the docs</Autocomplete.Label>
         <Autocomplete.Input placeholder="Any topic" />
@@ -113,7 +113,7 @@ export function TopicSearch() {
         </Autocomplete.Popup>
       </Autocomplete.Root>
       <p>{query() ? `Searching for “${query()}”` : "Type to search."}</p>
-    </>
+    </div>
   );
 }
 ```

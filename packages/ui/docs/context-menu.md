@@ -83,8 +83,17 @@ import { ContextMenu } from "@lumiose/ui";
 export function FileActions() {
   return (
     <ContextMenu.Root>
-      <ContextMenu.Trigger class="file" tabindex={0} aria-label="report.pdf">
-        report.pdf
+      <ContextMenu.Trigger
+        class="file"
+        tabindex={0}
+        aria-label="report.pdf"
+        style={{
+          padding: "0.75rem 1.25rem",
+          border: "1px dashed var(--lu-input)",
+          "font-size": "0.875rem",
+        }}
+      >
+        Right-click report.pdf
       </ContextMenu.Trigger>
       <ContextMenu.Popup class="lu-menu" aria-label="File actions">
         <ContextMenu.Item>Rename</ContextMenu.Item>

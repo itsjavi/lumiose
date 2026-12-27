@@ -6,7 +6,14 @@ import { signal } from "lumiose";
 export function UploadProgress() {
   const done = signal<number | null>(null);
   return (
-    <p>
+    <div
+      style={{ display: "grid", gap: "0.75rem", "inline-size": "15rem", "justify-items": "start" }}
+    >
+      <Progress.Root value={done()} class="lu-progress">
+        <Progress.Label>Uploading</Progress.Label>
+        <Progress.Value />
+        <Progress.Track />
+      </Progress.Root>
       <button
         type="button"
         class="lu-button"
@@ -14,11 +21,6 @@ export function UploadProgress() {
       >
         Upload a part
       </button>
-      <Progress.Root value={done()} class="lu-progress">
-        <Progress.Label>Uploading</Progress.Label>
-        <Progress.Value />
-        <Progress.Track />
-      </Progress.Root>
-    </p>
+    </div>
   );
 }
