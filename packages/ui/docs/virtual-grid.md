@@ -116,7 +116,11 @@ Mounted, the `<ul>` gets `data-mounted`, `position: relative` and its total heig
 `position: absolute`, its column as `left`, the column's width, its row as a `translateY`, and with
 a fixed `size` the row's height. Give the content `block-size: 100%` to fill a fixed cell. The cells
 are the component's elements: reach them from the grid's class with `:deep()`
-(`.entries :deep(li)`); `[data-row]` is each cell's row.
+(`.entries :deep(li)`); `[data-row]` is each cell's row. Inside `Combobox.List`,
+`Autocomplete.List`, or `Command.List`, the grid switches the container to `role="grid"` with
+`aria-rowcount`/`aria-colcount`, renders `role="row"` wrappers with `aria-rowindex`, sets
+`role="gridcell"` and `aria-colindex` on items, pins the active row, and supports 2D arrow and
+`PageUp`/`PageDown` navigation (use `filter="none"` / `mode="none"` for 10,000+ items).
 
 ## Keyboard and focus
 

@@ -27,6 +27,12 @@ import { anchorName, placement, withStyle, type PlacementProps } from "../placem
 import { register } from "../combobox/context.ts";
 import { batched } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import {
+  useVirtualOptionItem,
+  VIRTUAL_CONTROLLER,
+  VirtualOptionListContext,
+  type VirtualListRegistration,
+} from "../virtualizer/option-list-context.ts";
 
 export type { CommandFilterFn, CommandFilterItem, CommandFilterMode };
 
@@ -314,9 +320,37 @@ function Input(props: CommandInputProps) {
 
 function List({ children, ...rest }: CommandListProps) {
   const command = useCommand();
+  const listEl = ref<HTMLElement>();
+  const virtual = signal<VirtualListRegistration | undefined>(undefined);
+  effect(() => {
+    const el = listEl() as (HTMLElement & { [VIRTUAL_CONTROLLER]?: unknown }) | undefined;
+    const reg = virtual();
+    if (!el) return;
+    if (reg) el[VIRTUAL_CONTROLLER] = reg.controller;
+    else delete el[VIRTUAL_CONTROLLER];
+  });
+  const virtualCtx = {
+    scroller: () => listEl() ?? null,
+    register: (registration: VirtualListRegistration) => {
+      virtual.set(registration);
+      return () => {
+        if (virtual() === registration) virtual.set(undefined);
+      };
+    },
+  };
+  const isGrid = () => virtual()?.mode === "grid";
   return (
-    <div {...rest} id={command.listId} role="listbox">
-      {children}
+    <div
+      {...rest}
+      ref={listEl}
+      id={command.listId}
+      role={isGrid() ? "grid" : "listbox"}
+      data-virtual={virtual() ? "" : undefined}
+      data-virtual-grid={isGrid() ? "" : undefined}
+      aria-rowcount={isGrid() ? virtual()!.rows() : undefined}
+      aria-colcount={isGrid() ? virtual()!.columns() : undefined}
+    >
+      <VirtualOptionListContext value={virtualCtx}>{children}</VirtualOptionListContext>
     </div>
   );
 }
@@ -387,11 +421,17 @@ function Item({
 }: CommandItemProps) {
   useCommand();
   const itemId = useId();
+  const virtualItem = useVirtualOptionItem();
+  const isGrid = () => virtualItem?.mode === "grid";
   return (
     <div
       {...rest}
       id={rest.id ?? itemId}
-      role="option"
+      role={isGrid() ? "gridcell" : "option"}
+      data-index={virtualItem ? virtualItem.index() : undefined}
+      aria-setsize={virtualItem && !isGrid() ? virtualItem.count() : undefined}
+      aria-posinset={virtualItem && !isGrid() ? virtualItem.index() + 1 : undefined}
+      aria-colindex={virtualItem && isGrid() ? virtualItem.colIndex?.() : undefined}
       data-value={value}
       data-label={label}
       data-keywords={keywords?.length ? keywords.join("\n") : undefined}
@@ -419,6 +459,8 @@ function LinkItem({
 }: CommandLinkItemProps) {
   useCommand();
   const itemId = useId();
+  const virtualItem = useVirtualOptionItem();
+  const isGrid = () => virtualItem?.mode === "grid";
   const resolved = () => value ?? href ?? "";
   return (
     <a
@@ -426,7 +468,11 @@ function LinkItem({
       {...rest}
       href={href}
       id={rest.id ?? itemId}
-      role="option"
+      role={isGrid() ? "gridcell" : "option"}
+      data-index={virtualItem ? virtualItem.index() : undefined}
+      aria-setsize={virtualItem && !isGrid() ? virtualItem.count() : undefined}
+      aria-posinset={virtualItem && !isGrid() ? virtualItem.index() + 1 : undefined}
+      aria-colindex={virtualItem && isGrid() ? virtualItem.colIndex?.() : undefined}
       data-value={resolved()}
       data-label={label}
       data-keywords={keywords?.length ? keywords.join("\n") : undefined}

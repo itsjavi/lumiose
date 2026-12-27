@@ -45,12 +45,13 @@
 
 import { moved, openLayer } from "../layer/layer.ts";
 import { anchoring, place } from "../placement/place.ts";
+import type { VirtualOptionController } from "../virtualizer/option-list-context.ts";
 
 /** Submits `form` as its submit button would. Through the prototype: a control named
  * `requestSubmit` shadows the form's own (DOM clobbering, TASK-473 L9). */
 const submit = (form: HTMLFormElement) => HTMLFormElement.prototype.requestSubmit.call(form);
 
-const OPTION = "[role=option]";
+const OPTION = "[role=option], [role=gridcell]";
 
 export interface ComboboxOpenChangeDetail {
   open: boolean;
@@ -116,6 +117,36 @@ export class ComboboxElement extends HTMLElement {
   #echo = false;
   /** When the popup last closed: an outside invoker's toggle right after keeps it shut. */
   #dismissed = Number.NEGATIVE_INFINITY;
+  /** Optional resolver for selected labels when options are unmounted (virtualized lists). */
+  #getItemLabel: ((value: string) => string | undefined) | undefined;
+  /** Pending frame handle for syncing highlight after a virtualized scroll/mount. */
+  #syncFrame = 0;
+
+  /** Optional label resolver used when a selected value's option is not in the DOM. */
+  get getItemLabel(): ((value: string) => string | undefined) | undefined {
+    return this.#getItemLabel;
+  }
+
+  set getItemLabel(fn: ((value: string) => string | undefined) | undefined) {
+    if (this.#getItemLabel === fn) return;
+    this.#getItemLabel = fn;
+    if (fn) {
+      for (const value of this.#values) {
+        if (!this.#labels.has(value)) {
+          const resolved = fn(value);
+          if (resolved !== undefined) this.#labels.set(value, resolved);
+        }
+      }
+      if (!this.open) this.#showLabel();
+      this.#renderChips();
+    }
+  }
+
+  /** Virtualized option controller attached by VirtualList / VirtualGrid, when present. */
+  #virtual(): VirtualOptionController | undefined {
+    const list = this.listbox as (HTMLElement & { __luVirtual?: VirtualOptionController }) | null;
+    return list?.hasAttribute("data-virtual") ? list.__luVirtual : undefined;
+  }
 
   /** Whether the input's text is the value (Autocomplete). */
   get #free(): boolean {
@@ -253,6 +284,8 @@ export class ComboboxElement extends HTMLElement {
     for (const type of EVENTS) this.removeEventListener(type, this);
     this.removeEventListener("toggle", this, true);
     this.#observer?.disconnect();
+    cancelAnimationFrame(this.#syncFrame);
+    this.#syncFrame = 0;
     this.#follow(false);
     this.#release?.();
     this.#release = undefined;
@@ -411,6 +444,14 @@ export class ComboboxElement extends HTMLElement {
         this.#labels.set(option.dataset.value ?? "", optionLabel(option));
       }
     }
+    if (this.#getItemLabel) {
+      for (const value of this.#values) {
+        if (!this.#labels.has(value)) {
+          const resolved = this.#getItemLabel(value);
+          if (resolved !== undefined) this.#labels.set(value, resolved);
+        }
+      }
+    }
     for (const key of this.#labels.keys())
       if (!this.#values.includes(key)) this.#labels.delete(key);
     this.#sync();
@@ -465,7 +506,11 @@ export class ComboboxElement extends HTMLElement {
       this.#showClear();
       return;
     }
-    const text = this.multiple ? "" : (this.#labels.get(this.#values[0] ?? "") ?? "");
+    const text = this.multiple
+      ? ""
+      : (this.#labels.get(this.#values[0] ?? "") ??
+        (this.#values[0] ? this.#getItemLabel?.(this.#values[0]) : undefined) ??
+        "");
     if (input.value !== text) input.value = text;
     this.#showClear();
   }
@@ -492,7 +537,7 @@ export class ComboboxElement extends HTMLElement {
     const remove = list.dataset.removeLabel ?? "Remove";
     list.replaceChildren(
       ...this.#values.map((value) => {
-        const label = this.#labels.get(value) ?? value;
+        const label = this.#labels.get(value) ?? this.#getItemLabel?.(value) ?? value;
         const chip = document.createElement("span");
         chip.setAttribute("role", "listitem");
         chip.dataset.value = value;
@@ -512,6 +557,8 @@ export class ComboboxElement extends HTMLElement {
   /** Shows the options that match `query` (all of them for `""`) and the empty state if none do. */
   #filter(query: string): void {
     const mode = (this.getAttribute("filter") ?? "contains") as ComboboxFilter;
+    // Fast path for virtualized lists filtered externally: avoid scanning mounted rows.
+    if (this.#virtual() && mode === "none") return;
     const folded = fold(query.trim());
     const limit = Number.parseInt(this.getAttribute("limit") ?? "", 10);
     let shown = 0;
@@ -536,6 +583,8 @@ export class ComboboxElement extends HTMLElement {
 
   /** Whether the popup has anything to show: an option, the empty state, or a Status's message. */
   #showable(): boolean {
+    const virtual = this.#virtual();
+    if (virtual && virtual.count() > 0) return true;
     return (
       this.#options().some((option) => !option.hidden) ||
       this.#part("empty") !== null ||
@@ -563,6 +612,12 @@ export class ComboboxElement extends HTMLElement {
     }
     this.#open();
     if (!this.open || !highlight) return;
+    const virtual = this.#virtual();
+    if (virtual) {
+      const count = virtual.count();
+      if (count > 0) this.#highlightVirtual(edge === "first" ? 0 : count - 1);
+      return;
+    }
     const reachable = this.#reachable();
     const selected = reachable.find((o) => this.#values.includes(o.dataset.value ?? ""));
     this.#highlight(selected ?? (edge === "first" ? reachable[0] : reachable.at(-1)));
@@ -647,7 +702,39 @@ export class ComboboxElement extends HTMLElement {
     }
     option.setAttribute("data-highlighted", "");
     input?.setAttribute("aria-activedescendant", option.id);
-    option.scrollIntoView?.({ block: "nearest" });
+    if (!this.#virtual()) option.scrollIntoView?.({ block: "nearest" });
+  }
+
+  /** Moves the logical active index in a virtualized list/grid and pins/scrolls its row. */
+  #highlightVirtual(index: number, scroll = true): void {
+    const virtual = this.#virtual();
+    if (!virtual) return;
+    const count = virtual.count();
+    if (count === 0) {
+      virtual.setActive(-1);
+      this.#highlight(undefined);
+      return;
+    }
+    const clamped = Math.max(0, Math.min(count - 1, index));
+    virtual.setActive(clamped);
+    if (scroll) virtual.scrollToIndex(clamped);
+    const apply = () => {
+      this.#syncFrame = 0;
+      const el = virtual.elementAt(clamped);
+      if (el) this.#highlight(el);
+    };
+    const immediate = virtual.elementAt(clamped);
+    if (immediate) this.#highlight(immediate);
+    else {
+      queueMicrotask(() => {
+        if (virtual.activeIndex() === clamped) {
+          const el = virtual.elementAt(clamped);
+          if (el) this.#highlight(el);
+        }
+      });
+      cancelAnimationFrame(this.#syncFrame);
+      this.#syncFrame = requestAnimationFrame(apply);
+    }
   }
 
   /**
@@ -768,6 +855,37 @@ export class ComboboxElement extends HTMLElement {
     const listbox = this.listbox;
     // Before the server's selection is read, the parser may still be adding the options.
     if (!this.#defaults || !listbox || !records.some((r) => listbox.contains(r.target))) return;
+    const virtual = this.#virtual();
+    if (virtual && this.getAttribute("filter") === "none") {
+      // Fast path: skip full-DOM #sync() and #filter() during virtualized scroll window churn.
+      if (!this.#free) {
+        for (const record of records) {
+          for (const node of record.addedNodes) {
+            if (!(node instanceof Element)) continue;
+            if (node.matches(OPTION)) {
+              node.setAttribute(
+                "aria-selected",
+                String(this.#values.includes((node as HTMLElement).dataset.value ?? "")),
+              );
+            }
+            for (const option of node.querySelectorAll<HTMLElement>(OPTION)) {
+              option.setAttribute(
+                "aria-selected",
+                String(this.#values.includes(option.dataset.value ?? "")),
+              );
+            }
+          }
+        }
+      }
+      const active = virtual.activeIndex();
+      if (this.open && active >= 0 && active < virtual.count()) {
+        const el = virtual.elementAt(active);
+        if (el) this.#highlight(el);
+      } else if (this.open && virtual.count() === 0 && !this.#showable()) {
+        this.#close(false);
+      }
+      return;
+    }
     this.#sync();
     const input = this.input;
     const label = this.#labels.get(this.#values[0] ?? "");
@@ -834,6 +952,31 @@ export class ComboboxElement extends HTMLElement {
           this.#show(true, down ? "first" : "last");
           return;
         }
+        const virtual = this.#virtual();
+        if (virtual) {
+          const count = virtual.count();
+          if (count === 0) return;
+          const cols = Math.max(1, virtual.columns());
+          const current = virtual.activeIndex();
+          const next =
+            current === -1
+              ? down
+                ? 0
+                : count - 1
+              : down
+                ? current + cols < count
+                  ? current + cols
+                  : 0
+                : current - cols >= 0
+                  ? current - cols
+                  : count - 1;
+          this.#pointed = false;
+          this.#highlightVirtual(next);
+          if (this.#free && this.hasAttribute("inline")) {
+            this.#inline(virtual.elementAt(next) ?? undefined);
+          }
+          return;
+        }
         // From the last option the highlight goes back to the input, then around, as in Base UI.
         const reachable = this.#reachable();
         const index = reachable.indexOf(this.#highlighted()!);
@@ -841,6 +984,30 @@ export class ComboboxElement extends HTMLElement {
         this.#pointed = false;
         this.#highlight(reachable[next]);
         if (this.#free && this.hasAttribute("inline")) this.#inline(reachable[next]);
+        return;
+      }
+      case "Home":
+      case "End": {
+        const virtual = this.#virtual();
+        if (!open || !virtual) return;
+        const count = virtual.count();
+        if (count === 0) return;
+        event.preventDefault();
+        this.#pointed = false;
+        this.#highlightVirtual(event.key === "Home" ? 0 : count - 1);
+        return;
+      }
+      case "PageUp":
+      case "PageDown": {
+        const virtual = this.#virtual();
+        if (!open || !virtual) return;
+        const count = virtual.count();
+        if (count === 0) return;
+        event.preventDefault();
+        const step = virtual.pageSize() * Math.max(1, virtual.columns());
+        const current = virtual.activeIndex() >= 0 ? virtual.activeIndex() : 0;
+        this.#pointed = false;
+        this.#highlightVirtual(event.key === "PageDown" ? current + step : current - step);
         return;
       }
       case "Enter": {
@@ -876,6 +1043,24 @@ export class ComboboxElement extends HTMLElement {
         return;
       case "ArrowLeft":
       case "ArrowRight": {
+        const virtual = this.#virtual();
+        if (open && virtual?.mode === "grid") {
+          const isLeft = event.key === "ArrowLeft";
+          const atEdge = isLeft
+            ? input.selectionStart === 0 && input.selectionEnd === 0
+            : input.selectionStart === input.value.length &&
+              input.selectionEnd === input.value.length;
+          if (input.value === "" || atEdge || event.altKey) {
+            const count = virtual.count();
+            if (count > 0) {
+              event.preventDefault();
+              const current = virtual.activeIndex() >= 0 ? virtual.activeIndex() : 0;
+              this.#pointed = false;
+              this.#highlightVirtual(isLeft ? current - 1 : current + 1);
+              return;
+            }
+          }
+        }
         // At the start of the input, the arrow toward the chips moves into them (TASK-461).
         const back = getComputedStyle(input).direction === "rtl" ? "ArrowRight" : "ArrowLeft";
         const last = this.#part("chips")?.querySelector<HTMLElement>(

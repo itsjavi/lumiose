@@ -25,12 +25,19 @@
     display: flex;
     flex-direction: column;
   }
-  lu-command [role="listbox"] {
+  lu-command [role="listbox"],
+  lu-command [role="grid"] {
     flex: 0 1 auto;
     min-block-size: 0;
     overflow-y: auto;
   }
-  lu-command [role="option"] {
+  lu-command [data-virtual] > ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  lu-command [role="option"],
+  lu-command [role="gridcell"] {
     display: flex;
     align-items: center;
   }

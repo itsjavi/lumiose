@@ -473,9 +473,9 @@
 
   /* Selectable item geometry shared by menus, listboxes and customizable selects. */
   .lu-menu :where([role^="menuitem"]),
-  .lu-combobox :where([role="option"]),
+  .lu-combobox :where([role="option"], [role="gridcell"]),
   .lu-inline-autocomplete :where([role="option"]),
-  .lu-command :where([role="option"]),
+  .lu-command :where([role="option"], [role="gridcell"]),
   .lu-select :where(option) {
     box-sizing: border-box;
     gap: var(--lu-item-gap);
@@ -484,9 +484,9 @@
     border-radius: calc(var(--lu-radius) - 4px);
   }
   .lu-menu :where([role^="menuitem"]),
-  .lu-combobox :where([role="option"]),
+  .lu-combobox :where([role="option"], [role="gridcell"]),
   .lu-inline-autocomplete :where([role="option"]),
-  .lu-command :where([role="option"]) {
+  .lu-command :where([role="option"], [role="gridcell"]) {
     display: flex;
     align-items: center;
     border: 0;
@@ -534,9 +534,9 @@
   /* Dimmed by text colour, not `opacity`, so a focused disabled item keeps a full-contrast focus
      ring (TASK-455, L34). */
   .lu-menu :where([role^="menuitem"][aria-disabled="true"]),
-  .lu-combobox :where([role="option"][aria-disabled="true"]),
+  .lu-combobox :where(:is([role="option"], [role="gridcell"])[aria-disabled="true"]),
   .lu-inline-autocomplete :where([role="option"][aria-disabled="true"]),
-  .lu-command :where([role="option"][aria-disabled="true"]),
+  .lu-command :where(:is([role="option"], [role="gridcell"])[aria-disabled="true"]),
   .lu-select :where(option:disabled) {
     color: color-mix(in srgb, var(--lu-muted-foreground) 55%, transparent);
   }
@@ -553,9 +553,11 @@
     :where(
       [role^="menuitem"]:is([data-highlighted], [aria-expanded="true"]):not([aria-disabled="true"])
     ),
-  .lu-combobox :where([role="option"][data-highlighted]:not([aria-disabled="true"])),
+  .lu-combobox
+    :where(:is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])),
   .lu-inline-autocomplete :where([role="option"][data-highlighted]:not([aria-disabled="true"])),
-  .lu-command :where([role="option"][data-highlighted]:not([aria-disabled="true"])),
+  .lu-command
+    :where(:is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])),
   .lu-select :where(option:is(:hover, :focus-visible):not(:disabled)) {
     background: var(--lu-primary);
     color: var(--lu-primary-foreground);
@@ -564,14 +566,14 @@
 
   /* Selection and toggle marks: a symbol slot, not only a colour. */
   .lu-menu :where([role="menuitemcheckbox"], [role="menuitemradio"])::before,
-  .lu-combobox :where([role="option"])::before {
+  .lu-combobox :where([role="option"], [role="gridcell"])::before {
     content: "";
     flex: none;
     inline-size: var(--lu-item-mark-size);
     block-size: var(--lu-item-mark-size);
   }
   .lu-menu :where([role="menuitemcheckbox"][aria-checked="true"])::before,
-  .lu-combobox :where([role="option"][aria-selected="true"])::before {
+  .lu-combobox :where(:is([role="option"], [role="gridcell"])[aria-selected="true"])::before {
     background: currentColor;
     mask: var(--lu-icon-check) center / contain no-repeat;
   }
@@ -806,7 +808,7 @@
       min-inline-size: anchor-size(inline);
     }
   }
-  .lu-combobox :where([role="listbox"]) {
+  .lu-combobox :where([role="listbox"], [role="grid"]) {
     max-block-size: min(20rem, var(--lu-available-height, 100dvh - 1rem));
     overflow-y: auto;
   }
@@ -2288,7 +2290,7 @@
     .lu-combobox > :where(button[command="--toggle"]:empty)::before,
     .lu-combobox > :where(button[command="--clear"]:empty)::before,
     .lu-combobox :where([role="listitem"] > button)::before,
-    .lu-combobox :where([role="option"][aria-selected="true"])::before,
+    .lu-combobox :where(:is([role="option"], [role="gridcell"])[aria-selected="true"])::before,
     :is(.lu-collapsible, .lu-accordion > details) > summary::after,
     .lu-toast > [command="--close-toast"]:empty::before,
     .lu-number-field :where(button[data-action="decrement"]:empty)::before,
@@ -2388,9 +2390,11 @@
           )
       ),
     .lu-menubar > lu-menu > [role="menuitem"][aria-expanded="true"],
-    .lu-combobox :where([role="option"][data-highlighted]:not([aria-disabled="true"])),
+    .lu-combobox
+      :where(:is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])),
     .lu-inline-autocomplete :where([role="option"][data-highlighted]:not([aria-disabled="true"])),
-    .lu-command :where([role="option"][data-highlighted]:not([aria-disabled="true"])),
+    .lu-command
+      :where(:is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])),
     .lu-select :where(option:is(:hover, :focus-visible):not(:disabled)),
     .lu-navigation-menu [popover] a:is(:hover, :focus-visible) {
       background: Highlight;
@@ -4086,7 +4090,7 @@
   .lu-command :where(.lu-input-group > input[role="combobox"]:focus-visible) {
     outline: none;
   }
-  .lu-command :where([role="listbox"]) {
+  .lu-command :where([role="listbox"], [role="grid"]) {
     max-block-size: min(20rem, var(--lu-available-height, 100dvh - 5rem));
     overflow-y: auto;
   }
@@ -4107,7 +4111,10 @@
     line-height: 1;
   }
   .lu-command
-    :where([role="option"][data-highlighted]:not([aria-disabled="true"]) [data-shortcut]) {
+    :where(
+      :is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])
+        [data-shortcut]
+    ) {
     color: inherit;
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -4130,11 +4137,17 @@
     }
   }
   @media (forced-colors: active) {
-    .lu-command :where([role="option"][data-highlighted]:not([aria-disabled="true"])) {
+    .lu-command
+      :where(
+        :is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])
+      ) {
       forced-color-adjust: none;
     }
     .lu-command
-      :where([role="option"][data-highlighted]:not([aria-disabled="true"]) [data-shortcut]) {
+      :where(
+        :is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])
+          [data-shortcut]
+      ) {
       color: HighlightText;
     }
   }

@@ -157,5 +157,6 @@ As [Combobox](combobox.md#browser-support): popover, and CSS anchor positioning 
 ## Related
 
 - [Combobox](combobox.md): a value picked from the options, when the text must match one.
+- [Virtual List](virtual-list.md), [Virtual Grid](virtual-grid.md): compose inside `Autocomplete.List` with `mode="none"` for large datasets.
 - [Field](field.md): a label, a description and errors for an autocomplete.
 - [Input](input.md): a text field without suggestions.

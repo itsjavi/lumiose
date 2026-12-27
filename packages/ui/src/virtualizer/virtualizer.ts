@@ -51,6 +51,12 @@ export interface VirtualizerOptions {
    * in-flow window cannot hold a row outside it. Default `false`.
    */
   keepFocused?: boolean;
+  /**
+   * Keeps the row containing this logical item index (`0`-based, `-1` for none) rendered even when
+   * scrolled outside the viewport, so `aria-activedescendant` stays resolvable in virtualized
+   * pickers (TASK-639).
+   */
+  pinned?: VirtualizerValue<number>;
 }
 
 export interface VirtualizerScrollOptions {
@@ -206,10 +212,22 @@ export function createVirtualizer(options: VirtualizerOptions): Virtualizer {
   const rows = computed(
     () => {
       const [first, last] = span() as [number, number];
+      const totalRows = layout().rows;
+      const perRow = columns();
+      const extra = new Set<number>();
       const kept = options.keepFocused ? focused() : -1;
-      const out: number[] = kept >= 0 && kept < first ? [kept] : [];
+      if (kept >= 0 && kept < totalRows) extra.add(kept);
+      const pinnedItem = options.pinned === undefined ? -1 : read(options.pinned);
+      if (pinnedItem >= 0) {
+        const pinnedRow = Math.floor(pinnedItem / perRow);
+        if (pinnedRow >= 0 && pinnedRow < totalRows) extra.add(pinnedRow);
+      }
+      const out: number[] = [];
+      const before = [...extra].filter((row) => row < first).sort((a, b) => a - b);
+      const after = [...extra].filter((row) => row >= last).sort((a, b) => a - b);
+      out.push(...before);
       for (let row = first; row < last; row++) out.push(row);
-      if (kept >= last && kept < layout().rows) out.push(kept);
+      out.push(...after);
       return out;
     },
     { equals: same },

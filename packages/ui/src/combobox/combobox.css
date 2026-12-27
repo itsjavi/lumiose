@@ -25,10 +25,16 @@
     display: flex;
     flex-direction: column;
   }
-  lu-combobox [popover] > [role="listbox"] {
+  lu-combobox [popover] > [role="listbox"],
+  lu-combobox [popover] > [role="grid"] {
     flex: 0 1 auto;
     min-block-size: 0;
     overflow-y: auto;
+  }
+  lu-combobox [data-virtual] > ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
   /* The Trigger and Clear buttons do nothing until the script runs (TASK-438, M24). */
   lu-combobox:not(:defined) [command] {

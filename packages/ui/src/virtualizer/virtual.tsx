@@ -9,8 +9,13 @@
 // - Before mount (the server, hydration) the first `initial` items render in flow; once mounted the
 //   list and the grid place them, keeping the same keyed elements, and the table fills its spacer
 //   rows.
-import { computed, effect, untrack } from "lumiose";
+import { computed, effect, onCleanup, signal, untrack } from "lumiose";
 import { createVirtualizer, type Virtualizer } from "./virtualizer.ts";
+import {
+  useVirtualOptionList,
+  VirtualOptionItemContext,
+  type VirtualOptionController,
+} from "./option-list-context.ts";
 
 export { createVirtualizer } from "./virtualizer.ts";
 export type {
@@ -148,20 +153,51 @@ export function VirtualList<T>({
   style,
   ...rest
 }: VirtualListProps<T>) {
+  const optionList = useVirtualOptionList();
+  const activeIndex = signal(-1);
+  const resolvedScroller = () => scroller?.() ?? optionList?.scroller();
   const list = createVirtualizer({
     count: () => items.length,
     size: (row) => (typeof size === "function" ? size(row) : size),
     gap: () => gap ?? 0,
     overscan: () => overscan ?? 4,
-    scroller: () => scroller?.(),
+    scroller: resolvedScroller,
     initial: () => initial ?? 0,
     keepFocused: keepFocused ?? true,
+    pinned: optionList ? activeIndex : undefined,
   });
   virtualizer?.(list);
   const shown = shownOf(list, () => items);
+  if (optionList) {
+    const controller: VirtualOptionController = {
+      count: () => items.length,
+      columns: () => 1,
+      mode: "list",
+      activeIndex: () => activeIndex(),
+      setActive: (index) => activeIndex.set(index),
+      scrollToIndex: (index) => list.scrollToIndex(index, { align: "auto" }),
+      pageSize: () => {
+        const scrollerEl = resolvedScroller();
+        const viewHeight = scrollerEl?.clientHeight || 240;
+        const rowSize = (typeof size === "function" ? size(0) : size) + (gap ?? 0);
+        return Math.max(1, Math.floor(viewHeight / Math.max(1, rowSize)));
+      },
+      elementAt: (index) =>
+        optionList.scroller()?.querySelector<HTMLElement>(`[data-index="${index}"]`) ?? null,
+    };
+    const unregister = optionList.register({
+      mode: "list",
+      count: () => items.length,
+      columns: () => 1,
+      rows: () => items.length,
+      controller,
+    });
+    onCleanup(unregister);
+  }
   return (
     <ul
       {...rest}
+      role={optionList ? "none" : rest.role}
       ref={containerRef(list, shown, measure)}
       data-mounted={list.mounted() ? "" : undefined}
       style={styled(
@@ -173,6 +209,26 @@ export function VirtualList<T>({
     >
       {shown().map((item, position) => {
         const index = () => list.items()[position]!;
+        if (optionList) {
+          return (
+            <li
+              key={itemKey(item)}
+              {...itemProps?.(item, index())}
+              role="none"
+              data-row={index()}
+              style={{
+                position: list.mounted() ? "absolute" : undefined,
+                inset: list.mounted() ? "0 0 auto" : undefined,
+                transform: list.mounted() ? `translateY(${px(list.start(index()))})` : undefined,
+                height: measure ? undefined : px(list.size(index())),
+              }}
+            >
+              <VirtualOptionItemContext value={{ index, count: () => items.length, mode: "list" }}>
+                {untrack(() => children(rowOf(() => item, index)))}
+              </VirtualOptionItemContext>
+            </li>
+          );
+        }
         return (
           <li
             key={itemKey(item)}
@@ -244,6 +300,9 @@ export function VirtualGrid<T>({
   style,
   ...rest
 }: VirtualGridProps<T>) {
+  const optionList = useVirtualOptionList();
+  const activeIndex = signal(-1);
+  const resolvedScroller = () => scroller?.() ?? optionList?.scroller();
   const grid = createVirtualizer({
     count: () => items.length,
     size: (row) => (typeof size === "function" ? size(row) : size),
@@ -254,15 +313,109 @@ export function VirtualGrid<T>({
     gap: () => gap ?? 0,
     columnGap: () => columnGap ?? gap ?? 0,
     overscan: () => overscan ?? 4,
-    scroller: () => scroller?.(),
+    scroller: resolvedScroller,
     initial: () => initial ?? 0,
     keepFocused: keepFocused ?? true,
+    pinned: optionList ? activeIndex : undefined,
   });
   virtualizer?.(grid);
   const shown = shownOf(grid, () => items);
   const rowAt = (index: number) => Math.floor(index / grid.columns());
   const left = (index: number) =>
     px((index % grid.columns()) * (grid.itemWidth() + (columnGap ?? gap ?? 0)));
+  if (optionList) {
+    const controller: VirtualOptionController = {
+      count: () => items.length,
+      columns: () => grid.columns(),
+      mode: "grid",
+      activeIndex: () => activeIndex(),
+      setActive: (index) => activeIndex.set(index),
+      scrollToIndex: (index) => grid.scrollToIndex(index, { align: "auto" }),
+      pageSize: () => {
+        const scrollerEl = resolvedScroller();
+        const viewHeight = scrollerEl?.clientHeight || 240;
+        const rowSize = (typeof size === "function" ? size(0) : size) + (gap ?? 0);
+        return Math.max(1, Math.floor(viewHeight / Math.max(1, rowSize)));
+      },
+      elementAt: (index) =>
+        optionList.scroller()?.querySelector<HTMLElement>(`[data-index="${index}"]`) ?? null,
+    };
+    const unregister = optionList.register({
+      mode: "grid",
+      count: () => items.length,
+      columns: () => grid.columns(),
+      rows: () => Math.ceil(items.length / Math.max(1, grid.columns())),
+      controller,
+    });
+    onCleanup(unregister);
+    // In picker mode, render semantic `role="row"` wrappers inside the `role="grid"` listbox so
+    // ARIA 1.2 grid/row/gridcell hierarchy stays valid for screen readers and axe.
+    const rowItems = (row: number) => {
+      const perRow = grid.columns();
+      const first = row * perRow;
+      return items.slice(first, Math.min(items.length, first + perRow));
+    };
+    return (
+      <ul
+        {...rest}
+        role="none"
+        ref={containerRef(grid, () => grid.rows(), measure)}
+        data-mounted={grid.mounted() ? "" : undefined}
+        style={
+          grid.mounted() ? styled(style, { position: "relative", height: px(grid.total()) }) : style
+        }
+      >
+        {grid.rows().map((row) => (
+          <li
+            key={`row-${row}`}
+            role="row"
+            aria-rowindex={row + 1}
+            data-row={row}
+            style={
+              grid.mounted()
+                ? {
+                    position: "absolute",
+                    top: "0",
+                    left: "0",
+                    right: "0",
+                    height: measure ? undefined : px(grid.size(row)),
+                    transform: `translateY(${px(grid.start(row))})`,
+                    display: "flex",
+                    gap: px(columnGap ?? gap ?? 0),
+                  }
+                : { display: "flex", gap: px(columnGap ?? gap ?? 0) }
+            }
+          >
+            {rowItems(row).map((item, col) => {
+              const index = () => row * grid.columns() + col;
+              return (
+                <div
+                  key={itemKey(item)}
+                  role="none"
+                  style={{
+                    flex: "0 0 auto",
+                    width: grid.mounted() ? px(grid.itemWidth()) : undefined,
+                  }}
+                >
+                  <VirtualOptionItemContext
+                    value={{
+                      index,
+                      count: () => items.length,
+                      mode: "grid",
+                      rowIndex: () => row + 1,
+                      colIndex: () => col + 1,
+                    }}
+                  >
+                    {untrack(() => children(rowOf(() => item, index)))}
+                  </VirtualOptionItemContext>
+                </div>
+              );
+            })}
+          </li>
+        ))}
+      </ul>
+    );
+  }
   return (
     <ul
       {...rest}

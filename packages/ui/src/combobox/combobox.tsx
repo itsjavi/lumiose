@@ -29,6 +29,12 @@ import { anchorName, placement, withStyle, type PlacementProps } from "../placem
 import { ComboboxContext, register, useCombobox, type ComboboxContextValue } from "./context.ts";
 import { batched } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import {
+  useVirtualOptionItem,
+  VIRTUAL_CONTROLLER,
+  VirtualOptionListContext,
+  type VirtualListRegistration,
+} from "../virtualizer/option-list-context.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -115,6 +121,11 @@ export interface ComboboxRootProps<Multiple extends boolean | undefined = false>
    * ignoring case and accents, or `"none"` to filter them yourself (async options).
    */
   filter?: ComboboxFilter;
+  /**
+   * Resolves a selected value's display label when its option is not currently mounted (for
+   * example, when scrolled out of a `VirtualList` or `VirtualGrid`).
+   */
+  getItemLabel?: (value: string) => string | undefined;
   /** The other parts: `Label`, `Input`, the buttons, `Chips`, and the `List` or `Popup`. */
   children?: JSX.Element;
 }
@@ -205,6 +216,7 @@ function Root<Multiple extends boolean | undefined = false>({
   required,
   disabled,
   filter,
+  getItemLabel,
   children,
   ...rest
 }: ComboboxRootProps<Multiple>) {
@@ -246,6 +258,10 @@ function Root<Multiple extends boolean | undefined = false>({
     const element = host();
     const wanted = open;
     if (element?.isConnected && wanted !== undefined) element.open = wanted;
+  });
+  effect(() => {
+    const element = host();
+    if (element?.isConnected) element.getItemLabel = getItemLabel;
   });
   // A form reset puts the selection back without a `change`: it is reported (TASK-435).
   onFormReset(
@@ -410,6 +426,24 @@ function List({
 }: ComboboxListProps) {
   const combobox = useCombobox();
   const field = useField();
+  const listEl = ref<HTMLElement>();
+  const virtual = signal<VirtualListRegistration | undefined>(undefined);
+  effect(() => {
+    const el = listEl() as (HTMLElement & { [VIRTUAL_CONTROLLER]?: unknown }) | undefined;
+    const reg = virtual();
+    if (!el) return;
+    if (reg) el[VIRTUAL_CONTROLLER] = reg.controller;
+    else delete el[VIRTUAL_CONTROLLER];
+  });
+  const virtualCtx = {
+    scroller: () => listEl() ?? null,
+    register: (registration: VirtualListRegistration) => {
+      virtual.set(registration);
+      return () => {
+        if (virtual() === registration) virtual.set(undefined);
+      };
+    },
+  };
   // The listbox is the popover unless a Popup holds it. A function, so the placement and `style`
   // follow the props (TASK-477).
   const popover = () =>
@@ -424,8 +458,10 @@ function List({
             "start",
           ),
         };
+  const isGrid = () => virtual()?.mode === "grid";
   return (
     <div
+      ref={listEl}
       // Named by the Label, or in a field by the field's (TASK-454, L32).
       aria-labelledby={
         combobox.labels() > 0 ? (combobox.labelId ?? `${combobox.id}-label`) : labelledBy(field)
@@ -433,22 +469,32 @@ function List({
       {...rest}
       {...popover()}
       id={`${combobox.id}-list`}
-      role="listbox"
+      role={isGrid() ? "grid" : "listbox"}
+      data-virtual={virtual() ? "" : undefined}
+      data-virtual-grid={isGrid() ? "" : undefined}
+      aria-rowcount={isGrid() ? virtual()!.rows() : undefined}
+      aria-colcount={isGrid() ? virtual()!.columns() : undefined}
       aria-multiselectable={combobox.multiple() || undefined}
     >
-      {children}
+      <VirtualOptionListContext value={virtualCtx}>{children}</VirtualOptionListContext>
     </div>
   );
 }
 
 function Item({ children, value, label, disabled, ...rest }: ComboboxItemProps) {
   const combobox = useCombobox();
+  const virtualItem = useVirtualOptionItem();
+  const isGrid = () => virtualItem?.mode === "grid";
   return (
     <div
       {...rest}
       // Nothing points at an option before the script highlights it: a caller's `id` names it.
       id={rest.id ?? `${combobox.id}-option-${fragment(value)}`}
-      role="option"
+      role={isGrid() ? "gridcell" : "option"}
+      data-index={virtualItem ? virtualItem.index() : undefined}
+      aria-setsize={virtualItem && !isGrid() ? virtualItem.count() : undefined}
+      aria-posinset={virtualItem && !isGrid() ? virtualItem.index() + 1 : undefined}
+      aria-colindex={virtualItem && isGrid() ? virtualItem.colIndex?.() : undefined}
       data-value={value}
       data-label={label}
       // An Autocomplete selects nothing: its options carry no `aria-selected` (TASK-454, L32).

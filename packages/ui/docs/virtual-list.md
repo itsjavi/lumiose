@@ -114,7 +114,11 @@ reaches them with `:deep()`, as in `.people :deep(li)`. The content you render i
 The rows are in DOM order, so Tab moves through them, and the browser scrolls the next one into
 view. A focused row stays rendered while the list scrolls away from it (`keepFocused`, on by default for placed rows, decision-84), so focus
 never falls back to the page. Rows are keyed by the record: a row's focus, typed text or toggled
-state stays with its record when items are added, removed, reordered or fetched again.
+state stays with its record when items are added, removed, reordered or fetched again. Inside
+`Combobox.List`, `Autocomplete.List`, or `Command.List`, the list registers itself automatically
+for `scrollToIndex`, `PageUp`/`PageDown`/`Home`/`End`, active-item pinning (so
+`aria-activedescendant` stays mounted), and `aria-setsize`/`aria-posinset` reflecting the full
+filtered dataset (use `filter="none"` / `mode="none"` for 10,000+ items).
 
 ## Without JavaScript
 

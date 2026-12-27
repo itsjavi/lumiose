@@ -12,8 +12,9 @@
 
 import { moved, openLayer } from "../layer/layer.ts";
 import { anchoring, place } from "../placement/place.ts";
+import type { VirtualOptionController } from "../virtualizer/option-list-context.ts";
 
-const ITEM = "[role=option]";
+const ITEM = "[role=option], [role=gridcell]";
 const GROUP = "[role=group]";
 
 export type CommandFilterMode = "contains" | "startsWith" | "none";
@@ -87,15 +88,23 @@ export class CommandElement extends HTMLElement {
   #syncing = false;
   /** Remembered trigger for returning focus when a popover closes from inside. */
   #outside: Element | undefined;
+  /** Pending animation frame for applying highlight after virtualized scroll/mount. */
+  #syncFrame = 0;
+
+  /** Virtualized option controller attached by VirtualList / VirtualGrid, when present. */
+  #virtual(): VirtualOptionController | undefined {
+    const list = this.list as (HTMLElement & { __luVirtual?: VirtualOptionController }) | null;
+    return list?.hasAttribute("data-virtual") ? list.__luVirtual : undefined;
+  }
 
   /** The search input (`input[role=combobox]`). */
   get input(): HTMLInputElement | null {
     return this.#owned<HTMLInputElement>("input[role=combobox]");
   }
 
-  /** The listbox (`[role=listbox]`). */
+  /** The listbox (`[role=listbox]` or `[role=grid]` when virtualized). */
   get list(): HTMLElement | null {
-    return this.#owned<HTMLElement>("[role=listbox]");
+    return this.#owned<HTMLElement>("[role=listbox], [role=grid]");
   }
 
   /** The popover around the command content in popover mode, if any. */
@@ -186,6 +195,8 @@ export class CommandElement extends HTMLElement {
     this.removeEventListener("click", this, true);
     this.removeEventListener("toggle", this, true);
     this.#observer?.disconnect();
+    cancelAnimationFrame(this.#syncFrame);
+    this.#syncFrame = 0;
     this.#follow(false);
     this.#release?.();
     this.#release = undefined;
@@ -291,6 +302,9 @@ export class CommandElement extends HTMLElement {
   }
 
   #filter(query: string): void {
+    const mode = (this.getAttribute("filter") ?? "contains") as CommandFilterMode;
+    // Fast path for virtualized lists filtered externally: avoid scanning 10k+ items or DOM.
+    if (this.#virtual() && !this.#filterFn && mode === "none") return;
     const items = this.#items();
     for (const item of items) item.hidden = !this.#matches(item, query);
 
@@ -342,17 +356,75 @@ export class CommandElement extends HTMLElement {
     }
     item.setAttribute("data-highlighted", "");
     input?.setAttribute("aria-activedescendant", item.id);
-    item.scrollIntoView?.({ block: "nearest" });
+    if (!this.#virtual()) item.scrollIntoView?.({ block: "nearest" });
+  }
+
+  #highlightVirtual(index: number, scroll = true): void {
+    const virtual = this.#virtual();
+    if (!virtual) return;
+    const count = virtual.count();
+    if (count === 0) {
+      virtual.setActive(-1);
+      this.#highlight(undefined);
+      return;
+    }
+    const clamped = Math.max(0, Math.min(count - 1, index));
+    virtual.setActive(clamped);
+    if (scroll) virtual.scrollToIndex(clamped);
+    const immediate = virtual.elementAt(clamped);
+    if (immediate) this.#highlight(immediate);
+    else {
+      queueMicrotask(() => {
+        if (virtual.activeIndex() === clamped) {
+          const el = virtual.elementAt(clamped);
+          if (el) this.#highlight(el);
+        }
+      });
+      cancelAnimationFrame(this.#syncFrame);
+      this.#syncFrame = requestAnimationFrame(() => {
+        this.#syncFrame = 0;
+        const el = virtual.elementAt(clamped);
+        if (el) this.#highlight(el);
+      });
+    }
   }
 
   #ensureHighlight(force: boolean): void {
     if (!force || this.#isDisabled()) return;
+    const virtual = this.#virtual();
+    if (virtual) {
+      const count = virtual.count();
+      if (count === 0) {
+        virtual.setActive(-1);
+        this.#highlight(undefined);
+        return;
+      }
+      const current = virtual.activeIndex();
+      this.#highlightVirtual(current >= 0 && current < count ? current : 0, false);
+      return;
+    }
     const current = this.#highlighted();
     if (current && !current.hidden && !isDisabled(current) && current.isConnected) return;
     this.#highlight(this.#reachable()[0]);
   }
 
   #move(delta: 1 | -1): void {
+    const virtual = this.#virtual();
+    if (virtual) {
+      const count = virtual.count();
+      if (count === 0) {
+        this.#highlightVirtual(-1);
+        return;
+      }
+      const step = delta * Math.max(1, virtual.columns());
+      const index = virtual.activeIndex();
+      let next: number;
+      if (index === -1) next = delta === 1 ? 0 : count - 1;
+      else if (this.loop) next = (index + step + count) % count;
+      else next = Math.min(Math.max(index + step, 0), count - 1);
+      this.#highlightVirtual(next);
+      return;
+    }
     const reachable = this.#reachable();
     if (reachable.length === 0) {
       this.#highlight(undefined);
@@ -463,6 +535,12 @@ export class CommandElement extends HTMLElement {
 
   #onInput(event?: InputEvent): void {
     if (event?.isComposing || this.#isDisabled()) return;
+    const virtual = this.#virtual();
+    if (virtual && !this.#filterFn && this.getAttribute("filter") === "none") {
+      // External filter: jump active index back to 0 and let the dataset update drive DOM.
+      this.#highlightVirtual(virtual.count() > 0 ? 0 : -1, true);
+      return;
+    }
     this.#filter(this.value);
     this.#ensureHighlight(true);
   }
@@ -506,6 +584,13 @@ export class CommandElement extends HTMLElement {
         this.#move(-1);
         return;
       case "Home": {
+        const virtual = this.#virtual();
+        if (virtual) {
+          if (virtual.count() === 0) return;
+          event.preventDefault();
+          this.#highlightVirtual(0);
+          return;
+        }
         const first = this.#reachable()[0];
         if (!first) return;
         event.preventDefault();
@@ -513,10 +598,48 @@ export class CommandElement extends HTMLElement {
         return;
       }
       case "End": {
+        const virtual = this.#virtual();
+        if (virtual) {
+          const count = virtual.count();
+          if (count === 0) return;
+          event.preventDefault();
+          this.#highlightVirtual(count - 1);
+          return;
+        }
         const last = this.#reachable().at(-1);
         if (!last) return;
         event.preventDefault();
         this.#highlight(last);
+        return;
+      }
+      case "PageUp":
+      case "PageDown": {
+        const virtual = this.#virtual();
+        if (!virtual) return;
+        const count = virtual.count();
+        if (count === 0) return;
+        event.preventDefault();
+        const step = virtual.pageSize() * Math.max(1, virtual.columns());
+        const current = virtual.activeIndex() >= 0 ? virtual.activeIndex() : 0;
+        this.#highlightVirtual(event.key === "PageDown" ? current + step : current - step);
+        return;
+      }
+      case "ArrowLeft":
+      case "ArrowRight": {
+        const virtual = this.#virtual();
+        if (virtual?.mode !== "grid") return;
+        const input = this.input!;
+        const isLeft = event.key === "ArrowLeft";
+        const atEdge = isLeft
+          ? input.selectionStart === 0 && input.selectionEnd === 0
+          : input.selectionStart === input.value.length &&
+            input.selectionEnd === input.value.length;
+        if (input.value !== "" && !atEdge && !event.altKey) return;
+        const count = virtual.count();
+        if (count === 0) return;
+        event.preventDefault();
+        const current = virtual.activeIndex() >= 0 ? virtual.activeIndex() : 0;
+        this.#highlightVirtual(isLeft ? current - 1 : current + 1);
         return;
       }
       case "Enter": {
@@ -602,6 +725,24 @@ export class CommandElement extends HTMLElement {
     const list = this.list;
     if (!list || !records.some((r) => list.contains(r.target))) return;
     if (this.#syncing) return;
+    const virtual = this.#virtual();
+    if (virtual && !this.#filterFn && this.getAttribute("filter") === "none") {
+      // Fast path: skip #filter() DOM rescans during virtualized scroll window churn.
+      if (this.open || this.#activeOrFocused()) {
+        const count = virtual.count();
+        const current = virtual.activeIndex();
+        if (count === 0) {
+          virtual.setActive(-1);
+          this.#highlight(undefined);
+        } else if (current >= 0 && current < count) {
+          const el = virtual.elementAt(current);
+          if (el) this.#highlight(el);
+        } else {
+          this.#highlightVirtual(0, false);
+        }
+      }
+      return;
+    }
     this.#syncing = true;
     try {
       this.#filter(this.value);

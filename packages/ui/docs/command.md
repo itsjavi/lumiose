@@ -219,6 +219,8 @@ hidden.
 | Typing                | Filters items by `label`, `value`, and `keywords`, hides empty groups, and highlights the first enabled match.  |
 | Arrow Down / Arrow Up | Moves highlight across enabled visible items (wraps when `loop` is `true`).                                     |
 | Home / End            | Moves highlight to the first or last enabled visible item.                                                      |
+| Page Down / Page Up   | With `VirtualList` or `VirtualGrid`, jumps by a page of rows.                                                   |
+| Arrow Left / Right    | With `VirtualGrid` (when input is empty, caret is at the edge, or `Alt` is held), moves between columns.        |
 | Enter                 | Activates the highlighted item or link (clicks it and runs `onSelect`).                                         |
 | Escape                | Popover mode: closes popup and returns focus to `Trigger`. Inline/Dialog: clears non-empty query, else bubbles. |
 | Tab                   | Popover mode: closes popup and moves focus onward.                                                              |

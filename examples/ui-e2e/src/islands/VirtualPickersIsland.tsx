@@ -1,0 +1,99 @@
+import { Autocomplete, Combobox, Command, VirtualGrid, VirtualList } from "@lumiose/ui";
+import { signal } from "lumiose";
+
+interface Entry {
+  id: string;
+  label: string;
+}
+
+const ITEMS: Entry[] = Array.from({ length: 10_000 }, (_, i) => ({
+  id: `item-${i}`,
+  label: `Option ${i}`,
+}));
+
+const BY_ID = new Map(ITEMS.map((item) => [item.id, item.label]));
+
+const filterItems = (query: string) => {
+  const q = query.trim().toLowerCase();
+  return q ? ITEMS.filter((item) => item.label.toLowerCase().includes(q)) : ITEMS;
+};
+
+export function VirtualPickersIsland() {
+  const selected = signal("item-9500");
+  const comboQuery = signal("");
+  const autoQuery = signal("");
+  const cmdQuery = signal("");
+  const cmdLast = signal("none");
+
+  const comboItems = () => filterItems(comboQuery());
+  const autoItems = () => filterItems(autoQuery());
+  const cmdItems = () => filterItems(cmdQuery());
+
+  return (
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      <section aria-labelledby="vp-combo">
+        <h2 id="vp-combo">Combobox + VirtualList (10,000)</h2>
+        <Combobox.Root
+          class="lu-combobox"
+          bind:value={selected}
+          filter="none"
+          getItemLabel={(value) => BY_ID.get(value)}
+        >
+          <Combobox.Label>Virtualized option</Combobox.Label>
+          <Combobox.Input
+            placeholder="Search 10,000…"
+            on:input={(event: Event) => {
+              const target = event.target as HTMLInputElement;
+              comboQuery.set(target.value);
+            }}
+          />
+          <Combobox.Trigger aria-label="Toggle options" />
+          <Combobox.List>
+            <VirtualList items={comboItems()} itemKey={(item) => item.id} size={32} initial={12}>
+              {(row) => <Combobox.Item value={row.item.id}>{row.item.label}</Combobox.Item>}
+            </VirtualList>
+          </Combobox.List>
+        </Combobox.Root>
+        <p data-testid="combo-value">selected={selected()}</p>
+      </section>
+
+      <section aria-labelledby="vp-cmd">
+        <h2 id="vp-cmd">Command + VirtualGrid (4 columns)</h2>
+        <Command.Root
+          class="lu-command"
+          filter="none"
+          bind:value={cmdQuery}
+          onSelect={(value) => cmdLast.set(value)}
+        >
+          <Command.Input placeholder="Filter grid…" aria-label="Filter grid commands" />
+          <Command.List aria-label="Grid commands">
+            <VirtualGrid
+              items={cmdItems().slice(0, 200)}
+              itemKey={(item) => item.id}
+              columns={4}
+              size={36}
+              initial={16}
+            >
+              {(cell) => <Command.Item value={cell.item.id}>{cell.item.label}</Command.Item>}
+            </VirtualGrid>
+          </Command.List>
+          <Command.Empty>No matches.</Command.Empty>
+        </Command.Root>
+        <p data-testid="cmd-last">last={cmdLast()}</p>
+      </section>
+
+      <section aria-labelledby="vp-auto">
+        <h2 id="vp-auto">Autocomplete + VirtualList (10,000)</h2>
+        <Autocomplete.Root class="lu-combobox" mode="none" bind:value={autoQuery}>
+          <Autocomplete.Label>Virtualized search</Autocomplete.Label>
+          <Autocomplete.Input placeholder="Type to filter…" />
+          <Autocomplete.List>
+            <VirtualList items={autoItems()} itemKey={(item) => item.id} size={32} initial={12}>
+              {(row) => <Autocomplete.Item value={row.item.id}>{row.item.label}</Autocomplete.Item>}
+            </VirtualList>
+          </Autocomplete.List>
+        </Autocomplete.Root>
+      </section>
+    </div>
+  );
+}

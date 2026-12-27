@@ -1,0 +1,12 @@
+import { Title } from "lumiose";
+import { VirtualPickersIsland } from "../../islands/VirtualPickersIsland.tsx";
+
+export default function VirtualPickersPage() {
+  return (
+    <>
+      <Title>Virtual Pickers</Title>
+      <h1>Virtualized pickers (10,000 items)</h1>
+      <VirtualPickersIsland client:load />
+    </>
+  );
+}

@@ -121,7 +121,8 @@ export default function Home() {
         <li>
           <a href="/virtualizer/components">Virtual List and Table</a>, Virtual Grid (
           <a href="/virtualizer/components/cells">cells</a>,{" "}
-          <a href="/virtualizer/components/cards">measured cards</a>)
+          <a href="/virtualizer/components/cards">measured cards</a>),{" "}
+          <a href="/virtual-pickers">virtual pickers</a>
         </li>
       </ul>
     </article>
