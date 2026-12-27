@@ -77,6 +77,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-skeleton`        | `<div aria-hidden="true">`                     | Loading placeholder; `data-shape="circle"`, pulses only when motion is allowed              |
 | `lu-breadcrumb`      | `Breadcrumb.Root`                              | A wrapping trail of links, current page in full weight, RTL-mirrored chevron separators     |
 | `lu-pagination`      | `Pagination.Root`                              | A wrapping row of 36px page controls, inverted current page, RTL-mirrored prev/next icons   |
+| `lu-command`         | `Command.Root`                                 | Inline list, popover launcher, or nested inside `.lu-dialog` using the shared item contract |
 
 Its colours and radius are custom properties with shadcn/ui's names and a `--lu-` prefix:
 

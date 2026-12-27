@@ -365,3 +365,23 @@ export type {
   FileUploadRootProps,
   FileUploadTriggerProps,
 } from "./file-upload/file-upload.tsx";
+export { Command } from "./command/command.tsx";
+export type {
+  CommandEmptyProps,
+  CommandFilter,
+  CommandFilterFn,
+  CommandFilterItem,
+  CommandFilterMode,
+  CommandGroupLabelProps,
+  CommandGroupProps,
+  CommandInputProps,
+  CommandItemProps,
+  CommandLinkItemProps,
+  CommandListProps,
+  CommandPopupProps,
+  CommandRootProps,
+  CommandSeparatorProps,
+  CommandShortcutProps,
+  CommandStatusProps,
+  CommandTriggerProps,
+} from "./command/command.tsx";

@@ -282,6 +282,12 @@ const COMPONENTS: Component[] = [
     scripts: ["file-upload/file-upload.script.ts"],
     css: "file-upload/file-upload.css",
   },
+  {
+    name: "command",
+    module: "command/command.tsx",
+    scripts: ["command/command.script.ts"],
+    css: "command/command.css",
+  },
 ];
 
 const CLIENT_SCRIPT = /\?client$/;

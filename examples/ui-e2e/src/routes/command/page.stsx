@@ -1,0 +1,54 @@
+import { Command } from "@lumiose/ui";
+import { Title } from "lumiose";
+
+// Server-rendered Command fixture: inline list and popover-triggered launcher without an island.
+export default function CommandPage() {
+  return (
+    <>
+      <Title>Command</Title>
+      <h1>Command</h1>
+      <div class="grid">
+        <section aria-labelledby="inline-heading">
+          <h2 id="inline-heading">Inline</h2>
+          <Command.Root class="lu-command" data-testid="inline-command">
+            <Command.Input placeholder="Filter commands…" aria-label="Filter commands" />
+            <Command.List aria-label="Inline commands">
+              <Command.Group>
+                <Command.GroupLabel>Files</Command.GroupLabel>
+                <Command.Item value="new-file" keywords={["create", "blank"]}>
+                  New file
+                  <Command.Shortcut>⌘N</Command.Shortcut>
+                </Command.Item>
+                <Command.Item value="archive" disabled>
+                  Archive
+                </Command.Item>
+              </Command.Group>
+              <Command.Separator />
+              <Command.Group>
+                <Command.GroupLabel>Navigate</Command.GroupLabel>
+                <Command.LinkItem href="/dialog">Dialog fixture</Command.LinkItem>
+                <Command.LinkItem href="/combobox">Combobox fixture</Command.LinkItem>
+              </Command.Group>
+            </Command.List>
+            <Command.Empty>No matching commands.</Command.Empty>
+          </Command.Root>
+        </section>
+
+        <section aria-labelledby="popover-heading">
+          <h2 id="popover-heading">Popover</h2>
+          <Command.Root class="lu-command" data-testid="popover-command">
+            <Command.Trigger class="lu-button">Actions…</Command.Trigger>
+            <Command.Popup>
+              <Command.Input placeholder="Jump to…" aria-label="Jump to action" />
+              <Command.List aria-label="Popover actions">
+                <Command.Item value="copy">Copy link</Command.Item>
+                <Command.Item value="share">Share</Command.Item>
+              </Command.List>
+              <Command.Empty>No matches.</Command.Empty>
+            </Command.Popup>
+          </Command.Root>
+        </section>
+      </div>
+    </>
+  );
+}

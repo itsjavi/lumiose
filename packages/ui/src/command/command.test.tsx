@@ -1,0 +1,131 @@
+import { renderToString } from "lumiose/server";
+import { describe, expect, it } from "vitest";
+import { Command } from "./command.tsx";
+
+describe("Command (SSR)", () => {
+  it("renders inline mode with ARIA wiring, groups, keywords, shortcuts, and empty state", async () => {
+    const html = await renderToString(() => (
+      <Command.Root class="lu-command" defaultValue="fi">
+        <Command.Input placeholder="Filter…" aria-label="Filter commands" />
+        <Command.List aria-label="Commands">
+          <Command.Group>
+            <Command.GroupLabel>Files</Command.GroupLabel>
+            <Command.Item value="new" keywords={["create", "blank"]}>
+              New file
+              <Command.Shortcut>⌘N</Command.Shortcut>
+            </Command.Item>
+            <Command.LinkItem href="/settings" keywords={["prefs"]}>
+              Settings
+            </Command.LinkItem>
+            <Command.Item value="delete" disabled>
+              Delete
+            </Command.Item>
+          </Command.Group>
+          <Command.Separator />
+          <Command.Status>3 items</Command.Status>
+        </Command.List>
+        <Command.Empty>No results.</Command.Empty>
+      </Command.Root>
+    ));
+
+    expect(html).toContain("<lu-command");
+    expect(html).toContain('role="combobox"');
+    expect(html).toContain('aria-autocomplete="list"');
+    expect(html).toContain('aria-expanded="true"');
+    expect(html).toContain('value="fi"');
+    expect(html).toContain('role="listbox"');
+    expect(html).toContain('role="group"');
+    expect(html).toContain("aria-labelledby=");
+    expect(html).toContain('role="presentation"');
+    expect(html).toContain('data-keywords="create\nblank"');
+    expect(html).toContain('data-shortcut=""');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain('role="option"');
+    expect(html).toContain('href="/settings"');
+    expect(html).toContain('tabindex="-1"');
+    expect(html).toContain('data-value="/settings"');
+    expect(html).toContain('aria-disabled="true"');
+    expect(html).toContain('data-separator=""');
+    expect(html).toMatch(/<div[^>]*id="[^"]*-empty"[^>]*role="status"[^>]*hidden/);
+  });
+
+  it("renders popover-triggered mode with progressive popovertarget and anchor wiring", async () => {
+    const html = await renderToString(() => (
+      <Command.Root class="lu-command">
+        <Command.Trigger class="lu-button">Actions</Command.Trigger>
+        <Command.Popup side="bottom" align="end" sideOffset={8}>
+          <Command.Input aria-label="Search actions" />
+          <Command.List aria-label="Actions">
+            <Command.Item value="copy">Copy</Command.Item>
+          </Command.List>
+        </Command.Popup>
+      </Command.Root>
+    ));
+
+    expect(html).toContain('aria-haspopup="dialog"');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain("popovertarget=");
+    expect(html).toContain("anchor-name:");
+    expect(html).toContain('popover="auto"');
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain('data-side="bottom"');
+    expect(html).toContain('data-align="end"');
+    expect(html).toContain("--lu-side-offset:8px");
+    expect(html).toContain("aria-labelledby=");
+  });
+
+  it("honors a caller id on Trigger for Popup aria-labelledby and leaves aria-label intact", async () => {
+    const html = await renderToString(() => (
+      <Command.Root>
+        <Command.Trigger id="cmd-btn">Open</Command.Trigger>
+        <Command.Popup>
+          <Command.Input aria-label="Search" />
+          <Command.List>
+            <Command.Item value="a">A</Command.Item>
+          </Command.List>
+        </Command.Popup>
+      </Command.Root>
+    ));
+    expect(html).toContain('id="cmd-btn"');
+    expect(html).toContain('aria-labelledby="cmd-btn"');
+
+    const labelled = await renderToString(() => (
+      <Command.Root>
+        <Command.Trigger>Open</Command.Trigger>
+        <Command.Popup aria-label="Quick actions">
+          <Command.Input aria-label="Search" />
+          <Command.List>
+            <Command.Item value="a">A</Command.Item>
+          </Command.List>
+        </Command.Popup>
+      </Command.Root>
+    ));
+    expect(labelled).toContain('aria-label="Quick actions"');
+    expect(labelled).not.toContain("aria-labelledby=");
+  });
+
+  it("supports filter modes and loop=false", async () => {
+    const html = await renderToString(() => (
+      <Command.Root filter="none" loop={false} disabled>
+        <Command.Input aria-label="Search" />
+        <Command.List>
+          <Command.Item value="one">One</Command.Item>
+        </Command.List>
+      </Command.Root>
+    ));
+    expect(html).toContain('filter="none"');
+    expect(html).toContain('loop="false"');
+    expect(html).toContain("disabled");
+  });
+
+  it("throws when parts are rendered outside Command.Root or GroupLabel outside Group", async () => {
+    await expect(renderToString(() => <Command.Input />)).rejects.toThrow(/<Command\.Root>/);
+    await expect(
+      renderToString(() => (
+        <Command.Root>
+          <Command.GroupLabel>Oops</Command.GroupLabel>
+        </Command.Root>
+      )),
+    ).rejects.toThrow(/<Command\.Group>/);
+  });
+});

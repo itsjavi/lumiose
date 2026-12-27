@@ -128,8 +128,9 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 | [Virtual Grid](virtual-grid.md)       | Available: cells in auto-fill columns, fixed or measured rows, in islands                 |
 | [Virtual Table](virtual-table.md)     | Available: table rows between spacer rows, with `aria-rowcount` and `aria-rowindex`       |
 | [Virtualizer](virtualizer.md)         | Available: `createVirtualizer()`, the headless primitive under the three, in islands      |
-| [Textarea](textarea.md)                         | Available: native `<textarea>`, Field/Form wiring and optional `autoResize`               |
-| [Inline Autocomplete](inline-autocomplete.md)   | Available: `<lu-inline-autocomplete>`, `@`/`/`/`$` triggers anchored to the caret         |
+| [Textarea](textarea.md)                       | Available: native `<textarea>`, Field/Form wiring and optional `autoResize`       |
+| [Inline Autocomplete](inline-autocomplete.md) | Available: `<lu-inline-autocomplete>`, `@`/`/`/`$` triggers anchored to the caret |
+| [Command](command.md)                         | Available: `<lu-command>`, inline, popover-triggered, or inside `Dialog.Popup`    |
 
 ## Ids
 
@@ -360,6 +361,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-skeleton`        | `<div aria-hidden="true">`                     | Loading placeholder; `data-shape="circle"`, pulses only when motion is allowed              |
 | `lu-breadcrumb`      | `Breadcrumb.Root`                              | A wrapping trail of links, current page in full weight, RTL-mirrored chevron separators     |
 | `lu-pagination`      | `Pagination.Root`                              | A wrapping row of 36px page controls, inverted current page, RTL-mirrored prev/next icons   |
+| `lu-command`         | `Command.Root`                                 | Inline list, popover launcher, or nested inside `.lu-dialog` using the shared item contract |
 
 Its colours and radius are custom properties with shadcn/ui's names and a `--lu-` prefix:
 
@@ -2957,6 +2959,255 @@ The element is also an API of its own, for scripts and other frameworks:
   browser, for `bind:value`, `bind:open` and async options.
 - [JSX](https://lumiose.dev/docs/concepts/jsx/): `bind:`, native events with `on:` and
   `ref`.
+
+<!-- source: command.md -->
+
+# Command
+
+> A modular, filterable command and action list with keyboard navigation, grouping, keywords, links, and shortcuts. It renders inline by default, supports a button-triggered top-layer popover (`Command.Trigger` and `Command.Popup` with `bind:open`), and composes directly inside [Dialog](dialog.md) for a modal command palette with no separate `Command.Dialog` wrapper.
+
+```ts
+import { Command } from "@lumiose/ui"; // or "@lumiose/ui/command"
+import "@lumiose/ui/command.css"; // places popover mode and keeps filtered items hidden
+import "@lumiose/ui/themes/default.css"; // optional: the default theme
+```
+
+## Anatomy
+
+```tsx
+<Command.Root>
+  <Command.Trigger /> {/* optional: popover mode */}
+  <Command.Popup>
+    {" "}
+    {/* optional: popover mode */}
+    <Command.Input />
+    <Command.List>
+      <Command.Group>
+        <Command.GroupLabel />
+        <Command.Item>
+          <Command.Shortcut />
+        </Command.Item>
+        <Command.LinkItem href="/docs" />
+      </Command.Group>
+      <Command.Separator />
+      <Command.Status />
+    </Command.List>
+    <Command.Empty />
+  </Command.Popup>
+</Command.Root>
+```
+
+| Part                  | Renders                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------ |
+| `Root`                | `<lu-command>`: owns filtering, keyboard navigation, and optional popover state      |
+| `Trigger`             | `<button popovertarget aria-haspopup="dialog">`: opens `Popup` in popover mode       |
+| `Popup`               | `<div popover role="dialog" aria-modal="false">`: anchored floating command surface  |
+| `Input`               | `<input role="combobox" aria-autocomplete="list">`: filter field that keeps focus    |
+| `List`                | `<div role="listbox">`: scrollable container for groups, items, links and separators |
+| `Group`, `GroupLabel` | `<div role="group">` labelled by its `<div role="presentation">`; auto-hides empty   |
+| `Item`                | `<div role="option" data-value>`: action item activated via Enter or click           |
+| `LinkItem`            | `<a role="option" tabindex="-1">`: navigation link item (`value` defaults to `href`) |
+| `Separator`           | `<div role="presentation">`: decorative divider; collapses next to hidden groups     |
+| `Shortcut`            | `<span aria-hidden="true">`: trailing keyboard shortcut hint inside an item          |
+| `Empty`, `Status`     | `<div role="status">`: shown when nothing matches, or for async/result messages      |
+
+## API
+
+### Command.Root
+
+| Prop                                | Type                                         | Default      |                                                                                                                      |
+| ----------------------------------- | -------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `value`                             | `string`                                     |              | Controlled search query text. Pair with `onValueChange`.                                                             |
+| `defaultValue`                      | `string`                                     |              | Initial search query text when `value` is omitted.                                                                   |
+| `onValueChange`                     | `(value: string) => void`                    |              | Called as the query changes (typing, clearing with Escape).                                                          |
+| `bind:value`                        | `Signal<string>`                             |              | Stands in for `value` and `onValueChange`.                                                                           |
+| `open`, `onOpenChange`, `bind:open` | `boolean`, `(open: boolean) => void`         |              | Control and observe popover open state in `Trigger` + `Popup` mode.                                                  |
+| `filter`                            | `"contains" \| "startsWith" \| "none" \| fn` | `"contains"` | Built-in accent-insensitive matching, `"none"` for external search, or custom `(item, query) => boolean` in islands. |
+| `loop`                              | `boolean`                                    | `true`       | Wraps Arrow navigation from the last item back to the first and vice versa.                                          |
+| `disabled`                          | `boolean`                                    | `false`      | Disables filtering, selection, and opening the popover.                                                              |
+| `onSelect`                          | `(value: string) => void`                    |              | Called when any enabled `Item` or `LinkItem` is activated, with its `value`.                                         |
+
+### Command.Popup
+
+Takes `PlacementProps` (`side`, `align`, `sideOffset`, `alignOffset`). Defaults to `side="bottom"` and `align="start"`. Without an explicit `aria-label` or `aria-labelledby`, it is labelled by `Command.Trigger`.
+
+### Command.Item and Command.LinkItem
+
+| Prop            | Type                      | Default |                                                                                              |
+| --------------- | ------------------------- | ------- | -------------------------------------------------------------------------------------------- |
+| `value`         | `string`                  |         | Required on `Item`; optional on `LinkItem` (defaults to `href`). Passed to `onSelect`.       |
+| `label`         | `string`                  |         | Text matched when filtering, if different from the visible text (`Shortcut` is ignored).     |
+| `keywords`      | `readonly string[]`       |         | Additional search terms matched alongside `label` and `value`.                               |
+| `disabled`      | `boolean`                 | `false` | Sets `aria-disabled="true"`; arrows skip it and clicks/Enter do not activate it.             |
+| `closeOnSelect` | `boolean`                 | `true`  | Closes `Command.Popup` on activation in popover mode; modified link clicks always stay open. |
+| `onSelect`      | `(value: string) => void` |         | Called when this item is activated via Enter or click, with its `value`.                     |
+
+Calling `event.preventDefault()` on an `itemselect` event prevents closing the popover.
+
+## Example
+
+Inline command list with grouped actions, keywords, shortcuts, links, and live selection feedback:
+
+```tsx check
+import { Command } from "@lumiose/ui";
+import { signal } from "lumiose";
+
+export function QuickCommands() {
+  const query = signal("");
+  const last = signal("None");
+  return (
+    <div style={{ display: "grid", gap: "0.75rem", "max-inline-size": "22rem" }}>
+      <Command.Root class="lu-command" bind:value={query} onSelect={(v) => last.set(v)}>
+        <Command.Input placeholder="Type a command…" aria-label="Search commands" />
+        <Command.List aria-label="Commands">
+          <Command.Group>
+            <Command.GroupLabel>Actions</Command.GroupLabel>
+            <Command.Item value="new-file" keywords={["create", "blank"]}>
+              New file
+              <Command.Shortcut>⌘N</Command.Shortcut>
+            </Command.Item>
+            <Command.Item value="duplicate" keywords={["copy", "clone"]}>
+              Duplicate
+              <Command.Shortcut>⌘D</Command.Shortcut>
+            </Command.Item>
+            <Command.Item value="archive" disabled>
+              Archive
+            </Command.Item>
+          </Command.Group>
+          <Command.Separator />
+          <Command.Group>
+            <Command.GroupLabel>Navigate</Command.GroupLabel>
+            <Command.LinkItem href="/ui/dialog">Dialog docs</Command.LinkItem>
+            <Command.LinkItem href="/ui/combobox">Combobox docs</Command.LinkItem>
+          </Command.Group>
+        </Command.List>
+        <Command.Empty>No matching commands.</Command.Empty>
+      </Command.Root>
+      <p style={{ margin: 0 }}>Last action: {last()}</p>
+    </div>
+  );
+}
+```
+
+### Button-triggered popover mode
+
+Pair `Command.Trigger` and `Command.Popup` on `Command.Root` for a floating command launcher:
+
+```tsx check
+import { Command } from "@lumiose/ui";
+import { signal } from "lumiose";
+
+export function CommandPopover() {
+  const open = signal(false);
+  return (
+    <Command.Root class="lu-command" bind:open={open}>
+      <Command.Trigger class="lu-button">Actions…</Command.Trigger>
+      <Command.Popup>
+        <Command.Input placeholder="Jump to…" aria-label="Jump to action" />
+        <Command.List aria-label="Actions">
+          <Command.Item value="rename">Rename</Command.Item>
+          <Command.Item value="share">Share</Command.Item>
+        </Command.List>
+        <Command.Empty>No matches.</Command.Empty>
+      </Command.Popup>
+    </Command.Root>
+  );
+}
+```
+
+### Dialog palette mode (with `⌘K` / `Ctrl+K`)
+
+Compose `Command.Root` directly inside `Dialog.Popup` and wire global hotkeys in your island:
+
+```tsx check
+import { Command, Dialog } from "@lumiose/ui";
+import { onCleanup, signal } from "lumiose";
+
+export function CommandPalette() {
+  const open = signal(false);
+  const onKeyDown = (event: KeyboardEvent) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      open.update((v) => !v);
+    }
+  };
+  if (typeof document !== "undefined") {
+    document.addEventListener("keydown", onKeyDown);
+    onCleanup(() => document.removeEventListener("keydown", onKeyDown));
+  }
+  return (
+    <Dialog.Root bind:open={open}>
+      <Dialog.Trigger class="lu-button">Command palette (⌘K)</Dialog.Trigger>
+      <Dialog.Popup class="lu-dialog">
+        <Dialog.Title
+          style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden" }}
+        >
+          Command palette
+        </Dialog.Title>
+        <Command.Root class="lu-command" onSelect={() => open.set(false)}>
+          <Command.Input placeholder="Search commands…" aria-label="Search commands" autofocus />
+          <Command.List aria-label="Commands">
+            <Command.Group>
+              <Command.GroupLabel>Pages</Command.GroupLabel>
+              <Command.LinkItem href="/ui">UI Gallery</Command.LinkItem>
+              <Command.LinkItem href="/ui/theming">Theming</Command.LinkItem>
+            </Command.Group>
+          </Command.List>
+          <Command.Empty>No results found.</Command.Empty>
+        </Command.Root>
+      </Dialog.Popup>
+    </Dialog.Root>
+  );
+}
+```
+
+## Styling
+
+**With the default theme**, add `class="lu-command"` on `Command.Root`. Items, group labels,
+separators, disabled dimming, inverted highlight, and the popup frame reuse the shared
+selectable-item contract from [Theming](theming.md) alongside `Menu`, `Select`, and `Combobox` (no
+leading checkmark gutter). Placed directly inside `.lu-dialog`, the command list drops its outer
+border so the dialog supplies the single frame.
+
+**With your own CSS**, style parts through `class` and state attributes: `[data-highlighted]` and
+`[aria-disabled="true"]` on items, `[aria-expanded]` on `Trigger`, `:popover-open`, `[data-side]`,
+and `[data-align]` on `Popup`, and `[hidden]` on filtered items, groups, separators, and `Empty`.
+
+`@lumiose/ui/command.css` handles layout, popover anchor placement, and keeping `[hidden]` parts
+hidden.
+
+## Keyboard and focus
+
+| Key                   | Does                                                                                                            |
+| --------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Typing                | Filters items by `label`, `value`, and `keywords`, hides empty groups, and highlights the first enabled match.  |
+| Arrow Down / Arrow Up | Moves highlight across enabled visible items (wraps when `loop` is `true`).                                     |
+| Home / End            | Moves highlight to the first or last enabled visible item.                                                      |
+| Enter                 | Activates the highlighted item or link (clicks it and runs `onSelect`).                                         |
+| Escape                | Popover mode: closes popup and returns focus to `Trigger`. Inline/Dialog: clears non-empty query, else bubbles. |
+| Tab                   | Popover mode: closes popup and moves focus onward.                                                              |
+
+Focus stays in `Command.Input` while `aria-activedescendant` tracks the highlighted option. In
+inline mode, leaving the input clears the highlight so focus is never falsely indicated.
+
+## Without JavaScript
+
+In popover mode, `Command.Trigger` opens `Command.Popup` through native `popovertarget` and
+`popover="auto"`. In all modes, `Command.LinkItem` renders a real `<a href>` link that navigates
+without JavaScript. Filtering, keyboard highlight navigation, custom `filter` predicates, and
+`onSelect` run through `<lu-command>`'s client script.
+
+## Browser support
+
+Inline and dialog modes work in every modern browser. Popover mode uses the Popover API and CSS
+anchor positioning where available, with `@lumiose/ui`'s placement script fallback elsewhere.
+
+## Related
+
+- [Combobox](combobox.md): single- and multi-value selection backed by form state.
+- [Dialog](dialog.md): modal container for composing a command palette.
+- [Input Group](input-group.md): wrap `Command.Input` with icons or shortcut hints in one frame.
+- [Menu](menu.md): non-searchable action menus and submenus.
 
 <!-- source: context-menu.md -->
 

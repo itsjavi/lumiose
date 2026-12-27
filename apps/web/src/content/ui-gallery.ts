@@ -53,6 +53,7 @@ const COMPONENT_CATEGORIES: Readonly<Record<string, GalleryCategory>> = {
   toggle: "inputs",
   "toggle-group": "inputs",
   "context-menu": "overlays",
+  command: "overlays",
   dialog: "overlays",
   drawer: "overlays",
   menu: "overlays",

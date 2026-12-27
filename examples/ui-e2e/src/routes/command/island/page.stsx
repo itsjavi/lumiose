@@ -1,0 +1,12 @@
+import { Title } from "lumiose";
+import { CommandIsland } from "../../../islands/CommandIsland.tsx";
+
+export default function CommandIslandPage() {
+  return (
+    <>
+      <Title>Command (island)</Title>
+      <h1>Command (island)</h1>
+      <CommandIsland client:load />
+    </>
+  );
+}

@@ -1,0 +1,37 @@
+/*
+ * The CSS Command needs to work, and nothing else (decision-62): `lu-command` stays structural,
+ * popover mode uses the shared placement rules (its `data-side` and `data-align`,
+ * `--lu-side-offset` and `--lu-align-offset`, with flips), and filtered items, groups and the
+ * empty state stay hidden whatever `display` a theme gives them. Sits in the `lu.core` layer, so
+ * any app CSS wins.
+ */
+@layer lu.core, lu.theme;
+@import "../placement/placement.css";
+
+@layer lu.core {
+  lu-command {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-inline-size: 0;
+  }
+  lu-command:has(> [popover]) {
+    display: contents;
+  }
+  lu-command [hidden] {
+    display: none !important;
+  }
+  lu-command [popover]:popover-open {
+    display: flex;
+    flex-direction: column;
+  }
+  lu-command [role="listbox"] {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+  }
+  lu-command [role="option"] {
+    display: flex;
+    align-items: center;
+  }
+}
