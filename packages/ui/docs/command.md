@@ -197,6 +197,143 @@ export function CommandPalette() {
 }
 ```
 
+### Virtualized list palette (inline and dialog)
+
+Compose `VirtualList` inside `Command.List` with `filter="none"` to search thousands of actions
+smoothly both inline and inside `Dialog.Popup`:
+
+```tsx check
+import { Command, Dialog, VirtualList } from "@lumiose/ui";
+import { signal } from "lumiose";
+
+const COMMANDS = Array.from({ length: 1_000 }, (_, i) => ({
+  id: `cmd-${i}`,
+  label: `Action ${i + 1}`,
+}));
+
+export function VirtualCommandPalette() {
+  const query = signal("");
+  const last = signal("none");
+  const open = signal(false);
+  const filtered = () => {
+    const q = query().trim().toLowerCase();
+    return q ? COMMANDS.filter((c) => c.label.toLowerCase().includes(q)) : COMMANDS;
+  };
+  return (
+    <div style={{ display: "grid", gap: "0.75rem", "max-inline-size": "22rem" }}>
+      <Command.Root
+        class="lu-command"
+        filter="none"
+        bind:value={query}
+        onSelect={(v) => last.set(v)}
+      >
+        <Command.Input placeholder="Search 1,000 actions…" aria-label="Search actions" />
+        <Command.List aria-label="Actions">
+          <VirtualList items={filtered()} itemKey={(item) => item.id} size={32} initial={12}>
+            {(row) => <Command.Item value={row.item.id}>{row.item.label}</Command.Item>}
+          </VirtualList>
+        </Command.List>
+        <Command.Empty>No actions match.</Command.Empty>
+      </Command.Root>
+      <Dialog.Root bind:open={open}>
+        <Dialog.Trigger class="lu-button" style={{ "justify-self": "start" }}>
+          Open in dialog
+        </Dialog.Trigger>
+        <Dialog.Popup class="lu-dialog">
+          <Dialog.Title
+            style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden" }}
+          >
+            Search actions
+          </Dialog.Title>
+          <Command.Root
+            class="lu-command"
+            filter="none"
+            bind:value={query}
+            onSelect={(v) => {
+              last.set(v);
+              open.set(false);
+            }}
+          >
+            <Command.Input
+              placeholder="Search 1,000 actions…"
+              aria-label="Dialog action search"
+              autofocus
+            />
+            <Command.List aria-label="Dialog actions">
+              <VirtualList items={filtered()} itemKey={(item) => item.id} size={32} initial={12}>
+                {(row) => <Command.Item value={row.item.id}>{row.item.label}</Command.Item>}
+              </VirtualList>
+            </Command.List>
+            <Command.Empty>No actions match.</Command.Empty>
+          </Command.Root>
+        </Dialog.Popup>
+      </Dialog.Root>
+      <p style={{ margin: 0 }}>Last action: {last()}</p>
+    </div>
+  );
+}
+```
+
+### Virtualized grid picker
+
+Compose `VirtualGrid` inside `Command.List` with `filter="none"` for a searchable 2D swatch or
+token picker with full grid ARIA and arrow-key navigation:
+
+```tsx check
+import { Command, VirtualGrid } from "@lumiose/ui";
+import { signal } from "lumiose";
+
+const SHADES = Array.from({ length: 120 }, (_, i) => {
+  const pct = Math.round((i / 119) * 100);
+  return { id: `gray-${pct}-${i}`, label: `G${i + 1}`, tone: `${pct}%` };
+});
+
+export function VirtualSwatchGrid() {
+  const query = signal("");
+  const chosen = signal("none");
+  const filtered = () => {
+    const q = query().trim().toLowerCase();
+    return q
+      ? SHADES.filter((s) => s.label.toLowerCase().includes(q) || s.tone.includes(q))
+      : SHADES;
+  };
+  return (
+    <div style={{ display: "grid", gap: "0.75rem", "max-inline-size": "20rem" }}>
+      <Command.Root
+        class="lu-command"
+        filter="none"
+        bind:value={query}
+        onSelect={(v) => chosen.set(v)}
+      >
+        <Command.Input placeholder="Filter swatches…" aria-label="Filter swatches" />
+        <Command.List aria-label="Grey swatches">
+          <VirtualGrid
+            items={filtered()}
+            itemKey={(item) => item.id}
+            columns={4}
+            size={40}
+            gap={4}
+            initial={16}
+          >
+            {(cell) => (
+              <Command.Item
+                value={cell.item.id}
+                label={cell.item.label}
+                style={{ "justify-content": "center", "inline-size": "100%", "block-size": "100%" }}
+              >
+                {cell.item.label}
+              </Command.Item>
+            )}
+          </VirtualGrid>
+        </Command.List>
+        <Command.Empty>No swatches match.</Command.Empty>
+      </Command.Root>
+      <p style={{ margin: 0 }}>Selected swatch: {chosen()}</p>
+    </div>
+  );
+}
+```
+
 ## Styling
 
 **With the default theme**, add `class="lu-command"` on `Command.Root`. Items, group labels,

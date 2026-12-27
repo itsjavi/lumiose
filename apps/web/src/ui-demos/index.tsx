@@ -17,9 +17,12 @@ import { RecoveryKeys } from "./collapsible-1.tsx";
 import { AdvancedOptions } from "./collapsible-2.tsx";
 import { CityField } from "./combobox-1.tsx";
 import { TagPicker } from "./combobox-2.tsx";
+import { VirtualCityPicker } from "./combobox-3.tsx";
 import { QuickCommands } from "./command-1.tsx";
 import { CommandPopover } from "./command-2.tsx";
 import { CommandPalette } from "./command-3.tsx";
+import { VirtualCommandPalette } from "./command-4.tsx";
+import { VirtualSwatchGrid } from "./command-5.tsx";
 import { FileActions } from "./context-menu-1.tsx";
 import { GalleryOptions } from "./context-menu-2.tsx";
 import { DeleteProject } from "./dialog-1.tsx";
@@ -128,12 +131,18 @@ function demoById(id: string) {
       return <CityField />;
     case "combobox-2":
       return <TagPicker client:visible />;
+    case "combobox-3":
+      return <VirtualCityPicker client:visible />;
     case "command-1":
       return <QuickCommands client:visible />;
     case "command-2":
       return <CommandPopover client:visible />;
     case "command-3":
       return <CommandPalette client:visible />;
+    case "command-4":
+      return <VirtualCommandPalette client:visible />;
+    case "command-5":
+      return <VirtualSwatchGrid client:visible />;
     case "context-menu-1":
       return <FileActions />;
     case "context-menu-2":

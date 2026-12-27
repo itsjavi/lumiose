@@ -1,7 +1,7 @@
 // Virtualized pickers (TASK-639): Combobox + VirtualList, Command + VirtualGrid (2D arrows),
 // Autocomplete + VirtualList, getItemLabel, active-item pinning, ARIA counts, and WCAG 2.2 AA axe.
 import { expect, test } from "@playwright/test";
-import { axe, SCHEMES } from "./a11y.ts";
+import { axe, clipped, SCHEMES, TEXT_SPACING } from "./a11y.ts";
 
 test.describe("virtualized pickers (TASK-639)", () => {
   test("Combobox + VirtualList preserves offscreen selected label, pins active item, and reports full aria-setsize", async ({
@@ -51,6 +51,37 @@ test.describe("virtualized pickers (TASK-639)", () => {
     await page.keyboard.press("ArrowLeft");
     await page.keyboard.press("Enter");
     await expect(page.getByTestId("cmd-last")).toContainText("last=item-4");
+
+    // Live filtering updates grid row count.
+    await input.fill("99");
+    await expect
+      .poll(async () => Number((await grid.getAttribute("aria-rowcount")) ?? 999))
+      .toBeLessThan(50);
+  });
+
+  test("reflows at 320 CSS pixels with text spacing", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/virtual-pickers");
+    await page.addStyleTag({ content: TEXT_SPACING });
+    const main = page.locator("main");
+    const box = (await main.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+    expect(await clipped(main)).toEqual([]);
+  });
+
+  test("renders cleanly in RTL and keeps highlighted gridcell visible in forced-colors", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+    await page.goto("/virtual-pickers");
+    await page.evaluate(() => (document.documentElement.dir = "rtl"));
+    const active = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
+    test.skip(!active, "no forced-colors emulation in this engine");
+    const input = page.getByRole("combobox", { name: "Filter grid commands" });
+    await input.focus();
+    const cells = page.locator("lu-command [role='gridcell']");
+    const bg = (loc: typeof cells) => loc.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(await bg(cells.nth(0))).not.toBe(await bg(cells.nth(1)));
   });
 
   test("Autocomplete + VirtualList filters 10,000 items with mode='none'", async ({ page }) => {

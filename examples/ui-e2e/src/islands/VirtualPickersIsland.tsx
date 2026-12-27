@@ -11,11 +11,13 @@ const ITEMS: Entry[] = Array.from({ length: 10_000 }, (_, i) => ({
   label: `Option ${i}`,
 }));
 
+const GRID_ITEMS: Entry[] = ITEMS.slice(0, 200);
+
 const BY_ID = new Map(ITEMS.map((item) => [item.id, item.label]));
 
-const filterItems = (query: string) => {
+const filterList = (source: Entry[], query: string) => {
   const q = query.trim().toLowerCase();
-  return q ? ITEMS.filter((item) => item.label.toLowerCase().includes(q)) : ITEMS;
+  return q ? source.filter((item) => item.label.toLowerCase().includes(q)) : source;
 };
 
 export function VirtualPickersIsland() {
@@ -25,9 +27,9 @@ export function VirtualPickersIsland() {
   const cmdQuery = signal("");
   const cmdLast = signal("none");
 
-  const comboItems = () => filterItems(comboQuery());
-  const autoItems = () => filterItems(autoQuery());
-  const cmdItems = () => filterItems(cmdQuery());
+  const comboItems = () => filterList(ITEMS, comboQuery());
+  const autoItems = () => filterList(ITEMS, autoQuery());
+  const cmdItems = () => filterList(GRID_ITEMS, cmdQuery());
 
   return (
     <div style={{ display: "grid", gap: "1.5rem" }}>
@@ -68,13 +70,27 @@ export function VirtualPickersIsland() {
           <Command.Input placeholder="Filter grid…" aria-label="Filter grid commands" />
           <Command.List aria-label="Grid commands">
             <VirtualGrid
-              items={cmdItems().slice(0, 200)}
+              items={cmdItems()}
               itemKey={(item) => item.id}
               columns={4}
-              size={36}
+              size={40}
+              measure
               initial={16}
             >
-              {(cell) => <Command.Item value={cell.item.id}>{cell.item.label}</Command.Item>}
+              {(cell) => (
+                <Command.Item
+                  value={cell.item.id}
+                  style={{
+                    "inline-size": "100%",
+                    "block-size": "100%",
+                    padding: "0.375rem",
+                    "justify-content": "center",
+                    "text-align": "center",
+                  }}
+                >
+                  {cell.item.label}
+                </Command.Item>
+              )}
             </VirtualGrid>
           </Command.List>
           <Command.Empty>No matches.</Command.Empty>
