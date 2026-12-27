@@ -34,11 +34,7 @@ export function SearchableVirtualGrid() {
             initial={16}
           >
             {(cell) => (
-              <Command.Item
-                value={cell.item.id}
-                label={cell.item.label}
-                style={{ "justify-content": "center", "inline-size": "100%", "block-size": "100%" }}
-              >
+              <Command.Item value={cell.item.id} label={cell.item.label}>
                 {cell.item.label}
               </Command.Item>
             )}

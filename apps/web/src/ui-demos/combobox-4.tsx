@@ -40,11 +40,7 @@ export function VirtualTokenGridPicker() {
             initial={16}
           >
             {(cell) => (
-              <Combobox.Item
-                value={cell.item.value}
-                label={cell.item.label}
-                style={{ "justify-content": "center", "inline-size": "100%", "block-size": "100%" }}
-              >
+              <Combobox.Item value={cell.item.value} label={cell.item.label}>
                 {cell.item.label}
               </Combobox.Item>
             )}

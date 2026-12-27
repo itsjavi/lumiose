@@ -380,10 +380,15 @@ export function VirtualGrid<T>({
                     right: "0",
                     height: measure ? undefined : px(grid.size(row)),
                     transform: `translateY(${px(grid.start(row))})`,
-                    display: "flex",
-                    gap: px(columnGap ?? gap ?? 0),
+                    display: "grid",
+                    "grid-template-columns": `repeat(${grid.columns()}, minmax(0, 1fr))`,
+                    "column-gap": px(columnGap ?? gap ?? 0),
                   }
-                : { display: "flex", gap: px(columnGap ?? gap ?? 0) }
+                : {
+                    display: "grid",
+                    "grid-template-columns": `repeat(${grid.columns()}, minmax(0, 1fr))`,
+                    "column-gap": px(columnGap ?? gap ?? 0),
+                  }
             }
           >
             {rowItems(row).map((item, col) => {
@@ -393,8 +398,8 @@ export function VirtualGrid<T>({
                   key={itemKey(item)}
                   role="none"
                   style={{
-                    flex: "0 0 auto",
-                    width: grid.mounted() ? px(grid.itemWidth()) : undefined,
+                    "min-inline-size": "0",
+                    "block-size": "100%",
                   }}
                 >
                   <VirtualOptionItemContext

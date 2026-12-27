@@ -21,7 +21,7 @@
    * beside the input the list shrinks with it and scrolls, keeping the highlight in view
    * (TASK-428).
    */
-  lu-combobox [popover]:popover-open:has(> [role="listbox"]) {
+  lu-combobox [popover]:popover-open:has(> [role="listbox"], > [role="grid"]) {
     display: flex;
     flex-direction: column;
   }
