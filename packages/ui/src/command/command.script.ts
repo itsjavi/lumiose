@@ -345,7 +345,7 @@ export class CommandElement extends HTMLElement {
 
   // Highlight ---------------------------------------------------------------------------------
 
-  #highlight(item: HTMLElement | undefined): void {
+  #highlight(item: HTMLElement | undefined, align: "nearest" | "center" = "nearest"): void {
     const current = this.#highlighted();
     if (current === item) return;
     current?.removeAttribute("data-highlighted");
@@ -356,10 +356,32 @@ export class CommandElement extends HTMLElement {
     }
     item.setAttribute("data-highlighted", "");
     input?.setAttribute("aria-activedescendant", item.id);
-    if (!this.#virtual()) item.scrollIntoView?.({ block: "nearest" });
+    if (!this.#virtual()) {
+      const scroller = this.list;
+      if (!scroller) return;
+      const sRect = scroller.getBoundingClientRect();
+      const iRect = item.getBoundingClientRect();
+      if (sRect.height <= 0 || iRect.height <= 0) {
+        item.scrollIntoView?.({ block: align });
+        return;
+      }
+      const top = iRect.top - sRect.top + scroller.scrollTop;
+      const bottom = top + iRect.height;
+      if (align === "center") {
+        scroller.scrollTop = Math.max(0, top - (sRect.height - iRect.height) / 2);
+      } else if (top < scroller.scrollTop) {
+        scroller.scrollTop = top;
+      } else if (bottom > scroller.scrollTop + sRect.height) {
+        scroller.scrollTop = bottom - sRect.height;
+      }
+    }
   }
 
-  #highlightVirtual(index: number, scroll = true): void {
+  #highlightVirtual(
+    index: number,
+    scroll = true,
+    align: "auto" | "center" | "start" | "end" = "auto",
+  ): void {
     const virtual = this.#virtual();
     if (!virtual) return;
     const count = virtual.count();
@@ -370,7 +392,7 @@ export class CommandElement extends HTMLElement {
     }
     const clamped = Math.max(0, Math.min(count - 1, index));
     virtual.setActive(clamped);
-    if (scroll) virtual.scrollToIndex(clamped);
+    if (scroll) virtual.scrollToIndex(clamped, align);
     const immediate = virtual.elementAt(clamped);
     if (immediate) this.#highlight(immediate);
     else {
@@ -400,12 +422,30 @@ export class CommandElement extends HTMLElement {
         return;
       }
       const current = virtual.activeIndex();
-      this.#highlightVirtual(current >= 0 && current < count ? current : 0, false);
+      if (current >= 0 && current < count) {
+        this.#highlightVirtual(current, false);
+        return;
+      }
+      const selected = this.#reachable().find(
+        (item) =>
+          item.getAttribute("aria-selected") === "true" || item.hasAttribute("data-selected"),
+      );
+      const attr = selected?.getAttribute("data-index");
+      const selectedIdx = attr != null ? Number(attr) : -1;
+      if (selectedIdx >= 0 && selectedIdx < count) {
+        this.#highlightVirtual(selectedIdx, true, "center");
+      } else {
+        this.#highlightVirtual(0, false);
+      }
       return;
     }
     const current = this.#highlighted();
     if (current && !current.hidden && !isDisabled(current) && current.isConnected) return;
-    this.#highlight(this.#reachable()[0]);
+    const reachable = this.#reachable();
+    const selected = reachable.find(
+      (item) => item.getAttribute("aria-selected") === "true" || item.hasAttribute("data-selected"),
+    );
+    this.#highlight(selected ?? reachable[0], selected ? "center" : "nearest");
   }
 
   #move(delta: 1 | -1): void {

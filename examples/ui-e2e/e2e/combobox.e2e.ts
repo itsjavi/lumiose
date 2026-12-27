@@ -103,6 +103,22 @@ test.describe("keyboard contract (APG combobox, list autocomplete)", () => {
     await expect(input).not.toHaveAttribute("aria-activedescendant");
     await expect(input).toHaveValue("Lisbon");
     expect(await value(page.locator("lu-combobox").first())).toBe("lis");
+    // Reopening via Trigger click scrolls a short scrollable listbox to the selected option.
+    await list.evaluate((el) => {
+      el.style.maxBlockSize = "96px";
+      el.style.overflowY = "auto";
+    });
+    await page.locator("lu-combobox").first().locator("button[command='--toggle']").click();
+    await expect(list).toBeVisible();
+    const visible = await list.evaluate((scroller) => {
+      const selected = scroller.querySelector<HTMLElement>("[role='option'][aria-selected='true']");
+      if (!selected) return false;
+      const s = scroller.getBoundingClientRect();
+      const o = selected.getBoundingClientRect();
+      return scroller.scrollTop > 0 && o.top >= s.top - 1 && o.bottom <= s.bottom + 1;
+    });
+    expect(visible).toBe(true);
+    await page.keyboard.press("Escape");
   });
 
   test("past the last option the highlight goes back to the input, then around", async ({

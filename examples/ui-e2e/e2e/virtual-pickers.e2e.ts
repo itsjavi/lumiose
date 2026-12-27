@@ -17,6 +17,17 @@ test.describe("virtualized pickers (TASK-639)", () => {
     await expect(list).toBeVisible();
     await expect(list).toHaveAttribute("data-virtual", "");
 
+    // Opening on a pre-selected offscreen item (Option 9500) scrolls to and highlights it.
+    await expect
+      .poll(async () => {
+        const activeId = await input.getAttribute("aria-activedescendant");
+        if (!activeId) return null;
+        return list.locator(`[id="${activeId}"]`).getAttribute("data-index");
+      })
+      .toBe("9500");
+    await expect(list.locator("[role='option'][data-value='item-9500']")).toBeVisible();
+    expect(await list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+
     const firstOption = list.locator("[role='option']").first();
     await expect(firstOption).toHaveAttribute("aria-setsize", "10000");
 
@@ -34,6 +45,12 @@ test.describe("virtualized pickers (TASK-639)", () => {
     await page.keyboard.press("Enter");
     await expect(page.getByTestId("combo-value")).toContainText("selected=item-9999");
     await expect(input).toHaveValue("Option 9999");
+
+    // Reopening via Trigger click also scrolls directly back to the selected item (Option 9999).
+    await page.locator("lu-combobox").first().locator("button[command='--toggle']").click();
+    await expect(list).toBeVisible();
+    await expect(list.locator("[role='option'][data-value='item-9999']")).toBeVisible();
+    expect(await list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   });
 
   test("Command + VirtualGrid exposes grid ARIA roles and navigates in 2D with arrow keys", async ({

@@ -17,7 +17,9 @@ export interface VirtualOptionController {
   /** Sets the logical active item index (pins its row so `aria-activedescendant` stays mounted). */
   setActive(index: number): void;
   /** Scrolls the scroller to show item `index`. */
-  scrollToIndex(index: number): void;
+  scrollToIndex(index: number, align?: "auto" | "center" | "start" | "end"): void;
+  /** Finds the logical index of an item by its value/key (`-1` when absent). */
+  indexOfValue?(value: string): number;
   /** Page jump size in rows (derived from viewport / item size). */
   pageSize(): number;
   /** Resolves an item's rendered element if currently mounted (by `data-index`). */

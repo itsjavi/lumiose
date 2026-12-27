@@ -175,7 +175,8 @@ export function VirtualList<T>({
       mode: "list",
       activeIndex: () => activeIndex(),
       setActive: (index) => activeIndex.set(index),
-      scrollToIndex: (index) => list.scrollToIndex(index, { align: "auto" }),
+      scrollToIndex: (index, align = "auto") => list.scrollToIndex(index, { align }),
+      indexOfValue: (value) => items.findIndex((item) => String(itemKey(item)) === value),
       pageSize: () => {
         const scrollerEl = resolvedScroller();
         const viewHeight = scrollerEl?.clientHeight || 240;
@@ -330,7 +331,8 @@ export function VirtualGrid<T>({
       mode: "grid",
       activeIndex: () => activeIndex(),
       setActive: (index) => activeIndex.set(index),
-      scrollToIndex: (index) => grid.scrollToIndex(index, { align: "auto" }),
+      scrollToIndex: (index, align = "auto") => grid.scrollToIndex(index, { align }),
+      indexOfValue: (value) => items.findIndex((item) => String(itemKey(item)) === value),
       pageSize: () => {
         const scrollerEl = resolvedScroller();
         const viewHeight = scrollerEl?.clientHeight || 240;

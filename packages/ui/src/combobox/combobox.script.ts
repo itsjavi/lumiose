@@ -91,6 +91,30 @@ const disabled = (option: Element) => option.getAttribute("aria-disabled") === "
 export const optionLabel = (option: HTMLElement) =>
   (option.dataset.label ?? option.textContent ?? "").trim();
 
+/** Scrolls `option` into view inside `scroller` without moving the outer page. */
+function scrollOptionIntoView(
+  scroller: HTMLElement | null,
+  option: HTMLElement,
+  align: "nearest" | "center" = "nearest",
+): void {
+  if (!scroller) return;
+  const sRect = scroller.getBoundingClientRect();
+  const oRect = option.getBoundingClientRect();
+  if (sRect.height <= 0 || oRect.height <= 0) {
+    option.scrollIntoView?.({ block: align });
+    return;
+  }
+  const top = oRect.top - sRect.top + scroller.scrollTop;
+  const bottom = top + oRect.height;
+  if (align === "center") {
+    scroller.scrollTop = Math.max(0, top - (sRect.height - oRect.height) / 2);
+  } else if (top < scroller.scrollTop) {
+    scroller.scrollTop = top;
+  } else if (bottom > scroller.scrollTop + sRect.height) {
+    scroller.scrollTop = bottom - sRect.height;
+  }
+}
+
 /** The browser's own "select an item" message, in the page's language. */
 let missing: string | undefined;
 
@@ -597,7 +621,7 @@ export class ComboboxElement extends HTMLElement {
 
   // Opening and closing -----------------------------------------------------------------------
 
-  /** Opens the popup with every option, highlighting the selected one when `highlight`. */
+  /** Opens the popup with every option, scrolling to (and when `highlight`, highlighting) the selected one. */
   #show(highlight: boolean, edge: "first" | "last" = "first"): void {
     if (this.#disabled()) return;
     const input = this.input;
@@ -611,16 +635,51 @@ export class ComboboxElement extends HTMLElement {
       this.#filter("");
     }
     this.#open();
-    if (!this.open || !highlight) return;
+    if (!this.open) return;
     const virtual = this.#virtual();
     if (virtual) {
       const count = virtual.count();
-      if (count > 0) this.#highlightVirtual(edge === "first" ? 0 : count - 1);
+      const selected = this.#selectedVirtualIndex(virtual);
+      if (highlight) {
+        if (count > 0) {
+          this.#highlightVirtual(
+            selected >= 0 ? selected : edge === "first" ? 0 : count - 1,
+            true,
+            selected >= 0 ? "center" : "auto",
+          );
+        }
+      } else if (selected >= 0) {
+        virtual.scrollToIndex(selected, "center");
+      }
+      return;
+    }
+    if (!highlight) {
+      const selected = this.#options().find(
+        (o) => !o.hidden && this.#values.includes(o.dataset.value ?? ""),
+      );
+      if (selected) scrollOptionIntoView(this.listbox, selected, "center");
       return;
     }
     const reachable = this.#reachable();
     const selected = reachable.find((o) => this.#values.includes(o.dataset.value ?? ""));
-    this.#highlight(selected ?? (edge === "first" ? reachable[0] : reachable.at(-1)));
+    this.#highlight(
+      selected ?? (edge === "first" ? reachable[0] : reachable.at(-1)),
+      selected ? "center" : "nearest",
+    );
+  }
+
+  /** Logical index of the first selected value in a virtualized list/grid, or `-1`. */
+  #selectedVirtualIndex(virtual: VirtualOptionController): number {
+    if (this.#free || this.#values.length === 0) return -1;
+    for (const val of this.#values) {
+      const idx = virtual.indexOfValue?.(val) ?? -1;
+      if (idx >= 0) return idx;
+    }
+    const mounted = this.#options().find(
+      (o) => !o.hidden && this.#values.includes(o.dataset.value ?? ""),
+    );
+    const attr = mounted?.getAttribute("data-index");
+    return attr != null ? Number(attr) : -1;
   }
 
   #open(): void {
@@ -651,6 +710,7 @@ export class ComboboxElement extends HTMLElement {
 
   /** Closes the popup; `restore` puts the selection's label back in the input. */
   #close(restore = true): void {
+    this.#virtual()?.setActive(-1);
     this.#highlight(undefined);
     this.#release?.();
     this.#release = undefined;
@@ -670,6 +730,7 @@ export class ComboboxElement extends HTMLElement {
       this.#follow(false);
       this.#release?.();
       this.#release = undefined;
+      this.#virtual()?.setActive(-1);
       this.#highlight(undefined);
     }
     this.dispatchEvent(
@@ -691,7 +752,7 @@ export class ComboboxElement extends HTMLElement {
 
   // Highlight and choice ----------------------------------------------------------------------
 
-  #highlight(option: HTMLElement | undefined): void {
+  #highlight(option: HTMLElement | undefined, align: "nearest" | "center" = "nearest"): void {
     const current = this.#highlighted();
     if (current === option) return;
     current?.removeAttribute("data-highlighted");
@@ -702,11 +763,15 @@ export class ComboboxElement extends HTMLElement {
     }
     option.setAttribute("data-highlighted", "");
     input?.setAttribute("aria-activedescendant", option.id);
-    if (!this.#virtual()) option.scrollIntoView?.({ block: "nearest" });
+    if (!this.#virtual()) scrollOptionIntoView(this.listbox, option, align);
   }
 
   /** Moves the logical active index in a virtualized list/grid and pins/scrolls its row. */
-  #highlightVirtual(index: number, scroll = true): void {
+  #highlightVirtual(
+    index: number,
+    scroll = true,
+    align: "auto" | "center" | "start" | "end" = "auto",
+  ): void {
     const virtual = this.#virtual();
     if (!virtual) return;
     const count = virtual.count();
@@ -717,7 +782,7 @@ export class ComboboxElement extends HTMLElement {
     }
     const clamped = Math.max(0, Math.min(count - 1, index));
     virtual.setActive(clamped);
-    if (scroll) virtual.scrollToIndex(clamped);
+    if (scroll) virtual.scrollToIndex(clamped, align);
     const apply = () => {
       this.#syncFrame = 0;
       const el = virtual.elementAt(clamped);

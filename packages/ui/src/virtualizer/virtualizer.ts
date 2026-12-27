@@ -361,8 +361,12 @@ export function createVirtualizer(options: VirtualizerOptions): Virtualizer {
           align = top < 0 ? "start" : "end";
         }
         const delta = align === "start" ? top : align === "end" ? bottom : (top + bottom) / 2;
-        if (Math.abs(delta) < 1) return;
+        if (Math.abs(delta) < 1) {
+          schedule();
+          return;
+        }
         (scroller ?? window).scrollBy({ top: delta, behavior });
+        schedule();
         // Rows measured on the way can move the target: check it again for a few frames.
         if (behavior !== "smooth" && ++tries < 5) requestAnimationFrame(go);
       };
