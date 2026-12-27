@@ -1,0 +1,12 @@
+import { Title } from "lumiose";
+import { SplitterSignals } from "../../../islands/SplitterSignals.tsx";
+
+export default function SplitterIslandPage() {
+  return (
+    <>
+      <Title>Splitter in an island, bound to signals</Title>
+      <h1>Splitter in an island, bound to signals</h1>
+      <SplitterSignals client:load />
+    </>
+  );
+}

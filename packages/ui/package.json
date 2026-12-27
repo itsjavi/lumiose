@@ -90,6 +90,8 @@
     "./alert": "./src/alert/alert.tsx",
     "./spinner": "./src/spinner/spinner.tsx",
     "./spinner.css": "./src/spinner/spinner.css",
+    "./splitter": "./src/splitter/splitter.tsx",
+    "./splitter.css": "./src/splitter/splitter.css",
     "./themes/default.css": "./src/themes/default.css",
     "./package.json": "./package.json"
   },
@@ -167,6 +169,8 @@
       "./alert": "./dist/alert/alert.tsx",
       "./spinner": "./dist/spinner/spinner.tsx",
       "./spinner.css": "./dist/spinner/spinner.css",
+      "./splitter": "./dist/splitter/splitter.tsx",
+      "./splitter.css": "./dist/splitter/splitter.css",
       "./themes/default.css": "./dist/themes/default.css",
       "./package.json": "./package.json"
     }

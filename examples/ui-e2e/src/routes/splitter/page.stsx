@@ -1,0 +1,103 @@
+import { Splitter } from "@lumiose/ui";
+import { Title } from "lumiose";
+
+// Server-rendered Splitter fixtures (no island): horizontal collapsible sidebar, vertical split,
+// RTL horizontal split, non-zero collapsed rail, and disabled handle.
+export default function SplitterPage() {
+  return (
+    <>
+      <Title>Splitter</Title>
+      <h1>Splitter</h1>
+      <div class="splitter-grid">
+        <section aria-labelledby="horizontal-heading">
+          <h2 id="horizontal-heading">Horizontal collapsible</h2>
+          <Splitter.Root defaultSizes={[32, 68]} class="lu-splitter" style="block-size: 12rem;">
+            <Splitter.Panel id="h-sidebar" minSize={18} maxSize={55} collapsible>
+              <p>Sidebar navigation</p>
+            </Splitter.Panel>
+            <Splitter.ResizeTrigger aria-label="Resize sidebar" />
+            <Splitter.Panel id="h-main" minSize={30}>
+              <div class="panel-header">
+                <Splitter.CollapseTrigger panel="h-sidebar" aria-label="Toggle sidebar" />
+                <span>Main workspace</span>
+              </div>
+              <p>Drag the separator or use arrow keys, Home, End, and Enter.</p>
+            </Splitter.Panel>
+          </Splitter.Root>
+        </section>
+
+        <section aria-labelledby="vertical-heading">
+          <h2 id="vertical-heading">Vertical</h2>
+          <Splitter.Root
+            orientation="vertical"
+            defaultSizes={[45, 55]}
+            class="lu-splitter"
+            style="block-size: 14rem;"
+          >
+            <Splitter.Panel id="v-top" minSize={20} maxSize={80} collapsible>
+              <p>Editor pane</p>
+            </Splitter.Panel>
+            <Splitter.ResizeTrigger aria-label="Resize editor" />
+            <Splitter.Panel id="v-bottom" minSize={20}>
+              <div class="panel-header">
+                <Splitter.CollapseTrigger panel="v-top" aria-label="Toggle editor" />
+                <span>Terminal output</span>
+              </div>
+            </Splitter.Panel>
+          </Splitter.Root>
+        </section>
+
+        <section aria-labelledby="rtl-heading" dir="rtl">
+          <h2 id="rtl-heading">Right to left</h2>
+          <Splitter.Root defaultSizes={[35, 65]} class="lu-splitter" style="block-size: 10rem;">
+            <Splitter.Panel id="rtl-side" minSize={20} maxSize={60} collapsible>
+              <p>Side panel</p>
+            </Splitter.Panel>
+            <Splitter.ResizeTrigger aria-label="Resize RTL panel" />
+            <Splitter.Panel id="rtl-main" minSize={30}>
+              <div class="panel-header">
+                <Splitter.CollapseTrigger panel="rtl-side" aria-label="Toggle RTL panel" />
+                <span>Main panel</span>
+              </div>
+            </Splitter.Panel>
+          </Splitter.Root>
+        </section>
+
+        <section aria-labelledby="disabled-heading">
+          <h2 id="disabled-heading">Disabled</h2>
+          <Splitter.Root defaultSizes={[50, 50]} disabled class="lu-splitter" style="block-size: 8rem;">
+            <Splitter.Panel id="d-left">
+              <p>Locked left</p>
+            </Splitter.Panel>
+            <Splitter.ResizeTrigger aria-label="Disabled handle" />
+            <Splitter.Panel id="d-right">
+              <p>Locked right</p>
+            </Splitter.Panel>
+          </Splitter.Root>
+        </section>
+      </div>
+    </>
+  );
+}
+
+<style>
+  .splitter-grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .splitter-grid > section {
+    display: grid;
+    gap: 0.5rem;
+    min-inline-size: 0;
+  }
+  .splitter-grid h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+  .panel-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block-end: 0.5rem;
+  }
+</style>

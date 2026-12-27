@@ -64,6 +64,9 @@ export default function Home() {
           <a href="/slider">Slider</a> (<a href="/slider/island">in an island</a>)
         </li>
         <li>
+          <a href="/splitter">Splitter</a> (<a href="/splitter/island">in an island</a>)
+        </li>
+        <li>
           <a href="/context-menu">Context Menu</a> (<a href="/context-menu/island">in an island</a>)
         </li>
         <li>

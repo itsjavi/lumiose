@@ -3431,4 +3431,184 @@
       color: GrayText;
     }
   }
+
+  /* Splitter (TASK-637) ----------------------------------------------------------------------- */
+
+  .lu-splitter {
+    box-sizing: border-box;
+    inline-size: 100%;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius);
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+  }
+  .lu-splitter > [data-panel] {
+    box-sizing: border-box;
+    padding: 0.75rem;
+    overflow: auto;
+  }
+  .lu-splitter > [data-panel][data-collapsed][inert] {
+    padding: 0;
+    overflow: hidden;
+  }
+  /* 24px interactive target on the separator itself (WCAG 2.5.8), with a hairline + centered grip. */
+  .lu-splitter > [role="separator"] {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 1.5rem;
+    min-block-size: 1.5rem;
+    background: transparent;
+  }
+  .lu-splitter[data-orientation="vertical"] > [role="separator"] {
+    inline-size: auto;
+    min-inline-size: 1.5rem;
+    block-size: 1.5rem;
+  }
+  .lu-splitter > [role="separator"]::before {
+    content: "";
+    grid-area: 1 / 1;
+    inline-size: 1px;
+    block-size: 100%;
+    background: var(--lu-border);
+  }
+  .lu-splitter[data-orientation="vertical"] > [role="separator"]::before {
+    inline-size: 100%;
+    block-size: 1px;
+  }
+  .lu-splitter > [role="separator"]:empty::after {
+    content: "";
+    grid-area: 1 / 1;
+    inline-size: 0.25rem;
+    block-size: 1.5rem;
+    border-radius: var(--lu-radius);
+    background: var(--lu-muted-foreground);
+  }
+  .lu-splitter[data-orientation="vertical"] > [role="separator"]:empty::after {
+    inline-size: 1.5rem;
+    block-size: 0.25rem;
+  }
+  .lu-splitter > [role="separator"]:not([aria-disabled="true"]):is(:hover, [data-dragging]) {
+    background: var(--lu-muted);
+  }
+  .lu-splitter
+    > [role="separator"]:not([aria-disabled="true"]):is(
+      :hover,
+      [data-dragging],
+      :focus-visible
+    )::before {
+    background: var(--lu-foreground);
+  }
+  .lu-splitter
+    > [role="separator"]:not([aria-disabled="true"]):is(
+      :hover,
+      [data-dragging],
+      :focus-visible
+    ):empty::after {
+    background: var(--lu-primary);
+  }
+  /* Inside the splitter's bordered frame: draw the focus ring inward so it never clips. */
+  .lu-splitter > [role="separator"]:focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: -2px;
+  }
+  .lu-splitter > [role="separator"][aria-disabled="true"] {
+    opacity: 0.5;
+  }
+  /* CollapseTrigger: 28px+ target, bordered monochrome button, :empty directional chevron. */
+  .lu-splitter [command="--toggle-panel"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    box-sizing: border-box;
+    min-inline-size: 1.75rem;
+    min-block-size: 1.75rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--lu-input);
+    border-radius: calc(var(--lu-radius) - 2px);
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+  .lu-splitter [command="--toggle-panel"]:empty {
+    padding: 0;
+  }
+  .lu-splitter [command="--toggle-panel"]:hover {
+    background: var(--lu-muted);
+  }
+  .lu-splitter [command="--toggle-panel"]:active {
+    background: var(--lu-border);
+  }
+  .lu-splitter [command="--toggle-panel"]:focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: 2px;
+  }
+  .lu-splitter [command="--toggle-panel"]:disabled,
+  .lu-splitter [command="--toggle-panel"][aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .lu-splitter [command="--toggle-panel"]:empty::before {
+    content: "";
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    background: currentColor;
+    mask: var(--lu-icon-chevron-right) center / contain no-repeat;
+  }
+  .lu-splitter [command="--toggle-panel"][aria-expanded="true"]:empty::before {
+    rotate: 180deg;
+  }
+  .lu-splitter[data-orientation="vertical"] [command="--toggle-panel"]:empty::before {
+    mask-image: var(--lu-icon-chevron-down);
+  }
+  :where([dir="rtl"])
+    .lu-splitter:not([data-orientation="vertical"])
+    [command="--toggle-panel"]:empty::before {
+    scale: -1 1;
+  }
+  :where([dir="rtl"])
+    :where([dir="ltr"])
+    .lu-splitter:not([data-orientation="vertical"])
+    [command="--toggle-panel"]:empty::before {
+    scale: 1 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lu-splitter:not([data-dragging]) > [data-panel] {
+      transition:
+        flex-grow 150ms ease,
+        padding 150ms ease;
+    }
+    .lu-splitter > [role="separator"]::before,
+    .lu-splitter > [role="separator"]::after {
+      transition: background-color 150ms ease;
+    }
+    .lu-splitter [command="--toggle-panel"]:empty::before {
+      transition: rotate 150ms ease;
+    }
+  }
+  @media (forced-colors: active) {
+    .lu-splitter > [role="separator"]::before {
+      background: CanvasText;
+    }
+    .lu-splitter > [role="separator"]:empty::after {
+      background: ButtonText;
+    }
+    .lu-splitter
+      > [role="separator"]:not([aria-disabled="true"]):is(
+        :hover,
+        [data-dragging],
+        :focus-visible
+      ):empty::after {
+      background: Highlight;
+    }
+    .lu-splitter [command="--toggle-panel"]:empty::before {
+      forced-color-adjust: none;
+      background: currentColor;
+    }
+  }
 }

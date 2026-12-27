@@ -64,6 +64,7 @@ const COMPONENT_CATEGORIES: Readonly<Record<string, GalleryCategory>> = {
   pagination: "navigation",
   "scroll-area": "navigation",
   separator: "navigation",
+  splitter: "navigation",
   tabs: "navigation",
   toolbar: "navigation",
   alert: "feedback",

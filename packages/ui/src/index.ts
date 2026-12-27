@@ -313,3 +313,11 @@ export type {
   PaginationPreviousProps,
   PaginationRootProps,
 } from "./pagination/pagination.tsx";
+export { Splitter } from "./splitter/splitter.tsx";
+export type {
+  SplitterCollapseTriggerProps,
+  SplitterOrientation,
+  SplitterPanelProps,
+  SplitterResizeTriggerProps,
+  SplitterRootProps,
+} from "./splitter/splitter.tsx";

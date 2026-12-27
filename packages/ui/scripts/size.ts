@@ -258,6 +258,12 @@ const COMPONENTS: Component[] = [
     scripts: [],
     css: "spinner/spinner.css",
   },
+  {
+    name: "splitter",
+    module: "splitter/splitter.tsx",
+    scripts: ["splitter/splitter.script.ts"],
+    css: "splitter/splitter.css",
+  },
 ];
 
 const CLIENT_SCRIPT = /\?client$/;

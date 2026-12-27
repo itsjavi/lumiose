@@ -1,0 +1,42 @@
+/*
+ * The CSS Splitter needs to work, and nothing else (decision-62). Panels share the container along
+ * the splitter's orientation using `--lu-splitter-size` as their flex-grow proportion (equal split
+ * when unset, 0 when collapsed to 0%), so server HTML lays out with no JavaScript. Resize triggers
+ * disable touch scrolling and text selection while dragged and keep the right resize cursor. It
+ * sits in the `lu.core` layer, so any app CSS wins.
+ */
+@layer lu.core, lu.theme;
+
+@layer lu.core {
+  lu-splitter {
+    display: flex;
+    flex-direction: row;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+  lu-splitter[data-orientation="vertical"] {
+    flex-direction: column;
+  }
+  lu-splitter > [data-panel] {
+    flex: var(--lu-splitter-size, 1) 1 0%;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: hidden;
+  }
+  lu-splitter > [data-panel][data-collapsed][inert] {
+    visibility: hidden;
+  }
+  lu-splitter > [role="separator"] {
+    position: relative;
+    flex: 0 0 auto;
+    touch-action: none;
+    user-select: none;
+    cursor: col-resize;
+  }
+  lu-splitter[data-orientation="vertical"] > [role="separator"] {
+    cursor: row-resize;
+  }
+  lu-splitter > [role="separator"][aria-disabled="true"] {
+    cursor: default;
+  }
+}
