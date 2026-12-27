@@ -1,0 +1,239 @@
+// Island (client:idle): category tabs and text filter for the /ui gallery. Server HTML renders
+// every component cell visible in the grid; once hydrated, clicking a category tab or typing in
+// the filter input toggles `[hidden]` on non-matching cells without re-rendering any demo.
+import { bp, color, font, label, space, text, weight } from "@lumiose/site-kit/tokens";
+import { effect, onMount, signal } from "lumiose";
+import type { GalleryCategory, GalleryCategoryInfo } from "../content/ui-gallery.ts";
+
+export interface UiGalleryFilterProps {
+  /** Category tabs with their component counts. */
+  categories: readonly GalleryCategoryInfo[];
+  /** Total number of components in the gallery. */
+  total: number;
+  /** The `id` of the gallery `<ul>` whose `<li data-category data-label>` items are filtered. */
+  gridId: string;
+}
+
+export function UiGalleryFilter(props: UiGalleryFilterProps) {
+  const category = signal<"all" | GalleryCategory>("all");
+  const query = signal("");
+  const shown = signal(props.total);
+  const ready = signal(false);
+  let input: HTMLInputElement | undefined;
+
+  const apply = (cat: "all" | GalleryCategory, rawQuery: string) => {
+    const grid = document.getElementById(props.gridId);
+    if (!grid) return;
+    const term = rawQuery.trim().toLowerCase();
+    let count = 0;
+    for (const item of grid.children) {
+      if (!(item instanceof HTMLElement)) continue;
+      const itemCat = item.dataset["category"] ?? "";
+      const itemLabel = item.dataset["label"] ?? "";
+      const matchCat = cat === "all" || itemCat === cat;
+      const matchText = term === "" || itemLabel.includes(term);
+      const visible = matchCat && matchText;
+      item.hidden = !visible;
+      if (visible) count += 1;
+    }
+    shown.set(count);
+  };
+
+  onMount(() => {
+    ready.set(true);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        (target instanceof HTMLElement && target.isContentEditable)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      input?.focus();
+    };
+    addEventListener("keydown", onKeyDown);
+    return () => removeEventListener("keydown", onKeyDown);
+  });
+
+  effect(() => {
+    if (!ready()) return;
+    apply(category(), query());
+  });
+
+  const reset = () => {
+    category.set("all");
+    query.set("");
+  };
+
+  return (
+    <div class="bar" data-ready={ready() ? "" : undefined}>
+      <div class="row">
+        <div class="tabs" role="group" aria-label="Filter by category">
+          <button
+            type="button"
+            class={{ tab: true, active: category() === "all" }}
+            aria-pressed={category() === "all" ? "true" : "false"}
+            onClick={() => category.set("all")}
+          >
+            All <span class="cnt">{props.total}</span>
+          </button>
+          {props.categories.map((entry) => (
+            <button
+              type="button"
+              class={{ tab: true, active: category() === entry.id }}
+              aria-pressed={category() === entry.id ? "true" : "false"}
+              onClick={() => category.set(entry.id)}
+            >
+              {entry.label} <span class="cnt">{entry.count}</span>
+            </button>
+          ))}
+        </div>
+
+        <search class="search" aria-label="Filter components">
+          <input
+            ref={(element) => (input = element)}
+            type="search"
+            class="field"
+            placeholder="Filter components…"
+            aria-label="Filter components"
+            value={query()}
+            onInput={(event: InputEvent) =>
+              query.set((event.currentTarget as HTMLInputElement).value)
+            }
+          />
+          <kbd class="key" aria-hidden="true">
+            /
+          </kbd>
+        </search>
+      </div>
+
+      {ready() && shown() === 0 && (
+        <p class="empty" role="status" aria-live="polite">
+          No components match “{query().trim()}”.{" "}
+          <button type="button" class="clear" onClick={reset}>
+            Show all
+          </button>
+        </p>
+      )}
+    </div>
+  );
+}
+
+<style>
+  .bar {
+    margin-block: $space.lg $space.lg;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space.md;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space.xs;
+  }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-block-size: 2.25rem;
+    padding: 0 $space.sm;
+    border: 1px solid $color.border;
+    background: $color.bg;
+    color: $color.muted;
+    font-family: $label.font;
+    font-size: $text.xs;
+    font-weight: $weight.medium;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .tab:hover {
+    border-color: $color.text;
+    color: $color.text;
+  }
+  .tab.active {
+    border-color: $color.text;
+    background: $color.text;
+    color: $color.bg;
+  }
+  .tab:focus-visible {
+    outline-offset: 2px;
+  }
+  .cnt {
+    opacity: 0.7;
+    font-size: $label.size;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 14rem;
+    max-inline-size: 100%;
+  }
+  @media (width >= $bp.sm) {
+    .search {
+      max-inline-size: 18rem;
+    }
+  }
+  .field {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 2.25rem;
+    padding: 0.4rem 2.25rem 0.4rem $space.sm;
+    border: 1px solid $color.borderStrong;
+    background: $color.bg;
+    color: $color.text;
+    font-family: $font.sans;
+    font-size: $text.sm;
+  }
+  .field::placeholder {
+    color: $color.muted;
+  }
+  .field:focus-visible {
+    outline: 2px solid $color.text;
+    outline-offset: -1px;
+  }
+  .key {
+    position: absolute;
+    inset-inline-end: $space.sm;
+    padding: 0 0.25rem;
+    border: 1px solid $color.border;
+    background: $color.bg;
+    color: $color.muted;
+    font-family: $font.mono;
+    font-size: $label.size;
+    line-height: 1.4;
+    pointer-events: none;
+  }
+
+  .empty {
+    margin-block: $space.md 0;
+    padding: $space.md;
+    border: 1px solid $color.border;
+    background: $color.sunken;
+    color: $color.muted;
+    font-size: $text.sm;
+  }
+  .clear {
+    margin-inline-start: $space.xs;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $color.text;
+    font: inherit;
+    font-weight: $weight.medium;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+</style>

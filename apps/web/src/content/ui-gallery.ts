@@ -14,12 +14,85 @@ import { uiPages, type DocBlock, type DocPage } from "./docs.ts";
 /** The section of the UI's llms.txt that holds one page per component. */
 export const COMPONENTS = "Components";
 
+export type GalleryCategory = "inputs" | "overlays" | "navigation" | "feedback";
+
+export interface GalleryCategoryInfo {
+  id: GalleryCategory;
+  label: string;
+  count: number;
+}
+
+const CATEGORY_LABELS: readonly { id: GalleryCategory; label: string }[] = [
+  { id: "inputs", label: "Inputs & Forms" },
+  { id: "overlays", label: "Overlays & Menus" },
+  { id: "navigation", label: "Navigation" },
+  { id: "feedback", label: "Feedback & Virtual" },
+];
+
+const COMPONENT_CATEGORIES: Readonly<Record<string, GalleryCategory>> = {
+  autocomplete: "inputs",
+  button: "inputs",
+  checkbox: "inputs",
+  "checkbox-group": "inputs",
+  combobox: "inputs",
+  field: "inputs",
+  fieldset: "inputs",
+  form: "inputs",
+  input: "inputs",
+  "number-field": "inputs",
+  "otp-field": "inputs",
+  "radio-group": "inputs",
+  select: "inputs",
+  slider: "inputs",
+  switch: "inputs",
+  toggle: "inputs",
+  "toggle-group": "inputs",
+  "context-menu": "overlays",
+  dialog: "overlays",
+  drawer: "overlays",
+  menu: "overlays",
+  menubar: "overlays",
+  popover: "overlays",
+  "preview-card": "overlays",
+  tooltip: "overlays",
+  accordion: "navigation",
+  collapsible: "navigation",
+  "navigation-menu": "navigation",
+  "scroll-area": "navigation",
+  separator: "navigation",
+  tabs: "navigation",
+  toolbar: "navigation",
+  avatar: "feedback",
+  meter: "feedback",
+  progress: "feedback",
+  toast: "feedback",
+  "virtual-grid": "feedback",
+  "virtual-list": "feedback",
+  "virtual-table": "feedback",
+};
+
 export type UiDemoRef = NonNullable<Extract<DocBlock, { kind: "code" }>["demo"]>;
 
 export interface GalleryCell {
   page: DocPage;
   /** The page's first live demo. */
   demo: UiDemoRef;
+  /** The gallery filter group for this component. */
+  category: GalleryCategory;
+}
+
+/** Category of a component page, defaulting to feedback for any new ungrouped page. */
+export function componentCategory(path: string): GalleryCategory {
+  return COMPONENT_CATEGORIES[path] ?? "feedback";
+}
+
+/** Non-empty category tabs with live counts from the gallery cells. */
+export function galleryCategories(cells: readonly GalleryCell[]): GalleryCategoryInfo[] {
+  return CATEGORY_LABELS.map(({ id, label }) => ({
+    id,
+    label,
+    count: cells.filter((cell) => cell.category === id).length,
+  })).filter((entry) => entry.count > 0);
 }
 
 /** Whether a UI page documents a component (the others are the overview and the guides). */
@@ -47,7 +120,7 @@ export function uiGallery(): GalleryCell[] {
             "`tsx check` example that exports one component without props.",
         );
       }
-      return { page, demo };
+      return { page, demo, category: componentCategory(page.path) };
     });
 }
 

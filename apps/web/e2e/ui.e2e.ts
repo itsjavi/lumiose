@@ -40,8 +40,11 @@ test("the UI section opens on a gallery of every component, each cell linking to
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Components");
   expect(COMPONENTS.length).toBeGreaterThan(30);
   const cells = page.getByRole("list", { name: "Components" }).getByRole("listitem");
-  // One cell per component, in the docs' order, each with a live demo and a link to its page.
-  await expect(cells.locator(".foot")).toHaveText(COMPONENTS.map(({ name }) => `${name}→`));
+  // One cell per component, in the docs' order, each titled at the top above its live demo.
+  await expect(cells.locator(".card-head")).toHaveText(COMPONENTS.map(({ name }) => `${name}→`));
+  const firstHead = (await cells.first().locator(".card-head").boundingBox())!;
+  const firstLive = (await cells.first().locator(".live").boundingBox())!;
+  expect(firstHead.y).toBeLessThan(firstLive.y);
   for (const { name, path } of COMPONENTS) {
     const item = cell(page, name);
     await expect(item.locator(".preview")).not.toBeEmpty();
@@ -105,6 +108,39 @@ test("the gallery's demos are live", async ({ page }) => {
   const checked = await toggle.isChecked();
   await toggle.click();
   expect(await toggle.isChecked()).toBe(!checked);
+});
+
+test("the gallery filters by category and text, and keeps menu hover text readable", async ({
+  page,
+}) => {
+  await page.goto("/ui");
+  await expect(page.locator(".bar[data-ready]")).toBeAttached();
+  const visibleCells = () =>
+    page.getByRole("list", { name: "Components" }).locator("> li:not([hidden])");
+  expect(await visibleCells().count()).toBe(COMPONENTS.length);
+
+  await page.getByRole("button", { name: /Overlays & Menus/ }).click();
+  expect(await visibleCells().count()).toBeLessThan(COMPONENTS.length);
+  await expect(cell(page, "Menu")).toBeVisible();
+  await expect(cell(page, "Button")).toBeHidden();
+
+  // Menu link item keeps contrasting text when highlighted on hover.
+  await cell(page, "Menu").getByRole("button", { name: "Project" }).click();
+  const item = page.getByRole("menuitem", { name: "Settings" });
+  await expect(item).toBeVisible();
+  await item.hover();
+  const colors = await item.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { bg: style.backgroundColor, fg: style.color };
+  });
+  expect(colors.bg).not.toBe(colors.fg);
+  await page.keyboard.press("Escape");
+
+  // Text filter narrows further and resets.
+  await page.getByRole("button", { name: /^All / }).click();
+  await page.getByRole("searchbox", { name: "Filter components" }).fill("radio group");
+  expect(await visibleCells().count()).toBe(1);
+  await expect(cell(page, "Radio Group")).toBeVisible();
 });
 
 test("a component page shows the preview first, then usage beside the props", async ({ page }) => {

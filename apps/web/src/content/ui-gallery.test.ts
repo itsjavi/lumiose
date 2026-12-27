@@ -3,7 +3,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { findUiPage, uiPages } from "./docs.ts";
-import { componentLayout, firstDemo, isComponentPage, uiGallery } from "./ui-gallery.ts";
+import {
+  componentLayout,
+  firstDemo,
+  galleryCategories,
+  isComponentPage,
+  uiGallery,
+} from "./ui-gallery.ts";
 
 /** The component entries of @lumiose/ui (`@lumiose/ui/dialog`): its exports that are modules. */
 function componentEntries(): string[] {
@@ -45,6 +51,12 @@ describe("the /ui gallery", () => {
       id: "dialog-1",
       island: false,
     });
+  });
+
+  it("groups every component into a category whose counts sum to the gallery", () => {
+    const categories = galleryCategories(cells);
+    expect(categories.length).toBeGreaterThan(2);
+    expect(categories.reduce((sum, entry) => sum + entry.count, 0)).toBe(cells.length);
   });
 });
 

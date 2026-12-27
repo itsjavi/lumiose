@@ -1,10 +1,12 @@
-// The /ui index (TASK-614, decision-90): a gallery of every @lumiose/ui component, each one live
-// in its cell, with the cell's footer linking to the component's page; then the introduction of
-// packages/ui/docs (its README), which keeps its anchors at /ui. The cells come from
-// content/ui-gallery.ts: one per page of the docs' Components section, running its first demo.
+// The /ui index (TASK-614, decision-90): a responsive gallery of every @lumiose/ui component,
+// grouped by category filter tabs and text search, with each card titled at the top above a
+// fixed-height live stage; then the introduction of packages/ui/docs (its README), which keeps
+// its anchors at /ui. The cells come from content/ui-gallery.ts: one per page of the docs'
+// Components section, running its first demo.
 import { bp, color, font, label, layout, space, text, weight } from "@lumiose/site-kit/tokens";
 import type { DocPage } from "../content/docs.ts";
-import type { GalleryCell } from "../content/ui-gallery.ts";
+import { galleryCategories, type GalleryCell } from "../content/ui-gallery.ts";
+import { UiGalleryFilter } from "../islands/UiGalleryFilter.stsx";
 import type { OgImage } from "../lib/site.ts";
 import { PageMeta } from "./PageMeta.tsx";
 import { UiPreview } from "./UiPreview.stsx";
@@ -24,7 +26,11 @@ export interface UiGalleryProps {
   demo: (id: string) => JSX.Element;
 }
 
+const GRID_ID = "ui-gallery-grid";
+
 export function UiGallery(props: UiGalleryProps) {
+  const categories = galleryCategories(props.cells);
+
   return (
     <div class="index">
       <PageMeta title={props.title} description={props.description} image={props.image} />
@@ -53,18 +59,29 @@ export function UiGallery(props: UiGalleryProps) {
         </ul>
       </nav>
 
-      <ul class="gal" role="list" aria-label="Components">
+      <UiGalleryFilter
+        client:idle
+        categories={categories}
+        total={props.cells.length}
+        gridId={GRID_ID}
+      />
+
+      <ul id={GRID_ID} class="gal" role="list" aria-label="Components">
         {props.cells.map((cell) => (
-          <li class="cell">
-            <div class="live">
-              <UiPreview id={cell.demo.id}>{props.demo(cell.demo.id)}</UiPreview>
-            </div>
-            <a class="foot" href={cell.page.url}>
+          <li
+            class="cell"
+            data-category={cell.category}
+            data-label={cell.page.label.toLowerCase()}
+          >
+            <a class="card-head" href={cell.page.url}>
               <span>{cell.page.label}</span>
               <span class="arr" aria-hidden="true">
                 →
               </span>
             </a>
+            <div class="live">
+              <UiPreview id={cell.demo.id}>{props.demo(cell.demo.id)}</UiPreview>
+            </div>
           </li>
         ))}
       </ul>
@@ -106,7 +123,7 @@ export function UiGallery(props: UiGalleryProps) {
       align-items: end;
     }
     .head .lead {
-      max-inline-size: 30ch;
+      max-inline-size: 32ch;
     }
   }
   h1 {
@@ -123,6 +140,9 @@ export function UiGallery(props: UiGalleryProps) {
     text-wrap: pretty;
   }
 
+  .guides {
+    border-block-end: 1px solid $color.border;
+  }
   .guides ul {
     display: flex;
     flex-wrap: wrap;
@@ -143,50 +163,59 @@ export function UiGallery(props: UiGalleryProps) {
     color: $color.text;
   }
 
-  /* The grid: hairlines between the cells, drawn by each cell's end borders. */
+  /* Responsive separated cards: 1 col on phones, 2 on tablets, 3 on wide desktops, never fixed. */
   .gal {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-    border-block-start: 1px solid $color.border;
-    border-inline-start: 1px solid $color.border;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20.5rem), 1fr));
+    gap: $space.lg;
   }
   .cell {
     display: flex;
     flex-direction: column;
     min-inline-size: 0;
-    min-block-size: 13rem;
-    border-block-end: 1px solid $color.border;
-    border-inline-end: 1px solid $color.border;
+    border: 1px solid $color.border;
     background: var(--lu-background);
   }
-  .live {
-    flex: 1;
-    display: grid;
-    place-items: center;
-    min-inline-size: 0;
-    padding: $space.lg $space.md;
-  }
-  .foot {
+  .card-head {
     display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: $space.sm;
     padding: $space.sm $space.md;
-    border-block-start: 1px solid $color.border;
+    border-block-end: 1px solid $color.border;
+    background: $color.sunken;
     color: $color.text;
     font-family: $font.mono;
     font-size: $text.xs;
+    font-weight: $weight.semibold;
     letter-spacing: 0.08em;
     text-decoration: none;
     text-transform: uppercase;
   }
-  .foot:hover {
-    background: $color.sunken;
+  .card-head .arr {
+    color: $color.muted;
   }
-  .foot:hover .arr {
-    color: $color.text;
+  .card-head:hover {
+    background: $color.text;
+    color: $color.bg;
   }
-  .foot:focus-visible {
+  .card-head:hover .arr {
+    color: $color.bg;
+  }
+  .card-head:focus-visible {
     outline-offset: -2px;
+  }
+  /* Fixed-height stable demo stage: interacting with one component never jumps sibling cards. */
+  .live {
+    display: flex;
+    flex-direction: column;
+    block-size: 16rem;
+    min-inline-size: 0;
+    padding: $space.lg $space.md;
+    overflow-y: auto;
+  }
+  .live > :deep(.preview) {
+    margin: auto;
   }
 
   .about {
