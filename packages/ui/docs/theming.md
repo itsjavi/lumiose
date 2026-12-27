@@ -66,6 +66,14 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-alert`           | `Alert.Root`                                   | Inline status banner; `data-variant="info" \| "success" \| "warning" \| "destructive"`      |
 | `lu-spinner`         | `Spinner`                                      | Inline loading indicator (`1em`); `data-size="sm" \| "md" \| "lg"`                          |
 | `lu-textarea`        | `Textarea`                                     | A multiline text field; focused or invalid, its edge is twice as thick                      |
+| `lu-card`            | `<article>`, `<section>`, `<div>`              | A card surface (`--lu-card`) with header, body and footer dividers                          |
+| `lu-badge`           | `<span>`, `<a>`, `<button>`                    | An inline label; `data-variant="secondary"`, `"outline"` or `"destructive"`                 |
+| `lu-kbd`             | `<kbd>`                                        | A keycap hint with a 2px bottom edge on a muted surface                                     |
+| `lu-kbd-group`       | `<span>`, `<kbd>`                              | A row of key hints (styles direct `<kbd>` children and separators)                          |
+| `lu-button-group`    | `<div>` around buttons                         | Joined buttons with collapsed borders, focus stacking and `data-orientation="vertical"`     |
+| `lu-label`           | `<label>`                                      | A standalone control label; dims when disabled (`data-disabled` or a `:disabled` child)     |
+| `lu-table`           | scroll wrapper `<div>` or `<table>`            | Data table: header, rows, hover, caption, `data-align`, `data-state="selected"`, overflow   |
+| `lu-skeleton`        | `<div aria-hidden="true">`                     | Loading placeholder; `data-shape="circle"`, pulses only when motion is allowed              |
 
 Its colours and radius are custom properties with shadcn/ui's names and a `--lu-` prefix:
 
@@ -253,6 +261,268 @@ slider's range, the scroll thumb and the highlighted menu item. A pressed toggle
 outside its `Highlight` fill, is `CanvasText`, the colour every contrast theme pairs with the page
 (Firefox would draw it in the toggle's `HighlightText`). Do the same for the states your own CSS
 draws with a colour, in a `@media (forced-colors: active)` block.
+
+## Structural classes
+
+Common HTML patterns without JavaScript behaviour ship as CSS-only classes in `default.css`, in the
+same `lu.theme` layer. Use them directly on semantic elements with no component import.
+
+### Card
+
+Put `lu-card` on an `<article>`, `<section>` or `<div>` to get `--lu-card` surface styling with
+hairline dividers for `<header>`, body content and `<footer>`.
+
+```tsx check
+export function DeploymentCard() {
+  return (
+    <article class="lu-card" style={{ "inline-size": "min(20rem, 100%)" }}>
+      <header>
+        <h4>Production</h4>
+        <p>Deployed 2 minutes ago</p>
+      </header>
+      <div>
+        <p>All health checks are passing in three regions.</p>
+      </div>
+      <footer>
+        <button type="button" class="lu-button">
+          Logs
+        </button>
+        <button type="button" class="lu-button" data-variant="primary">
+          Promote
+        </button>
+      </footer>
+    </article>
+  );
+}
+```
+
+### Badge
+
+`lu-badge` distinguishes its four variants by fill, surface and border weight — never hue alone —
+so they remain distinct in monochrome and forced colours.
+
+```tsx check
+export function StatusBadges() {
+  return (
+    <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.5rem" }}>
+      <span class="lu-badge">Published</span>
+      <span class="lu-badge" data-variant="secondary">
+        Draft
+      </span>
+      <span class="lu-badge" data-variant="outline">
+        Scheduled
+      </span>
+      <span class="lu-badge" data-variant="destructive">
+        Deprecated
+      </span>
+    </div>
+  );
+}
+```
+
+### Keyboard shortcuts
+
+Put `lu-kbd` on a `<kbd>` element for a single key hint, or wrap a combination in `lu-kbd-group`
+(direct `<kbd>` children inherit the keycap style).
+
+```tsx check
+export function ShortcutHints() {
+  return (
+    <div
+      style={{
+        display: "flex",
+        "flex-wrap": "wrap",
+        "align-items": "center",
+        gap: "1rem",
+      }}
+    >
+      <kbd class="lu-kbd">Esc</kbd>
+      <span class="lu-kbd-group">
+        <kbd class="lu-kbd">⌘</kbd>
+        <kbd class="lu-kbd">K</kbd>
+      </span>
+      <span class="lu-kbd-group">
+        <kbd>Ctrl</kbd>
+        <span aria-hidden="true">+</span>
+        <kbd>Shift</kbd>
+        <span aria-hidden="true">+</span>
+        <kbd>P</kbd>
+      </span>
+    </div>
+  );
+}
+```
+
+### Button group
+
+Wrap `lu-button` controls in `lu-button-group` to collapse shared borders, raise the focused
+control's ring above its neighbours, and mirror radii cleanly in right-to-left layouts. Set
+`data-orientation="vertical"` to stack vertically.
+
+```tsx check
+export function ViewButtonGroup() {
+  return (
+    <div
+      style={{
+        display: "flex",
+        "flex-wrap": "wrap",
+        "align-items": "start",
+        gap: "1rem",
+      }}
+    >
+      <div class="lu-button-group" role="group" aria-label="Time range">
+        <button type="button" class="lu-button">
+          Day
+        </button>
+        <button type="button" class="lu-button">
+          Week
+        </button>
+        <button type="button" class="lu-button">
+          Month
+        </button>
+      </div>
+      <div class="lu-button-group" role="group" aria-label="Zoom" data-orientation="vertical">
+        <button type="button" class="lu-button">
+          Zoom in
+        </button>
+        <button type="button" class="lu-button">
+          Zoom out
+        </button>
+      </div>
+    </div>
+  );
+}
+```
+
+### Label
+
+Use `lu-label` for standalone labels outside `Field.Root`, or around inline controls such as a
+checkbox. Disabled labels (`data-disabled`, `aria-disabled="true"`, or a `:disabled` child) dim
+automatically.
+
+```tsx check
+export function StandaloneLabel() {
+  return (
+    <div style={{ display: "grid", gap: "0.75rem" }}>
+      <div style={{ display: "grid", gap: "0.375rem" }}>
+        <label class="lu-label" for="theming-api-key">
+          API key
+        </label>
+        <input id="theming-api-key" class="lu-input" type="text" placeholder="lu_live_..." />
+      </div>
+      <div style={{ display: "grid", gap: "0.375rem" }}>
+        <label class="lu-label" for="theming-token" data-disabled>
+          Read-only token
+        </label>
+        <input id="theming-token" class="lu-input" type="text" value="ro_token_..." disabled />
+      </div>
+    </div>
+  );
+}
+```
+
+### Table
+
+Put `lu-table` on a focusable scroll wrapper around `<table>` (or directly on `<table>`) for header,
+row, caption, footer, hover and selected-row (`data-state="selected"`) styles with horizontal
+overflow at narrow viewports. Set `data-align="center"` or `data-align="end"` on cells for logical
+alignment and tabular numbers.
+
+```tsx check
+export function InvoiceTable() {
+  return (
+    <div class="lu-table" role="region" tabindex={0} aria-label="Recent invoices">
+      <table>
+        <caption>Recent invoices</caption>
+        <thead>
+          <tr>
+            <th scope="col">Invoice</th>
+            <th scope="col">Status</th>
+            <th scope="col" data-align="end">
+              Amount
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-state="selected">
+            <th scope="row">INV-001</th>
+            <td>
+              <span class="lu-badge">Paid</span>
+            </td>
+            <td data-align="end">$250.00</td>
+          </tr>
+          <tr>
+            <th scope="row">INV-002</th>
+            <td>
+              <span class="lu-badge" data-variant="secondary">
+                Pending
+              </span>
+            </td>
+            <td data-align="end">$120.00</td>
+          </tr>
+          <tr>
+            <th scope="row">INV-003</th>
+            <td>
+              <span class="lu-badge" data-variant="destructive">
+                Overdue
+              </span>
+            </td>
+            <td data-align="end">$85.00</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan={2}>
+              Total
+            </th>
+            <td data-align="end">$455.00</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  );
+}
+```
+
+### Skeleton
+
+Mark loading placeholders `aria-hidden="true"` with `lu-skeleton` inside a labelled `aria-busy`
+status container. The pulse animation runs only when `prefers-reduced-motion: no-preference` holds,
+and forced colours draw a dashed placeholder outline.
+
+```tsx check
+export function ProfileSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Loading profile"
+      style={{
+        display: "grid",
+        "grid-template-columns": "auto 1fr",
+        "align-items": "center",
+        gap: "0.75rem",
+        "inline-size": "min(16rem, 100%)",
+      }}
+    >
+      <div
+        class="lu-skeleton"
+        data-shape="circle"
+        aria-hidden="true"
+        style={{ "inline-size": "2.5rem", "block-size": "2.5rem" }}
+      />
+      <div style={{ display: "grid", gap: "0.5rem" }}>
+        <div
+          class="lu-skeleton"
+          aria-hidden="true"
+          style={{ "inline-size": "65%", "block-size": "0.875rem" }}
+        />
+        <div class="lu-skeleton" aria-hidden="true" style={{ "block-size": "0.75rem" }} />
+      </div>
+    </div>
+  );
+}
+```
 
 ## Your own CSS
 

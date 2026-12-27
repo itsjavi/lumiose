@@ -56,6 +56,13 @@ import { Project } from "./tabs-2.tsx";
 import { Release } from "./tabs-3.tsx";
 import { AutoResizeNote } from "./textarea-1.tsx";
 import { FeedbackField } from "./textarea-2.tsx";
+import { DeploymentCard } from "./theming-1.tsx";
+import { StatusBadges } from "./theming-2.tsx";
+import { ShortcutHints } from "./theming-3.tsx";
+import { ViewButtonGroup } from "./theming-4.tsx";
+import { StandaloneLabel } from "./theming-5.tsx";
+import { InvoiceTable } from "./theming-6.tsx";
+import { ProfileSkeleton } from "./theming-7.tsx";
 import { SaveButton } from "./toast-1.tsx";
 import { UploadButton } from "./toast-2.tsx";
 import { PinToggle } from "./toggle-1.tsx";
@@ -183,6 +190,20 @@ function demoById(id: string) {
       return <AutoResizeNote client:visible />;
     case "textarea-2":
       return <FeedbackField />;
+    case "theming-1":
+      return <DeploymentCard />;
+    case "theming-2":
+      return <StatusBadges />;
+    case "theming-3":
+      return <ShortcutHints />;
+    case "theming-4":
+      return <ViewButtonGroup />;
+    case "theming-5":
+      return <StandaloneLabel />;
+    case "theming-6":
+      return <InvoiceTable />;
+    case "theming-7":
+      return <ProfileSkeleton />;
     case "toast-1":
       return <SaveButton client:visible />;
     case "toast-2":

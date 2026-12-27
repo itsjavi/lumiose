@@ -464,10 +464,11 @@ test("no ambient motion runs longer than 5 seconds (2.2.2 needs a pause control 
         .getAnimations()
         .filter((animation) => {
           const end = Number(animation.effect?.getComputedTiming().endTime ?? 0);
-          // An indeterminate progress bar or Spinner is an activity indicator: its motion tells
-          // that work goes on, as 2.2.2 allows, and it stops under reduced motion.
+          // An indeterminate progress bar (the UI Progress page), Spinner, and loading skeleton
+          // (the UI Theming page) are activity indicators: their motion tells that work goes on,
+          // as 2.2.2 allows, and they stop under reduced motion.
           const target = (animation.effect as KeyframeEffect | null)?.target;
-          if (target?.matches("progress:indeterminate, [data-spinner]")) return false;
+          if (target?.matches("progress:indeterminate, [data-spinner], .lu-skeleton")) return false;
           // The beams behind the page have a pause control, checked below.
           if (target?.matches(".lm-beams line")) return false;
           return animation.playState === "running" && end > 5000;

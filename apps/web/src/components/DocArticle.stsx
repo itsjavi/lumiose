@@ -43,6 +43,8 @@ export interface DocArticleProps {
   image?: OgImage;
   /** Renders a UI example's live demo by id. */
   demo?: (id: string) => JSX.Element;
+  /** Renders every demo inline above its code instead of hoisting the first one to the top. */
+  inlineDemos?: boolean;
   /** Renders the default theme's palette. */
   palette?: () => JSX.Element;
 }
@@ -66,8 +68,8 @@ export function DocArticle(props: DocArticleProps) {
       : props.page.blocks.flatMap((block) =>
           block.kind === "code" && block.demo !== undefined ? [block.demo] : [],
         );
-  /** The page's first demo, which runs at the top. */
-  const first = () => demos()[0];
+  /** The page's first demo, which runs at the top (unless demos render inline). */
+  const first = () => (props.inlineDemos ? undefined : demos()[0]);
   const preview = (demo: Demo) => (
     <div class="preview" data-demo={demo.id}>
       {props.demo!(demo.id)}
@@ -76,7 +78,7 @@ export function DocArticle(props: DocArticleProps) {
   const code = (block: DocCode) =>
     block.demo !== undefined && props.demo !== undefined ? (
       <figure class="demo" id={`demo-${block.demo.id}`}>
-        {block.demo.id === first()!.id ? (
+        {first() !== undefined && block.demo.id === first()!.id ? (
           <figcaption class="note">
             <a href="#live">Live at the top of the page</a>:{" "}
             {block.demo.island ? "an island" : "server-rendered, no island"}
@@ -446,17 +448,21 @@ export function DocArticle(props: DocArticleProps) {
 
   /* Live demos: the preview, a caption, then the example's code below it. */
   .demo {
+    min-inline-size: 0;
     margin-block: $space.lg;
   }
   .demo :deep(.code) {
     margin-block: 0;
   }
   .preview {
+    box-sizing: border-box;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: $space.md;
+    min-inline-size: 0;
+    max-inline-size: 100%;
     min-block-size: 9rem;
     padding: $space.xl $space.lg;
     border: 1px solid $color.border;

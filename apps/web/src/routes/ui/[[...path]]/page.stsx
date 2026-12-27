@@ -59,6 +59,7 @@ export default function UiPage(props: PageProps<"/ui/[[...path]]">) {
           page={page}
           title={`${page.title} · Lumiose UI`}
           demo={(id) => <UiDemo id={id} />}
+          inlineDemos={page.path === "theming"}
           palette={() => <ThemePalette />}
         />
       )}
