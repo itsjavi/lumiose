@@ -39,6 +39,7 @@ const COMPONENT_CATEGORIES: Readonly<Record<string, GalleryCategory>> = {
   fieldset: "inputs",
   form: "inputs",
   input: "inputs",
+  "input-group": "inputs",
   "number-field": "inputs",
   "otp-field": "inputs",
   "radio-group": "inputs",

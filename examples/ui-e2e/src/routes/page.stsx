@@ -73,6 +73,9 @@ export default function Home() {
           <a href="/number-field">Number Field</a> (<a href="/number-field/island">in an island</a>)
         </li>
         <li>
+          <a href="/input-group">Input Group</a> (<a href="/input-group/island">in an island</a>)
+        </li>
+        <li>
           <a href="/autocomplete">Autocomplete</a> (<a href="/autocomplete/island">in an island</a>)
         </li>
         <li>

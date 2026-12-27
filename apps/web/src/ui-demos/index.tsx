@@ -26,6 +26,8 @@ import { HandleField } from "./field-3.tsx";
 import { AddressFields } from "./fieldset-1.tsx";
 import { SignupForm } from "./form-1.tsx";
 import { BookSearch } from "./input-1.tsx";
+import { DocsSearchField } from "./input-group-1.tsx";
+import { MessageComposer } from "./input-group-2.tsx";
 import { Help } from "./installation-1.tsx";
 import { ProjectMenu } from "./menu-1.tsx";
 import { EditorMenu } from "./menu-2.tsx";
@@ -130,6 +132,10 @@ function demoById(id: string) {
       return <SignupForm client:visible />;
     case "input-1":
       return <BookSearch client:visible />;
+    case "input-group-1":
+      return <DocsSearchField client:visible />;
+    case "input-group-2":
+      return <MessageComposer client:visible />;
     case "installation-1":
       return <Help />;
     case "menu-1":

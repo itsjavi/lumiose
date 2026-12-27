@@ -1,0 +1,101 @@
+import { Button, Field, Form, Input, InputGroup } from "@lumiose/ui";
+import { Title } from "lumiose";
+
+// Server-rendered, no island: layout, focus ring (`:has(:focus-visible)`), invalid/disabled states,
+// and native submission work without JavaScript; `<lu-input-group>`'s script transfers clicks on
+// non-interactive addons to the inner text control without stealing clicks from addon buttons.
+export default function InputGroupPage() {
+  return (
+    <>
+      <Title>Input Group</Title>
+      <h1>Input Group</h1>
+      <div class="grid">
+        <section aria-labelledby="search-heading">
+          <h2 id="search-heading">Search with icon and hint</h2>
+          <InputGroup.Root class="lu-input-group" style={{ "inline-size": "100%" }}>
+            <InputGroup.Addon align="inline-start" data-testid="search-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m16 16 4.5 4.5" />
+              </svg>
+            </InputGroup.Addon>
+            <Input type="search" placeholder="Search the docs" aria-label="Search the docs" />
+            <InputGroup.Addon align="inline-end" data-testid="search-kbd">
+              <kbd aria-hidden="true">/</kbd>
+            </InputGroup.Addon>
+          </InputGroup.Root>
+        </section>
+
+        <section aria-labelledby="prefix-heading">
+          <h2 id="prefix-heading">Prefix, suffix and action</h2>
+          <InputGroup.Root class="lu-input-group" style={{ "inline-size": "100%" }}>
+            <InputGroup.Addon align="inline-start">https://</InputGroup.Addon>
+            <Input name="site" placeholder="example.com" aria-label="Website" />
+            <InputGroup.Addon align="inline-end">.dev</InputGroup.Addon>
+          </InputGroup.Root>
+          <InputGroup.Root class="lu-input-group" style={{ "inline-size": "100%" }}>
+            <Input
+              name="token"
+              defaultValue="sk_live_example"
+              aria-label="API token"
+              readonly
+            />
+            <InputGroup.Addon align="inline-end">
+              <Button type="button" class="lu-button">
+                Copy
+              </Button>
+            </InputGroup.Addon>
+          </InputGroup.Root>
+        </section>
+
+        <section aria-labelledby="textarea-heading">
+          <h2 id="textarea-heading">Textarea with toolbars</h2>
+          <InputGroup.Root class="lu-input-group" style={{ "inline-size": "100%" }}>
+            <InputGroup.Addon align="block-start" data-testid="file-header">
+              release-notes.md
+            </InputGroup.Addon>
+            <textarea rows={3} placeholder="Write a note…" aria-label="Release note" />
+            <InputGroup.Addon
+              align="block-end"
+              data-testid="composer-toolbar"
+              style={{ "justify-content": "space-between" }}
+            >
+              <span>Markdown</span>
+              <Button type="button" class="lu-button" data-variant="primary">
+                Send
+              </Button>
+            </InputGroup.Addon>
+          </InputGroup.Root>
+        </section>
+
+        <section aria-labelledby="field-heading">
+          <h2 id="field-heading">Field states</h2>
+          <Form errors={{ handle: "That handle is already taken." }}>
+            <Field.Root name="handle" class="lu-field">
+              <Field.Label>Handle</Field.Label>
+              <InputGroup.Root class="lu-input-group" data-testid="invalid-group">
+                <InputGroup.Addon align="inline-start">@</InputGroup.Addon>
+                <Input defaultValue="ada" />
+              </InputGroup.Root>
+              <Field.Error />
+            </Field.Root>
+          </Form>
+          <Field.Root name="locked" disabled class="lu-field">
+            <Field.Label>Locked key</Field.Label>
+            <InputGroup.Root class="lu-input-group" data-testid="disabled-group">
+              <InputGroup.Addon align="inline-start">Key</InputGroup.Addon>
+              <Input defaultValue="read-only" />
+            </InputGroup.Root>
+          </Field.Root>
+        </section>
+      </div>
+    </>
+  );
+}

@@ -103,6 +103,12 @@ const COMPONENTS: Component[] = [
   // Only a Textarea with `autoResize` loads the fallback script (TASK-629).
   { name: "textarea, autoResize", scripts: ["textarea/textarea.script.ts"] },
   {
+    name: "input-group",
+    module: "input-group/input-group.tsx",
+    scripts: ["input-group/input-group.script.ts"],
+    css: "input-group/input-group.css",
+  },
+  {
     name: "checkbox",
     module: "checkbox/checkbox.tsx",
     scripts: ["checkbox/checkbox.script.ts"],

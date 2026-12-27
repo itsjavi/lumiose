@@ -1,0 +1,53 @@
+/*
+ * The CSS Input Group needs to work, and nothing else (decision-62): lays out inline and block
+ * addons around the text control in one container, ordered by `data-align`, and reflows without
+ * overflow. Sits in the `lu.core` layer, so any app CSS wins.
+ */
+@layer lu.core, lu.theme;
+
+@layer lu.core {
+  lu-input-group {
+    display: flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+  }
+  lu-input-group > :not([data-align]) {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    order: 0;
+  }
+  lu-input-group > [data-align] {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    min-inline-size: 0;
+  }
+  lu-input-group > [data-align="block-start"] {
+    order: -2;
+  }
+  lu-input-group > [data-align="inline-start"] {
+    order: -1;
+  }
+  lu-input-group > [data-align="inline-end"] {
+    order: 1;
+  }
+  lu-input-group > [data-align="block-end"] {
+    order: 2;
+  }
+  lu-input-group:has(> [data-align^="block-"]) {
+    flex-wrap: wrap;
+  }
+  lu-input-group > [data-align^="block-"] {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 0 0 100%;
+  }
+  lu-input-group:has(> [data-align^="block-"]) > :not([data-align]) {
+    flex: 1 1 100%;
+  }
+  lu-input-group:has(> [data-align^="block-"]):has(> [data-align^="inline-"]) > :not([data-align]) {
+    flex: 1 1 0%;
+  }
+}

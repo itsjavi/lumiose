@@ -97,6 +97,12 @@ export { Input } from "./input/input.tsx";
 export type { InputProps } from "./input/input.tsx";
 export { Textarea } from "./textarea/textarea.tsx";
 export type { TextareaProps } from "./textarea/textarea.tsx";
+export { InputGroup } from "./input-group/input-group.tsx";
+export type {
+  InputGroupAddonAlign,
+  InputGroupAddonProps,
+  InputGroupRootProps,
+} from "./input-group/input-group.tsx";
 export { Checkbox } from "./checkbox/checkbox.tsx";
 export type { CheckboxRootProps } from "./checkbox/checkbox.tsx";
 export { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";

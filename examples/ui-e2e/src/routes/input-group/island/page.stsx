@@ -1,0 +1,12 @@
+import { Title } from "lumiose";
+import { InputGroupDemo } from "./Demo.tsx";
+
+export default function InputGroupIslandPage() {
+  return (
+    <>
+      <Title>Input Group (island)</Title>
+      <h1>Input Group (island)</h1>
+      <InputGroupDemo client:load />
+    </>
+  );
+}
