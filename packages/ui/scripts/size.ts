@@ -235,6 +235,13 @@ const COMPONENTS: Component[] = [
     exports: ["VirtualTable"],
     scripts: [],
   },
+  { name: "alert", module: "alert/alert.tsx", scripts: [] },
+  {
+    name: "spinner",
+    module: "spinner/spinner.tsx",
+    scripts: [],
+    css: "spinner/spinner.css",
+  },
 ];
 
 const CLIENT_SCRIPT = /\?client$/;

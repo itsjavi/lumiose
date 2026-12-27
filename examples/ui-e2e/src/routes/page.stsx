@@ -43,6 +43,12 @@ export default function Home() {
           <a href="/toast">Toast</a> (<a href="/toast/island">from an island</a>)
         </li>
         <li>
+          <a href="/alert">Alert</a> (<a href="/alert/island">in an island</a>)
+        </li>
+        <li>
+          <a href="/spinner">Spinner</a> (<a href="/spinner/island">in an island</a>)
+        </li>
+        <li>
           <a href="/button">Button</a> (<a href="/button/island">in an island</a>)
         </li>
         <li>

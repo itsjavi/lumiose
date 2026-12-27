@@ -12,6 +12,7 @@ const DEFAULTS: [text: string, source: string][] = [
   ["Remove", "src/combobox/combobox.script.ts"],
   ["Increase", "src/number-field/number-field.tsx"],
   ["Decrease", "src/number-field/number-field.tsx"],
+  ["Loading", "src/locale/labels.ts"],
 ];
 
 describe("English defaults", () => {

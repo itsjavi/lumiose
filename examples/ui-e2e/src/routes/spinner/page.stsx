@@ -1,0 +1,68 @@
+import { Button, Field, Input, Spinner } from "@lumiose/ui";
+import { Title } from "lumiose";
+
+// Server-rendered, no island and no script: Spinner standalone, localized, sized, and composed
+// inside buttons and fields.
+export default function SpinnerPage() {
+  return (
+    <>
+      <Title>Spinner</Title>
+      <h1>Spinner</h1>
+      <div class="grid">
+        <section aria-labelledby="standalone-heading">
+          <h2 id="standalone-heading">Standalone</h2>
+          <div class="row">
+            <Spinner class="lu-spinner" data-size="sm" data-testid="default" />
+            <Spinner
+              class="lu-spinner"
+              data-size="md"
+              label="Loading workspace"
+              data-testid="custom"
+            />
+            <Spinner class="lu-spinner" data-size="lg" lang="es" data-testid="localized" />
+          </div>
+        </section>
+
+        <section aria-labelledby="buttons-heading">
+          <h2 id="buttons-heading">Inside buttons and fields</h2>
+          <div class="row">
+            <Button class="lu-button" disabled data-testid="saving-button">
+              <Spinner class="lu-spinner" label="" data-testid="decorative" />
+              Saving…
+            </Button>
+            <Button
+              class="lu-button"
+              data-variant="primary"
+              disabled
+              aria-label="Submitting form"
+              data-testid="icon-only-button"
+            >
+              <Spinner class="lu-spinner" label="" />
+            </Button>
+          </div>
+          <Field.Root class="lu-field">
+            <Field.Label>Search</Field.Label>
+            <div class="field-row">
+              <Input class="lu-input" placeholder="Checking availability…" />
+              <Spinner class="lu-spinner" label="Checking availability" />
+            </div>
+          </Field.Root>
+        </section>
+      </div>
+    </>
+  );
+}
+
+<style>
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+  }
+  .field-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+</style>

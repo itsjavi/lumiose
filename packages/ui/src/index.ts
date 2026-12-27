@@ -276,3 +276,12 @@ export type {
   VirtualProps,
   VirtualTableProps,
 } from "./virtualizer/virtual.tsx";
+export { Alert } from "./alert/alert.tsx";
+export type {
+  AlertDescriptionProps,
+  AlertLive,
+  AlertRootProps,
+  AlertTitleProps,
+} from "./alert/alert.tsx";
+export { Spinner } from "./spinner/spinner.tsx";
+export type { SpinnerProps } from "./spinner/spinner.tsx";

@@ -2305,4 +2305,157 @@
       color: HighlightText;
     }
   }
+
+  /* Alert and Spinner (TASK-632) -------------------------------------------------------------- */
+
+  :where(html) {
+    --lu-icon-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 7.25v3.5M8 5h.01'/%3E%3C/svg%3E");
+    --lu-icon-warning: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.14 2.5a1 1 0 0 1 1.72 0l5.4 9.25a1 1 0 0 1-.86 1.5H2.6a1 1 0 0 1-.86-1.5Z'/%3E%3Cpath d='M8 6.25v3M8 11.25h.01'/%3E%3C/svg%3E");
+    --lu-icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 2h5L14 5.5v5L10.5 14h-5L2 10.5v-5Z'/%3E%3Cpath d='M8 5.25v3.5M8 11.25h.01'/%3E%3C/svg%3E");
+  }
+
+  /*
+   * Persistent inline status banners: variants are differentiated by border weight/style and
+   * vector mark silhouette (circle i, check, triangle !, octagon !), never hue alone.
+   */
+  .lu-alert {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0.25rem 0.75rem;
+    inline-size: 100%;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--lu-input);
+    border-radius: var(--lu-radius);
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .lu-alert::before {
+    content: "";
+    grid-column: 1;
+    grid-row: 1;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-block-start: 0.1875rem;
+    background: currentColor;
+    mask: var(--lu-icon-info) center / contain no-repeat;
+  }
+  .lu-alert > * {
+    grid-column: 2;
+  }
+  .lu-alert :where([data-title]) {
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .lu-alert :where(p) {
+    margin: 0;
+    color: var(--lu-muted-foreground);
+  }
+  .lu-alert[data-variant="success"] {
+    border-inline-start: 4px solid var(--lu-foreground);
+  }
+  .lu-alert[data-variant="success"]::before {
+    mask: var(--lu-icon-check) center / contain no-repeat;
+  }
+  .lu-alert[data-variant="warning"] {
+    border-style: dashed;
+    border-inline-start: 4px solid var(--lu-foreground);
+  }
+  .lu-alert[data-variant="warning"]::before {
+    mask: var(--lu-icon-warning) center / contain no-repeat;
+  }
+  .lu-alert[role="alert"]:not([data-variant]) {
+    border-inline-start: 4px solid var(--lu-destructive);
+  }
+  .lu-alert[role="alert"]:not([data-variant])::before {
+    mask: var(--lu-icon-alert) center / contain no-repeat;
+  }
+  .lu-alert[data-variant="destructive"] {
+    border: 2px solid var(--lu-destructive);
+    border-inline-start-width: 6px;
+  }
+  .lu-alert[data-variant="destructive"]::before {
+    color: var(--lu-destructive);
+    mask: var(--lu-icon-alert) center / contain no-repeat;
+  }
+  .lu-alert[data-variant="destructive"] :where([data-title]) {
+    color: var(--lu-destructive);
+  }
+
+  /*
+   * Inline loading spinner: scales with `em` by default so it fits inside buttons and fields,
+   * rotates smoothly under no-preference motion, switches to a static dotted/solid ring under
+   * reduced motion, and keeps a Highlight + CanvasText arc in forced colours.
+   */
+  .lu-spinner {
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+    color: inherit;
+  }
+  .lu-spinner[data-size="sm"] {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+  }
+  .lu-spinner[data-size="md"] {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+  .lu-spinner[data-size="lg"] {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+  }
+  .lu-spinner::before {
+    content: "";
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+    border-block-start-color: currentColor;
+    border-radius: 50%;
+  }
+  .lu-spinner[data-size="lg"]::before {
+    border-width: 2.5px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lu-spinner::before {
+      animation: lu-spin 750ms linear infinite;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lu-spinner::before {
+      border-style: dotted;
+      border-color: currentColor;
+      border-block-start-style: solid;
+    }
+  }
+  @keyframes lu-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @media (forced-colors: active) {
+    .lu-alert::before {
+      forced-color-adjust: none;
+      background: currentColor;
+    }
+    .lu-spinner::before {
+      forced-color-adjust: none;
+      border-color: transparent;
+      border-block-start-color: Highlight;
+      border-inline-end-color: CanvasText;
+    }
+  }
+  @media (forced-colors: active) and (prefers-reduced-motion: reduce) {
+    .lu-spinner::before {
+      border-style: dotted;
+      border-color: CanvasText;
+      border-block-start-style: solid;
+      border-block-start-color: Highlight;
+    }
+  }
 }

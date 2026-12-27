@@ -63,6 +63,8 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-avatar`          | `Avatar.Root`                                  | A 40px square on a muted surface, the image covering it, the initials centred               |
 | `lu-menubar`         | `Menubar`                                      | A bordered bar of the triggers, the open one filled; `lu-menu` on each popup                |
 | `lu-navigation-menu` | `NavigationMenu.Root`                          | The list in a row, the current page underlined and marked, contents as surfaces that slide  |
+| `lu-alert`           | `Alert.Root`                                   | Inline status banner; `data-variant="info" \| "success" \| "warning" \| "destructive"`      |
+| `lu-spinner`         | `Spinner`                                      | Inline loading indicator (`1em`); `data-size="sm" \| "md" \| "lg"`                          |
 
 Its colours and radius are custom properties with shadcn/ui's names and a `--lu-` prefix:
 
@@ -131,6 +133,9 @@ keep one stroke weight and follow light, dark and forced colours. Override any o
 | `--lu-icon-plus`          | Empty `NumberField.Increment` buttons                                        |
 | `--lu-icon-x`             | Empty `Combobox.Clear`, Combobox chip remove buttons and empty `Toast.Close` |
 | `--lu-icon-dot`           | Menu and Context Menu radio items                                            |
+| `--lu-icon-info`          | Default and `info` Alert banners                                             |
+| `--lu-icon-warning`       | `warning` Alert banners                                                      |
+| `--lu-icon-alert`         | `destructive` and assertive Alert banners                                    |
 
 Passing your own children to `Combobox.Trigger`, `Combobox.Clear`, `NavigationMenu.Icon`,
 `NumberField.Decrement`, `NumberField.Increment` or `Toast.Close` replaces the default icon.

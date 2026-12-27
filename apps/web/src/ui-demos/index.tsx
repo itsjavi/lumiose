@@ -3,6 +3,8 @@
 // `pnpm --filter @lumiose/web ui:demos`.
 import { ShippingFaq } from "./accordion-1.tsx";
 import { SettingsSections } from "./accordion-2.tsx";
+import { StatusAlert } from "./alert-1.tsx";
+import { AlertVariants } from "./alert-2.tsx";
 import { TopicSearch } from "./autocomplete-1.tsx";
 import { Reviewers } from "./avatar-1.tsx";
 import { ProfilePicture } from "./avatar-2.tsx";
@@ -46,6 +48,8 @@ import { ThemePicker } from "./select-2.tsx";
 import { FooterLinks } from "./separator-1.tsx";
 import { AccountCard } from "./separator-2.tsx";
 import { PriceRange } from "./slider-1.tsx";
+import { LoadingSpinner } from "./spinner-1.tsx";
+import { SpinnerButton } from "./spinner-2.tsx";
 import { AirplaneMode } from "./switch-1.tsx";
 import { AccountSettings } from "./tabs-1.tsx";
 import { Project } from "./tabs-2.tsx";
@@ -71,6 +75,10 @@ function demoById(id: string) {
       return <ShippingFaq />;
     case "accordion-2":
       return <SettingsSections client:visible />;
+    case "alert-1":
+      return <StatusAlert />;
+    case "alert-2":
+      return <AlertVariants client:visible />;
     case "autocomplete-1":
       return <TopicSearch client:visible />;
     case "avatar-1":
@@ -157,6 +165,10 @@ function demoById(id: string) {
       return <AccountCard />;
     case "slider-1":
       return <PriceRange client:visible />;
+    case "spinner-1":
+      return <LoadingSpinner />;
+    case "spinner-2":
+      return <SpinnerButton client:visible />;
     case "switch-1":
       return <AirplaneMode client:visible />;
     case "tabs-1":

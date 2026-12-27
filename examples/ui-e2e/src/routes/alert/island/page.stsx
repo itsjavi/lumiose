@@ -1,0 +1,12 @@
+import { Title } from "lumiose";
+import { AlertIsland } from "../../../islands/AlertIsland.tsx";
+
+export default function AlertIslandPage() {
+  return (
+    <>
+      <Title>Alert (island)</Title>
+      <h1>Alert in an island</h1>
+      <AlertIsland client:load />
+    </>
+  );
+}

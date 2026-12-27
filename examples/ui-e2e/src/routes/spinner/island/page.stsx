@@ -1,0 +1,12 @@
+import { Title } from "lumiose";
+import { SpinnerIsland } from "../../../islands/SpinnerIsland.tsx";
+
+export default function SpinnerIslandPage() {
+  return (
+    <>
+      <Title>Spinner (island)</Title>
+      <h1>Spinner in an island</h1>
+      <SpinnerIsland client:load />
+    </>
+  );
+}

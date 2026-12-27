@@ -1,0 +1,65 @@
+import { Alert } from "@lumiose/ui";
+import { Title } from "lumiose";
+
+// Server-rendered, no island and no script: Alert banners across polite, assertive and off live
+// modes and all monochrome default-theme variants.
+export default function AlertPage() {
+  return (
+    <>
+      <Title>Alert</Title>
+      <h1>Alert</h1>
+      <div class="grid">
+        <section aria-labelledby="roles-heading">
+          <h2 id="roles-heading">Live modes</h2>
+          <Alert.Root class="lu-alert" data-testid="polite">
+            <Alert.Title>Deployment queued</Alert.Title>
+            <Alert.Description>Your build will start shortly.</Alert.Description>
+          </Alert.Root>
+          <Alert.Root live="assertive" class="lu-alert" data-testid="assertive">
+            <Alert.Title>Connection lost</Alert.Title>
+            <Alert.Description>Reconnect to continue syncing changes.</Alert.Description>
+          </Alert.Root>
+          <Alert.Root live="off" class="lu-alert" data-testid="static">
+            <Alert.Title>Scheduled maintenance</Alert.Title>
+            <Alert.Description>Read-only mode starts Sunday at 02:00 UTC.</Alert.Description>
+          </Alert.Root>
+        </section>
+
+        <section aria-labelledby="variants-heading">
+          <h2 id="variants-heading">Variants</h2>
+          <Alert.Root live="off" class="lu-alert" data-variant="info" data-testid="variant-info">
+            <Alert.Title>Update available</Alert.Title>
+            <Alert.Description>Version 0.9 is ready to install.</Alert.Description>
+          </Alert.Root>
+          <Alert.Root
+            live="off"
+            class="lu-alert"
+            data-variant="success"
+            data-testid="variant-success"
+          >
+            <Alert.Title>Changes saved</Alert.Title>
+            <Alert.Description>Your workspace settings are live.</Alert.Description>
+          </Alert.Root>
+          <Alert.Root
+            live="off"
+            class="lu-alert"
+            data-variant="warning"
+            data-testid="variant-warning"
+          >
+            <Alert.Title>Storage nearly full</Alert.Title>
+            <Alert.Description>Archive old builds to free space.</Alert.Description>
+          </Alert.Root>
+          <Alert.Root
+            live="assertive"
+            class="lu-alert"
+            data-variant="destructive"
+            data-testid="variant-destructive"
+          >
+            <Alert.Title>Payment failed</Alert.Title>
+            <Alert.Description>Update your card to keep deployments running.</Alert.Description>
+          </Alert.Root>
+        </section>
+      </div>
+    </>
+  );
+}

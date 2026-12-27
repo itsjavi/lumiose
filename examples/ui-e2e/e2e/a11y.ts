@@ -63,6 +63,14 @@ export function clipped(scope: Locator): Promise<string[]> {
       // Decoration hidden from assistive technology holds no content to clip (a scroll thumb's
       // larger pointer target, TASK-444).
       if (element.closest("[aria-hidden='true']")) continue;
+      // Visually-hidden screen-reader-only labels intentionally clip to a 1px box (TASK-632).
+      if (
+        style.clipPath === "inset(50%)" &&
+        element.clientWidth <= 1 &&
+        element.clientHeight <= 1
+      ) {
+        continue;
+      }
       const over =
         element.scrollWidth > element.clientWidth + 1 ||
         element.scrollHeight > element.clientHeight + 1;

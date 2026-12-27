@@ -90,6 +90,8 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 | [Collapsible](collapsible.md)         | Available: native `<details>`, works without JavaScript                                   |
 | [Accordion](accordion.md)             | Available: native `<details>` items, `<lu-accordion>` adds the keys                       |
 | [Toast](toast.md)                     | Available: server-rendered or from a manager, `<lu-toast-viewport>` times and closes them |
+| [Alert](alert.md)                     | Available: persistent inline status banner (`status`, `alert`, or `note`), no script      |
+| [Spinner](spinner.md)                 | Available: inline loading indicator (`role="status"`), localized default label, no script |
 | [Button](button.md)                   | Available: native `<button>`, focusable when disabled                                     |
 | [Toggle](toggle.md)                   | Available: `<button aria-pressed>`, pressed by the component in an island                 |
 | [Toggle Group](toggle-group.md)       | Available: `<lu-toggle-group>` presses its toggles and moves focus                        |
@@ -160,7 +162,7 @@ logical properties.
 
 ## Localisation
 
-Labels and messages come from your markup, with four English defaults to override for another
+Labels and messages come from your markup, with five English defaults to override for another
 language (TASK-456):
 
 | Default                | Where                                                     | Override                          |
@@ -168,6 +170,7 @@ language (TASK-456):
 | "Notifications (F6)"   | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`  |
 | "Remove"               | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips` |
 | "Increase", "Decrease" | [Number Field](number-field.md)'s step buttons            | `aria-label` on each button       |
+| "Loading"              | [Spinner](spinner.md), the default status label           | `label` (or `lang`) on `Spinner`  |
 
 Validation messages are the browser's, in its language; a Field's `validate` and a form action's
 errors are yours.
