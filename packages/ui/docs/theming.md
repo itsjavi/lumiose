@@ -63,7 +63,6 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-avatar`          | `Avatar.Root`                                  | A 40px square on a muted surface, the image covering it, the initials centred               |
 | `lu-menubar`         | `Menubar`                                      | A bordered bar of the triggers, the open one filled; `lu-menu` on each popup                |
 | `lu-navigation-menu` | `NavigationMenu.Root`                          | The list in a row, the current page underlined and marked, contents as surfaces that slide  |
-<<<<<<< HEAD
 | `lu-alert`           | `Alert.Root`                                   | Inline status banner; `data-variant="info" \| "success" \| "warning" \| "destructive"`      |
 | `lu-spinner`         | `Spinner`                                      | Inline loading indicator (`1em`); `data-size="sm" \| "md" \| "lg"`                          |
 | `lu-textarea`        | `Textarea`                                     | A multiline text field; focused or invalid, its edge is twice as thick                      |
@@ -75,10 +74,8 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-label`           | `<label>`                                      | A standalone control label; dims when disabled (`data-disabled` or a `:disabled` child)     |
 | `lu-table`           | scroll wrapper `<div>` or `<table>`            | Data table: header, rows, hover, caption, `data-align`, `data-state="selected"`, overflow   |
 | `lu-skeleton`        | `<div aria-hidden="true">`                     | Loading placeholder; `data-shape="circle"`, pulses only when motion is allowed              |
-=======
 | `lu-breadcrumb`      | `Breadcrumb.Root`                              | A wrapping trail of links, current page in full weight, RTL-mirrored chevron separators     |
 | `lu-pagination`      | `Pagination.Root`                              | A wrapping row of 36px page controls, inverted current page, RTL-mirrored prev/next icons   |
->>>>>>> 1ee031f3 (feat(ui): add Breadcrumb and Pagination navigation primitives (TASK-631))
 
 Its colours and radius are custom properties with shadcn/ui's names and a `--lu-` prefix:
 
@@ -138,20 +135,6 @@ The theme draws every embedded indicator (chevrons, checkmarks, clear and close 
 symbols and menu radio dots) with shared `16×16` SVG masks on `background: currentColor`, so they
 keep one stroke weight and follow light, dark and forced colours. Override any of them on `:root`:
 
-<<<<<<< HEAD
-| Property                  | Used for                                                                     |
-| ------------------------- | ---------------------------------------------------------------------------- |
-| `--lu-icon-chevron-down`  | Accordion, Collapsible, Combobox, Select and Navigation Menu triggers        |
-| `--lu-icon-chevron-right` | Menu and Context Menu submenu triggers (mirrored in right-to-left)           |
-| `--lu-icon-check`         | Checkbox, Menu checkbox items, Combobox and Select selected options          |
-| `--lu-icon-minus`         | Indeterminate Checkbox and empty `NumberField.Decrement` buttons             |
-| `--lu-icon-plus`          | Empty `NumberField.Increment` buttons                                        |
-| `--lu-icon-x`             | Empty `Combobox.Clear`, Combobox chip remove buttons and empty `Toast.Close` |
-| `--lu-icon-dot`           | Menu and Context Menu radio items                                            |
-| `--lu-icon-info`          | Default and `info` Alert banners                                             |
-| `--lu-icon-warning`       | `warning` Alert banners                                                      |
-| `--lu-icon-alert`         | `destructive` and assertive Alert banners                                    |
-=======
 | Property                  | Used for                                                                                      |
 | ------------------------- | --------------------------------------------------------------------------------------------- |
 | `--lu-icon-chevron-down`  | Accordion, Collapsible, Combobox, Select and Navigation Menu triggers                         |
@@ -161,8 +144,10 @@ keep one stroke weight and follow light, dark and forced colours. Override any o
 | `--lu-icon-plus`          | Empty `NumberField.Increment` buttons                                                         |
 | `--lu-icon-x`             | Empty `Combobox.Clear`, Combobox chip remove buttons and empty `Toast.Close`                  |
 | `--lu-icon-dot`           | Menu and Context Menu radio items                                                             |
+| `--lu-icon-info`          | Default and `info` Alert banners                                                              |
+| `--lu-icon-warning`       | `warning` Alert banners                                                                       |
+| `--lu-icon-alert`         | `destructive` and assertive Alert banners                                                     |
 | `--lu-icon-ellipsis`      | Empty `Breadcrumb.Ellipsis` and `Pagination.Ellipsis` indicators                              |
->>>>>>> 1ee031f3 (feat(ui): add Breadcrumb and Pagination navigation primitives (TASK-631))
 
 Passing your own children to `Combobox.Trigger`, `Combobox.Clear`, `NavigationMenu.Icon`,
 `NumberField.Decrement`, `NumberField.Increment` or `Toast.Close` replaces the default icon.
