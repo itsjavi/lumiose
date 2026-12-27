@@ -45,7 +45,30 @@ const SETUP = `The playground's compiler is crates/lumiose_wasm, built for the b
   rustup target add wasm32-unknown-unknown
   cargo install wasm-bindgen-cli --version ${bindgen ?? "<the workspace's wasm-bindgen>"} --locked`;
 
+function checkWasmToolchain(): string | undefined {
+  try {
+    const targets = execFileSync("rustup", ["target", "list", "--installed"], {
+      cwd: repo,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    if (!targets.split(/\s+/).includes("wasm32-unknown-unknown")) {
+      return `wasm32-unknown-unknown Rust target is not installed.\n${SETUP}`;
+    }
+  } catch {
+    return `rustup is not installed.\n${SETUP}`;
+  }
+  try {
+    execFileSync("wasm-bindgen", ["--version"], { cwd: repo, stdio: "ignore" });
+  } catch {
+    return `wasm-bindgen is not installed.\n${SETUP}`;
+  }
+  return undefined;
+}
+
 try {
+  const missingTool = checkWasmToolchain();
+  if (missingTool !== undefined) throw new Error(missingTool);
   run(
     "cargo",
     ["build", "-p", "lumiose_wasm", "--release", "--target", "wasm32-unknown-unknown"],

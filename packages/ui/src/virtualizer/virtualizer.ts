@@ -223,8 +223,8 @@ export function createVirtualizer(options: VirtualizerOptions): Virtualizer {
         if (pinnedRow >= 0 && pinnedRow < totalRows) extra.add(pinnedRow);
       }
       const out: number[] = [];
-      const before = [...extra].filter((row) => row < first).sort((a, b) => a - b);
-      const after = [...extra].filter((row) => row >= last).sort((a, b) => a - b);
+      const before = [...extra].filter((row) => row < first).toSorted((a, b) => a - b);
+      const after = [...extra].filter((row) => row >= last).toSorted((a, b) => a - b);
       out.push(...before);
       for (let row = first; row < last; row++) out.push(row);
       out.push(...after);

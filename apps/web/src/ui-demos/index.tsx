@@ -18,6 +18,7 @@ import { AdvancedOptions } from "./collapsible-2.tsx";
 import { CityField } from "./combobox-1.tsx";
 import { TagPicker } from "./combobox-2.tsx";
 import { VirtualCityPicker } from "./combobox-3.tsx";
+import { VirtualTokenGridPicker } from "./combobox-4.tsx";
 import { QuickCommands } from "./command-1.tsx";
 import { CommandPopover } from "./command-2.tsx";
 import { CommandPalette } from "./command-3.tsx";
@@ -89,6 +90,7 @@ import { TextAlignment } from "./toggle-group-1.tsx";
 import { FormattingToolbar } from "./toolbar-1.tsx";
 import { BoldButton } from "./tooltip-1.tsx";
 import { EntryGrid } from "./virtual-grid-1.tsx";
+import { SearchableVirtualGrid } from "./virtual-grid-2.tsx";
 import { PeopleList } from "./virtual-list-1.tsx";
 import { ReleaseTable } from "./virtual-table-1.tsx";
 
@@ -133,6 +135,8 @@ function demoById(id: string) {
       return <TagPicker client:visible />;
     case "combobox-3":
       return <VirtualCityPicker client:visible />;
+    case "combobox-4":
+      return <VirtualTokenGridPicker client:visible />;
     case "command-1":
       return <QuickCommands client:visible />;
     case "command-2":
@@ -275,6 +279,8 @@ function demoById(id: string) {
       return <BoldButton />;
     case "virtual-grid-1":
       return <EntryGrid client:visible />;
+    case "virtual-grid-2":
+      return <SearchableVirtualGrid client:visible />;
     case "virtual-list-1":
       return <PeopleList client:visible />;
     case "virtual-table-1":

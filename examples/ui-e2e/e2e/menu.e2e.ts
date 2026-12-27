@@ -681,10 +681,21 @@ test.describe("WCAG 2.2 AA with the default theme (doc-9 section 17)", () => {
 test.describe("right to left, in the production CSS too (TASK-385)", () => {
   test("a submenu item's arrow points left", async ({ page }) => {
     await page.goto("/menu");
-    await page.evaluate(() => (document.documentElement.dir = "rtl"));
     const { trigger, item } = actions(page);
     await trigger.click();
-    const arrow = await item("Share").evaluate((el) => getComputedStyle(el, "::after").content);
-    expect(arrow).toContain("‹");
+    const ltr = await item("Share").evaluate((el) => {
+      const style = getComputedStyle(el, "::after");
+      return { mask: style.maskImage, scale: style.scale };
+    });
+    expect(ltr.mask).toContain("data:image/svg+xml");
+    expect(ltr.scale).toBe("none");
+
+    await page.evaluate(() => (document.documentElement.dir = "rtl"));
+    const rtl = await item("Share").evaluate((el) => {
+      const style = getComputedStyle(el, "::after");
+      return { mask: style.maskImage, scale: style.scale };
+    });
+    expect(rtl.mask).toContain("data:image/svg+xml");
+    expect(rtl.scale).toBe("-1 1");
   });
 });

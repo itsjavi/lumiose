@@ -25,7 +25,7 @@ export interface VirtualOptionController {
 }
 
 /** Property name shared with client scripts (`combobox.script.ts`, `command.script.ts`). */
-export const VIRTUAL_CONTROLLER = "__luVirtual";
+export const VIRTUAL_CONTROLLER = "luVirtual";
 
 /** Read the attached controller from a listbox/grid element, if virtualized. */
 export function getVirtualController(

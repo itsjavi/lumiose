@@ -93,8 +93,8 @@ export class CommandElement extends HTMLElement {
 
   /** Virtualized option controller attached by VirtualList / VirtualGrid, when present. */
   #virtual(): VirtualOptionController | undefined {
-    const list = this.list as (HTMLElement & { __luVirtual?: VirtualOptionController }) | null;
-    return list?.hasAttribute("data-virtual") ? list.__luVirtual : undefined;
+    const list = this.list as (HTMLElement & { luVirtual?: VirtualOptionController }) | null;
+    return list?.hasAttribute("data-virtual") ? list.luVirtual : undefined;
   }
 
   /** The search input (`input[role=combobox]`). */

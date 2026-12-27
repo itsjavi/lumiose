@@ -107,6 +107,65 @@ The same server layout in CSS, for a grid whose columns change at breakpoints:
 }
 ```
 
+### Searchable virtualized grid picker
+
+Place `VirtualGrid` inside `Command.List` (or `Combobox.List`) with `filter="none"` to get a
+searchable 2D picker with `role="grid"`, `role="row"`, `role="gridcell"`, active-row pinning, and
+2D arrow-key navigation across thousands of cells:
+
+```tsx check
+import { Command, VirtualGrid } from "@lumiose/ui";
+import { signal } from "lumiose";
+
+const CELLS = Array.from({ length: 1200 }, (_, i) => ({
+  id: `cell-${i + 1}`,
+  label: `#${i + 1}`,
+}));
+
+export function SearchableVirtualGrid() {
+  const query = signal("");
+  const chosen = signal("none");
+  const filtered = () => {
+    const q = query().trim().toLowerCase();
+    return q ? CELLS.filter((cell) => cell.label.toLowerCase().includes(q)) : CELLS;
+  };
+  return (
+    <div style={{ display: "grid", gap: "0.75rem", "max-inline-size": "20rem" }}>
+      <Command.Root
+        class="lu-command"
+        filter="none"
+        bind:value={query}
+        onSelect={(v) => chosen.set(v)}
+      >
+        <Command.Input placeholder="Filter 1,200 cells…" aria-label="Filter cells" />
+        <Command.List aria-label="Grid cells">
+          <VirtualGrid
+            items={filtered()}
+            itemKey={(item) => item.id}
+            columns={4}
+            size={40}
+            gap={4}
+            initial={16}
+          >
+            {(cell) => (
+              <Command.Item
+                value={cell.item.id}
+                label={cell.item.label}
+                style={{ "justify-content": "center", "inline-size": "100%", "block-size": "100%" }}
+              >
+                {cell.item.label}
+              </Command.Item>
+            )}
+          </VirtualGrid>
+        </Command.List>
+        <Command.Empty>No cells match.</Command.Empty>
+      </Command.Root>
+      <p style={{ margin: 0 }}>Selected: {chosen()}</p>
+    </div>
+  );
+}
+```
+
 ## Styling
 
 Unstyled. Before mount the cells are in flow: lay them out with a CSS grid, in the grid's `style`
@@ -142,3 +201,4 @@ right.
 
 - [Virtualizer](virtualizer.md): the primitive the grid runs on.
 - [Virtual List](virtual-list.md) and [Virtual Table](virtual-table.md).
+- [Combobox](combobox.md#virtualized-grid-picker-searchable-2d-grid) and [Command](command.md#virtualized-grid-picker): searchable pickers backed by `VirtualGrid`.

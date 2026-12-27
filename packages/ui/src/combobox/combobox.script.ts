@@ -144,8 +144,8 @@ export class ComboboxElement extends HTMLElement {
 
   /** Virtualized option controller attached by VirtualList / VirtualGrid, when present. */
   #virtual(): VirtualOptionController | undefined {
-    const list = this.listbox as (HTMLElement & { __luVirtual?: VirtualOptionController }) | null;
-    return list?.hasAttribute("data-virtual") ? list.__luVirtual : undefined;
+    const list = this.listbox as (HTMLElement & { luVirtual?: VirtualOptionController }) | null;
+    return list?.hasAttribute("data-virtual") ? list.luVirtual : undefined;
   }
 
   /** Whether the input's text is the value (Autocomplete). */

@@ -134,3 +134,4 @@ ResizeObserver (for `measure`): every supported browser.
 
 - [Virtualizer](virtualizer.md): the primitive the list runs on, for other layouts.
 - [Virtual Grid](virtual-grid.md) and [Virtual Table](virtual-table.md).
+- [Combobox](combobox.md#virtualized-list-10000-items) and [Command](command.md#virtualized-list-palette-inline-and-dialog): searchable pickers backed by `VirtualList`.
