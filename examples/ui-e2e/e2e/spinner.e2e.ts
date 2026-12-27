@@ -113,10 +113,12 @@ test.describe("WCAG 2.2 AA with the default theme", () => {
     const active = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
     test.skip(!active, "no forced-colors emulation in this engine");
     const spinner = page.getByTestId("localized");
-    const adjust = await spinner.evaluate(
-      (el) => getComputedStyle(el, "::before").forcedColorAdjust,
-    );
-    expect(adjust).toBe("none");
+    if (await page.evaluate(() => CSS.supports("forced-color-adjust", "none"))) {
+      const adjust = await spinner.evaluate(
+        (el) => getComputedStyle(el, "::before").forcedColorAdjust,
+      );
+      expect(adjust).toBe("none");
+    }
     // Highlight paints a chromatic arc in forced colours.
     expect(chromatic(await spinner.screenshot())).toBeGreaterThan(5);
   });

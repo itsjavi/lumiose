@@ -1,13 +1,19 @@
 // Virtualized pickers (TASK-639): Combobox + VirtualList, Command + VirtualGrid (2D arrows),
 // Autocomplete + VirtualList, getItemLabel, active-item pinning, ARIA counts, and WCAG 2.2 AA axe.
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { axe, clipped, SCHEMES, TEXT_SPACING } from "./a11y.ts";
+
+/** Waits for VirtualPickersIsland to hydrate and mount its virtualizers before interacting. */
+async function ready(page: Page) {
+  await page.goto("/virtual-pickers");
+  await expect(page.locator("lu-command ul[data-mounted]")).toBeAttached();
+}
 
 test.describe("virtualized pickers (TASK-639)", () => {
   test("Combobox + VirtualList preserves offscreen selected label, pins active item, and reports full aria-setsize", async ({
     page,
   }) => {
-    await page.goto("/virtual-pickers");
+    await ready(page);
     const input = page.getByRole("combobox", { name: "Virtualized option" });
     await expect(input).toHaveValue("Option 9500");
 
@@ -56,7 +62,7 @@ test.describe("virtualized pickers (TASK-639)", () => {
   test("Command + VirtualGrid exposes grid ARIA roles and navigates in 2D with arrow keys", async ({
     page,
   }) => {
-    await page.goto("/virtual-pickers");
+    await ready(page);
     const input = page.getByRole("combobox", { name: "Filter grid commands" });
     const grid = page.locator("lu-command [role='grid']");
     await expect(grid).toHaveAttribute("aria-rowcount", "50");
@@ -102,8 +108,9 @@ test.describe("virtualized pickers (TASK-639)", () => {
   });
 
   test("Autocomplete + VirtualList filters 10,000 items with mode='none'", async ({ page }) => {
-    await page.goto("/virtual-pickers");
+    await ready(page);
     const input = page.getByRole("combobox", { name: "Virtualized search" });
+    await input.scrollIntoViewIfNeeded();
     await input.focus();
     await input.fill("999");
     const list = page.locator("lu-combobox [role='listbox']").last();
@@ -121,6 +128,7 @@ test.describe("virtualized pickers (TASK-639)", () => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto("/virtual-pickers");
       expect(await axe(page)).toEqual([]);
+      await expect(page.locator("lu-command ul[data-mounted]")).toBeAttached();
       // Also check axe with the virtualized Combobox popup open.
       await page.getByRole("combobox", { name: "Virtualized option" }).focus();
       await page.keyboard.press("ArrowDown");

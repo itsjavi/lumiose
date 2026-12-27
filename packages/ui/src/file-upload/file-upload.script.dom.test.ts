@@ -161,12 +161,17 @@ describe("<lu-file-upload>", () => {
         expect([...(input.files ?? [])].map((f) => f.name)).toEqual(["b.txt"]);
       }
 
-      // Click clear.
-      el.querySelector<HTMLButtonElement>("[data-clear]")!.click();
+      // Click clear while Clear holds focus (Firefox/WebKit keep activeElement on the now-hidden
+      // button until layout): focus must move back to the dropzone/trigger.
+      const clear = el.querySelector<HTMLButtonElement>("[data-clear]")!;
+      clear.focus();
+      clear.click();
       expect(el.files).toEqual([]);
       expect(el.hasAttribute("data-empty")).toBe(true);
       expect(el.querySelector<HTMLElement>("[data-list]")!.hidden).toBe(true);
-      expect(el.querySelector<HTMLElement>("[data-clear]")!.hidden).toBe(true);
+      expect(clear.hidden).toBe(true);
+      await Promise.resolve();
+      expect(document.activeElement).toBe(el.dropzone);
     } finally {
       if (originalDesc) vi.unstubAllGlobals();
     }

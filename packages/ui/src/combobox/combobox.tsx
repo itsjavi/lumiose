@@ -415,7 +415,11 @@ function Popup({
   );
 }
 
-function List({
+function ListElement({
+  combobox,
+  field,
+  listEl,
+  virtual,
   children,
   side,
   align,
@@ -423,27 +427,13 @@ function List({
   alignOffset,
   style,
   ...rest
-}: ComboboxListProps) {
-  const combobox = useCombobox();
-  const field = useField();
-  const listEl = ref<HTMLElement>();
-  const virtual = signal<VirtualListRegistration | undefined>(undefined);
-  effect(() => {
-    const el = listEl() as (HTMLElement & { [VIRTUAL_CONTROLLER]?: unknown }) | undefined;
-    const reg = virtual();
-    if (!el) return;
-    if (reg) el[VIRTUAL_CONTROLLER] = reg.controller;
-    else delete el[VIRTUAL_CONTROLLER];
-  });
-  const virtualCtx = {
-    scroller: () => listEl() ?? null,
-    register: (registration: VirtualListRegistration) => {
-      virtual.set(registration);
-      return () => {
-        if (virtual() === registration) virtual.set(undefined);
-      };
-    },
-  };
+}: ComboboxListProps & {
+  combobox: ComboboxContextValue;
+  field: ReturnType<typeof useField>;
+  listEl: ReturnType<typeof ref<HTMLElement>>;
+  virtual: Signal<VirtualListRegistration | undefined>;
+}) {
+  const content = isServer ? untrack(() => children) : undefined;
   // The listbox is the popover unless a Popup holds it. A function, so the placement and `style`
   // follow the props (TASK-477).
   const popover = () =>
@@ -476,8 +466,36 @@ function List({
       aria-colcount={isGrid() ? virtual()!.columns() : undefined}
       aria-multiselectable={combobox.multiple() || undefined}
     >
-      <VirtualOptionListContext value={virtualCtx}>{children}</VirtualOptionListContext>
+      {isServer ? content : children}
     </div>
+  );
+}
+
+function List(props: ComboboxListProps) {
+  const combobox = useCombobox();
+  const field = useField();
+  const listEl = ref<HTMLElement>();
+  const virtual = signal<VirtualListRegistration | undefined>(undefined);
+  effect(() => {
+    const el = listEl() as (HTMLElement & { [VIRTUAL_CONTROLLER]?: unknown }) | undefined;
+    const reg = virtual();
+    if (!el) return;
+    if (reg) el[VIRTUAL_CONTROLLER] = reg.controller;
+    else delete el[VIRTUAL_CONTROLLER];
+  });
+  const virtualCtx = {
+    scroller: () => listEl() ?? null,
+    register: (registration: VirtualListRegistration) => {
+      virtual.set(registration);
+      return () => {
+        if (virtual() === registration) virtual.set(undefined);
+      };
+    },
+  };
+  return (
+    <VirtualOptionListContext value={virtualCtx}>
+      <ListElement {...props} combobox={combobox} field={field} listEl={listEl} virtual={virtual} />
+    </VirtualOptionListContext>
   );
 }
 

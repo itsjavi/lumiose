@@ -2635,11 +2635,11 @@
   }
   @media (forced-colors: active) {
     .lu-textarea[aria-invalid="true"] {
-      outline: 2px solid CanvasText;
+      outline: 2px solid Highlight;
       outline-offset: -1px;
     }
     .lu-textarea[aria-invalid="true"]:focus-visible {
-      outline: 2px solid Highlight;
+      outline: 2px solid CanvasText;
       outline-offset: -1px;
     }
   }
@@ -3560,6 +3560,7 @@
     box-sizing: border-box;
     padding: 0.75rem;
     overflow: auto;
+    overflow-wrap: anywhere;
   }
   .lu-splitter > [data-panel][data-collapsed][inert] {
     padding: 0;

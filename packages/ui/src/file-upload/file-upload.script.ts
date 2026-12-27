@@ -479,7 +479,19 @@ export class FileUploadElement extends HTMLElement {
     queueMicrotask(() => {
       if (!this.isConnected) return;
       const active = document.activeElement;
-      if (active && active !== document.body && this.contains(active)) return;
+      // Firefox and WebKit keep `document.activeElement` on a now-hidden Clear button until
+      // layout, so only treat visible, enabled controls inside this element as keeping focus.
+      if (
+        active instanceof HTMLElement &&
+        active !== document.body &&
+        this.contains(active) &&
+        !active.closest("[hidden]") &&
+        !(active as HTMLButtonElement).disabled &&
+        getComputedStyle(active).display !== "none" &&
+        getComputedStyle(active).visibility !== "hidden"
+      ) {
+        return;
+      }
       const buttons = this.#own<HTMLButtonElement>("[data-item-remove]").filter(
         (btn) => !btn.disabled,
       );

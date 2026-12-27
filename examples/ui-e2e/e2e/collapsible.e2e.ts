@@ -182,13 +182,17 @@ test.describe("right to left (TASK-385)", () => {
   test("the chevron still points down when closed and up when open", async ({ page }) => {
     await page.goto("/collapsible");
     await rtl(page);
-    // Drawn from the right and bottom borders, rotated: the same shape in either direction.
-    const sides = (id: string) =>
+    // Symmetric vector chevron mask (`--lu-icon-chevron-down`), flipped 180deg when open.
+    const chevron = (id: string) =>
       trigger(root(page, id)).evaluate((summary) => {
         const style = getComputedStyle(summary, "::after");
-        return [style.borderRightStyle, style.borderBottomStyle, style.borderLeftStyle];
+        const mask = style.maskImage || style.webkitMaskImage;
+        return {
+          masked: Boolean(mask && mask !== "none"),
+          rotate: style.rotate,
+        };
       });
-    expect(await sides("keys")).toEqual(["solid", "solid", "none"]);
-    expect(await sides("open")).toEqual(["solid", "solid", "none"]);
+    expect(await chevron("keys")).toEqual({ masked: true, rotate: "none" });
+    expect(await chevron("open")).toEqual({ masked: true, rotate: "180deg" });
   });
 });

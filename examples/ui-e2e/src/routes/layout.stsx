@@ -38,6 +38,7 @@ export default function Root(props: LayoutProps<"/">) {
     display: grid;
     gap: 0.75rem;
     justify-items: start;
+    min-inline-size: 0;
   }
   :global(.grid > section > h2) {
     margin: 0;

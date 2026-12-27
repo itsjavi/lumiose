@@ -245,8 +245,18 @@ test.describe("in an island", () => {
     const boxAfter = (await logArea.boundingBox())!;
     expect(boxAfter.height).toBe(boxBefore.height);
 
-    // Appended content does not yank the user back to the bottom while paused.
-    const pausedTop = await scrollTop(log);
+    // Appended content does not yank the user back to the bottom while paused. Wait for smooth
+    // wheel momentum (WebKit) to settle before recording `pausedTop`.
+    let settled = -1;
+    await expect
+      .poll(async () => {
+        const top = await scrollTop(log);
+        const done = top === settled;
+        settled = top;
+        return done;
+      })
+      .toBe(true);
+    const pausedTop = settled;
     await page.getByTestId("append-log").click();
     await expect(log.getByText("Log line 30")).toBeAttached();
     expect(await scrollTop(log)).toBe(pausedTop);

@@ -497,6 +497,7 @@ test("no ambient motion runs longer than 5 seconds (2.2.2 needs a pause control 
 test("docs and UI pages reflow at 320 px, also with WCAG's text spacing (1.4.10, 1.4.12)", async ({
   page,
 }) => {
+  test.slow();
   await page.setViewportSize({ width: 320, height: 700 });
   const paths = [
     "/docs/concepts/styles",

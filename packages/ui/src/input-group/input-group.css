@@ -10,10 +10,12 @@
     display: flex;
     align-items: stretch;
     box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
     max-inline-size: 100%;
   }
   lu-input-group > :not([data-align]) {
-    flex: 1 1 auto;
+    flex: 1 1 0px;
     min-inline-size: 0;
     order: 0;
   }
@@ -48,6 +50,6 @@
     flex: 1 1 100%;
   }
   lu-input-group:has(> [data-align^="block-"]):has(> [data-align^="inline-"]) > :not([data-align]) {
-    flex: 1 1 0%;
+    flex: 1 1 0px;
   }
 }

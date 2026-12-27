@@ -273,6 +273,25 @@ describe("ScrollArea stick-to-bottom", () => {
     expect(events).toEqual([true]);
   });
 
+  it("does not re-pin when an unchanged stick-to-bottom attribute is re-applied during hydration", async () => {
+    const { root, viewport } = await setup({
+      stickToBottom: true,
+      scrollHeight: 500,
+      clientHeight: 200,
+    });
+    expect(viewport.scrollTop).toBe(300);
+
+    // User scrolls up to pause stick-to-bottom.
+    viewport.scrollTop = 0;
+    viewport.dispatchEvent(new Event("scroll", { bubbles: true }));
+    expect(root.atBottom).toBe(false);
+
+    // Re-setting the same attribute value (as hydration does) must leave scrollTop alone.
+    root.setAttribute("stick-to-bottom", "");
+    expect(viewport.scrollTop).toBe(0);
+    expect(root.atBottom).toBe(false);
+  });
+
   it("exposes stickToBottom and stickThreshold properties synced with attributes", () => {
     const el = document.createElement("lu-scroll-area") as ScrollAreaElement;
     expect(el.stickToBottom).toBe(false);

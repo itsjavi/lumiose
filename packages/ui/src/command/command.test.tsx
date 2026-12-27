@@ -1,5 +1,7 @@
 import { renderToString } from "lumiose/server";
 import { describe, expect, it } from "vitest";
+import { Combobox } from "../combobox/combobox.tsx";
+import { VirtualGrid } from "../virtualizer/virtual.tsx";
 import { Command } from "./command.tsx";
 
 describe("Command (SSR)", () => {
@@ -116,6 +118,42 @@ describe("Command (SSR)", () => {
     expect(html).toContain('filter="none"');
     expect(html).toContain('loop="false"');
     expect(html).toContain("disabled");
+  });
+
+  it("emits grid ARIA roles in SSR HTML when wrapping VirtualGrid", async () => {
+    const items = Array.from({ length: 12 }, (_, i) => ({ id: `i-${i}`, label: `Item ${i}` }));
+    const commandHtml = await renderToString(() => (
+      <Command.Root filter="none">
+        <Command.Input aria-label="Filter grid" />
+        <Command.List aria-label="Grid commands">
+          <VirtualGrid items={items} itemKey={(item) => item.id} columns={4} size={40} initial={8}>
+            {(cell) => <Command.Item value={cell.item.id}>{cell.item.label}</Command.Item>}
+          </VirtualGrid>
+        </Command.List>
+      </Command.Root>
+    ));
+    expect(commandHtml).toMatch(/role="?grid"?/);
+    expect(commandHtml).toContain('aria-rowcount="3"');
+    expect(commandHtml).toContain('aria-colcount="4"');
+    expect(commandHtml).toMatch(/role="?row"?/);
+    expect(commandHtml).toMatch(/role="?gridcell"?/);
+    expect(commandHtml).not.toMatch(/role="?listbox"?/);
+
+    const comboboxHtml = await renderToString(() => (
+      <Combobox.Root filter="none">
+        <Combobox.Label>Pick icon</Combobox.Label>
+        <Combobox.Input />
+        <Combobox.List>
+          <VirtualGrid items={items} itemKey={(item) => item.id} columns={4} size={40} initial={8}>
+            {(cell) => <Combobox.Item value={cell.item.id}>{cell.item.label}</Combobox.Item>}
+          </VirtualGrid>
+        </Combobox.List>
+      </Combobox.Root>
+    ));
+    expect(comboboxHtml).toMatch(/role="?grid"?/);
+    expect(comboboxHtml).toContain('aria-rowcount="3"');
+    expect(comboboxHtml).toContain('aria-colcount="4"');
+    expect(comboboxHtml).not.toMatch(/role="?listbox"?/);
   });
 
   it("throws when parts are rendered outside Command.Root or GroupLabel outside Group", async () => {

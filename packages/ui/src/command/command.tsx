@@ -318,7 +318,36 @@ function Input(props: CommandInputProps) {
   );
 }
 
-function List({ children, ...rest }: CommandListProps) {
+function ListElement({
+  command,
+  listEl,
+  virtual,
+  children,
+  ...rest
+}: CommandListProps & {
+  command: CommandContextValue;
+  listEl: ReturnType<typeof ref<HTMLElement>>;
+  virtual: Signal<VirtualListRegistration | undefined>;
+}) {
+  const content = isServer ? untrack(() => children) : undefined;
+  const isGrid = () => virtual()?.mode === "grid";
+  return (
+    <div
+      {...rest}
+      ref={listEl}
+      id={command.listId}
+      role={isGrid() ? "grid" : "listbox"}
+      data-virtual={virtual() ? "" : undefined}
+      data-virtual-grid={isGrid() ? "" : undefined}
+      aria-rowcount={isGrid() ? virtual()!.rows() : undefined}
+      aria-colcount={isGrid() ? virtual()!.columns() : undefined}
+    >
+      {isServer ? content : children}
+    </div>
+  );
+}
+
+function List(props: CommandListProps) {
   const command = useCommand();
   const listEl = ref<HTMLElement>();
   const virtual = signal<VirtualListRegistration | undefined>(undefined);
@@ -338,20 +367,10 @@ function List({ children, ...rest }: CommandListProps) {
       };
     },
   };
-  const isGrid = () => virtual()?.mode === "grid";
   return (
-    <div
-      {...rest}
-      ref={listEl}
-      id={command.listId}
-      role={isGrid() ? "grid" : "listbox"}
-      data-virtual={virtual() ? "" : undefined}
-      data-virtual-grid={isGrid() ? "" : undefined}
-      aria-rowcount={isGrid() ? virtual()!.rows() : undefined}
-      aria-colcount={isGrid() ? virtual()!.columns() : undefined}
-    >
-      <VirtualOptionListContext value={virtualCtx}>{children}</VirtualOptionListContext>
-    </div>
+    <VirtualOptionListContext value={virtualCtx}>
+      <ListElement {...props} command={command} listEl={listEl} virtual={virtual} />
+    </VirtualOptionListContext>
   );
 }
 

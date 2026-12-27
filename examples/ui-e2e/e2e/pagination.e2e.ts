@@ -71,6 +71,14 @@ test.describe("in an island", () => {
       "page",
     );
 
+    // Wait for the island to hydrate before verifying interactive clicks.
+    await expect(async () => {
+      await nav.getByRole("button", { name: "2", exact: true }).click({ timeout: 250 });
+      await expect(page.getByTestId("page-status")).toHaveText("Page 2", { timeout: 250 });
+    }).toPass();
+    await prev.click();
+    await expect(page.getByTestId("page-status")).toHaveText("Page 1");
+
     await next.click();
     await expect(page.getByTestId("page-status")).toHaveText("Page 2");
     await expect(prev).toBeEnabled();

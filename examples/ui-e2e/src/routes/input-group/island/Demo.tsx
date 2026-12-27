@@ -6,7 +6,14 @@ export function InputGroupDemo() {
   const note = signal("");
   const actions = signal(0);
   return (
-    <div style={{ display: "grid", gap: "1rem", "max-inline-size": "24rem" }}>
+    <div
+      style={{
+        display: "grid",
+        "grid-template-columns": "minmax(0, 1fr)",
+        gap: "1rem",
+        "max-inline-size": "24rem",
+      }}
+    >
       <InputGroup.Root class="lu-input-group">
         <InputGroup.Addon align="inline-start">https://</InputGroup.Addon>
         <Input placeholder="lumiose.dev" aria-label="Domain" bind:value={query} />

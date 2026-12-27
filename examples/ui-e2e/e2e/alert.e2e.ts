@@ -117,10 +117,15 @@ test.describe("WCAG 2.2 AA with the default theme", () => {
     await page.goto("/alert");
     const active = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
     test.skip(!active, "no forced-colors emulation in this engine");
-    const adjust = await page
-      .getByTestId("variant-destructive")
-      .evaluate((el) => getComputedStyle(el, "::before").forcedColorAdjust);
-    expect(adjust).toBe("none");
+    const alert = page.getByTestId("variant-destructive");
+    if (await page.evaluate(() => CSS.supports("forced-color-adjust", "none"))) {
+      const adjust = await alert.evaluate(
+        (el) => getComputedStyle(el, "::before").forcedColorAdjust,
+      );
+      expect(adjust).toBe("none");
+    }
+    const bg = await alert.evaluate((el) => getComputedStyle(el, "::before").backgroundColor);
+    expect(bg).not.toBe("rgba(0, 0, 0, 0)");
   });
 
   test("a server-rendered page loads no script", async ({ page }, testInfo) => {

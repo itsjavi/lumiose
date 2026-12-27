@@ -175,8 +175,8 @@ export class ScrollAreaElement extends HTMLElement {
     this.#settled = false;
   }
 
-  attributeChangedCallback(name: string): void {
-    if (!this.#settled) return;
+  attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
+    if (!this.#settled || oldValue === newValue) return;
     if (name === "stick-to-bottom") {
       this.#observeMutations();
       if (this.stickToBottom) {
@@ -378,6 +378,15 @@ export class ScrollAreaElement extends HTMLElement {
     );
   }
 
+  /** Inner track length and end paddings along the scrollbar's axis. */
+  #track(scrollbar: HTMLElement, vertical: boolean) {
+    const style = getComputedStyle(scrollbar);
+    const start = Number.parseFloat(vertical ? style.paddingTop : style.paddingLeft) || 0;
+    const end = Number.parseFloat(vertical ? style.paddingBottom : style.paddingRight) || 0;
+    const raw = vertical ? scrollbar.clientHeight : scrollbar.clientWidth;
+    return { start, end, length: Math.max(0, raw - start - end) };
+  }
+
   /** Sizes and moves `axis`'s thumb, and shows its scrollbar while that axis overflows. */
   #thumb(axis: Axis, viewport: HTMLElement, overflows: boolean): void {
     const scrollbar = this.#scrollbar(axis);
@@ -391,7 +400,7 @@ export class ScrollAreaElement extends HTMLElement {
     const thumb = scrollbar.querySelector<HTMLElement>("[data-thumb]");
     if (!thumb || scrollbar.hidden) return;
     const vertical = axis === "y";
-    const track = vertical ? scrollbar.clientHeight : scrollbar.clientWidth;
+    const { length: track } = this.#track(scrollbar, vertical);
     const view = vertical ? viewport.clientHeight : viewport.clientWidth;
     const content = vertical ? viewport.scrollHeight : viewport.scrollWidth;
     const position = vertical ? viewport.scrollTop : Math.abs(viewport.scrollLeft);
@@ -542,7 +551,7 @@ export class ScrollAreaElement extends HTMLElement {
     if (vertical) this.#scrollingToBottom = false;
     const rtl = !vertical && this.#rtl(viewport);
     const sign = rtl ? -1 : 1;
-    const track = vertical ? scrollbar.clientHeight : scrollbar.clientWidth;
+    const { start: padStart, end: padEnd, length: track } = this.#track(scrollbar, vertical);
     const size = vertical ? thumb.offsetHeight : thumb.offsetWidth;
     const room = vertical
       ? viewport.scrollHeight - viewport.clientHeight
@@ -561,7 +570,7 @@ export class ScrollAreaElement extends HTMLElement {
     if (!thumb.contains(target)) {
       // A press on the track: the thumb's middle goes under the pointer.
       const box = scrollbar.getBoundingClientRect();
-      const from = vertical ? box.top : rtl ? box.right : box.left;
+      const from = vertical ? box.top + padStart : rtl ? box.right - padEnd : box.left + padStart;
       const along = (coordinate(event) - from) * sign;
       scrollTo((along - size / 2) * ratio);
       return;

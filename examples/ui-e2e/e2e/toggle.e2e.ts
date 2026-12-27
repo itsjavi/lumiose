@@ -179,10 +179,36 @@ test.describe("WCAG 2.2 AA with the default theme (doc-9 section 17)", () => {
     await page.keyboard.press("Tab");
     expect(await focusRing(page)).toBe("2px solid");
     expect(await smallTargets(page.locator("main"))).toEqual([]);
-    const shadow = (name: string) =>
-      toggle(page, name).evaluate((el) => getComputedStyle(el).boxShadow);
-    expect(await shadow("Left")).toContain("inset");
-    expect(await shadow("Center")).toBe("none");
+    // Pressed state uses high-contrast foreground/background inversion (works in monochrome too).
+    const contrast = await page.evaluate(() => {
+      const buttons = [...document.querySelectorAll<HTMLButtonElement>("button.lu-toggle")];
+      const pressed = buttons.find((b) => b.textContent?.trim() === "Left")!;
+      const other = buttons.find((b) => b.textContent?.trim() === "Center")!;
+      const lum = (color: string) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 1;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+        const [x, y, z] = [r!, g!, b!].map((v) => {
+          const c = v / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * x! + 0.7152 * y! + 0.0722 * z!;
+      };
+      const pStyle = getComputedStyle(pressed);
+      const oStyle = getComputedStyle(other);
+      const pLum = lum(pStyle.backgroundColor);
+      const oLum = lum(oStyle.backgroundColor);
+      return {
+        inverted:
+          pStyle.backgroundColor === oStyle.color && pStyle.color === oStyle.backgroundColor,
+        ratio: (Math.max(pLum, oLum) + 0.05) / (Math.min(pLum, oLum) + 0.05),
+      };
+    });
+    expect(contrast.inverted).toBe(true);
+    expect(contrast.ratio).toBeGreaterThanOrEqual(3);
   });
 
   test("the page reflows at 320 CSS pixels with text spacing (1.4.10, 1.4.12)", async ({

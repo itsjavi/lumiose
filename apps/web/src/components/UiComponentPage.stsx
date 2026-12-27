@@ -146,11 +146,16 @@ export function UiComponentPage(props: UiComponentPageProps) {
     place-items: center;
     min-block-size: 18.75rem;
     margin-block: $space.lg 0;
-    padding: $space.xxl $space.lg $space.xl;
+    padding: $space.xxl $space.md $space.xl;
     border: 1px solid $color.border;
     background-color: var(--lu-background);
     background-image: radial-gradient($color.border 1px, transparent 1px);
     background-size: 1.25rem 1.25rem;
+  }
+  @media (width >= $bp.md) {
+    .stage {
+      padding-inline: $space.lg;
+    }
   }
   .stage > .label {
     position: absolute;
