@@ -121,6 +121,18 @@
     --lu-icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M8 3.5v9M3.5 8h9'/%3E%3C/svg%3E");
     --lu-icon-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M4.5 4.5l7 7m0-7l-7 7'/%3E%3C/svg%3E");
     --lu-icon-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='3' fill='%23000'/%3E%3C/svg%3E");
+
+    /* Shared selectable-item and group geometry (internal; TASK-627). Literal values only so
+       colour and radius tokens still resolve dynamically on themed subtrees. */
+    --lu-item-height: 2rem;
+    --lu-item-padding-block: 0.375rem;
+    --lu-item-padding-inline: 0.75rem;
+    --lu-item-gap: 0.5rem;
+    --lu-item-mark-size: 0.875rem;
+    --lu-group-label-font-size: 0.75rem;
+    --lu-group-label-font-weight: 500;
+    --lu-group-label-line-height: 1.4;
+    --lu-group-label-letter-spacing: 0.04em;
   }
 
   /* Button ------------------------------------------------------------------------------------ */
@@ -414,14 +426,20 @@
     border-radius: calc(var(--lu-radius) - 4px);
   }
 
-  /* Menu (TASK-357) --------------------------------------------------------------------------- */
+  /* Selectable items, groups and popups (TASK-627) -------------------------------------------- */
 
-  .lu-menu {
+  /*
+   * One internal contract shared by list and menu primitives (Menu, Combobox, Autocomplete, Select,
+   * and future Command and InlineAutocomplete; decision-91). Public classes stay one-per-component;
+   * new list primitives join these grouped selectors instead of copying item, group, separator or
+   * popup frame rules. Customizable `<select>` pseudo-elements (`::picker(select)`, `::checkmark`)
+   * stay in standalone rules below so browsers without them never discard these grouped rules.
+   */
+
+  /* Popup surface: no inner padding so highlighted items run edge-to-edge (one frame per control). */
+  .lu-menu,
+  .lu-combobox :where([popover]) {
     box-sizing: border-box;
-    min-inline-size: 8rem;
-    max-block-size: min(24rem, var(--lu-available-height, 100dvh - 1rem));
-    overflow-y: auto;
-    /* No padding: the items reach the edge, so the highlighted one is not a box inside a box. */
     padding: 0;
     border: 1px solid var(--lu-popover-foreground);
     border-radius: calc(var(--lu-radius) - 2px);
@@ -429,6 +447,117 @@
     color: var(--lu-popover-foreground);
     font-size: 0.875rem;
     line-height: 1.25;
+  }
+
+  /* Selectable item geometry shared by menus, listboxes and customizable selects. */
+  .lu-menu :where([role^="menuitem"]),
+  .lu-combobox :where([role="option"]),
+  .lu-select :where(option) {
+    box-sizing: border-box;
+    gap: var(--lu-item-gap);
+    min-block-size: var(--lu-item-height);
+    padding: var(--lu-item-padding-block) var(--lu-item-padding-inline);
+    border-radius: calc(var(--lu-radius) - 4px);
+  }
+  .lu-menu :where([role^="menuitem"]),
+  .lu-combobox :where([role="option"]) {
+    display: flex;
+    align-items: center;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: default;
+  }
+
+  /* Group labels and `<optgroup>` wrappers: declared before disabled dimming and inverted
+     highlight so grouped `<option>` states win in the cascade. */
+  .lu-menu :where([role="group"] > [role="presentation"]),
+  .lu-combobox :where([role="group"] > [role="presentation"]),
+  .lu-select :where(optgroup) {
+    color: var(--lu-muted-foreground);
+    font-size: var(--lu-group-label-font-size);
+    font-weight: var(--lu-group-label-font-weight);
+    letter-spacing: var(--lu-group-label-letter-spacing);
+    line-height: var(--lu-group-label-line-height);
+  }
+  .lu-menu :where([role="group"] > [role="presentation"]),
+  .lu-combobox :where([role="group"] > [role="presentation"]) {
+    padding: var(--lu-item-padding-block) var(--lu-item-padding-inline);
+  }
+  .lu-select :where(optgroup) {
+    padding: 0.5rem var(--lu-item-padding-inline) 0;
+  }
+  .lu-select :where(optgroup option) {
+    margin-inline: calc(var(--lu-item-padding-inline) * -1);
+    color: var(--lu-popover-foreground);
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: normal;
+  }
+  .lu-select :where(optgroup option:first-of-type) {
+    margin-block-start: 0.25rem;
+  }
+
+  /* Dimmed by text colour, not `opacity`, so a focused disabled item keeps a full-contrast focus
+     ring (TASK-455, L34). */
+  .lu-menu :where([role^="menuitem"][aria-disabled="true"]),
+  .lu-combobox :where([role="option"][aria-disabled="true"]),
+  .lu-select :where(option:disabled) {
+    color: color-mix(in srgb, var(--lu-muted-foreground) 55%, transparent);
+  }
+
+  /* Focus ring fallback for items that take DOM focus without inverting (e.g. disabled menu items). */
+  .lu-menu :where([role^="menuitem"]:focus-visible) {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: -2px;
+  }
+
+  /* Highlighted enabled items invert edge-to-edge: the 21:1 fill is the focus indicator, with no
+     outline on top. Disabled items do not invert so their dimmed text is never lost. */
+  .lu-menu
+    :where(
+      [role^="menuitem"]:is([data-highlighted], [aria-expanded="true"]):not([aria-disabled="true"])
+    ),
+  .lu-combobox :where([role="option"][data-highlighted]:not([aria-disabled="true"])),
+  .lu-select :where(option:is(:hover, :focus-visible):not(:disabled)) {
+    background: var(--lu-primary);
+    color: var(--lu-primary-foreground);
+    outline: none;
+  }
+
+  /* Selection and toggle marks: a symbol slot, not only a colour. */
+  .lu-menu :where([role="menuitemcheckbox"], [role="menuitemradio"])::before,
+  .lu-combobox :where([role="option"])::before {
+    content: "";
+    flex: none;
+    inline-size: var(--lu-item-mark-size);
+    block-size: var(--lu-item-mark-size);
+  }
+  .lu-menu :where([role="menuitemcheckbox"][aria-checked="true"])::before,
+  .lu-combobox :where([role="option"][aria-selected="true"])::before {
+    background: currentColor;
+    mask: var(--lu-icon-check) center / contain no-repeat;
+  }
+
+  /* Separators inside menus and option lists: a top border keeps them visible in forced colours. */
+  .lu-menu :where([role="separator"]),
+  .lu-combobox :where([role="separator"], hr),
+  .lu-select :where(hr) {
+    block-size: 0;
+    margin: 0;
+    border: 0;
+    border-block-start: 1px solid var(--lu-border);
+  }
+
+  /* Menu (TASK-357) --------------------------------------------------------------------------- */
+
+  .lu-menu {
+    min-inline-size: 8rem;
+    max-block-size: min(24rem, var(--lu-available-height, 100dvh - 1rem));
+    overflow-y: auto;
     --lu-side-offset: 0.25rem;
   }
   /* A submenu's first item lines up with its trigger. */
@@ -438,57 +567,6 @@
     --lu-side-offset: 0.125rem;
     --lu-align-offset: -1px;
   }
-  .lu-menu :where([role^="menuitem"]) {
-    box-sizing: border-box;
-    gap: 0.5rem;
-    min-block-size: 2rem;
-    padding: 0.375rem 0.75rem;
-    border: 0;
-    border-radius: calc(var(--lu-radius) - 4px);
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: start;
-    text-decoration: none;
-    cursor: default;
-  }
-  /* The highlighted item inverts. A disabled one does not: its dimmed text would be lost. */
-  .lu-menu
-    :where(
-      [role^="menuitem"]:is([data-highlighted], [aria-expanded="true"]):not([aria-disabled="true"])
-    ) {
-    background: var(--lu-primary);
-    color: var(--lu-primary-foreground);
-  }
-  .lu-menu :where([role^="menuitem"]:focus-visible) {
-    outline: 2px solid var(--lu-ring);
-    outline-offset: -2px;
-  }
-  /* The inverted item's fill is its focus indicator (21:1 against its neighbours): no ring on it.
-     A focused disabled item, which does not invert, keeps the ring above. */
-  .lu-menu
-    :where(
-      [role^="menuitem"]:is([data-highlighted], [aria-expanded="true"]):not(
-          [aria-disabled="true"]
-        ):focus-visible
-    ) {
-    outline: none;
-  }
-  /* Dimmed by its text, not `opacity`, which would fade its focus ring to 2:1 (TASK-455, L34). */
-  .lu-menu :where([role^="menuitem"][aria-disabled="true"]) {
-    color: color-mix(in srgb, var(--lu-muted-foreground) 55%, transparent);
-  }
-  /* Checkbox and radio marks: a symbol, not only a colour. */
-  .lu-menu :where([role="menuitemcheckbox"], [role="menuitemradio"])::before {
-    content: "";
-    flex: none;
-    inline-size: 0.875rem;
-    block-size: 0.875rem;
-  }
-  .lu-menu :where([role="menuitemcheckbox"][aria-checked="true"])::before {
-    background: currentColor;
-    mask: var(--lu-icon-check) center / contain no-repeat;
-  }
   .lu-menu :where([role="menuitemradio"][aria-checked="true"])::before {
     background: currentColor;
     mask: var(--lu-icon-dot) center / contain no-repeat;
@@ -496,8 +574,8 @@
   .lu-menu :where([role="menuitem"][aria-haspopup="menu"])::after {
     content: "";
     flex: none;
-    inline-size: 0.875rem;
-    block-size: 0.875rem;
+    inline-size: var(--lu-item-mark-size);
+    block-size: var(--lu-item-mark-size);
     margin-inline-start: auto;
     background: currentColor;
     mask: var(--lu-icon-chevron-right) center / contain no-repeat;
@@ -511,17 +589,6 @@
     .lu-menu
     :where([role="menuitem"][aria-haspopup="menu"])::after {
     scale: none;
-  }
-  .lu-menu :where([role="separator"]) {
-    block-size: 1px;
-    margin: 0;
-    background: var(--lu-border);
-  }
-  .lu-menu :where([role="group"] > [role="presentation"]) {
-    padding: 0.375rem 0.75rem;
-    color: var(--lu-muted-foreground);
-    font-size: 0.75rem;
-    font-weight: 500;
   }
 
   /* Fade and zoom in and out; `overlay` keeps the menu in the top layer while it fades (Chromium). */
@@ -696,15 +763,7 @@
    */
   .lu-combobox :where([popover]) {
     --lu-side-offset: -1px;
-    box-sizing: border-box;
     min-inline-size: 12rem;
-    padding: 0;
-    border: 1px solid var(--lu-popover-foreground);
-    border-radius: calc(var(--lu-radius) - 2px);
-    background: var(--lu-popover);
-    color: var(--lu-popover-foreground);
-    font-size: 0.875rem;
-    line-height: 1.25;
   }
   @supports (anchor-name: --a) {
     .lu-combobox :where([popover]) {
@@ -714,43 +773,6 @@
   .lu-combobox :where([role="listbox"]) {
     max-block-size: min(20rem, var(--lu-available-height, 100dvh - 1rem));
     overflow-y: auto;
-  }
-  .lu-combobox :where([role="option"]) {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-block-size: 2rem;
-    padding: 0.375rem 0.75rem;
-    border-radius: calc(var(--lu-radius) - 4px);
-    cursor: default;
-  }
-  /*
-   * The highlighted option has no focus of its own: it inverts, and that fill (21:1 against the
-   * options around it) is the indicator of the focus the input passes on. No outline on top.
-   */
-  .lu-combobox :where([role="option"][data-highlighted]) {
-    background: var(--lu-primary);
-    color: var(--lu-primary-foreground);
-  }
-  .lu-combobox :where([role="option"][aria-disabled="true"]) {
-    opacity: 0.5;
-  }
-  /* A mark, not only a colour, for the selected options. */
-  .lu-combobox :where([role="option"])::before {
-    content: "";
-    flex: none;
-    inline-size: 0.875rem;
-    block-size: 0.875rem;
-  }
-  .lu-combobox :where([role="option"][aria-selected="true"])::before {
-    background: currentColor;
-    mask: var(--lu-icon-check) center / contain no-repeat;
-  }
-  .lu-combobox :where([role="group"] > [role="presentation"]) {
-    padding: 0.375rem 0.75rem;
-    color: var(--lu-muted-foreground);
-    font-size: 0.75rem;
-    font-weight: 500;
   }
   .lu-combobox :where([popover] [role="status"]) {
     padding: 0.5rem;
@@ -850,6 +872,9 @@
       transition: rotate 150ms ease;
     }
   }
+  /* Standalone rules matching the shared popup and checkmark contract above: `::picker(select)`
+     and `::checkmark` stay out of grouped selectors so browsers without them never drop the
+     `.lu-menu` / `.lu-combobox` rules. */
   .lu-select::picker(select) {
     box-sizing: border-box;
     min-inline-size: anchor-size(inline);
@@ -861,54 +886,16 @@
     border-radius: calc(var(--lu-radius) - 2px);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
-  }
-  .lu-select :where(option) {
-    box-sizing: border-box;
-    gap: 0.5rem;
-    min-block-size: 2rem;
-    padding: 0.375rem 0.75rem;
-    border-radius: calc(var(--lu-radius) - 4px);
+    font-size: 0.875rem;
+    line-height: 1.25;
   }
   .lu-select :where(option)::checkmark {
     content: "";
     flex: none;
-    inline-size: 0.875rem;
-    block-size: 0.875rem;
+    inline-size: var(--lu-item-mark-size);
+    block-size: var(--lu-item-mark-size);
     background: currentColor;
     mask: var(--lu-icon-check) center / contain no-repeat;
-  }
-  .lu-select :where(option:disabled) {
-    opacity: 0.5;
-  }
-  .lu-select :where(optgroup) {
-    padding: 0.5rem 0.75rem 0;
-    color: var(--lu-muted-foreground);
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    line-height: 1.4;
-  }
-  .lu-select :where(optgroup option) {
-    margin-inline: -0.75rem;
-    color: var(--lu-popover-foreground);
-    font-size: 0.875rem;
-    font-weight: 400;
-    letter-spacing: normal;
-  }
-  .lu-select :where(optgroup option:first-of-type) {
-    margin-block-start: 0.25rem;
-  }
-  /* The highlighted option inverts: the fill is its focus indicator, with no outline on top. After
-     the group rule above, whose text colour would hide a grouped option's text on the fill. */
-  .lu-select :where(option:hover, option:focus-visible) {
-    background: var(--lu-primary);
-    color: var(--lu-primary-foreground);
-    outline: none;
-  }
-  .lu-select :where(hr) {
-    margin: 0;
-    border: 0;
-    border-block-start: 1px solid var(--lu-border);
   }
 
   /* Field, Fieldset and Input (TASK-365) ------------------------------------------------------ */
@@ -2213,13 +2200,18 @@
     .lu-combobox > :where(button[command="--clear"]:empty)::before,
     .lu-combobox :where([role="listitem"] > button)::before,
     .lu-combobox :where([role="option"][aria-selected="true"])::before,
-    .lu-select::picker-icon,
-    .lu-select :where(option)::checkmark,
     :is(.lu-collapsible, .lu-accordion > details) > summary::after,
     .lu-toast > [command="--close-toast"]:empty::before,
     .lu-number-field :where(button[data-action="decrement"]:empty)::before,
     .lu-number-field :where(button[data-action="increment"]:empty)::before,
     .lu-navigation-menu button > [aria-hidden="true"]:empty {
+      forced-color-adjust: none;
+      background: currentColor;
+    }
+    /* Customizable `<select>` pseudo-elements stay separate so browsers without them keep the
+       masked-icon rule above. */
+    .lu-select::picker-icon,
+    .lu-select :where(option)::checkmark {
       forced-color-adjust: none;
       background: currentColor;
     }
@@ -2299,10 +2291,15 @@
       background: CanvasText;
     }
     /* The inverted items have no ring: their fill, the focus indicator, is drawn in Highlight. */
-    .lu-menu :where([role^="menuitem"][data-highlighted], [aria-expanded="true"]),
+    .lu-menu
+      :where(
+        [role^="menuitem"]:is([data-highlighted], [aria-expanded="true"]):not(
+            [aria-disabled="true"]
+          )
+      ),
     .lu-menubar > lu-menu > [role="menuitem"][aria-expanded="true"],
-    .lu-combobox :where([role="option"][data-highlighted]),
-    .lu-select :where(option:hover, option:focus-visible),
+    .lu-combobox :where([role="option"][data-highlighted]:not([aria-disabled="true"])),
+    .lu-select :where(option:is(:hover, :focus-visible):not(:disabled)),
     .lu-navigation-menu [popover] a:is(:hover, :focus-visible) {
       background: Highlight;
       color: HighlightText;

@@ -80,17 +80,73 @@ covers the default theme's monochrome identity, `decision-62` covers native-HTML
   (`Combobox.Trigger`, `Combobox.Clear`, `NavigationMenu.Icon`, `NumberField.Decrement`,
   `NumberField.Increment`, `Toast.Close`) so passing custom children replaces the default icon cleanly.
 
-## 5. Native CSS resilience
+## 5. Shared selectable-item, group, and popup contract
+
+List- and menu-based primitives (`Menu`, `ContextMenu`, `Combobox`, `Autocomplete`, `Select`, and
+new list primitives such as `Command` and `InlineAutocomplete`) share one visual contract in
+`packages/ui/src/themes/default.css` (`decision-91`).
+
+- **Keep the public one-class-per-component API.** Do not introduce public `.lu-listbox` or
+  `.lu-item` utility classes. Instead, add each primitive's component class (`.lu-command`,
+  `.lu-inline-autocomplete`, etc.) to the grouped rules in the `Selectable items, groups and popups`
+  section of `default.css` and reuse the internal `:where(html)` geometry tokens (`--lu-item-*`,
+  `--lu-group-label-*`). Keep `:where(html)` tokens to literal measurements — never `var()`
+  references to colour or radius tokens, which must resolve dynamically inside themed subtrees.
+- **Popup frame:** `padding: 0`, `border: 1px solid var(--lu-popover-foreground)`,
+  `border-radius: calc(var(--lu-radius) - 2px)`, `background: var(--lu-popover)`,
+  `color: var(--lu-popover-foreground)`, `font-size: 0.875rem`, `line-height: 1.25`. Items reach the
+  popup edge so highlighted rows never draw a box inside a box. Attached pickers (`Combobox`,
+  `Select`) share a border with their input (`--lu-side-offset: -1px`); floating popups (`Menu`,
+  button-triggered `Command.Popup`, caret-anchored `InlineAutocomplete.Popup`) keep a small gap
+  (`0.25rem`).
+- **Item geometry:** `min-block-size: var(--lu-item-height)` (`2rem`),
+  `padding: var(--lu-item-padding-block) var(--lu-item-padding-inline)` (`0.375rem 0.75rem`),
+  `gap: var(--lu-item-gap)` (`0.5rem`), `border-radius: calc(var(--lu-radius) - 4px)`,
+  `box-sizing: border-box`, flex row (`align-items: center`), `text-align: start`, `cursor: default`.
+- **Inverted highlight and focus:** Active enabled items (`[data-highlighted]:not([aria-disabled="true"])`,
+  plus `[aria-expanded="true"]` for submenu triggers and `option:is(:hover, :focus-visible):not(:disabled)`
+  for `Select`) fill edge-to-edge with `background: var(--lu-primary); color: var(--lu-primary-foreground); outline: none;`.
+  Mirror the selector in `@media (forced-colors: active)` with `background: Highlight; color: HighlightText;`.
+  Items that can take DOM focus without inverting (e.g. disabled menu items) keep an inward
+  `2px solid var(--lu-ring)` (`outline-offset: -2px`) rule declared before the highlight rule.
+- **Disabled text dimming:** Dim disabled items (`[aria-disabled="true"]`, `:disabled`) via
+  `color: color-mix(in srgb, var(--lu-muted-foreground) 55%, transparent)` — never `opacity` — so
+  focus rings keep full contrast and icons using `currentColor` dim alongside the label. Exclude
+  disabled items from the inverted highlight rule.
+- **Group labels:** `[role="group"] > [role="presentation"]` (and `<optgroup>`) share
+  `color: var(--lu-muted-foreground)`, `font-size: var(--lu-group-label-font-size)` (`0.75rem`),
+  `font-weight: var(--lu-group-label-font-weight)` (`500`),
+  `letter-spacing: var(--lu-group-label-letter-spacing)` (`0.04em`), and
+  `line-height: var(--lu-group-label-line-height)` (`1.4`), with
+  `padding: var(--lu-item-padding-block) var(--lu-item-padding-inline)` on standalone group labels.
+  Keep group rules before disabled dimming and inverted highlight in cascade order.
+- **Separators:** `[role="separator"]` and `<hr>` inside list/menu popups use
+  `block-size: 0; margin: 0; border: 0; border-block-start: 1px solid var(--lu-border);` so they
+  draw a 1px decorative divider that also survives `forced-colors: active`.
+- **Checkmarks and indicator marks:** Selection-oriented items (`Combobox`, `Select`,
+  `Menu.CheckboxItem`, `Menu.RadioItem`) reserve a `var(--lu-item-mark-size)` (`0.875rem`) leading
+  `::before` (or `::checkmark`) slot and paint `--lu-icon-check` (or `--lu-icon-dot`) onto
+  `background: currentColor`, paired with `forced-color-adjust: none; background: currentColor` in
+  `forced-colors: active`. Action lists without persistent selection (`Menu.Item`, `Command.Item`,
+  `InlineAutocomplete.Item`) omit the empty leading gutter unless an item carries an explicit icon
+  or selection state.
+- **Cross-browser pseudo-element isolation:** Keep customizable `<select>` pseudo-elements
+  (`::picker(select)`, `::picker-icon`, `::checkmark`) out of comma-grouped standard selectors
+  (including inside `@media (forced-colors: active)`) so browsers that do not parse them never
+  discard the standard rules for `Menu`, `Combobox`, `Command`, or `InlineAutocomplete`.
+
+## 6. Native CSS resilience
 
 - **Customizable `<select>` (`appearance: base-select`):** Set `box-sizing: border-box` on `option`
   (required whenever `all: revert-layer` is active in a preview). Give `optgroup` explicit top and
-  inline padding (`padding: 0.5rem 0.75rem 0`) paired with negative `margin-inline` on
-  `optgroup option` so group labels breathe and align while hovered options remain edge-to-edge.
+  inline padding (`padding: 0.5rem var(--lu-item-padding-inline) 0`) paired with negative
+  `margin-inline` on `optgroup option` so group labels breathe and align while hovered options
+  remain edge-to-edge.
 - **Shrink-to-fit flex slots (e.g. `OTPField`):** Set an explicit `inline-size` alongside
   `flex: 0 1 <size>` and a comfortable `min-inline-size` (`>= 2rem`) so character boxes never
   collapse into narrow strips inside auto-sized forms.
 
-## 6. Component naming, demos, and the `/ui` gallery
+## 7. Component naming, demos, and the `/ui` gallery
 
 - **Name components for how developers use them.** Name a multi-item control as a group when a
   single instance makes no sense on its own (`Radio Group`, not `Radio`). Keep
