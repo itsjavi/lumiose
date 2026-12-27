@@ -65,7 +65,12 @@ export default function SplitterPage() {
 
         <section aria-labelledby="disabled-heading">
           <h2 id="disabled-heading">Disabled</h2>
-          <Splitter.Root defaultSizes={[50, 50]} disabled class="lu-splitter" style="block-size: 8rem;">
+          <Splitter.Root
+            defaultSizes={[50, 50]}
+            disabled
+            class="lu-splitter"
+            style="block-size: 8rem;"
+          >
             <Splitter.Panel id="d-left">
               <p>Locked left</p>
             </Splitter.Panel>

@@ -41,12 +41,7 @@ export default function InputGroupPage() {
             <InputGroup.Addon align="inline-end">.dev</InputGroup.Addon>
           </InputGroup.Root>
           <InputGroup.Root class="lu-input-group" style={{ "inline-size": "100%" }}>
-            <Input
-              name="token"
-              defaultValue="sk_live_example"
-              aria-label="API token"
-              readonly
-            />
+            <Input name="token" defaultValue="sk_live_example" aria-label="API token" readonly />
             <InputGroup.Addon align="inline-end">
               <Button type="button" class="lu-button">
                 Copy
