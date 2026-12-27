@@ -182,6 +182,12 @@ const COMPONENTS: Component[] = [
     css: "combobox/combobox.css",
   },
   {
+    name: "inline-autocomplete",
+    module: "inline-autocomplete/inline-autocomplete.tsx",
+    scripts: ["inline-autocomplete/inline-autocomplete.script.ts"],
+    css: "inline-autocomplete/inline-autocomplete.css",
+  },
+  {
     name: "separator",
     module: "separator/separator.tsx",
     scripts: [],

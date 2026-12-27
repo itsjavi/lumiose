@@ -1,0 +1,40 @@
+/*
+ * The CSS InlineAutocomplete needs to work, and nothing else (decision-62, TASK-636):
+ * `lu-inline-autocomplete` adds no box, the top-layer popup is placed at the active caret by the
+ * client script using placement/place.ts (reading `data-side`, `data-align`, `--lu-side-offset`
+ * and `--lu-align-offset`), and items, groups and empty states the script hides stay hidden
+ * whatever `display` a theme gives them. It sits in the `lu.core` layer, so any app CSS wins.
+ */
+@layer lu.core, lu.theme;
+@import "../placement/placement.css";
+
+@layer lu.core {
+  lu-inline-autocomplete {
+    display: contents;
+  }
+  lu-inline-autocomplete [hidden] {
+    display: none !important;
+  }
+  /*
+   * Keep the caret-placed popup using the inline `left`/`top` coordinates written by place.ts
+   * without CSS anchor-positioning rules overriding them.
+   */
+  lu-inline-autocomplete [popover][data-side] {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+  }
+  /*
+   * A popup around the list stacks its parts in a column so when it shrinks to the room beside
+   * the caret the list shrinks with it and scrolls, keeping the highlighted item in view.
+   */
+  lu-inline-autocomplete [popover]:popover-open:has(> [role="listbox"]) {
+    display: flex;
+    flex-direction: column;
+  }
+  lu-inline-autocomplete [popover] > [role="listbox"] {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+  }
+}

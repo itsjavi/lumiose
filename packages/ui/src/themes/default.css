@@ -78,6 +78,8 @@
  *   .lu-scroll-area                     a ScrollArea.Root: a bordered box, 10px scrollbars that
  *                                       show while hovered, scrolled or focused
  *   .lu-textarea                        a Textarea: a multiline text field, single-frame focus
+ *   .lu-inline-autocomplete             an InlineAutocomplete.Root: caret-anchored popup, shared
+ *                                       selectable-item contract (no leading check gutter)
  *   .lu-card                            a structural card: surface, header, body and footer
  *   .lu-badge                           an inline status label; data-variant="secondary" |
  *                                       "outline" | "destructive"
@@ -454,7 +456,8 @@
 
   /* Popup surface: no inner padding so highlighted items run edge-to-edge (one frame per control). */
   .lu-menu,
-  .lu-combobox :where([popover]) {
+  .lu-combobox :where([popover]),
+  .lu-inline-autocomplete :where([popover]) {
     box-sizing: border-box;
     padding: 0;
     border: 1px solid var(--lu-popover-foreground);
@@ -468,6 +471,7 @@
   /* Selectable item geometry shared by menus, listboxes and customizable selects. */
   .lu-menu :where([role^="menuitem"]),
   .lu-combobox :where([role="option"]),
+  .lu-inline-autocomplete :where([role="option"]),
   .lu-select :where(option) {
     box-sizing: border-box;
     gap: var(--lu-item-gap);
@@ -476,7 +480,8 @@
     border-radius: calc(var(--lu-radius) - 4px);
   }
   .lu-menu :where([role^="menuitem"]),
-  .lu-combobox :where([role="option"]) {
+  .lu-combobox :where([role="option"]),
+  .lu-inline-autocomplete :where([role="option"]) {
     display: flex;
     align-items: center;
     border: 0;
@@ -492,6 +497,7 @@
      highlight so grouped `<option>` states win in the cascade. */
   .lu-menu :where([role="group"] > [role="presentation"]),
   .lu-combobox :where([role="group"] > [role="presentation"]),
+  .lu-inline-autocomplete :where([role="group"] > [role="presentation"]),
   .lu-select :where(optgroup) {
     color: var(--lu-muted-foreground);
     font-size: var(--lu-group-label-font-size);
@@ -500,7 +506,8 @@
     line-height: var(--lu-group-label-line-height);
   }
   .lu-menu :where([role="group"] > [role="presentation"]),
-  .lu-combobox :where([role="group"] > [role="presentation"]) {
+  .lu-combobox :where([role="group"] > [role="presentation"]),
+  .lu-inline-autocomplete :where([role="group"] > [role="presentation"]) {
     padding: var(--lu-item-padding-block) var(--lu-item-padding-inline);
   }
   .lu-select :where(optgroup) {
@@ -521,6 +528,7 @@
      ring (TASK-455, L34). */
   .lu-menu :where([role^="menuitem"][aria-disabled="true"]),
   .lu-combobox :where([role="option"][aria-disabled="true"]),
+  .lu-inline-autocomplete :where([role="option"][aria-disabled="true"]),
   .lu-select :where(option:disabled) {
     color: color-mix(in srgb, var(--lu-muted-foreground) 55%, transparent);
   }
@@ -538,6 +546,7 @@
       [role^="menuitem"]:is([data-highlighted], [aria-expanded="true"]):not([aria-disabled="true"])
     ),
   .lu-combobox :where([role="option"][data-highlighted]:not([aria-disabled="true"])),
+  .lu-inline-autocomplete :where([role="option"][data-highlighted]:not([aria-disabled="true"])),
   .lu-select :where(option:is(:hover, :focus-visible):not(:disabled)) {
     background: var(--lu-primary);
     color: var(--lu-primary-foreground);
@@ -561,6 +570,7 @@
   /* Separators inside menus and option lists: a top border keeps them visible in forced colours. */
   .lu-menu :where([role="separator"]),
   .lu-combobox :where([role="separator"], hr),
+  .lu-inline-autocomplete :where([role="separator"], hr),
   .lu-select :where(hr) {
     block-size: 0;
     margin: 0;
@@ -2369,6 +2379,7 @@
       ),
     .lu-menubar > lu-menu > [role="menuitem"][aria-expanded="true"],
     .lu-combobox :where([role="option"][data-highlighted]:not([aria-disabled="true"])),
+    .lu-inline-autocomplete :where([role="option"][data-highlighted]:not([aria-disabled="true"])),
     .lu-select :where(option:is(:hover, :focus-visible):not(:disabled)),
     .lu-navigation-menu [popover] a:is(:hover, :focus-visible) {
       background: Highlight;
@@ -3825,6 +3836,53 @@
     }
     .lu-file-upload :where([data-dropzone][data-invalid]) {
       border-color: CanvasText;
+    }
+  }
+
+  /* InlineAutocomplete (TASK-636) ------------------------------------------------------------- */
+
+  /* Popup frame, item geometry, group labels, separators, disabled dimming and inverted highlight
+     all come from the shared selectable-item contract above (TASK-627). */
+  .lu-inline-autocomplete :where([popover]) {
+    --lu-side-offset: 0.25rem;
+    min-inline-size: 12rem;
+    max-inline-size: min(20rem, calc(100vw - 1rem));
+  }
+  .lu-inline-autocomplete :where([role="listbox"]) {
+    max-block-size: min(16rem, var(--lu-available-height, 100dvh - 1rem));
+    overflow-y: auto;
+  }
+  .lu-inline-autocomplete :where([popover] [role="status"]) {
+    padding: 0.5rem 0.75rem;
+    color: var(--lu-muted-foreground);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+  .lu-inline-autocomplete :where([popover] [role="status"]:empty) {
+    display: none;
+  }
+  @media (forced-colors: active) {
+    /* Prevent Chromium's forced-colors text backplate from painting Canvas behind HighlightText. */
+    .lu-inline-autocomplete :where([role="option"][data-highlighted]:not([aria-disabled="true"])) {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lu-inline-autocomplete :where([popover]) {
+      transition:
+        opacity 100ms ease-out,
+        overlay 100ms allow-discrete,
+        display 100ms allow-discrete;
+    }
+    .lu-inline-autocomplete :where([popover]:not(:popover-open)) {
+      opacity: 0;
+    }
+    @starting-style {
+      .lu-inline-autocomplete :where([popover]:popover-open) {
+        opacity: 0;
+      }
     }
   }
 }

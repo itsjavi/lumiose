@@ -1,0 +1,12 @@
+import { Title } from "lumiose";
+import { InlineAutocompleteSignals } from "../../../islands/InlineAutocompleteSignals.tsx";
+
+export default function InlineAutocompleteIslandPage() {
+  return (
+    <>
+      <Title>Inline Autocomplete in an island</Title>
+      <h1>Inline Autocomplete in an island</h1>
+      <InlineAutocompleteSignals client:load />
+    </>
+  );
+}

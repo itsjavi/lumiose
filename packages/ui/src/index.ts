@@ -103,6 +103,25 @@ export type {
   InputGroupAddonProps,
   InputGroupRootProps,
 } from "./input-group/input-group.tsx";
+export { InlineAutocomplete } from "./inline-autocomplete/inline-autocomplete.tsx";
+export type {
+  InlineAutocompleteElement,
+  InlineAutocompleteEmptyProps,
+  InlineAutocompleteFilter,
+  InlineAutocompleteGroupLabelProps,
+  InlineAutocompleteGroupProps,
+  InlineAutocompleteInputProps,
+  InlineAutocompleteItemProps,
+  InlineAutocompleteItemSelectDetail,
+  InlineAutocompleteListProps,
+  InlineAutocompleteOpenChangeDetail,
+  InlineAutocompletePopupProps,
+  InlineAutocompleteQueryChangeDetail,
+  InlineAutocompleteRootProps,
+  InlineAutocompleteStatusProps,
+  InlineAutocompleteTextareaProps,
+  InlineAutocompleteTriggerChangeDetail,
+} from "./inline-autocomplete/inline-autocomplete.tsx";
 export { Checkbox } from "./checkbox/checkbox.tsx";
 export type { CheckboxRootProps } from "./checkbox/checkbox.tsx";
 export { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";

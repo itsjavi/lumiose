@@ -1,0 +1,70 @@
+import { Field, InlineAutocomplete } from "@lumiose/ui";
+import { Title } from "lumiose";
+
+// Server-rendered, no island: `<lu-inline-autocomplete>` handles `@`, `/`, and `$` triggers with
+// static multi-trigger groups, caret-rect anchoring, undo-safe insertion, and shared item styling.
+export default function InlineAutocompletePage() {
+  return (
+    <>
+      <Title>Inline Autocomplete</Title>
+      <h1>Inline Autocomplete</h1>
+      <section style={{ "max-inline-size": "28rem", display: "grid", gap: "1.25rem" }}>
+        <Field.Root name="message" class="lu-field">
+          <Field.Label>Message</Field.Label>
+          <InlineAutocomplete.Root triggers={["@", "/", "$"]} class="lu-inline-autocomplete">
+            <InlineAutocomplete.Textarea
+              autoResize
+              rows={3}
+              placeholder="Type @ to mention, / for commands, or $ for variables…"
+              class="lu-textarea"
+            />
+            <InlineAutocomplete.Popup>
+              <InlineAutocomplete.List>
+                <InlineAutocomplete.Group trigger="@">
+                  <InlineAutocomplete.GroupLabel>People</InlineAutocomplete.GroupLabel>
+                  <InlineAutocomplete.Item value="@ada">Ada Lovelace</InlineAutocomplete.Item>
+                  <InlineAutocomplete.Item value="@grace">Grace Hopper</InlineAutocomplete.Item>
+                  <InlineAutocomplete.Item value="@locked" disabled>
+                    Unavailable
+                  </InlineAutocomplete.Item>
+                </InlineAutocomplete.Group>
+                <InlineAutocomplete.Group trigger="/">
+                  <InlineAutocomplete.GroupLabel>Commands</InlineAutocomplete.GroupLabel>
+                  <InlineAutocomplete.Item value="/summarize">
+                    Summarize thread
+                  </InlineAutocomplete.Item>
+                  <InlineAutocomplete.Item value="/translate">Translate</InlineAutocomplete.Item>
+                </InlineAutocomplete.Group>
+                <InlineAutocomplete.Group trigger="$">
+                  <InlineAutocomplete.GroupLabel>Variables</InlineAutocomplete.GroupLabel>
+                  <InlineAutocomplete.Item value="$USER">USER</InlineAutocomplete.Item>
+                  <InlineAutocomplete.Item value="$PROJECT">PROJECT</InlineAutocomplete.Item>
+                </InlineAutocomplete.Group>
+              </InlineAutocomplete.List>
+              <InlineAutocomplete.Empty>No matches.</InlineAutocomplete.Empty>
+            </InlineAutocomplete.Popup>
+          </InlineAutocomplete.Root>
+          <Field.Description>Try typing @, /, or $. Emails like a@b skip.</Field.Description>
+        </Field.Root>
+
+        <Field.Root name="quick" class="lu-field">
+          <Field.Label>Quick command</Field.Label>
+          <InlineAutocomplete.Root
+            triggers={["/"]}
+            insertSpace={false}
+            class="lu-inline-autocomplete"
+          >
+            <InlineAutocomplete.Input placeholder="Type /…" class="lu-input" />
+            <InlineAutocomplete.Popup>
+              <InlineAutocomplete.List>
+                <InlineAutocomplete.Item value="/help">Help</InlineAutocomplete.Item>
+                <InlineAutocomplete.Item value="/status">Status</InlineAutocomplete.Item>
+              </InlineAutocomplete.List>
+              <InlineAutocomplete.Empty>No commands.</InlineAutocomplete.Empty>
+            </InlineAutocomplete.Popup>
+          </InlineAutocomplete.Root>
+        </Field.Root>
+      </section>
+    </>
+  );
+}

@@ -55,6 +55,10 @@ export default function Home() {
           <a href="/textarea">Textarea</a> (<a href="/textarea/island">in an island</a>)
         </li>
         <li>
+          <a href="/inline-autocomplete">Inline Autocomplete</a> (
+          <a href="/inline-autocomplete/island">in an island</a>)
+        </li>
+        <li>
           <a href="/toggle">Toggle and Toggle Group</a> (<a href="/toggle/island">in an island</a>)
         </li>
         <li>

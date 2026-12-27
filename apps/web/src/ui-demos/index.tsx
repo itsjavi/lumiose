@@ -28,6 +28,8 @@ import { HandleField } from "./field-3.tsx";
 import { AddressFields } from "./fieldset-1.tsx";
 import { AttachmentUpload } from "./file-upload-1.tsx";
 import { SignupForm } from "./form-1.tsx";
+import { InlineMentionComposer } from "./inline-autocomplete-1.tsx";
+import { AsyncInlineComposer } from "./inline-autocomplete-2.tsx";
 import { BookSearch } from "./input-1.tsx";
 import { DocsSearchField } from "./input-group-1.tsx";
 import { MessageComposer } from "./input-group-2.tsx";
@@ -143,6 +145,10 @@ function demoById(id: string) {
       return <AttachmentUpload client:visible />;
     case "form-1":
       return <SignupForm client:visible />;
+    case "inline-autocomplete-1":
+      return <InlineMentionComposer />;
+    case "inline-autocomplete-2":
+      return <AsyncInlineComposer client:visible />;
     case "input-1":
       return <BookSearch client:visible />;
     case "input-group-1":

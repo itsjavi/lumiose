@@ -117,7 +117,8 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 | [Virtual Grid](virtual-grid.md)       | Available: cells in auto-fill columns, fixed or measured rows, in islands                 |
 | [Virtual Table](virtual-table.md)     | Available: table rows between spacer rows, with `aria-rowcount` and `aria-rowindex`       |
 | [Virtualizer](virtualizer.md)         | Available: `createVirtualizer()`, the headless primitive under the three, in islands      |
-| [Textarea](textarea.md)               | Available: native `<textarea>`, Field/Form wiring and optional `autoResize`               |
+| [Textarea](textarea.md)                         | Available: native `<textarea>`, Field/Form wiring and optional `autoResize`               |
+| [Inline Autocomplete](inline-autocomplete.md)   | Available: `<lu-inline-autocomplete>`, `@`/`/`/`$` triggers anchored to the caret         |
 
 ## Ids
 

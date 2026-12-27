@@ -39,6 +39,7 @@ const COMPONENT_CATEGORIES: Readonly<Record<string, GalleryCategory>> = {
   fieldset: "inputs",
   "file-upload": "inputs",
   form: "inputs",
+  "inline-autocomplete": "inputs",
   input: "inputs",
   "input-group": "inputs",
   "number-field": "inputs",

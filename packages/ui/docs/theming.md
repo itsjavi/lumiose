@@ -65,7 +65,8 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-navigation-menu` | `NavigationMenu.Root`                          | The list in a row, the current page underlined and marked, contents as surfaces that slide  |
 | `lu-alert`           | `Alert.Root`                                   | Inline status banner; `data-variant="info" \| "success" \| "warning" \| "destructive"`      |
 | `lu-spinner`         | `Spinner`                                      | Inline loading indicator (`1em`); `data-size="sm" \| "md" \| "lg"`                          |
-| `lu-textarea`        | `Textarea`                                     | A multiline text field; focused or invalid, its edge is twice as thick                      |
+| `lu-textarea`            | `Textarea`                                     | A multiline text field; focused or invalid, its edge is twice as thick                      |
+| `lu-inline-autocomplete` | `InlineAutocomplete.Root`                      | Caret-anchored popup reusing the shared selectable-item, group and separator contract       |
 | `lu-card`            | `<article>`, `<section>`, `<div>`              | A card surface (`--lu-card`) with header, body and footer dividers                          |
 | `lu-badge`           | `<span>`, `<a>`, `<button>`                    | An inline label; `data-variant="secondary"`, `"outline"` or `"destructive"`                 |
 | `lu-kbd`             | `<kbd>`                                        | A keycap hint with a 2px bottom edge on a muted surface                                     |
