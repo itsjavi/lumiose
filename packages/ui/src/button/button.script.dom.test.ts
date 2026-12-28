@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 it("cancels the clicks of aria-disabled buttons, before other handlers and the form", () => {
-  document.body.innerHTML = `<form><button type="submit" aria-disabled="true"><span>Save</span></button></form>`;
+  document.body.innerHTML = `<form><button type="submit" aria-disabled="true" data-lu-disabled><span>Save</span></button></form>`;
   const form = document.querySelector("form")!;
   const button = document.querySelector("button")!;
   const handler = vi.fn();
@@ -27,19 +27,21 @@ it("cancels the clicks of aria-disabled buttons, before other handlers and the f
   expect(document.activeElement).toBe(button);
 });
 
-it("lets enabled buttons and buttons with a role through", () => {
-  document.body.innerHTML = `<button aria-disabled="false">A</button><button role="tab" aria-disabled="true">B</button>`;
-  const [a, b] = document.querySelectorAll("button");
+it("lets enabled buttons, buttons with a role, and third-party aria-disabled buttons through", () => {
+  document.body.innerHTML = `<button aria-disabled="false">A</button><button role="tab" aria-disabled="true" data-lu-disabled>B</button><button aria-disabled="true">C</button>`;
+  const [a, b, c] = document.querySelectorAll("button");
   const handler = vi.fn();
   a!.addEventListener("click", handler);
   b!.addEventListener("click", handler);
+  c!.addEventListener("click", handler);
   a!.click();
   b!.click();
-  expect(handler).toHaveBeenCalledTimes(2);
+  c!.click();
+  expect(handler).toHaveBeenCalledTimes(3);
 });
 
 it("keeps presses, Enter and Space from the handlers, not from capturing listeners (TASK-450 L23)", () => {
-  document.body.innerHTML = `<div><button aria-disabled="true">Save</button></div>`;
+  document.body.innerHTML = `<div><button aria-disabled="true" data-lu-disabled>Save</button></div>`;
   const button = document.querySelector("button")!;
   const own = vi.fn();
   const around = vi.fn();

@@ -2150,11 +2150,12 @@ Button ships no stylesheet: it needs none to work.
 ## Without JavaScript, and the client script
 
 A native button: it works, submits and resets with no script. The client script (0.2 kB brotli)
-only cancels the clicks, Enter and Space of an `aria-disabled` button (one without a `role` of its
-own), and keeps its presses (`pointerdown`, `mousedown`) and Enter and Space keys from its
-handlers and its ancestors' bubbling ones, as Base UI does; listeners that capture still see them,
-and the other keys (Tab, a toolbar's arrows) go on. Without it such a button still acts, so a
-server page that disables a button until something happens should use `disabled` alone.
+only cancels the clicks, Enter and Space of its own `aria-disabled` buttons (ones rendered by
+`@lumiose/ui` without a `role` of their own), and keeps their presses (`pointerdown`, `mousedown`)
+and Enter and Space keys from their handlers and ancestors' bubbling ones, as Base UI does;
+listeners that capture still see them, and the other keys (Tab, a toolbar's arrows) go on. Without
+it such a button still acts, so a server page that disables a button until something happens should
+use `disabled` alone.
 
 ## Browser support
 
