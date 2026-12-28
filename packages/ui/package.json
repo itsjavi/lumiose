@@ -203,7 +203,7 @@
   "devDependencies": {
     "@lumiose/compiler": "workspace:*",
     "@lumiose/vite": "workspace:*",
-    "@types/node": "^24.19.1",
+    "@types/node": "^24.19.5",
     "happy-dom": "^21.0.4",
     "lumiose": "workspace:*",
     "vite": "^8.4.6"

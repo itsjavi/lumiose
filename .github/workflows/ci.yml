@@ -115,7 +115,7 @@ jobs:
 
       # Must match the workspace's wasm-bindgen pin in Cargo.toml.
       - if: matrix.part == 'site'
-        uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
+        uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
         with:
           tool: wasm-bindgen@0.2.131
 
@@ -209,7 +209,7 @@ jobs:
       - name: Rust toolchain
         run: rustup toolchain install
 
-      - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
+      - uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
         with:
           tool: cargo-audit
 
