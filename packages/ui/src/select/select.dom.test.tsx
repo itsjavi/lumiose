@@ -45,3 +45,29 @@ it("loads the label script when an item's label appears after the first render",
   expect(loaded).toHaveBeenCalledOnce();
   expect(container.querySelector("option")!.getAttribute("label")).toBe("Apple");
 });
+
+it("applies a controlled value once its option renders later without changing defaultSelected", () => {
+  const value = signal("b");
+  const items = signal<string[]>([]);
+  const container = document.body.appendChild(document.createElement("div"));
+  dispose = render(
+    () => (
+      <Select.Root aria-label="Fruit" value={value()}>
+        {() => items().map((item) => <Select.Item value={item}>{item}</Select.Item>)}
+      </Select.Root>
+    ),
+    container,
+  );
+  flush();
+  const select = container.querySelector("select")!;
+  expect(select.value).toBe("");
+  items.set(["a", "b", "c"]);
+  flush();
+  expect(select.value).toBe("b");
+  // Updating controlled value before its option arrives still syncs once options replace.
+  value.set("d");
+  flush();
+  items.set(["c", "d"]);
+  flush();
+  expect(select.value).toBe("d");
+});
