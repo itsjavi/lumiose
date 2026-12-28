@@ -113,7 +113,7 @@ interface PasswordFieldContextValue {
   readOnly: () => boolean | undefined;
   lang: () => string | undefined;
   invalid: () => boolean;
-  describedBy: () => string | undefined;
+  describedBy: (own?: string | number | boolean) => string | number | boolean | undefined;
 }
 
 const PasswordFieldContext = createContext<PasswordFieldContextValue>();
@@ -163,7 +163,7 @@ function Root({
     readOnly: () => readOnly,
     lang: () => lang,
     invalid: () => field?.invalid() === true,
-    describedBy: () => (field ? describedBy(field) : undefined),
+    describedBy: (own) => describedBy(field, own),
   };
 
   const report = () => {
@@ -213,7 +213,7 @@ function Input({ value, defaultValue, onValueChange, ...rest }: PasswordFieldInp
       required={field.required()}
       readonly={field.readOnly()}
       disabled={rest.disabled || field.disabled() || undefined}
-      aria-describedby={rest["aria-describedby"] ?? field.describedBy()}
+      aria-describedby={field.describedBy(rest["aria-describedby"])}
       aria-invalid={rest["aria-invalid"] ?? (field.invalid() || undefined)}
       value={value !== undefined ? value : untrack(() => defaultValue)}
       on:input={batched((event: Event) =>

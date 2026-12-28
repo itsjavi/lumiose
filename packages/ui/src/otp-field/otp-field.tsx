@@ -263,9 +263,9 @@ function Input(props: OTPFieldInputProps) {
     <input
       spellcheck={false}
       autocapitalize="off"
-      aria-describedby={field ? describedBy(field) : undefined}
       aria-invalid={field?.invalid() ? "true" : undefined}
       {...props}
+      aria-describedby={describedBy(field, props["aria-describedby"])}
       // Masked, a password: assistive technology does not speak the code (TASK-440, M33).
       type={otp.mask() ? "password" : "text"}
       id={otp.inputId}

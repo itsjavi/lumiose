@@ -118,7 +118,7 @@ export function RadioGroup({
         aria-labelledby={
           rest["aria-labelledby"] ?? (rest["aria-label"] ? undefined : labelledBy(field))
         }
-        aria-describedby={rest["aria-describedby"] ?? (field ? describedBy(field) : undefined)}
+        aria-describedby={describedBy(field, rest["aria-describedby"])}
         aria-invalid={rest["aria-invalid"] ?? (field?.invalid() ? "true" : undefined)}
         role="radiogroup"
         aria-required={required ? "true" : undefined}

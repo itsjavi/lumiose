@@ -64,17 +64,18 @@ describe("Textarea on the server", () => {
     });
   });
 
-  it("lets own props win over Field.Root wiring", async () => {
+  it("lets own id, name, and aria-invalid win while merging aria-describedby", async () => {
     const html = await renderToString(() => (
       <Field.Root name="field-name" invalid>
         <Textarea id="custom-id" name="own-name" aria-invalid="false" aria-describedby="hint" />
       </Field.Root>
     ));
+    const root = attrs(html, "lu-field");
     expect(attrs(html, "textarea")).toMatchObject({
       id: "custom-id",
       name: "own-name",
       "aria-invalid": "false",
-      "aria-describedby": "hint",
+      "aria-describedby": `hint ${root.id}-error`,
     });
   });
 

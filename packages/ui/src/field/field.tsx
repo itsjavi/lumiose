@@ -157,8 +157,7 @@ const UNCHECKED: FieldValidityState = {
   validating: false,
 };
 
-const toggles = (control: Partial<HTMLInputElement>) =>
-  control.type === "checkbox" || control.type === "radio";
+const toggles = (control: Partial<HTMLInputElement>) => control.type === "checkbox";
 
 const fieldOf = (node: Element) => node.closest?.("lu-field") ?? null;
 
@@ -215,11 +214,52 @@ function Root({
   };
 
   const host = ref<HTMLElement>();
+  const radiosOf = (control: Partial<HTMLInputElement>): HTMLInputElement[] => {
+    const root = host();
+    if (!root) return [];
+    const name = control.name;
+    return [...root.querySelectorAll<HTMLInputElement>("input[type=radio]")].filter(
+      (radio) => fieldOf(radio) === root && (!name || radio.name === name),
+    );
+  };
+  const valueOf = (control: Partial<HTMLInputElement>): string | boolean | null => {
+    if (control.type === "radio") {
+      return radiosOf(control).find((radio) => radio.checked)?.value ?? "";
+    }
+    return toggles(control) ? control.checked! : (control.value ?? null);
+  };
+  const setValidity = (control: HTMLInputElement, message: string): HTMLInputElement => {
+    if (control.type !== "radio") {
+      control.setCustomValidity(message);
+      return control;
+    }
+    const radios = radiosOf(control);
+    for (const radio of radios) radio.setCustomValidity("");
+    const target = radios.find((radio) => radio.checked) ?? radios[0] ?? control;
+    if (message) target.setCustomValidity(message);
+    return target;
+  };
+  const primaryControl = (): HTMLInputElement | null => {
+    const byId = document.getElementById(controlId(field)) as HTMLInputElement | null;
+    if (byId) return byId;
+    const root = host();
+    if (!root) return null;
+    const radios = [...root.querySelectorAll<HTMLInputElement>("input[type=radio]")].filter(
+      (radio) => fieldOf(radio) === root,
+    );
+    return radios.find((radio) => radio.checked) ?? radios[0] ?? null;
+  };
   const snapshot = (target: EventTarget | null) => {
     const control = target as Partial<HTMLInputElement> | null;
     if (!control?.validity || fieldOf(control as Element) !== host()) return;
-    const state = control.validity;
-    const error = control.validationMessage ?? "";
+    const subject =
+      control.type === "radio"
+        ? (radiosOf(control).find((radio) => !radio.validity.valid) ??
+          radiosOf(control).find((radio) => radio.checked) ??
+          control)
+        : control;
+    const state = subject.validity!;
+    const error = subject.validationMessage ?? "";
     checked.set({
       state: {
         validity: Object.fromEntries(
@@ -227,7 +267,7 @@ function Root({
         ) as FieldValidityState["validity"],
         error,
         errors: error ? [error] : [],
-        value: toggles(control) ? control.checked! : (control.value ?? null),
+        value: valueOf(control),
         validating: host()?.hasAttribute("data-validating") === true,
       },
       errors: untrack(() => form?.errors()),
@@ -241,6 +281,7 @@ function Root({
   let timer: ReturnType<typeof setTimeout> | undefined;
   /** A debounced check that has not run yet: a submit attempt runs it first (TASK-459). */
   let due: (() => void) | undefined;
+  let dueControl: HTMLInputElement | undefined;
   /** The value of the last async check, whose verdict (pending or not) stands for that value. */
   let checking: { value: string | boolean } | undefined;
   onCleanup(() => clearTimeout(timer));
@@ -249,26 +290,27 @@ function Root({
     if (!validate || !(target instanceof HTMLElement)) return;
     const control = target as HTMLInputElement;
     if (typeof control.setCustomValidity !== "function") return;
-    const value = toggles(control) ? control.checked : control.value;
+    const value = valueOf(control) ?? "";
     // The blur's `change` after an edit: that value's server check stands, no second request.
     if (checking?.value === value) return;
     const mine = ++latest;
     clearTimeout(timer);
     due = undefined;
+    dueControl = undefined;
     const apply = (message: string | null | undefined, later: boolean) => {
       if (mine !== latest || !control.isConnected) return;
-      control.setCustomValidity(message ?? "");
+      const targetControl = setValidity(control, message ?? "");
       pending(false);
       // The script showed the edit already: a later verdict asks it to show this one.
-      if (later) control.dispatchEvent(new Event("validitychange"));
-      if (!quiet) snapshot(control);
+      if (later) targetControl.dispatchEvent(new Event("validitychange"));
+      if (!quiet) snapshot(targetControl);
     };
     const check = (later: boolean) => {
       const result = untrack(() => validate(value));
       checking = isPromise(result) ? { value } : undefined;
       if (!isPromise(result)) return apply(result, later);
       // The last verdict was about another value: none until this one settles.
-      control.setCustomValidity("");
+      setValidity(control, "");
       pending(true);
       // A check that fails (the network) blocks nothing: the server validates again.
       result.then(
@@ -277,10 +319,12 @@ function Root({
       );
     };
     if (wait <= 0) return check(false);
-    control.setCustomValidity("");
+    setValidity(control, "");
     pending(true);
+    dueControl = control;
     due = () => {
       due = undefined;
+      dueControl = undefined;
       check(true);
     };
     timer = setTimeout(due, wait);
@@ -292,9 +336,13 @@ function Root({
    */
   const onSubmit = batched((event: Event) => {
     if (!due) return;
+    const targetControl = dueControl ?? primaryControl();
     clearTimeout(timer);
     due();
-    const control = document.getElementById(controlId(field)) as HTMLInputElement | null;
+    const control =
+      targetControl?.type === "radio"
+        ? (radiosOf(targetControl).find((radio) => !radio.validity.valid) ?? targetControl)
+        : (targetControl ?? primaryControl());
     if (!control || control.validity.valid) return;
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -302,7 +350,7 @@ function Root({
   });
   effect(() => {
     if (!validate) return;
-    const element = document.getElementById(controlId(field));
+    const element = primaryControl();
     if (element) untrack(() => run(element, 0, true));
   });
   // A form action's errors for this field, each time they arrive: the script shows them again
@@ -321,7 +369,7 @@ function Root({
     checked.set(undefined);
     checking = undefined;
     // The controls take their default values after the event.
-    setTimeout(() => run(document.getElementById(controlId(field)), 0, true));
+    setTimeout(() => run(primaryControl(), 0, true));
   });
   onMount(() => {
     const element = host();

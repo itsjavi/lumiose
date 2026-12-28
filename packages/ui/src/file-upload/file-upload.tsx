@@ -314,9 +314,9 @@ function Input(props: FileUploadInputProps) {
   };
   return (
     <input
-      aria-describedby={field ? describedBy(field) : undefined}
       aria-invalid={field?.invalid() ? "true" : undefined}
       {...props}
+      aria-describedby={describedBy(field, props["aria-describedby"])}
       type="file"
       id={upload.inputId}
       name={upload.name()}
