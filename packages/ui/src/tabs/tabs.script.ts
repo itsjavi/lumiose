@@ -161,7 +161,12 @@ export class LuTabs extends HTMLElement {
       each.setAttribute("aria-selected", String(on));
       each.tabIndex = on || (!tab && each === tabs[0]) ? 0 : -1;
       const panel = this.#panelOf(each);
-      if (panel) panel.hidden = !on;
+      if (panel) {
+        panel.hidden = !on;
+        if (each.id && panel.getAttribute("aria-labelledby") !== each.id) {
+          panel.setAttribute("aria-labelledby", each.id);
+        }
+      }
     }
     this.#measure();
     if (report && this.value !== before) this.dispatchEvent(new Event("valuechange"));

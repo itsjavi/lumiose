@@ -106,8 +106,9 @@ interface TabsContextValue {
   tabs: Signal<TabRecord[]>;
   orientation: () => "horizontal" | "vertical";
   tabId: (value: string) => string;
-  /** Records a Tab's own `id`: the Panel after it points at it. */
+  /** Records a Tab's own `id`: Panels point at it. */
   name: (value: string, id: string) => void;
+  unname: (value: string, id: string) => void;
   panelId: (value: string) => string;
 }
 
@@ -137,6 +138,7 @@ function Root({
   const selected = signal<string | undefined>(untrack(() => value ?? defaultValue));
   const tabs = signal<TabRecord[]>([]);
   const named = new Map<string, string>();
+  const names = signal(0);
   const context: TabsContextValue = {
     current: () => {
       const wanted = selected();
@@ -150,8 +152,20 @@ function Root({
     tabs,
     orientation: () => orientation ?? "horizontal",
     // A Tab's own `id`, else one made from its value (TASK-441 M39).
-    tabId: (of) => named.get(of) ?? `${id}-tab-${fragment(of)}`,
-    name: (of, tabId) => named.set(of, tabId),
+    tabId: (of) => {
+      names();
+      return named.get(of) ?? `${id}-tab-${fragment(of)}`;
+    },
+    name: (of, tabId) => {
+      if (named.get(of) === tabId) return;
+      named.set(of, tabId);
+      names.update((n) => n + 1);
+    },
+    unname: (of, tabId) => {
+      if (named.get(of) !== tabId) return;
+      named.delete(of);
+      names.update((n) => n + 1);
+    },
     panelId: (of) => `${id}-panel-${fragment(of)}`,
   };
 
@@ -198,8 +212,17 @@ function List({ children, activateOnFocus, loopFocus, ...rest }: TabsListProps) 
 
 function Tab({ children, value, disabled, ...rest }: TabsTabProps) {
   const tabs = useTabs();
-  // A caller's `id` names it; its Panel, after it, points at that (TASK-441 M39).
-  if (rest.id) tabs.name(value, rest.id);
+  // A caller's `id` names it; Panels before or after it point at that (TASK-441 M39).
+  if (isServer) {
+    if (rest.id) tabs.name(value, rest.id);
+  } else {
+    effect(() => {
+      const custom = rest.id;
+      if (!custom) return;
+      untrack(() => tabs.name(value, custom));
+      onCleanup(() => tabs.unname(value, custom));
+    });
+  }
   const record: TabRecord = { value, disabled: () => disabled === true };
   tabs.tabs.update((list) => [...list, record]);
   onCleanup(() => tabs.tabs.update((list) => list.filter((each) => each !== record)));
@@ -220,7 +243,7 @@ function Tab({ children, value, disabled, ...rest }: TabsTabProps) {
       type="button"
       {...rest}
       role="tab"
-      id={tabs.tabId(value)}
+      id={rest.id ?? tabs.tabId(value)}
       value={value}
       aria-controls={tabs.panelId(value)}
       aria-selected={selected() ? "true" : "false"}

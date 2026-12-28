@@ -62,3 +62,25 @@ it("keeps a signal in sync with bind:value, and falls back from a disabled tab",
   expect(a!.getAttribute("aria-selected")).toBe("true");
   expect(panelA!.hidden).toBe(false);
 });
+
+it("updates aria-labelledby when a Panel renders before a Tab with its own id", () => {
+  const container = document.body.appendChild(document.createElement("div"));
+  dispose = render(
+    () => (
+      <Tabs.Root defaultValue="a">
+        <Tabs.Panel value="a">Panel A</Tabs.Panel>
+        <Tabs.List>
+          <Tabs.Tab value="a" id="custom-tab-a">
+            A
+          </Tabs.Tab>
+        </Tabs.List>
+      </Tabs.Root>
+    ),
+    container,
+  );
+  flush();
+  const tab = container.querySelector<HTMLElement>("[role=tab]")!;
+  const panel = container.querySelector<HTMLElement>("[role=tabpanel]")!;
+  expect(tab.id).toBe("custom-tab-a");
+  expect(panel.getAttribute("aria-labelledby")).toBe("custom-tab-a");
+});

@@ -145,3 +145,14 @@ it("only shows and hides its own panels (TASK-473, L13)", () => {
   expect(document.getElementById("page")!.hidden).toBe(false);
   expect(document.getElementById("p-c")!.hidden).toBe(false);
 });
+
+it("syncs panel aria-labelledby to a tab's custom id when Panel came before List", async () => {
+  document.body.innerHTML = `<lu-tabs>
+    <div role="tabpanel" id="p-a" aria-labelledby="t-gen-a">A</div>
+    <div role="tablist">
+      <button role="tab" id="custom-a" value="a" aria-controls="p-a" aria-selected="true" tabindex="0">A</button>
+    </div>
+  </lu-tabs>`;
+  await Promise.resolve();
+  expect(document.getElementById("p-a")!.getAttribute("aria-labelledby")).toBe("custom-a");
+});
