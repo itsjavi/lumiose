@@ -457,6 +457,10 @@ export class ComboboxElement extends HTMLElement {
     return this.disabled || this.#fieldsetDisabled || !!this.input?.disabled;
   }
 
+  #readOnly(): boolean {
+    return !!this.input?.readOnly;
+  }
+
   // State -------------------------------------------------------------------------------------
 
   /** Selects `values`, reporting a change with `change` when `report` and they differ. */
@@ -623,7 +627,7 @@ export class ComboboxElement extends HTMLElement {
 
   /** Opens the popup with every option, scrolling to (and when `highlight`, highlighting) the selected one. */
   #show(highlight: boolean, edge: "first" | "last" = "first"): void {
-    if (this.#disabled()) return;
+    if (this.#disabled() || this.#readOnly()) return;
     const input = this.input;
     // The label of the selection is not a search: show every option. A free text is one.
     if (this.#free) this.#filter(this.#typed);
@@ -818,7 +822,7 @@ export class ComboboxElement extends HTMLElement {
 
   /** Chooses `option`: selects it (toggles it with `multiple`). */
   #choose(option: HTMLElement): void {
-    if (disabled(option)) return;
+    if (disabled(option) || this.#readOnly()) return;
     if (this.#free) {
       this.#close(false);
       this.#complete(option.dataset.value ?? optionLabel(option), true);
@@ -842,6 +846,7 @@ export class ComboboxElement extends HTMLElement {
   }
 
   #remove(value: string): void {
+    if (this.#readOnly()) return;
     this.#set(
       this.#values.filter((v) => v !== value),
       true,
@@ -864,6 +869,7 @@ export class ComboboxElement extends HTMLElement {
   }
 
   #onInput(event?: InputEvent): void {
+    if (this.#readOnly()) return;
     const input = this.input!;
     // An IME composition is no search yet: `compositionend` filters (TASK-438, M21).
     if (event?.isComposing) return;
@@ -989,6 +995,7 @@ export class ComboboxElement extends HTMLElement {
     } else if (event.key === (rtl ? "ArrowLeft" : "ArrowRight")) {
       (chips()[at + 1] ?? this.input)?.focus();
     } else if (event.key === "Backspace" || event.key === "Delete") {
+      if (this.#readOnly()) return false;
       this.#remove(chip.dataset.value!);
       const rest = chips();
       (rest[at - 1] ?? rest[at] ?? this.input)?.focus();
@@ -1005,6 +1012,7 @@ export class ComboboxElement extends HTMLElement {
     switch (event.key) {
       case "ArrowDown":
       case "ArrowUp": {
+        if (!open && this.#readOnly()) return;
         event.preventDefault();
         const down = event.key === "ArrowDown";
         if (event.altKey) {
@@ -1087,6 +1095,8 @@ export class ComboboxElement extends HTMLElement {
           if (this.hasAttribute("submit-on-item-click") && !disabled(option)) {
             if (input.form) submit(input.form);
           }
+        } else if (open) {
+          this.#close();
         }
         return;
       }
@@ -1096,7 +1106,7 @@ export class ComboboxElement extends HTMLElement {
           // An inline completion goes back to the typed text.
           if (this.#free) input.value = this.#typed;
           this.#close();
-        } else if (input.value !== "" || this.#values.length > 0) {
+        } else if (!this.#readOnly() && (input.value !== "" || this.#values.length > 0)) {
           // Closed with a value: Escape clears the text and the selection, as Base UI's, and is
           // consumed, so a parent dialog stays open (user, TASK-465). Empty, the key goes on.
           event.preventDefault();
@@ -1139,7 +1149,7 @@ export class ComboboxElement extends HTMLElement {
       }
       case "Backspace":
         // With `multiple`, Backspace in an empty input removes the last value.
-        if (this.multiple && input.value === "" && this.#values.length > 0) {
+        if (!this.#readOnly() && this.multiple && input.value === "" && this.#values.length > 0) {
           event.preventDefault();
           this.#remove(this.#values.at(-1)!);
         }
@@ -1178,7 +1188,7 @@ export class ComboboxElement extends HTMLElement {
   }
 
   #onCommand(command: string, source: Element | null = null): void {
-    if (this.#disabled()) return;
+    if (this.#disabled() || this.#readOnly()) return;
     if (command === "--toggle") {
       // A press on an invoker outside the element closed the popup (focus left it, or an outside
       // press): its command, a moment later, is that same close, not a reopening (TASK-454, L32).
@@ -1195,6 +1205,7 @@ export class ComboboxElement extends HTMLElement {
 
   /** Empties the text and the selection, as the user would: `input` and `change` (Clear, Escape). */
   #clear(): void {
+    if (this.#readOnly()) return;
     if (this.#free) this.#complete("", true);
     else if (this.input) this.input.value = "";
     this.#filter("");
