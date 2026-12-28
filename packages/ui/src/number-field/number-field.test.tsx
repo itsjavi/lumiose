@@ -163,4 +163,61 @@ describe("parseNumber", () => {
     expect(parseNumber("  ", en)).toBeNull();
     expect(parseNumber("abc", en)).toBeNaN();
   });
+
+  it("handles dot decimals in comma locales, space-grouped commas, hyphenated units, and scientific notation", () => {
+    const fr = formatter(undefined, "fr-FR");
+    const pl = formatter(undefined, "pl-PL");
+    const usdName = formatter(
+      { style: "currency", currency: "USD", currencyDisplay: "name" },
+      "de-DE",
+    );
+    expect(parseNumber("1.5", fr)).toBe(1.5);
+    expect(parseNumber("1.5", pl)).toBe(1.5);
+    expect(parseNumber("1 234,5", en)).toBe(1234.5);
+    expect(parseNumber("1,234", en)).toBe(1234);
+    expect(parseNumber("1.234", de)).toBe(1234);
+    expect(parseNumber("5,00 US-Dollar", usdName)).toBe(5);
+    expect(parseNumber("-5,00 US-Dollar", usdName)).toBe(-5);
+    expect(parseNumber("5 fluid-ounces", en)).toBe(5);
+    expect(parseNumber("1.5E3", en)).toBe(1500);
+    expect(parseNumber("1.5e-3", en)).toBe(0.0015);
+    expect(parseNumber("-1.5e-3", en)).toBe(-0.0015);
+    expect(parseNumber("5 EUR", en)).toBe(5);
+  });
+});
+
+describe("NumberField no-JS refill", () => {
+  it("parses formatted text submitted without JavaScript and keeps canonical hidden values", async () => {
+    const { Form } = await import("../form/form.tsx");
+    const formatted = await renderToString(() => (
+      <Form values={{ price: "$1,234.50" }}>
+        <NumberField.Root
+          name="price"
+          locale="en-US"
+          format={{ style: "currency", currency: "USD" }}
+        >
+          <NumberField.Input />
+        </NumberField.Root>
+      </Form>
+    ));
+    expect(inputs(formatted)[0]).toMatchObject({ type: "hidden", value: "1234.5" });
+
+    const percentNoJs = await renderToString(() => (
+      <Form values={{ rate: "25%" }}>
+        <NumberField.Root name="rate" locale="en-US" format={{ style: "percent" }}>
+          <NumberField.Input />
+        </NumberField.Root>
+      </Form>
+    ));
+    expect(inputs(percentNoJs)[0]).toMatchObject({ type: "hidden", value: "0.25" });
+
+    const percentWithJs = await renderToString(() => (
+      <Form values={{ rate: "0.25" }}>
+        <NumberField.Root name="rate" locale="en-US" format={{ style: "percent" }}>
+          <NumberField.Input />
+        </NumberField.Root>
+      </Form>
+    ));
+    expect(inputs(percentWithJs)[0]).toMatchObject({ type: "hidden", value: "0.25" });
+  });
 });

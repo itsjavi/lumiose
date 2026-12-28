@@ -41,7 +41,12 @@ const finite = (value: string | null): number | undefined => {
 };
 
 /** The digits after the decimal point of `value`, for sums without floating-point noise. */
-const decimals = (value: number) => (String(value).split(".")[1] ?? "").length;
+function decimals(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  const [mantissa, exp] = String(value).toLowerCase().split("e");
+  const frac = (mantissa!.split(".")[1] ?? "").length;
+  return Math.max(0, frac - (exp ? Number(exp) : 0));
+}
 
 export class NumberFieldElement extends HTMLElement {
   /** The number before the current edit, which an unreadable edit goes back to. */
@@ -251,7 +256,10 @@ export class NumberFieldElement extends HTMLElement {
     if (!this.#usable()) return;
     const current = this.value;
     const start = current ?? (amount > 0 ? (this.#min ?? 0) - amount : (this.#max ?? 0) - amount);
-    const places = Math.max(decimals(start), decimals(amount));
+    const places = Math.min(
+      100,
+      Math.max(decimals(start), decimals(amount), decimals(this.#min ?? 0)),
+    );
     let next = start + amount;
     if (current !== null && this.hasAttribute("snap-on-step")) {
       // The next multiple of the step from the base, up or down (1.3 + 1 is 2).
