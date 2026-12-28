@@ -19,17 +19,17 @@ lumiose_svg = { path = "crates/lumiose_svg" }
 lumiose_content = { path = "crates/lumiose_content" }
 
 # OXC: every oxc_* crate on the same exact version.
-oxc_allocator = "=0.164.0"
-oxc_ast = "=0.164.0"
-oxc_ast_visit = "=0.164.0"
-oxc_codegen = "=0.164.0"
-oxc_diagnostics = "=0.164.0"
-oxc_parser = "=0.164.0"
-oxc_semantic = "=0.164.0"
+oxc_allocator = "=0.165.1"
+oxc_ast = "=0.165.1"
+oxc_ast_visit = "=0.165.1"
+oxc_codegen = "=0.165.1"
+oxc_diagnostics = "=0.165.1"
+oxc_parser = "=0.165.1"
+oxc_semantic = "=0.165.1"
 oxc_sourcemap = "=11.0.0"
-oxc_span = "=0.164.0"
-oxc_syntax = "=0.164.0"
-oxc_transformer = "=0.164.0"
+oxc_span = "=0.165.1"
+oxc_syntax = "=0.165.1"
+oxc_transformer = "=0.165.1"
 
 serde = { version = "=1.0.230", features = ["derive"] }
 
@@ -47,7 +47,7 @@ roxmltree = "=0.21.3"
 
 # Markdown and HTML imports (lumiose_content): comrak for CommonMark + GFM (autolinks included),
 # html5ever for spec-compliant HTML tree building.
-comrak = { version = "=1.4.0", default-features = false }
+comrak = { version = "=1.5.0", default-features = false }
 html5ever = "=0.40.1"
 
 # Bindings
