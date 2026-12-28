@@ -129,19 +129,20 @@ export function parseNumber(text: string, numbers: Intl.NumberFormat): number | 
     const lastDot = ascii.lastIndexOf(".");
     const lastComma = ascii.lastIndexOf(",");
     decChar = lastDot > lastComma ? "." : ",";
-  } else if (decimal !== "." && decimal !== "," && ascii.includes(decimal)) {
-    decChar = decimal;
   } else if (ascii.includes(decimal)) {
     decChar = decimal;
   } else {
-    const alt = decimal === "," ? "." : ",";
-    const altCount = alt === "." ? dotCount : commaCount;
-    if (altCount === 1) {
-      const altPos = ascii.indexOf(alt);
-      const beforeAlt = ascii.slice(0, altPos);
-      const hasOtherGroup = /\d[\s'\u2019\u02BC\u00A0\u202F]+\d/.test(beforeAlt);
-      if (alt !== group || hasOtherGroup) {
-        decChar = alt;
+    const candidates = decimal === "." ? [","] : decimal === "," ? ["."] : [".", ","];
+    for (const alt of candidates) {
+      const altCount = alt === "." ? dotCount : commaCount;
+      if (altCount === 1) {
+        const altPos = ascii.indexOf(alt);
+        const beforeAlt = ascii.slice(0, altPos);
+        const hasOtherGroup = /\d[\s'\u2019\u02BC\u00A0\u202F]+\d/.test(beforeAlt);
+        if (alt !== group || hasOtherGroup) {
+          decChar = alt;
+          break;
+        }
       }
     }
   }

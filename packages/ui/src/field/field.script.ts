@@ -140,7 +140,7 @@ function render(field: HTMLElement): void {
   ]
     .filter((description) => fieldOf(description) === field)
     .map((description) => description.id);
-  const done = new Set<Element>();
+  const targets = new Map<HTMLElement, boolean>();
   for (const control of all) {
     const bad = (invalid !== undefined && !control.validity.valid) || fromServer;
     // A radio or checkbox group is described and marked as one; lu-combobox through its input.
@@ -151,8 +151,9 @@ function render(field: HTMLElement): void {
         : group && fieldOf(group) === field
           ? group
           : control;
-    if (done.has(target)) continue;
-    done.add(target);
+    targets.set(target, (targets.get(target) ?? false) || bad);
+  }
+  for (const [target, bad] of targets) {
     if (bad) {
       if (!ownedInvalid.has(target)) {
         const prev = target.getAttribute("aria-invalid");

@@ -965,7 +965,14 @@ export class ComboboxElement extends HTMLElement {
     const highlighted = this.#highlighted();
     if (highlighted && (!highlighted.isConnected || highlighted.hidden)) this.#highlight(undefined);
     if (this.open && !this.#showable()) this.#close(false);
-    else if (!this.open && search && document.activeElement === input && this.#showable()) {
+    else if (
+      !this.open &&
+      !this.#disabled() &&
+      !this.#readOnly() &&
+      search &&
+      document.activeElement === input &&
+      this.#showable()
+    ) {
       this.#open();
     }
     if (this.open && search) this.#autoHighlight();

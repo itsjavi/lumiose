@@ -137,7 +137,7 @@ export const useField = () => useContext(FieldContext);
 
 /**
  * A control's wiring from its field, for the props the control was given: its own `id`, `name`,
- * `disabled` and ARIA references win.
+ * `disabled` and `aria-invalid` win, while `aria-describedby` merges with the field's ids.
  */
 export function fieldProps(
   field: FieldContextValue | undefined,

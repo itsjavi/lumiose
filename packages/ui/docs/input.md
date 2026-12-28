@@ -30,7 +30,8 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 Every native `<input>` prop passes through: `type`, `name`, `required`, `pattern`, `minlength`,
 `placeholder`, `autocomplete`, `readonly`, `disabled`, `class`, `aria-*`, events. Inside a Field,
-its own `id`, `name`, `aria-describedby` and `aria-invalid` win over the field's.
+its own `id`, `name` and `aria-invalid` win over the field's, while `aria-describedby` merges with
+the field's description and error ids.
 
 **Differences from Base UI's Input.** The same element and props; `bind:value` stands in for the
 pair.

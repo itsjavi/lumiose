@@ -243,7 +243,7 @@ function Root({
     const byId = document.getElementById(controlId(field)) as HTMLInputElement | null;
     if (byId) return byId;
     const root = host();
-    if (!root) return null;
+    if (!root?.isConnected) return null;
     const radios = [...root.querySelectorAll<HTMLInputElement>("input[type=radio]")].filter(
       (radio) => fieldOf(radio) === root,
     );

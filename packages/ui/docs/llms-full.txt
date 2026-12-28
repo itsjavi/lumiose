@@ -5118,7 +5118,8 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 Every native `<input>` prop passes through: `type`, `name`, `required`, `pattern`, `minlength`,
 `placeholder`, `autocomplete`, `readonly`, `disabled`, `class`, `aria-*`, events. Inside a Field,
-its own `id`, `name`, `aria-describedby` and `aria-invalid` win over the field's.
+its own `id`, `name` and `aria-invalid` win over the field's, while `aria-describedby` merges with
+the field's description and error ids.
 
 **Differences from Base UI's Input.** The same element and props; `bind:value` stands in for the
 pair.
@@ -9202,9 +9203,10 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 Every native `<textarea>` prop passes through: `name`, `rows`, `cols`, `required`, `minlength`,
 `maxlength`, `placeholder`, `autocomplete`, `readonly`, `disabled`, `wrap`, `class`, `aria-*`,
-events. Inside a [Field](field.md), its own `id`, `name`, `disabled`, `aria-describedby` and
-`aria-invalid` win over the field's. Inside a [Form](form.md) with `values`, it refills from the
-submitted text unless `value` is set or the control is disabled.
+events. Inside a [Field](field.md), its own `id`, `name`, `disabled` and `aria-invalid` win over
+the field's, while `aria-describedby` merges with the field's description and error ids. Inside a
+[Form](form.md) with `values`, it refills from the submitted text unless `value` is set or the
+control is disabled.
 
 When `autoResize` is enabled, the element carries `data-auto-resize` and loads its fallback script
 once per page. Without `autoResize`, no script is loaded.

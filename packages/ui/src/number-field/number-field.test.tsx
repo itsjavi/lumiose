@@ -173,6 +173,7 @@ describe("parseNumber", () => {
     );
     expect(parseNumber("1.5", fr)).toBe(1.5);
     expect(parseNumber("1.5", pl)).toBe(1.5);
+    expect(parseNumber("1.5", arabic)).toBe(1.5);
     expect(parseNumber("1 234,5", en)).toBe(1234.5);
     expect(parseNumber("1,234", en)).toBe(1234);
     expect(parseNumber("1.234", de)).toBe(1234);

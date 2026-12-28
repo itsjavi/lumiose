@@ -54,6 +54,39 @@ it("passes the RadioGroup value to validate and clears earlier errors on previou
   expect(good!.validity.valid).toBe(true);
 });
 
+it("marks the RadioGroup fieldset aria-invalid when a non-first radio fails validate", () => {
+  const container = document.body.appendChild(document.createElement("div"));
+  dispose = render(
+    () => (
+      <form>
+        <Field.Root
+          name="tier"
+          validationMode="onChange"
+          validate={(value) => (value === "blocked" ? "Unavailable" : null)}
+        >
+          <Field.Label>Tier</Field.Label>
+          <RadioGroup defaultValue="ok">
+            <Radio.Root value="ok" />
+            <Radio.Root value="blocked" />
+          </RadioGroup>
+          <Field.Error />
+        </Field.Root>
+      </form>
+    ),
+    container,
+  );
+  flush();
+  const [ok, blocked] = container.querySelectorAll<HTMLInputElement>("input[type=radio]");
+  const fieldset = container.querySelector<HTMLElement>("fieldset[role=radiogroup]")!;
+  ok!.checked = false;
+  blocked!.checked = true;
+  blocked!.dispatchEvent(new Event("change", { bubbles: true }));
+  flush();
+  expect(ok!.validity.valid).toBe(true);
+  expect(blocked!.validity.valid).toBe(false);
+  expect(fieldset.getAttribute("aria-invalid")).toBe("true");
+});
+
 it("preserves a control's own aria-describedby and aria-invalid values in field.script.ts", () => {
   document.body.innerHTML = `<form><lu-field id="f1" validation-mode="onChange">
     <input id="f1-control" required aria-describedby="external-hint f1-description" aria-invalid="grammar" value="ok">
