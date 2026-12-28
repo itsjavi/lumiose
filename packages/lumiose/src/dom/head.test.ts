@@ -185,4 +185,38 @@ describe("Head", () => {
     layout();
     expect(document.head.innerHTML).toBe(`<meta charset="utf-8">`);
   });
+
+  it("does not leak an empty Meta or Title entry when initial render throws", () => {
+    const disposeOk = render(() => createComponent(Meta, { name: "description", content: "ok" }));
+    expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
+      "ok",
+    );
+    expect(() =>
+      render(() =>
+        createComponent(Meta, {
+          name: "description",
+          get content(): string {
+            throw new Error("bad meta");
+          },
+        }),
+      ),
+    ).toThrow("bad meta");
+    expect(() => disposeOk()).not.toThrow();
+    expect(document.head.querySelector('meta[name="description"]')).toBeNull();
+
+    const disposeTitle = render(() => createComponent(Title, { children: "Good" }));
+    expect(document.title).toBe("Good");
+    expect(() =>
+      render(() =>
+        createComponent(Title, {
+          get children(): string {
+            throw new Error("bad title");
+          },
+        }),
+      ),
+    ).toThrow("bad title");
+    expect(document.title).toBe("Good");
+    disposeTitle();
+    expect(document.title).toBe("");
+  });
 });

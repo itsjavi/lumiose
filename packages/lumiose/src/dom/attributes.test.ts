@@ -201,6 +201,21 @@ describe("applyScope", () => {
     expect(el.className).toBe("lum-own lum-p1 lum-p2 b");
     expect(el.hasAttribute(".lum-p1")).toBe(false);
   });
+
+  it("handles Object.prototype property names as CSS class names", () => {
+    const el = document.createElement("div");
+    setClass(el, "constructor");
+    expect(el.classList.contains("constructor")).toBe(true);
+    setClass(el, "");
+    expect(el.className).toBe("");
+    setClass(el, "a");
+    setClass(el, "a toString __proto__");
+    expect(el.classList.contains("toString")).toBe(true);
+    expect(el.classList.contains("__proto__")).toBe(true);
+    setClass(el, "a");
+    expect(el.classList.contains("toString")).toBe(false);
+    expect(el.classList.contains("__proto__")).toBe(false);
+  });
 });
 
 describe("setNonce", () => {

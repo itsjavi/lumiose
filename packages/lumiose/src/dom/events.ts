@@ -43,7 +43,7 @@ function dispatch(event: Event): void {
       }
     }
   } finally {
-    current = document;
+    delete (event as unknown as Slots).currentTarget;
     endBatch();
   }
 }
