@@ -281,4 +281,21 @@ describe("context", () => {
     });
     expect(result).toBe("provided");
   });
+
+  it("isolates cleanupError across re-entrant disposeOwner calls", () => {
+    const root = createOwner(undefined);
+    const other = createOwner(undefined);
+    let afterDispose = false;
+    runWithOwner(root, () => {
+      onCleanup(() => {
+        disposeOwner(other);
+        afterDispose = true;
+      });
+      onCleanup(() => {
+        throw new Error("boom");
+      });
+    });
+    expect(() => disposeOwner(root)).toThrow("boom");
+    expect(afterDispose).toBe(true);
+  });
 });

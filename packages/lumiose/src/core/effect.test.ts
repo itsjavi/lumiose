@@ -669,4 +669,70 @@ describe("errors", () => {
     expect(() => disposeOwner(owner)).toThrow("cleanup failed");
     expect(log).toEqual(["third", "first"]);
   });
+
+  it("rethrows from a throwing computed and recovers downstream effects when inputs change", () => {
+    const s = signal(1);
+    const c = computed(() => {
+      if (s() === 0) throw new Error("zero");
+      return s() * 2;
+    });
+    const seen: number[] = [];
+    const seen2: number[] = [];
+    effect(() => {
+      seen.push(c());
+    });
+    effect(() => {
+      seen2.push(c());
+    });
+    flush();
+    expect(seen).toEqual([2]);
+    expect(seen2).toEqual([2]);
+
+    s.set(0);
+    expect(() => flush()).toThrow("zero");
+    expect(() => c()).toThrow("zero");
+
+    // Returning to a new value wakes both effects.
+    s.set(3);
+    flush();
+    expect(seen).toEqual([2, 6]);
+    expect(seen2).toEqual([2, 6]);
+
+    // Returning to the pre-error value also recovers.
+    s.set(0);
+    expect(() => flush()).toThrow("zero");
+    s.set(3);
+    flush();
+    expect(seen).toEqual([2, 6, 6]);
+    expect(seen2).toEqual([2, 6, 6]);
+  });
+
+  it("recovers an effect whose computed threw on its initial evaluation", () => {
+    const s = signal(0);
+    const c = computed(() => {
+      if (s() === 0) throw new Error("initial");
+      return s() * 10;
+    });
+    const seen: number[] = [];
+    effect(() => {
+      seen.push(c());
+    });
+    expect(() => flush()).toThrow("initial");
+    expect(() => c()).toThrow("initial");
+    s.set(2);
+    flush();
+    expect(seen).toEqual([20]);
+  });
+
+  it("runs a returned cleanup immediately when an effect disposes itself while running", () => {
+    let cleaned = false;
+    const stop = effect(() => {
+      stop();
+      return () => {
+        cleaned = true;
+      };
+    });
+    flush();
+    expect(cleaned).toBe(true);
+  });
 });
