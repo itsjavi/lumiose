@@ -422,7 +422,7 @@ export function hydrate<P extends object>(
   // and the nodes of each slot rendered inline (copied only if a slot renders a copy).
   // Dev: a hot swap renders the island again (fresh), with the slot sources of its first render.
   const kept = start as Node & { $$slots?: Record<string, SlotSource> };
-  const sources: Record<string, SlotSource> = (DEV && kept.$$slots) || {};
+  const sources: Record<string, SlotSource> = (DEV && kept.$$slots) || Object.create(null);
   if (DEV) kept.$$slots = sources;
   for (
     let el = start.nextSibling as Element;
@@ -505,6 +505,7 @@ export function hydrate<P extends object>(
         return;
       }
       island.d = true;
+      island.l = [];
       disposeOwner(owner);
       while (start.nextSibling !== end) {
         (start.nextSibling as ChildNode).remove();
@@ -539,5 +540,8 @@ export function hydrate<P extends object>(
     }
   }
   if (INSTRUMENTED) hydrated = true;
-  return () => disposeOwner(owner);
+  return () => {
+    island.d = true;
+    disposeOwner(owner);
+  };
 }

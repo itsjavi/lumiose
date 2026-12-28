@@ -6,6 +6,7 @@ import {
   createOwner,
   disposeOwner,
   getOwner,
+  handleError,
   onError,
   onCleanup,
   provideContext,
@@ -14,7 +15,7 @@ import {
 } from "../core/internal.ts";
 import { untrack } from "../core/reactive.ts";
 import { signal } from "../core/signal.ts";
-import { hydrator } from "./hydration.ts";
+import { hydrator, MISMATCH } from "./hydration.ts";
 import { branch, createRange, renderRange } from "./insert.ts";
 import { INSTRUMENTED, notify } from "./instrument.ts";
 import { INSPECTED } from "./dev.ts";
@@ -94,17 +95,21 @@ export function ErrorBoundary(props: ErrorBoundaryProps): Renderable {
     try {
       return runWithOwner(owner, () => {
         // Instrumented builds tell `onError` of src/instrumentation.client.ts (./instrument.ts).
-        onError(
-          INSTRUMENTED
-            ? (error) => {
-                notify(error, "render", owner);
-                capture(error);
-              }
-            : capture,
-        );
+        onError((error) => {
+          if (error === MISMATCH) {
+            handleError(owner.parent, error);
+            return;
+          }
+          if (INSTRUMENTED) notify(error, "render", owner);
+          capture(error);
+        });
         return renderRange(() => props.children, 3);
       });
     } catch (error) {
+      if (error === MISMATCH) {
+        disposeOwner(owner);
+        throw error;
+      }
       if (INSTRUMENTED) notify(error, "render", owner);
       disposeOwner(owner);
       return fallback(error);
