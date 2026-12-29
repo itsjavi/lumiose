@@ -59,6 +59,7 @@ import { Filters } from "./popover-2.tsx";
 import { HoverAndModal } from "./popover-3.tsx";
 import { SignalsLink } from "./preview-card-1.tsx";
 import { UploadProgress } from "./progress-1.tsx";
+import { CircularProgress } from "./progress-2.tsx";
 import { ShippingChoice } from "./radio-group-1.tsx";
 import { ReleaseList } from "./scroll-area-1.tsx";
 import { StreamingFeed } from "./scroll-area-2.tsx";
@@ -217,6 +218,8 @@ function demoById(id: string) {
       return <SignalsLink />;
     case "progress-1":
       return <UploadProgress client:visible />;
+    case "progress-2":
+      return <CircularProgress client:visible />;
     case "radio-group-1":
       return <ShippingChoice client:visible />;
     case "scroll-area-1":

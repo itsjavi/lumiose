@@ -173,6 +173,9 @@ export { ToggleGroup } from "./toggle-group/toggle-group.tsx";
 export type { ToggleGroupProps } from "./toggle-group/toggle-group.tsx";
 export { Progress } from "./progress/progress.tsx";
 export type {
+  ProgressCircleProps,
+  ProgressCircleRangeProps,
+  ProgressCircleTrackProps,
   ProgressLabelProps,
   ProgressRootProps,
   ProgressTrackProps,

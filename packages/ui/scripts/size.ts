@@ -155,7 +155,12 @@ const COMPONENTS: Component[] = [
     module: "toggle-group/toggle-group.tsx",
     scripts: ["toggle-group/toggle-group.script.ts"],
   },
-  { name: "progress", module: "progress/progress.tsx", scripts: [] },
+  {
+    name: "progress",
+    module: "progress/progress.tsx",
+    scripts: [],
+    css: "progress/progress.css",
+  },
   { name: "meter", module: "meter/meter.tsx", scripts: [] },
   {
     name: "slider",

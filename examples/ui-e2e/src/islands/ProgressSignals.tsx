@@ -25,6 +25,14 @@ export function ProgressSignals() {
         <Progress.Value />
         <Progress.Track />
       </Progress.Root>
+      <Progress.Root value={done()} class="lu-progress-circle">
+        <Progress.Label>Ring</Progress.Label>
+        <Progress.Circle>
+          <Progress.CircleTrack />
+          <Progress.CircleRange />
+          <Progress.Value />
+        </Progress.Circle>
+      </Progress.Root>
       <Meter.Root value={done() ?? 0} class="lu-meter">
         <Meter.Label>Done</Meter.Label>
         <Meter.Value />

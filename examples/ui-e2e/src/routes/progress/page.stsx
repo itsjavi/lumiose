@@ -35,6 +35,48 @@ export default function ProgressPage() {
           </Progress.Root>
         </section>
 
+        <section aria-labelledby="circular-progress-heading">
+          <h2 id="circular-progress-heading">Circular progress</h2>
+          <Progress.Root value={64} class="lu-progress-circle">
+            <Progress.Label>Syncing</Progress.Label>
+            <Progress.Circle>
+              <Progress.CircleTrack />
+              <Progress.CircleRange />
+              <Progress.Value />
+            </Progress.Circle>
+          </Progress.Root>
+          <Progress.Root
+            value={150}
+            min={100}
+            max={300}
+            format={{ style: "unit", unit: "megabyte" }}
+            locale="en-US"
+            getAriaValueText={(formatted) => `${formatted} of 300 MB`}
+            class="lu-progress-circle"
+          >
+            <Progress.Label>Backup</Progress.Label>
+            <Progress.Circle>
+              <Progress.CircleTrack />
+              <Progress.CircleRange />
+            </Progress.Circle>
+            <Progress.Value />
+          </Progress.Root>
+          <Progress.Root value={0} class="lu-progress-circle">
+            <Progress.Label>Queued</Progress.Label>
+            <Progress.Circle>
+              <Progress.CircleTrack />
+              <Progress.CircleRange stroke-linecap="round" />
+              <Progress.Value />
+            </Progress.Circle>
+          </Progress.Root>
+          <Progress.Root value={null} class="lu-progress-circle">
+            <Progress.Circle aria-label="Preparing">
+              <Progress.CircleTrack />
+              <Progress.CircleRange />
+            </Progress.Circle>
+          </Progress.Root>
+        </section>
+
         <section aria-labelledby="meter-heading">
           <h2 id="meter-heading">Meter</h2>
           <Meter.Root value={72} class="lu-meter">

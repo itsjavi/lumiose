@@ -48,6 +48,59 @@ test.describe("without JavaScript", () => {
     const loading = page.getByRole("progressbar", { name: "Loading", exact: true });
     expect(await loading.evaluate((el) => el.matches(":indeterminate"))).toBe(true);
     await expect(loading).not.toHaveAttribute("aria-valuetext");
+
+    const syncing = page.getByRole("progressbar", { name: "Syncing" });
+    await expect(syncing).toHaveAttribute("value", "64");
+    await expect(syncing).toHaveAttribute("aria-valuetext", "64%");
+    const syncingCircle = page.locator("[data-circle]").filter({ has: syncing });
+    expect(
+      await syncingCircle
+        .locator("[data-circle-range]")
+        .evaluate((el) => el.namespaceURI === "http://www.w3.org/2000/svg"),
+    ).toBe(true);
+    const syncingValue = syncingCircle.locator("> span");
+    await expect(syncingValue).toHaveText("64%");
+    await expect(syncingValue).toHaveAttribute("aria-hidden", "true");
+    const syncingBox = (await syncingCircle.boundingBox())!;
+    expect(Math.round(syncingBox.width)).toBe(64);
+    expect(Math.round(syncingBox.height)).toBe(64);
+    const syncingStyle = await syncingCircle.locator("[data-circle-range]").evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        cx: style.cx,
+        cy: style.cy,
+        r: style.r,
+        strokeWidth: style.strokeWidth,
+        strokeDashoffset: Number.parseFloat(style.strokeDashoffset),
+        strokeOpacity: style.strokeOpacity,
+      };
+    });
+    expect(syncingStyle).toEqual({
+      cx: "32px",
+      cy: "32px",
+      r: "30px",
+      strokeWidth: "4px",
+      strokeDashoffset: 36,
+      strokeOpacity: "1",
+    });
+
+    const backup = page.getByRole("progressbar", { name: "Backup" });
+    await expect(backup).toHaveAttribute("aria-valuetext", "150 MB of 300 MB");
+    expect(await backup.evaluate((el: HTMLProgressElement) => el.position)).toBe(0.25);
+
+    const queued = page.getByRole("progressbar", { name: "Queued" });
+    await expect(queued).toHaveAttribute("value", "0");
+    const queuedRange = page
+      .locator("[data-circle]")
+      .filter({ has: queued })
+      .locator("[data-circle-range]");
+    await expect(queuedRange).toHaveAttribute("data-empty", "");
+    expect(await queuedRange.evaluate((el) => getComputedStyle(el).strokeOpacity)).toBe("0");
+
+    const preparing = page.getByRole("progressbar", { name: "Preparing", exact: true });
+    expect(await preparing.evaluate((el) => el.matches(":indeterminate"))).toBe(true);
+    await expect(preparing).not.toHaveAttribute("aria-valuetext");
+
     const storage = page.getByRole("meter", { name: "Storage used" });
     await expect(storage).toHaveAttribute("aria-valuetext", "72%");
     await expect(page.getByRole("meter", { name: "Rating" })).toHaveAttribute(
@@ -64,15 +117,27 @@ test.describe("in an island", () => {
     await page.goto("/progress/island");
     await hydrated(page);
     const bar = page.getByRole("progressbar", { name: "Task" });
+    const ring = page.getByRole("progressbar", { name: "Ring" });
+    const ringCircle = page.locator("[data-circle]").filter({ has: ring });
     const meter = page.getByRole("meter", { name: "Done" });
+    await expect(ring).toHaveAttribute("aria-valuetext", "50%");
+    await expect(ringCircle.locator("> span")).toHaveText("50%");
+    await expect(ringCircle.locator("> span")).toHaveAttribute("aria-hidden", "true");
     await expect(meter).toHaveAttribute("aria-valuetext", "50%");
     await page.getByTestId("restart").click();
     expect(await bar.evaluate((el) => el.matches(":indeterminate"))).toBe(true);
+    expect(await ring.evaluate((el) => el.matches(":indeterminate"))).toBe(true);
+    await expect(ringCircle).toHaveAttribute("data-indeterminate", "");
     await expect(bar).not.toHaveAttribute("aria-valuetext");
+    await expect(ring).not.toHaveAttribute("aria-valuetext");
     await expect(meter).toHaveAttribute("aria-valuetext", "0%");
     await page.getByTestId("advance").click();
     await expect(bar).toHaveAttribute("aria-valuetext", "25%");
     await expect(bar).toHaveAttribute("value", "25");
+    await expect(ring).toHaveAttribute("aria-valuetext", "25%");
+    await expect(ring).toHaveAttribute("value", "25");
+    await expect(ringCircle).not.toHaveAttribute("data-indeterminate");
+    await expect(ringCircle.locator("> span")).toHaveText("25%");
     expect(warnings).toEqual([]);
   });
 });
@@ -89,15 +154,41 @@ test.describe("WCAG 2.2 AA with the default theme (doc-9 section 17)", () => {
     });
   }
 
-  test("the indeterminate bar stands still when motion is reduced (2.3.3)", async ({ page }) => {
+  test("the indeterminate bar and ring stand still when motion is reduced (2.3.3)", async ({
+    page,
+  }) => {
     const loading = page.getByRole("progressbar", { name: "Loading", exact: true });
-    const animation = () => loading.evaluate((el) => getComputedStyle(el).animationName);
+    const preparingRange = page
+      .locator("[data-circle]")
+      .filter({ has: page.getByRole("progressbar", { name: "Preparing", exact: true }) })
+      .locator("[data-circle-range]");
+    const animation = (locator: ReturnType<Page["locator"]>) =>
+      locator.evaluate((el) => getComputedStyle(el).animationName);
     // The fixture reduces motion everywhere; this test lets it move first.
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/progress");
-    expect(await animation()).toBe("lu-progress-slide");
+    expect(await animation(loading)).toBe("lu-progress-slide");
+    expect(await animation(preparingRange)).toBe("lu-progress-circle-spin");
     await page.emulateMedia({ reducedMotion: "reduce" });
-    expect(await animation()).toBe("none");
+    expect(await animation(loading)).toBe("none");
+    expect(await animation(preparingRange)).toBe("none");
+  });
+
+  test("circular ring keeps distinct track and range strokes in forced colors", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto("/progress");
+    const syncingCircle = page
+      .locator("[data-circle]")
+      .filter({ has: page.getByRole("progressbar", { name: "Syncing" }) });
+    const [trackStroke, rangeStroke] = await syncingCircle.evaluate((circle) => [
+      getComputedStyle(circle.querySelector("[data-circle-track]")!).stroke,
+      getComputedStyle(circle.querySelector("[data-circle-range]")!).stroke,
+    ]);
+    expect(trackStroke).not.toBe("none");
+    expect(rangeStroke).not.toBe("none");
+    expect(rangeStroke).not.toBe(trackStroke);
   });
 
   test("the page reflows at 320 CSS pixels with text spacing (1.4.10, 1.4.12)", async ({
@@ -138,5 +229,11 @@ test.describe("right to left (TASK-385)", () => {
         .getByRole("progressbar", { name: "Uploading" })
         .evaluate((el) => getComputedStyle(el).direction),
     ).toBe("rtl");
+    const syncingSvg = page
+      .locator("[data-circle]")
+      .filter({ has: page.getByRole("progressbar", { name: "Syncing" }) })
+      .locator("svg")
+      .first();
+    expect(await syncingSvg.evaluate((el) => getComputedStyle(el).scale)).toBe("-1 1");
   });
 });

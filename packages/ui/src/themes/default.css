@@ -56,6 +56,7 @@
  *   .lu-toggle                          a Toggle: a button that inverts when pressed
  *   .lu-toggle-group                    a ToggleGroup: its toggles in a row (or a column)
  *   .lu-progress, .lu-meter             a Progress.Root, a Meter.Root: label, value and bar
+ *   .lu-progress-circle                 a circular Progress.Root: label, SVG ring and centered value
  *   .lu-slider                          a Slider.Root: label, value, track, indicator, thumbs
  *   .lu-drawer                          a Drawer.Popup: a surface against its edge (a handle on
  *                                       a bottom sheet), title, description, footer; slides
@@ -1503,6 +1504,36 @@
       background-position: -100% 0;
     }
   }
+  /* Circular Progress (decision-92, TASK-643) */
+  .lu-progress-circle {
+    --lu-size: 4rem;
+    --lu-thickness: 0.25rem;
+    display: inline-grid;
+    justify-items: center;
+    gap: 0.5rem;
+    max-inline-size: 100%;
+    font-size: 0.875rem;
+  }
+  .lu-progress-circle > :where(label) {
+    font-weight: 500;
+  }
+  .lu-progress-circle > :where(span) {
+    color: var(--lu-muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .lu-progress-circle [data-circle] > :where(span) {
+    color: var(--lu-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .lu-progress-circle [data-circle-track] {
+    stroke: var(--lu-border);
+  }
+  .lu-progress-circle [data-circle-range] {
+    stroke: var(--lu-primary);
+  }
   .lu-meter > meter::-webkit-meter-bar {
     border: 0;
     background: transparent;
@@ -2414,6 +2445,12 @@
         Highlight 35% 65%,
         transparent 65%
       );
+    }
+    .lu-progress-circle [data-circle-track] {
+      stroke: GrayText;
+    }
+    .lu-progress-circle [data-circle-range] {
+      stroke: Highlight;
     }
     .lu-slider > div > div > :where(div) {
       background: Highlight;
