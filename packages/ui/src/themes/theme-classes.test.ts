@@ -76,3 +76,84 @@ describe("theme-only CSS classes (TASK-628)", () => {
     expect(root).not.toContain("--lu-skeleton");
   });
 });
+
+const EXPECTED_ICONS = [
+  "--lu-icon-chevron-down",
+  "--lu-icon-chevron-right",
+  "--lu-icon-arrow-down",
+  "--lu-icon-check",
+  "--lu-icon-minus",
+  "--lu-icon-plus",
+  "--lu-icon-x",
+  "--lu-icon-ellipsis",
+  "--lu-icon-dot",
+  "--lu-icon-info",
+  "--lu-icon-warning",
+  "--lu-icon-alert",
+  "--lu-icon-eye",
+  "--lu-icon-eye-off",
+  "--lu-icon-copy",
+  "--lu-icon-calendar",
+  "--lu-icon-clock",
+  "--lu-icon-pencil",
+  "--lu-icon-pause",
+  "--lu-icon-play",
+] as const;
+
+const M18_STROKE_ICONS = [
+  "--lu-icon-copy",
+  "--lu-icon-calendar",
+  "--lu-icon-clock",
+  "--lu-icon-pencil",
+  "--lu-icon-pause",
+  "--lu-icon-play",
+] as const;
+
+describe("shared SVG icon tokens (TASK-642)", () => {
+  const stripped = css.replace(/\/\*[\s\S]*?\*\//g, "");
+
+  it("declares all 20 --lu-icon-* tokens exactly once in a single :where(html) block", () => {
+    const htmlBlocks = [...stripped.matchAll(/:where\(html\)\s*\{([^}]*)\}/g)].map((m) => m[1]!);
+    const blocksWithIcons = htmlBlocks.filter((body) => body.includes("--lu-icon-"));
+    expect(blocksWithIcons).toHaveLength(1);
+
+    const iconBlock = blocksWithIcons[0]!;
+    const allDeclared = [...stripped.matchAll(/(--lu-icon-[a-z-]+)\s*:/g)].map((m) => m[1]!);
+    expect(allDeclared).toHaveLength(EXPECTED_ICONS.length);
+    expect(new Set(allDeclared)).toEqual(new Set(EXPECTED_ICONS));
+
+    for (const token of EXPECTED_ICONS) {
+      const inBlock = [...iconBlock.matchAll(new RegExp(`${token}\\s*:`, "g"))];
+      expect(inBlock, `${token} in :where(html)`).toHaveLength(1);
+    }
+  });
+
+  it("never declares any --lu-icon-* token inside :root", () => {
+    const rootBlocks = [...stripped.matchAll(/:root\s*\{([^}]*)\}/g)].map((m) => m[1]!);
+    expect(rootBlocks.length).toBeGreaterThan(0);
+    for (const body of rootBlocks) {
+      expect(body).not.toContain("--lu-icon-");
+    }
+  });
+
+  it("defines every --lu-icon-* token as a 16x16 SVG data URI", () => {
+    for (const token of EXPECTED_ICONS) {
+      const match = new RegExp(`${token}\\s*:\\s*url\\("([^"]+)"\\)\\s*;`).exec(stripped);
+      expect(match, `${token} url(...) declaration`).not.toBeNull();
+      const uri = match![1]!;
+      expect(uri, `${token} data URI prefix`).toMatch(/^data:image\/svg\+xml,%3Csvg /);
+      expect(uri, `${token} viewBox`).toContain("viewBox='0 0 16 16'");
+      expect(uri, `${token} closing tag`).toMatch(/%3C\/svg%3E$/);
+    }
+  });
+
+  it("gives all 6 new M18 icons uniform 1.5 stroke geometry", () => {
+    for (const token of M18_STROKE_ICONS) {
+      const match = new RegExp(`${token}\\s*:\\s*url\\("([^"]+)"\\)\\s*;`).exec(stripped);
+      expect(match, `${token} declaration`).not.toBeNull();
+      expect(match![1]!).toContain(
+        "viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'",
+      );
+    }
+  });
+});

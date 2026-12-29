@@ -127,9 +127,10 @@
 
   /*
    * Shared 16×16 stroke icons, masked onto `background: currentColor` so every chevron, check,
-   * close, minus, plus and radio mark shares one geometry and follows text and forced colours.
-   * Declared on `:where(html)` (outside the `:root` palette block above) so tools reading `:root`
-   * colour tokens skip them while apps can still override any `--lu-icon-*` on `:root`.
+   * close, minus, plus, status, visibility and M18 action mark shares one geometry and follows
+   * text and forced colours. Declared in a single `:where(html)` block (outside the `:root`
+   * palette block above) so tools reading `:root` colour tokens skip them while apps can still
+   * override any `--lu-icon-*` on `:root`.
    */
   :where(html) {
     --lu-icon-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
@@ -141,6 +142,17 @@
     --lu-icon-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M4.5 4.5l7 7m0-7l-7 7'/%3E%3C/svg%3E");
     --lu-icon-ellipsis: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='3.5' cy='8' r='1.25' fill='%23000'/%3E%3Ccircle cx='8' cy='8' r='1.25' fill='%23000'/%3E%3Ccircle cx='12.5' cy='8' r='1.25' fill='%23000'/%3E%3C/svg%3E");
     --lu-icon-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='3' fill='%23000'/%3E%3C/svg%3E");
+    --lu-icon-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 7.25v3.5M8 5h.01'/%3E%3C/svg%3E");
+    --lu-icon-warning: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.14 2.5a1 1 0 0 1 1.72 0l5.4 9.25a1 1 0 0 1-.86 1.5H2.6a1 1 0 0 1-.86-1.5Z'/%3E%3Cpath d='M8 6.25v3M8 11.25h.01'/%3E%3C/svg%3E");
+    --lu-icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 2h5L14 5.5v5L10.5 14h-5L2 10.5v-5Z'/%3E%3Cpath d='M8 5.25v3.5M8 11.25h.01'/%3E%3C/svg%3E");
+    --lu-icon-eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8Z'/%3E%3Ccircle cx='8' cy='8' r='2'/%3E%3C/svg%3E");
+    --lu-icon-eye-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 2.5l11 11'/%3E%3Cpath d='M6.6 6.6a2 2 0 0 0 2.8 2.8'/%3E%3Cpath d='M10.7 10.9A6.9 6.9 0 0 1 8 11.5c-4 0-6.5-3.5-6.5-3.5a11.3 11.3 0 0 1 2.7-2.8'/%3E%3Cpath d='M6.2 4.1A6.6 6.6 0 0 1 8 3.5c4 0 6.5 4.5 6.5 4.5a11.2 11.2 0 0 1-1.9 2.3'/%3E%3C/svg%3E");
+    --lu-icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5.5' y='5.5' width='8.5' height='8.5' rx='1.5'/%3E%3Cpath d='M3.5 10.5A1.5 1.5 0 0 1 2 9V3.5A1.5 1.5 0 0 1 3.5 2H9a1.5 1.5 0 0 1 1.5 1.5'/%3E%3C/svg%3E");
+    --lu-icon-calendar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='3.5' width='12' height='10.5' rx='1.5'/%3E%3Cpath d='M5.5 2v2.5M10.5 2v2.5M2 7h12'/%3E%3C/svg%3E");
+    --lu-icon-clock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 4.5V8h3'/%3E%3C/svg%3E");
+    --lu-icon-pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.25 2.5a1.6 1.6 0 0 1 2.25 2.25l-8 8-3.25 1 1-3.25Z'/%3E%3Cpath d='M9.5 4.25l2.25 2.25'/%3E%3C/svg%3E");
+    --lu-icon-pause: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3' width='3' height='10' rx='0.75'/%3E%3Crect x='9.5' y='3' width='3' height='10' rx='0.75'/%3E%3C/svg%3E");
+    --lu-icon-play: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 3.25L13 8l-8.5 4.75Z'/%3E%3C/svg%3E");
 
     /* Shared selectable-item and group geometry (internal; TASK-627). Literal values only so
        colour and radius tokens still resolve dynamically on themed subtrees. */
@@ -2437,12 +2449,6 @@
 
   /* Alert and Spinner (TASK-632) -------------------------------------------------------------- */
 
-  :where(html) {
-    --lu-icon-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 7.25v3.5M8 5h.01'/%3E%3C/svg%3E");
-    --lu-icon-warning: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.14 2.5a1 1 0 0 1 1.72 0l5.4 9.25a1 1 0 0 1-.86 1.5H2.6a1 1 0 0 1-.86-1.5Z'/%3E%3Cpath d='M8 6.25v3M8 11.25h.01'/%3E%3C/svg%3E");
-    --lu-icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 2h5L14 5.5v5L10.5 14h-5L2 10.5v-5Z'/%3E%3Cpath d='M8 5.25v3.5M8 11.25h.01'/%3E%3C/svg%3E");
-  }
-
   /*
    * Persistent inline status banners: variants are differentiated by border weight/style and
    * vector mark silhouette (circle i, check, triangle !, octagon !), never hue alone.
@@ -3936,12 +3942,6 @@
   }
 
   /* Password Field (TASK-633) ----------------------------------------------------------------- */
-
-  /* Eye / eye-off masks kept outside `:root` so theming tools skip non-colour tokens. */
-  :where(html) {
-    --lu-icon-eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8Z'/%3E%3Ccircle cx='8' cy='8' r='2'/%3E%3C/svg%3E");
-    --lu-icon-eye-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 2.5l11 11'/%3E%3Cpath d='M6.6 6.6a2 2 0 0 0 2.8 2.8'/%3E%3Cpath d='M10.7 10.9A6.9 6.9 0 0 1 8 11.5c-4 0-6.5-3.5-6.5-3.5a11.3 11.3 0 0 1 2.7-2.8'/%3E%3Cpath d='M6.2 4.1A6.6 6.6 0 0 1 8 3.5c4 0 6.5 4.5 6.5 4.5a11.2 11.2 0 0 1-1.9 2.3'/%3E%3C/svg%3E");
-  }
 
   /*
    * Single outer frame matching `.lu-input-group`: focusing the input thickens the outer edge to
