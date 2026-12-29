@@ -135,6 +135,14 @@ export type {
   DateFieldTriggerProps,
   DateFieldType,
 } from "./date-field/date-field.tsx";
+export { ColorField } from "./color-field/color-field.tsx";
+export type {
+  ColorFieldColorspace,
+  ColorFieldRootProps,
+  ColorFieldSwatchProps,
+  ColorFieldTriggerProps,
+  ColorFieldValueProps,
+} from "./color-field/color-field.tsx";
 export { Checkbox } from "./checkbox/checkbox.tsx";
 export type { CheckboxRootProps } from "./checkbox/checkbox.tsx";
 export { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";

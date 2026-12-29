@@ -1,0 +1,118 @@
+import { Button, ColorField, Field, Form, Input, InputGroup } from "@lumiose/ui";
+import { Title } from "lumiose";
+
+const PRESETS = ["#000000", "#2563eb", "#16a34a", "#f5a300", "#dc2626"];
+
+// Server-rendered, no island: works without JavaScript as a visible native `<input type="color">`
+// (swatch stays hidden until `<lu-color-field>` defines). With JS, `<input type="color">` stretches
+// transparently over the trigger, `--lu-color` and `ColorField.Value` stay live on input/change/reset,
+// and Field label/invalid/disabled states propagate cleanly.
+export default function ColorFieldPage() {
+  return (
+    <>
+      <Title>Color Field</Title>
+      <h1>Color Field</h1>
+      <Form
+        method="get"
+        action="/color-field"
+        errors={{ invalidColor: "Pick a color with higher contrast." }}
+        class="grid"
+        data-testid="color-form"
+      >
+        <section aria-labelledby="basic-heading">
+          <h2 id="basic-heading">Swatches and presets</h2>
+          <Field.Root name="accent" class="lu-field">
+            <Field.Label>Accent color</Field.Label>
+            <ColorField.Root
+              defaultValue="#2563eb"
+              presets={PRESETS}
+              class="lu-color-field"
+              data-testid="accent-field"
+            >
+              <ColorField.Trigger>
+                <ColorField.Swatch />
+                <ColorField.Value />
+              </ColorField.Trigger>
+            </ColorField.Root>
+          </Field.Root>
+          <ColorField.Root
+            name="surface"
+            defaultValue="#f5a300"
+            lang="es"
+            class="lu-color-field"
+            data-testid="localized-field"
+          >
+            <ColorField.Trigger />
+          </ColorField.Root>
+          <ColorField.Root
+            name="overlay"
+            defaultValue="#16a34a"
+            alpha
+            colorspace="display-p3"
+            aria-label="Overlay color"
+            class="lu-color-field"
+            data-testid="alpha-field"
+          >
+            <ColorField.Trigger>
+              <ColorField.Swatch />
+              <ColorField.Value />
+            </ColorField.Trigger>
+          </ColorField.Root>
+        </section>
+
+        <section aria-labelledby="states-heading">
+          <h2 id="states-heading">Field states and composition</h2>
+          <Field.Root name="invalidColor" class="lu-field">
+            <Field.Label>Invalid color</Field.Label>
+            <ColorField.Root
+              defaultValue="#cccccc"
+              class="lu-color-field"
+              data-testid="invalid-color"
+            >
+              <ColorField.Trigger />
+            </ColorField.Root>
+            <Field.Error />
+          </Field.Root>
+          <Field.Root name="disabledColor" disabled class="lu-field">
+            <Field.Label>Disabled color</Field.Label>
+            <ColorField.Root
+              defaultValue="#111111"
+              class="lu-color-field"
+              data-testid="disabled-color"
+            >
+              <ColorField.Trigger />
+            </ColorField.Root>
+          </Field.Root>
+          <div style={{ "inline-size": "14rem", "max-inline-size": "100%" }}>
+            <InputGroup.Root class="lu-input-group" data-testid="composed-group">
+              <InputGroup.Addon align="inline-start">
+                <ColorField.Root
+                  defaultValue="#2563eb"
+                  aria-label="Pick hex color"
+                  class="lu-color-field"
+                >
+                  <ColorField.Trigger />
+                </ColorField.Root>
+              </InputGroup.Addon>
+              <Input
+                name="hexCode"
+                defaultValue="#2563eb"
+                aria-label="Hex value"
+                placeholder="#2563eb"
+              />
+            </InputGroup.Root>
+          </div>
+        </section>
+
+        <footer>
+          <Button type="submit" class="lu-button" data-variant="primary">
+            Save
+          </Button>
+          <Button type="reset" class="lu-button">
+            Reset
+          </Button>
+        </footer>
+      </Form>
+    </>
+  );
+}

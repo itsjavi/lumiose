@@ -17,6 +17,9 @@ import { InstallCommandClipboard } from "./clipboard-1.tsx";
 import { CodeBlockClipboard } from "./clipboard-2.tsx";
 import { RecoveryKeys } from "./collapsible-1.tsx";
 import { AdvancedOptions } from "./collapsible-2.tsx";
+import { AccentColorField } from "./color-field-1.tsx";
+import { SwatchVariants } from "./color-field-2.tsx";
+import { HexColorInputGroup } from "./color-field-3.tsx";
 import { CityField } from "./combobox-1.tsx";
 import { TagPicker } from "./combobox-2.tsx";
 import { VirtualCityPicker } from "./combobox-3.tsx";
@@ -138,6 +141,12 @@ function demoById(id: string) {
       return <RecoveryKeys />;
     case "collapsible-2":
       return <AdvancedOptions client:visible />;
+    case "color-field-1":
+      return <AccentColorField client:visible />;
+    case "color-field-2":
+      return <SwatchVariants />;
+    case "color-field-3":
+      return <HexColorInputGroup client:visible />;
     case "combobox-1":
       return <CityField />;
     case "combobox-2":

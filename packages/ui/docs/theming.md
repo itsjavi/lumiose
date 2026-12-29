@@ -80,6 +80,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-pagination`          | `Pagination.Root`                              | A wrapping row of 36px page controls, inverted current page, RTL-mirrored prev/next icons   |
 | `lu-command`             | `Command.Root`                                 | Inline list, popover launcher, or nested inside `.lu-dialog` using the shared item contract |
 | `lu-date-field`          | `DateField.Root`                               | Single-frame native date/datetime-local/time input with calendar or clock picker trigger    |
+| `lu-color-field`         | `ColorField.Root`                              | Bordered swatch trigger (or swatch + value pill) over a native `<input type="color">`       |
 | `lu-clipboard`           | `Clipboard.Root`                               | Single-frame input/value + copy button, or standalone copy button with copy/check/x icons   |
 
 Its colours and radius are custom properties with shadcn/ui's names and a `--lu-` prefix:

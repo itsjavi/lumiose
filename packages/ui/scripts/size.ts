@@ -121,6 +121,12 @@ const COMPONENTS: Component[] = [
     css: "date-field/date-field.css",
   },
   {
+    name: "color-field",
+    module: "color-field/color-field.tsx",
+    scripts: ["color-field/color-field.script.ts"],
+    css: "color-field/color-field.css",
+  },
+  {
     name: "checkbox",
     module: "checkbox/checkbox.tsx",
     scripts: ["checkbox/checkbox.script.ts"],

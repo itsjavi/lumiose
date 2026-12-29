@@ -1,0 +1,55 @@
+/*
+ * The CSS Color Field needs to work, and nothing else (decision-62, decision-92): once its script
+ * runs (`:defined`), the real `<input type="color">` stretches transparently over `[data-trigger]`
+ * so taps and clicks hit the native color input directly across Chrome, Firefox, macOS Safari, and
+ * iOS Safari with one tab stop and exact OS popover anchoring. Until then (or without JavaScript),
+ * the native `<input type="color">` stays visible (`opacity: 1`) and the decorative `[data-swatch]`
+ * stays hidden. Sits in `@layer lu.core`, so any app CSS wins.
+ */
+@layer lu.core, lu.theme;
+
+@layer lu.core {
+  lu-color-field {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+  }
+  lu-color-field [data-trigger] {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+  /* Important: a theme's display for the swatch must not show it without the script. */
+  lu-color-field:not(:defined) [data-swatch] {
+    display: none !important;
+  }
+  lu-color-field:defined [data-trigger] > input[type="color"] {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    /* 16px at least: iOS Safari zooms into a smaller focused input. */
+    font-size: 16px;
+    cursor: pointer;
+    appearance: none;
+  }
+  lu-color-field:defined [data-trigger] > input[type="color"]:disabled,
+  lu-color-field[data-disabled] [data-trigger] {
+    cursor: not-allowed;
+  }
+  lu-color-field [data-swatch] {
+    display: block;
+    box-sizing: border-box;
+    pointer-events: none;
+    background-color: var(--lu-color);
+  }
+}

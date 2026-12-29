@@ -1,0 +1,12 @@
+import { Title } from "lumiose";
+import { ColorFieldDemo } from "./Demo.tsx";
+
+export default function ColorFieldIslandPage() {
+  return (
+    <>
+      <Title>Color Field (island)</Title>
+      <h1>Color Field (island)</h1>
+      <ColorFieldDemo client:load />
+    </>
+  );
+}

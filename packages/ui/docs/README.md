@@ -120,6 +120,7 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 | [Textarea](textarea.md)                       | Available: native `<textarea>`, Field/Form wiring and optional `autoResize`               |
 | [Inline Autocomplete](inline-autocomplete.md) | Available: `<lu-inline-autocomplete>`, `@`/`/`/`$` triggers anchored to the caret         |
 | [Date Field](date-field.md)                   | Available: native `date`, `datetime-local`, `time`, `month`, `week` with trigger          |
+| [Color Field](color-field.md)                 | Available: cross-browser swatch trigger over a native `<input type="color">`              |
 | [Command](command.md)                         | Available: `<lu-command>`, inline, popover-triggered, or inside `Dialog.Popup`            |
 | [Clipboard](clipboard.md)                     | Available: `<lu-clipboard>`, copies a value or target element with timed status           |
 
@@ -185,6 +186,7 @@ language (TASK-456):
 | "Show password", "Hide password"                     | [Password Field](password-field.md)'s toggle button label | `showLabel`/`hideLabel` (or `lang`)           |
 | "Choose date", "Choose date and time", "Choose time" | [Date Field](date-field.md)'s picker trigger label        | `aria-label` (or `lang`)                      |
 | "Copy", "Copied", "Copy failed"                      | [Clipboard](clipboard.md)'s trigger and status labels     | `aria-label` / `Clipboard.Status` (or `lang`) |
+| "Choose color"                                       | [Color Field](color-field.md)'s fallback input label      | `Field.Label` / `aria-label` (or `lang`)      |
 
 Validation messages are the browser's, in its language; a Field's `validate` and a form action's
 errors are yours.
