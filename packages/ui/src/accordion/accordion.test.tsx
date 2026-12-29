@@ -71,15 +71,16 @@ describe("Accordion on the server", () => {
     expect(first).not.toHaveProperty("name");
   });
 
-  it("disables items, and orients and stops the keys through data attributes", async () => {
+  it("disables items and treats deprecated orientation and loopFocus as no-ops", async () => {
     let html = await renderToString(() => <Faq />);
     const returns = attrs(html, "summary", (a) => a.tabindex === "-1");
     expect(returns["aria-disabled"]).toBe("true");
     html = await renderToString(() => <Faq disabled orientation="horizontal" loopFocus={false} />);
-    expect(attrs(html, "lu-accordion")).toMatchObject({
-      "data-orientation": "horizontal",
-      "data-loop-focus": "false",
-    });
+    const root = attrs(html, "lu-accordion");
+    expect(root).not.toHaveProperty("data-orientation");
+    expect(root).not.toHaveProperty("data-loop-focus");
+    expect(root).not.toHaveProperty("orientation");
+    expect(root).not.toHaveProperty("loopFocus");
     expect([...html.matchAll(/aria-disabled="true"/g)]).toHaveLength(2);
   });
 

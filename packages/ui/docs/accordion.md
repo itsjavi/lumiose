@@ -1,6 +1,6 @@
 # Accordion
 
-> A stack of items whose triggers show and hide their panels, after the WAI-ARIA accordion pattern: each item is a native `<details>`, one open at a time through the browser's exclusive group (`name`) or several, so it works in server HTML with no JavaScript and find-in-page opens the item it lands in. `<lu-accordion>`, a 1 kB light-DOM element, adds the arrow keys and Base UI's animation hooks. `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
+> A stack of items whose triggers show and hide their panels, after the WAI-ARIA accordion pattern: each item is a native `<details>`, one open at a time through the browser's exclusive group (`name`) or several, so it works in server HTML with no JavaScript and find-in-page opens the item it lands in. `<lu-accordion>`, a small light-DOM element, adds Base UI's animation hooks and keeps disabled triggers from toggling. `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
 
 ```ts
 import { Accordion } from "@lumiose/ui"; // or "@lumiose/ui/accordion"
@@ -46,8 +46,8 @@ another heading level.
 | `bind:value`    | `Signal<string[]>`           |              | Stands in for `value` and `onValueChange`.                                                                        |
 | `multiple`      | `boolean`                    | `false`      | Several items may be open at once. By default opening one closes the other, and only the first value starts open. |
 | `disabled`      | `boolean`                    | `false`      | Every item is disabled.                                                                                           |
-| `orientation`   | `"vertical" \| "horizontal"` | `"vertical"` | The direction the arrow keys follow: Up and Down, or Left and Right.                                              |
-| `loopFocus`     | `boolean`                    | `true`       | The arrow keys go from the last trigger to the first and back.                                                    |
+| `orientation`   | `"vertical" \| "horizontal"` |              | Deprecated no-op; triggers follow normal Tab order.                                                               |
+| `loopFocus`     | `boolean`                    |              | Deprecated no-op; triggers follow normal Tab order.                                                               |
 
 Without `value`, `onValueChange` or `bind:value` the items keep their own state.
 
@@ -167,18 +167,16 @@ Opening an item closes the open one, and both animate. `@lumiose/ui/accordion.cs
 
 ## Keyboard and focus
 
-The [WAI-ARIA accordion pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/), with its
-optional keys, as in Base UI:
+The [WAI-ARIA accordion pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/), matching
+Base UI 1.6 (no arrow-key roving focus, so arrow keys keep their native scrolling behavior):
 
-| Key            | Does                                                                                                                      |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Enter, Space   | On a trigger: opens or closes its item.                                                                                   |
-| Tab, Shift+Tab | Move through the triggers and the open panels' content.                                                                   |
-| Down, Up       | Move focus to the next or the previous trigger; Right and Left when `orientation="horizontal"`, swapped in right-to-left. |
-| Home, End      | Move focus to the first or the last trigger.                                                                              |
+| Key            | Does                                                                      |
+| -------------- | ------------------------------------------------------------------------- |
+| Enter, Space   | On a trigger: opens or closes its item.                                   |
+| Tab, Shift+Tab | Move through the enabled triggers and the open panels' focusable content. |
 
-- **Disabled triggers** are out of the tab order, and the arrow keys skip them.
-- **Looping**: from the last trigger, Down goes to the first, unless `loopFocus={false}`.
+- **Disabled triggers** get `aria-disabled="true"` and `tabindex="-1"`, so Tab skips them and
+  Enter/Space do not toggle them.
 
 ## Without JavaScript, and the element's script
 
@@ -188,10 +186,9 @@ loads, and with none. Disabled triggers ignore the pointer through CSS. `value`,
 and `bind:value` need the component to run in an island.
 
 A page that renders an `Accordion` loads its script once, with the panel and animation modules it
-shares with Collapsible: 1.3 kB (brotli) without the Lumiose runtime; an island loads the same
-modules. It defines `<lu-accordion>`, which adds the arrow keys, Home and End, and sets
-the panels' animation hooks (shared with [Collapsible](collapsible.md)); a disabled trigger does
-not toggle, also from the keyboard.
+shares with Collapsible: under 1 kB (brotli) without the Lumiose runtime; an island loads the same
+modules. It defines `<lu-accordion>` and sets the panels' animation hooks (shared with
+[Collapsible](collapsible.md)); a disabled trigger does not toggle, also from the keyboard.
 
 ## Browser support
 
