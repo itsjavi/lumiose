@@ -617,9 +617,28 @@ test("pointer targets are at least 24 by 24 px, or spaced as 2.5.8 allows", asyn
         return block !== null && block.textContent!.trim() !== element.textContent!.trim();
       };
       const boxes = targets.map((element) => element.getBoundingClientRect());
+      // A target clipped outside an overflow ancestor (such as the sticky sidebar nav) cannot
+      // collide with a target outside that container, while targets inside it still check each
+      // other.
+      // oxlint-disable-next-line unicorn/consistent-function-scoping -- runs in the page, not here
+      const clippedBy = (element: HTMLElement, box: DOMRect) => {
+        const clips: HTMLElement[] = [];
+        for (let node = element.parentElement; node !== null; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          const clipsX = /(auto|scroll|hidden|clip)/.test(style.overflowX);
+          const clipsY = /(auto|scroll|hidden|clip)/.test(style.overflowY);
+          if (!clipsX && !clipsY) continue;
+          const rect = node.getBoundingClientRect();
+          const outsideX = clipsX && (box.right <= rect.left || box.left >= rect.right);
+          const outsideY = clipsY && (box.bottom <= rect.top || box.top >= rect.bottom);
+          if (outsideX || outsideY) clips.push(node);
+        }
+        return clips;
+      };
+      const clips = targets.map((element, index) => clippedBy(element, boxes[index]!));
       return targets
-        .map((element, index) => ({ element, box: boxes[index]! }))
-        .filter(({ element, box }) => {
+        .map((element, index) => ({ element, box: boxes[index]!, elementClips: clips[index]! }))
+        .filter(({ element, box, elementClips }) => {
           if (inline(element) || (box.width >= 24 && box.height >= 24)) return false;
           // Spacing exception: a 24 px circle on the target's center overlaps no other target,
           // and no other undersized target's circle.
@@ -628,6 +647,12 @@ test("pointer targets are at least 24 by 24 px, or spaced as 2.5.8 allows", asyn
           return boxes.some((other, index) => {
             const target = targets[index]!;
             if (target === element || target.contains(element) || element.contains(target)) {
+              return false;
+            }
+            if (
+              elementClips.some((clip) => !clip.contains(target)) ||
+              clips[index]!.some((clip) => !clip.contains(element))
+            ) {
               return false;
             }
             const dx = Math.max(other.left - cx, 0, cx - other.right);

@@ -46,8 +46,8 @@ export default function RootLayout(props: LayoutProps<"/">) {
       />
       <main id="content">{props.children}</main>
       <Footer columns={footerColumns} tagline={site.tagline}>
-        Lumiose {lumioseVersion} · @lumiose/ui {uiVersion} · MIT licensed. This site is a static
-        Lumiose app built with @lumiose/site-kit.
+        Lumiose {lumioseVersion} · @lumiose/ui {uiVersion} · MIT licensed · Built with
+        @lumiose/site-kit.
         <BeamsPause />
       </Footer>
     </div>
