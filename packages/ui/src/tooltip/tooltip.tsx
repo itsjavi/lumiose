@@ -23,7 +23,7 @@ export interface TooltipRootProps {
   open?: boolean;
   /** Called after the tooltip opens or closes, whatever opened or closed it. */
   onOpenChange?: (open: boolean) => void;
-  /** Hover and focus do not open the tooltip. The `open` prop still does. */
+  /** Hover and focus do not open the tooltip; turning it on closes an open tooltip. */
   disabled?: boolean;
   /**
    * The tooltip closes as soon as the pointer leaves the trigger, instead of staying open while
@@ -83,6 +83,13 @@ function Root(props: TooltipRootProps) {
     const shown = element.matches(":popover-open");
     if (wanted && !shown) element.showPopover();
     else if (!wanted && shown) element.hidePopover();
+  });
+
+  // Disabling an open tooltip closes it (Base UI parity).
+  effect(() => {
+    if (!props.disabled) return;
+    const element = popup();
+    if (element?.isConnected && element.matches(":popover-open")) element.hidePopover();
   });
 
   return <TooltipContext value={context}>{props.children}</TooltipContext>;

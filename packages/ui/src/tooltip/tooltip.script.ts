@@ -71,6 +71,7 @@ function cancel() {
 
 function show(trigger: HTMLElement) {
   cancel();
+  if (trigger.hasAttribute("data-trigger-disabled")) return;
   const popup = tipOf(trigger);
   if (!popup) return;
   if (current && current.popup !== popup) hide();
