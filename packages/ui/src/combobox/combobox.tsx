@@ -232,7 +232,9 @@ function Root<Multiple extends boolean | undefined = false>({
     untrack(() => disabled),
   );
   const selected = signal<string[]>(
-    untrack(() => (value === undefined && sent?.length ? sent : list(value ?? defaultValue))),
+    untrack(() =>
+      value === undefined && sent?.length ? sent.filter(Boolean) : list(value ?? defaultValue),
+    ),
   );
   const context: ComboboxContextValue = {
     id,

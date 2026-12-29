@@ -510,11 +510,13 @@ export class ComboboxElement extends HTMLElement {
     this.#renderChips();
     this.#showClear();
     const name = this.name;
-    if (this.multiple && name) {
-      const data = new FormData();
-      for (const value of this.#values) data.append(name, value);
-      this.#internals.setFormValue(data);
-    } else this.#internals.setFormValue(this.#values[0] ?? null);
+    if (this.multiple) {
+      if (name) {
+        const data = new FormData();
+        for (const value of this.#values) data.append(name, value);
+        this.#internals.setFormValue(data);
+      } else this.#internals.setFormValue(null);
+    } else this.#internals.setFormValue(this.#values[0] ?? "");
     // The input, which has the role, follows the element's `required` (TASK-431).
     const input = this.input;
     if (input && this.required) input.setAttribute("aria-required", "true");
