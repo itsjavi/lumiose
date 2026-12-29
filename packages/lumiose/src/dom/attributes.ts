@@ -104,7 +104,7 @@ function addTokens(value: unknown, out: Record<string, true>): void {
  * (attributes, spec §4.6.2) are left alone.
  */
 export function setClass(el: Element, value: unknown): void {
-  const next: Record<string, true> = {};
+  const next: Record<string, true> = Object.create(null);
   addTokens(value, next);
   const slots = el as unknown as Slots;
   const prev = slots.$$class as Record<string, true> | undefined;

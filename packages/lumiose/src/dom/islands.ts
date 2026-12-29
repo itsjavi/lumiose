@@ -138,6 +138,14 @@ export function loadIslands(manifest: IslandManifest): () => void {
     }
     if (added) {
       find();
+    } else {
+      for (const id in islands) {
+        const island = islands[id]!;
+        if (island.w) {
+          island.w = false;
+          go(island);
+        }
+      }
     }
   };
 
@@ -216,7 +224,7 @@ export function loadIslands(manifest: IslandManifest): () => void {
     // SHOW_PROCESSING_INSTRUCTION | SHOW_COMMENT
     const walker = document.createTreeWalker(island.s!.parentNode!, 192);
     walker.currentNode = island.s!;
-    for (let c: Node | null; (c = walker.nextNode()) !== island.e;) {
+    for (let c: Node | null; (c = walker.nextNode()) !== island.e && c !== null;) {
       if (
         (c as ProcessingInstruction).target === "start" ||
         (c as Comment).data.startsWith("?start")
@@ -228,7 +236,7 @@ export function loadIslands(manifest: IslandManifest): () => void {
   };
 
   const go = (island: Island): void => {
-    if (island.g) {
+    if (island.g || !island.s?.isConnected || !island.e?.isConnected) {
       return;
     }
     if (streaming(island)) {

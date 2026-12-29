@@ -99,11 +99,11 @@ export function restProps<P extends object, K extends keyof P>(
  * taken now; a later source wins for a key it has, even when its value is `undefined`.
  */
 export function mergeProps<P extends object>(...sources: P[]): P {
-  const out = {} as P;
+  const descriptors: PropertyDescriptorMap = Object.create(null);
   for (const source of sources) {
     if (source != null) {
-      Object.defineProperties(out, Object.getOwnPropertyDescriptors(source));
+      Object.assign(descriptors, Object.getOwnPropertyDescriptors(source));
     }
   }
-  return out;
+  return Object.defineProperties({}, descriptors) as P;
 }

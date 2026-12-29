@@ -214,4 +214,28 @@ describe("spread handlers", () => {
     expect(count()).toBe(2);
     dispose();
   });
+
+  it("restores event.currentTarget after delegated dispatch so window listeners see window", () => {
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    delegateEvents(["click"]);
+    const button = document.createElement("button");
+    container.appendChild(button);
+    const winTargets: (EventTarget | null)[] = [];
+    const onWin = (e: Event): void => {
+      winTargets.push(e.currentTarget);
+    };
+    window.addEventListener("click", onWin);
+    try {
+      const event = new MouseEvent("click", { bubbles: true });
+      button.dispatchEvent(event);
+      expect(winTargets).toHaveLength(1);
+      expect(winTargets[0]).not.toBe(document);
+      expect((winTargets[0] as Window).document).toBe(document);
+      expect(event.currentTarget).toBeNull();
+    } finally {
+      window.removeEventListener("click", onWin);
+      container.remove();
+    }
+  });
 });

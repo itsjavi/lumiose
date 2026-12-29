@@ -19,6 +19,7 @@ import {
   renderToStream,
   renderToString,
 } from "../server/index.ts";
+import { hydrate } from "./hydrate.ts";
 import { loadIslands } from "./islands.ts";
 
 // happy-dom replaces the global `URL`, so paths are built with node:path.
@@ -1892,6 +1893,157 @@ describe("hydrate: strict-CSP style props (TASK-526)", () => {
       expect(margins()).toEqual(["0px", "0px", "0px"]);
     } finally {
       for (const sheet of sheets) sheet.remove();
+    }
+  });
+});
+
+describe("hydrate and islands edge cases", () => {
+  it("lets hydration MISMATCH pass through ErrorBoundary to the island fallback", async () => {
+    const { client, server } = await load(`
+      import { ErrorBoundary } from "lumiose";
+      export const calls: unknown[] = [];
+      export function Page() {
+        return (
+          <ErrorBoundary fallback={(err) => { calls.push(err); return <p class="fb">fallback</p>; }}>
+            <div class="inner">ok</div>
+          </ErrorBoundary>
+        );
+      }`);
+    await serve(server, [["Page", {}]]);
+    // Corrupt the server HTML inside ErrorBoundary so claiming fails with MISMATCH.
+    document.querySelector(".inner")!.replaceWith(document.createElement("span"));
+    await hydrateAll(client);
+    expect(client.calls).toEqual([]);
+    expect(document.querySelector(".fb")).toBeNull();
+    expect(document.querySelector(".inner")?.textContent).toBe("ok");
+  });
+
+  it("wakes an island waiting on a streamed Suspense slot even without a second data-l-islands script", async () => {
+    const { client, server } = await load(`
+      import { Suspense } from "lumiose";
+      export async function ServerSlow() {
+        const m = await (globalThis as any).api.slowSlot();
+        return <em class="loaded">{m.name}</em>;
+      }
+      export function Shell(props: { children?: unknown }) {
+        return <div class="shell" onClick={() => ((globalThis as any).shellClicks = ((globalThis as any).shellClicks ?? 0) + 1)}>{props.children}</div>;
+      }
+      export function Page() {
+        return (
+          <Shell client:load>
+            <Suspense fallback={<span class="wait">waiting</span>}>
+              <ServerSlow />
+            </Suspense>
+          </Shell>
+        );
+      }`);
+    const gate = deferred<{ name: string }>();
+    (api as unknown as Record<string, unknown>).slowSlot = () => gate.promise;
+    (globalThis as any).shellClicks = 0;
+    const shell = await renderToStream(() => server.Page({}));
+    document.body.innerHTML = shell.body;
+    expect(document.querySelector(".wait")?.textContent).toBe("waiting");
+    const ref = JSON.parse(document.querySelector("script[data-l-islands]")!.textContent!)[0].ref;
+    let loaded = 0;
+    const scan = loadIslands({
+      [ref]: () => {
+        loaded++;
+        return Promise.resolve(client.Shell);
+      },
+    });
+    await settle();
+    expect(loaded).toBe(0);
+
+    gate.resolve({ name: "done" });
+    const reader = shell.stream!.getReader();
+    let streamed = "";
+    for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+      streamed += chunk.value;
+      appendChunk(chunk.value);
+    }
+    expect(streamed).not.toContain("data-l-islands");
+    expect(document.querySelector(".loaded")?.textContent).toBe("done");
+    scan();
+    await settle();
+    expect(loaded).toBe(1);
+    document.querySelector<HTMLElement>(".shell")!.click();
+    expect((globalThis as any).shellClicks).toBe(1);
+  });
+
+  it("ignores detached island markers when a deferred trigger fires", async () => {
+    const { client, server } = await load(`
+      export function Box() {
+        return <p>hi</p>;
+      }`);
+    const shell = await renderToStream(() => island("/src/case#Box", server.Box, {}, "idle"));
+    document.body.innerHTML = shell.body;
+    const origRic = globalThis.requestIdleCallback;
+    let trigger!: () => void;
+    globalThis.requestIdleCallback = ((cb: IdleRequestCallback) => {
+      trigger = () => cb({ didTimeout: false, timeRemaining: () => 50 });
+      return 1;
+    }) as typeof requestIdleCallback;
+    try {
+      loadIslands({ "/src/case#Box": () => Promise.resolve(client.Box) });
+      document.body.innerHTML = "";
+      expect(() => trigger()).not.toThrow();
+    } finally {
+      globalThis.requestIdleCallback = origRic;
+    }
+  });
+
+  it("cancels async hydration mismatch fallback when the island is disposed first", async () => {
+    const { client, server } = await load(`
+      export let renders = 0;
+      export async function AsyncBox() {
+        renders++;
+        const m = await (globalThis as any).api.asyncGate();
+        return <section class="after">{m.name}</section>;
+      }`);
+    (api as unknown as Record<string, unknown>).asyncGate = () => Promise.resolve({ name: "ssr" });
+    const shell = await renderToStream(() =>
+      island("/src/case#AsyncBox", server.AsyncBox, {}, "load"),
+    );
+    document.body.innerHTML = shell.body;
+    const gate = deferred<{ name: string }>();
+    (api as unknown as Record<string, unknown>).asyncGate = () => gate.promise;
+    const comments: Comment[] = [];
+    const walker = document.createTreeWalker(document.body, 128);
+    for (let c = walker.nextNode() as Comment | null; c; c = walker.nextNode() as Comment | null) {
+      if (/^\/?l:\d+$/.test(c.data)) comments.push(c);
+    }
+    const [start, end] = comments;
+    const dispose = hydrate(client.AsyncBox, {}, start!, end!, {});
+    // Mutate DOM to force mismatch after await resolves.
+    while (start!.nextSibling && start!.nextSibling !== end) start!.nextSibling.remove();
+    start!.after(document.createElement("aside"));
+    gate.resolve({ name: "late" });
+    await Promise.resolve();
+    dispose();
+    start!.remove();
+    end!.remove();
+    await settle();
+    expect(client.renders).toBe(1);
+  });
+
+  it("handles Object.prototype property names as hydration slot names", async () => {
+    const { client } = await load(`
+      export function Card(props: { toString?: unknown; constructor?: unknown }) {
+        return <div class="card">{props.toString}{props.constructor}</div>;
+      }`);
+    document.body.innerHTML = `<!--l:0--><div class="card"><!--[--><!--]--><!--[--><!--]--></div><!--/l:0-->`;
+    const comments: Comment[] = [];
+    const walker = document.createTreeWalker(document.body, 128);
+    for (let c = walker.nextNode() as Comment | null; c; c = walker.nextNode() as Comment | null) {
+      if (/^\/?l:\d+$/.test(c.data)) comments.push(c);
+    }
+    const [start, end] = comments;
+    const dispose = hydrate(client.Card, {}, start!, end!, undefined, ["toString", "constructor"]);
+    try {
+      expect(warn).not.toHaveBeenCalled();
+      expect(document.querySelector(".card")?.textContent).toBe("");
+    } finally {
+      dispose();
     }
   });
 });

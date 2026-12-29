@@ -335,7 +335,11 @@ function runUser(node: UserEffect): void {
   }
   const cleanup = runTracked(node, node.fn);
   if (typeof cleanup === "function") {
-    addCleanup(node, cleanup);
+    if (node.state & DISPOSED) {
+      cleanup();
+    } else {
+      addCleanup(node, cleanup);
+    }
   }
 }
 

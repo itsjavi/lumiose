@@ -24,6 +24,7 @@ export interface SignalNode<T = unknown> extends ReactiveNode {
 
 export interface ComputedNode<T = unknown> extends ReactiveNode {
   value: T | undefined;
+  failed?: { error: unknown } | undefined;
   getter: (previous: T | undefined) => T;
   equals: Equals<T>;
 }
@@ -225,13 +226,18 @@ function updateComputed(c: ComputedNode): boolean {
   c.depsTail = undefined;
   c.flags = MUTABLE | RECURSED_CHECK;
   ++cycle;
+  const prevFailure = c.failed;
   try {
     const value = evaluate(c, c);
-    if (c.equals(c.value, value)) {
+    c.failed = undefined;
+    if (prevFailure === undefined && c.equals(c.value, value)) {
       return false;
     }
     c.value = value;
     return true;
+  } catch (error) {
+    c.failed = { error };
+    return prevFailure === undefined || !Object.is(prevFailure.error, error);
   } finally {
     c.flags &= ~RECURSED_CHECK;
     purgeDeps(c);
@@ -244,7 +250,9 @@ export function readComputed<T>(c: ComputedNode<T>): T {
     // Nothing observes this computed: evaluate it without subscribing, so no
     // source keeps a link to it. It holds no links, hence the DIRTY flag.
     const value = evaluate(c, undefined);
-    if (c.flags === 0 || !c.equals(c.value as T, value)) {
+    const wasFailed = c.failed !== undefined;
+    c.failed = undefined;
+    if (c.flags === 0 || wasFailed || !c.equals(c.value as T, value)) {
       c.value = value;
     }
     c.flags = MUTABLE | DIRTY;
@@ -263,12 +271,18 @@ export function readComputed<T>(c: ComputedNode<T>): T {
     ++cycle;
     try {
       c.value = evaluate(c, c);
+      c.failed = undefined;
+    } catch (error) {
+      c.failed = { error };
     } finally {
       c.flags &= ~RECURSED_CHECK;
     }
   }
   if (sub !== undefined) {
     link(c, sub, cycle);
+  }
+  if (c.failed !== undefined) {
+    throw c.failed.error;
   }
   return c.value as T;
 }

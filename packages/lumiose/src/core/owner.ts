@@ -181,14 +181,6 @@ function runCleanup(fn: Cleanup): void {
   }
 }
 
-function throwCleanupError(): void {
-  const failure = cleanupError;
-  if (failure !== undefined) {
-    cleanupError = undefined;
-    throw failure.error;
-  }
-}
-
 /**
  * Ends the owner's current scope: aborts its lifetime, disposes its children
  * newest-first, then runs its own cleanups in reverse registration order.
@@ -254,6 +246,23 @@ function detach(owner: Owner): void {
   owner.prevSibling = owner.nextSibling = undefined;
 }
 
+function runIsolated(fn: () => void): void {
+  const prevSub = setActiveSub(undefined);
+  const prevError = cleanupError;
+  cleanupError = undefined;
+  let failure: { error: unknown } | undefined;
+  try {
+    fn();
+  } finally {
+    failure = cleanupError as { error: unknown } | undefined;
+    cleanupError = prevError;
+    setActiveSub(prevSub);
+  }
+  if (failure !== undefined) {
+    throw failure.error;
+  }
+}
+
 /**
  * Disposes `owner` and its subtree. Every cleanup runs even if one throws; the
  * first error is rethrown afterwards.
@@ -263,24 +272,12 @@ export function disposeOwner(owner: Owner): void {
     return;
   }
   detach(owner);
-  const prevSub = setActiveSub(undefined);
-  try {
-    destroy(owner);
-  } finally {
-    setActiveSub(prevSub);
-  }
-  throwCleanupError();
+  runIsolated(() => destroy(owner));
 }
 
 /** Disposes the owner's children and runs its cleanups, keeping the owner alive (effect re-runs). */
 export function resetOwner(owner: Owner): void {
-  const prevSub = setActiveSub(undefined);
-  try {
-    resetScope(owner, false);
-  } finally {
-    setActiveSub(prevSub);
-  }
-  throwCleanupError();
+  runIsolated(() => resetScope(owner, false));
 }
 
 // --- Lifetime ----------------------------------------------------------------

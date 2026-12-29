@@ -35,14 +35,23 @@ function winner<T>(entries: readonly Entry<T>[]): Entry<T> | undefined {
 function addEntry<T>(entries: Entry<T>[], compute: () => T, update: () => void): void {
   const entry: Entry<T> = { depth: getOwner()?.depth ?? 0, value: undefined };
   entries.push(entry);
-  renderEffect(entry, compute, (target, value) => {
-    target.value = value;
-    update();
-  });
-  onCleanup(() => {
-    entries.splice(entries.indexOf(entry), 1);
-    update();
-  });
+  const remove = (): void => {
+    const index = entries.indexOf(entry);
+    if (index !== -1) {
+      entries.splice(index, 1);
+      update();
+    }
+  };
+  try {
+    renderEffect(entry, compute, (target, value) => {
+      target.value = value;
+      update();
+    });
+  } catch (error) {
+    remove();
+    throw error;
+  }
+  onCleanup(remove);
 }
 
 function textOf(value: Renderable): string {

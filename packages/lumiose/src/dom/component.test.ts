@@ -166,6 +166,12 @@ describe("restProps and mergeProps", () => {
     expect(merged.b).toBe(5);
     expect(Object.getOwnPropertyDescriptor(merged, "b")!.get).toBeTypeOf("function");
   });
+
+  it("mergeProps overrides keys from frozen sources without throwing", () => {
+    const defaults = Object.freeze({ size: "md", label: "Save" });
+    const merged = mergeProps<Record<string, unknown>>(defaults, { size: "lg" });
+    expect(merged).toEqual({ size: "lg", label: "Save" });
+  });
 });
 
 describe("spread", () => {
