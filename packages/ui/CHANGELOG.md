@@ -2,6 +2,37 @@
 
 @lumiose/ui has its own versions, outside the lockstep version of the other Lumiose packages.
 
+## 0.3.0 (2026-12-29)
+
+### Features
+
+- **ui:** Base UI parity fixes, limit/loopFocus props, and component docs (#24) (76a52e89)
+- **ui:** support virtualized option lists and grids in pickers (TASK-639) (4e397d8e)
+- **ui:** add modular Command primitive (TASK-634) (fcc84bc9)
+- **ui:** add PasswordField primitive with visibility toggle (TASK-633) (2e04ae15)
+- **ui:** add InlineAutocomplete primitive for inline text triggers (TASK-636) (089aaaba)
+- **ui:** add FileUpload dropzone and file picker primitive (TASK-635) (74928c43)
+- **ui:** add stick-to-bottom mode and JumpToBottom to ScrollArea (TASK-638) (2ded9352)
+- **ui:** add Splitter primitive for resizable and collapsible panels (TASK-637) (876c5f0a)
+- **ui:** add Breadcrumb and Pagination navigation primitives (TASK-631) (5c7e06d5)
+- **ui:** add InputGroup primitive for single-frame controls (TASK-630) (312ad4fd)
+- **ui:** add theme-only CSS classes and theming specimens (TASK-628) (6bf0b4fc)
+- **ui:** add Textarea primitive with Field/Form integration and autoResize (TASK-629) (45713c7c)
+- **ui:** add Alert and Spinner feedback primitives (TASK-632) (64c39bde)
+- **ui:** unify default theme icons with shared SVG mask tokens (06022684)
+- **ui:** the default theme is plain black and white, square, with one overridable accent (TASK-613) (000d6efa)
+
+### Fixes
+
+- **ui:** fix ten Base UI 1.10 parity and a11y bugs (#19) (2704bc58)
+- **ui:** scroll pickers to the selected item when opening (5e2f348a)
+- **ui:** fix VirtualGrid picker cell layout, centering, and selection frame (6386a0a3)
+- **ui:** remove JumpToBottom shadow and guard disabled fallback (TASK-638) (4dec540f)
+- **ui:** polish default theme controls, demo layouts, and Radio Group label (80b7ae84)
+- **ui:** Base UI 1.10 parity fixes (#13) (dcd111a9)
+- **ui:** one frame per control in the default theme (TASK-619) (058cb1d3)
+- **ui:** icon glyphs in the default theme are CSS escapes, so a stylesheet read in the wrong encoding still shows them (09e45320)
+
 ## 0.2.0 (2026-10-24)
 
 ### Features
