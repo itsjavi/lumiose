@@ -61,9 +61,7 @@ export class NumberFieldElement extends HTMLElement {
 
   /** The input people type in: the native number input, or the formatted text input. */
   get input(): HTMLInputElement | null {
-    return this.querySelector<HTMLInputElement>(
-      "input:not([type=hidden]):not([data-value-input])",
-    );
+    return this.querySelector<HTMLInputElement>("input:not([type=hidden]):not([data-value-input])");
   }
 
   /**

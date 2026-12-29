@@ -175,7 +175,7 @@ describe("Menu on the server", () => {
     expect(new Set(anchors).size).toBe(2);
   });
 
-  it("emits data-loop-focus=\"false\" only when loopFocus is false", async () => {
+  it('emits data-loop-focus="false" only when loopFocus is false', async () => {
     const html = await renderToString(() => (
       <Menu.Root loopFocus={false}>
         <Menu.Trigger>Edit</Menu.Trigger>

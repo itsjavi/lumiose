@@ -3,7 +3,15 @@
 // Base UI 1.6), find-in-page, the sync with a signal in an island, and WCAG 2.2 AA with the
 // default theme.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { axe, clipped, focusRing, lastNavLink, SCHEMES, smallTargets, TEXT_SPACING } from "./a11y.ts";
+import {
+  axe,
+  clipped,
+  focusRing,
+  lastNavLink,
+  SCHEMES,
+  smallTargets,
+  TEXT_SPACING,
+} from "./a11y.ts";
 
 const root = (page: Page, id: string) => page.getByTestId(id);
 const trigger = (scope: Locator, name: string) =>

@@ -8,13 +8,12 @@ const validities = new WeakMap<Element, ValidityStateFlags>();
 beforeAll(async () => {
   if (typeof HTMLElement.prototype.attachInternals !== "function") {
     HTMLElement.prototype.attachInternals = function () {
-      const host = this;
       return {
-        setFormValue(value: FormData | string | File | null) {
-          formValues.set(host, value);
+        setFormValue: (value: FormData | string | File | null) => {
+          formValues.set(this, value);
         },
-        setValidity(flags: ValidityStateFlags = {}) {
-          validities.set(host, flags);
+        setValidity: (flags: ValidityStateFlags = {}) => {
+          validities.set(this, flags);
         },
       } as unknown as ElementInternals;
     };

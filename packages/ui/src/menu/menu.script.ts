@@ -364,11 +364,7 @@ export class MenuElement extends HTMLElement {
         break;
       case "ArrowUp":
         next =
-          index < 0
-            ? items.at(-1)
-            : loop
-              ? items.at(index - 1)
-              : items[Math.max(index - 1, 0)];
+          index < 0 ? items.at(-1) : loop ? items.at(index - 1) : items[Math.max(index - 1, 0)];
         break;
       case "Home":
         next = items[0];

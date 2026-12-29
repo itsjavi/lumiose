@@ -147,7 +147,8 @@ it("reports range errors from a formatted NumberField with allowOutOfRange on th
   const visible = container.querySelector<HTMLInputElement>("input[role=spinbutton]")!;
   const proxy = container.querySelector<HTMLInputElement>("input[data-value-input]")!;
   const error = container.querySelector<HTMLElement>("output")!;
-  const validity = () => container.querySelector<HTMLElement>("[data-testid=validity]")!.textContent;
+  const validity = () =>
+    container.querySelector<HTMLElement>("[data-testid=validity]")!.textContent;
 
   visible.value = "50";
   visible.dispatchEvent(new Event("input", { bubbles: true }));
