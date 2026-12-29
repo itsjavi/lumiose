@@ -170,7 +170,7 @@ function Trigger({
   const off = untrack(() => toolbar?.disabled() === true);
   // A modal popover opens with an invoker command; the others with `popovertarget`.
   const opens = off
-    ? { "aria-disabled": "true" as const }
+    ? { "aria-disabled": "true" as const, "data-lu-disabled": "" as const }
     : popover.modal
       ? { command: "show-modal", commandfor: popover.popupId, "aria-expanded": "false" as const }
       : { popovertarget: popover.popupId };

@@ -51,6 +51,19 @@ const server = new WeakMap<HTMLElement, boolean>();
 const touched = new WeakSet<Element>();
 /** Controls the user edited (TASK-446, L9): erasing an edit back to the default still counts. */
 const edited = new WeakSet<Element>();
+/** Controls whose `aria-invalid` is currently managed by this script. */
+const ownedInvalid = new WeakSet<Element>();
+/** A control's own `aria-invalid` value saved while this script overrides it with `"true"`. */
+const savedInvalid = new WeakMap<Element, string>();
+
+const isFieldId = (field: HTMLElement, token: string): boolean => {
+  if (!field.id) return false;
+  const desc = `${field.id}-description`;
+  const err = `${field.id}-error`;
+  return (
+    token === desc || token.startsWith(`${desc}-`) || token === err || token.startsWith(`${err}-`)
+  );
+};
 /** A pending focus move to the first invalid control of a form. */
 let focusing = false;
 /**
@@ -127,7 +140,7 @@ function render(field: HTMLElement): void {
   ]
     .filter((description) => fieldOf(description) === field)
     .map((description) => description.id);
-  const done = new Set<Element>();
+  const targets = new Map<HTMLElement, boolean>();
   for (const control of all) {
     const bad = (invalid !== undefined && !control.validity.valid) || fromServer;
     // A radio or checkbox group is described and marked as one; lu-combobox through its input.
@@ -138,11 +151,27 @@ function render(field: HTMLElement): void {
         : group && fieldOf(group) === field
           ? group
           : control;
-    if (done.has(target)) continue;
-    done.add(target);
-    if (bad) target.setAttribute("aria-invalid", "true");
-    else target.removeAttribute("aria-invalid");
-    const ids = [...descriptions, ...visible];
+    targets.set(target, (targets.get(target) ?? false) || bad);
+  }
+  for (const [target, bad] of targets) {
+    if (bad) {
+      if (!ownedInvalid.has(target)) {
+        const prev = target.getAttribute("aria-invalid");
+        if (prev !== null && !(fromServer && prev === "true")) savedInvalid.set(target, prev);
+        ownedInvalid.add(target);
+      }
+      target.setAttribute("aria-invalid", "true");
+    } else if (ownedInvalid.has(target)) {
+      const prev = savedInvalid.get(target);
+      if (prev !== undefined) target.setAttribute("aria-invalid", prev);
+      else target.removeAttribute("aria-invalid");
+      ownedInvalid.delete(target);
+      savedInvalid.delete(target);
+    }
+    const ownIds = (target.getAttribute("aria-describedby") ?? "")
+      .split(/\s+/)
+      .filter((token) => token !== "" && !isFieldId(field, token));
+    const ids = [...new Set([...ownIds, ...descriptions, ...visible])];
     if (ids.length > 0) target.setAttribute("aria-describedby", ids.join(" "));
     else target.removeAttribute("aria-describedby");
   }

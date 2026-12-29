@@ -2150,11 +2150,12 @@ Button ships no stylesheet: it needs none to work.
 ## Without JavaScript, and the client script
 
 A native button: it works, submits and resets with no script. The client script (0.2 kB brotli)
-only cancels the clicks, Enter and Space of an `aria-disabled` button (one without a `role` of its
-own), and keeps its presses (`pointerdown`, `mousedown`) and Enter and Space keys from its
-handlers and its ancestors' bubbling ones, as Base UI does; listeners that capture still see them,
-and the other keys (Tab, a toolbar's arrows) go on. Without it such a button still acts, so a
-server page that disables a button until something happens should use `disabled` alone.
+only cancels the clicks, Enter and Space of its own `aria-disabled` buttons (ones rendered by
+`@lumiose/ui` without a `role` of their own), and keeps their presses (`pointerdown`, `mousedown`)
+and Enter and Space keys from their handlers and ancestors' bubbling ones, as Base UI does;
+listeners that capture still see them, and the other keys (Tab, a toolbar's arrows) go on. Without
+it such a button still acts, so a server page that disables a button until something happens should
+use `disabled` alone.
 
 ## Browser support
 
@@ -5117,7 +5118,8 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 Every native `<input>` prop passes through: `type`, `name`, `required`, `pattern`, `minlength`,
 `placeholder`, `autocomplete`, `readonly`, `disabled`, `class`, `aria-*`, events. Inside a Field,
-its own `id`, `name`, `aria-describedby` and `aria-invalid` win over the field's.
+its own `id`, `name` and `aria-invalid` win over the field's, while `aria-describedby` merges with
+the field's description and error ids.
 
 **Differences from Base UI's Input.** The same element and props; `bind:value` stands in for the
 pair.
@@ -9201,9 +9203,10 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 Every native `<textarea>` prop passes through: `name`, `rows`, `cols`, `required`, `minlength`,
 `maxlength`, `placeholder`, `autocomplete`, `readonly`, `disabled`, `wrap`, `class`, `aria-*`,
-events. Inside a [Field](field.md), its own `id`, `name`, `disabled`, `aria-describedby` and
-`aria-invalid` win over the field's. Inside a [Form](form.md) with `values`, it refills from the
-submitted text unless `value` is set or the control is disabled.
+events. Inside a [Field](field.md), its own `id`, `name`, `disabled` and `aria-invalid` win over
+the field's, while `aria-describedby` merges with the field's description and error ids. Inside a
+[Form](form.md) with `values`, it refills from the submitted text unless `value` is set or the
+control is disabled.
 
 When `autoResize` is enabled, the element carries `data-auto-resize` and loads its fallback script
 once per page. Without `autoResize`, no script is loaded.

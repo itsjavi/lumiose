@@ -21,7 +21,7 @@ import {
 } from "lumiose";
 import { controlId, describedBy, useField, useFormValues } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
-import { formatNumber, formatter } from "./format.ts";
+import { formatNumber, formatter, parseNumber } from "./format.ts";
 import type { NumberFieldElement } from "./number-field.script.ts";
 import numberFieldScript from "./number-field.script.ts?client";
 import { batched } from "../batched.ts";
@@ -204,7 +204,12 @@ function Root({
     untrack(() => name ?? field?.name()),
     untrack(() => disabled),
   )?.[0];
-  const echoed = sent ? Number(sent) : Number.NaN;
+  const echoed = untrack(() => {
+    if (!sent) return Number.NaN;
+    const plain = Number(sent);
+    if (Number.isFinite(plain)) return plain;
+    return format ? (parseNumber(sent, formatter(format, locale)) ?? Number.NaN) : Number.NaN;
+  });
   const current = signal<number | null>(
     untrack(() => value ?? (Number.isFinite(echoed) ? echoed : (defaultValue ?? null))),
   );
@@ -313,9 +318,9 @@ function Input(props: NumberFieldInputProps) {
     <input
       autocomplete="off"
       spellcheck={false}
-      aria-describedby={owner ? describedBy(owner) : undefined}
       aria-invalid={owner?.invalid() ? "true" : undefined}
       {...props}
+      aria-describedby={describedBy(owner, props["aria-describedby"])}
       {...spin()}
       type={formatted ? "text" : "number"}
       // A minus key where negative numbers are allowed: iOS's decimal keyboard has none (M36).

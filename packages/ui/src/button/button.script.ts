@@ -9,7 +9,7 @@
 // tabs) are their widgets' to handle.
 // It must not import `lumiose`: server-rendered pages load it without the runtime.
 
-const DISABLED = "button[aria-disabled='true']:not([role])";
+const DISABLED = "button[data-lu-disabled][aria-disabled='true']:not([role])";
 
 /** Cancels a click on an `aria-disabled` button, before Lumiose's handlers and the form's action. */
 export function cancelDisabledClick(event: Event): void {

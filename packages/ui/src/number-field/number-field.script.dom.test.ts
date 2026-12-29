@@ -234,3 +234,15 @@ it("falls back from format options and a locale the browser refuses (TASK-473, L
     document.body.innerHTML = "";
   }
 });
+
+it("steps accurately with scientific-notation step sizes such as 1e-7", async () => {
+  const field = mount({
+    attributes: 'step="1e-7"',
+    input: '<input type="number" step="1e-7" value="0">',
+  });
+  await settle();
+  key("ArrowUp");
+  expect(field.value).toBe(1e-7);
+  key("ArrowUp");
+  expect(field.value).toBe(2e-7);
+});

@@ -199,4 +199,34 @@ describe("Field around a Checkbox Group or Radio Group", () => {
     ));
     expect(attrs(legend, "fieldset")).not.toHaveProperty("aria-labelledby");
   });
+
+  it("merges a control's own aria-describedby with the field's description and error ids", async () => {
+    const html = await renderToString(() => (
+      <Field.Root name="email" invalid>
+        <Field.Label>Email</Field.Label>
+        <Field.Description>Help text</Field.Description>
+        <Input aria-describedby="custom-hint" />
+        <Field.Error />
+      </Field.Root>
+    ));
+    const root = attrs(html, "lu-field");
+    expect(attrs(html, "input")["aria-describedby"]).toBe(
+      `custom-hint ${root.id}-description ${root.id}-error`,
+    );
+
+    const groupHtml = await renderToString(() => (
+      <Field.Root name="size" invalid>
+        <Field.Label>Size</Field.Label>
+        <Field.Description>Pick one</Field.Description>
+        <RadioGroup aria-describedby="group-hint">
+          <Radio.Root value="s" />
+        </RadioGroup>
+        <Field.Error />
+      </Field.Root>
+    ));
+    const groupRoot = attrs(groupHtml, "lu-field");
+    expect(attrs(groupHtml, "fieldset")["aria-describedby"]).toBe(
+      `group-hint ${groupRoot.id}-description ${groupRoot.id}-error`,
+    );
+  });
 });

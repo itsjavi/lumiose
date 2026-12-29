@@ -37,7 +37,7 @@ describe("Button on the server", () => {
     ));
     const [off, soft, on] = buttons(html);
     expect(off).toEqual({ type: "button", disabled: "" });
-    expect(soft).toEqual({ type: "button", "aria-disabled": "true" });
+    expect(soft).toEqual({ type: "button", "aria-disabled": "true", "data-lu-disabled": "" });
     expect(on).toEqual({ type: "button" });
   });
 });

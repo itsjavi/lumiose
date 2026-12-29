@@ -33,6 +33,7 @@ export function Button({ children, disabled, focusableWhenDisabled, ...rest }: B
       {...rest}
       disabled={disabled === true && !soft()}
       aria-disabled={soft() ? "true" : rest["aria-disabled"]}
+      data-lu-disabled={soft() ? "" : undefined}
     >
       {children}
     </button>

@@ -94,16 +94,26 @@ export const errorId = (field: FieldContextValue) => `${field.id}-error`;
 
 /**
  * The ids that describe the field's control: its descriptions and, while it is invalid from the
- * server or the `invalid` prop, its error. The client script adds the errors it shows.
+ * server or the `invalid` prop, its error, merged with any `aria-describedby` the control already
+ * has. The client script adds the errors it shows.
  */
-export function describedBy(field: FieldContextValue): string | undefined {
-  const ids = [
+export function describedBy(
+  field: FieldContextValue | undefined,
+  own?: string | number | boolean,
+): string | number | boolean | undefined {
+  if (!field) return own;
+  const fieldIds = [
     ...Array.from({ length: field.descriptions() }, (_, i) =>
       numbered(`${field.id}-description`, i),
     ),
     field.invalid() ? errorId(field) : "",
   ].filter(Boolean);
-  return ids.length > 0 ? ids.join(" ") : undefined;
+  if (own === undefined || own === null || own === "") {
+    return fieldIds.length > 0 ? fieldIds.join(" ") : undefined;
+  }
+  if (typeof own !== "string") return fieldIds.length > 0 ? fieldIds.join(" ") : own;
+  const merged = new Set([...own.split(/\s+/).filter(Boolean), ...fieldIds]);
+  return merged.size > 0 ? [...merged].join(" ") : undefined;
 }
 
 /**
@@ -127,7 +137,7 @@ export const useField = () => useContext(FieldContext);
 
 /**
  * A control's wiring from its field, for the props the control was given: its own `id`, `name`,
- * `disabled` and ARIA references win.
+ * `disabled` and `aria-invalid` win, while `aria-describedby` merges with the field's ids.
  */
 export function fieldProps(
   field: FieldContextValue | undefined,
@@ -150,7 +160,7 @@ export function fieldProps(
     id: own.id ?? controlId(field),
     name: own.name ?? field.name(),
     disabled: own.disabled || field.disabled() || undefined,
-    "aria-describedby": own["aria-describedby"] ?? describedBy(field),
+    "aria-describedby": describedBy(field, own["aria-describedby"]),
     "aria-invalid": own["aria-invalid"] ?? (field.invalid() || undefined),
   };
 }

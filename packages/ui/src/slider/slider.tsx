@@ -339,9 +339,9 @@ function Thumb(props: SliderThumbProps) {
   return (
     <input
       aria-labelledby={labelled && props["aria-label"] === undefined ? slider.labelId : undefined}
-      aria-describedby={field ? describedBy(field) : undefined}
       aria-invalid={field?.invalid() ? "true" : undefined}
       {...props}
+      aria-describedby={describedBy(field, props["aria-describedby"])}
       type="range"
       id={slider.thumbId(index)}
       min={slider.min()}

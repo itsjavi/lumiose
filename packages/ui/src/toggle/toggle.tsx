@@ -81,6 +81,7 @@ export function Toggle({
       {...rest}
       disabled={rest.disabled || group?.disabled() || undefined}
       aria-disabled={toolbar?.disabled() ? "true" : rest["aria-disabled"]}
+      data-lu-disabled={toolbar?.disabled() ? "" : undefined}
       value={value}
       aria-pressed={on() ? "true" : "false"}
       on:click={batched((event: MouseEvent) => {

@@ -14,7 +14,7 @@
 // the attribute is gone, and its `aria-label`. A customizable select's picker shows an option's
 // `label` attribute instead of its content (the browser's style, which no CSS overrides), so
 // select.script.ts removes the attribute from a customizable select's items as it takes focus.
-import { createContext, effect, ref, untrack, useContext } from "lumiose";
+import { createContext, effect, ref, signal, untrack, useContext, type Signal } from "lumiose";
 import selectScript from "./select.script.ts?client";
 import { fieldProps, useField, useFormValues } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
@@ -94,7 +94,10 @@ export type SelectGroupProps = JSX.IntrinsicElements["optgroup"] & {
 /** An `<hr>` between options or groups. */
 export type SelectSeparatorProps = JSX.IntrinsicElements["hr"];
 
-const SelectContext = createContext<{ initial: string | undefined }>();
+const SelectContext = createContext<{
+  initial: string | undefined;
+  options: Signal<number>;
+}>();
 
 function Root({ value, defaultValue, onValueChange, children, ...rest }: SelectRootProps) {
   const select = ref<HTMLSelectElement>();
@@ -103,13 +106,16 @@ function Root({ value, defaultValue, onValueChange, children, ...rest }: SelectR
     untrack(() => rest.name ?? useField()?.name()),
     untrack(() => rest.disabled),
   );
-  const context = { initial: untrack(() => value ?? sent?.[0] ?? defaultValue) };
-  // The prop drives the control when it changes, once its options are in; `change` reports back,
-  // so a signal written by `onValueChange` sees the same value again and nothing loops.
+  const options = signal(0);
+  const context = { initial: untrack(() => value ?? sent?.[0] ?? defaultValue), options };
+  // The prop drives the control when it changes, or when options arrive later; `change` reports
+  // back, so a signal written by `onValueChange` sees the same value again and nothing loops.
   effect(() => {
     const element = select();
     const wanted = value;
-    if (element?.isConnected && wanted !== undefined && element.value !== wanted) {
+    if (wanted === undefined) return;
+    options();
+    if (element?.isConnected && element.value !== wanted) {
       element.value = wanted;
     }
   });
@@ -151,6 +157,10 @@ function Value(props: SelectValueProps) {
 function Item({ children, value, label, ...rest }: SelectItemProps) {
   const select = useContext(SelectContext);
   if (!select) throw notInside("Select parts", "<Select.Root>");
+  effect(() => {
+    void value;
+    untrack(() => select.options.update((n) => n + 1));
+  });
   // Only items with a label need the script. Read where the attribute is, so a label that appears
   // after an island's first render still loads it (TASK-552; the call is conditional, so an island
   // loads the script when it is made, TASK-551).

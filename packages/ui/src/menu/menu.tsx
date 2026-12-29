@@ -280,6 +280,7 @@ function Trigger({ children, style, ...rest }: MenuTriggerProps) {
       type="button"
       {...rest}
       aria-disabled={off() ? "true" : rest["aria-disabled"]}
+      data-lu-disabled={off() ? "" : undefined}
       id={menu.triggerId}
       role={menu.menubar ? "menuitem" : undefined}
       popovertarget={off() ? undefined : menu.popupId}

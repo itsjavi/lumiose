@@ -327,9 +327,9 @@ function Input({ style, ...rest }: ComboboxInputProps) {
     <input
       autocomplete="off"
       spellcheck={false}
-      aria-describedby={field ? describedBy(field) : undefined}
       aria-invalid={field?.invalid() ? "true" : undefined}
       {...rest}
+      aria-describedby={describedBy(field, rest["aria-describedby"])}
       {...own}
       type="text"
       id={combobox.inputId}
