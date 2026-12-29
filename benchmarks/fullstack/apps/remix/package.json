@@ -19,7 +19,7 @@
     "remix": "3.5.0"
   },
   "devDependencies": {
-    "@types/node": "24.19.1",
+    "@types/node": "24.19.5",
     "typescript": "7.1.2"
   },
   "demo": {
