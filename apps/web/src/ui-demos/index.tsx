@@ -13,6 +13,8 @@ import { SlashBreadcrumb } from "./breadcrumb-2.tsx";
 import { SavingButton } from "./button-1.tsx";
 import { NewsletterOptIn } from "./checkbox-1.tsx";
 import { ToppingsGroup } from "./checkbox-group-1.tsx";
+import { InstallCommandClipboard } from "./clipboard-1.tsx";
+import { CodeBlockClipboard } from "./clipboard-2.tsx";
 import { RecoveryKeys } from "./collapsible-1.tsx";
 import { AdvancedOptions } from "./collapsible-2.tsx";
 import { CityField } from "./combobox-1.tsx";
@@ -128,6 +130,10 @@ function demoById(id: string) {
       return <NewsletterOptIn client:visible />;
     case "checkbox-group-1":
       return <ToppingsGroup />;
+    case "clipboard-1":
+      return <InstallCommandClipboard />;
+    case "clipboard-2":
+      return <CodeBlockClipboard />;
     case "collapsible-1":
       return <RecoveryKeys />;
     case "collapsible-2":

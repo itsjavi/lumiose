@@ -121,6 +121,7 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 | [Inline Autocomplete](inline-autocomplete.md) | Available: `<lu-inline-autocomplete>`, `@`/`/`/`$` triggers anchored to the caret         |
 | [Date Field](date-field.md)                   | Available: native `date`, `datetime-local`, `time`, `month`, `week` with trigger          |
 | [Command](command.md)                         | Available: `<lu-command>`, inline, popover-triggered, or inside `Dialog.Popup`            |
+| [Clipboard](clipboard.md)                     | Available: `<lu-clipboard>`, copies a value or target element with timed status           |
 
 ## Ids
 
@@ -172,17 +173,18 @@ logical properties.
 Labels and messages come from your markup, with English defaults to override for another
 language (TASK-456):
 
-| Default                                              | Where                                                     | Override                                    |
-| ---------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
-| "Notifications (F6)"                                 | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`            |
-| "Remove"                                             | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips`           |
-| "Increase", "Decrease"                               | [Number Field](number-field.md)'s step buttons            | `aria-label` on each button                 |
-| "Loading"                                            | [Spinner](spinner.md), the default status label           | `label` (or `lang`) on `Spinner`            |
-| "Breadcrumb"                                         | [Breadcrumb](breadcrumb.md)`.Root`, the landmark's name   | `aria-label` on `Breadcrumb.Root`           |
-| "Pagination"                                         | [Pagination](pagination.md)`.Root`, the landmark's name   | `aria-label` on `Pagination.Root`           |
-| "Previous", "Next"                                   | [Pagination](pagination.md)`.Previous` and `.Next` labels | Children on `Pagination.Previous` / `.Next` |
-| "Show password", "Hide password"                     | [Password Field](password-field.md)'s toggle button label | `showLabel`/`hideLabel` (or `lang`)         |
-| "Choose date", "Choose date and time", "Choose time" | [Date Field](date-field.md)'s picker trigger label        | `aria-label` (or `lang`)                    |
+| Default                                              | Where                                                     | Override                                      |
+| ---------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------- |
+| "Notifications (F6)"                                 | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`              |
+| "Remove"                                             | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips`             |
+| "Increase", "Decrease"                               | [Number Field](number-field.md)'s step buttons            | `aria-label` on each button                   |
+| "Loading"                                            | [Spinner](spinner.md), the default status label           | `label` (or `lang`) on `Spinner`              |
+| "Breadcrumb"                                         | [Breadcrumb](breadcrumb.md)`.Root`, the landmark's name   | `aria-label` on `Breadcrumb.Root`             |
+| "Pagination"                                         | [Pagination](pagination.md)`.Root`, the landmark's name   | `aria-label` on `Pagination.Root`             |
+| "Previous", "Next"                                   | [Pagination](pagination.md)`.Previous` and `.Next` labels | Children on `Pagination.Previous` / `.Next`   |
+| "Show password", "Hide password"                     | [Password Field](password-field.md)'s toggle button label | `showLabel`/`hideLabel` (or `lang`)           |
+| "Choose date", "Choose date and time", "Choose time" | [Date Field](date-field.md)'s picker trigger label        | `aria-label` (or `lang`)                      |
+| "Copy", "Copied", "Copy failed"                      | [Clipboard](clipboard.md)'s trigger and status labels     | `aria-label` / `Clipboard.Status` (or `lang`) |
 
 Validation messages are the browser's, in its language; a Field's `validate` and a form action's
 errors are yours.

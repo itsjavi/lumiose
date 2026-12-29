@@ -98,6 +98,9 @@
  *                                       nested inside a Dialog.Popup
  *   .lu-date-field                      a DateField.Root: single-frame date/datetime-local/time
  *                                       input with a calendar or clock picker trigger
+ *   .lu-clipboard                       a Clipboard.Root: single-frame control (input or value +
+ *                                       copy trigger) or standalone trigger, with copy/check/x
+ *                                       SVG icon masks
  */
 @layer lu.core, lu.theme;
 
@@ -4344,6 +4347,159 @@
           [data-shortcut]
       ) {
       color: HighlightText;
+    }
+  }
+
+  /* Clipboard (TASK-644) ---------------------------------------------------------------------- */
+
+  .lu-clipboard {
+    gap: 0.375rem;
+    color: var(--lu-foreground);
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+  .lu-clipboard > :where(label[data-label]) {
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--lu-foreground);
+  }
+  .lu-clipboard :where([data-status]) {
+    min-block-size: 1.25em;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    color: var(--lu-muted-foreground);
+  }
+  /*
+   * Single outer frame matching `.lu-input-group` and `.lu-password-field`: focusing the input
+   * thickens the outer edge to 2px (`outline-offset: -1px`), while focusing the trigger rings
+   * only the button so no nested rectangles appear.
+   */
+  .lu-clipboard :where([data-control]) {
+    box-sizing: border-box;
+    min-block-size: 2.25rem;
+    border: 1px solid var(--lu-input);
+    border-radius: calc(var(--lu-radius) - 2px);
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+  .lu-clipboard :where([data-control]):has(:focus-visible):not(:has(button:focus-visible)) {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: -1px;
+  }
+  .lu-clipboard :where([data-control]) > :where(input[data-input]) {
+    box-sizing: border-box;
+    min-block-size: calc(2.25rem - 2px);
+    padding-block: 0.5rem;
+    padding-inline: 0.75rem 0.5rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    box-shadow: none;
+  }
+  .lu-clipboard :where([data-control]) > :where(input[data-input]):focus-visible {
+    outline: none;
+  }
+  .lu-clipboard :where([data-control]) > :where([data-value]) {
+    display: flex;
+    align-items: center;
+    padding-block: 0.5rem;
+    padding-inline: 0.75rem 0.5rem;
+    overflow-wrap: anywhere;
+  }
+  .lu-clipboard :where([data-control]) > :where(button[data-trigger]) {
+    gap: 0.375rem;
+    min-inline-size: 2.25rem;
+    min-block-size: calc(2.25rem - 2px);
+    margin: 0;
+    padding: 0 0.5rem;
+    border: 0;
+    border-radius: calc(var(--lu-radius) - 4px);
+    background: transparent;
+    color: var(--lu-muted-foreground);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+  .lu-clipboard :where([data-control]) > :where(button[data-trigger]:hover:not(:disabled)) {
+    background: var(--lu-muted);
+    color: var(--lu-foreground);
+  }
+  .lu-clipboard :where([data-control]) > :where(button[data-trigger]:active:not(:disabled)) {
+    background: var(--lu-border);
+    color: var(--lu-foreground);
+  }
+  .lu-clipboard :where([data-control]) > :where(button[data-trigger]:focus-visible) {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: -2px;
+    color: var(--lu-foreground);
+  }
+  .lu-clipboard:is([data-copied], [data-failed])
+    :where([data-control])
+    > :where(button[data-trigger]) {
+    color: var(--lu-foreground);
+  }
+  /* Standalone trigger outside `Clipboard.Control` (e.g. copying a `<pre><code>` target). */
+  .lu-clipboard > :where(button[data-trigger]) {
+    gap: 0.375rem;
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+    margin: 0;
+    padding: 0.375rem 0.625rem;
+    border: 1px solid var(--lu-input);
+    border-radius: calc(var(--lu-radius) - 2px);
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+  .lu-clipboard
+    > :where(
+      button[data-trigger]:empty,
+      button[data-trigger]:has(> [data-indicator]:only-child:empty)
+    ) {
+    padding: 0;
+  }
+  .lu-clipboard > :where(button[data-trigger]:hover:not(:disabled)) {
+    background: var(--lu-muted);
+  }
+  .lu-clipboard > :where(button[data-trigger]:active:not(:disabled)) {
+    background: var(--lu-border);
+  }
+  .lu-clipboard > :where(button[data-trigger]:focus-visible) {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: 2px;
+  }
+  .lu-clipboard :where(button[data-trigger]:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .lu-clipboard :where(button[data-trigger]:empty, [data-indicator]:empty)::before {
+    content: "";
+    inline-size: 1rem;
+    block-size: 1rem;
+    background: currentColor;
+    mask: var(--lu-icon-copy) center / contain no-repeat;
+  }
+  .lu-clipboard[data-copied] :where(button[data-trigger]:empty, [data-indicator]:empty)::before {
+    mask: var(--lu-icon-check) center / contain no-repeat;
+  }
+  .lu-clipboard[data-failed] :where(button[data-trigger]:empty, [data-indicator]:empty)::before {
+    mask: var(--lu-icon-x) center / contain no-repeat;
+  }
+  @media (forced-colors: active) {
+    .lu-clipboard :where(button[data-trigger]:empty, [data-indicator]:empty)::before {
+      forced-color-adjust: none;
+      background: currentColor;
     }
   }
 }

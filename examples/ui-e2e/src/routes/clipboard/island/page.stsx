@@ -1,0 +1,12 @@
+import { Title } from "lumiose";
+import { ClipboardDemo } from "./Demo.tsx";
+
+export default function ClipboardIslandPage() {
+  return (
+    <>
+      <Title>Clipboard (island)</Title>
+      <h1>Clipboard (island)</h1>
+      <ClipboardDemo client:load />
+    </>
+  );
+}

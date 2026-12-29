@@ -395,3 +395,15 @@ export type {
   CommandStatusProps,
   CommandTriggerProps,
 } from "./command/command.tsx";
+export { Clipboard } from "./clipboard/clipboard.tsx";
+export type {
+  ClipboardControlProps,
+  ClipboardIndicatorProps,
+  ClipboardInputProps,
+  ClipboardLabelProps,
+  ClipboardRootProps,
+  ClipboardStatusChangeDetail,
+  ClipboardStatusProps,
+  ClipboardTriggerProps,
+  ClipboardValueProps,
+} from "./clipboard/clipboard.tsx";

@@ -34,6 +34,9 @@ export default function Home() {
           <a href="/command">Command</a> (<a href="/command/island">in an island</a>)
         </li>
         <li>
+          <a href="/clipboard">Clipboard</a> (<a href="/clipboard/island">in an island</a>)
+        </li>
+        <li>
           <a href="/select">Select</a> (<a href="/select/island">in an island</a>)
         </li>
         <li>

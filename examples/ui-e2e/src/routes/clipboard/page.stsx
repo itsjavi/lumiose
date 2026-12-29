@@ -1,0 +1,105 @@
+import { Clipboard } from "@lumiose/ui";
+import { Title } from "lumiose";
+
+// Server-rendered, no island: works without JavaScript as a selectable readonly `<input>` while
+// `Clipboard.Trigger` stays hidden until `<lu-clipboard>` defines. With JS, copies from value,
+// `Clipboard.Input`, or a `target` element (`command="--copy"` + `commandfor`), manages timed
+// `data-copied`/`data-failed` feedback without disabling the trigger, and announces localized
+// status text in an external `role="status"` live region.
+export default function ClipboardPage() {
+  return (
+    <>
+      <Title>Clipboard</Title>
+      <h1>Clipboard</h1>
+      <div class="grid">
+        <section aria-labelledby="input-heading">
+          <h2 id="input-heading">Input control</h2>
+          <Clipboard.Root
+            defaultValue="pnpm add @lumiose/ui"
+            timeout={400}
+            class="lu-clipboard"
+            data-testid="input-clipboard"
+            style={{ "inline-size": "18rem", "max-inline-size": "100%" }}
+          >
+            <Clipboard.Label>Install command</Clipboard.Label>
+            <Clipboard.Control>
+              <Clipboard.Input />
+              <Clipboard.Trigger />
+            </Clipboard.Control>
+          </Clipboard.Root>
+        </section>
+
+        <section aria-labelledby="target-heading">
+          <h2 id="target-heading">Target element</h2>
+          <div
+            style={{
+              display: "flex",
+              "align-items": "center",
+              "justify-content": "space-between",
+              gap: "0.5rem",
+              "inline-size": "min(22rem, 100%)",
+              "max-inline-size": "100%",
+              "min-inline-size": 0,
+            }}
+          >
+            <pre
+              id="install-snippet"
+              style={{ margin: 0, "overflow-x": "auto", "min-inline-size": 0, flex: "1 1 auto" }}
+            >
+              <code>npx create-lumiose my-app</code>
+            </pre>
+            <Clipboard.Root
+              target="install-snippet"
+              timeout={400}
+              class="lu-clipboard"
+              data-testid="target-clipboard"
+            >
+              <Clipboard.Trigger>
+                <Clipboard.Indicator copied="Copied" failed="Failed">
+                  Copy
+                </Clipboard.Indicator>
+              </Clipboard.Trigger>
+            </Clipboard.Root>
+          </div>
+        </section>
+
+        <section aria-labelledby="localized-heading">
+          <h2 id="localized-heading">Localized with explicit status</h2>
+          <Clipboard.Root
+            defaultValue="clave-de-api-123"
+            lang="es"
+            timeout={400}
+            class="lu-clipboard"
+            data-testid="localized-clipboard"
+            style={{ "inline-size": "18rem", "max-inline-size": "100%" }}
+          >
+            <Clipboard.Label>Clave de API</Clipboard.Label>
+            <Clipboard.Control>
+              <Clipboard.Input />
+              <Clipboard.Trigger />
+            </Clipboard.Control>
+            <Clipboard.Status data-testid="localized-status" />
+          </Clipboard.Root>
+        </section>
+
+        <section aria-labelledby="value-heading">
+          <h2 id="value-heading">Value display</h2>
+          <Clipboard.Root
+            defaultValue="https://lumiose.dev/ui/clipboard"
+            timeout={400}
+            class="lu-clipboard"
+            data-testid="value-clipboard"
+            style={{ "inline-size": "18rem", "max-inline-size": "100%" }}
+          >
+            <Clipboard.Control>
+              <Clipboard.Value />
+              <Clipboard.Trigger>
+                <Clipboard.Indicator />
+              </Clipboard.Trigger>
+            </Clipboard.Control>
+          </Clipboard.Root>
+        </section>
+      </div>
+    </>
+  );
+}

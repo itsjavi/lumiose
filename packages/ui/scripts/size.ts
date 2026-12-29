@@ -299,6 +299,12 @@ const COMPONENTS: Component[] = [
     scripts: ["command/command.script.ts"],
     css: "command/command.css",
   },
+  {
+    name: "clipboard",
+    module: "clipboard/clipboard.tsx",
+    scripts: ["clipboard/clipboard.script.ts"],
+    css: "clipboard/clipboard.css",
+  },
 ];
 
 const CLIENT_SCRIPT = /\?client$/;

@@ -79,6 +79,8 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-breadcrumb`          | `Breadcrumb.Root`                              | A wrapping trail of links, current page in full weight, RTL-mirrored chevron separators     |
 | `lu-pagination`          | `Pagination.Root`                              | A wrapping row of 36px page controls, inverted current page, RTL-mirrored prev/next icons   |
 | `lu-command`             | `Command.Root`                                 | Inline list, popover launcher, or nested inside `.lu-dialog` using the shared item contract |
+| `lu-date-field`          | `DateField.Root`                               | Single-frame native date/datetime-local/time input with calendar or clock picker trigger    |
+| `lu-clipboard`           | `Clipboard.Root`                               | Single-frame input/value + copy button, or standalone copy button with copy/check/x icons   |
 
 Its colours and radius are custom properties with shadcn/ui's names and a `--lu-` prefix:
 
@@ -151,6 +153,7 @@ keep one stroke weight and follow light, dark and forced colours. Override any o
 | `--lu-icon-warning`       | `warning` Alert banners                                                                       |
 | `--lu-icon-alert`         | `destructive` and assertive Alert banners                                                     |
 | `--lu-icon-ellipsis`      | Empty `Breadcrumb.Ellipsis` and `Pagination.Ellipsis` indicators                              |
+| `--lu-icon-copy`          | Empty `Clipboard.Trigger` and `Clipboard.Indicator` idle copy icons                           |
 
 Passing your own children to `Combobox.Trigger`, `Combobox.Clear`, `NavigationMenu.Icon`,
 `NumberField.Decrement`, `NumberField.Increment` or `Toast.Close` replaces the default icon.
