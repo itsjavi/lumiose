@@ -37,7 +37,7 @@ trigger an `aria-label` (Base UI asks the same).
 | `open`                  | `boolean`                 |         | Opens or closes the tip when it changes, in the browser.                                                                                                                                             |
 | `onOpenChange`          | `(open: boolean) => void` |         | Called after the tip opens or closes, whatever did it: hover, focus, Escape, `open`.                                                                                                                 |
 | `bind:open`             | `Signal<boolean>`         |         | Stands in for `open` and `onOpenChange`.                                                                                                                                                             |
-| `disabled`              | `boolean`                 | `false` | Hover and focus do not open the tip; `open` still does.                                                                                                                                              |
+| `disabled`              | `boolean`                 | `false` | Hover and focus do not open the tip, and turning it on closes an open tip.                                                                                                                           |
 | `disableHoverablePopup` | `boolean`                 | `false` | Closes the tip as soon as the pointer leaves the trigger, instead of letting it move onto the tip. WCAG 1.4.13 asks for hoverable content: use it only for tips that cover something the user needs. |
 
 ### Tooltip.Trigger
@@ -57,6 +57,14 @@ These props reach the client script as attributes of the trigger: `data-delay`,
 
 The placement props of [Popover.Popup](popover.md#popoverpopup): `side` (default `"top"`),
 `align`, `sideOffset` and `alignOffset`.
+
+**Differences from Base UI's Tooltip.** No `Provider` part: the 400 ms group warm window is built
+into the shared client script across all tooltips on the page. No `Portal`, `Positioner`,
+`Viewport`, or `Arrow` parts: `popover="hint"` (falling back to `"manual"`) and CSS anchor
+positioning replace them, with placement props on `Popup`. The tooltip always describes its
+trigger via `aria-describedby` in server HTML (the WAI-ARIA tooltip pattern) so screen readers
+announce it without hovering. No `trackCursorAxis`, detached trigger `handle`/`payload`,
+`actionsRef`, `onOpenChangeComplete`, or `render` props.
 
 ## Example
 

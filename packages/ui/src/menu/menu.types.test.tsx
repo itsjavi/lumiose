@@ -35,12 +35,15 @@ export function Typed() {
               <Menu.RadioItem value="name">Name</Menu.RadioItem>
             </Menu.RadioGroup>
           </Menu.Group>
-          <Menu.SubmenuRoot bind:open={open}>
+          <Menu.SubmenuRoot bind:open={open} loopFocus={false}>
             <Menu.SubmenuTrigger>Share</Menu.SubmenuTrigger>
             <Menu.Popup />
           </Menu.SubmenuRoot>
         </Menu.Popup>
       </Menu.Root>
+      <Menu.Root loopFocus={false} />
+      {/* @ts-expect-error: loopFocus is a boolean */}
+      <Menu.Root loopFocus="no" />
       {/* @ts-expect-error: bind:open takes a boolean signal */}
       <Menu.Root bind:open={sort} />
       {/* @ts-expect-error: bind:checked takes a boolean signal */}

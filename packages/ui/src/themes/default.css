@@ -1727,7 +1727,7 @@
   }
   /* The group: one bordered control with the input between its buttons; focused, its edge is 2px. */
   .lu-number-field > :where(div),
-  .lu-number-field > :where(input:not([type="hidden"])) {
+  .lu-number-field > :where(input:not([type="hidden"]):not([data-value-input])) {
     display: inline-flex;
     align-items: stretch;
     border: 1px solid var(--lu-input);
@@ -1736,11 +1736,11 @@
     color: var(--lu-foreground);
   }
   .lu-number-field > div:focus-within,
-  .lu-number-field > input:focus-visible {
+  .lu-number-field > input:not([data-value-input]):focus-visible {
     outline: 2px solid var(--lu-ring);
     outline-offset: -1px;
   }
-  .lu-number-field :where(input:not([type="hidden"])) {
+  .lu-number-field :where(input:not([type="hidden"]):not([data-value-input])) {
     box-sizing: border-box;
     inline-size: 8rem;
     min-block-size: 2.25rem;
@@ -1757,7 +1757,7 @@
   .lu-number-field > div > input:focus-visible {
     outline: none;
   }
-  .lu-number-field :where(input):disabled {
+  .lu-number-field :where(input:not([type="hidden"]):not([data-value-input])):disabled {
     opacity: 0.5;
   }
   .lu-number-field :where(button[data-action]) {

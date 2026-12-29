@@ -404,7 +404,7 @@ test.describe("forms", () => {
     await tags.click();
     await page.getByRole("option", { name: "bug" }).click();
     await page.getByRole("button", { name: "Save" }).click();
-    await expect(page).toHaveURL(/\/combobox\?city=opo&tags=ui&tags=bug$/);
+    await expect(page).toHaveURL(/\/combobox\?city=opo&tags=ui&tags=bug&country=$/);
   });
 
   test("required: an empty combobox blocks the submit and is reported at its input", async ({

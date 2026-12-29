@@ -1,9 +1,10 @@
 // Accordion (decision-62, TASK-370): Root renders `<lu-accordion>`, and each item is a native
 // `<details>` with its `<summary>` as the trigger, so items open and close in server HTML with no
 // JavaScript, find-in-page opens them, and one open item at a time is the browser's exclusive
-// group (`name`). The element's script (accordion.script.ts) adds the arrow keys, Home and End of
-// the APG Accordion pattern and Base UI's animation hooks. The items' `toggle` events are the
-// single source of `onValueChange`. Ported from Timeless's approach (https://timeless.build).
+// group (`name`). The element's script (accordion.script.ts) adds Base UI's animation hooks and
+// keeps disabled triggers from toggling. Triggers follow normal Tab order (WAI-ARIA APG / Base UI
+// 1.6). The items' `toggle` events are the single source of `onValueChange`. Ported from
+// Timeless's approach (https://timeless.build).
 import {
   createContext,
   effect,
@@ -23,7 +24,7 @@ import { notInside } from "../not-inside.ts";
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
     interface IntrinsicElements {
-      /** Accordion.Root's element: it moves focus between its items' triggers. */
+      /** Accordion.Root's element. */
       "lu-accordion": JSX.HTMLProps<LuAccordion>;
     }
   }
@@ -57,9 +58,9 @@ export interface AccordionRootProps extends Omit<ElementProps, "children"> {
   multiple?: boolean;
   /** Every item is disabled. */
   disabled?: boolean;
-  /** The direction the arrow keys follow. Default `"vertical"`: Up and Down. */
+  /** @deprecated Accordion triggers use Tab order (WAI-ARIA APG / Base UI 1.6); no-op. */
   orientation?: "vertical" | "horizontal";
-  /** The arrow keys go from the last trigger to the first and back. Default `true`. */
+  /** @deprecated Accordion triggers use Tab order (WAI-ARIA APG / Base UI 1.6); no-op. */
   loopFocus?: boolean;
   /** The `Accordion.Item`s, right inside it. */
   children?: JSX.Element;
@@ -136,12 +137,12 @@ function Root({
   onValueChange,
   multiple,
   disabled,
-  orientation,
-  loopFocus,
+  orientation: _orientation,
+  loopFocus: _loopFocus,
   children,
   ...rest
 }: AccordionRootProps) {
-  // The arrow keys and the panels' animation hooks; the page loads it once (decision-63).
+  // The panels' animation hooks and disabled triggers; the page loads it once (decision-63).
   defineAccordion();
   const id = useId();
   const several = untrack(() => multiple === true);
@@ -181,13 +182,7 @@ function Root({
 
   return (
     <AccordionContext value={context}>
-      <lu-accordion
-        {...rest}
-        data-orientation={orientation === "horizontal" ? "horizontal" : undefined}
-        data-loop-focus={loopFocus === false ? "false" : undefined}
-      >
-        {children}
-      </lu-accordion>
+      <lu-accordion {...rest}>{children}</lu-accordion>
     </AccordionContext>
   );
 }
@@ -274,8 +269,9 @@ function Panel({ children, ...rest }: AccordionPanelProps) {
  * Accordion: a stack of items whose triggers show and hide their panels, after the APG Accordion
  * pattern. Items are native `<details>` (one open at a time by default, through the browser's
  * exclusive group), so they work in server HTML with no JavaScript; `<lu-accordion>`'s script adds
- * the arrow keys. Unstyled: style the parts through `class`, `[open]` on the items, and the
- * panels' `--lu-accordion-panel-height`, `[data-starting-style]` and `[data-ending-style]`.
+ * the panel animation hooks and keeps disabled triggers from toggling. Unstyled: style the parts
+ * through `class`, `[open]` on the items, and the panels' `--lu-accordion-panel-height`,
+ * `[data-starting-style]` and `[data-ending-style]`.
  *
  * @example
  * <Accordion.Root defaultValue={["shipping"]}>

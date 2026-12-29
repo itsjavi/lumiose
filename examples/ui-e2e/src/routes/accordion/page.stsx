@@ -1,7 +1,7 @@
 import { Accordion } from "@lumiose/ui";
 import { Title } from "lumiose";
 
-// Server-rendered, no island: native <details> items, <lu-accordion>'s script adds the keys.
+// Server-rendered, no island: native <details> items, <lu-accordion>'s script adds animation hooks.
 export default function AccordionPage() {
   return (
     <>
@@ -41,11 +41,10 @@ export default function AccordionPage() {
         </Accordion.Root>
       </section>
       <section aria-labelledby="multiple-heading">
-        <h2 id="multiple-heading">Several open, no looping</h2>
+        <h2 id="multiple-heading">Several open</h2>
         <Accordion.Root
           class="lu-accordion"
           multiple
-          loopFocus={false}
           defaultValue={["a", "b"]}
           data-testid="multiple"
         >
@@ -66,23 +65,6 @@ export default function AccordionPage() {
               <Accordion.Trigger>Third</Accordion.Trigger>
             </Accordion.Header>
             <Accordion.Panel>Three.</Accordion.Panel>
-          </Accordion.Item>
-        </Accordion.Root>
-      </section>
-      <section aria-labelledby="horizontal-heading">
-        <h2 id="horizontal-heading">Horizontal keys</h2>
-        <Accordion.Root class="lu-accordion" orientation="horizontal" data-testid="horizontal">
-          <Accordion.Item value="x">
-            <Accordion.Header>
-              <Accordion.Trigger>Left</Accordion.Trigger>
-            </Accordion.Header>
-            <Accordion.Panel>Left panel.</Accordion.Panel>
-          </Accordion.Item>
-          <Accordion.Item value="y">
-            <Accordion.Header>
-              <Accordion.Trigger>Right</Accordion.Trigger>
-            </Accordion.Header>
-            <Accordion.Panel>Right panel.</Accordion.Panel>
           </Accordion.Item>
         </Accordion.Root>
       </section>

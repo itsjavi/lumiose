@@ -2,8 +2,14 @@
 // The tooltip script's Escape on server HTML: it closes an open tip, but leaves the Escape that
 // ends an input method's composition alone (Base UI 1.10, #5978). Hover and focus timing in
 // browsers: examples/ui-e2e.
-import { beforeAll, expect, it } from "vitest";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { installPopovers } from "../test/popover.ts";
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  document.body.innerHTML = "";
+});
 
 beforeAll(async () => {
   installPopovers();
@@ -36,5 +42,19 @@ it("closes on Escape, but not on the Escape that ends a composition", () => {
   expect(escape(field, { keyCode: 229 }).defaultPrevented).toBe(false);
   expect(tip.matches(":popover-open")).toBe(true);
   expect(escape(field).defaultPrevented).toBe(true);
+  expect(tip.matches(":popover-open")).toBe(false);
+});
+
+it("does not open after a pending hover delay if the trigger becomes disabled", () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  // Move past the 400ms warm-group window left by the previous test so data-delay applies.
+  vi.spyOn(performance, "now").mockReturnValue(performance.now() + 1000);
+  document.body.innerHTML = `<button type="button" id="btn" aria-describedby="tip" data-delay="300">Help</button><span id="tip" popover="hint" role="tooltip">Tip</span>`;
+  const btn = document.getElementById("btn")!;
+  const tip = document.getElementById("tip")!;
+  btn.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }));
+  expect(tip.matches(":popover-open")).toBe(false);
+  btn.setAttribute("data-trigger-disabled", "");
+  vi.advanceTimersByTime(400);
   expect(tip.matches(":popover-open")).toBe(false);
 });

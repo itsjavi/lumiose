@@ -99,7 +99,7 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 | [Radio Group](radio-group.md)         | Available: native radios in a radiogroup fieldset                                         |
 | [Switch](switch.md)                   | Available: native checkbox with the switch role                                           |
 | [Collapsible](collapsible.md)         | Available: native `<details>`, works without JavaScript                                   |
-| [Accordion](accordion.md)             | Available: native `<details>` items, `<lu-accordion>` adds the keys                       |
+| [Accordion](accordion.md)             | Available: native `<details>` items, `<lu-accordion>` adds animation hooks                |
 | [Toast](toast.md)                     | Available: server-rendered or from a manager, `<lu-toast-viewport>` times and closes them |
 | [Alert](alert.md)                     | Available: persistent inline status banner (`status`, `alert`, or `note`), no script      |
 | [Spinner](spinner.md)                 | Available: inline loading indicator (`role="status"`), localized default label, no script |
@@ -1155,7 +1155,7 @@ scrolls along the block axis only (vertical in horizontal writing modes).
 
 # Accordion
 
-> A stack of items whose triggers show and hide their panels, after the WAI-ARIA accordion pattern: each item is a native `<details>`, one open at a time through the browser's exclusive group (`name`) or several, so it works in server HTML with no JavaScript and find-in-page opens the item it lands in. `<lu-accordion>`, a 1 kB light-DOM element, adds the arrow keys and Base UI's animation hooks. `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
+> A stack of items whose triggers show and hide their panels, after the WAI-ARIA accordion pattern: each item is a native `<details>`, one open at a time through the browser's exclusive group (`name`) or several, so it works in server HTML with no JavaScript and find-in-page opens the item it lands in. `<lu-accordion>`, a small light-DOM element, adds Base UI's animation hooks and keeps disabled triggers from toggling. `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
 
 ```ts
 import { Accordion } from "@lumiose/ui"; // or "@lumiose/ui/accordion"
@@ -1193,16 +1193,16 @@ another heading level.
 
 ### Accordion.Root
 
-| Prop            | Type                         | Default      |                                                                                                                   |
-| --------------- | ---------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `value`         | `string[]`                   |              | The values of the open items: opens and closes them when it changes. Server HTML starts as it says.               |
-| `defaultValue`  | `string[]`                   | `[]`         | The items open at first, when there is no `value`.                                                                |
-| `onValueChange` | `(value: string[]) => void`  |              | Called after an item opens or closes, with the values of the open items.                                          |
-| `bind:value`    | `Signal<string[]>`           |              | Stands in for `value` and `onValueChange`.                                                                        |
-| `multiple`      | `boolean`                    | `false`      | Several items may be open at once. By default opening one closes the other, and only the first value starts open. |
-| `disabled`      | `boolean`                    | `false`      | Every item is disabled.                                                                                           |
-| `orientation`   | `"vertical" \| "horizontal"` | `"vertical"` | The direction the arrow keys follow: Up and Down, or Left and Right.                                              |
-| `loopFocus`     | `boolean`                    | `true`       | The arrow keys go from the last trigger to the first and back.                                                    |
+| Prop            | Type                         | Default |                                                                                                                   |
+| --------------- | ---------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------- |
+| `value`         | `string[]`                   |         | The values of the open items: opens and closes them when it changes. Server HTML starts as it says.               |
+| `defaultValue`  | `string[]`                   | `[]`    | The items open at first, when there is no `value`.                                                                |
+| `onValueChange` | `(value: string[]) => void`  |         | Called after an item opens or closes, with the values of the open items.                                          |
+| `bind:value`    | `Signal<string[]>`           |         | Stands in for `value` and `onValueChange`.                                                                        |
+| `multiple`      | `boolean`                    | `false` | Several items may be open at once. By default opening one closes the other, and only the first value starts open. |
+| `disabled`      | `boolean`                    | `false` | Every item is disabled.                                                                                           |
+| `orientation`   | `"vertical" \| "horizontal"` |         | Deprecated no-op; triggers follow normal Tab order.                                                               |
+| `loopFocus`     | `boolean`                    |         | Deprecated no-op; triggers follow normal Tab order.                                                               |
 
 Without `value`, `onValueChange` or `bind:value` the items keep their own state.
 
@@ -1322,18 +1322,16 @@ Opening an item closes the open one, and both animate. `@lumiose/ui/accordion.cs
 
 ## Keyboard and focus
 
-The [WAI-ARIA accordion pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/), with its
-optional keys, as in Base UI:
+The [WAI-ARIA accordion pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/), matching
+Base UI 1.6 (no arrow-key roving focus, so arrow keys keep their native scrolling behavior):
 
-| Key            | Does                                                                                                                      |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Enter, Space   | On a trigger: opens or closes its item.                                                                                   |
-| Tab, Shift+Tab | Move through the triggers and the open panels' content.                                                                   |
-| Down, Up       | Move focus to the next or the previous trigger; Right and Left when `orientation="horizontal"`, swapped in right-to-left. |
-| Home, End      | Move focus to the first or the last trigger.                                                                              |
+| Key            | Does                                                                      |
+| -------------- | ------------------------------------------------------------------------- |
+| Enter, Space   | On a trigger: opens or closes its item.                                   |
+| Tab, Shift+Tab | Move through the enabled triggers and the open panels' focusable content. |
 
-- **Disabled triggers** are out of the tab order, and the arrow keys skip them.
-- **Looping**: from the last trigger, Down goes to the first, unless `loopFocus={false}`.
+- **Disabled triggers** get `aria-disabled="true"` and `tabindex="-1"`, so Tab skips them and
+  Enter/Space do not toggle them.
 
 ## Without JavaScript, and the element's script
 
@@ -1343,10 +1341,9 @@ loads, and with none. Disabled triggers ignore the pointer through CSS. `value`,
 and `bind:value` need the component to run in an island.
 
 A page that renders an `Accordion` loads its script once, with the panel and animation modules it
-shares with Collapsible: 1.3 kB (brotli) without the Lumiose runtime; an island loads the same
-modules. It defines `<lu-accordion>`, which adds the arrow keys, Home and End, and sets
-the panels' animation hooks (shared with [Collapsible](collapsible.md)); a disabled trigger does
-not toggle, also from the keyboard.
+shares with Collapsible: under 1 kB (brotli) without the Lumiose runtime; an island loads the same
+modules. It defines `<lu-accordion>` and sets the panels' animation hooks (shared with
+[Collapsible](collapsible.md)); a disabled trigger does not toggle, also from the keyboard.
 
 ## Browser support
 
@@ -2646,21 +2643,22 @@ parts go next to it in a `Popup`, never inside the listbox.
 
 ### Combobox.Root
 
-| Prop            | Type                                     | Default      |                                                                                                                             |
-| --------------- | ---------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `value`         | `string`, `string[]` with `multiple`     |              | Selects the option with this value (these values) when it changes. `""` or `[]` selects nothing.                            |
-| `defaultValue`  | `string`, `string[]` with `multiple`     |              | The selection at first, when `value` is left out.                                                                           |
-| `onValueChange` | `(value) => void`                        |              | Called after the user chooses, removes or clears a value, with the new value. Typing never calls it.                        |
-| `bind:value`    | `Signal<string>`, `Signal<string[]>`     |              | Stands in for `value` and `onValueChange`.                                                                                  |
-| `open`          | `boolean`                                |              | Opens or closes the popup when it changes, in the browser. Server HTML always starts closed.                                |
-| `onOpenChange`  | `(open: boolean) => void`                |              | Called after the popup opens or closes, whatever did it.                                                                    |
-| `bind:open`     | `Signal<boolean>`                        |              | Stands in for `open` and `onOpenChange`.                                                                                    |
-| `multiple`      | `boolean`                                | `false`      | Several values: choosing an option toggles it and the popup stays open. `value` is then an array.                           |
-| `name`          | `string`                                 |              | The name the value is submitted under; with `multiple`, each value is its own entry.                                        |
-| `required`      | `boolean`                                | `false`      | The form needs a value: the browser reports an empty combobox at its input on submit, and the input has `aria-required`.    |
-| `disabled`      | `boolean`                                | `false`      | The input and the buttons are disabled. A disabled `<fieldset>` around it does the same.                                    |
-| `filter`        | `"contains" \| "startsWith" \| "none"`   | `"contains"` | How typing filters the options by their label, ignoring case and accents. `"none"` leaves filtering to you (async options). |
-| `getItemLabel`  | `(value: string) => string \| undefined` |              | Resolves a selected value's label when its option is not mounted (e.g. inside a `VirtualList` or `VirtualGrid`).            |
+| Prop            | Type                                     | Default      |                                                                                                                                       |
+| --------------- | ---------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`         | `string`, `string[]` with `multiple`     |              | Selects the option with this value (these values) when it changes. `""` or `[]` selects nothing.                                      |
+| `defaultValue`  | `string`, `string[]` with `multiple`     |              | The selection at first, when `value` is left out.                                                                                     |
+| `onValueChange` | `(value) => void`                        |              | Called after the user chooses, removes or clears a value, with the new value. Typing never calls it.                                  |
+| `bind:value`    | `Signal<string>`, `Signal<string[]>`     |              | Stands in for `value` and `onValueChange`.                                                                                            |
+| `open`          | `boolean`                                |              | Opens or closes the popup when it changes, in the browser. Server HTML always starts closed.                                          |
+| `onOpenChange`  | `(open: boolean) => void`                |              | Called after the popup opens or closes, whatever did it.                                                                              |
+| `bind:open`     | `Signal<boolean>`                        |              | Stands in for `open` and `onOpenChange`.                                                                                              |
+| `multiple`      | `boolean`                                | `false`      | Several values: choosing an option toggles it and the popup stays open. `value` is then an array.                                     |
+| `name`          | `string`                                 |              | The name the value is submitted under (a single combobox submits `name=""` when empty; with `multiple`, each value is its own entry). |
+| `required`      | `boolean`                                | `false`      | The form needs a value: the browser reports an empty combobox at its input on submit, and the input has `aria-required`.              |
+| `disabled`      | `boolean`                                | `false`      | The input and the buttons are disabled. A disabled `<fieldset>` around it does the same.                                              |
+| `filter`        | `"contains" \| "startsWith" \| "none"`   | `"contains"` | How typing filters the options by their label, ignoring case and accents. `"none"` leaves filtering to you (async options).           |
+| `limit`         | `number`                                 |              | Shows at most this many matching options; a narrower query shows the rest.                                                            |
+| `getItemLabel`  | `(value: string) => string \| undefined` |              | Resolves a selected value's label when its option is not mounted (e.g. inside a `VirtualList` or `VirtualGrid`).                      |
 
 Without `value`, `onValueChange` or `bind:value` the combobox keeps its own state. `Root` passes
 `class`, `style` and other element props to `<lu-combobox>`.
@@ -2715,10 +2713,13 @@ commands and the anchor stay the parts' own, since they connect the parts.
 `Icon`, `ItemIndicator`, `Row`, `Collection` or `Separator`: the top layer and anchor positioning
 replace the first ones, and the theme draws the selected mark from `[aria-selected="true"]`. The
 options are markup, not an `items` array, and filtering compares their labels; `filter="none"`
-hands it to you, as Base UI's `filter={null}`. The chips are rendered by the script from the
-selected options' labels rather than by your components, so a server-rendered page needs no island
-for them. `Label` is a part of its own (Base UI uses `Field.Label`). Arrow keys skip disabled
-options, as in Zag.
+hands it to you, as Base UI's `filter={null}`, and `limit` caps visible matches. The chips are
+rendered by the script from the selected options' labels rather than by your components, so a
+server-rendered page needs no island for them. `Label` is a part of its own (Base UI uses
+`Field.Label`). Arrow keys skip disabled options, as in Zag. No `autoHighlight` (see
+[Autocomplete](autocomplete.md) for free-text `autoHighlight` and `inline`), controlled
+`inputValue`, `itemToStringLabel` (use `label` on `Item` or `getItemLabel` for virtualized lists),
+`actionsRef`, or `render` props.
 
 ## Example
 
@@ -3742,6 +3743,15 @@ its triggers point at (see [Ids](README.md#ids)), and `command` and `commandfor`
 - **`Title`** and **`Description`**: the popup's `aria-labelledby` and `aria-describedby` point at
   the ones it renders, and only those; in an island they follow parts that appear or go away. A
   dialog without a `Title` needs an `aria-label` on `Popup`.
+
+**Differences from Base UI's Dialog.** One component covers both Dialog and AlertDialog through
+`role="alertdialog"` on `Dialog.Root`. No `Portal`, `Backdrop`, or `Viewport` parts: native
+`<dialog>` renders in the browser's top layer, where `::backdrop` styles the layer behind it.
+Dialogs are always modal (`showModal()`), `closedby` (`"any"`, `"closerequest"`, `"none"`)
+controls Escape and outside-click dismissal, and native `autofocus` controls initial focus; there
+are no `modal`, `disablePointerDismissal`, `initialFocus`, `finalFocus`, `actionsRef`, detached
+trigger `handle`/`payload`, `onOpenChangeComplete`, or `render` props (use `on:close` and
+`event.currentTarget.returnValue` on `Dialog.Popup`).
 
 ## Example
 
@@ -5431,6 +5441,7 @@ go inside a `Popup`, radio items inside a `RadioGroup`.
 | `open`         | `boolean`                 |         | Opens or closes the menu when it changes, in the browser. Server HTML always starts closed: a popover opens only from its trigger or script. |
 | `onOpenChange` | `(open: boolean) => void` |         | Called after the menu opens or closes, whatever did it: the trigger, a key, a click outside, an item that ran, `open`.                       |
 | `bind:open`    | `Signal<boolean>`         |         | Stands in for `open` and `onOpenChange`: the signal opens and closes the menu, and follows it.                                               |
+| `loopFocus`    | `boolean`                 | `true`  | Arrow keys wrap from the last item to the first and back; set `false` to stop at the ends.                                                   |
 
 Without `open`, `onOpenChange` or `bind:open` the menu keeps its own state. A menu opened from the
 server HTML before its island hydrated stays open, and `onOpenChange(true)` tells the signal.
@@ -5514,12 +5525,14 @@ stay the parts' own. Your `style` is kept, after the anchor's.
   renders; without one, give the group an `aria-label`.
 - **`Separator`**: a horizontal rule between items; `aria-orientation` passes through.
 
-**Differences from Base UI's Menu.** No `Portal`, `Positioner`, `Backdrop` or `Arrow`: the top
+**Differences from Base UI's Menu.** No `Portal`, `Positioner`, `Backdrop`, or `Arrow`: the top
 layer and anchor positioning replace them, and the placement props go on `Popup`. The menu is not
 modal: the page keeps scrolling (the popup follows its trigger), and a press outside closes the
 menu and reaches what it lands on. Items render buttons, so they run with Enter and Space without
 the script. There are no indicator parts: style `[aria-checked="true"]`. Submenus open on hover
-after 100 ms, which no prop changes, and the root trigger does not open on hover.
+after 100 ms, which no prop changes, and the root trigger does not open on hover. No `modal`,
+`openOnHover`, `closeParentOnClick`, detached trigger `handle`/`payload`, `actionsRef`, or `render`
+props (`loopFocus` is supported on `Menu.Root` and `Menu.SubmenuRoot`).
 
 ## Example
 
@@ -6316,14 +6329,14 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 </NumberField.Root>
 ```
 
-| Part        | Renders                                                                                                                           |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `Root`      | `<lu-number-field>` with the range and format as attributes, and an `<input type="hidden">` that submits the number with `format` |
-| `ScrubArea` | `<span data-scrub>`: dragging across it steps the number (usually around the label)                                               |
-| `Group`     | `<div>` around the input and the buttons                                                                                          |
-| `Input`     | `<input type="number" inputmode min max step>`, or with `format` `<input type="text" role="spinbutton" aria-value…>`              |
-| `Increment` | `<button type="button" tabindex="-1" aria-label="Increase" aria-controls="…">`, disabled at `max`                                 |
-| `Decrement` | `<button type="button" tabindex="-1" aria-label="Decrease" aria-controls="…">`, disabled at `min`                                 |
+| Part        | Renders                                                                                                                                                                                            |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Root`      | `<lu-number-field>` with the range and format as attributes, and an `<input type="hidden">` (or visually hidden `<input type="number">` with `format` + `allowOutOfRange`) that submits the number |
+| `ScrubArea` | `<span data-scrub>`: dragging across it steps the number (usually around the label)                                                                                                                |
+| `Group`     | `<div>` around the input and the buttons                                                                                                                                                           |
+| `Input`     | `<input type="number" inputmode min max step>`, or with `format` `<input type="text" role="spinbutton" aria-value…>`                                                                               |
+| `Increment` | `<button type="button" tabindex="-1" aria-label="Increase" aria-controls="…">`, disabled at `max`                                                                                                  |
+| `Decrement` | `<button type="button" tabindex="-1" aria-label="Decrease" aria-controls="…">`, disabled at `min`                                                                                                  |
 
 Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Root's `id`, or an
 `aria-label` on the `Input`.
@@ -6368,9 +6381,11 @@ Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Roo
 
 **Native or formatted.** A native number input cannot show grouping, a currency or a percentage,
 and reads a typed number in the browser's own way, so a formatted field is a text field with the
-spinbutton role, and the number it submits sits in a hidden input. The native input is the default
-because it needs no JavaScript: typing, the arrow keys, `min`, `max` and `step` validation and the
-form value are the browser's.
+spinbutton role, and the number it submits sits in a hidden input — or, when `allowOutOfRange` is
+also set, a visually hidden `<input type="number" min max step="any">` so the browser's native
+range validation (`rangeUnderflow`, `rangeOverflow`) and localized messages still apply. The native
+input is the default because it needs no JavaScript: typing, the arrow keys, `min`, `max` and
+`step` validation and the form value are the browser's.
 
 With `snapOnStep`, each kind of step snaps to its own size: Shift steps 37 up to 40, Alt steps
 1.37 up to 1.4. A native field (no `format`) validates the value against `step` without
@@ -7129,6 +7144,13 @@ at (see [Ids](README.md#ids)), and `popover` and `popovertarget` stay the parts'
   script once it runs.
 - **`Popup`**: native events work as on any popover: `on:toggle` and `on:beforetoggle`. A popup
   without a `Title` needs an `aria-label`.
+
+**Differences from Base UI's Popover.** No `Portal`, `Positioner`, `Backdrop`, `Viewport`, or
+`Arrow` parts: the top layer and CSS anchor positioning replace them, and placement props (`side`,
+`align`, `sideOffset`, `alignOffset`) sit directly on `Popup`. Style a modal popover's backdrop
+through `::backdrop`, and any arrow pointer with a CSS pseudo-element matching `data-side`. There
+are no detached triggers (`handle`/`payload`), `actionsRef`, `initialFocus`, `finalFocus`,
+`onOpenChangeComplete`, or `render` props.
 
 ## Example
 
@@ -8029,11 +8051,11 @@ data-label>`), which typeahead matches: so `option.text`, and `<selectedcontent>
 pattern because it works without JavaScript, carries forms, autofill, validation and the mobile
 pickers, and needs no script. So it has no `open`, `onOpenChange` or `modal` (the platform fires no
 event when the picker opens; style `:open` instead), no `Label` (use `<label for>`), no `multiple`
-(use [Combobox](combobox.md) with `multiple`), no `alignItemWithTrigger` (the picker opens below the
-control and flips), no `Portal`, `Positioner`, `Popup`, `List`, `Icon`, `ItemText`,
-`ItemIndicator`, `GroupLabel`, `Arrow` or scroll arrows (the picker, `::picker-icon` and
-`option::checkmark` are the platform's), and Enter does not open it (Space and the arrows do, as on
-any select).
+or built-in filtering (use [Combobox](combobox.md)), no `alignItemWithTrigger` (the picker opens
+below the control and flips), no `items`, `itemToStringLabel`, `highlightItemOnHover`, `actionsRef`,
+or `render` props, no `Portal`, `Positioner`, `Popup`, `List`, `Icon`, `ItemText`, `ItemIndicator`,
+`GroupLabel`, `Arrow` or scroll arrows (the picker, `::picker-icon` and `option::checkmark` are the
+platform's), and Enter does not open it (Space and the arrows do, as on any select).
 
 ## Example
 
@@ -9409,6 +9431,14 @@ handlers, `ref`) and passes them through. Your props override the defaults (`rol
   button, Escape, a swipe, its timer); a managed toast handles it through its manager.
 - **`Close`**: name it, with text or `aria-label`.
 
+**Differences from Base UI's Toast.** Each toast is a live region (`role="status"` or
+`role="alert"` for `priority="high"`) rather than a non-modal dialog, and `Toast.Root` also renders
+plain objects in server HTML without a manager or island. No `Portal` or `Positioner` parts:
+`<lu-toast-viewport>` renders in the top layer (`popover="manual"`). No generic `data` payload on
+toast objects, collapsed stacked-deck expansion (`expanded`), or `render` prop; `actionProps`
+forwards only `children`, `onClick`, `class`, `disabled`, and `aria-*` so untrusted notification
+payloads cannot inject arbitrary button attributes.
+
 ## Example
 
 In an island, a button and the toasts it adds, styled by the default theme:
@@ -10031,7 +10061,7 @@ trigger an `aria-label` (Base UI asks the same).
 | `open`                  | `boolean`                 |         | Opens or closes the tip when it changes, in the browser.                                                                                                                                             |
 | `onOpenChange`          | `(open: boolean) => void` |         | Called after the tip opens or closes, whatever did it: hover, focus, Escape, `open`.                                                                                                                 |
 | `bind:open`             | `Signal<boolean>`         |         | Stands in for `open` and `onOpenChange`.                                                                                                                                                             |
-| `disabled`              | `boolean`                 | `false` | Hover and focus do not open the tip; `open` still does.                                                                                                                                              |
+| `disabled`              | `boolean`                 | `false` | Hover and focus do not open the tip, and turning it on closes an open tip.                                                                                                                           |
 | `disableHoverablePopup` | `boolean`                 | `false` | Closes the tip as soon as the pointer leaves the trigger, instead of letting it move onto the tip. WCAG 1.4.13 asks for hoverable content: use it only for tips that cover something the user needs. |
 
 ### Tooltip.Trigger
@@ -10051,6 +10081,14 @@ These props reach the client script as attributes of the trigger: `data-delay`,
 
 The placement props of [Popover.Popup](popover.md#popoverpopup): `side` (default `"top"`),
 `align`, `sideOffset` and `alignOffset`.
+
+**Differences from Base UI's Tooltip.** No `Provider` part: the 400 ms group warm window is built
+into the shared client script across all tooltips on the page. No `Portal`, `Positioner`,
+`Viewport`, or `Arrow` parts: `popover="hint"` (falling back to `"manual"`) and CSS anchor
+positioning replace them, with placement props on `Popup`. The tooltip always describes its
+trigger via `aria-describedby` in server HTML (the WAI-ARIA tooltip pattern) so screen readers
+announce it without hovering. No `trackCursorAxis`, detached trigger `handle`/`payload`,
+`actionsRef`, `onOpenChangeComplete`, or `render` props.
 
 ## Example
 

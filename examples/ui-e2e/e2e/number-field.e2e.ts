@@ -207,6 +207,34 @@ test.describe("Number Field", () => {
     await page.getByRole("button", { name: "Apply" }).click();
     await expect(page).toHaveURL(/price=1234\.5&/);
   });
+
+  test("formatted with allowOutOfRange validates min and max natively through Field", async ({
+    page,
+  }) => {
+    await ready(page);
+    const budget = field(page, "Budget");
+    await budget.selectText();
+    await page.keyboard.type("150");
+    await page.keyboard.press("Tab");
+    await expect(budget).toHaveValue("$150.00");
+    await expect(budget).toHaveAttribute("aria-invalid", "true");
+    const error = budget.locator("xpath=ancestor::lu-field").locator("output");
+    await expect(error).toBeVisible();
+    await expect(error).not.toHaveText("");
+    // Submit is blocked and focuses the visible spinbutton, not the hidden proxy input.
+    await page.getByRole("button", { name: "Apply" }).click();
+    await expect(budget).toBeFocused();
+    await expect(page).toHaveURL(/\/number-field$/);
+    // An in-range number clears the error and allows submission.
+    await budget.selectText();
+    await page.keyboard.type("75");
+    await page.keyboard.press("Tab");
+    await expect(budget).toHaveValue("$75.00");
+    await expect(budget).not.toHaveAttribute("aria-invalid", "true");
+    await expect(error).toBeHidden();
+    await page.getByRole("button", { name: "Apply" }).click();
+    await expect(page).toHaveURL(/\/number-field\?quantity=1&price=1234\.5&discount=0\.25$/);
+  });
 });
 
 test.describe("in an island", () => {

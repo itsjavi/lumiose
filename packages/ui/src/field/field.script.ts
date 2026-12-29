@@ -143,14 +143,20 @@ function render(field: HTMLElement): void {
   const targets = new Map<HTMLElement, boolean>();
   for (const control of all) {
     const bad = (invalid !== undefined && !control.validity.valid) || fromServer;
-    // A radio or checkbox group is described and marked as one; lu-combobox through its input.
+    // A radio or checkbox group is described and marked as one; lu-combobox and a formatted
+    // NumberField's validation proxy through their visible input.
     const group = control.closest<HTMLElement>("[role=radiogroup], [role=group]");
     const target =
       control.localName === "lu-combobox"
         ? (control.querySelector<HTMLElement>("input[role=combobox]") ?? control)
-        : group && fieldOf(group) === field
-          ? group
-          : control;
+        : control.hasAttribute("data-value-input")
+          ? (control
+              .closest("lu-number-field")
+              ?.querySelector<HTMLElement>("input:not([type=hidden]):not([data-value-input])") ??
+            control)
+          : group && fieldOf(group) === field
+            ? group
+            : control;
     targets.set(target, (targets.get(target) ?? false) || bad);
   }
   for (const [target, bad] of targets) {
@@ -273,11 +279,16 @@ const handled = (control: Element) => {
   return field !== null && shows(field, control as Control);
 };
 
-/** The control focus goes to: lu-combobox's input, or the control. */
+/** The control focus goes to: lu-combobox's or NumberField's visible input, or the control. */
 const focusTarget = (control: Element) =>
   control.localName === "lu-combobox"
     ? (control.querySelector<HTMLElement>("input[role=combobox]") ?? (control as HTMLElement))
-    : (control as HTMLElement);
+    : control.hasAttribute("data-value-input")
+      ? (control
+          .closest("lu-number-field")
+          ?.querySelector<HTMLElement>("input:not([type=hidden]):not([data-value-input])") ??
+        (control as HTMLElement))
+      : (control as HTMLElement);
 
 const firstInvalid = (form: HTMLFormElement) =>
   [...(formElements(form) as unknown as Control[])].find(
@@ -339,9 +350,18 @@ on("focusout", (event) => {
   meet(field);
   touched.add(control);
   const mode = field.getAttribute("validation-mode") ?? "onSubmit";
-  if (mode === "onSubmit" || control.validity?.valid !== false) return;
+  if (mode === "onSubmit") return;
+  const proxy =
+    control.closest("lu-number-field")?.querySelector<Control>("input[data-value-input]") ?? null;
+  const bad =
+    control.validity?.valid === false
+      ? control
+      : proxy && proxy.validity?.valid === false
+        ? proxy
+        : undefined;
+  if (!bad) return;
   // A missing value waits until the field was edited, as in Base UI.
-  if (control.validity.valueMissing && !edited.has(control)) return;
+  if (bad.validity.valueMissing && !edited.has(control)) return;
   shown.add(field);
   render(field);
 });

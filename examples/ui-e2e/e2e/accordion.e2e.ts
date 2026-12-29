@@ -1,9 +1,17 @@
 // Accordion (TASK-370): native <details> items in one exclusive group (or several open), headings
-// and labelled regions, the APG Accordion keys of <lu-accordion> (arrows, Home, End, looping,
-// orientation, right-to-left, disabled triggers skipped), find-in-page, the sync with a signal in
-// an island, and WCAG 2.2 AA with the default theme.
+// and labelled regions, Tab/Shift+Tab and Enter/Space (no arrow-key roving focus, matching APG and
+// Base UI 1.6), find-in-page, the sync with a signal in an island, and WCAG 2.2 AA with the
+// default theme.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { axe, clipped, focusRing, SCHEMES, smallTargets, TEXT_SPACING } from "./a11y.ts";
+import {
+  axe,
+  clipped,
+  focusRing,
+  lastNavLink,
+  SCHEMES,
+  smallTargets,
+  TEXT_SPACING,
+} from "./a11y.ts";
 
 const root = (page: Page, id: string) => page.getByTestId(id);
 const trigger = (scope: Locator, name: string) =>
@@ -60,61 +68,38 @@ test("triggers hold headings; panels are regions labelled by their trigger", asy
 });
 
 test.describe("keyboard contract (APG Accordion)", () => {
-  test("Down, Up, Home and End move between triggers, skip disabled ones and loop", async ({
+  test("Tab and Shift+Tab move between enabled triggers and open panel content; Enter and Space toggle", async ({
     page,
   }) => {
     await page.goto("/accordion");
     const single = root(page, "single");
     await trigger(single, "Shipping").focus();
-    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Tab");
     await expect(trigger(single, "Returns")).toBeFocused();
-    await page.keyboard.press("ArrowDown");
+    // Tab moves into an open panel's focusable content, then skips the disabled trigger.
+    await page.keyboard.press("Tab");
+    await expect(single.getByRole("link", { name: "Policy" })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(trigger(single, "Contact")).toBeFocused();
-    await page.keyboard.press("ArrowDown");
-    await expect(trigger(single, "Shipping")).toBeFocused();
-    await page.keyboard.press("ArrowUp");
-    await expect(trigger(single, "Contact")).toBeFocused();
-    await page.keyboard.press("Home");
-    await expect(trigger(single, "Shipping")).toBeFocused();
-    await page.keyboard.press("End");
-    await expect(trigger(single, "Contact")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(single.getByRole("link", { name: "Policy" })).toBeFocused();
+    await page.keyboard.press("Tab");
     // Enter and Space toggle the focused item.
     await page.keyboard.press("Enter");
     expect(await opened(single)).toEqual(["Contact"]);
     await page.keyboard.press(" ");
     expect(await opened(single)).toEqual([]);
-    // Tab goes from trigger to trigger, and into an open panel's content.
-    await page.keyboard.press("Home");
-    await page.keyboard.press("Tab");
-    await expect(trigger(single, "Returns")).toBeFocused();
   });
 
-  test("without looping, the arrows stop at the ends", async ({ page }) => {
+  test("arrow keys, Home, and End do not hijack focus between triggers", async ({ page }) => {
     await page.goto("/accordion");
-    const multiple = root(page, "multiple");
-    await trigger(multiple, "Third").focus();
-    await page.keyboard.press("ArrowDown");
-    await expect(trigger(multiple, "Third")).toBeFocused();
-    await page.keyboard.press("Home");
-    await page.keyboard.press("ArrowUp");
-    await expect(trigger(multiple, "First")).toBeFocused();
-  });
-
-  test("horizontal: Right and Left move, swapped in right-to-left; Down does not", async ({
-    page,
-  }) => {
-    await page.goto("/accordion");
-    const horizontal = root(page, "horizontal");
-    await trigger(horizontal, "Left").focus();
-    await page.keyboard.press("ArrowDown");
-    await expect(trigger(horizontal, "Left")).toBeFocused();
-    await page.keyboard.press("ArrowRight");
-    await expect(trigger(horizontal, "Right")).toBeFocused();
-    await page.keyboard.press("ArrowLeft");
-    await expect(trigger(horizontal, "Left")).toBeFocused();
-    await horizontal.evaluate((element) => element.setAttribute("dir", "rtl"));
-    await page.keyboard.press("ArrowLeft");
-    await expect(trigger(horizontal, "Right")).toBeFocused();
+    const single = root(page, "single");
+    const shipping = trigger(single, "Shipping");
+    await shipping.focus();
+    for (const key of ["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft", "Home", "End"]) {
+      await page.keyboard.press(key);
+      await expect(shipping).toBeFocused();
+    }
   });
 });
 
@@ -169,8 +154,8 @@ test.describe("WCAG 2.2 AA with the default theme (doc-9 section 17)", () => {
     page,
   }) => {
     await page.goto("/accordion");
-    await trigger(root(page, "single"), "Shipping").focus();
-    await page.keyboard.press("ArrowDown");
+    await lastNavLink(page).focus();
+    await page.keyboard.press("Tab");
     expect(await focusRing(page)).toBe("2px solid");
     expect(await smallTargets(page.locator("main"))).toEqual([]);
   });

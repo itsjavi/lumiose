@@ -21,14 +21,14 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 </NumberField.Root>
 ```
 
-| Part        | Renders                                                                                                                           |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `Root`      | `<lu-number-field>` with the range and format as attributes, and an `<input type="hidden">` that submits the number with `format` |
-| `ScrubArea` | `<span data-scrub>`: dragging across it steps the number (usually around the label)                                               |
-| `Group`     | `<div>` around the input and the buttons                                                                                          |
-| `Input`     | `<input type="number" inputmode min max step>`, or with `format` `<input type="text" role="spinbutton" aria-value…>`              |
-| `Increment` | `<button type="button" tabindex="-1" aria-label="Increase" aria-controls="…">`, disabled at `max`                                 |
-| `Decrement` | `<button type="button" tabindex="-1" aria-label="Decrease" aria-controls="…">`, disabled at `min`                                 |
+| Part        | Renders                                                                                                                                                                                            |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Root`      | `<lu-number-field>` with the range and format as attributes, and an `<input type="hidden">` (or visually hidden `<input type="number">` with `format` + `allowOutOfRange`) that submits the number |
+| `ScrubArea` | `<span data-scrub>`: dragging across it steps the number (usually around the label)                                                                                                                |
+| `Group`     | `<div>` around the input and the buttons                                                                                                                                                           |
+| `Input`     | `<input type="number" inputmode min max step>`, or with `format` `<input type="text" role="spinbutton" aria-value…>`                                                                               |
+| `Increment` | `<button type="button" tabindex="-1" aria-label="Increase" aria-controls="…">`, disabled at `max`                                                                                                  |
+| `Decrement` | `<button type="button" tabindex="-1" aria-label="Decrease" aria-controls="…">`, disabled at `min`                                                                                                  |
 
 Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Root's `id`, or an
 `aria-label` on the `Input`.
@@ -73,9 +73,11 @@ Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Roo
 
 **Native or formatted.** A native number input cannot show grouping, a currency or a percentage,
 and reads a typed number in the browser's own way, so a formatted field is a text field with the
-spinbutton role, and the number it submits sits in a hidden input. The native input is the default
-because it needs no JavaScript: typing, the arrow keys, `min`, `max` and `step` validation and the
-form value are the browser's.
+spinbutton role, and the number it submits sits in a hidden input — or, when `allowOutOfRange` is
+also set, a visually hidden `<input type="number" min max step="any">` so the browser's native
+range validation (`rangeUnderflow`, `rangeOverflow`) and localized messages still apply. The native
+input is the default because it needs no JavaScript: typing, the arrow keys, `min`, `max` and
+`step` validation and the form value are the browser's.
 
 With `snapOnStep`, each kind of step snaps to its own size: Shift steps 37 up to 40, Alt steps
 1.37 up to 1.4. A native field (no `format`) validates the value against `step` without

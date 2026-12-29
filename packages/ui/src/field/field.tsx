@@ -226,6 +226,12 @@ function Root({
     if (control.type === "radio") {
       return radiosOf(control).find((radio) => radio.checked)?.value ?? "";
     }
+    if ((control as Element).hasAttribute?.("data-value-input")) {
+      const visible = (control as Element)
+        .closest?.("lu-number-field")
+        ?.querySelector<HTMLInputElement>("input:not([type=hidden]):not([data-value-input])");
+      if (visible) return visible.value;
+    }
     return toggles(control) ? control.checked! : (control.value ?? null);
   };
   const setValidity = (control: HTMLInputElement, message: string): HTMLInputElement => {
@@ -252,12 +258,19 @@ function Root({
   const snapshot = (target: EventTarget | null) => {
     const control = target as Partial<HTMLInputElement> | null;
     if (!control?.validity || fieldOf(control as Element) !== host()) return;
+    const proxy = control.validity.valid
+      ? ((control as Element)
+          .closest?.("lu-number-field")
+          ?.querySelector<HTMLInputElement>("input[data-value-input]") ?? null)
+      : null;
     const subject =
       control.type === "radio"
         ? (radiosOf(control).find((radio) => !radio.validity.valid) ??
           radiosOf(control).find((radio) => radio.checked) ??
           control)
-        : control;
+        : proxy && !proxy.validity.valid
+          ? proxy
+          : control;
     const state = subject.validity!;
     const error = subject.validationMessage ?? "";
     checked.set({

@@ -273,11 +273,27 @@ function Root({
           onValueCommitted?.(element()?.value ?? null);
         })}
       >
-        <input
-          type="hidden"
-          form={form}
-          value={untrack(() => (format && current() !== null ? String(current()) : undefined))}
-        />
+        {format && allowOutOfRange ? (
+          <input
+            type="number"
+            data-value-input=""
+            tabindex={-1}
+            aria-hidden="true"
+            form={form}
+            min={min}
+            max={max}
+            step="any"
+            disabled={context.disabled() || undefined}
+            readonly={readOnly || undefined}
+            value={untrack(() => (current() !== null ? String(current()) : undefined))}
+          />
+        ) : (
+          <input
+            type="hidden"
+            form={form}
+            value={untrack(() => (format && current() !== null ? String(current()) : undefined))}
+          />
+        )}
         {children}
       </lu-number-field>
     </NumberFieldContext>

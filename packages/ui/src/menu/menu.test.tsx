@@ -175,6 +175,27 @@ describe("Menu on the server", () => {
     expect(new Set(anchors).size).toBe(2);
   });
 
+  it('emits data-loop-focus="false" only when loopFocus is false', async () => {
+    const html = await renderToString(() => (
+      <Menu.Root loopFocus={false}>
+        <Menu.Trigger>Edit</Menu.Trigger>
+        <Menu.Popup>
+          <Menu.SubmenuRoot loopFocus={false}>
+            <Menu.SubmenuTrigger>Share</Menu.SubmenuTrigger>
+            <Menu.Popup>
+              <Menu.Item>Email</Menu.Item>
+            </Menu.Popup>
+          </Menu.SubmenuRoot>
+        </Menu.Popup>
+      </Menu.Root>
+    ));
+    const menus = all(html, "lu-menu");
+    expect(menus[0]!["data-loop-focus"]).toBe("false");
+    expect(menus[1]!["data-loop-focus"]).toBe("false");
+    const defaultHtml = await renderToString(() => <Actions />);
+    expect(all(defaultHtml, "lu-menu")[0]).not.toHaveProperty("data-loop-focus");
+  });
+
   it("throws when a part is outside its root or group", async () => {
     await expect(renderToString(() => <Menu.Item>Lost</Menu.Item>)).rejects.toThrow(
       "Menu parts must be inside <Menu.Root>.",

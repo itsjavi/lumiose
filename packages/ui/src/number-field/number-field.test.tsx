@@ -106,6 +106,43 @@ describe("NumberField on the server", () => {
     });
   });
 
+  it("renders a visually hidden number input for constraint validation with format and allowOutOfRange", async () => {
+    const html = await renderToString(() => (
+      <NumberField.Root
+        name="budget"
+        defaultValue={50}
+        min={0}
+        max={100}
+        format={{ style: "currency", currency: "USD" }}
+        locale="en-US"
+        allowOutOfRange
+        required
+      >
+        <NumberField.Input aria-label="Budget" />
+      </NumberField.Root>
+    ));
+    const [proxy, input] = inputs(html);
+    expect(proxy).toEqual({
+      type: "number",
+      "data-value-input": "",
+      tabindex: "-1",
+      "aria-hidden": "true",
+      min: "0",
+      max: "100",
+      step: "any",
+      value: "50",
+    });
+    expect(proxy).not.toHaveProperty("name");
+    expect(proxy).not.toHaveProperty("required");
+    expect(input).toMatchObject({
+      type: "text",
+      role: "spinbutton",
+      name: "budget",
+      required: "",
+      value: "$50.00",
+    });
+  });
+
   it("shows a keyboard with a minus sign where negative numbers are allowed (TASK-440, M36)", async () => {
     expect((await minInput()).inputmode).toBe("text");
     expect((await minInput(-10)).inputmode).toBe("text");

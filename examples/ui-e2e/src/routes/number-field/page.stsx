@@ -100,6 +100,25 @@ export default function NumberFieldPage() {
               <NumberField.Increment>+</NumberField.Increment>
             </NumberField.Group>
           </NumberField.Root>
+          <Field.Root validationMode="onBlur" class="lu-field">
+            <Field.Label>Budget</Field.Label>
+            <NumberField.Root
+              defaultValue={50}
+              min={0}
+              max={100}
+              format={{ style: "currency", currency: "USD" }}
+              locale="en-US"
+              allowOutOfRange
+              class="lu-number-field"
+            >
+              <NumberField.Group>
+                <NumberField.Decrement>−</NumberField.Decrement>
+                <NumberField.Input />
+                <NumberField.Increment>+</NumberField.Increment>
+              </NumberField.Group>
+            </NumberField.Root>
+            <Field.Error />
+          </Field.Root>
         </section>
 
         <footer>

@@ -88,7 +88,7 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 | [Radio Group](radio-group.md)         | Available: native radios in a radiogroup fieldset                                         |
 | [Switch](switch.md)                   | Available: native checkbox with the switch role                                           |
 | [Collapsible](collapsible.md)         | Available: native `<details>`, works without JavaScript                                   |
-| [Accordion](accordion.md)             | Available: native `<details>` items, `<lu-accordion>` adds the keys                       |
+| [Accordion](accordion.md)             | Available: native `<details>` items, `<lu-accordion>` adds animation hooks                |
 | [Toast](toast.md)                     | Available: server-rendered or from a manager, `<lu-toast-viewport>` times and closes them |
 | [Alert](alert.md)                     | Available: persistent inline status banner (`status`, `alert`, or `note`), no script      |
 | [Spinner](spinner.md)                 | Available: inline loading indicator (`role="status"`), localized default label, no script |

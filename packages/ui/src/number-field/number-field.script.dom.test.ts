@@ -246,3 +246,40 @@ it("steps accurately with scientific-notation step sizes such as 1e-7", async ()
   key("ArrowUp");
   expect(field.value).toBe(2e-7);
 });
+
+it("keeps a formatted allow-out-of-range value on the proxy number input for native range validation", async () => {
+  document.body.innerHTML = `<form><lu-number-field min="0" max="20" allow-out-of-range format='{"style":"currency","currency":"USD"}' locale="en-US"><input type="number" data-value-input="" tabindex="-1" aria-hidden="true" min="0" max="20" step="any" value="5"><input type="text" role="spinbutton" name="budget" value="$5.00"></lu-number-field></form>`;
+  const field = document.querySelector("lu-number-field") as NumberFieldElement;
+  const visible = field.input!;
+  const proxy = field.hiddenInput!;
+  await settle();
+
+  expect(visible.hasAttribute("name")).toBe(false);
+  expect(proxy.name).toBe("budget");
+  expect(proxy.validity.valid).toBe(true);
+
+  visible.value = "99";
+  visible.dispatchEvent(new Event("input", { bubbles: true }));
+  visible.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  expect(visible.value).toBe("$99.00");
+  expect(proxy.value).toBe("99");
+  expect(proxy.validity.rangeOverflow).toBe(true);
+  expect(proxy.validity.valid).toBe(false);
+
+  visible.value = "-5";
+  visible.dispatchEvent(new Event("input", { bubbles: true }));
+  visible.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  expect(proxy.value).toBe("-5");
+  expect(proxy.validity.rangeUnderflow).toBe(true);
+  expect(proxy.validity.valid).toBe(false);
+
+  // If browser validation focuses the proxy input, typing or arrow keys hand focus back to the
+  // visible spinbutton.
+  proxy.focus();
+  proxy.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true }),
+  );
+  expect(document.activeElement).toBe(visible);
+  expect(field.value).toBe(0);
+  expect(proxy.validity.valid).toBe(true);
+});

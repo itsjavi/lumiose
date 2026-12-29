@@ -54,21 +54,22 @@ parts go next to it in a `Popup`, never inside the listbox.
 
 ### Combobox.Root
 
-| Prop            | Type                                     | Default      |                                                                                                                             |
-| --------------- | ---------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `value`         | `string`, `string[]` with `multiple`     |              | Selects the option with this value (these values) when it changes. `""` or `[]` selects nothing.                            |
-| `defaultValue`  | `string`, `string[]` with `multiple`     |              | The selection at first, when `value` is left out.                                                                           |
-| `onValueChange` | `(value) => void`                        |              | Called after the user chooses, removes or clears a value, with the new value. Typing never calls it.                        |
-| `bind:value`    | `Signal<string>`, `Signal<string[]>`     |              | Stands in for `value` and `onValueChange`.                                                                                  |
-| `open`          | `boolean`                                |              | Opens or closes the popup when it changes, in the browser. Server HTML always starts closed.                                |
-| `onOpenChange`  | `(open: boolean) => void`                |              | Called after the popup opens or closes, whatever did it.                                                                    |
-| `bind:open`     | `Signal<boolean>`                        |              | Stands in for `open` and `onOpenChange`.                                                                                    |
-| `multiple`      | `boolean`                                | `false`      | Several values: choosing an option toggles it and the popup stays open. `value` is then an array.                           |
-| `name`          | `string`                                 |              | The name the value is submitted under; with `multiple`, each value is its own entry.                                        |
-| `required`      | `boolean`                                | `false`      | The form needs a value: the browser reports an empty combobox at its input on submit, and the input has `aria-required`.    |
-| `disabled`      | `boolean`                                | `false`      | The input and the buttons are disabled. A disabled `<fieldset>` around it does the same.                                    |
-| `filter`        | `"contains" \| "startsWith" \| "none"`   | `"contains"` | How typing filters the options by their label, ignoring case and accents. `"none"` leaves filtering to you (async options). |
-| `getItemLabel`  | `(value: string) => string \| undefined` |              | Resolves a selected value's label when its option is not mounted (e.g. inside a `VirtualList` or `VirtualGrid`).            |
+| Prop            | Type                                     | Default      |                                                                                                                                       |
+| --------------- | ---------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`         | `string`, `string[]` with `multiple`     |              | Selects the option with this value (these values) when it changes. `""` or `[]` selects nothing.                                      |
+| `defaultValue`  | `string`, `string[]` with `multiple`     |              | The selection at first, when `value` is left out.                                                                                     |
+| `onValueChange` | `(value) => void`                        |              | Called after the user chooses, removes or clears a value, with the new value. Typing never calls it.                                  |
+| `bind:value`    | `Signal<string>`, `Signal<string[]>`     |              | Stands in for `value` and `onValueChange`.                                                                                            |
+| `open`          | `boolean`                                |              | Opens or closes the popup when it changes, in the browser. Server HTML always starts closed.                                          |
+| `onOpenChange`  | `(open: boolean) => void`                |              | Called after the popup opens or closes, whatever did it.                                                                              |
+| `bind:open`     | `Signal<boolean>`                        |              | Stands in for `open` and `onOpenChange`.                                                                                              |
+| `multiple`      | `boolean`                                | `false`      | Several values: choosing an option toggles it and the popup stays open. `value` is then an array.                                     |
+| `name`          | `string`                                 |              | The name the value is submitted under (a single combobox submits `name=""` when empty; with `multiple`, each value is its own entry). |
+| `required`      | `boolean`                                | `false`      | The form needs a value: the browser reports an empty combobox at its input on submit, and the input has `aria-required`.              |
+| `disabled`      | `boolean`                                | `false`      | The input and the buttons are disabled. A disabled `<fieldset>` around it does the same.                                              |
+| `filter`        | `"contains" \| "startsWith" \| "none"`   | `"contains"` | How typing filters the options by their label, ignoring case and accents. `"none"` leaves filtering to you (async options).           |
+| `limit`         | `number`                                 |              | Shows at most this many matching options; a narrower query shows the rest.                                                            |
+| `getItemLabel`  | `(value: string) => string \| undefined` |              | Resolves a selected value's label when its option is not mounted (e.g. inside a `VirtualList` or `VirtualGrid`).                      |
 
 Without `value`, `onValueChange` or `bind:value` the combobox keeps its own state. `Root` passes
 `class`, `style` and other element props to `<lu-combobox>`.
@@ -123,10 +124,13 @@ commands and the anchor stay the parts' own, since they connect the parts.
 `Icon`, `ItemIndicator`, `Row`, `Collection` or `Separator`: the top layer and anchor positioning
 replace the first ones, and the theme draws the selected mark from `[aria-selected="true"]`. The
 options are markup, not an `items` array, and filtering compares their labels; `filter="none"`
-hands it to you, as Base UI's `filter={null}`. The chips are rendered by the script from the
-selected options' labels rather than by your components, so a server-rendered page needs no island
-for them. `Label` is a part of its own (Base UI uses `Field.Label`). Arrow keys skip disabled
-options, as in Zag.
+hands it to you, as Base UI's `filter={null}`, and `limit` caps visible matches. The chips are
+rendered by the script from the selected options' labels rather than by your components, so a
+server-rendered page needs no island for them. `Label` is a part of its own (Base UI uses
+`Field.Label`). Arrow keys skip disabled options, as in Zag. No `autoHighlight` (see
+[Autocomplete](autocomplete.md) for free-text `autoHighlight` and `inline`), controlled
+`inputValue`, `itemToStringLabel` (use `label` on `Item` or `getItemLabel` for virtualized lists),
+`actionsRef`, or `render` props.
 
 ## Example
 

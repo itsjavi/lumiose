@@ -69,6 +69,15 @@ its triggers point at (see [Ids](README.md#ids)), and `command` and `commandfor`
   the ones it renders, and only those; in an island they follow parts that appear or go away. A
   dialog without a `Title` needs an `aria-label` on `Popup`.
 
+**Differences from Base UI's Dialog.** One component covers both Dialog and AlertDialog through
+`role="alertdialog"` on `Dialog.Root`. No `Portal`, `Backdrop`, or `Viewport` parts: native
+`<dialog>` renders in the browser's top layer, where `::backdrop` styles the layer behind it.
+Dialogs are always modal (`showModal()`), `closedby` (`"any"`, `"closerequest"`, `"none"`)
+controls Escape and outside-click dismissal, and native `autofocus` controls initial focus; there
+are no `modal`, `disablePointerDismissal`, `initialFocus`, `finalFocus`, `actionsRef`, detached
+trigger `handle`/`payload`, `onOpenChangeComplete`, or `render` props (use `on:close` and
+`event.currentTarget.returnValue` on `Dialog.Popup`).
+
 ## Example
 
 A confirmation in a server-rendered page, with no island, styled by the default theme:

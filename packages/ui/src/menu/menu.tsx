@@ -50,6 +50,8 @@ export interface MenuRootProps {
   open?: boolean;
   /** Called after the menu opens or closes, whatever opened or closed it. */
   onOpenChange?: (open: boolean) => void;
+  /** Arrow keys wrap from the last item to the first and back. Default `true`. */
+  loopFocus?: boolean;
   /** The other parts: a `Trigger` (or `SubmenuTrigger`) and the `Popup`. */
   children?: JSX.Element;
 }
@@ -246,6 +248,7 @@ function menuRoot(props: MenuRootProps, submenu: boolean) {
       <lu-menu
         ref={host}
         role={context.menubar ? "none" : undefined}
+        data-loop-focus={props.loopFocus === false ? "false" : undefined}
         on:openchange={batched((event: CustomEvent<MenuOpenChangeDetail>) =>
           props.onOpenChange?.(event.detail.open),
         )}
