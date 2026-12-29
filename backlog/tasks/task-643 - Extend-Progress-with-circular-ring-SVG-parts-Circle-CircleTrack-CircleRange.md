@@ -7,11 +7,11 @@ status: Done
 assignee:
   - '@agent'
 created_date: '2026-12-29T08:03:21Z'
-updated_date: '2026-12-29T08:49:08Z'
+updated_date: '2026-12-29T09:03:41Z'
 field_updated_at:
   status: '2026-12-29T08:49:08.322Z'
   assignee: '2026-12-29T08:25:11.292Z'
-  content: '2026-12-29T08:49:08.322Z'
+  content: '2026-12-29T09:03:41.247Z'
 labels: []
 milestone: m-18
 dependencies: []
@@ -80,6 +80,8 @@ Apps need circular progress indicators for dashboards, cards, and compact upload
 
 <!-- SECTION:NOTES:BEGIN -->
 Landed on main as commit a76fe733 (cherry-picked cleanly from 5e0d0871). Verified progress unit/dom/types + theme-classes tests (22/22 passed on main), plus full @lumiose/ui test (127 files), typecheck, docs:check, ui-demos.test.ts, cli ui.test.ts, lint, and Playwright e2e/progress.e2e.ts (9/9 passed).
+
+Visual verification in /ui/progress (light, dark, 390px, 0 console errors, 0 horizontal overflow): backlog/assets/task-643-progress-light.png, backlog/assets/task-643-progress-dark.png, backlog/assets/task-643-progress-phone.png
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

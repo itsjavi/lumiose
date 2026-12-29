@@ -5,11 +5,11 @@ status: Done
 assignee:
   - '@agent'
 created_date: '2026-12-29T08:03:29Z'
-updated_date: '2026-12-29T08:52:22Z'
+updated_date: '2026-12-29T09:03:43Z'
 field_updated_at:
   status: '2026-12-29T08:52:22.869Z'
   assignee: '2026-12-29T08:37:23.456Z'
-  content: '2026-12-29T08:52:22.869Z'
+  content: '2026-12-29T09:03:43.229Z'
 labels: []
 milestone: m-18
 dependencies:
@@ -78,6 +78,8 @@ Native date, datetime-local, and time inputs expose inconsistent browser picker 
 
 <!-- SECTION:NOTES:BEGIN -->
 Landed on main as commit 176d5146 (cherry-picked cleanly from 5022fdd7). Verified date-field unit/dom/types + cli ui.test.ts + ui-demos.test.ts + docs:check on main, plus full @lumiose/ui test (129 files, 973 tests), typecheck, lint, oxfmt, and Playwright e2e/date-field.e2e.ts (12/12 passed).
+
+Visual verification in /ui/date-field (light, dark, 390px, 0 console errors, 0 horizontal overflow): backlog/assets/task-646-date-field-light.png, backlog/assets/task-646-date-field-dark.png, backlog/assets/task-646-date-field-phone.png
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

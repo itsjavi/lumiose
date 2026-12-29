@@ -5,11 +5,11 @@ status: Done
 assignee:
   - '@agent'
 created_date: '2026-12-29T08:03:23Z'
-updated_date: '2026-12-29T08:54:50Z'
+updated_date: '2026-12-29T09:03:41Z'
 field_updated_at:
   status: '2026-12-29T08:54:50.428Z'
   assignee: '2026-12-29T08:37:17.688Z'
-  content: '2026-12-29T08:54:50.428Z'
+  content: '2026-12-29T09:03:41.918Z'
 labels: []
 milestone: m-18
 dependencies:
@@ -78,6 +78,8 @@ Copy-to-clipboard flows for API keys, share links, and code blocks frequently br
 
 <!-- SECTION:NOTES:BEGIN -->
 Landed on main via cherry-pick from a18dd681 (cleanly resolved additive conflicts in README.md, theming.md, default.css, and regenerated llms.txt/llms-full.txt and ui:demos). Verified clipboard unit/dom/types + cli ui.test.ts + ui-demos.test.ts + docs:check on main, plus full @lumiose/ui test (129 files, 973 tests), typecheck, lint, oxfmt, and Playwright e2e/clipboard.e2e.ts (11/11 passed).
+
+Visual verification in /ui/clipboard (light, dark, 390px, 0 console errors, 0 horizontal overflow): backlog/assets/task-644-clipboard-light.png, backlog/assets/task-644-clipboard-dark.png, backlog/assets/task-644-clipboard-phone.png
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

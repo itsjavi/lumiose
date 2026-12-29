@@ -5,11 +5,11 @@ status: Done
 assignee:
   - '@agent'
 created_date: '2026-12-29T08:03:26Z'
-updated_date: '2026-12-29T08:57:27Z'
+updated_date: '2026-12-29T09:03:42Z'
 field_updated_at:
   status: '2026-12-29T08:57:27.574Z'
   assignee: '2026-12-29T08:37:20.440Z'
-  content: '2026-12-29T08:57:27.574Z'
+  content: '2026-12-29T09:03:42.573Z'
 labels: []
 milestone: m-18
 dependencies:
@@ -80,6 +80,8 @@ Native <input type="color"> controls render inconsistently across Chrome, Firefo
 
 <!-- SECTION:NOTES:BEGIN -->
 Landed on main via cherry-pick from 9620438b (cleanly resolved additive conflicts in ui-gallery.ts, page.stsx, package.json, size.ts, index.ts, styles.css, and default.css, updated README.md and theming.md, and regenerated llms.txt/llms-full.txt and ui:demos). Verified color-field unit/dom/types + cli ui.test.ts + ui-demos.test.ts + docs:check on main, plus full @lumiose/ui test (129 files, 976 tests), typecheck, lint, oxfmt, and Playwright e2e/color-field.e2e.ts (9/9 passed).
+
+Visual verification in /ui/color-field (light, dark, 390px, 0 console errors, 0 horizontal overflow): backlog/assets/task-645-color-field-light.png, backlog/assets/task-645-color-field-dark.png, backlog/assets/task-645-color-field-phone.png
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
