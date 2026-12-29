@@ -42,6 +42,9 @@ export function Typed() {
         <Combobox.List side="bottom" />
       </Combobox.Root>
       <Combobox.Root multiple onValueChange={(next: string[]) => tags.set(next)} />
+      <Combobox.Root limit={5} />
+      {/* @ts-expect-error: limit is a number */}
+      <Combobox.Root limit="5" />
       {/* @ts-expect-error: a single combobox binds a string signal */}
       <Combobox.Root bind:value={tags} />
       {/* @ts-expect-error: a multiple combobox binds a string[] signal */}

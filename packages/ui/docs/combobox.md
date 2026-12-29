@@ -68,6 +68,7 @@ parts go next to it in a `Popup`, never inside the listbox.
 | `required`      | `boolean`                                | `false`      | The form needs a value: the browser reports an empty combobox at its input on submit, and the input has `aria-required`.    |
 | `disabled`      | `boolean`                                | `false`      | The input and the buttons are disabled. A disabled `<fieldset>` around it does the same.                                    |
 | `filter`        | `"contains" \| "startsWith" \| "none"`   | `"contains"` | How typing filters the options by their label, ignoring case and accents. `"none"` leaves filtering to you (async options). |
+| `limit`         | `number`                                 |              | Shows at most this many matching options; a narrower query shows the rest.                                                  |
 | `getItemLabel`  | `(value: string) => string \| undefined` |              | Resolves a selected value's label when its option is not mounted (e.g. inside a `VirtualList` or `VirtualGrid`).            |
 
 Without `value`, `onValueChange` or `bind:value` the combobox keeps its own state. `Root` passes

@@ -121,6 +121,8 @@ export interface ComboboxRootProps<Multiple extends boolean | undefined = false>
    * ignoring case and accents, or `"none"` to filter them yourself (async options).
    */
   filter?: ComboboxFilter;
+  /** Shows at most this many matching options; a narrower query shows the rest. */
+  limit?: number;
   /**
    * Resolves a selected value's display label when its option is not currently mounted (for
    * example, when scrolled out of a `VirtualList` or `VirtualGrid`).
@@ -216,6 +218,7 @@ function Root<Multiple extends boolean | undefined = false>({
   required,
   disabled,
   filter,
+  limit,
   getItemLabel,
   children,
   ...rest
@@ -286,6 +289,7 @@ function Root<Multiple extends boolean | undefined = false>({
         disabled={context.disabled()}
         multiple={multiple}
         filter={filter}
+        limit={limit}
         on:change={batched(() => {
           const next = host()!.value;
           selected.set(list(next));

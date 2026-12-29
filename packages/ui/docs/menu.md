@@ -63,6 +63,7 @@ go inside a `Popup`, radio items inside a `RadioGroup`.
 | `open`         | `boolean`                 |         | Opens or closes the menu when it changes, in the browser. Server HTML always starts closed: a popover opens only from its trigger or script. |
 | `onOpenChange` | `(open: boolean) => void` |         | Called after the menu opens or closes, whatever did it: the trigger, a key, a click outside, an item that ran, `open`.                       |
 | `bind:open`    | `Signal<boolean>`         |         | Stands in for `open` and `onOpenChange`: the signal opens and closes the menu, and follows it.                                               |
+| `loopFocus`    | `boolean`                 | `true`  | Arrow keys wrap from the last item to the first and back; set `false` to stop at the ends.                                                   |
 
 Without `open`, `onOpenChange` or `bind:open` the menu keeps its own state. A menu opened from the
 server HTML before its island hydrated stays open, and `onOpenChange(true)` tells the signal.

@@ -256,6 +256,35 @@ describe("lu-menu: keyboard navigation", () => {
     expect(active()).toBe(item("Zoom in"));
   });
 
+  it("stops at the first and last items when loopFocus is false", () => {
+    mount(() => (
+      <Menu.Root loopFocus={false}>
+        <Menu.Trigger>Edit</Menu.Trigger>
+        <Menu.Popup>
+          <Menu.Item>First</Menu.Item>
+          <Menu.Item>Second</Menu.Item>
+          <Menu.Item>Third</Menu.Item>
+        </Menu.Popup>
+      </Menu.Root>
+    ));
+    key(trigger("Edit"), "ArrowDown");
+    expect(active()).toBe(item("First"));
+    const up = key(active()!, "ArrowUp");
+    expect(up.defaultPrevented).toBe(true);
+    expect(active()).toBe(item("First"));
+    keys("End");
+    expect(active()).toBe(item("Third"));
+    const down = key(active()!, "ArrowDown");
+    expect(down.defaultPrevented).toBe(true);
+    expect(active()).toBe(item("Third"));
+    // Opening from pointer (focus on popup) still enters at first/last item.
+    keys("Escape");
+    click(trigger("Edit"), { detail: 1 });
+    expect(active()).toBe(menuOf(item("First")).popup);
+    keys("ArrowDown");
+    expect(active()).toBe(item("First"));
+  });
+
   it("goes to the ends with Home and End", () => {
     openEdit();
     keys("End");

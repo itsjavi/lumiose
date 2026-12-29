@@ -351,13 +351,24 @@ export class MenuElement extends HTMLElement {
     if (!this.#owns(target)) return;
     const items = this.#items();
     const index = items.indexOf(target);
+    const loop = this.dataset.loopFocus !== "false";
     let next: HTMLElement | undefined;
     switch (event.key) {
       case "ArrowDown":
-        next = items[(index + 1) % items.length];
+        next =
+          index < 0
+            ? items[0]
+            : loop
+              ? items[(index + 1) % items.length]
+              : items[Math.min(index + 1, items.length - 1)];
         break;
       case "ArrowUp":
-        next = items.at(index < 0 ? -1 : index - 1);
+        next =
+          index < 0
+            ? items.at(-1)
+            : loop
+              ? items.at(index - 1)
+              : items[Math.max(index - 1, 0)];
         break;
       case "Home":
         next = items[0];

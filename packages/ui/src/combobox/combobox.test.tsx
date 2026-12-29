@@ -172,4 +172,18 @@ describe("Combobox on the server", () => {
     expect(attrs(html, "div", (a) => a["data-value"] === "ber")["aria-selected"]).toBe("false");
     expect(attrs(html, "button", (a) => a.command === "--clear")).toHaveProperty("hidden");
   });
+
+  it("forwards limit to <lu-combobox>", async () => {
+    const html = await renderToString(() => (
+      <Combobox.Root name="city" limit={2}>
+        <Combobox.Input />
+        <Combobox.List>
+          <Combobox.Item value="a">A</Combobox.Item>
+          <Combobox.Item value="b">B</Combobox.Item>
+          <Combobox.Item value="c">C</Combobox.Item>
+        </Combobox.List>
+      </Combobox.Root>
+    ));
+    expect(attrs(html, "lu-combobox").limit).toBe("2");
+  });
 });

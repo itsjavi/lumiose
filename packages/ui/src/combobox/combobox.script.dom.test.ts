@@ -158,3 +158,39 @@ it("submits empty string for an empty single combobox while keeping multiple emp
   await Promise.resolve();
   expect(formValues.get(auto)).toBeNull();
 });
+
+it("caps matching options to the limit attribute", async () => {
+  document.body.innerHTML = `<form><lu-combobox id="limited" name="fruit" limit="2">
+    <input role="combobox" aria-controls="limited-list" aria-expanded="false">
+    <div role="listbox" id="limited-list" popover="manual">
+      <div role="option" id="l-a" data-value="a">Apple</div>
+      <div role="option" id="l-b" data-value="b">Apricot</div>
+      <div role="option" id="l-c" data-value="c">Avocado</div>
+    </div>
+  </lu-combobox></form>`;
+  const cb = document.getElementById("limited") as ComboboxElement;
+  const popup = document.getElementById("limited-list")!;
+  let shown = false;
+  popup.showPopover = () => {
+    shown = true;
+  };
+  popup.hidePopover = () => {
+    shown = false;
+  };
+  const origMatches = popup.matches.bind(popup);
+  popup.matches = ((selector: string) =>
+    selector === ":popover-open" ? shown : origMatches(selector)) as HTMLElement["matches"];
+  const input = cb.querySelector<HTMLInputElement>("input[role=combobox]")!;
+  await Promise.resolve();
+  input.focus();
+
+  input.value = "a";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  const visible = [...cb.querySelectorAll<HTMLElement>("[role=option]")].filter((o) => !o.hidden);
+  expect(visible.map((o) => o.dataset.value)).toEqual(["a", "b"]);
+
+  input.value = "av";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  const narrowed = [...cb.querySelectorAll<HTMLElement>("[role=option]")].filter((o) => !o.hidden);
+  expect(narrowed.map((o) => o.dataset.value)).toEqual(["c"]);
+});
