@@ -2,6 +2,38 @@
 
 All Lumiose packages share one version, except those released outside lockstep (@lumiose/ui), which keep their own changelog in their directory.
 
+## 0.9.1 (2026-12-29)
+
+### Features
+
+- **web:** display latest Lumiose and @lumiose/ui versions across the site (14cc5d68)
+- **web:** redesign /ui gallery with category filters and top-titled cards (f4ab5d1a)
+- **bench:** fullstack results on a release name its version, not its commit (936573f7)
+
+### Fixes
+
+- **web:** keep footer colophon on one line and ignore overflow-clipped targets in a11y test (a984b86f)
+- **lumiose:** fix reactive core, hydration, and DOM runtime edge cases (#18) (7462aef2)
+- **ui,web:** resolve CI e2e, a11y, reflow, and cross-browser failures (ea2ec700)
+- **ui,web:** add virtualized grid picker docs demos, preflight wasm toolchain, and resolve M17 follow-ups (c333e8a4)
+- **docs:** resolve theming.md conflict markers (TASK-631) (0a2e67f1)
+- **release:** the compiler loader expects the released version again (#15) (3d47ed68)
+- **vite,stsx,lumiose:** strip queries on .html importer guard, use Object.keys in state, tighten 403 test (95607c4e)
+- **svg:** reject multi-colon SMIL attributeName values (3d91cb62)
+- **web:** the js-framework-benchmark tables can be scrolled with the keyboard (ad5d183d)
+- **bench:** results name the machine by its CPU, and the notes describe the current versions (ba86c01b)
+
+### Scale
+
+The large-app benchmark (1,500 routes, 5,000 components), working tree against v0.9.0 (3ed45132), medians of 3 rounds on Apple M1 Max (10 cores, 32 GB, darwin 27.0.0 arm64, Node v26.15.1). The release gate stops at a ratio above 1.2.
+
+| Metric | Previous | This release | Ratio |
+| ------ | -------- | ------------ | ----- |
+| Production build (ms) | 26977.9 | 26869.9 | 0.996 |
+| Dev cold start (ms) | 946.5 | 920.7 | 0.973 |
+| HMR latency (ms) | 81.7 | 89.7 | 1.097 |
+| Server memory, peak RSS (MB) | 495.5 | 493 | 0.995 |
+
 ## 0.9.0 (2026-12-22)
 
 ### Features
