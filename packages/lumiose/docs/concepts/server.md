@@ -188,6 +188,8 @@ export const GET: Endpoint<"/api/whoami"> = (ctx) => {
   throw there: use `onRequestError`.
 - **Changing the request in an instrumentation wrapper.** Wrappers only observe.
 - **Guarding a section in a layout.** Put the check in the folder's `middleware.ts`.
+- **Matching `ctx.url.pathname` for access rules.** It is not normalized: use folder middleware or
+  `ctx.route`.
 - **Guarding prerendered routes with folder middleware** (`LUM5008`).
 - **Request APIs in a `static` route** (`LUM5001`). Set `mode = "server"`.
 - **Headers or status after the shell** (`LUM5004`).

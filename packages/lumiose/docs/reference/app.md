@@ -1094,8 +1094,11 @@ bindings by augmenting `PlatformEnv`. A server component that needs them gets th
 through `locals`.
 
 **Middleware.** `src/middleware.ts` default-exports `(ctx, next) => Promise<Response>` (or an array,
-run in order) and runs for every request. Use it for sessions, auth and headers. Put request data on
-`ctx.locals`, and type it by augmenting `Locals`:
+run in order) and runs for every request. Use it for sessions, auth and headers. `ctx.url.pathname`
+is the raw path as the client sent it, while the router decodes each segment and ignores empty
+segments, so one route can have several spellings (such as `//admin` or `/%61dmin`). Use folder
+middleware or `ctx.route` for access rules instead of matching `ctx.url.pathname`. Put request data
+on `ctx.locals`, and type it by augmenting `Locals`:
 
 ```ts
 declare module "lumiose" {
@@ -1289,6 +1292,9 @@ export const instrumentations: ServerInstrumentation[] = [
   arguments, results or the response. Use middleware for that.
 - **Guarding a section in a layout.** A layout's `redirect()` does not cover the folder's form
   actions or endpoints. Put the check in the folder's `middleware.ts`.
+- **Matching `ctx.url.pathname` for access rules.** `ctx.url.pathname` is not normalized (the
+  router decodes segments and ignores empty ones, so one route has several spellings). Use folder
+  middleware or `ctx.route` instead.
 - **Guarding prerendered routes with folder middleware.** It runs at build time only for them
   (`LUM5008`). Set `export const mode = "server"` on the routes it protects.
 - **Reading request APIs in a `static` route.** `cookies()`, `request()` and friends throw
