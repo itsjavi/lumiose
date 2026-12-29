@@ -1757,7 +1757,7 @@
   .lu-number-field > div > input:focus-visible {
     outline: none;
   }
-  .lu-number-field :where(input):disabled {
+  .lu-number-field :where(input:not([type="hidden"]):not([data-value-input])):disabled {
     opacity: 0.5;
   }
   .lu-number-field :where(button[data-action]) {

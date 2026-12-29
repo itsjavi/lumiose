@@ -226,6 +226,12 @@ function Root({
     if (control.type === "radio") {
       return radiosOf(control).find((radio) => radio.checked)?.value ?? "";
     }
+    if ((control as Element).hasAttribute?.("data-value-input")) {
+      const visible = (control as Element)
+        .closest?.("lu-number-field")
+        ?.querySelector<HTMLInputElement>("input:not([type=hidden]):not([data-value-input])");
+      if (visible) return visible.value;
+    }
     return toggles(control) ? control.checked! : (control.value ?? null);
   };
   const setValidity = (control: HTMLInputElement, message: string): HTMLInputElement => {

@@ -75,21 +75,19 @@ function Root(props: TooltipRootProps) {
   const popup = ref<HTMLSpanElement>();
   const context: TooltipContextValue = { id, popupId: `${id}-popup`, popup, props };
 
-  // The `open` prop drives the native state; the popup's `toggle` event reports back.
+  // The `open` and `disabled` props drive the native state; the popup's `toggle` event reports back.
   effect(() => {
     const element = popup();
-    const wanted = props.open;
-    if (!element?.isConnected || wanted === undefined) return;
+    if (!element?.isConnected) return;
     const shown = element.matches(":popover-open");
+    if (props.disabled) {
+      if (shown) element.hidePopover();
+      return;
+    }
+    const wanted = props.open;
+    if (wanted === undefined) return;
     if (wanted && !shown) element.showPopover();
     else if (!wanted && shown) element.hidePopover();
-  });
-
-  // Disabling an open tooltip closes it (Base UI parity).
-  effect(() => {
-    if (!props.disabled) return;
-    const element = popup();
-    if (element?.isConnected && element.matches(":popover-open")) element.hidePopover();
   });
 
   return <TooltipContext value={context}>{props.children}</TooltipContext>;
