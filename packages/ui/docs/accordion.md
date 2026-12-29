@@ -38,16 +38,16 @@ another heading level.
 
 ### Accordion.Root
 
-| Prop            | Type                         | Default      |                                                                                                                   |
-| --------------- | ---------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `value`         | `string[]`                   |              | The values of the open items: opens and closes them when it changes. Server HTML starts as it says.               |
-| `defaultValue`  | `string[]`                   | `[]`         | The items open at first, when there is no `value`.                                                                |
-| `onValueChange` | `(value: string[]) => void`  |              | Called after an item opens or closes, with the values of the open items.                                          |
-| `bind:value`    | `Signal<string[]>`           |              | Stands in for `value` and `onValueChange`.                                                                        |
-| `multiple`      | `boolean`                    | `false`      | Several items may be open at once. By default opening one closes the other, and only the first value starts open. |
-| `disabled`      | `boolean`                    | `false`      | Every item is disabled.                                                                                           |
-| `orientation`   | `"vertical" \| "horizontal"` |              | Deprecated no-op; triggers follow normal Tab order.                                                               |
-| `loopFocus`     | `boolean`                    |              | Deprecated no-op; triggers follow normal Tab order.                                                               |
+| Prop            | Type                         | Default |                                                                                                                   |
+| --------------- | ---------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------- |
+| `value`         | `string[]`                   |         | The values of the open items: opens and closes them when it changes. Server HTML starts as it says.               |
+| `defaultValue`  | `string[]`                   | `[]`    | The items open at first, when there is no `value`.                                                                |
+| `onValueChange` | `(value: string[]) => void`  |         | Called after an item opens or closes, with the values of the open items.                                          |
+| `bind:value`    | `Signal<string[]>`           |         | Stands in for `value` and `onValueChange`.                                                                        |
+| `multiple`      | `boolean`                    | `false` | Several items may be open at once. By default opening one closes the other, and only the first value starts open. |
+| `disabled`      | `boolean`                    | `false` | Every item is disabled.                                                                                           |
+| `orientation`   | `"vertical" \| "horizontal"` |         | Deprecated no-op; triggers follow normal Tab order.                                                               |
+| `loopFocus`     | `boolean`                    |         | Deprecated no-op; triggers follow normal Tab order.                                                               |
 
 Without `value`, `onValueChange` or `bind:value` the items keep their own state.
 

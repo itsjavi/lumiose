@@ -147,12 +147,14 @@ stay the parts' own. Your `style` is kept, after the anchor's.
   renders; without one, give the group an `aria-label`.
 - **`Separator`**: a horizontal rule between items; `aria-orientation` passes through.
 
-**Differences from Base UI's Menu.** No `Portal`, `Positioner`, `Backdrop` or `Arrow`: the top
+**Differences from Base UI's Menu.** No `Portal`, `Positioner`, `Backdrop`, or `Arrow`: the top
 layer and anchor positioning replace them, and the placement props go on `Popup`. The menu is not
 modal: the page keeps scrolling (the popup follows its trigger), and a press outside closes the
 menu and reaches what it lands on. Items render buttons, so they run with Enter and Space without
 the script. There are no indicator parts: style `[aria-checked="true"]`. Submenus open on hover
-after 100 ms, which no prop changes, and the root trigger does not open on hover.
+after 100 ms, which no prop changes, and the root trigger does not open on hover. No `modal`,
+`openOnHover`, `closeParentOnClick`, detached trigger `handle`/`payload`, `actionsRef`, or `render`
+props (`loopFocus` is supported on `Menu.Root` and `Menu.SubmenuRoot`).
 
 ## Example
 

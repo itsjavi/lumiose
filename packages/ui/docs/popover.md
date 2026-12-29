@@ -92,6 +92,13 @@ at (see [Ids](README.md#ids)), and `popover` and `popovertarget` stay the parts'
 - **`Popup`**: native events work as on any popover: `on:toggle` and `on:beforetoggle`. A popup
   without a `Title` needs an `aria-label`.
 
+**Differences from Base UI's Popover.** No `Portal`, `Positioner`, `Backdrop`, `Viewport`, or
+`Arrow` parts: the top layer and CSS anchor positioning replace them, and placement props (`side`,
+`align`, `sideOffset`, `alignOffset`) sit directly on `Popup`. Style a modal popover's backdrop
+through `::backdrop`, and any arrow pointer with a CSS pseudo-element matching `data-side`. There
+are no detached triggers (`handle`/`payload`), `actionsRef`, `initialFocus`, `finalFocus`,
+`onOpenChangeComplete`, or `render` props.
+
 ## Example
 
 ```tsx check

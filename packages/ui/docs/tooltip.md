@@ -58,6 +58,14 @@ These props reach the client script as attributes of the trigger: `data-delay`,
 The placement props of [Popover.Popup](popover.md#popoverpopup): `side` (default `"top"`),
 `align`, `sideOffset` and `alignOffset`.
 
+**Differences from Base UI's Tooltip.** No `Provider` part: the 400 ms group warm window is built
+into the shared client script across all tooltips on the page. No `Portal`, `Positioner`,
+`Viewport`, or `Arrow` parts: `popover="hint"` (falling back to `"manual"`) and CSS anchor
+positioning replace them, with placement props on `Popup`. The tooltip always describes its
+trigger via `aria-describedby` in server HTML (the WAI-ARIA tooltip pattern) so screen readers
+announce it without hovering. No `trackCursorAxis`, detached trigger `handle`/`payload`,
+`actionsRef`, `onOpenChangeComplete`, or `render` props.
+
 ## Example
 
 ```tsx check

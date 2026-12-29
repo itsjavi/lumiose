@@ -83,11 +83,11 @@ data-label>`), which typeahead matches: so `option.text`, and `<selectedcontent>
 pattern because it works without JavaScript, carries forms, autofill, validation and the mobile
 pickers, and needs no script. So it has no `open`, `onOpenChange` or `modal` (the platform fires no
 event when the picker opens; style `:open` instead), no `Label` (use `<label for>`), no `multiple`
-(use [Combobox](combobox.md) with `multiple`), no `alignItemWithTrigger` (the picker opens below the
-control and flips), no `Portal`, `Positioner`, `Popup`, `List`, `Icon`, `ItemText`,
-`ItemIndicator`, `GroupLabel`, `Arrow` or scroll arrows (the picker, `::picker-icon` and
-`option::checkmark` are the platform's), and Enter does not open it (Space and the arrows do, as on
-any select).
+or built-in filtering (use [Combobox](combobox.md)), no `alignItemWithTrigger` (the picker opens
+below the control and flips), no `items`, `itemToStringLabel`, `highlightItemOnHover`, `actionsRef`,
+or `render` props, no `Portal`, `Positioner`, `Popup`, `List`, `Icon`, `ItemText`, `ItemIndicator`,
+`GroupLabel`, `Arrow` or scroll arrows (the picker, `::picker-icon` and `option::checkmark` are the
+platform's), and Enter does not open it (Space and the arrows do, as on any select).
 
 ## Example
 

@@ -21,14 +21,14 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 </NumberField.Root>
 ```
 
-| Part        | Renders                                                                                                                                                           |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Part        | Renders                                                                                                                                                                                            |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Root`      | `<lu-number-field>` with the range and format as attributes, and an `<input type="hidden">` (or visually hidden `<input type="number">` with `format` + `allowOutOfRange`) that submits the number |
-| `ScrubArea` | `<span data-scrub>`: dragging across it steps the number (usually around the label)                                               |
-| `Group`     | `<div>` around the input and the buttons                                                                                          |
-| `Input`     | `<input type="number" inputmode min max step>`, or with `format` `<input type="text" role="spinbutton" aria-value…>`              |
-| `Increment` | `<button type="button" tabindex="-1" aria-label="Increase" aria-controls="…">`, disabled at `max`                                 |
-| `Decrement` | `<button type="button" tabindex="-1" aria-label="Decrease" aria-controls="…">`, disabled at `min`                                 |
+| `ScrubArea` | `<span data-scrub>`: dragging across it steps the number (usually around the label)                                                                                                                |
+| `Group`     | `<div>` around the input and the buttons                                                                                                                                                           |
+| `Input`     | `<input type="number" inputmode min max step>`, or with `format` `<input type="text" role="spinbutton" aria-value…>`                                                                               |
+| `Increment` | `<button type="button" tabindex="-1" aria-label="Increase" aria-controls="…">`, disabled at `max`                                                                                                  |
+| `Decrement` | `<button type="button" tabindex="-1" aria-label="Decrease" aria-controls="…">`, disabled at `min`                                                                                                  |
 
 Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Root's `id`, or an
 `aria-label` on the `Input`.

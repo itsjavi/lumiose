@@ -102,6 +102,14 @@ handlers, `ref`) and passes them through. Your props override the defaults (`rol
   button, Escape, a swipe, its timer); a managed toast handles it through its manager.
 - **`Close`**: name it, with text or `aria-label`.
 
+**Differences from Base UI's Toast.** Each toast is a live region (`role="status"` or
+`role="alert"` for `priority="high"`) rather than a non-modal dialog, and `Toast.Root` also renders
+plain objects in server HTML without a manager or island. No `Portal` or `Positioner` parts:
+`<lu-toast-viewport>` renders in the top layer (`popover="manual"`). No generic `data` payload on
+toast objects, collapsed stacked-deck expansion (`expanded`), or `render` prop; `actionProps`
+forwards only `children`, `onClick`, `class`, `disabled`, and `aria-*` so untrusted notification
+payloads cannot inject arbitrary button attributes.
+
 ## Example
 
 In an island, a button and the toasts it adds, styled by the default theme:
