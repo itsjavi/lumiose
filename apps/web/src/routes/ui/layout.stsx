@@ -5,7 +5,7 @@
 import { href, url, type LayoutProps } from "lumiose";
 import { DocsShell, type ShellSection } from "../../components/DocsShell.stsx";
 import { findUiPage, uiNav } from "../../content/docs.ts";
-import { sitePath } from "../../lib/site.ts";
+import { releaseUrl, sitePath, VERSIONS } from "../../lib/site.ts";
 
 export default function UiLayout(props: LayoutProps<"/ui">) {
   const current = findUiPage(sitePath(url().pathname).replace(/^\/ui\/?|\/$/g, ""));
@@ -33,7 +33,15 @@ export default function UiLayout(props: LayoutProps<"/ui">) {
       {current?.path === "" ? (
         props.children
       ) : (
-        <DocsShell label="UI" sections={sections()}>
+        <DocsShell
+          label="UI"
+          sections={sections()}
+          version={{
+            packageName: "@lumiose/ui",
+            version: `v${VERSIONS.ui}`,
+            href: releaseUrl("ui"),
+          }}
+        >
           {props.children}
         </DocsShell>
       )}

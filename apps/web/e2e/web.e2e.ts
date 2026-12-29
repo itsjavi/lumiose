@@ -52,6 +52,14 @@ test("the landing page is the hero with live code, four rows, the UI strip and t
 
   // The hero: the site's own copy, two actions, and the code panel.
   const hero = page.locator(".hero");
+  await expect(page.locator("header.header a.version")).toHaveAttribute(
+    "href",
+    /https:\/\/github\.com\/itsjavi\/lumiose\/releases\/tag\/v\d+\.\d+\.\d+/,
+  );
+  await expect(hero.locator("a.release")).toHaveAttribute(
+    "href",
+    /https:\/\/github\.com\/itsjavi\/lumiose\/releases\/tag\/v\d+\.\d+\.\d+/,
+  );
   await expect(hero.locator(".label").first()).toHaveText(
     "Static sites · Server-side rendering · Islands · SPAs",
   );

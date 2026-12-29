@@ -5,9 +5,18 @@
 // The sidebar is slim (TASK-608, decision-90): mono uppercase group labels, plain links, and an
 // amber dot before the current page (with the text colour and a heavier weight, so the state is
 // not shown by colour alone).
-import { bp, color, font, label, layout, space, text, weight } from "@lumiose/site-kit/tokens";
+import { bp, color, font, label, layout, motion, space, text, weight } from "@lumiose/site-kit/tokens";
 import { href } from "lumiose";
 import { DocsSearch } from "../islands/DocsSearch.stsx";
+
+export interface ShellVersion {
+  /** Package name shown on the left (e.g. `@lumiose/ui`). */
+  packageName: string;
+  /** Version text (e.g. `v0.2.0`). */
+  version: string;
+  /** Release notes URL. */
+  href: string;
+}
 
 export interface ShellLink {
   href: string;
@@ -31,6 +40,8 @@ export function DocsShell(props: {
   /** The navigation's name, as screen readers announce it ("Docs"). */
   label: string;
   sections: ShellSection[];
+  /** Optional package version link displayed in the sidebar (e.g. `@lumiose/ui` on `/ui/*`). */
+  version?: ShellVersion;
   children?: JSX.Element;
 }) {
   const links = (section: ShellSection) => (
@@ -48,6 +59,16 @@ export function DocsShell(props: {
   return (
     <div class="docs">
       <aside class="side" aria-label="Documentation">
+        {props.version && (
+          <a class="pkg-version" href={props.version.href} rel="noopener">
+            <span class="pkg-name">{props.version.packageName}</span>
+            <span class="pkg-tag">
+              <span class="mark" aria-hidden="true" />
+              {props.version.version}
+              <span class="sr-only"> ({props.version.packageName} release notes)</span>
+            </span>
+          </a>
+        )}
         <DocsSearch client:idle index={href("/search.json")} />
         <details class="menu">
           <summary>Menu</summary>
@@ -114,6 +135,43 @@ export function DocsShell(props: {
     gap: $space.md;
     align-content: start;
     min-inline-size: 0;
+  }
+  .pkg-version {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space.xs;
+    min-block-size: 2rem;
+    padding: 0.375rem 0.625rem;
+    border: 1px solid $color.border;
+    background: $color.bg;
+    color: $color.text;
+    font-family: $font.mono;
+    font-size: $label.size;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    text-decoration: none;
+    transition: border-color $motion.fast $motion.ease;
+  }
+  .pkg-version:hover {
+    border-color: $color.text;
+  }
+  .pkg-name {
+    color: $color.muted;
+    letter-spacing: 0.04em;
+  }
+  .pkg-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    color: $color.text;
+    letter-spacing: 0.04em;
+  }
+  .pkg-tag .mark {
+    flex: none;
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    background: $color.accent;
   }
   .menu > summary,
   .heading,

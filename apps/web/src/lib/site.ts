@@ -2,7 +2,9 @@
 // project site: `LUMIOSE_BASE=/<repo>/`): route URLs come from `href()`, which adds the base; other site URLs
 // (public files such as the playground's generated assets) go through `link()`.
 import type { FooterColumn, NavLink } from "@lumiose/site-kit";
+import uiPkg from "@lumiose/ui/package.json" with { type: "json" };
 import { href } from "lumiose";
+import lumiosePkg from "lumiose/package.json" with { type: "json" };
 
 /** Vite's `base`, always with a trailing slash ("/" or "/lumiose/"). */
 export const BASE = import.meta.env.BASE_URL.endsWith("/")
@@ -27,6 +29,18 @@ export function docsLink(topic: string): string {
 
 /** The source repository. */
 export const REPOSITORY = "https://github.com/itsjavi/lumiose";
+
+/** Latest workspace versions, kept in sync automatically by `pnpm release`. */
+export const VERSIONS = {
+  lumiose: lumiosePkg.version,
+  ui: uiPkg.version,
+} as const;
+
+/** GitHub release page for the current version of `lumiose` or `@lumiose/ui`. */
+export function releaseUrl(pkg: keyof typeof VERSIONS): string {
+  const tag = pkg === "lumiose" ? `v${VERSIONS.lumiose}` : `@lumiose/ui@${VERSIONS.ui}`;
+  return `${REPOSITORY}/releases/tag/${encodeURIComponent(tag)}`;
+}
 
 /** The site's public origin (the GitHub Pages custom domain), for absolute URLs in the head. */
 export const SITE_URL = "https://lumiose.dev";
@@ -125,6 +139,7 @@ export const footerColumns: FooterColumn[] = [
       { href: href("/docs/[[...path]]", { path: "errors" }), label: "Diagnostics" },
       { href: href("/docs/[[...path]]", { path: "concepts/security" }), label: "Security" },
       { href: href("/docs/[[...path]]", { path: "stability" }), label: "Stability" },
+      { href: `${REPOSITORY}/releases`, label: "Releases", external: true },
     ],
   },
   {
