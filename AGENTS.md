@@ -79,8 +79,9 @@ Docs ship inside the packages and agents read them from there, so a stale page m
 - Push branches and open pull requests freely; merging is the user's. Batch pushes to `main` (it
   deploys the website) and don't push backlog-only commits on their own.
 - Tag, publish or release only when the user asks, and only through
-  `pnpm release:version <x.y.z>` (`--package @lumiose/ui` for the UI package). It writes the
-  versions, the changelogs, `packages/compiler/index.js` and `llms.txt`, so don't edit those by hand.
+  `pnpm release:framework <x.y.z>` / `pnpm release <x.y.z>` (or `pnpm release:ui <x.y.z>` for the
+  UI package). It writes the versions, the changelogs, `packages/compiler/index.js` and `llms.txt`,
+  so don't edit those by hand.
 - Before a minor release, run a security review (the `app-security-review` skill) of the request
   handler, form actions, Origin check, body parsing, sanitizers and SSR escaping, and record the
   findings as tasks (decision-56). Vulnerability reports follow `.github/SECURITY.md`.

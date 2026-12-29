@@ -10,7 +10,8 @@ pnpm install
 pnpm build:compiler   # the native compiler (crates/lumiose_napi) into packages/compiler
 pnpm check            # build, typecheck, lint, example formatting, tests, size, cargo test (CI adds cargo fmt, clippy, e2e, pack and audit)
 pnpm pack:check       # pack the publishable packages and check the tarballs (--smoke: build an app with them)
-pnpm release:version <x.y.z> --dry-run   # what a release would change (see Releases)
+pnpm release:framework <x.y.z> --dry-run   # what a framework release would change (see Releases)
+pnpm release:ui <x.y.z> --dry-run          # what an @lumiose/ui release would change (see Releases)
 pnpm --filter lumiose test:properties [runs]   # the property tests with many cases (default 20000)
 ```
 
@@ -207,7 +208,7 @@ All published packages, the `@lumiose/compiler-<platform>` packages and the Carg
 one version (lockstep); nothing is bumped by hand. The exception is `@lumiose/ui`, which keeps its
 own 0.x versions until its own 1.0 ([below](#packages-outside-lockstep)).
 
-1. `pnpm release:version <x.y.z> --dry-run` prints the files it would change and the changelog
+1. `pnpm release:framework <x.y.z> --dry-run` (or `pnpm release <x.y.z> --dry-run`) prints the files it would change and the changelog
    section. Without `--dry-run`, on a clean working tree, `scripts/release.ts` sets the version of
    every published package and of `[workspace.package]` in `Cargo.toml` (and `Cargo.lock`), the
    version the napi loader (`packages/compiler/index.js`) expects of its platform packages and the
@@ -245,7 +246,7 @@ own 0.x versions until its own 1.0 ([below](#packages-outside-lockstep)).
 
 CI exercises the same path without publishing: the `pack` job's `pnpm pack:check` runs
 `npm publish --dry-run` in publish order, and `node --test scripts/*.test.ts` covers
-`release:version` (dry run and a real run in a scratch repository).
+`release` (dry run and a real run in a scratch repository).
 
 ### Packages outside lockstep
 
@@ -253,7 +254,7 @@ CI exercises the same path without publishing: the `pack` job's `pnpm pack:check
 than the framework, and Lumiose's API freeze covers it only from its 1.0. The packages outside
 lockstep are listed in `INDEPENDENT_PACKAGES` (`scripts/pack.ts`).
 
-- `pnpm release:version <x.y.z> --package @lumiose/ui [--dry-run]` releases it alone: it sets the
+- `pnpm release:ui <x.y.z> [--dry-run]` (shorthand for `pnpm release <x.y.z> --package @lumiose/ui`) releases it alone: it sets the
   version in `packages/ui/package.json`, prepends the release to `packages/ui/CHANGELOG.md` from the
   Conventional Commits scoped `ui` (`feat(ui): …`, wherever they change files: the package, its docs,
   its examples) since its last `@lumiose/ui@*` tag, commits
@@ -262,7 +263,7 @@ lockstep are listed in `INDEPENDENT_PACKAGES` (`scripts/pack.ts`).
 - `git push origin HEAD @lumiose/ui@X.Y.Z` runs the same release workflow, which publishes only
   `@lumiose/ui` (no compiler binaries are built) and creates its GitHub release from its own
   changelog (`node scripts/release-notes.ts @lumiose/ui@X.Y.Z`).
-- A lockstep release (`pnpm release:version <x.y.z>`, tag `vX.Y.Z`) leaves `@lumiose/ui` alone: its
+- A lockstep release (`pnpm release:framework <x.y.z>` or `pnpm release <x.y.z>`, tag `vX.Y.Z`) leaves `@lumiose/ui` alone: its
   version is not bumped, it is not published, and the commits scoped `ui` stay out of
   `CHANGELOG.md`. Its `lumiose` peer dependency is `workspace:^`, which packing turns into
   `^` of the workspace's `lumiose` version (in 0.x, that minor): release `@lumiose/ui` again after

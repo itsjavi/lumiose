@@ -1,11 +1,12 @@
-// `pnpm release:version <x.y.z>`: moves every Lumiose package to one new version (lockstep). It
-// sets the version of each published package (the @lumiose/compiler-<platform> packages included)
-// and of the Cargo workspace (plus the napi loader's version check, the llms docs and the VS Code
-// extension, which is not on npm), pins internal dependencies that are not `workspace:` to it (pnpm pins
-// `workspace:*` itself when packing), prepends the release's section to CHANGELOG.md from the
-// Conventional Commits since the last `v*` tag, then commits `chore(release): vX.Y.Z` and creates
-// the tag vX.Y.Z. It pushes nothing: pushing the tag starts the release workflow.
-// `--dry-run` prints the changes and writes nothing.
+// `pnpm release <x.y.z>` / `pnpm release:framework <x.y.z>`: moves every Lumiose package to one
+// new version (lockstep). It sets the version of each published package (the
+// `@lumiose/compiler-<platform>` packages included) and of the Cargo workspace (plus the napi
+// loader's version check, the llms docs and the VS Code extension, which is not on npm), pins
+// internal dependencies that are not `workspace:` to it (pnpm pins `workspace:*` itself when
+// packing), prepends the release's section to CHANGELOG.md from the Conventional Commits since the
+// last `v*` tag, then commits `chore(release): vX.Y.Z` and creates the tag vX.Y.Z. It pushes
+// nothing: pushing the tag starts the release workflow. `--dry-run` prints the changes and writes
+// nothing.
 //
 // The scale gate (decision-55, TASK-320): before writing anything, a release runs the large-app
 // benchmark as an A/B of the last release tag and the working tree (benchmarks/large-app, about
@@ -436,7 +437,7 @@ export function planPackageRelease(
 ): ReleasePlan {
   if (!VERSION.test(version)) throw new Error(`not a version: ${version} (expected x.y.z)`);
   if (!INDEPENDENT_PACKAGES.has(name)) {
-    throw new Error(`${name} is released in lockstep: pnpm release:version <x.y.z>`);
+    throw new Error(`${name} is released in lockstep: pnpm release:framework <x.y.z>`);
   }
   const dir = independentDirs(repo).find((path) => readManifest(path).name === name);
   if (dir === undefined) throw new Error(`no package named ${name} in packages/`);
@@ -532,8 +533,9 @@ if (import.meta.main) {
   });
   if (positionals.length !== 1) {
     console.error(
-      "Usage: pnpm release:version <x.y.z> [--dry-run] [--since <rev>] [--skip-scale-gate]\n" +
-        "       pnpm release:version <x.y.z> --package <name> [--dry-run] [--since <rev>]",
+      "Usage: pnpm release:framework <x.y.z> [--dry-run] [--since <rev>] [--skip-scale-gate]\n" +
+        "       pnpm release:ui <x.y.z> [--dry-run] [--since <rev>]\n" +
+        "       pnpm release <x.y.z> [--package <name>] [--dry-run] [--since <rev>] [--skip-scale-gate]",
     );
     process.exit(2);
   }
@@ -545,7 +547,7 @@ if (import.meta.main) {
       skipScaleGate: values["skip-scale-gate"],
     });
   } catch (error) {
-    console.error(`release:version: ${(error as Error).message}`);
+    console.error(`release: ${(error as Error).message}`);
     process.exit(1);
   }
 }

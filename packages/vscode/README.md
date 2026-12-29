@@ -130,7 +130,7 @@ Code's Node.js). `--mode=workspace` or `--mode=bundled` runs one of them.
 
 ## Releases
 
-The extension has the version of the other Lumiose packages (decision-89): `pnpm release:version`
+The extension has the version of the other Lumiose packages (decision-89): `pnpm release:framework`
 bumps it, and pushing the `v<x.y.z>` tag runs `.github/workflows/release.yml`:
 
 - the `vscode` job packages the `.vsix` of every target in Platforms (`node scripts/package.ts --all`)

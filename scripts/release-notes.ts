@@ -1,5 +1,5 @@
 // `node scripts/release-notes.ts <tag>`: prints the GitHub release notes of a release tag, its
-// changelog section (written by `pnpm release:version`), for release.yml's github-release job
+// changelog section (written by `pnpm release`), for release.yml's github-release job
 // (TASK-277). A lockstep tag (`v0.4.0`, or the bare version) reads CHANGELOG.md; the tag of a
 // package outside lockstep (`@lumiose/ui@0.2.0`, TASK-333) reads that package's own CHANGELOG.md.
 // Fails when the changelog has no section for the version.

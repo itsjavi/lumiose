@@ -54,8 +54,8 @@ export interface Manifest {
 
 /**
  * Packages with versions of their own, outside the lockstep version of the others (decision-54):
- * `pnpm release:version <x.y.z> --package <name>` releases one alone, with its own changelog and a
- * `<name>@<x.y.z>` tag (scripts/release.ts).
+ * `pnpm release:ui <x.y.z>` (or `pnpm release <x.y.z> --package <name>`) releases one alone, with
+ * its own changelog and a `<name>@<x.y.z>` tag (scripts/release.ts).
  */
 export const INDEPENDENT_PACKAGES: ReadonlySet<string> = new Set(["@lumiose/ui"]);
 

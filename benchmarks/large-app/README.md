@@ -46,7 +46,7 @@ measurement in a fresh process (`scripts/runner.ts`):
 The result is each metric's median per build and the ratio b/a: above 1, b is slower or uses more
 memory. Builds of separate machines or runs are not comparable: only the ratio of one run is.
 Three rounds (the default) take about ten minutes on a laptop, plus a few minutes per ref to
-install and compile. `pnpm release:version` runs it between the last release and the candidate
+install and compile. `pnpm release:framework` (`pnpm release`) runs it between the last release and the candidate
 (TASK-320).
 
 `--json` prints the medians, the ratios, every sample, the machine (OS, CPU, cores, memory, Node,

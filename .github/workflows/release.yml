@@ -1,9 +1,9 @@
-# Publishes a release. `pnpm release:version <x.y.z>` commits the new version and tags it; pushing
+# Publishes a release. `pnpm release:framework <x.y.z>` (or `pnpm release <x.y.z>`) commits the new version and tags it; pushing
 # the tag (vX.Y.Z) runs this workflow: the Binaries workflow builds and smoke-tests every compiler
 # binary, then scripts/publish.ts packs every package (the binaries go into their
 # @lumiose/compiler-<platform> packages) and publishes them to npm with provenance, platform packages
 # first, and the github-release job creates the tag's GitHub release with its changelog section.
-# A package outside lockstep has its own tags (`pnpm release:version <x.y.z> --package @lumiose/ui`
+# A package outside lockstep has its own tags (`pnpm release:ui <x.y.z>` / `pnpm release <x.y.z> --package @lumiose/ui`
 # tags @lumiose/ui@X.Y.Z, decision-54): pushing one publishes that package alone, without the
 # Binaries workflow, and creates its GitHub release from its own CHANGELOG.md.
 # A v<x.y.z> tag also ships the VS Code extension (decision-89): the vscode job packages one .vsix
