@@ -49,4 +49,14 @@ describe("highlight", () => {
       "[punct:$] [fn:pnpm] add lumiose [punct:&amp;&amp;] [fn:npx] lumiose check [attr:--root] . [comment:# done]",
     );
   });
+
+  test("handles regex literals and malformed digit-ident sequences without throwing", () => {
+    expect(tokens("const HEX = /^#[0-9a-f]{6}$/i;", "tsx")).toBe(
+      "[keyword:const] [type:HEX] [punct:=] [string:/^#[0-9a-f]{6}$/i][punct:;]",
+    );
+    expect(() => highlight("const x = 9a;", "ts")).not.toThrow();
+    expect(tokens("const r = a / b;", "ts")).toBe(
+      "[keyword:const] r [punct:=] a [punct:/] b[punct:;]",
+    );
+  });
 });

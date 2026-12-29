@@ -93,6 +93,7 @@ type Context =
 const WS = /\s+/y;
 const COMMENT = /\/\/[^\n]*|\/\*[\s\S]*?\*\//y;
 const STRING = /"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|`(?:[^`\\]|\\[\s\S])*`?/y;
+const REGEX = /\/(?![/*])(?:\\.|\[(?:\\.|[^\]\n])*\]|[^/\\\n])+\/[dgimsuvy]*/y;
 const NUMBER = /(?:0[xob][\da-f_]+|\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?)n?\b/iy;
 const IDENT = /[A-Za-z_$][\w$]*/y;
 const TAG_OPEN = /<(\/?)([A-Za-z][\w.:-]*)?/y;
@@ -189,6 +190,9 @@ function highlightScript(source: string): string {
     } else if ((text = match(STRING, source, at))) {
       out += token("string", text);
       previous = "string";
+    } else if (source[at] === "/" && JSX_AFTER.has(previous) && (text = match(REGEX, source, at))) {
+      out += token("string", text);
+      previous = "regex";
     } else if ((text = match(NUMBER, source, at))) {
       out += token("number", text);
       previous = "number";
@@ -222,10 +226,13 @@ function highlightScript(source: string): string {
       if (context.depth === 0 && stack.length > 1) stack.pop();
       else context.depth--;
       previous = "}";
-    } else {
-      text = match(OPERATOR, source, at)!;
+    } else if ((text = match(OPERATOR, source, at))) {
       out += token("punct", text);
       previous = text === ")" || text === "]" ? "ident" : text;
+    } else {
+      text = source[at]!;
+      out += escapeHtml(text);
+      previous = "ident";
     }
     at += text.length;
   }
