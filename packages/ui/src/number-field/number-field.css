@@ -9,6 +9,25 @@
 @layer lu.core {
   lu-number-field {
     display: block;
+    position: relative;
+  }
+  /*
+   * With `format` and `allowOutOfRange`, a visually hidden native number input participates in
+   * browser constraint validation (`min`/`max`) and anchors native bubbles without affecting
+   * layout, pointer hit-testing or assistive technology.
+   */
+  lu-number-field > input[data-value-input] {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0;
   }
   lu-number-field:not(:defined) button[data-action] {
     visibility: hidden;

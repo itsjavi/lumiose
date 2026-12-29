@@ -61,12 +61,17 @@ export class NumberFieldElement extends HTMLElement {
 
   /** The input people type in: the native number input, or the formatted text input. */
   get input(): HTMLInputElement | null {
-    return this.querySelector<HTMLInputElement>("input:not([type=hidden])");
+    return this.querySelector<HTMLInputElement>(
+      "input:not([type=hidden]):not([data-value-input])",
+    );
   }
 
-  /** With `format`, the hidden input that holds and submits the number. */
+  /**
+   * With `format`, the hidden input (or visually hidden number input when `allow-out-of-range`)
+   * that holds and submits the number.
+   */
   get hiddenInput(): HTMLInputElement | null {
-    return this.querySelector<HTMLInputElement>("input[type=hidden]");
+    return this.querySelector<HTMLInputElement>("input[type=hidden], input[data-value-input]");
   }
 
   /** Whether the input shows a formatted value (`format`), not a native number. */
@@ -272,7 +277,11 @@ export class NumberFieldElement extends HTMLElement {
   }
 
   #onKeyDown = (event: KeyboardEvent) => {
-    if (event.target !== this.input || event.isComposing || !this.#usable()) return;
+    if (event.target === this.hiddenInput) {
+      if (event.key === "Tab" || event.key === "Escape") return;
+      this.input?.focus();
+    } else if (event.target !== this.input) return;
+    if (event.isComposing || !this.#usable()) return;
     const [largeStep, min, max] = [this.#largeStep, this.#min, this.#max];
     let handled = true;
     switch (event.key) {

@@ -2,6 +2,7 @@
 import { flush } from "lumiose";
 import { render } from "lumiose/dom";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import { NumberField } from "../number-field/number-field.tsx";
 import { Radio, RadioGroup } from "../radio-group/radio-group.tsx";
 import { Field } from "./field.tsx";
 
@@ -9,6 +10,7 @@ let dispose: (() => void) | undefined;
 
 beforeAll(async () => {
   await import("./field.script.ts");
+  await import("../number-field/number-field.script.ts");
 });
 
 afterEach(() => {
@@ -107,4 +109,66 @@ it("preserves a control's own aria-describedby and aria-invalid values in field.
   input.dispatchEvent(new Event("input", { bubbles: true }));
   expect(input.getAttribute("aria-describedby")).toBe("external-hint f1-description");
   expect(input.getAttribute("aria-invalid")).toBe("grammar");
+});
+
+it("reports range errors from a formatted NumberField with allowOutOfRange on the visible input", async () => {
+  const container = document.body.appendChild(document.createElement("div"));
+  dispose = render(
+    () => (
+      <form>
+        <Field.Root name="budget" validationMode="onBlur">
+          <Field.Label>Budget</Field.Label>
+          <NumberField.Root
+            defaultValue={10}
+            min={0}
+            max={20}
+            format={{ style: "currency", currency: "USD" }}
+            locale="en-US"
+            allowOutOfRange
+          >
+            <NumberField.Input />
+          </NumberField.Root>
+          <Field.Error />
+          <Field.Validity>
+            {(state) => (
+              <span data-testid="validity">
+                {String(state.validity.rangeOverflow)}:{String(state.validity.valid)}
+              </span>
+            )}
+          </Field.Validity>
+        </Field.Root>
+      </form>
+    ),
+    container,
+  );
+  flush();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+
+  const visible = container.querySelector<HTMLInputElement>("input[role=spinbutton]")!;
+  const proxy = container.querySelector<HTMLInputElement>("input[data-value-input]")!;
+  const error = container.querySelector<HTMLElement>("output")!;
+  const validity = () => container.querySelector<HTMLElement>("[data-testid=validity]")!.textContent;
+
+  visible.value = "50";
+  visible.dispatchEvent(new Event("input", { bubbles: true }));
+  visible.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+  flush();
+
+  expect(proxy.value).toBe("50");
+  expect(proxy.validity.rangeOverflow).toBe(true);
+  expect(error.hidden).toBe(false);
+  expect(error.textContent).not.toBe("");
+  expect(visible.getAttribute("aria-invalid")).toBe("true");
+  expect(visible.getAttribute("aria-describedby")).toContain(error.id);
+  expect(proxy.hasAttribute("aria-invalid")).toBe(false);
+  expect(validity()).toBe("true:false");
+
+  visible.value = "15";
+  visible.dispatchEvent(new Event("input", { bubbles: true }));
+  flush();
+
+  expect(proxy.validity.valid).toBe(true);
+  expect(error.hidden).toBe(true);
+  expect(visible.hasAttribute("aria-invalid")).toBe(false);
+  expect(validity()).toBe("false:true");
 });
