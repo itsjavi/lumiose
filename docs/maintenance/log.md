@@ -13,7 +13,7 @@ One entry per weekly maintenance run, newest first. Read [Pins](#pins) before up
 | Prisma                                                     | 7                | npm's `latest` for the `prisma` CLI is 8.0.1 since 2026-12-22, but `@prisma/client` and `@prisma/adapter-libsql` are still 7.10.1 there                                                                                                  | the client and the adapter have an 8.x on `latest` |
 | @babel/core (SSR benchmark)                                | 7                | `babel-preset-solid` requires 7                                                                                                                                                                                                          | the preset supports 8                              |
 | solid-js in SolidStart and `@lumiose/stsx`                 | 1.9              | SolidStart 2.2 and `vite-plugin-solid` 2 require 1.x                                                                                                                                                                                     | they support 2.0                                   |
-| typescript in the Astro, Nuxt and SvelteKit benchmark apps | 6.0.3            | their checkers need the JavaScript API. `svelte-check` now accepts 7.1                                                                                                                                                                   | the checkers support 7                             |
+| typescript in the Astro, Nuxt and SvelteKit benchmark apps | 6.0.3            | their checkers need the JavaScript API. In SvelteKit, `@typescript/native` stays at 7.0.2 because `svelte-check --tsgo` with TypeScript 7.1.2 requires `@sveltejs/ts-content-mapper` and a `contentMappers` entry in `tsconfig.json`     | the checkers support 7                             |
 | @types/node, Node.js in CI                                 | 24               | the lowest supported Node (`engines`)                                                                                                                                                                                                    | `engines` changes                                  |
 | @types/vscode                                              | 1.100            | must match the extension's `engines.vscode`                                                                                                                                                                                              | `engines.vscode` changes                           |
 | cssparser, getrandom (Cargo)                               | 0.37, 0.3        | must match the versions Lightning CSS uses                                                                                                                                                                                               | Lightning CSS updates                              |
@@ -30,7 +30,7 @@ One entry per weekly maintenance run, newest first. Read [Pins](#pins) before up
 | `packages/adapter-*`, `packages/vite/src/app/production/prerender.ts`                                                                  | 2026-12-22              |
 | `crates/lumiose_compiler`: parsing limits only                                                                                         | 2026-12-22              |
 | `packages/lumiose/src/core`: stores, `reconcile()`, `snapshot()`, `resource()`, `optimistic()`; `dom/list.ts`, `spread.ts`, `state.ts` | 2026-12-22 (second run) |
-| the rest of `packages/lumiose/src/core` and `dom` (reactive core, async runs, hydration)                                               | not yet                 |
+| the rest of `packages/lumiose/src/core` and `dom` (reactive core, async runs, hydration)                                               | 2026-12-28              |
 | `packages/lumiose/src/app/router`, `app/cache`, `app/actions` in the browser                                                           | 2026-12-22 (second run) |
 | `packages/vite/src` beyond the dev server's file access and prerendering                                                               | not yet                 |
 | `crates/lumiose_css`, `lumiose_svg`, `lumiose_content`, codegen                                                                        | not yet                 |
@@ -38,6 +38,26 @@ One entry per weekly maintenance run, newest first. Read [Pins](#pins) before up
 | `packages/cli` otherwise, `language-server`, `eslint-plugin`, `prettier-plugin`, `vscode`                                              | not yet                 |
 | `packages/ui`: every component against Base UI 1.10                                                                                    | 2026-12-26              |
 | `packages/stsx`                                                                                                                        | not yet                 |
+
+## 2026-12-28
+
+**Pull requests**
+
+- #17 dependencies: Cargo `oxc_*` 0.165.1 and `comrak` 1.5.0; GitHub Actions `taiki-e/install-action` v2.91.11; npm `@types/node` 24.19.5, `posthog-node` 5.74.0, `solid-js` 1.9.21, `i18next` 27.2.17, and `isbot` 5.2.10. Left `oxfmt@0.85.0`, `oxlint@1.100.0`, `@tanstack/query-core@5.109.0`, and `tm-grammars@1.34.5` at their current versions because they have not cleared pnpm's `minimumReleaseAge` cooldown.
+- #18 fixes: eleven bugs from the code review of `packages/lumiose/src/core` and `packages/lumiose/src/dom` (throwing `computed()`, re-entrant `cleanupError`, self-disposing effect cleanups, `<ErrorBoundary>` forwarding hydration `MISMATCH`, async mismatch disposal, streamed `<Suspense>` island wakeup and detached marker guards, null-prototype maps in `setClass` and hydration slots, restoring `event.currentTarget` after delegated dispatch, `<Title>`/`<Meta>` throw cleanup, and frozen `mergeProps` sources), each with a regression test.
+- #19 a11y-parity: ten fixes from the Base UI 1.10 parity list in #7 (Field `aria-describedby` merging, `aria-invalid` preservation, and `RadioGroup` `validate`; Number Field `parseNumber`, scientific-notation `step`, and no-JS refill; Combobox `Enter` without highlight and `readonly`; Select late-arriving controlled options; scoping `button.script.ts` via `data-lu-disabled`; Tabs `Panel` before `List` custom `id`).
+- the pull request with this file.
+
+**CI.** `main` was green across CI, UI browsers, Pages, Binaries, and nightly Fuzz runs.
+
+**CVE review.** Zero new advisories published between 2026-12-26 and 2026-12-28 across the covered npm packages, Node.js core, Deno, and Bun.
+
+**Skipped, or next**
+
+- Benchmark dependency updates (`vue-tsc` 3.4.5, `isbot` 5.2.10, `solid-js` 1.9.21, `@types/node` 24.19.5) were verified locally (all benchmark apps built and typechecked) but were not pushed in this run; `@solidjs/start@2.2.6` was still inside pnpm's `minimumReleaseAge` cooldown.
+- Packages waiting on pnpm's `minimumReleaseAge` cooldown: `oxfmt@0.85.0`, `oxlint@1.100.0`, `@tanstack/query-core@5.109.0`, `tm-grammars@1.34.5`, `@solidjs/start@2.2.6`.
+- From #7, next: Popover/Dialog focus return and shared tab-stop list, Drawer nested swipe and RTL scroll edges, Scroll Area thumb padding and layout thrash, Combobox re-rendered option highlight and Space/chip keys. Note PasswordField was implemented in `2e04ae15` (TASK-633).
+- Code review next: `crates/lumiose_css`, `lumiose_svg`, `lumiose_content`, and codegen, or `packages/vite/src`.
 
 ## 2026-12-26
 
