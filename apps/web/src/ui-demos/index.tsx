@@ -26,6 +26,8 @@ import { VirtualCommandPalette } from "./command-4.tsx";
 import { VirtualSwatchGrid } from "./command-5.tsx";
 import { FileActions } from "./context-menu-1.tsx";
 import { GalleryOptions } from "./context-menu-2.tsx";
+import { ScheduleDateFields } from "./date-field-1.tsx";
+import { BoundDateField } from "./date-field-2.tsx";
 import { DeleteProject } from "./dialog-1.tsx";
 import { EditProfile } from "./dialog-2.tsx";
 import { FiltersSheet } from "./drawer-1.tsx";
@@ -152,6 +154,10 @@ function demoById(id: string) {
       return <FileActions />;
     case "context-menu-2":
       return <GalleryOptions client:visible />;
+    case "date-field-1":
+      return <ScheduleDateFields />;
+    case "date-field-2":
+      return <BoundDateField client:visible />;
     case "dialog-1":
       return <DeleteProject />;
     case "dialog-2":

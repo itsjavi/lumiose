@@ -1,0 +1,156 @@
+import { Button, DateField, Field, Form } from "@lumiose/ui";
+import { Title } from "lumiose";
+
+// Server-rendered, no island: works without JavaScript as plain native temporal inputs (custom
+// triggers stay hidden until `<lu-date-field>` defines). With JS, triggers call `showPicker()`
+// (falling back to `focus()`), hide the UA indicator, and sync disabled/readonly/invalid states.
+export default function DateFieldPage() {
+  return (
+    <>
+      <Title>Date Field</Title>
+      <h1>Date Field</h1>
+      <Form
+        method="get"
+        action="/date-field"
+        errors={{ invalidDate: "Choose a date in 2026." }}
+        class="grid"
+        data-testid="date-form"
+      >
+        <section aria-labelledby="types-heading">
+          <h2 id="types-heading">Temporal types</h2>
+          <Field.Root name="eventDate" class="lu-field">
+            <Field.Label>Event date</Field.Label>
+            <DateField.Root
+              type="date"
+              min="2026-01-01"
+              max="2026-12-31"
+              class="lu-date-field"
+              style={{ "inline-size": "18rem", "max-inline-size": "100%" }}
+            >
+              <DateField.Input defaultValue="2026-05-01" />
+              <DateField.Trigger />
+            </DateField.Root>
+          </Field.Root>
+          <Field.Root name="meetingAt" class="lu-field">
+            <Field.Label>Meeting date and time</Field.Label>
+            <DateField.Root
+              type="datetime-local"
+              class="lu-date-field"
+              style={{ "inline-size": "18rem", "max-inline-size": "100%" }}
+            >
+              <DateField.Input defaultValue="2026-05-01T09:30" />
+              <DateField.Trigger />
+            </DateField.Root>
+          </Field.Root>
+          <Field.Root name="alarmTime" class="lu-field">
+            <Field.Label>Alarm time</Field.Label>
+            <DateField.Root
+              type="time"
+              class="lu-date-field"
+              style={{ "inline-size": "18rem", "max-inline-size": "100%" }}
+            >
+              <DateField.Input defaultValue="07:45" />
+              <DateField.Trigger />
+            </DateField.Root>
+          </Field.Root>
+        </section>
+
+        <section aria-labelledby="localized-heading">
+          <h2 id="localized-heading">Localized</h2>
+          <DateField.Root
+            id="es-date"
+            name="esDate"
+            type="date"
+            lang="es"
+            class="lu-date-field"
+            style={{ "inline-size": "18rem", "max-inline-size": "100%" }}
+          >
+            <DateField.Input aria-label="Fecha" defaultValue="2026-06-01" />
+            <DateField.Trigger />
+          </DateField.Root>
+          <DateField.Root
+            id="es-datetime"
+            name="esDatetime"
+            type="datetime-local"
+            lang="es"
+            class="lu-date-field"
+            style={{ "inline-size": "18rem", "max-inline-size": "100%" }}
+          >
+            <DateField.Input aria-label="Fecha y hora" defaultValue="2026-06-01T14:00" />
+            <DateField.Trigger />
+          </DateField.Root>
+          <DateField.Root
+            id="es-time"
+            name="esTime"
+            type="time"
+            lang="es"
+            class="lu-date-field"
+            style={{ "inline-size": "18rem", "max-inline-size": "100%" }}
+          >
+            <DateField.Input aria-label="Hora" defaultValue="14:00" />
+            <DateField.Trigger />
+          </DateField.Root>
+        </section>
+
+        <section aria-labelledby="states-heading">
+          <h2 id="states-heading">Field states</h2>
+          <Field.Root name="invalidDate" class="lu-field">
+            <Field.Label>Invalid date</Field.Label>
+            <DateField.Root
+              class="lu-date-field"
+              data-testid="invalid-date"
+              style={{ "inline-size": "18rem", "max-inline-size": "100%" }}
+            >
+              <DateField.Input defaultValue="2020-01-01" />
+              <DateField.Trigger />
+            </DateField.Root>
+            <Field.Error />
+          </Field.Root>
+          <Field.Root name="disabledDate" disabled class="lu-field">
+            <Field.Label>Disabled date</Field.Label>
+            <DateField.Root
+              class="lu-date-field"
+              data-testid="disabled-date"
+              style={{ "inline-size": "18rem", "max-inline-size": "100%" }}
+            >
+              <DateField.Input defaultValue="2026-05-01" />
+              <DateField.Trigger />
+            </DateField.Root>
+          </Field.Root>
+          <Field.Root name="readonlyDate" class="lu-field">
+            <Field.Label>Read-only date</Field.Label>
+            <DateField.Root
+              readOnly
+              class="lu-date-field"
+              data-testid="readonly-date"
+              style={{ "inline-size": "18rem", "max-inline-size": "100%" }}
+            >
+              <DateField.Input defaultValue="2026-05-01" />
+              <DateField.Trigger />
+            </DateField.Root>
+          </Field.Root>
+          <fieldset data-testid="dynamic-fieldset" class="lu-fieldset">
+            <legend>Dynamic fieldset</legend>
+            <DateField.Root
+              class="lu-date-field"
+              data-testid="fieldset-date"
+              style={{ "inline-size": "18rem", "max-inline-size": "100%" }}
+            >
+              <DateField.Input aria-label="Fieldset date" defaultValue="2026-05-01" />
+              <DateField.Trigger />
+            </DateField.Root>
+          </fieldset>
+        </section>
+
+        <footer>
+          <Button type="submit" class="lu-button" data-variant="primary">
+            Save
+          </Button>
+          <Button type="reset" class="lu-button">
+            Reset
+          </Button>
+        </footer>
+      </Form>
+    </>
+  );
+}

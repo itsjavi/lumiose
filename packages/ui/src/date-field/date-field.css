@@ -1,0 +1,34 @@
+/*
+ * The CSS Date Field needs to work, and nothing else (decision-62): lays out the native date/time
+ * input and picker trigger button side by side inside one element, hides the trigger until the
+ * script upgrades `<lu-date-field>` (so without JS it renders a plain native input with its native
+ * picker indicator), and hides the Chromium/WebKit UA picker icon once defined whenever a custom
+ * trigger is present. Sits in `@layer lu.core`, so any app CSS wins.
+ */
+@layer lu.core, lu.theme;
+
+@layer lu.core {
+  lu-date-field {
+    display: flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+  }
+  lu-date-field > input {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+  lu-date-field > button[data-action="picker"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+  }
+  lu-date-field:not(:defined) > button[data-action="picker"] {
+    display: none;
+  }
+  lu-date-field:defined:has([data-action="picker"]) input::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+}

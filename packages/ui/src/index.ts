@@ -128,6 +128,13 @@ export type {
   PasswordFieldRootProps,
   PasswordFieldToggleProps,
 } from "./password-field/password-field.tsx";
+export { DateField } from "./date-field/date-field.tsx";
+export type {
+  DateFieldInputProps,
+  DateFieldRootProps,
+  DateFieldTriggerProps,
+  DateFieldType,
+} from "./date-field/date-field.tsx";
 export { Checkbox } from "./checkbox/checkbox.tsx";
 export type { CheckboxRootProps } from "./checkbox/checkbox.tsx";
 export { CheckboxGroup } from "./checkbox-group/checkbox-group.tsx";

@@ -70,56 +70,57 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 
 ## Components
 
-| Component                             | Status                                                                                    |
-| ------------------------------------- | ----------------------------------------------------------------------------------------- |
-| [Dialog, alert dialog](dialog.md)     | Available: native `<dialog>`, works without JavaScript                                    |
-| [Popover](popover.md)                 | Available: native popover, works without JavaScript                                       |
-| [Tooltip](tooltip.md)                 | Available: native hint popover, opened by its script                                      |
-| [Menu](menu.md)                       | Available: popover menu, opens without JavaScript                                         |
-| [Combobox](combobox.md)               | Available: `<lu-combobox>`, a form control that filters its options                       |
-| [Select](select.md)                   | Available: native `<select>`, customizable where supported, no script but for `label`s    |
-| [Tabs](tabs.md)                       | Available: server HTML with the full state, `<lu-tabs>` adds the keys                     |
-| [Field](field.md)                     | Available: label, description, errors; native validation in the field                     |
-| [Fieldset](fieldset.md)               | Available: native `<fieldset>` and `<legend>`, no script                                  |
-| [Form](form.md)                       | Available: native `<form>`, a form action's errors in its fields                          |
-| [Input](input.md)                     | Available: native `<input>`, no script                                                    |
-| [Checkbox](checkbox.md)               | Available: native checkbox, indeterminate and read-only                                   |
-| [Checkbox Group](checkbox-group.md)   | Available: checkboxes with one value and a parent checkbox                                |
-| [Radio Group](radio-group.md)         | Available: native radios in a radiogroup fieldset                                         |
-| [Switch](switch.md)                   | Available: native checkbox with the switch role                                           |
-| [Collapsible](collapsible.md)         | Available: native `<details>`, works without JavaScript                                   |
-| [Accordion](accordion.md)             | Available: native `<details>` items, `<lu-accordion>` adds animation hooks                |
-| [Toast](toast.md)                     | Available: server-rendered or from a manager, `<lu-toast-viewport>` times and closes them |
-| [Alert](alert.md)                     | Available: persistent inline status banner (`status`, `alert`, or `note`), no script      |
-| [Spinner](spinner.md)                 | Available: inline loading indicator (`role="status"`), localized default label, no script |
-| [Button](button.md)                   | Available: native `<button>`, focusable when disabled                                     |
-| [Toggle](toggle.md)                   | Available: `<button aria-pressed>`, pressed by the component in an island                 |
-| [Toggle Group](toggle-group.md)       | Available: `<lu-toggle-group>` presses its toggles and moves focus                        |
-| [Progress](progress.md)               | Available: native `<progress>`, indeterminate when unknown, no script                     |
-| [Meter](meter.md)                     | Available: native `<meter>`, no script                                                    |
-| [Slider](slider.md)                   | Available: native range inputs, `<lu-slider>` adds ranges and Page Up and Page Down       |
-| [Number Field](number-field.md)       | Available: native number input, or a formatted spinbutton; press-and-hold buttons         |
-| [Autocomplete](autocomplete.md)       | Available: free text with suggestions, on Combobox's `<lu-combobox>`                      |
-| [OTP Field](otp-field.md)             | Available: one native input under visual slots; autofill, paste, validation natively      |
-| [File Upload](file-upload.md)         | Available: native `<input type="file">`, dropzone, validation, and `DataTransfer` sync    |
-| [Preview Card](preview-card.md)       | Available: a link whose hover or focus opens a card; the link works without JavaScript    |
-| [Toolbar](toolbar.md)                 | Available: `<lu-toolbar>`, one tab stop across buttons, links, inputs and toggles         |
-| [Scroll Area](scroll-area.md)         | Available: native scrolling, custom scrollbars from `<lu-scroll-area>`                    |
-| [Context Menu](context-menu.md)       | Available: Menu at the pointer, opened by its script (right-click, long press, keys)      |
-| [Drawer](drawer.md)                   | Available: a Dialog against an edge, works without JavaScript; its script adds the swipe  |
-| [Separator](separator.md)             | Available: native `<hr>`, horizontal or vertical, no script                               |
-| [Avatar](avatar.md)                   | Available: an image over its fallback, `<lu-avatar>` follows its loading status           |
-| [Breadcrumb](breadcrumb.md)           | Available: `<nav>` trail with `<ol>`, `aria-current="page"` and hidden separators, no JS  |
-| [Pagination](pagination.md)           | Available: `<nav>` page links or island buttons with accessible disabled states, no JS    |
-| [Menubar](menubar.md)                 | Available: Menus in a `role="menubar"`, `<lu-menubar>` moves between them                 |
-| [Navigation Menu](navigation-menu.md) | Available: a `<nav>` whose triggers open panels of links, works without JavaScript        |
-| [Virtual List](virtual-list.md)       | Available: a `<ul>` that renders the rows near the viewport, in islands                   |
-| [Virtual Grid](virtual-grid.md)       | Available: cells in auto-fill columns, fixed or measured rows, in islands                 |
-| [Virtual Table](virtual-table.md)     | Available: table rows between spacer rows, with `aria-rowcount` and `aria-rowindex`       |
-| [Virtualizer](virtualizer.md)         | Available: `createVirtualizer()`, the headless primitive under the three, in islands      |
-| [Textarea](textarea.md)                       | Available: native `<textarea>`, Field/Form wiring and optional `autoResize`       |
-| [Inline Autocomplete](inline-autocomplete.md) | Available: `<lu-inline-autocomplete>`, `@`/`/`/`$` triggers anchored to the caret |
-| [Command](command.md)                         | Available: `<lu-command>`, inline, popover-triggered, or inside `Dialog.Popup`    |
+| Component                                     | Status                                                                                    |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [Dialog, alert dialog](dialog.md)             | Available: native `<dialog>`, works without JavaScript                                    |
+| [Popover](popover.md)                         | Available: native popover, works without JavaScript                                       |
+| [Tooltip](tooltip.md)                         | Available: native hint popover, opened by its script                                      |
+| [Menu](menu.md)                               | Available: popover menu, opens without JavaScript                                         |
+| [Combobox](combobox.md)                       | Available: `<lu-combobox>`, a form control that filters its options                       |
+| [Select](select.md)                           | Available: native `<select>`, customizable where supported, no script but for `label`s    |
+| [Tabs](tabs.md)                               | Available: server HTML with the full state, `<lu-tabs>` adds the keys                     |
+| [Field](field.md)                             | Available: label, description, errors; native validation in the field                     |
+| [Fieldset](fieldset.md)                       | Available: native `<fieldset>` and `<legend>`, no script                                  |
+| [Form](form.md)                               | Available: native `<form>`, a form action's errors in its fields                          |
+| [Input](input.md)                             | Available: native `<input>`, no script                                                    |
+| [Checkbox](checkbox.md)                       | Available: native checkbox, indeterminate and read-only                                   |
+| [Checkbox Group](checkbox-group.md)           | Available: checkboxes with one value and a parent checkbox                                |
+| [Radio Group](radio-group.md)                 | Available: native radios in a radiogroup fieldset                                         |
+| [Switch](switch.md)                           | Available: native checkbox with the switch role                                           |
+| [Collapsible](collapsible.md)                 | Available: native `<details>`, works without JavaScript                                   |
+| [Accordion](accordion.md)                     | Available: native `<details>` items, `<lu-accordion>` adds animation hooks                |
+| [Toast](toast.md)                             | Available: server-rendered or from a manager, `<lu-toast-viewport>` times and closes them |
+| [Alert](alert.md)                             | Available: persistent inline status banner (`status`, `alert`, or `note`), no script      |
+| [Spinner](spinner.md)                         | Available: inline loading indicator (`role="status"`), localized default label, no script |
+| [Button](button.md)                           | Available: native `<button>`, focusable when disabled                                     |
+| [Toggle](toggle.md)                           | Available: `<button aria-pressed>`, pressed by the component in an island                 |
+| [Toggle Group](toggle-group.md)               | Available: `<lu-toggle-group>` presses its toggles and moves focus                        |
+| [Progress](progress.md)                       | Available: native `<progress>`, indeterminate when unknown, no script                     |
+| [Meter](meter.md)                             | Available: native `<meter>`, no script                                                    |
+| [Slider](slider.md)                           | Available: native range inputs, `<lu-slider>` adds ranges and Page Up and Page Down       |
+| [Number Field](number-field.md)               | Available: native number input, or a formatted spinbutton; press-and-hold buttons         |
+| [Autocomplete](autocomplete.md)               | Available: free text with suggestions, on Combobox's `<lu-combobox>`                      |
+| [OTP Field](otp-field.md)                     | Available: one native input under visual slots; autofill, paste, validation natively      |
+| [File Upload](file-upload.md)                 | Available: native `<input type="file">`, dropzone, validation, and `DataTransfer` sync    |
+| [Preview Card](preview-card.md)               | Available: a link whose hover or focus opens a card; the link works without JavaScript    |
+| [Toolbar](toolbar.md)                         | Available: `<lu-toolbar>`, one tab stop across buttons, links, inputs and toggles         |
+| [Scroll Area](scroll-area.md)                 | Available: native scrolling, custom scrollbars from `<lu-scroll-area>`                    |
+| [Context Menu](context-menu.md)               | Available: Menu at the pointer, opened by its script (right-click, long press, keys)      |
+| [Drawer](drawer.md)                           | Available: a Dialog against an edge, works without JavaScript; its script adds the swipe  |
+| [Separator](separator.md)                     | Available: native `<hr>`, horizontal or vertical, no script                               |
+| [Avatar](avatar.md)                           | Available: an image over its fallback, `<lu-avatar>` follows its loading status           |
+| [Breadcrumb](breadcrumb.md)                   | Available: `<nav>` trail with `<ol>`, `aria-current="page"` and hidden separators, no JS  |
+| [Pagination](pagination.md)                   | Available: `<nav>` page links or island buttons with accessible disabled states, no JS    |
+| [Menubar](menubar.md)                         | Available: Menus in a `role="menubar"`, `<lu-menubar>` moves between them                 |
+| [Navigation Menu](navigation-menu.md)         | Available: a `<nav>` whose triggers open panels of links, works without JavaScript        |
+| [Virtual List](virtual-list.md)               | Available: a `<ul>` that renders the rows near the viewport, in islands                   |
+| [Virtual Grid](virtual-grid.md)               | Available: cells in auto-fill columns, fixed or measured rows, in islands                 |
+| [Virtual Table](virtual-table.md)             | Available: table rows between spacer rows, with `aria-rowcount` and `aria-rowindex`       |
+| [Virtualizer](virtualizer.md)                 | Available: `createVirtualizer()`, the headless primitive under the three, in islands      |
+| [Textarea](textarea.md)                       | Available: native `<textarea>`, Field/Form wiring and optional `autoResize`               |
+| [Inline Autocomplete](inline-autocomplete.md) | Available: `<lu-inline-autocomplete>`, `@`/`/`/`$` triggers anchored to the caret         |
+| [Date Field](date-field.md)                   | Available: native `date`, `datetime-local`, `time`, `month`, `week` with trigger          |
+| [Command](command.md)                         | Available: `<lu-command>`, inline, popover-triggered, or inside `Dialog.Popup`            |
 
 ## Ids
 
@@ -171,16 +172,17 @@ logical properties.
 Labels and messages come from your markup, with English defaults to override for another
 language (TASK-456):
 
-| Default                          | Where                                                     | Override                                    |
-| -------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
-| "Notifications (F6)"             | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`            |
-| "Remove"                         | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips`           |
-| "Increase", "Decrease"           | [Number Field](number-field.md)'s step buttons            | `aria-label` on each button                 |
-| "Loading"                        | [Spinner](spinner.md), the default status label           | `label` (or `lang`) on `Spinner`            |
-| "Breadcrumb"                     | [Breadcrumb](breadcrumb.md)`.Root`, the landmark's name   | `aria-label` on `Breadcrumb.Root`           |
-| "Pagination"                     | [Pagination](pagination.md)`.Root`, the landmark's name   | `aria-label` on `Pagination.Root`           |
-| "Previous", "Next"               | [Pagination](pagination.md)`.Previous` and `.Next` labels | Children on `Pagination.Previous` / `.Next` |
-| "Show password", "Hide password" | [Password Field](password-field.md)'s toggle button label | `showLabel`/`hideLabel` (or `lang`)         |
+| Default                                              | Where                                                     | Override                                    |
+| ---------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
+| "Notifications (F6)"                                 | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`            |
+| "Remove"                                             | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips`           |
+| "Increase", "Decrease"                               | [Number Field](number-field.md)'s step buttons            | `aria-label` on each button                 |
+| "Loading"                                            | [Spinner](spinner.md), the default status label           | `label` (or `lang`) on `Spinner`            |
+| "Breadcrumb"                                         | [Breadcrumb](breadcrumb.md)`.Root`, the landmark's name   | `aria-label` on `Breadcrumb.Root`           |
+| "Pagination"                                         | [Pagination](pagination.md)`.Root`, the landmark's name   | `aria-label` on `Pagination.Root`           |
+| "Previous", "Next"                                   | [Pagination](pagination.md)`.Previous` and `.Next` labels | Children on `Pagination.Previous` / `.Next` |
+| "Show password", "Hide password"                     | [Password Field](password-field.md)'s toggle button label | `showLabel`/`hideLabel` (or `lang`)         |
+| "Choose date", "Choose date and time", "Choose time" | [Date Field](date-field.md)'s picker trigger label        | `aria-label` (or `lang`)                    |
 
 Validation messages are the browser's, in its language; a Field's `validate` and a form action's
 errors are yours.

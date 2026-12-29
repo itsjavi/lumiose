@@ -1,0 +1,155 @@
+// @vitest-environment happy-dom
+// Date Field's client script (TASK-646): clicking the trigger calls `input.showPicker()` with a
+// `try/catch` fallback to `input.focus()` (and falls back when `showPicker` is missing), respects
+// disabled and readonly inputs, updates localized labels from `lang`, and dynamically syncs
+// `data-type`, `data-invalid`, `data-disabled`, and `data-readonly` (including `<fieldset disabled>`).
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { DateFieldElement } from "./date-field.script.ts";
+
+afterEach(() => {
+  document.body.innerHTML = "";
+  document.documentElement.lang = "";
+});
+
+function mount(html: string): DateFieldElement {
+  document.body.innerHTML = html;
+  return document.body.querySelector("lu-date-field") as DateFieldElement;
+}
+
+describe("DateField client script", () => {
+  it("calls input.showPicker() when the trigger is clicked", () => {
+    const host = mount(`
+      <lu-date-field data-type="date">
+        <input type="date" aria-label="Start date" />
+        <button type="button" data-action="picker" aria-label="Choose date"></button>
+      </lu-date-field>
+    `);
+    const input = host.input!;
+    const showPicker = vi.fn();
+    input.showPicker = showPicker;
+
+    host.trigger!.click();
+    expect(showPicker).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls back to input.focus() when showPicker throws or is unavailable", () => {
+    const throwingHost = mount(`
+      <lu-date-field data-type="date">
+        <input type="date" aria-label="Start date" />
+        <button type="button" data-action="picker" aria-label="Choose date"></button>
+      </lu-date-field>
+    `);
+    const input = throwingHost.input!;
+    input.showPicker = () => {
+      throw new DOMException("Not allowed", "NotAllowedError");
+    };
+    const focusSpy = vi.spyOn(input, "focus");
+
+    throwingHost.trigger!.click();
+    expect(focusSpy).toHaveBeenCalledTimes(1);
+
+    const missingHost = mount(`
+      <lu-date-field data-type="time">
+        <input type="time" aria-label="Start time" />
+        <button type="button" data-action="picker" aria-label="Choose time"></button>
+      </lu-date-field>
+    `);
+    const timeInput = missingHost.input!;
+    Object.defineProperty(timeInput, "showPicker", { value: undefined, configurable: true });
+    const timeFocusSpy = vi.spyOn(timeInput, "focus");
+
+    missingHost.trigger!.click();
+    expect(timeFocusSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("syncs data-invalid, data-disabled, data-readonly, and disables/enables the trigger dynamically", async () => {
+    const host = mount(`
+      <lu-date-field data-type="date">
+        <input type="date" aria-label="Due date" />
+        <button type="button" data-action="picker" aria-label="Choose date"></button>
+      </lu-date-field>
+    `);
+    await Promise.resolve();
+    const input = host.input!;
+    const trigger = host.trigger!;
+
+    input.setAttribute("aria-invalid", "true");
+    await Promise.resolve();
+    expect(host.hasAttribute("data-invalid")).toBe(true);
+
+    input.removeAttribute("aria-invalid");
+    await Promise.resolve();
+    expect(host.hasAttribute("data-invalid")).toBe(false);
+
+    input.readOnly = true;
+    await Promise.resolve();
+    expect(host.hasAttribute("data-readonly")).toBe(true);
+    expect(trigger.disabled).toBe(true);
+
+    input.readOnly = false;
+    await Promise.resolve();
+    expect(host.hasAttribute("data-readonly")).toBe(false);
+    expect(trigger.disabled).toBe(false);
+
+    input.disabled = true;
+    await Promise.resolve();
+    expect(host.hasAttribute("data-disabled")).toBe(true);
+    expect(trigger.disabled).toBe(true);
+
+    input.disabled = false;
+    await Promise.resolve();
+    expect(host.hasAttribute("data-disabled")).toBe(false);
+    expect(trigger.disabled).toBe(false);
+  });
+
+  it("syncs disabled state from a surrounding <fieldset disabled>", async () => {
+    document.body.innerHTML = `
+      <fieldset>
+        <lu-date-field data-type="date">
+          <input type="date" aria-label="Event date" />
+          <button type="button" data-action="picker" aria-label="Choose date"></button>
+        </lu-date-field>
+      </fieldset>
+    `;
+    const fieldset = document.querySelector("fieldset")!;
+    const host = document.querySelector("lu-date-field") as DateFieldElement;
+    await Promise.resolve();
+    expect(host.hasAttribute("data-disabled")).toBe(false);
+
+    fieldset.disabled = true;
+    await Promise.resolve();
+    expect(host.hasAttribute("data-disabled")).toBe(true);
+    expect(host.trigger!.disabled).toBe(true);
+
+    fieldset.disabled = false;
+    await Promise.resolve();
+    expect(host.hasAttribute("data-disabled")).toBe(false);
+    expect(host.trigger!.disabled).toBe(false);
+  });
+
+  it("updates localized labels from lang and preserves custom labels", async () => {
+    const host = mount(`
+      <lu-date-field lang="es">
+        <input type="time" aria-label="Hora" />
+        <button type="button" data-action="picker"></button>
+      </lu-date-field>
+    `);
+    await Promise.resolve();
+    expect(host.getAttribute("data-type")).toBe("time");
+    expect(host.trigger!.getAttribute("aria-label")).toBe("Elegir hora");
+
+    host.input!.setAttribute("type", "datetime-local");
+    await Promise.resolve();
+    expect(host.getAttribute("data-type")).toBe("datetime-local");
+    expect(host.trigger!.getAttribute("aria-label")).toBe("Elegir fecha y hora");
+
+    const custom = mount(`
+      <lu-date-field lang="es">
+        <input type="date" aria-label="Fecha" />
+        <button type="button" data-action="picker" aria-label="Pick release date" data-custom-label=""></button>
+      </lu-date-field>
+    `);
+    await Promise.resolve();
+    expect(custom.trigger!.getAttribute("aria-label")).toBe("Pick release date");
+  });
+});

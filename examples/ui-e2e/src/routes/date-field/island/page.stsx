@@ -1,0 +1,12 @@
+import { Title } from "lumiose";
+import { DateFieldDemo } from "./Demo.tsx";
+
+export default function DateFieldIslandPage() {
+  return (
+    <>
+      <Title>Date Field (island)</Title>
+      <h1>Date Field (island)</h1>
+      <DateFieldDemo client:load />
+    </>
+  );
+}

@@ -81,56 +81,57 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 
 ## Components
 
-| Component                             | Status                                                                                    |
-| ------------------------------------- | ----------------------------------------------------------------------------------------- |
-| [Dialog, alert dialog](dialog.md)     | Available: native `<dialog>`, works without JavaScript                                    |
-| [Popover](popover.md)                 | Available: native popover, works without JavaScript                                       |
-| [Tooltip](tooltip.md)                 | Available: native hint popover, opened by its script                                      |
-| [Menu](menu.md)                       | Available: popover menu, opens without JavaScript                                         |
-| [Combobox](combobox.md)               | Available: `<lu-combobox>`, a form control that filters its options                       |
-| [Select](select.md)                   | Available: native `<select>`, customizable where supported, no script but for `label`s    |
-| [Tabs](tabs.md)                       | Available: server HTML with the full state, `<lu-tabs>` adds the keys                     |
-| [Field](field.md)                     | Available: label, description, errors; native validation in the field                     |
-| [Fieldset](fieldset.md)               | Available: native `<fieldset>` and `<legend>`, no script                                  |
-| [Form](form.md)                       | Available: native `<form>`, a form action's errors in its fields                          |
-| [Input](input.md)                     | Available: native `<input>`, no script                                                    |
-| [Checkbox](checkbox.md)               | Available: native checkbox, indeterminate and read-only                                   |
-| [Checkbox Group](checkbox-group.md)   | Available: checkboxes with one value and a parent checkbox                                |
-| [Radio Group](radio-group.md)         | Available: native radios in a radiogroup fieldset                                         |
-| [Switch](switch.md)                   | Available: native checkbox with the switch role                                           |
-| [Collapsible](collapsible.md)         | Available: native `<details>`, works without JavaScript                                   |
-| [Accordion](accordion.md)             | Available: native `<details>` items, `<lu-accordion>` adds animation hooks                |
-| [Toast](toast.md)                     | Available: server-rendered or from a manager, `<lu-toast-viewport>` times and closes them |
-| [Alert](alert.md)                     | Available: persistent inline status banner (`status`, `alert`, or `note`), no script      |
-| [Spinner](spinner.md)                 | Available: inline loading indicator (`role="status"`), localized default label, no script |
-| [Button](button.md)                   | Available: native `<button>`, focusable when disabled                                     |
-| [Toggle](toggle.md)                   | Available: `<button aria-pressed>`, pressed by the component in an island                 |
-| [Toggle Group](toggle-group.md)       | Available: `<lu-toggle-group>` presses its toggles and moves focus                        |
-| [Progress](progress.md)               | Available: native `<progress>`, indeterminate when unknown, no script                     |
-| [Meter](meter.md)                     | Available: native `<meter>`, no script                                                    |
-| [Slider](slider.md)                   | Available: native range inputs, `<lu-slider>` adds ranges and Page Up and Page Down       |
-| [Number Field](number-field.md)       | Available: native number input, or a formatted spinbutton; press-and-hold buttons         |
-| [Autocomplete](autocomplete.md)       | Available: free text with suggestions, on Combobox's `<lu-combobox>`                      |
-| [OTP Field](otp-field.md)             | Available: one native input under visual slots; autofill, paste, validation natively      |
-| [File Upload](file-upload.md)         | Available: native `<input type="file">`, dropzone, validation, and `DataTransfer` sync    |
-| [Preview Card](preview-card.md)       | Available: a link whose hover or focus opens a card; the link works without JavaScript    |
-| [Toolbar](toolbar.md)                 | Available: `<lu-toolbar>`, one tab stop across buttons, links, inputs and toggles         |
-| [Scroll Area](scroll-area.md)         | Available: native scrolling, custom scrollbars from `<lu-scroll-area>`                    |
-| [Context Menu](context-menu.md)       | Available: Menu at the pointer, opened by its script (right-click, long press, keys)      |
-| [Drawer](drawer.md)                   | Available: a Dialog against an edge, works without JavaScript; its script adds the swipe  |
-| [Separator](separator.md)             | Available: native `<hr>`, horizontal or vertical, no script                               |
-| [Avatar](avatar.md)                   | Available: an image over its fallback, `<lu-avatar>` follows its loading status           |
-| [Breadcrumb](breadcrumb.md)           | Available: `<nav>` trail with `<ol>`, `aria-current="page"` and hidden separators, no JS  |
-| [Pagination](pagination.md)           | Available: `<nav>` page links or island buttons with accessible disabled states, no JS    |
-| [Menubar](menubar.md)                 | Available: Menus in a `role="menubar"`, `<lu-menubar>` moves between them                 |
-| [Navigation Menu](navigation-menu.md) | Available: a `<nav>` whose triggers open panels of links, works without JavaScript        |
-| [Virtual List](virtual-list.md)       | Available: a `<ul>` that renders the rows near the viewport, in islands                   |
-| [Virtual Grid](virtual-grid.md)       | Available: cells in auto-fill columns, fixed or measured rows, in islands                 |
-| [Virtual Table](virtual-table.md)     | Available: table rows between spacer rows, with `aria-rowcount` and `aria-rowindex`       |
-| [Virtualizer](virtualizer.md)         | Available: `createVirtualizer()`, the headless primitive under the three, in islands      |
-| [Textarea](textarea.md)                       | Available: native `<textarea>`, Field/Form wiring and optional `autoResize`       |
-| [Inline Autocomplete](inline-autocomplete.md) | Available: `<lu-inline-autocomplete>`, `@`/`/`/`$` triggers anchored to the caret |
-| [Command](command.md)                         | Available: `<lu-command>`, inline, popover-triggered, or inside `Dialog.Popup`    |
+| Component                                     | Status                                                                                    |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [Dialog, alert dialog](dialog.md)             | Available: native `<dialog>`, works without JavaScript                                    |
+| [Popover](popover.md)                         | Available: native popover, works without JavaScript                                       |
+| [Tooltip](tooltip.md)                         | Available: native hint popover, opened by its script                                      |
+| [Menu](menu.md)                               | Available: popover menu, opens without JavaScript                                         |
+| [Combobox](combobox.md)                       | Available: `<lu-combobox>`, a form control that filters its options                       |
+| [Select](select.md)                           | Available: native `<select>`, customizable where supported, no script but for `label`s    |
+| [Tabs](tabs.md)                               | Available: server HTML with the full state, `<lu-tabs>` adds the keys                     |
+| [Field](field.md)                             | Available: label, description, errors; native validation in the field                     |
+| [Fieldset](fieldset.md)                       | Available: native `<fieldset>` and `<legend>`, no script                                  |
+| [Form](form.md)                               | Available: native `<form>`, a form action's errors in its fields                          |
+| [Input](input.md)                             | Available: native `<input>`, no script                                                    |
+| [Checkbox](checkbox.md)                       | Available: native checkbox, indeterminate and read-only                                   |
+| [Checkbox Group](checkbox-group.md)           | Available: checkboxes with one value and a parent checkbox                                |
+| [Radio Group](radio-group.md)                 | Available: native radios in a radiogroup fieldset                                         |
+| [Switch](switch.md)                           | Available: native checkbox with the switch role                                           |
+| [Collapsible](collapsible.md)                 | Available: native `<details>`, works without JavaScript                                   |
+| [Accordion](accordion.md)                     | Available: native `<details>` items, `<lu-accordion>` adds animation hooks                |
+| [Toast](toast.md)                             | Available: server-rendered or from a manager, `<lu-toast-viewport>` times and closes them |
+| [Alert](alert.md)                             | Available: persistent inline status banner (`status`, `alert`, or `note`), no script      |
+| [Spinner](spinner.md)                         | Available: inline loading indicator (`role="status"`), localized default label, no script |
+| [Button](button.md)                           | Available: native `<button>`, focusable when disabled                                     |
+| [Toggle](toggle.md)                           | Available: `<button aria-pressed>`, pressed by the component in an island                 |
+| [Toggle Group](toggle-group.md)               | Available: `<lu-toggle-group>` presses its toggles and moves focus                        |
+| [Progress](progress.md)                       | Available: native `<progress>`, indeterminate when unknown, no script                     |
+| [Meter](meter.md)                             | Available: native `<meter>`, no script                                                    |
+| [Slider](slider.md)                           | Available: native range inputs, `<lu-slider>` adds ranges and Page Up and Page Down       |
+| [Number Field](number-field.md)               | Available: native number input, or a formatted spinbutton; press-and-hold buttons         |
+| [Autocomplete](autocomplete.md)               | Available: free text with suggestions, on Combobox's `<lu-combobox>`                      |
+| [OTP Field](otp-field.md)                     | Available: one native input under visual slots; autofill, paste, validation natively      |
+| [File Upload](file-upload.md)                 | Available: native `<input type="file">`, dropzone, validation, and `DataTransfer` sync    |
+| [Preview Card](preview-card.md)               | Available: a link whose hover or focus opens a card; the link works without JavaScript    |
+| [Toolbar](toolbar.md)                         | Available: `<lu-toolbar>`, one tab stop across buttons, links, inputs and toggles         |
+| [Scroll Area](scroll-area.md)                 | Available: native scrolling, custom scrollbars from `<lu-scroll-area>`                    |
+| [Context Menu](context-menu.md)               | Available: Menu at the pointer, opened by its script (right-click, long press, keys)      |
+| [Drawer](drawer.md)                           | Available: a Dialog against an edge, works without JavaScript; its script adds the swipe  |
+| [Separator](separator.md)                     | Available: native `<hr>`, horizontal or vertical, no script                               |
+| [Avatar](avatar.md)                           | Available: an image over its fallback, `<lu-avatar>` follows its loading status           |
+| [Breadcrumb](breadcrumb.md)                   | Available: `<nav>` trail with `<ol>`, `aria-current="page"` and hidden separators, no JS  |
+| [Pagination](pagination.md)                   | Available: `<nav>` page links or island buttons with accessible disabled states, no JS    |
+| [Menubar](menubar.md)                         | Available: Menus in a `role="menubar"`, `<lu-menubar>` moves between them                 |
+| [Navigation Menu](navigation-menu.md)         | Available: a `<nav>` whose triggers open panels of links, works without JavaScript        |
+| [Virtual List](virtual-list.md)               | Available: a `<ul>` that renders the rows near the viewport, in islands                   |
+| [Virtual Grid](virtual-grid.md)               | Available: cells in auto-fill columns, fixed or measured rows, in islands                 |
+| [Virtual Table](virtual-table.md)             | Available: table rows between spacer rows, with `aria-rowcount` and `aria-rowindex`       |
+| [Virtualizer](virtualizer.md)                 | Available: `createVirtualizer()`, the headless primitive under the three, in islands      |
+| [Textarea](textarea.md)                       | Available: native `<textarea>`, Field/Form wiring and optional `autoResize`               |
+| [Inline Autocomplete](inline-autocomplete.md) | Available: `<lu-inline-autocomplete>`, `@`/`/`/`$` triggers anchored to the caret         |
+| [Date Field](date-field.md)                   | Available: native `date`, `datetime-local`, `time`, `month`, `week` with trigger          |
+| [Command](command.md)                         | Available: `<lu-command>`, inline, popover-triggered, or inside `Dialog.Popup`            |
 
 ## Ids
 
@@ -182,16 +183,17 @@ logical properties.
 Labels and messages come from your markup, with English defaults to override for another
 language (TASK-456):
 
-| Default                          | Where                                                     | Override                                    |
-| -------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
-| "Notifications (F6)"             | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`            |
-| "Remove"                         | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips`           |
-| "Increase", "Decrease"           | [Number Field](number-field.md)'s step buttons            | `aria-label` on each button                 |
-| "Loading"                        | [Spinner](spinner.md), the default status label           | `label` (or `lang`) on `Spinner`            |
-| "Breadcrumb"                     | [Breadcrumb](breadcrumb.md)`.Root`, the landmark's name   | `aria-label` on `Breadcrumb.Root`           |
-| "Pagination"                     | [Pagination](pagination.md)`.Root`, the landmark's name   | `aria-label` on `Pagination.Root`           |
-| "Previous", "Next"               | [Pagination](pagination.md)`.Previous` and `.Next` labels | Children on `Pagination.Previous` / `.Next` |
-| "Show password", "Hide password" | [Password Field](password-field.md)'s toggle button label | `showLabel`/`hideLabel` (or `lang`)         |
+| Default                                              | Where                                                     | Override                                    |
+| ---------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
+| "Notifications (F6)"                                 | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`            |
+| "Remove"                                             | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips`           |
+| "Increase", "Decrease"                               | [Number Field](number-field.md)'s step buttons            | `aria-label` on each button                 |
+| "Loading"                                            | [Spinner](spinner.md), the default status label           | `label` (or `lang`) on `Spinner`            |
+| "Breadcrumb"                                         | [Breadcrumb](breadcrumb.md)`.Root`, the landmark's name   | `aria-label` on `Breadcrumb.Root`           |
+| "Pagination"                                         | [Pagination](pagination.md)`.Root`, the landmark's name   | `aria-label` on `Pagination.Root`           |
+| "Previous", "Next"                                   | [Pagination](pagination.md)`.Previous` and `.Next` labels | Children on `Pagination.Previous` / `.Next` |
+| "Show password", "Hide password"                     | [Password Field](password-field.md)'s toggle button label | `showLabel`/`hideLabel` (or `lang`)         |
+| "Choose date", "Choose date and time", "Choose time" | [Date Field](date-field.md)'s picker trigger label        | `aria-label` (or `lang`)                    |
 
 Validation messages are the browser's, in its language; a Field's `validate` and a form action's
 errors are yours.
@@ -3671,6 +3673,201 @@ with [Popover](popover.md) and [Combobox](combobox.md).
 
 - [Menu](menu.md): the same popup and items, opened by a button.
 - [UI components](README.md): the approach, styling and the other components.
+
+<!-- source: date-field.md -->
+
+# Date Field
+
+> A visible, keyboard-typeable native `<input type="date">`, `"datetime-local"`, `"time"`, `"month"`, or `"week"` paired with a progressive picker trigger button inside one outer frame (matching [Password Field](password-field.md) geometry). Without JavaScript it renders the standard native input with its browser picker indicator while keeping the custom trigger hidden. A lightweight client script invokes `input.showPicker()` with a `focus()` fallback and keeps `data-type`, `data-disabled`, `data-readonly`, `data-invalid`, and localized trigger labels in sync.
+
+```ts
+import { DateField } from "@lumiose/ui"; // or "@lumiose/ui/date-field"
+import "@lumiose/ui/date-field.css"; // or "@lumiose/ui/styles.css" for every component
+import "@lumiose/ui/themes/default.css"; // optional: the default theme
+```
+
+## Anatomy
+
+```tsx
+<DateField.Root type="date">
+  <DateField.Input />
+  <DateField.Trigger />
+</DateField.Root>
+```
+
+| Part      | Renders                                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------------------- |
+| `Root`    | `<lu-date-field>`, carrying `data-type`, `data-disabled`, `data-readonly`, and `data-invalid`.          |
+| `Input`   | Native `<input type="date" \| "datetime-local" \| "time" \| "month" \| "week">`, wired to `Field.Root`. |
+| `Trigger` | `<button type="button" data-action="picker" aria-controls="…">` with a localized default `aria-label`.  |
+
+Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Root's `id`, or an
+`aria-label` on `DateField.Input`.
+
+## API
+
+### DateField.Root
+
+| Prop       | Type                                                        | Default  |                                                                          |
+| ---------- | ----------------------------------------------------------- | -------- | ------------------------------------------------------------------------ |
+| `type`     | `"date" \| "datetime-local" \| "time" \| "month" \| "week"` | `"date"` | Native temporal input type; exposed as `data-type` on `<lu-date-field>`. |
+| `name`     | `string`                                                    |          | Submitted field name. Overrides a surrounding `Field.Root`.              |
+| `form`     | `string`                                                    |          | Id of an external `<form>` when the field sits outside it.               |
+| `id`       | `string`                                                    |          | Input `id` for `<label for>`. Default: generated, or the Field's.        |
+| `required` | `boolean`                                                   | `false`  | Marks the input required for native constraint validation.               |
+| `disabled` | `boolean`                                                   | `false`  | Disables both the input and the picker trigger button.                   |
+| `readOnly` | `boolean`                                                   | `false`  | Keeps the value readable and submittable while disabling edits/picker.   |
+| `min`      | `string`                                                    |          | Earliest allowed value in the input type's native ISO format.            |
+| `max`      | `string`                                                    |          | Latest allowed value in the input type's native ISO format.              |
+| `step`     | `number \| string`                                          |          | Native step interval (seconds, days, or `"any"`).                        |
+| `lang`     | `string`                                                    |          | BCP 47 language tag for default localized picker trigger labels.         |
+
+### DateField.Input
+
+| Prop            | Type                      | Default |                                                                 |
+| --------------- | ------------------------- | ------- | --------------------------------------------------------------- |
+| `value`         | `string`                  |         | Controls the ISO value string when paired with `onValueChange`. |
+| `defaultValue`  | `string`                  |         | Initial value when uncontrolled; restored on form reset.        |
+| `onValueChange` | `(value: string) => void` |         | Called on every `input` edit (and on form reset if changed).    |
+| `bind:value`    | `Signal<string>`          |         | Stands in for `value` and `onValueChange`.                      |
+
+Every native `<input>` prop passes through except `type`, `value`, `id`, `name`, `form`,
+`required`, `readonly`, `min`, `max`, and `step` (managed by `Root`). Inside a [Form](form.md),
+`DateField.Input` refills from `Form`'s `values` after a failed submission.
+
+### DateField.Trigger
+
+Every native `<button>` prop passes through. Its default `aria-label` comes from `lang` and `type`
+(`"Choose date"`, `"Choose date and time"`, or `"Choose time"`), and can be overridden with
+`aria-label` or `aria-labelledby`. Leave children empty to draw `--lu-icon-calendar` (or
+`--lu-icon-clock` for `type="time"`) in the default theme, or pass children to replace the icon.
+
+## Example
+
+### Date, date-time, and time fields
+
+Three temporal types inside [Field](field.md) wrappers with consistent single-frame triggers:
+
+```tsx check
+import { DateField, Field } from "@lumiose/ui";
+
+export function ScheduleDateFields() {
+  return (
+    <div
+      style={{
+        display: "grid",
+        gap: "0.75rem",
+        "inline-size": "18rem",
+        "max-inline-size": "100%",
+      }}
+    >
+      <Field.Root name="date" class="lu-field">
+        <Field.Label>Date</Field.Label>
+        <DateField.Root type="date" class="lu-date-field">
+          <DateField.Input defaultValue="2026-05-01" />
+          <DateField.Trigger />
+        </DateField.Root>
+      </Field.Root>
+      <Field.Root name="startsAt" class="lu-field">
+        <Field.Label>Date and time</Field.Label>
+        <DateField.Root type="datetime-local" class="lu-date-field">
+          <DateField.Input defaultValue="2026-05-01T09:30" />
+          <DateField.Trigger />
+        </DateField.Root>
+      </Field.Root>
+      <Field.Root name="time" class="lu-field">
+        <Field.Label>Time</Field.Label>
+        <DateField.Root type="time" class="lu-date-field">
+          <DateField.Input defaultValue="09:30" />
+          <DateField.Trigger />
+        </DateField.Root>
+      </Field.Root>
+    </div>
+  );
+}
+```
+
+### Bound value in an island
+
+Sync a date field with a signal using `bind:value`:
+
+```tsx check
+import { DateField, Field } from "@lumiose/ui";
+import { signal } from "lumiose";
+
+export function BoundDateField() {
+  const deadline = signal("2026-06-15");
+  return (
+    <div
+      style={{
+        display: "grid",
+        gap: "0.5rem",
+        "inline-size": "18rem",
+        "max-inline-size": "100%",
+      }}
+    >
+      <Field.Root name="deadline" class="lu-field">
+        <Field.Label>Release date</Field.Label>
+        <DateField.Root min="2026-01-01" max="2026-12-31" class="lu-date-field">
+          <DateField.Input bind:value={deadline} />
+          <DateField.Trigger />
+        </DateField.Root>
+      </Field.Root>
+      <p style={{ margin: 0, "font-size": "0.8125rem" }}>Selected: {deadline() || "None"}</p>
+    </div>
+  );
+}
+```
+
+## Styling
+
+**With the default theme**, put `lu-date-field` on `Root`: one `1px solid var(--lu-input)` frame
+with no nested border or focus ring on the input. Focusing the input thickens the outer frame to
+`2px` (`outline-offset: -1px`); focusing the trigger rings only the button. An empty trigger draws
+`--lu-icon-calendar` by default and `--lu-icon-clock` when `data-type="time"`, painted on
+`currentColor` with `forced-color-adjust: none` in `forced-colors: active`. Invalid state draws a
+`2px` frame (`2px solid Highlight` in forced colors); disabled state shifts the surface to
+`--lu-muted` with a dashed border in forced colors.
+
+**With your own CSS**, style `lu-date-field` and its state attributes:
+
+- `[data-type="date" | "datetime-local" | "time" | "month" | "week"]`
+- `[data-invalid]`, `[data-disabled]`, `[data-readonly]`
+- `button[data-action="picker"]`
+- `--lu-icon-calendar` and `--lu-icon-clock` to override the default theme masks
+
+`@lumiose/ui/date-field.css` sits in `@layer lu.core`: it lays out the input and trigger in a flex
+row, keeps the input shrinkable (`min-inline-size: 0`), hides the trigger until `<lu-date-field>`
+is defined, and hides `::-webkit-calendar-picker-indicator` once defined when a custom trigger is
+present.
+
+## Keyboard and focus
+
+The native `<input>` stays visible and directly keyboard-typeable (no hidden shadow-DOM tab traps).
+Users can type dates directly into the native segments or tab to `DateField.Trigger` and press
+Enter or Space to open the browser picker. When `DateField.Root` is `disabled` or `readOnly`, the
+trigger button is disabled and skipped in the tab order.
+
+## Without JavaScript
+
+Without JavaScript, `<lu-date-field>` renders the plain native `<input>` with the browser's own
+picker indicator, validation, and form submission. The custom trigger stays hidden (`display: none`)
+until `<lu-date-field>` is defined, so users never see duplicate icons or an inert button.
+
+## Browser support
+
+- **`input.showPicker()`**: Chrome and Edge 99, Firefox 101, Safari 16 (on iOS Safari or when
+  blocked, the script catches errors and focuses the visible input).
+- **`:has()`**: Chrome and Edge 105, Firefox 121, Safari 15.4.
+- **Custom elements and `MutationObserver`**: every supported browser.
+
+## Related
+
+- [Password Field](password-field.md): single-frame native password input with a reveal toggle.
+- [Input Group](input-group.md): single-frame composition for generic leading/trailing addons.
+- [Input](input.md): bare native `<input>` wired to `Field` and `Form`.
+- [Field](field.md): label, description, and validation errors around a `DateField`.
+- [Form](form.md): error routing and value refill after failed submissions.
 
 <!-- source: dialog.md -->
 

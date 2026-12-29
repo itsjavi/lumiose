@@ -115,6 +115,12 @@ const COMPONENTS: Component[] = [
     css: "password-field/password-field.css",
   },
   {
+    name: "date-field",
+    module: "date-field/date-field.tsx",
+    scripts: ["date-field/date-field.script.ts"],
+    css: "date-field/date-field.css",
+  },
+  {
     name: "checkbox",
     module: "checkbox/checkbox.tsx",
     scripts: ["checkbox/checkbox.script.ts"],
