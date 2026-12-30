@@ -40,13 +40,18 @@ function isDisabled(input: HTMLInputElement): boolean {
 // indicator gives it. Safari focuses no button on click and closes its picker when the input loses
 // focus: without it, a click outside left the picker open. Where the browser has no picker for the
 // type (time in Safari on macOS), the focused field is what the click shows.
+//
+// Safari grants no user activation to the click that closes an open picker, so `showPicker()`
+// refuses the next field's: there a click on the input opens it instead, as a click on the field
+// does, which needs only the click itself.
 function showPicker(input: HTMLInputElement): void {
   input.focus({ preventScroll: true });
   if (typeof input.showPicker !== "function") return;
   try {
     input.showPicker();
-  } catch {
-    // Not allowed here (a cross-origin frame) or not supported: the field keeps the focus.
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "NotAllowedError") input.click();
+    // Otherwise not allowed here (a cross-origin frame) or not supported: the field keeps the focus.
   }
 }
 

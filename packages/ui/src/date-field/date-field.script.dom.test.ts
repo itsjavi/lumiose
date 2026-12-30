@@ -69,6 +69,33 @@ describe("DateField client script", () => {
     }
   });
 
+  it("clicks the input when showPicker is refused for want of user activation", () => {
+    const host = mount(`
+      <lu-date-field data-type="date">
+        <input type="date" aria-label="Start date" />
+        <button type="button" data-action="picker" aria-label="Choose date"></button>
+      </lu-date-field>
+    `);
+    const input = host.input!;
+    // Safari refuses showPicker() on the click that closed another field's picker; a click on the
+    // input opens the picker as a click on the field does.
+    input.showPicker = () => {
+      throw new DOMException("Input showPicker() requires a user gesture.", "NotAllowedError");
+    };
+    const clicks = vi.fn();
+    input.addEventListener("click", clicks);
+
+    host.trigger!.click();
+    expect(clicks).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(input);
+
+    input.showPicker = () => {
+      throw new DOMException("Not in a cross-origin frame", "SecurityError");
+    };
+    host.trigger!.click();
+    expect(clicks).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps the input focused when showPicker throws or is unavailable", () => {
     const throwingHost = mount(`
       <lu-date-field data-type="date">
