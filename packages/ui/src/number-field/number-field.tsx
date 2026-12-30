@@ -33,7 +33,7 @@ declare module "lumiose/jsx-runtime" {
       /**
        * Number Field's element. Attributes `min`, `max`, `step`, `large-step`, `small-step`,
        * `snap-on-step`, `format` (`Intl.NumberFormat` options as JSON), `locale`,
-       * `allow-wheel-scrub`, `allow-out-of-range`; property `value`.
+       * `allow-wheel-scrub`, `allow-out-of-range`, `data-icons`, `data-buttons`; property `value`.
        */
       "lu-number-field": JSX.HTMLProps<NumberFieldElement> & {
         min?: number;
@@ -60,6 +60,16 @@ type ElementProps = {
     K in keyof JSX.HTMLProps<NumberFieldElement> as K extends string ? K : never
   ]: JSX.HTMLProps<NumberFieldElement>[K];
 };
+
+/** Stepper button icon style rendered by the default theme on empty `Increment` / `Decrement` buttons. */
+export type NumberFieldIcons = "plus-minus" | "chevrons";
+
+/**
+ * Stepper button placement inside `NumberField.Group`: `"split"` (default, flanking the input),
+ * `"stacked-end"` (stacked vertically at inline-end), or `"stacked-start"` (stacked at
+ * inline-start), with `Increment` on top and `Decrement` below regardless of child order.
+ */
+export type NumberFieldButtons = "split" | "stacked-end" | "stacked-start";
 
 /**
  * `NumberField.Root` renders `<lu-number-field>`, a block around the other parts.
@@ -114,6 +124,16 @@ export interface NumberFieldRootProps extends Omit<
   disabled?: boolean;
   /** The number can be read and submitted, not changed. */
   readOnly?: boolean;
+  /**
+   * Default icon style for empty `Increment` / `Decrement` buttons: `"plus-minus"` (default) or
+   * `"chevrons"` (up/down chevrons). Reflected as `data-icons` on `<lu-number-field>`.
+   */
+  icons?: NumberFieldIcons;
+  /**
+   * Stepper button layout inside `NumberField.Group`: `"split"` (default), `"stacked-end"`, or
+   * `"stacked-start"`. Reflected as `data-buttons` on `<lu-number-field>`.
+   */
+  buttons?: NumberFieldButtons;
   /** The other parts: a `Group` with the `Input` and the buttons, a `ScrubArea`. */
   children?: JSX.Element;
 }
@@ -191,6 +211,8 @@ function Root({
   required,
   disabled,
   readOnly,
+  icons,
+  buttons,
   children,
   ...rest
 }: NumberFieldRootProps) {
@@ -267,6 +289,8 @@ function Root({
         locale={locale}
         allow-wheel-scrub={allowWheelScrub}
         allow-out-of-range={allowOutOfRange}
+        data-icons={icons ?? "plus-minus"}
+        data-buttons={buttons ?? "split"}
         on:input={batched(report)}
         on:change={batched(() => {
           report();

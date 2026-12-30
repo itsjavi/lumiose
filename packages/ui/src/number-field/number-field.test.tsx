@@ -1,6 +1,7 @@
 // Server HTML of Number Field (TASK-375) and its number parsing: a native number input without
 // `format`, a formatted spinbutton and a hidden input with it, the buttons disabled at the ends of
 // the range, and Field's wiring.
+import { readFileSync } from "node:fs";
 import { renderToString } from "lumiose";
 import { describe, expect, it } from "vitest";
 import { Field } from "../field/field.tsx";
@@ -171,6 +172,96 @@ describe("NumberField on the server", () => {
     });
     expect(attrs(html, "label")).toMatchObject({ for: `${field.id}-control` });
     expect(buttons(html)[0]).toMatchObject({ disabled: "" });
+  });
+
+  it("reflects icons and buttons props as independent data attributes without leaking raw attributes", async () => {
+    const defaults = attrs(
+      await renderToString(() => (
+        <NumberField.Root>
+          <NumberField.Input aria-label="Default" />
+        </NumberField.Root>
+      )),
+      "lu-number-field",
+    );
+    expect(defaults).toMatchObject({ "data-icons": "plus-minus", "data-buttons": "split" });
+    expect(defaults).not.toHaveProperty("icons");
+    expect(defaults).not.toHaveProperty("buttons");
+
+    const chevronsSplit = attrs(
+      await renderToString(() => (
+        <NumberField.Root icons="chevrons">
+          <NumberField.Input aria-label="Chevrons split" />
+        </NumberField.Root>
+      )),
+      "lu-number-field",
+    );
+    expect(chevronsSplit).toMatchObject({ "data-icons": "chevrons", "data-buttons": "split" });
+    expect(chevronsSplit).not.toHaveProperty("icons");
+
+    const stackedEndPlusMinus = attrs(
+      await renderToString(() => (
+        <NumberField.Root buttons="stacked-end">
+          <NumberField.Input aria-label="Stacked end" />
+        </NumberField.Root>
+      )),
+      "lu-number-field",
+    );
+    expect(stackedEndPlusMinus).toMatchObject({
+      "data-icons": "plus-minus",
+      "data-buttons": "stacked-end",
+    });
+    expect(stackedEndPlusMinus).not.toHaveProperty("buttons");
+
+    const stackedStartChevrons = attrs(
+      await renderToString(() => (
+        <NumberField.Root icons="chevrons" buttons="stacked-start">
+          <NumberField.Input aria-label="Stacked start chevrons" />
+        </NumberField.Root>
+      )),
+      "lu-number-field",
+    );
+    expect(stackedStartChevrons).toMatchObject({
+      "data-icons": "chevrons",
+      "data-buttons": "stacked-start",
+    });
+  });
+});
+
+describe("NumberField CSS options", () => {
+  const coreCss = readFileSync(new URL("./number-field.css", import.meta.url), "utf8");
+  const themeCss = readFileSync(new URL("../themes/default.css", import.meta.url), "utf8");
+
+  it("lays out stacked-end and stacked-start in lu.core with Increment above Decrement", () => {
+    expect(coreCss).toContain('[data-buttons="stacked-end"]');
+    expect(coreCss).toContain('[data-buttons="stacked-start"]');
+    expect(coreCss).toContain("display: inline-grid;");
+    expect(coreCss).toContain("grid-template-rows: 1fr 1fr;");
+    expect(coreCss).toMatch(
+      /\[data-buttons="stacked-end"\] > div > button\[data-action="increment"\]\s*\{[^}]*grid-column:\s*2;[^}]*grid-row:\s*1;/,
+    );
+    expect(coreCss).toMatch(
+      /\[data-buttons="stacked-end"\] > div > button\[data-action="decrement"\]\s*\{[^}]*grid-column:\s*2;[^}]*grid-row:\s*2;/,
+    );
+    expect(coreCss).toMatch(
+      /\[data-buttons="stacked-start"\] > div > button\[data-action="increment"\]\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*1;/,
+    );
+    expect(coreCss).toMatch(
+      /\[data-buttons="stacked-start"\] > div > button\[data-action="decrement"\]\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*2;/,
+    );
+  });
+
+  it("styles chevrons and stacked button placement independently in the default theme", () => {
+    expect(themeCss).toMatch(
+      /\.lu-number-field\[data-icons="chevrons"\] :where\(button\[data-action="decrement"\]:empty\)::before\s*\{[^}]*--lu-icon-chevron-down/,
+    );
+    expect(themeCss).toMatch(
+      /\.lu-number-field\[data-icons="chevrons"\] :where\(button\[data-action="increment"\]:empty\)::before\s*\{[^}]*--lu-icon-chevron-down[^}]*rotate:\s*180deg;/,
+    );
+    expect(themeCss).toContain(
+      '.lu-number-field:is([data-buttons="stacked-end"], [data-buttons="stacked-start"]) > :where(div)',
+    );
+    expect(themeCss).toContain('.lu-number-field[data-buttons="stacked-end"]');
+    expect(themeCss).toContain('.lu-number-field[data-buttons="stacked-start"]');
   });
 });
 

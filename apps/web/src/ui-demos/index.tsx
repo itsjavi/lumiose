@@ -62,6 +62,7 @@ import { StorageMeter } from "./meter-1.tsx";
 import { MainNavigation } from "./navigation-menu-1.tsx";
 import { SiteNavigation } from "./navigation-menu-2.tsx";
 import { PriceField } from "./number-field-1.tsx";
+import { StepperVariants } from "./number-field-2.tsx";
 import { VerifyCode } from "./otp-field-1.tsx";
 import { ServerPagination } from "./pagination-1.tsx";
 import { InteractivePagination } from "./pagination-2.tsx";
@@ -239,6 +240,8 @@ function demoById(id: string) {
       return <SiteNavigation client:visible />;
     case "number-field-1":
       return <PriceField client:visible />;
+    case "number-field-2":
+      return <StepperVariants />;
     case "otp-field-1":
       return <VerifyCode client:visible />;
     case "pagination-1":

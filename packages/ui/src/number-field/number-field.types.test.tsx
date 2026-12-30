@@ -2,7 +2,7 @@
 // `@ts-expect-error` lines; the runtime part only keeps Vitest happy. The JSX is never rendered.
 import { signal } from "lumiose";
 import { expect, it } from "vitest";
-import { NumberField } from "./number-field.tsx";
+import { NumberField, type NumberFieldButtons, type NumberFieldIcons } from "./number-field.tsx";
 
 export function Typed() {
   const amount = signal<number | null>(null);
@@ -30,6 +30,16 @@ export function Typed() {
       {/* @ts-expect-error: bind:value takes a number | null signal */}
       <NumberField.Root bind:value={signal("1")} />
       <NumberField.Root smallStep={0.5} snapOnStep />
+      <NumberField.Root icons="plus-minus" buttons="split" />
+      <NumberField.Root icons="chevrons" buttons="stacked-end" />
+      <NumberField.Root
+        icons={"chevrons" satisfies NumberFieldIcons}
+        buttons={"stacked-start" satisfies NumberFieldButtons}
+      />
+      {/* @ts-expect-error: icons must be "plus-minus" | "chevrons" */}
+      <NumberField.Root icons="arrows" />
+      {/* @ts-expect-error: buttons must be "split" | "stacked-end" | "stacked-start" */}
+      <NumberField.Root buttons="stacked-right" />
       {/* @ts-expect-error: smallStep is a number */}
       <NumberField.Root smallStep="0.5" />
       {/* @ts-expect-error: the range belongs to the Root */}

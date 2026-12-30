@@ -70,7 +70,8 @@
  *                                       underlined and marked with the accent, contents as
  *                                       surfaces of links that slide in
  *   .lu-number-field                    a NumberField.Root: label, one bordered group with the
- *                                       input between its buttons
+ *                                       input between its buttons; data-icons="chevrons",
+ *                                       data-buttons="stacked-end" | "stacked-start"
  *   .lu-otp-field                       an OTPField.Root: a box per character, the caret's box
  *                                       ringed while focused, a dash for a separator
  *   .lu-preview-card                    a PreviewCard.Popup: a surface like a popover's, with a fade
@@ -1844,6 +1845,12 @@
     background: var(--lu-background);
     color: var(--lu-foreground);
   }
+  .lu-number-field > :where(div) {
+    overflow: hidden;
+  }
+  .lu-number-field:is([data-buttons="stacked-end"], [data-buttons="stacked-start"]) > :where(div) {
+    display: inline-grid;
+  }
   .lu-number-field > div:focus-within,
   .lu-number-field > input:not([data-value-input]):focus-visible {
     outline: 2px solid var(--lu-ring);
@@ -1870,6 +1877,7 @@
     opacity: 0.5;
   }
   .lu-number-field :where(button[data-action]) {
+    box-sizing: border-box;
     display: grid;
     place-items: center;
     min-inline-size: 2.25rem;
@@ -1900,6 +1908,46 @@
     block-size: 0.875rem;
     background: currentColor;
     mask: var(--lu-icon-plus) center / contain no-repeat;
+  }
+  .lu-number-field[data-icons="chevrons"] :where(button[data-action="decrement"]:empty)::before {
+    mask: var(--lu-icon-chevron-down) center / contain no-repeat;
+  }
+  .lu-number-field[data-icons="chevrons"] :where(button[data-action="increment"]:empty)::before {
+    mask: var(--lu-icon-chevron-down) center / contain no-repeat;
+    rotate: 180deg;
+  }
+  .lu-number-field:is([data-buttons="stacked-end"], [data-buttons="stacked-start"])
+    > div
+    > :where(input) {
+    text-align: start;
+  }
+  .lu-number-field:is([data-buttons="stacked-end"], [data-buttons="stacked-start"])
+    :where(button[data-action]) {
+    min-inline-size: 1.75rem;
+    min-block-size: 0;
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+  .lu-number-field:is([data-buttons="stacked-end"], [data-buttons="stacked-start"])
+    :where(button[data-action]:empty)::before {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+  }
+  .lu-number-field[data-buttons="stacked-end"] :where(button[data-action="increment"]) {
+    border-inline-start: 1px solid var(--lu-input);
+    border-block-end: 1px solid var(--lu-input);
+  }
+  .lu-number-field[data-buttons="stacked-end"] :where(button[data-action="decrement"]) {
+    border-inline-start: 1px solid var(--lu-input);
+    border-inline-end: 0;
+  }
+  .lu-number-field[data-buttons="stacked-start"] :where(button[data-action="increment"]) {
+    border-inline-start: 0;
+    border-inline-end: 1px solid var(--lu-input);
+    border-block-end: 1px solid var(--lu-input);
+  }
+  .lu-number-field[data-buttons="stacked-start"] :where(button[data-action="decrement"]) {
+    border-inline-end: 1px solid var(--lu-input);
   }
   .lu-number-field button[data-action]:hover:not(:disabled) {
     background: var(--lu-border);

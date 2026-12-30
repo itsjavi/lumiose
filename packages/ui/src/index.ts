@@ -244,8 +244,10 @@ export type {
 } from "./drawer/drawer.tsx";
 export { NumberField } from "./number-field/number-field.tsx";
 export type {
+  NumberFieldButtons,
   NumberFieldDecrementProps,
   NumberFieldGroupProps,
+  NumberFieldIcons,
   NumberFieldIncrementProps,
   NumberFieldInputProps,
   NumberFieldRootProps,

@@ -37,25 +37,27 @@ Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Roo
 
 ### NumberField.Root
 
-| Prop                               | Type                              | Default       |                                                                                                                                                                         |
-| ---------------------------------- | --------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`                            | `number \| null`                  |               | Shows this number (`null`: empty) when it changes. Pair it with `onValueChange`.                                                                                        |
-| `defaultValue`                     | `number \| null`                  | `null`        | The number at first; a form reset goes back to it.                                                                                                                      |
-| `onValueChange`                    | `(value: number \| null) => void` |               | Called as the number changes: typing, a key, a button, the wheel, a drag.                                                                                               |
-| `onValueCommitted`                 | `(value: number \| null) => void` |               | Called when a change is done: the input left, a key pressed, a button or a drag released.                                                                               |
-| `bind:value`                       | `Signal<number \| null>`          |               | Stands in for `value` and `onValueChange`.                                                                                                                              |
-| `min`, `max`                       | `number`                          |               | The range. A typed number outside it becomes its end when committed.                                                                                                    |
-| `step`                             | `number`                          | `1`           | The step of the arrow keys, the buttons, the wheel and a drag.                                                                                                          |
-| `largeStep`                        | `number`                          | `10`          | The step of Page Up, Page Down, and Shift with an arrow key or a button.                                                                                                |
-| `smallStep`                        | `number`                          | `0.1`         | The step of Alt with an arrow key or a button.                                                                                                                          |
-| `snapOnStep`                       | `boolean`                         | `false`       | A step lands on the next multiple of its size (from `min`, or 0): 1.3 steps up to 2, not 2.3.                                                                           |
-| `format`                           | `Intl.NumberFormatOptions`        |               | How the number is shown; with it, the input is a text field and a hidden input submits the number. Options or a `locale` the browser refuses fall back to its defaults. |
-| `locale`                           | `string`                          | the browser's | The locale of the formatted number. Without it, server HTML shows the server's, and the script shows the browser's once it runs, from the number the server rendered.   |
-| `allowWheelScrub`                  | `boolean`                         | `false`       | The wheel steps the number while the input has focus and the pointer is over it.                                                                                        |
-| `allowOutOfRange`                  | `boolean`                         | `false`       | Typed numbers outside the range stay as typed, for the browser's validation to report.                                                                                  |
-| `name`, `form`                     | `string`                          |               | The name the number is submitted under, and the id of its form when it is outside it.                                                                                   |
-| `id`                               | `string`                          | generated     | The input's id, for a `<label for>`.                                                                                                                                    |
-| `required`, `disabled`, `readOnly` | `boolean`                         | `false`       | As on a native input; read-only and disabled fields' buttons are disabled.                                                                                              |
+| Prop                               | Type                                          | Default        |                                                                                                                                                                         |
+| ---------------------------------- | --------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`                            | `number \| null`                              |                | Shows this number (`null`: empty) when it changes. Pair it with `onValueChange`.                                                                                        |
+| `defaultValue`                     | `number \| null`                              | `null`         | The number at first; a form reset goes back to it.                                                                                                                      |
+| `onValueChange`                    | `(value: number \| null) => void`             |                | Called as the number changes: typing, a key, a button, the wheel, a drag.                                                                                               |
+| `onValueCommitted`                 | `(value: number \| null) => void`             |                | Called when a change is done: the input left, a key pressed, a button or a drag released.                                                                               |
+| `bind:value`                       | `Signal<number \| null>`                      |                | Stands in for `value` and `onValueChange`.                                                                                                                              |
+| `min`, `max`                       | `number`                                      |                | The range. A typed number outside it becomes its end when committed.                                                                                                    |
+| `step`                             | `number`                                      | `1`            | The step of the arrow keys, the buttons, the wheel and a drag.                                                                                                          |
+| `largeStep`                        | `number`                                      | `10`           | The step of Page Up, Page Down, and Shift with an arrow key or a button.                                                                                                |
+| `smallStep`                        | `number`                                      | `0.1`          | The step of Alt with an arrow key or a button.                                                                                                                          |
+| `snapOnStep`                       | `boolean`                                     | `false`        | A step lands on the next multiple of its size (from `min`, or 0): 1.3 steps up to 2, not 2.3.                                                                           |
+| `format`                           | `Intl.NumberFormatOptions`                    |                | How the number is shown; with it, the input is a text field and a hidden input submits the number. Options or a `locale` the browser refuses fall back to its defaults. |
+| `locale`                           | `string`                                      | the browser's  | The locale of the formatted number. Without it, server HTML shows the server's, and the script shows the browser's once it runs, from the number the server rendered.   |
+| `allowWheelScrub`                  | `boolean`                                     | `false`        | The wheel steps the number while the input has focus and the pointer is over it.                                                                                        |
+| `allowOutOfRange`                  | `boolean`                                     | `false`        | Typed numbers outside the range stay as typed, for the browser's validation to report.                                                                                  |
+| `name`, `form`                     | `string`                                      |                | The name the number is submitted under, and the id of its form when it is outside it.                                                                                   |
+| `id`                               | `string`                                      | generated      | The input's id, for a `<label for>`.                                                                                                                                    |
+| `required`, `disabled`, `readOnly` | `boolean`                                     | `false`        | As on a native input; read-only and disabled fields' buttons are disabled.                                                                                              |
+| `icons`                            | `"plus-minus" \| "chevrons"`                  | `"plus-minus"` | Icon style rendered by the default theme on empty stepper buttons (`data-icons`). Passing children to `Increment`/`Decrement` overrides the icon.                       |
+| `buttons`                          | `"split" \| "stacked-end" \| "stacked-start"` | `"split"`      | Stepper button layout inside `Group` (`data-buttons`): flanking the input, or stacked vertically with `Increment` on top at inline-end or inline-start (RTL-aware).     |
 
 ### NumberField.ScrubArea
 
@@ -124,19 +126,87 @@ export function PriceField() {
 }
 ```
 
+### Stepper icons and stacked buttons
+
+`icons` and `buttons` work independently: switch empty stepper buttons to up/down chevrons, stack
+them vertically on either side of the input without changing JSX child order, or combine both.
+
+```tsx check
+import { NumberField } from "@lumiose/ui";
+
+export function StepperVariants() {
+  return (
+    <div style={{ display: "flex", "flex-wrap": "wrap", gap: "1rem" }}>
+      <NumberField.Root
+        id="qty-chevrons"
+        defaultValue={4}
+        min={0}
+        max={20}
+        icons="chevrons"
+        class="lu-number-field"
+      >
+        <label for="qty-chevrons">Split chevrons</label>
+        <NumberField.Group>
+          <NumberField.Decrement aria-label="Decrease" />
+          <NumberField.Input />
+          <NumberField.Increment aria-label="Increase" />
+        </NumberField.Group>
+      </NumberField.Root>
+      <NumberField.Root
+        id="qty-stacked-end"
+        defaultValue={4}
+        min={0}
+        max={20}
+        icons="chevrons"
+        buttons="stacked-end"
+        class="lu-number-field"
+      >
+        <label for="qty-stacked-end">Stacked end</label>
+        <NumberField.Group>
+          <NumberField.Decrement aria-label="Decrease" />
+          <NumberField.Input />
+          <NumberField.Increment aria-label="Increase" />
+        </NumberField.Group>
+      </NumberField.Root>
+      <NumberField.Root
+        id="qty-stacked-start"
+        defaultValue={4}
+        min={0}
+        max={20}
+        buttons="stacked-start"
+        class="lu-number-field"
+      >
+        <label for="qty-stacked-start">Stacked start</label>
+        <NumberField.Group>
+          <NumberField.Decrement aria-label="Decrease" />
+          <NumberField.Input />
+          <NumberField.Increment aria-label="Increase" />
+        </NumberField.Group>
+      </NumberField.Root>
+    </div>
+  );
+}
+```
+
 ## Styling
 
 **With the default theme**, put `lu-number-field` on `Root`: the label above one bordered group,
 the input centred between two 36px buttons that dim at the ends of the range, and the whole group's
-edge twice as thick while the input has focus.
+edge twice as thick while the input has focus. Set `icons="chevrons"` for up/down chevron icons
+instead of `−`/`+`, and `buttons="stacked-end"` or `buttons="stacked-start"` to stack `Increment`
+above `Decrement` on the inline-end or inline-start side while keeping the 36px control height to
+align with sibling inputs (note: each stacked button is 18px tall; arrow keys and typing remain
+available).
 
 **With your own CSS**, style the parts through `class`, the input's `:focus-visible`, the buttons'
-`:disabled` and `[data-action="increment"]` / `[data-action="decrement"]`, the scrub area's
-`[data-scrub]`, and `lu-number-field[data-scrubbing]` while a drag is on.
+`:disabled` and `[data-action="increment"]` / `[data-action="decrement"]`, the root's
+`[data-icons]` and `[data-buttons]`, the scrub area's `[data-scrub]`, and
+`lu-number-field[data-scrubbing]` while a drag is on.
 
-`@lumiose/ui/number-field.css` (0.2 kB brotli) hides the native spinners once the script runs
-(`:defined`) and hides the buttons until then, keeps held buttons from selecting text, and gives a
-scrub area its resize cursor and `touch-action: none`.
+`@lumiose/ui/number-field.css` hides the native spinners once the script runs (`:defined`) and
+hides the buttons until then, lays out stacked buttons with CSS Grid (`Increment` above
+`Decrement`, regardless of child order), keeps held buttons from selecting text, and gives a scrub
+area its resize cursor and `touch-action: none`.
 
 ## Keyboard and focus
 

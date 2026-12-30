@@ -28,64 +28,64 @@ is yours to set ([The accent](#the-accent)).
 
 It styles a few classes, which you put on the parts through their `class` prop:
 
-| Class                    | On                                             | Variants                                                                                    |
-| ------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `lu-button`              | `Button`, any `<button>` part                  | `data-variant="primary"`, `data-variant="destructive"`                                      |
-| `lu-dialog`              | `Dialog.Popup`                                 | Styles the backdrop, the title, the description and a `<footer>` inside                     |
-| `lu-popover`             | `Popover.Popup`                                | Styles the title, the description and a `<footer>` inside                                   |
-| `lu-tooltip`             | `Tooltip.Popup`                                |                                                                                             |
-| `lu-tabs`                | `Tabs.Root`                                    | Styles the list, the tabs (the selected one underlined) and the panels                      |
-| `lu-menu`                | every `Menu.Popup`                             | Styles the items, their checkbox and radio marks, separators and labels                     |
-| `lu-combobox`            | `Combobox.Root`, `Autocomplete.Root`           | Lays out the field (label, chips, input, buttons) and styles the popup                      |
-| `lu-select`              | `Select.Root`                                  | Makes it a customizable select and styles the control and the picker                        |
-| `lu-field`               | `Field.Root`                                   | Stacks the label, control, description and errors; errors in a medium weight                |
-| `lu-input`               | `Input`, `Field.Control`                       | A text field; focused or invalid, its edge is twice as thick                                |
-| `lu-fieldset`            | `Fieldset.Root`, `CheckboxGroup`, `RadioGroup` | The legend and the items in a column                                                        |
-| `lu-checkbox`            | `Checkbox.Root`                                | An 18px box in a 24px target, a ✓ or a dash                                                 |
-| `lu-radio`               | `Radio.Root`                                   | An 18px circle in a 24px target, a thick ring when checked                                  |
-| `lu-switch`              | `Switch.Root`                                  | A square track, filled when on, and a thumb on the side that tells on from off              |
-| `lu-collapsible`         | `Collapsible.Root`                             | Styles the trigger (a chevron) and animates the panel's height                              |
-| `lu-accordion`           | `Accordion.Root`                               | Items between borders; styles the triggers and animates the panels                          |
-| `lu-toast-viewport`      | `Toast.Viewport`                               | A column at the window's bottom end                                                         |
-| `lu-toast`               | every `Toast.Root`                             | Styles the title, description and close button; `data-type="error"`                         |
-| `lu-toggle`              | `Toggle`                                       | Inverted fill when pressed                                                                  |
-| `lu-toggle-group`        | `ToggleGroup`                                  | The toggles in a row, or a column when vertical                                             |
-| `lu-progress`            | `Progress.Root`                                | The label and value above a bar; a sliding segment when indeterminate                       |
-| `lu-progress-circle`     | `Progress.Root`                                | A circular SVG ring (`--lu-size`, `--lu-thickness`), label and centered value               |
-| `lu-meter`               | `Meter.Root`                                   | The label and value above a bar                                                             |
-| `lu-slider`              | `Slider.Root`                                  | The label and value above the track, the indicator and 24px thumbs                          |
-| `lu-angle-slider`        | `AngleSlider.Root`                             | A circular 80px dial with rotating indicator arm, tick markers and circular focus ring      |
-| `lu-number-field`        | `NumberField.Root`                             | The label above one bordered group: the input between its buttons                           |
-| `lu-otp-field`           | `OTPField.Root`                                | A box per character, the caret's box with a 2px edge while focused                          |
-| `lu-preview-card`        | `PreviewCard.Popup`                            | A surface like a popover's, with a fade                                                     |
-| `lu-toolbar`             | `Toolbar.Root`                                 | A bordered row (or column), separators across it, links as tall as buttons                  |
-| `lu-scroll-area`         | `ScrollArea.Root`                              | A bordered box; 10px scrollbars shown on hover, scroll or focus                             |
-| `lu-drawer`              | `Drawer.Popup`                                 | A surface against its edge (a handle on a bottom sheet), title, description, footer; slides |
-| `lu-separator`           | `Separator`                                    | A 1px line in `--lu-border`, horizontal or vertical                                         |
-| `lu-avatar`              | `Avatar.Root`                                  | A 40px square on a muted surface, the image covering it, the initials centred               |
-| `lu-menubar`             | `Menubar`                                      | A bordered bar of the triggers, the open one filled; `lu-menu` on each popup                |
-| `lu-navigation-menu`     | `NavigationMenu.Root`                          | The list in a row, the current page underlined and marked, contents as surfaces that slide  |
-| `lu-alert`               | `Alert.Root`                                   | Inline status banner; `data-variant="info" \| "success" \| "warning" \| "destructive"`      |
-| `lu-spinner`             | `Spinner`                                      | Inline loading indicator (`1em`); `data-size="sm" \| "md" \| "lg"`                          |
-| `lu-textarea`            | `Textarea`                                     | A multiline text field; focused or invalid, its edge is twice as thick                      |
-| `lu-inline-autocomplete` | `InlineAutocomplete.Root`                      | Caret-anchored popup reusing the shared selectable-item, group and separator contract       |
-| `lu-card`                | `<article>`, `<section>`, `<div>`              | A card surface (`--lu-card`) with header, body and footer dividers                          |
-| `lu-badge`               | `<span>`, `<a>`, `<button>`                    | An inline label; `data-variant="secondary"`, `"outline"` or `"destructive"`                 |
-| `lu-kbd`                 | `<kbd>`                                        | A keycap hint with a 2px bottom edge on a muted surface                                     |
-| `lu-kbd-group`           | `<span>`, `<kbd>`                              | A row of key hints (styles direct `<kbd>` children and separators)                          |
-| `lu-button-group`        | `<div>` around buttons                         | Joined buttons with collapsed borders, focus stacking and `data-orientation="vertical"`     |
-| `lu-label`               | `<label>`                                      | A standalone control label; dims when disabled (`data-disabled` or a `:disabled` child)     |
-| `lu-table`               | scroll wrapper `<div>` or `<table>`            | Data table: header, rows, hover, caption, `data-align`, `data-state="selected"`, overflow   |
-| `lu-skeleton`            | `<div aria-hidden="true">`                     | Loading placeholder; `data-shape="circle"`, pulses only when motion is allowed              |
-| `lu-breadcrumb`          | `Breadcrumb.Root`                              | A wrapping trail of links, current page in full weight, RTL-mirrored chevron separators     |
-| `lu-pagination`          | `Pagination.Root`                              | A wrapping row of 36px page controls, inverted current page, RTL-mirrored prev/next icons   |
-| `lu-command`             | `Command.Root`                                 | Inline list, popover launcher, or nested inside `.lu-dialog` using the shared item contract |
-| `lu-date-field`          | `DateField.Root`                               | Single-frame native date/datetime-local/time input with calendar or clock picker trigger    |
-| `lu-color-field`         | `ColorField.Root`                              | Bordered swatch trigger (or swatch + value pill) over a native `<input type="color">`       |
-| `lu-clipboard`           | `Clipboard.Root`                               | Single-frame input/value + copy button, or standalone copy button with copy/check/x icons   |
-| `lu-editable`            | `Editable.Root`                                | Inline preview swapping to a single-line input or multiline textarea with action triggers   |
-| `lu-steps`               | `Steps.Root`                                   | Horizontal or vertical (sidebar and nested) step list, indicators, separators, and panels   |
-| `lu-marquee`             | `Marquee.Root`                                 | Infinite-scroll strip with optional edge fades and a 36px pause/play toggle button          |
+| Class                    | On                                             | Variants                                                                                                     |
+| ------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `lu-button`              | `Button`, any `<button>` part                  | `data-variant="primary"`, `data-variant="destructive"`                                                       |
+| `lu-dialog`              | `Dialog.Popup`                                 | Styles the backdrop, the title, the description and a `<footer>` inside                                      |
+| `lu-popover`             | `Popover.Popup`                                | Styles the title, the description and a `<footer>` inside                                                    |
+| `lu-tooltip`             | `Tooltip.Popup`                                |                                                                                                              |
+| `lu-tabs`                | `Tabs.Root`                                    | Styles the list, the tabs (the selected one underlined) and the panels                                       |
+| `lu-menu`                | every `Menu.Popup`                             | Styles the items, their checkbox and radio marks, separators and labels                                      |
+| `lu-combobox`            | `Combobox.Root`, `Autocomplete.Root`           | Lays out the field (label, chips, input, buttons) and styles the popup                                       |
+| `lu-select`              | `Select.Root`                                  | Makes it a customizable select and styles the control and the picker                                         |
+| `lu-field`               | `Field.Root`                                   | Stacks the label, control, description and errors; errors in a medium weight                                 |
+| `lu-input`               | `Input`, `Field.Control`                       | A text field; focused or invalid, its edge is twice as thick                                                 |
+| `lu-fieldset`            | `Fieldset.Root`, `CheckboxGroup`, `RadioGroup` | The legend and the items in a column                                                                         |
+| `lu-checkbox`            | `Checkbox.Root`                                | An 18px box in a 24px target, a ✓ or a dash                                                                  |
+| `lu-radio`               | `Radio.Root`                                   | An 18px circle in a 24px target, a thick ring when checked                                                   |
+| `lu-switch`              | `Switch.Root`                                  | A square track, filled when on, and a thumb on the side that tells on from off                               |
+| `lu-collapsible`         | `Collapsible.Root`                             | Styles the trigger (a chevron) and animates the panel's height                                               |
+| `lu-accordion`           | `Accordion.Root`                               | Items between borders; styles the triggers and animates the panels                                           |
+| `lu-toast-viewport`      | `Toast.Viewport`                               | A column at the window's bottom end                                                                          |
+| `lu-toast`               | every `Toast.Root`                             | Styles the title, description and close button; `data-type="error"`                                          |
+| `lu-toggle`              | `Toggle`                                       | Inverted fill when pressed                                                                                   |
+| `lu-toggle-group`        | `ToggleGroup`                                  | The toggles in a row, or a column when vertical                                                              |
+| `lu-progress`            | `Progress.Root`                                | The label and value above a bar; a sliding segment when indeterminate                                        |
+| `lu-progress-circle`     | `Progress.Root`                                | A circular SVG ring (`--lu-size`, `--lu-thickness`), label and centered value                                |
+| `lu-meter`               | `Meter.Root`                                   | The label and value above a bar                                                                              |
+| `lu-slider`              | `Slider.Root`                                  | The label and value above the track, the indicator and 24px thumbs                                           |
+| `lu-angle-slider`        | `AngleSlider.Root`                             | A circular 80px dial with rotating indicator arm, tick markers and circular focus ring                       |
+| `lu-number-field`        | `NumberField.Root`                             | The label above one bordered group; `data-icons="chevrons"`, `data-buttons="stacked-end" \| "stacked-start"` |
+| `lu-otp-field`           | `OTPField.Root`                                | A box per character, the caret's box with a 2px edge while focused                                           |
+| `lu-preview-card`        | `PreviewCard.Popup`                            | A surface like a popover's, with a fade                                                                      |
+| `lu-toolbar`             | `Toolbar.Root`                                 | A bordered row (or column), separators across it, links as tall as buttons                                   |
+| `lu-scroll-area`         | `ScrollArea.Root`                              | A bordered box; 10px scrollbars shown on hover, scroll or focus                                              |
+| `lu-drawer`              | `Drawer.Popup`                                 | A surface against its edge (a handle on a bottom sheet), title, description, footer; slides                  |
+| `lu-separator`           | `Separator`                                    | A 1px line in `--lu-border`, horizontal or vertical                                                          |
+| `lu-avatar`              | `Avatar.Root`                                  | A 40px square on a muted surface, the image covering it, the initials centred                                |
+| `lu-menubar`             | `Menubar`                                      | A bordered bar of the triggers, the open one filled; `lu-menu` on each popup                                 |
+| `lu-navigation-menu`     | `NavigationMenu.Root`                          | The list in a row, the current page underlined and marked, contents as surfaces that slide                   |
+| `lu-alert`               | `Alert.Root`                                   | Inline status banner; `data-variant="info" \| "success" \| "warning" \| "destructive"`                       |
+| `lu-spinner`             | `Spinner`                                      | Inline loading indicator (`1em`); `data-size="sm" \| "md" \| "lg"`                                           |
+| `lu-textarea`            | `Textarea`                                     | A multiline text field; focused or invalid, its edge is twice as thick                                       |
+| `lu-inline-autocomplete` | `InlineAutocomplete.Root`                      | Caret-anchored popup reusing the shared selectable-item, group and separator contract                        |
+| `lu-card`                | `<article>`, `<section>`, `<div>`              | A card surface (`--lu-card`) with header, body and footer dividers                                           |
+| `lu-badge`               | `<span>`, `<a>`, `<button>`                    | An inline label; `data-variant="secondary"`, `"outline"` or `"destructive"`                                  |
+| `lu-kbd`                 | `<kbd>`                                        | A keycap hint with a 2px bottom edge on a muted surface                                                      |
+| `lu-kbd-group`           | `<span>`, `<kbd>`                              | A row of key hints (styles direct `<kbd>` children and separators)                                           |
+| `lu-button-group`        | `<div>` around buttons                         | Joined buttons with collapsed borders, focus stacking and `data-orientation="vertical"`                      |
+| `lu-label`               | `<label>`                                      | A standalone control label; dims when disabled (`data-disabled` or a `:disabled` child)                      |
+| `lu-table`               | scroll wrapper `<div>` or `<table>`            | Data table: header, rows, hover, caption, `data-align`, `data-state="selected"`, overflow                    |
+| `lu-skeleton`            | `<div aria-hidden="true">`                     | Loading placeholder; `data-shape="circle"`, pulses only when motion is allowed                               |
+| `lu-breadcrumb`          | `Breadcrumb.Root`                              | A wrapping trail of links, current page in full weight, RTL-mirrored chevron separators                      |
+| `lu-pagination`          | `Pagination.Root`                              | A wrapping row of 36px page controls, inverted current page, RTL-mirrored prev/next icons                    |
+| `lu-command`             | `Command.Root`                                 | Inline list, popover launcher, or nested inside `.lu-dialog` using the shared item contract                  |
+| `lu-date-field`          | `DateField.Root`                               | Single-frame native date/datetime-local/time input with calendar or clock picker trigger                     |
+| `lu-color-field`         | `ColorField.Root`                              | Bordered swatch trigger (or swatch + value pill) over a native `<input type="color">`                        |
+| `lu-clipboard`           | `Clipboard.Root`                               | Single-frame input/value + copy button, or standalone copy button with copy/check/x icons                    |
+| `lu-editable`            | `Editable.Root`                                | Inline preview swapping to a single-line input or multiline textarea with action triggers                    |
+| `lu-steps`               | `Steps.Root`                                   | Horizontal or vertical (sidebar and nested) step list, indicators, separators, and panels                    |
+| `lu-marquee`             | `Marquee.Root`                                 | Infinite-scroll strip with optional edge fades and a 36px pause/play toggle button                           |
 
 Its colours and radius are custom properties with shadcn/ui's names and a `--lu-` prefix:
 
@@ -145,23 +145,23 @@ The theme draws every embedded indicator (chevrons, checkmarks, clear and close 
 symbols and menu radio dots) with shared `16×16` SVG masks on `background: currentColor`, so they
 keep one stroke weight and follow light, dark and forced colours. Override any of them on `:root`:
 
-| Property                  | Used for                                                                                       |
-| ------------------------- | ---------------------------------------------------------------------------------------------- |
-| `--lu-icon-chevron-down`  | Accordion, Collapsible, Combobox, Select and Navigation Menu triggers                          |
-| `--lu-icon-chevron-right` | Menu and Context Menu submenus, Breadcrumb separators, Pagination and Steps prev/next (RTL)    |
-| `--lu-icon-check`         | Checkbox, Menu checkbox items, Combobox, Select, Editable Save, and completed Steps indicators |
-| `--lu-icon-minus`         | Indeterminate Checkbox and empty `NumberField.Decrement` buttons                               |
-| `--lu-icon-plus`          | Empty `NumberField.Increment` buttons                                                          |
-| `--lu-icon-x`             | Empty `Combobox.Clear`, Combobox chip remove buttons and empty `Toast.Close`                   |
-| `--lu-icon-dot`           | Menu and Context Menu radio items                                                              |
-| `--lu-icon-info`          | Default and `info` Alert banners                                                               |
-| `--lu-icon-warning`       | `warning` Alert banners                                                                        |
-| `--lu-icon-alert`         | `destructive` and assertive Alert banners                                                      |
-| `--lu-icon-ellipsis`      | Empty `Breadcrumb.Ellipsis` and `Pagination.Ellipsis` indicators                               |
-| `--lu-icon-copy`          | Empty `Clipboard.Trigger` and `Clipboard.Indicator` idle copy icons                            |
-| `--lu-icon-pencil`        | Empty `Editable.EditTrigger` buttons                                                           |
-| `--lu-icon-pause`         | Empty `Marquee.Toggle` button while running                                                    |
-| `--lu-icon-play`          | Empty `Marquee.Toggle` button while paused (never RTL-mirrored)                                |
+| Property                  | Used for                                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------------------------- |
+| `--lu-icon-chevron-down`  | Accordion, Collapsible, Combobox, Select, Navigation Menu, and `NumberField` (`icons="chevrons"`) |
+| `--lu-icon-chevron-right` | Menu and Context Menu submenus, Breadcrumb separators, Pagination and Steps prev/next (RTL)       |
+| `--lu-icon-check`         | Checkbox, Menu checkbox items, Combobox, Select, Editable Save, and completed Steps indicators    |
+| `--lu-icon-minus`         | Indeterminate Checkbox and empty `NumberField.Decrement` buttons                                  |
+| `--lu-icon-plus`          | Empty `NumberField.Increment` buttons                                                             |
+| `--lu-icon-x`             | Empty `Combobox.Clear`, Combobox chip remove buttons and empty `Toast.Close`                      |
+| `--lu-icon-dot`           | Menu and Context Menu radio items                                                                 |
+| `--lu-icon-info`          | Default and `info` Alert banners                                                                  |
+| `--lu-icon-warning`       | `warning` Alert banners                                                                           |
+| `--lu-icon-alert`         | `destructive` and assertive Alert banners                                                         |
+| `--lu-icon-ellipsis`      | Empty `Breadcrumb.Ellipsis` and `Pagination.Ellipsis` indicators                                  |
+| `--lu-icon-copy`          | Empty `Clipboard.Trigger` and `Clipboard.Indicator` idle copy icons                               |
+| `--lu-icon-pencil`        | Empty `Editable.EditTrigger` buttons                                                              |
+| `--lu-icon-pause`         | Empty `Marquee.Toggle` button while running                                                       |
+| `--lu-icon-play`          | Empty `Marquee.Toggle` button while paused (never RTL-mirrored)                                   |
 
 Passing your own children to `Combobox.Trigger`, `Combobox.Clear`, `NavigationMenu.Icon`,
 `NumberField.Decrement`, `NumberField.Increment` or `Toast.Close` replaces the default icon.

@@ -54,4 +54,40 @@
   lu-number-field [data-scrub][data-direction="vertical"] {
     cursor: ns-resize;
   }
+  /* Stacked stepper buttons: Increment on top, Decrement below, independent of child order. */
+  lu-number-field:is([data-buttons="stacked-end"], [data-buttons="stacked-start"]) > div {
+    display: inline-grid;
+    grid-template-rows: 1fr 1fr;
+    align-items: stretch;
+  }
+  lu-number-field[data-buttons="stacked-end"] > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  lu-number-field[data-buttons="stacked-start"] > div {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  lu-number-field[data-buttons="stacked-end"] > div > input {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+  lu-number-field[data-buttons="stacked-end"] > div > button[data-action="increment"] {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  lu-number-field[data-buttons="stacked-end"] > div > button[data-action="decrement"] {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  lu-number-field[data-buttons="stacked-start"] > div > input {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+  lu-number-field[data-buttons="stacked-start"] > div > button[data-action="increment"] {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  lu-number-field[data-buttons="stacked-start"] > div > button[data-action="decrement"] {
+    grid-column: 1;
+    grid-row: 2;
+  }
 }
