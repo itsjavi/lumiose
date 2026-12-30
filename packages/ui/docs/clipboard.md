@@ -108,7 +108,7 @@ export function InstallCommandClipboard() {
 
 ### Copying a target element with text indicator
 
-Point `target` at any element `id` (such as a `<pre><code>` snippet) and swap text labels with
+Point `target` at any element `id` (such as a `<code>` snippet) and swap text labels with
 `Clipboard.Indicator` without an island:
 
 ```tsx check
@@ -128,12 +128,12 @@ export function CodeBlockClipboard() {
           "min-inline-size": 0,
         }}
       >
-        <pre
+        <code
           id="lumiose-cli-snippet"
-          style={{ margin: 0, "overflow-x": "auto", "min-inline-size": 0, flex: "1 1 auto" }}
+          style={{ "overflow-wrap": "anywhere", "min-inline-size": 0, flex: "1 1 auto" }}
         >
-          <code>npx create-lumiose my-app</code>
-        </pre>
+          npx create-lumiose my-app
+        </code>
         <Clipboard.Root target="lumiose-cli-snippet" class="lu-clipboard">
           <Clipboard.Trigger>
             <Clipboard.Indicator copied="Copied" failed="Failed">
