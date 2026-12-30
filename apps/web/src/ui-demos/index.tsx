@@ -39,6 +39,8 @@ import { DeleteProject } from "./dialog-1.tsx";
 import { EditProfile } from "./dialog-2.tsx";
 import { FiltersSheet } from "./drawer-1.tsx";
 import { NavigationDrawer } from "./drawer-2.tsx";
+import { InlineTitleEditable } from "./editable-1.tsx";
+import { MultilineNotesEditable } from "./editable-2.tsx";
 import { EmailField } from "./field-1.tsx";
 import { HandleField } from "./field-3.tsx";
 import { AddressFields } from "./fieldset-1.tsx";
@@ -187,6 +189,10 @@ function demoById(id: string) {
       return <FiltersSheet />;
     case "drawer-2":
       return <NavigationDrawer client:visible />;
+    case "editable-1":
+      return <InlineTitleEditable />;
+    case "editable-2":
+      return <MultilineNotesEditable />;
     case "field-1":
       return <EmailField />;
     case "field-3":

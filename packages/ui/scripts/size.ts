@@ -317,6 +317,12 @@ const COMPONENTS: Component[] = [
     scripts: ["clipboard/clipboard.script.ts"],
     css: "clipboard/clipboard.css",
   },
+  {
+    name: "editable",
+    module: "editable/editable.tsx",
+    scripts: ["editable/editable.script.ts"],
+    css: "editable/editable.css",
+  },
 ];
 
 const CLIENT_SCRIPT = /\?client$/;

@@ -83,6 +83,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-date-field`          | `DateField.Root`                               | Single-frame native date/datetime-local/time input with calendar or clock picker trigger    |
 | `lu-color-field`         | `ColorField.Root`                              | Bordered swatch trigger (or swatch + value pill) over a native `<input type="color">`       |
 | `lu-clipboard`           | `Clipboard.Root`                               | Single-frame input/value + copy button, or standalone copy button with copy/check/x icons   |
+| `lu-editable`            | `Editable.Root`                                | Inline preview swapping to a single-line input or multiline textarea with action triggers   |
 
 Its colours and radius are custom properties with shadcn/ui's names and a `--lu-` prefix:
 
@@ -156,6 +157,7 @@ keep one stroke weight and follow light, dark and forced colours. Override any o
 | `--lu-icon-alert`         | `destructive` and assertive Alert banners                                                     |
 | `--lu-icon-ellipsis`      | Empty `Breadcrumb.Ellipsis` and `Pagination.Ellipsis` indicators                              |
 | `--lu-icon-copy`          | Empty `Clipboard.Trigger` and `Clipboard.Indicator` idle copy icons                           |
+| `--lu-icon-pencil`        | Empty `Editable.EditTrigger` buttons                                                          |
 
 Passing your own children to `Combobox.Trigger`, `Combobox.Clear`, `NavigationMenu.Icon`,
 `NumberField.Decrement`, `NumberField.Increment` or `Toast.Close` replaces the default icon.

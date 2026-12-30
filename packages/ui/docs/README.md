@@ -124,6 +124,7 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 | [Color Field](color-field.md)                 | Available: cross-browser swatch trigger over a native `<input type="color">`              |
 | [Command](command.md)                         | Available: `<lu-command>`, inline, popover-triggered, or inside `Dialog.Popup`            |
 | [Clipboard](clipboard.md)                     | Available: `<lu-clipboard>`, copies a value or target element with timed status           |
+| [Editable](editable.md)                       | Available: `<lu-editable>`, inline single-line and multiline editing with preview         |
 
 ## Ids
 
@@ -188,6 +189,7 @@ language (TASK-456):
 | "Choose date", "Choose date and time", "Choose time" | [Date Field](date-field.md)'s picker trigger label        | `aria-label` (or `lang`)                      |
 | "Copy", "Copied", "Copy failed"                      | [Clipboard](clipboard.md)'s trigger and status labels     | `aria-label` / `Clipboard.Status` (or `lang`) |
 | "Choose color"                                       | [Color Field](color-field.md)'s fallback input label      | `Field.Label` / `aria-label` (or `lang`)      |
+| "Edit", "Save", "Cancel"                             | [Editable](editable.md)'s action button labels            | `aria-label` / children (or `lang`)           |
 
 Validation messages are the browser's, in its language; a Field's `validate` and a form action's
 errors are yours.

@@ -39,6 +39,7 @@ const COMPONENT_CATEGORIES: Readonly<Record<string, GalleryCategory>> = {
   "color-field": "inputs",
   combobox: "inputs",
   "date-field": "inputs",
+  editable: "inputs",
   field: "inputs",
   fieldset: "inputs",
   "file-upload": "inputs",

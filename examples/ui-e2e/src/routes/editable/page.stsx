@@ -1,0 +1,233 @@
+import { Dialog, Editable, Field, Form } from "@lumiose/ui";
+import { Title } from "lumiose";
+
+// Server-rendered, no island: works without JavaScript as native `<input>` / `<textarea>` controls
+// inside forms while preview and action buttons stay hidden until `<lu-editable>` defines.
+export default function EditablePage() {
+  return (
+    <>
+      <Title>Editable</Title>
+      <h1>Editable</h1>
+      <div class="grid">
+        <section aria-labelledby="single-heading">
+          <h2 id="single-heading">Single-line input</h2>
+          <Editable.Root
+            defaultValue="Q4 Launch Plan"
+            placeholder="Untitled document"
+            class="lu-editable"
+            data-testid="single-editable"
+            style={{ "inline-size": "18rem", "max-inline-size": "100%" }}
+          >
+            <Editable.Label>Document title</Editable.Label>
+            <Editable.Area>
+              <Editable.Preview />
+              <Editable.Input />
+            </Editable.Area>
+            <Editable.Control>
+              <Editable.EditTrigger />
+              <Editable.SubmitTrigger />
+              <Editable.CancelTrigger />
+            </Editable.Control>
+          </Editable.Root>
+        </section>
+
+        <section aria-labelledby="multiline-heading">
+          <h2 id="multiline-heading">Multiline textarea</h2>
+          <Editable.Root
+            defaultValue={"First line\nSecond line"}
+            placeholder="Add notes"
+            autoResize
+            class="lu-editable"
+            data-testid="multiline-editable"
+            style={{ "inline-size": "18rem", "max-inline-size": "100%" }}
+          >
+            <Editable.Label>Release notes</Editable.Label>
+            <Editable.Area>
+              <Editable.Preview />
+              <Editable.Textarea />
+            </Editable.Area>
+            <Editable.Control>
+              <Editable.EditTrigger />
+              <Editable.SubmitTrigger />
+              <Editable.CancelTrigger />
+            </Editable.Control>
+          </Editable.Root>
+        </section>
+
+        <section aria-labelledby="dblclick-heading">
+          <h2 id="dblclick-heading">Double-click activation</h2>
+          <Editable.Root
+            defaultValue="Double-click or press Enter"
+            activationMode="dblclick"
+            class="lu-editable"
+            data-testid="dblclick-editable"
+            style={{ "inline-size": "18rem", "max-inline-size": "100%" }}
+          >
+            <Editable.Label>Summary</Editable.Label>
+            <Editable.Area>
+              <Editable.Preview />
+              <Editable.Input />
+            </Editable.Area>
+            <Editable.Control>
+              <Editable.EditTrigger />
+              <Editable.SubmitTrigger />
+              <Editable.CancelTrigger />
+            </Editable.Control>
+          </Editable.Root>
+        </section>
+
+        <section aria-labelledby="localized-heading">
+          <h2 id="localized-heading">Localized</h2>
+          <Editable.Root
+            defaultValue="Plan de lanzamiento"
+            placeholder="Sin título"
+            lang="es"
+            class="lu-editable"
+            data-testid="localized-editable"
+            style={{ "inline-size": "18rem", "max-inline-size": "100%" }}
+          >
+            <Editable.Label>Título</Editable.Label>
+            <Editable.Area>
+              <Editable.Preview />
+              <Editable.Input />
+            </Editable.Area>
+            <Editable.Control>
+              <Editable.EditTrigger />
+              <Editable.SubmitTrigger />
+              <Editable.CancelTrigger />
+            </Editable.Control>
+          </Editable.Root>
+        </section>
+
+        <section aria-labelledby="dialog-heading">
+          <h2 id="dialog-heading">Inside dialog</h2>
+          <Dialog.Root>
+            <Dialog.Trigger class="lu-button" data-testid="open-dialog">
+              Open dialog
+            </Dialog.Trigger>
+            <Dialog.Popup class="lu-dialog" data-testid="editable-dialog">
+              <Dialog.Title>Rename item</Dialog.Title>
+              <Dialog.Description>
+                Pressing Escape while editing reverts the field without closing the dialog.
+              </Dialog.Description>
+              <Editable.Root
+                defaultValue="Dialog item"
+                class="lu-editable"
+                data-testid="dialog-editable"
+              >
+                <Editable.Label>Item name</Editable.Label>
+                <Editable.Area>
+                  <Editable.Preview />
+                  <Editable.Input />
+                </Editable.Area>
+                <Editable.Control>
+                  <Editable.EditTrigger />
+                  <Editable.SubmitTrigger />
+                  <Editable.CancelTrigger />
+                </Editable.Control>
+              </Editable.Root>
+              <footer>
+                <Dialog.Close class="lu-button">Close</Dialog.Close>
+              </footer>
+            </Dialog.Popup>
+          </Dialog.Root>
+        </section>
+
+        <section aria-labelledby="form-heading">
+          <h2 id="form-heading">Form and Field states</h2>
+          <Form
+            method="get"
+            action="#submitted"
+            data-testid="editable-form"
+            style={{ display: "grid", gap: "0.75rem", "inline-size": "18rem", "max-inline-size": "100%" }}
+          >
+            <Field.Root name="project" class="lu-field" data-testid="form-field">
+              <Field.Label>Project name</Field.Label>
+              <Editable.Root
+                defaultValue="Lumiose"
+                required
+                class="lu-editable"
+                data-testid="form-editable"
+              >
+                <Editable.Area>
+                  <Editable.Preview />
+                  <Editable.Input />
+                </Editable.Area>
+                <Editable.Control>
+                  <Editable.EditTrigger />
+                  <Editable.SubmitTrigger />
+                  <Editable.CancelTrigger />
+                </Editable.Control>
+              </Editable.Root>
+              <Field.Error />
+            </Field.Root>
+
+            <Field.Root name="invalid-field" invalid class="lu-field">
+              <Field.Label>Invalid field</Field.Label>
+              <Editable.Root
+                defaultValue="Bad value"
+                class="lu-editable"
+                data-testid="invalid-editable"
+              >
+                <Editable.Area>
+                  <Editable.Preview />
+                  <Editable.Input />
+                </Editable.Area>
+                <Editable.Control>
+                  <Editable.EditTrigger />
+                  <Editable.SubmitTrigger />
+                  <Editable.CancelTrigger />
+                </Editable.Control>
+              </Editable.Root>
+              <Field.Error match>Must be unique.</Field.Error>
+            </Field.Root>
+
+            <Field.Root name="disabled-field" disabled class="lu-field">
+              <Field.Label>Disabled field</Field.Label>
+              <Editable.Root
+                defaultValue="Locked value"
+                class="lu-editable"
+                data-testid="disabled-editable"
+              >
+                <Editable.Area>
+                  <Editable.Preview />
+                  <Editable.Input />
+                </Editable.Area>
+                <Editable.Control>
+                  <Editable.EditTrigger />
+                </Editable.Control>
+              </Editable.Root>
+            </Field.Root>
+
+            <Field.Root name="readonly-field" class="lu-field">
+              <Field.Label>Read-only field</Field.Label>
+              <Editable.Root
+                defaultValue="Fixed value"
+                readOnly
+                class="lu-editable"
+                data-testid="readonly-editable"
+              >
+                <Editable.Area>
+                  <Editable.Preview />
+                  <Editable.Input />
+                </Editable.Area>
+                <Editable.Control>
+                  <Editable.EditTrigger />
+                </Editable.Control>
+              </Editable.Root>
+            </Field.Root>
+
+            <div style={{ display: "flex", gap: "0.5rem" }}>
+              <button type="submit" class="lu-button" data-variant="primary">
+                Submit
+              </button>
+              <button type="reset" class="lu-button">
+                Reset
+              </button>
+            </div>
+          </Form>
+        </section>
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,12 @@
+import { Title } from "lumiose";
+import { EditableDemo } from "./Demo.tsx";
+
+export default function EditableIslandPage() {
+  return (
+    <>
+      <Title>Editable (island)</Title>
+      <h1>Editable (island)</h1>
+      <EditableDemo client:load />
+    </>
+  );
+}

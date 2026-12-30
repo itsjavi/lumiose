@@ -426,3 +426,21 @@ export type {
   ClipboardTriggerProps,
   ClipboardValueProps,
 } from "./clipboard/clipboard.tsx";
+export { Editable } from "./editable/editable.tsx";
+export type {
+  EditableActivationMode,
+  EditableAreaProps,
+  EditableCancelTriggerProps,
+  EditableControlProps,
+  EditableEditChangeDetail,
+  EditableEditTriggerProps,
+  EditableElement,
+  EditableInputProps,
+  EditableLabelProps,
+  EditablePreviewProps,
+  EditableRootProps,
+  EditableSubmitMode,
+  EditableSubmitTriggerProps,
+  EditableTextareaProps,
+  EditableValueEventDetail,
+} from "./editable/editable.tsx";

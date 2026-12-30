@@ -1,0 +1,73 @@
+/*
+ * The CSS Editable needs to work, and nothing else (decision-62, decision-92, TASK-648):
+ * toggles visibility between resting preview mode and active editing mode, falls back to the
+ * native `<input>` / `<textarea>` before `<lu-editable>` upgrades (so forms always edit and
+ * submit without JavaScript), and enables CSS `field-sizing: content` when `autoResize` is set.
+ * Sits in `@layer lu.core`, so any app CSS wins.
+ */
+@layer lu.core, lu.theme;
+
+@layer lu.core {
+  lu-editable {
+    display: block;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+  }
+  lu-editable [data-area] {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+  }
+  lu-editable [data-preview] {
+    display: block;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+  }
+  lu-editable [data-input] {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+  }
+  lu-editable [data-control] {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+  }
+  lu-editable button[data-action] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+  }
+  /* Without JavaScript (`:not(:defined)`), show the native control directly and hide JS-only parts. */
+  lu-editable:not(:defined) [data-preview],
+  lu-editable:not(:defined) button[data-action="edit"],
+  lu-editable:not(:defined) button[data-action="submit"],
+  lu-editable:not(:defined) button[data-action="cancel"],
+  lu-editable:not(:defined) [data-control]:not(:has(> :not(button[data-action]))) {
+    display: none !important;
+  }
+  /* Upgraded resting state: show preview and edit trigger; hide control and submit/cancel triggers. */
+  lu-editable:defined:not([data-editing]) [data-input],
+  lu-editable:defined:not([data-editing]) button[data-action="submit"],
+  lu-editable:defined:not([data-editing]) button[data-action="cancel"] {
+    display: none !important;
+  }
+  /* Upgraded editing state: show input/textarea and submit/cancel triggers; hide preview and edit trigger. */
+  lu-editable:defined[data-editing] [data-preview],
+  lu-editable:defined[data-editing] button[data-action="edit"] {
+    display: none !important;
+  }
+  @supports (field-sizing: content) {
+    lu-editable [data-input][data-auto-resize] {
+      field-sizing: content;
+    }
+    lu-editable textarea[data-input][data-auto-resize] {
+      block-size: auto;
+      resize: none;
+    }
+  }
+}

@@ -102,6 +102,9 @@ export default function Home() {
           <a href="/color-field">Color Field</a> (<a href="/color-field/island">in an island</a>)
         </li>
         <li>
+          <a href="/editable">Editable</a> (<a href="/editable/island">in an island</a>)
+        </li>
+        <li>
           <a href="/autocomplete">Autocomplete</a> (<a href="/autocomplete/island">in an island</a>)
         </li>
         <li>

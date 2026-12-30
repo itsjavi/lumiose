@@ -103,6 +103,10 @@
  *                                       SVG icon masks
  *   .lu-color-field                     a ColorField.Root: bordered swatch trigger (or swatch +
  *                                       value pill) over a native `<input type="color">`
+ *   .lu-angle-slider                    an AngleSlider.Root: circular rotary angle dial with
+ *                                       rotating thumb arm, tick markers and tabular readout
+ *   .lu-editable                        an Editable.Root: inline preview swapping to a single-line
+ *                                       input or multiline textarea with edit/save/cancel triggers
  */
 @layer lu.core, lu.theme;
 
@@ -4816,6 +4820,226 @@
     .lu-angle-slider[data-disabled] [data-thumb]::before,
     .lu-angle-slider[data-disabled] [data-thumb]::after {
       background: GrayText;
+    }
+  }
+
+  /* Editable (TASK-648) ----------------------------------------------------------------------- */
+
+  .lu-editable {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.375rem;
+    row-gap: 0.375rem;
+    align-items: center;
+    color: var(--lu-foreground);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .lu-editable:has(textarea[data-input]) {
+    align-items: start;
+  }
+  .lu-editable > :where(label[data-label]) {
+    grid-column: 1 / -1;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--lu-foreground);
+  }
+  .lu-editable > :where([data-area]) {
+    grid-column: 1;
+    min-inline-size: 0;
+  }
+  .lu-editable:not(:defined) > :where([data-area]),
+  .lu-editable:not(:has(> [data-control])) > :where([data-area]) {
+    grid-column: 1 / -1;
+  }
+  .lu-editable > :where([data-control]) {
+    grid-column: 2;
+    gap: 0.25rem;
+  }
+  /*
+   * Match Preview and Input/Textarea metrics closely so switching between resting and editing
+   * states causes minimal layout jump.
+   */
+  .lu-editable :where([data-preview]) {
+    inline-size: 100%;
+    min-block-size: 2.25rem;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: calc(var(--lu-radius) - 2px);
+    background: transparent;
+    color: var(--lu-foreground);
+    font: inherit;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .lu-editable:has(textarea[data-input]) :where([data-preview]) {
+    min-block-size: 4.5rem;
+    white-space: pre-wrap;
+  }
+  .lu-editable:has(textarea[data-input][data-auto-resize]) :where([data-preview]) {
+    min-block-size: 2.25rem;
+  }
+  .lu-editable:not([data-disabled], [data-readonly], [activation-mode="none"])
+    :where([data-preview]) {
+    cursor: text;
+  }
+  .lu-editable:not([data-disabled], [data-readonly], [activation-mode="none"])
+    :where([data-preview]:hover) {
+    border-color: var(--lu-border);
+    background: var(--lu-muted);
+  }
+  .lu-editable :where([data-preview][data-placeholder-shown]) {
+    color: var(--lu-muted-foreground);
+  }
+  .lu-editable :where([data-preview]:focus-visible) {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: -1px;
+  }
+  .lu-editable :where(input[data-input], textarea[data-input]) {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 2.25rem;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--lu-input);
+    border-radius: calc(var(--lu-radius) - 2px);
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+    font: inherit;
+    line-height: 1.5;
+  }
+  .lu-editable :where(textarea[data-input]) {
+    min-block-size: 4.5rem;
+    resize: vertical;
+  }
+  .lu-editable :where(textarea[data-input][data-auto-resize]) {
+    min-block-size: 2.25rem;
+    max-block-size: 18rem;
+  }
+  @supports (field-sizing: content) {
+    .lu-editable :where(textarea[data-input][data-auto-resize]) {
+      resize: none;
+    }
+  }
+  .lu-editable :where([data-input])::placeholder {
+    color: var(--lu-muted-foreground);
+  }
+  /* Single-frame focus ring matching `.lu-input` and `.lu-textarea`. */
+  .lu-editable :where([data-input]:focus-visible) {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: -1px;
+  }
+  .lu-editable :where(button[data-action]) {
+    gap: 0.375rem;
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+    margin: 0;
+    padding: 0 0.625rem;
+    border: 1px solid var(--lu-input);
+    border-radius: calc(var(--lu-radius) - 2px);
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+  .lu-editable :where(button[data-action]:empty) {
+    padding: 0;
+  }
+  .lu-editable :where(button[data-action]:hover:not(:disabled)) {
+    background: var(--lu-muted);
+  }
+  .lu-editable :where(button[data-action]:active:not(:disabled)) {
+    background: var(--lu-border);
+  }
+  .lu-editable :where(button[data-action]:focus-visible) {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: 2px;
+  }
+  .lu-editable :where(button[data-action="submit"]) {
+    border-color: transparent;
+    background: var(--lu-primary);
+    color: var(--lu-primary-foreground);
+  }
+  .lu-editable :where(button[data-action="submit"]:hover:not(:disabled)) {
+    background: color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground));
+  }
+  .lu-editable :where(button[data-action="submit"]:active:not(:disabled)) {
+    background: color-mix(in srgb, var(--lu-primary) 72%, var(--lu-primary-foreground));
+  }
+  .lu-editable :where(button[data-action]:empty)::before {
+    content: "";
+    inline-size: 1rem;
+    block-size: 1rem;
+    background: currentColor;
+  }
+  .lu-editable :where(button[data-action="edit"]:empty)::before {
+    mask: var(--lu-icon-pencil) center / contain no-repeat;
+  }
+  .lu-editable :where(button[data-action="submit"]:empty)::before {
+    mask: var(--lu-icon-check) center / contain no-repeat;
+  }
+  .lu-editable :where(button[data-action="cancel"]:empty)::before {
+    mask: var(--lu-icon-x) center / contain no-repeat;
+  }
+  .lu-editable:is([data-invalid], :has([aria-invalid="true"]))
+    :where([data-preview], [data-input]) {
+    border-color: var(--lu-destructive);
+    box-shadow: 0 0 0 1px var(--lu-destructive);
+  }
+  /* Keep disabled preview text at >= 4.5:1 contrast (`--lu-muted-foreground`), never dimmed via opacity. */
+  .lu-editable[data-disabled] :where([data-preview]) {
+    color: var(--lu-muted-foreground);
+    cursor: not-allowed;
+  }
+  .lu-editable[data-disabled] :where([data-input]),
+  .lu-editable :where([data-input]:disabled),
+  .lu-editable :where(button[data-action]:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .lu-editable[data-readonly] :where([data-preview]) {
+    cursor: default;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lu-editable :where([data-preview], button[data-action]) {
+      transition:
+        background-color 150ms ease,
+        border-color 150ms ease;
+    }
+  }
+  @media (forced-colors: active) {
+    .lu-editable :where(button[data-action="submit"]) {
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+    .lu-editable :where(button[data-action="submit"]:focus-visible) {
+      outline-color: CanvasText;
+    }
+    .lu-editable :where(button[data-action]:empty)::before {
+      forced-color-adjust: none;
+      background: currentColor;
+    }
+    .lu-editable:is([data-invalid], :has([aria-invalid="true"]))
+      :where([data-preview], [data-input]) {
+      outline: 2px solid Highlight;
+      outline-offset: -1px;
+    }
+    .lu-editable:is([data-invalid], :has([aria-invalid="true"]))
+      :where([data-preview]:focus-visible, [data-input]:focus-visible) {
+      outline: 2px solid CanvasText;
+      outline-offset: -1px;
+    }
+    .lu-editable[data-disabled] :where([data-preview], [data-input]),
+    .lu-editable :where([data-input]:disabled),
+    .lu-editable :where(button[data-action]:disabled) {
+      opacity: 1;
+      border-style: dashed;
+      border-color: GrayText;
+      color: GrayText;
     }
   }
 }
