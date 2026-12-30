@@ -180,7 +180,8 @@ test("a component page shows the preview first, then usage beside the props", as
     for (const demo of [first!, ...others]) {
       await expect(demo.locator("pre code")).toContainText(`export function`);
     }
-    for (const demo of others) await expect(demo.locator(".preview")).not.toBeEmpty();
+    // Rendered elements, not text: a demo can be inputs alone (ColorField's hex input group).
+    for (const demo of others) await expect(demo.locator(".preview *").first()).toBeAttached();
   }
 });
 
