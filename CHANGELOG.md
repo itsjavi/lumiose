@@ -27,12 +27,12 @@ All Lumiose packages share one version, except those released outside lockstep (
 
 The large-app benchmark (1,500 routes, 5,000 components), working tree against v0.9.0 (3ed45132), medians of 3 rounds on Apple M1 Max (10 cores, 32 GB, darwin 27.0.0 arm64, Node v26.15.1). The release gate stops at a ratio above 1.2.
 
-| Metric | Previous | This release | Ratio |
-| ------ | -------- | ------------ | ----- |
-| Production build (ms) | 26977.9 | 26869.9 | 0.996 |
-| Dev cold start (ms) | 946.5 | 920.7 | 0.973 |
-| HMR latency (ms) | 81.7 | 89.7 | 1.097 |
-| Server memory, peak RSS (MB) | 495.5 | 493 | 0.995 |
+| Metric                       | Previous | This release | Ratio |
+| ---------------------------- | -------- | ------------ | ----- |
+| Production build (ms)        | 26977.9  | 26869.9      | 0.996 |
+| Dev cold start (ms)          | 946.5    | 920.7        | 0.973 |
+| HMR latency (ms)             | 81.7     | 89.7         | 1.097 |
+| Server memory, peak RSS (MB) | 495.5    | 493          | 0.995 |
 
 ## 0.9.0 (2026-12-22)
 
@@ -73,12 +73,12 @@ The large-app benchmark (1,500 routes, 5,000 components), working tree against v
 
 The large-app benchmark (1,500 routes, 5,000 components), working tree against v0.8.1 (93ba262d), medians of 3 rounds on Apple M1 Max (10 cores, 32 GB, darwin 27.0.0 arm64, Node v26.15.1). The release gate stops at a ratio above 1.2.
 
-| Metric | Previous | This release | Ratio |
-| ------ | -------- | ------------ | ----- |
-| Production build (ms) | 29021.5 | 27558.3 | 0.950 |
-| Dev cold start (ms) | 967.2 | 977.7 | 1.011 |
-| HMR latency (ms) | 79.9 | 82.8 | 1.037 |
-| Server memory, peak RSS (MB) | 492.1 | 498.8 | 1.014 |
+| Metric                       | Previous | This release | Ratio |
+| ---------------------------- | -------- | ------------ | ----- |
+| Production build (ms)        | 29021.5  | 27558.3      | 0.950 |
+| Dev cold start (ms)          | 967.2    | 977.7        | 1.011 |
+| HMR latency (ms)             | 79.9     | 82.8         | 1.037 |
+| Server memory, peak RSS (MB) | 492.1    | 498.8        | 1.014 |
 
 ## 0.8.1 (2026-10-25)
 

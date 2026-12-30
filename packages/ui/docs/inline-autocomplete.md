@@ -43,21 +43,21 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 ### InlineAutocomplete.Root
 
-| Prop              | Type                                                       | Default      |                                                                                     |
-| ----------------- | ---------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------- |
-| `triggers`        | `readonly string[]`                                        | `["@"]`      | Trigger strings that open the popup before the caret (e.g. `["@", "/", "$"]`)       |
-| `filter`          | `"contains" \| "startsWith" \| "none"`                     | `"contains"` | Static client filtering mode, or `"none"` when an island filters asynchronously     |
-| `insertSpace`     | `boolean`                                                  | `true`       | Appends a trailing space after `item.value` unless whitespace already follows       |
-| `autoHighlight`   | `boolean`                                                  | `true`       | Highlights the first matching item automatically while open                         |
-| `keepHighlight`   | `boolean`                                                  | `false`      | Keeps pointer highlight after the pointer leaves the list                           |
-| `limit`           | `number`                                                   |              | Maximum number of visible matching items                                            |
-| `disabled`        | `boolean`                                                  | `false`      | Disables popup opening and selection                                                |
-| `open`            | `boolean`                                                  |              | Opens or closes the popup in the browser. Pair with `onOpenChange`.                 |
-| `onOpenChange`    | `(open: boolean) => void`                                  |              | Called when the popup opens or closes (`openchange` event)                          |
-| `onTriggerChange` | `(trigger: string \| null) => void`                        |              | Called when the active trigger changes (`triggerchange` event)                      |
-| `onQueryChange`   | `(query: string, trigger: string \| null) => void`         |              | Called when the query after the active trigger changes (`querychange` event)        |
+| Prop              | Type                                                       | Default      |                                                                                       |
+| ----------------- | ---------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------- |
+| `triggers`        | `readonly string[]`                                        | `["@"]`      | Trigger strings that open the popup before the caret (e.g. `["@", "/", "$"]`)         |
+| `filter`          | `"contains" \| "startsWith" \| "none"`                     | `"contains"` | Static client filtering mode, or `"none"` when an island filters asynchronously       |
+| `insertSpace`     | `boolean`                                                  | `true`       | Appends a trailing space after `item.value` unless whitespace already follows         |
+| `autoHighlight`   | `boolean`                                                  | `true`       | Highlights the first matching item automatically while open                           |
+| `keepHighlight`   | `boolean`                                                  | `false`      | Keeps pointer highlight after the pointer leaves the list                             |
+| `limit`           | `number`                                                   |              | Maximum number of visible matching items                                              |
+| `disabled`        | `boolean`                                                  | `false`      | Disables popup opening and selection                                                  |
+| `open`            | `boolean`                                                  |              | Opens or closes the popup in the browser. Pair with `onOpenChange`.                   |
+| `onOpenChange`    | `(open: boolean) => void`                                  |              | Called when the popup opens or closes (`openchange` event)                            |
+| `onTriggerChange` | `(trigger: string \| null) => void`                        |              | Called when the active trigger changes (`triggerchange` event)                        |
+| `onQueryChange`   | `(query: string, trigger: string \| null) => void`         |              | Called when the query after the active trigger changes (`querychange` event)          |
 | `onItemSelect`    | `(event: CustomEvent<InlineAutocompleteItemSelectDetail>)` |              | Fired before insertion; call `event.preventDefault()` to handle action items yourself |
-| `bind:open`       | `Signal<boolean>`                                          |              | Stands in for `open` and `onOpenChange`                                             |
+| `bind:open`       | `Signal<boolean>`                                          |              | Stands in for `open` and `onOpenChange`                                               |
 
 ### InlineAutocomplete.Input and Textarea
 
