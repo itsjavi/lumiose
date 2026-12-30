@@ -318,6 +318,26 @@ test("search finds the UI pages", async ({ page }) => {
   await expect(page).toHaveURL(/\/ui\/tooltip/);
 });
 
+test("the virtual grid demo fills its preview and renders multiple columns", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const expectMultiColumn = async (grid: ReturnType<Page["locator"]>) => {
+    await grid.scrollIntoViewIfNeeded();
+    await expect(grid).toHaveAttribute("data-mounted", "");
+    const firstRow = await grid.locator("li[data-row='0']").count();
+    expect(firstRow).toBeGreaterThan(1);
+    const lefts = await grid
+      .locator("li[data-row='0']")
+      .evaluateAll((items) => new Set(items.map((el) => el.getBoundingClientRect().x)).size);
+    expect(lefts).toBeGreaterThan(1);
+  };
+
+  await page.goto("/ui");
+  await expectMultiColumn(cell(page, "Virtual Grid").locator("ul[aria-label='Entries']"));
+
+  await page.goto("/ui/virtual-grid");
+  await expectMultiColumn(preview(page).locator("ul[aria-label='Entries']"));
+});
+
 const shot = (name: string) => `../../backlog/assets/redesign/task-614-${name}.jpg`;
 
 // SCREENSHOTS=1 pnpm screenshots: TASK-614's captures, in both themes.
