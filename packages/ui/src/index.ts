@@ -464,3 +464,17 @@ export type {
   StepsTitleProps,
   StepsTriggerProps,
 } from "./steps/steps.tsx";
+export { Marquee } from "./marquee/marquee.tsx";
+export type {
+  MarqueeContentProps,
+  MarqueeEdgeProps,
+  MarqueeEdgeSide,
+  MarqueeElement,
+  MarqueeItemProps,
+  MarqueeOrientation,
+  MarqueePausedChangeDetail,
+  MarqueeRootProps,
+  MarqueeSide,
+  MarqueeToggleProps,
+  MarqueeViewportProps,
+} from "./marquee/marquee.tsx";

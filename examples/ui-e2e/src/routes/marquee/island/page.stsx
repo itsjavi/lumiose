@@ -1,0 +1,12 @@
+import { Title } from "lumiose";
+import { MarqueeSignals } from "../../../islands/MarqueeSignals.tsx";
+
+export default function MarqueeIslandPage() {
+  return (
+    <>
+      <Title>Marquee (island)</Title>
+      <h1>Marquee (island)</h1>
+      <MarqueeSignals client:load />
+    </>
+  );
+}

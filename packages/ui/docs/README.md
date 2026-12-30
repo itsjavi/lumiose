@@ -126,6 +126,7 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 | [Clipboard](clipboard.md)                     | Available: `<lu-clipboard>`, copies a value or target element with timed status           |
 | [Editable](editable.md)                       | Available: `<lu-editable>`, inline single-line and multiline editing with preview         |
 | [Steps](steps.md)                             | Available: `<lu-steps>`, horizontal and vertical multi-step wizard, links, and progress   |
+| [Marquee](marquee.md)                         | Available: `<lu-marquee>`, constant-speed infinite scroll with inert clones and toggle    |
 
 ## Ids
 
@@ -192,6 +193,7 @@ language (TASK-456):
 | "Choose color"                                       | [Color Field](color-field.md)'s fallback input label      | `Field.Label` / `aria-label` (or `lang`)      |
 | "Edit", "Save", "Cancel"                             | [Editable](editable.md)'s action button labels            | `aria-label` / children (or `lang`)           |
 | "Completed", "Previous", "Next"                      | [Steps](steps.md)' completed status and nav button labels | `aria-label` / children (or `lang`)           |
+| "Pause", "Play"                                      | [Marquee](marquee.md)`.Toggle`'s pause/play button labels | `pauseLabel` / `playLabel` (or `lang`)        |
 
 Validation messages are the browser's, in its language; a Field's `validate` and a form action's
 errors are yours.

@@ -1,0 +1,242 @@
+/*
+ * The CSS Marquee needs to work, and nothing else (decision-62, decision-92, TASK-649):
+ * renders a single-copy natively scrollable flex strip before `<lu-marquee>` upgrades and under
+ * `prefers-reduced-motion: reduce`, hides `Marquee.Toggle` before `:defined`, and runs a
+ * constant-speed compositor-only `translate3d` keyframe loop once `:defined` when motion is
+ * allowed. Sits in `@layer lu.core`, so any app CSS wins.
+ */
+@layer lu.core, lu.theme;
+
+@layer lu.core {
+  lu-marquee {
+    --lu-marquee-spacing: 1rem;
+    --lu-marquee-loops: infinite;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    position: relative;
+  }
+
+  lu-marquee[data-orientation="vertical"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: stretch;
+  }
+
+  lu-marquee > [data-viewport] {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    min-inline-size: 0;
+    min-block-size: 0;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    position: relative;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  /* Without JS or when Toggle is omitted, Viewport spans the full inline track. */
+  lu-marquee:not(:defined) > [data-viewport],
+  lu-marquee:not(:has(> button[data-toggle])) > [data-viewport] {
+    grid-column: 1 / -1;
+  }
+
+  lu-marquee[data-orientation="vertical"] > [data-viewport] {
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  lu-marquee [data-content] {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--lu-marquee-spacing, 1rem);
+    box-sizing: border-box;
+  }
+
+  lu-marquee[data-orientation="vertical"] [data-content] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  lu-marquee [data-item] {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+  }
+
+  /* Decorative edge fades: support placement as direct children of Root or inside Viewport. */
+  lu-marquee > [data-edge] {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: stretch;
+    z-index: 1;
+    pointer-events: none;
+    box-sizing: border-box;
+  }
+  lu-marquee:not([data-orientation="vertical"]) > [data-edge][data-side="start"] {
+    justify-self: start;
+  }
+  lu-marquee:not([data-orientation="vertical"]) > [data-edge][data-side="end"] {
+    justify-self: end;
+  }
+  lu-marquee[data-orientation="vertical"] > [data-edge] {
+    justify-self: stretch;
+  }
+  lu-marquee[data-orientation="vertical"] > [data-edge][data-side="start"] {
+    align-self: start;
+  }
+  lu-marquee[data-orientation="vertical"] > [data-edge][data-side="end"] {
+    align-self: end;
+  }
+  lu-marquee [data-viewport] > [data-edge] {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    box-sizing: border-box;
+  }
+  lu-marquee:not([data-orientation="vertical"]) [data-viewport] > [data-edge] {
+    inset-block: 0;
+  }
+  lu-marquee:not([data-orientation="vertical"]) [data-viewport] > [data-edge][data-side="start"] {
+    inset-inline-start: 0;
+  }
+  lu-marquee:not([data-orientation="vertical"]) [data-viewport] > [data-edge][data-side="end"] {
+    inset-inline-end: 0;
+  }
+  lu-marquee[data-orientation="vertical"] [data-viewport] > [data-edge] {
+    inset-inline: 0;
+  }
+  lu-marquee[data-orientation="vertical"] [data-viewport] > [data-edge][data-side="start"] {
+    inset-block-start: 0;
+  }
+  lu-marquee[data-orientation="vertical"] [data-viewport] > [data-edge][data-side="end"] {
+    inset-block-end: 0;
+  }
+
+  lu-marquee > button[data-toggle] {
+    grid-column: 2;
+    grid-row: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+  }
+  lu-marquee[data-orientation="vertical"] > button[data-toggle] {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: end;
+  }
+
+  /* Without JavaScript (:not(:defined)), there is no animation to pause: hide Toggle and clones. */
+  lu-marquee:not(:defined) button[data-toggle],
+  lu-marquee:not(:defined) [data-clone] {
+    display: none !important;
+  }
+  lu-marquee:not(:defined) [data-edge] {
+    display: none;
+  }
+
+  /* Reduced motion: stop animation, hide clones, and keep the viewport natively scrollable. */
+  @media (prefers-reduced-motion: reduce) {
+    lu-marquee [data-clone] {
+      display: none !important;
+    }
+    lu-marquee [data-content] {
+      animation: none !important;
+    }
+    lu-marquee [data-edge] {
+      display: none;
+    }
+  }
+  lu-marquee[data-reduced-motion] [data-clone] {
+    display: none !important;
+  }
+  lu-marquee[data-reduced-motion] [data-content] {
+    animation: none !important;
+  }
+  lu-marquee[data-reduced-motion] [data-edge] {
+    display: none;
+  }
+
+  /* Compositor-only constant-speed loop: opt in only when upgraded and motion is allowed. */
+  @media (prefers-reduced-motion: no-preference) {
+    lu-marquee:defined:not([data-reduced-motion]) > [data-viewport] {
+      overflow: hidden;
+    }
+    :where(lu-marquee:defined:not([data-reduced-motion]):not([data-orientation="vertical"]))
+      [data-content] {
+      padding-inline-end: var(--lu-marquee-spacing, 1rem);
+      will-change: transform;
+      animation-name: lu-marquee-x;
+      animation-duration: var(--lu-marquee-duration, 20s);
+      animation-timing-function: linear;
+      animation-iteration-count: var(--lu-marquee-loops, infinite);
+    }
+    [dir="rtl"]
+      :where(
+        lu-marquee:defined:not([data-reduced-motion]):not([dir="ltr"]):not(
+            [data-orientation="vertical"]
+          )
+      )
+      [data-content],
+    lu-marquee[dir="rtl"]:defined:not([data-reduced-motion]):not([data-orientation="vertical"])
+      [data-content] {
+      animation-name: lu-marquee-x-rtl;
+    }
+    :where(lu-marquee:defined:not([data-reduced-motion])[data-orientation="vertical"])
+      [data-content] {
+      padding-block-end: var(--lu-marquee-spacing, 1rem);
+      will-change: transform;
+      animation-name: lu-marquee-y;
+      animation-duration: var(--lu-marquee-duration, 20s);
+      animation-timing-function: linear;
+      animation-iteration-count: var(--lu-marquee-loops, infinite);
+    }
+    lu-marquee:defined[data-side="end"]:not([data-reverse]) [data-content],
+    lu-marquee:defined[data-side="bottom"]:not([data-reverse]) [data-content],
+    lu-marquee:defined[data-side="start"][data-reverse] [data-content],
+    lu-marquee:defined[data-side="top"][data-reverse] [data-content] {
+      animation-direction: reverse;
+    }
+    lu-marquee:defined[data-paused] [data-content] {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes lu-marquee-x {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-100%, 0, 0);
+    }
+  }
+
+  @keyframes lu-marquee-x-rtl {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(100%, 0, 0);
+    }
+  }
+
+  @keyframes lu-marquee-y {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(0, -100%, 0);
+    }
+  }
+}

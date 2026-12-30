@@ -79,6 +79,7 @@ const COMPONENT_CATEGORIES: Readonly<Record<string, GalleryCategory>> = {
   toolbar: "navigation",
   alert: "feedback",
   avatar: "feedback",
+  marquee: "feedback",
   meter: "feedback",
   progress: "feedback",
   spinner: "feedback",

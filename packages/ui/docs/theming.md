@@ -85,6 +85,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-clipboard`           | `Clipboard.Root`                               | Single-frame input/value + copy button, or standalone copy button with copy/check/x icons   |
 | `lu-editable`            | `Editable.Root`                                | Inline preview swapping to a single-line input or multiline textarea with action triggers   |
 | `lu-steps`               | `Steps.Root`                                   | Horizontal or vertical (sidebar and nested) step list, indicators, separators, and panels   |
+| `lu-marquee`             | `Marquee.Root`                                 | Infinite-scroll strip with optional edge fades and a 36px pause/play toggle button          |
 
 Its colours and radius are custom properties with shadcn/ui's names and a `--lu-` prefix:
 
@@ -159,6 +160,8 @@ keep one stroke weight and follow light, dark and forced colours. Override any o
 | `--lu-icon-ellipsis`      | Empty `Breadcrumb.Ellipsis` and `Pagination.Ellipsis` indicators                               |
 | `--lu-icon-copy`          | Empty `Clipboard.Trigger` and `Clipboard.Indicator` idle copy icons                            |
 | `--lu-icon-pencil`        | Empty `Editable.EditTrigger` buttons                                                           |
+| `--lu-icon-pause`         | Empty `Marquee.Toggle` button while running                                                    |
+| `--lu-icon-play`          | Empty `Marquee.Toggle` button while paused (never RTL-mirrored)                                |
 
 Passing your own children to `Combobox.Trigger`, `Combobox.Clear`, `NavigationMenu.Icon`,
 `NumberField.Decrement`, `NumberField.Increment` or `Toast.Close` replaces the default icon.

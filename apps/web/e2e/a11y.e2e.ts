@@ -471,6 +471,11 @@ test("no ambient motion runs longer than 5 seconds (2.2.2 needs a pause control 
           if (target?.matches("progress:indeterminate, [data-spinner], .lu-skeleton")) return false;
           // The beams behind the page have a pause control, checked below.
           if (target?.matches(".lm-beams line")) return false;
+          // Marquee demos include a visible WCAG 2.2.2 Pause/Play toggle, checked below.
+          if (target?.matches("lu-marquee [data-content]")) {
+            const marquee = target.closest("lu-marquee");
+            if (marquee?.querySelector("button[data-toggle]")) return false;
+          }
           return animation.playState === "running" && end > 5000;
         })
         .map((animation) => (animation as CSSAnimation).animationName ?? animation.id),
@@ -478,6 +483,19 @@ test("no ambient motion runs longer than 5 seconds (2.2.2 needs a pause control 
     // Adding one? Give it a visible pause button and stop it under prefers-reduced-motion, then
     // check here that the button pauses it.
     expect(long, path).toEqual([]);
+
+    // Any live Marquee on the page pauses via its built-in toggle button (WCAG 2.2.2).
+    const marquees = page.locator("lu-marquee");
+    const marqueeCount = await marquees.count();
+    for (let i = 0; i < marqueeCount; i++) {
+      const marquee = marquees.nth(i);
+      const toggle = marquee.locator("button[data-toggle]");
+      if ((await toggle.count()) > 0 && (await toggle.isVisible())) {
+        await toggle.click();
+        await expect(marquee).toHaveAttribute("data-paused", "");
+        await toggle.click();
+      }
+    }
 
     // The beams: their control is on every page, and it pauses every beam.
     await page.getByRole("checkbox", { name: "Pause background animation" }).check();

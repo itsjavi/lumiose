@@ -108,6 +108,9 @@ export default function Home() {
           <a href="/editable">Editable</a> (<a href="/editable/island">in an island</a>)
         </li>
         <li>
+          <a href="/marquee">Marquee</a> (<a href="/marquee/island">in an island</a>)
+        </li>
+        <li>
           <a href="/autocomplete">Autocomplete</a> (<a href="/autocomplete/island">in an island</a>)
         </li>
         <li>

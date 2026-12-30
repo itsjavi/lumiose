@@ -329,6 +329,12 @@ const COMPONENTS: Component[] = [
     scripts: ["steps/steps.script.ts"],
     css: "steps/steps.css",
   },
+  {
+    name: "marquee",
+    module: "marquee/marquee.tsx",
+    scripts: ["marquee/marquee.script.ts"],
+    css: "marquee/marquee.css",
+  },
 ];
 
 const CLIENT_SCRIPT = /\?client$/;

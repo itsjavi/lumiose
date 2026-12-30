@@ -1,0 +1,158 @@
+import { Marquee } from "@lumiose/ui";
+import { Title } from "lumiose";
+
+// Server-rendered, no island: renders a single-copy natively scrollable flex strip without
+// JavaScript (with Toggle hidden), and upgrades via `<lu-marquee>`'s client script alone.
+export default function MarqueePage() {
+  return (
+    <>
+      <Title>Marquee</Title>
+      <h1>Marquee</h1>
+      <div class="grid">
+        <section aria-labelledby="horizontal-heading">
+          <h2 id="horizontal-heading">Horizontal strip</h2>
+          <div style={{ "inline-size": "100%", "max-inline-size": "24rem" }}>
+            <Marquee.Root speed={60} spacing="1rem" class="lu-marquee" data-testid="basic-marquee">
+              <Marquee.Edge side="start" />
+              <Marquee.Viewport>
+                <Marquee.Content>
+                  <Marquee.Item>
+                    <a id="marquee-item-a" href="#northwind" class="lu-button">
+                      Northwind
+                    </a>
+                  </Marquee.Item>
+                  <Marquee.Item>
+                    <a id="marquee-item-b" href="#contoso" class="lu-button">
+                      Contoso
+                    </a>
+                  </Marquee.Item>
+                  <Marquee.Item>
+                    <a id="marquee-item-c" href="#fabrikam" class="lu-button">
+                      Fabrikam
+                    </a>
+                  </Marquee.Item>
+                  <Marquee.Item>
+                    <a id="marquee-item-d" href="#tailspin" class="lu-button">
+                      Tailspin
+                    </a>
+                  </Marquee.Item>
+                </Marquee.Content>
+              </Marquee.Viewport>
+              <Marquee.Edge side="end" />
+              <Marquee.Toggle />
+            </Marquee.Root>
+          </div>
+        </section>
+
+        <section aria-labelledby="autofill-heading">
+          <h2 id="autofill-heading">Auto-fill short track</h2>
+          <div style={{ "inline-size": "100%", "max-inline-size": "24rem" }}>
+            <Marquee.Root
+              autoFill
+              speed={50}
+              spacing="0.75rem"
+              class="lu-marquee"
+              data-testid="autofill-marquee"
+            >
+              <Marquee.Viewport>
+                <Marquee.Content>
+                  <Marquee.Item>
+                    <span class="lu-badge" data-variant="outline">
+                      Lumiose
+                    </span>
+                  </Marquee.Item>
+                </Marquee.Content>
+              </Marquee.Viewport>
+              <Marquee.Toggle />
+            </Marquee.Root>
+          </div>
+        </section>
+
+        <section aria-labelledby="vertical-top-heading">
+          <h2 id="vertical-top-heading">Vertical (top)</h2>
+          <div style={{ "inline-size": "100%", "max-inline-size": "20rem" }}>
+            <Marquee.Root
+              side="top"
+              speed={35}
+              spacing="0.5rem"
+              autoFill
+              class="lu-marquee"
+              data-testid="vertical-top-marquee"
+              style={{ "block-size": "9.5rem" }}
+            >
+              <Marquee.Edge side="start" />
+              <Marquee.Viewport>
+                <Marquee.Content>
+                  <Marquee.Item>EU-Central: healthy</Marquee.Item>
+                  <Marquee.Item>US-East: latency 12 ms</Marquee.Item>
+                  <Marquee.Item>AP-Tokyo: deploy live</Marquee.Item>
+                </Marquee.Content>
+              </Marquee.Viewport>
+              <Marquee.Edge side="end" />
+              <Marquee.Toggle />
+            </Marquee.Root>
+          </div>
+        </section>
+
+        <section aria-labelledby="vertical-bottom-heading">
+          <h2 id="vertical-bottom-heading">Vertical (bottom)</h2>
+          <div style={{ "inline-size": "100%", "max-inline-size": "20rem" }}>
+            <Marquee.Root
+              side="bottom"
+              speed={35}
+              spacing="0.5rem"
+              class="lu-marquee"
+              data-testid="vertical-bottom-marquee"
+              style={{ "block-size": "9.5rem" }}
+            >
+              <Marquee.Viewport>
+                <Marquee.Content>
+                  <Marquee.Item>Build #412 passed</Marquee.Item>
+                  <Marquee.Item>Build #411 passed</Marquee.Item>
+                </Marquee.Content>
+              </Marquee.Viewport>
+              <Marquee.Toggle />
+            </Marquee.Root>
+          </div>
+        </section>
+
+        <section aria-labelledby="localized-heading">
+          <h2 id="localized-heading">Localized</h2>
+          <div style={{ "inline-size": "100%", "max-inline-size": "20rem" }}>
+            <Marquee.Root lang="es" speed={45} class="lu-marquee" data-testid="localized-marquee">
+              <Marquee.Viewport>
+                <Marquee.Content>
+                  <Marquee.Item>Novedades</Marquee.Item>
+                  <Marquee.Item>Lanzamiento</Marquee.Item>
+                  <Marquee.Item>Documentación</Marquee.Item>
+                </Marquee.Content>
+              </Marquee.Viewport>
+              <Marquee.Toggle />
+            </Marquee.Root>
+          </div>
+        </section>
+
+        <section aria-labelledby="finite-heading">
+          <h2 id="finite-heading">Finite loop count</h2>
+          <div style={{ "inline-size": "100%", "max-inline-size": "20rem" }}>
+            <Marquee.Root
+              loopCount={1}
+              speed={600}
+              pauseOnInteraction={false}
+              class="lu-marquee"
+              data-testid="finite-marquee"
+            >
+              <Marquee.Viewport>
+                <Marquee.Content>
+                  <Marquee.Item>Once</Marquee.Item>
+                  <Marquee.Item>Complete</Marquee.Item>
+                </Marquee.Content>
+              </Marquee.Viewport>
+              <Marquee.Toggle />
+            </Marquee.Root>
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}
