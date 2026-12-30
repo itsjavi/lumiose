@@ -4,15 +4,19 @@ title: UI test kit
 status: To Do
 assignee: []
 created_date: '2026-10-15T16:46:00Z'
-updated_date: '2026-12-22T03:57:09Z'
+updated_date: '2026-12-30T23:39:03Z'
 field_updated_at:
   assignee: '2026-12-22T03:55:08.952Z'
-  content: '2026-12-22T03:57:09.996Z'
+  content: '2026-12-30T23:39:03.328Z'
 labels:
   - ui
 milestone: m-12
 dependencies:
   - TASK-353
+documentation:
+  - doc-16
+decisions:
+  - decision-98
 priority: medium
 ordinal: 362000
 ---
@@ -133,6 +137,18 @@ For every component, check three things. It is announced with its role, its name
 
 2026-10-16 (user, TASK-400 review): the ui-browsers workflow runs on UI path changes, as built, and its script and variable names are approved. The screen reader pass is the user's, after Prism's TASK-386 review.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-30T23:37:49Z
+
+---
+
+2026-12-30 review (doc-13, doc-14, doc-16): AC #2, the screen-reader, Firefox and WebKit passes, is still parked for the user. decision-98 words the docs as a WCAG 2.2 AA target until it is recorded. Suggested starting points: Editable, InlineAutocomplete's textarea, Steps, Marquee, Command inside a Dialog, and Toast announcements inside a modal (insertion, update, an identical repeat, high priority, F6, Escape). The app-facing helpers are TASK-676.
+
+---
+<!-- COMMENTS:END -->
 
 ## Questions & answers
 

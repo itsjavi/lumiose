@@ -4,14 +4,18 @@ title: 'Proposal: per-component theme stylesheets in @lumiose/ui'
 status: To Do
 assignee: []
 created_date: '2026-10-23T20:57:00Z'
-updated_date: '2026-12-22T03:57:15Z'
+updated_date: '2026-12-30T23:39:02Z'
 field_updated_at:
   assignee: '2026-12-22T03:55:49.666Z'
-  content: '2026-12-22T03:57:15.837Z'
+  content: '2026-12-30T23:39:02.665Z'
 labels:
   - ui
   - proposal
 dependencies: []
+documentation:
+  - doc-16
+decisions:
+  - decision-93
 priority: low
 ordinal: 538000
 ---
@@ -26,6 +30,18 @@ From a port's @lumiose/ui pass (2026-10-23). The default theme is one stylesheet
 <!-- AC:BEGIN -->
 - [ ] #1 The user chose an approach (or declined), recorded in a decision
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-30T23:37:48Z
+
+---
+
+2026-12-30: settled as part of TASK-663. decision-93 ships the default theme as copy-in themed components, and per-component theme CSS is decided with that command's design. The 2026-12-30 review measured the theme at 126 KB minified, 13 KB brotli (doc-13, S3).
+
+---
+<!-- COMMENTS:END -->
 
 ## Questions & answers
 
