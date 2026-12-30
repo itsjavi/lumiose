@@ -5,11 +5,11 @@ status: Done
 assignee:
   - '@agent'
 created_date: '2026-12-29T08:03:34Z'
-updated_date: '2026-12-30T07:31:20Z'
+updated_date: '2026-12-30T07:39:37Z'
 field_updated_at:
   status: '2026-12-30T07:31:20.936Z'
   assignee: '2026-12-29T10:11:38.243Z'
-  content: '2026-12-30T07:31:20.936Z'
+  content: '2026-12-30T07:39:37.852Z'
 labels: []
 milestone: m-18
 dependencies:
@@ -78,6 +78,8 @@ In-place renaming and inline editing of titles, profile fields, and notes requir
 
 <!-- SECTION:NOTES:BEGIN -->
 Fixed four issues before landing: (1) added !important to @layer lu.core visibility-gating display: none rules in editable.css so @layer lu.theme display: block cannot reveal hidden controls, (2) updated #syncPreview() to mutate existing Text nodes in place and synced host.value unconditionally from controlled effects so island signal updates reflect cleanly, (3) switched #onReset from queueMicrotask to setTimeout to match form/reset.ts after native form resets, and (4) styled disabled Preview with --lu-muted-foreground instead of opacity: 0.5 for >= 4.5:1 WCAG contrast. Verified 26/26 unit/DOM/type/docs/demo tests, docs:check, typecheck, oxlint (0 warnings/errors), oxfmt, and 12/12 Playwright WCAG 2.2 AA e2e tests.
+
+Visual verification on live /ui/editable (light, dark, 390px phone; 0 console/page errors, 0 LUM warnings, 0 horizontal overflow, click/edit/Enter live check passed) and /editable states (resting, single-line & multiline editing, Dialog Escape-isolation editing, invalid/disabled/readOnly, no-JS fallback): backlog/assets/task-648-editable-light.png, backlog/assets/task-648-editable-dark.png, backlog/assets/task-648-editable-phone.png
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

@@ -5,11 +5,11 @@ status: Done
 assignee:
   - '@agent'
 created_date: '2026-12-29T08:03:31Z'
-updated_date: '2026-12-30T07:26:26Z'
+updated_date: '2026-12-30T07:39:37Z'
 field_updated_at:
   status: '2026-12-30T07:26:26.909Z'
   assignee: '2026-12-29T10:11:35.625Z'
-  content: '2026-12-30T07:26:26.909Z'
+  content: '2026-12-30T07:39:37.243Z'
 labels: []
 milestone: m-18
 dependencies: []
@@ -78,6 +78,8 @@ Picking rotational values such as gradient directions, compass bearings, or tran
 
 <!-- SECTION:NOTES:BEGIN -->
 Fixed three issues before landing: (1) flagged pending form reset so MutationObserver on <output> does not overwrite the reset input value before #onReset runs, (2) added min-inline-size: 4ch on output[data-value] to prevent horizontal dial center shift between 1- and 3-digit angles, and (3) dropped opacity: 0.65 on disabled output[data-value] so WCAG 1.4.3 contrast stays >= 4.5:1 in light and dark. Verified 28/28 unit/DOM/type/docs/demo tests, docs:check, typecheck, oxlint (0 warnings/errors), oxfmt, and 12/12 Playwright WCAG 2.2 AA e2e tests.
+
+Visual verification on live /ui/angle-slider (light, dark, 390px phone; 0 console/page errors, 0 LUM warnings, 0 horizontal overflow, keyboard ArrowUp live check passed) and /angle-slider states (dial drag/focus, Field invalid/readOnly/disabled, RTL, no-JS fallback): backlog/assets/task-647-angle-slider-light.png, backlog/assets/task-647-angle-slider-dark.png, backlog/assets/task-647-angle-slider-phone.png
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
