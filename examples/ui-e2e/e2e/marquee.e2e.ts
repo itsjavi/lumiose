@@ -245,8 +245,13 @@ test.describe("Marquee", () => {
     await expect(changesLine).toHaveText("changes: 1");
     await expect(toggle).toHaveAccessibleName("Pause");
 
-    // Finite loop marquee fires onLoopComplete in the island.
-    await expect(completionsLine).toHaveText("completions: 1", { timeout: 5000 });
+    // Finite loop marquee fires onLoopComplete in the island. Its one loop can end before the
+    // island hydrates, unheard (the dev server is slow to), so replay it with its Toggle.
+    const finite = page.getByTestId("island-finite-marquee");
+    await expect(finite).toHaveAttribute("data-complete", "", { timeout: 5000 });
+    const before = Number((await completionsLine.textContent())!.replace("completions: ", ""));
+    await finite.locator("button[data-toggle]").click();
+    await expect(completionsLine).toHaveText(`completions: ${before + 1}`, { timeout: 5000 });
   });
 
   test("a server-rendered page loads Marquee's client script and no island runtime", async ({
@@ -311,10 +316,13 @@ test.describe("WCAG 2.2 AA with the default theme", () => {
     test.skip(!active, "no forced-colors emulation in this engine");
 
     const marquee = page.getByTestId("basic-marquee");
-    const adjust = await marquee
-      .locator("button[data-toggle]")
-      .evaluate((el) => getComputedStyle(el, "::before").forcedColorAdjust);
-    expect(adjust).toBe("none");
+    // WebKit has no forced-color-adjust; it maps colours without it.
+    if (await page.evaluate(() => CSS.supports("forced-color-adjust", "none"))) {
+      const adjust = await marquee
+        .locator("button[data-toggle]")
+        .evaluate((el) => getComputedStyle(el, "::before").forcedColorAdjust);
+      expect(adjust).toBe("none");
+    }
 
     const edgeDisplay = await marquee
       .locator("[data-edge]")

@@ -328,6 +328,11 @@ test.describe("WCAG 2.2 AA with the default theme", () => {
     await page.goto("/editable");
     const active = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
     test.skip(!active, "no forced-colors emulation in this engine");
+    // WebKit has no forced-color-adjust; it maps colours without it.
+    test.skip(
+      !(await page.evaluate(() => CSS.supports("forced-color-adjust", "none"))),
+      "no forced-color-adjust in this engine",
+    );
     const adjust = await page
       .getByTestId("single-editable")
       .locator('button[data-action="edit"]')

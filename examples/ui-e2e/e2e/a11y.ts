@@ -71,8 +71,12 @@ export function clipped(scope: Locator): Promise<string[]> {
       ) {
         continue;
       }
+      // A field's text may run into its own inline-end padding, still inside the border: WebKit's
+      // datetime-local does with text spacing, and the whole value stays visible.
+      const slack =
+        element.localName === "input" ? Number.parseFloat(style.paddingInlineEnd) || 0 : 0;
       const over =
-        element.scrollWidth > element.clientWidth + 1 ||
+        element.scrollWidth > element.clientWidth + 1 + slack ||
         element.scrollHeight > element.clientHeight + 1;
       if (over && element.clientWidth > 0 && style.display !== "inline") {
         found.push(`${element.localName} "${element.textContent?.trim().slice(0, 30)}"`);
@@ -237,7 +241,8 @@ export function focusFill(item: Locator): Promise<string> {
  * as `tag "text"` (TASK-462). The browser paints every background as Canvas there, keeping its
  * alpha, and keeps borders and outlines in system colours: a control drawn by its background alone
  * loses its edge. A transparent control (a ghost button in a bordered frame, a range input under
- * its track) had no edge of its own to lose.
+ * its track) or an invisible one (ColorField's input, at opacity 0 over its trigger) had no edge of
+ * its own to lose.
  */
 export function forcedColorsIssues(scope: Locator): Promise<string[]> {
   return scope.evaluate((root) =>
@@ -248,6 +253,7 @@ export function forcedColorsIssues(scope: Locator): Promise<string[]> {
     ]
       .filter((element) => element.getClientRects().length > 0)
       .filter((element) => getComputedStyle(element).visibility !== "hidden")
+      .filter((element) => getComputedStyle(element).opacity !== "0")
       .filter((element) => {
         const style = getComputedStyle(element);
         const borders = ["Top", "Right", "Bottom", "Left"].some(

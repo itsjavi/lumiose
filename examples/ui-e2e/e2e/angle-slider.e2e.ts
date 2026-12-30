@@ -15,15 +15,30 @@ const lumioseWarnings = (page: Page) => {
   return warnings;
 };
 
-/** Point on `control`'s dial at `angleDeg` (0° = 12 o'clock, increasing clockwise) at radius `r`. */
+/**
+ * The whole pixel on `control`'s dial nearest `angleDeg` (0° = 12 o'clock, increasing clockwise)
+ * at radius `r`, and the whole degree the dial reads there. Firefox and WebKit deliver whole-pixel
+ * pointer coordinates, and on the 80px dial a pixel spans about 2°, so a centre between pixels
+ * cannot be hit at exactly 90° there.
+ */
 async function dialPoint(control: Locator, angleDeg: number, radiusFraction = 0.38) {
   const box = (await control.boundingBox())!;
   const cx = box.x + box.width / 2;
   const cy = box.y + box.height / 2;
   const r = Math.min(box.width, box.height) * radiusFraction;
   const rad = ((angleDeg - 90) * Math.PI) / 180;
-  return { x: cx + Math.cos(rad) * r, y: cy + Math.sin(rad) * r };
+  const x = Math.round(cx + Math.cos(rad) * r);
+  const y = Math.round(cy + Math.sin(rad) * r);
+  const degrees = Math.round((Math.atan2(y - cy, x - cx) * 180) / Math.PI + 90);
+  return { x, y, angle: ((degrees % 360) + 360) % 360 };
 }
+
+/** The markers' `data-state` for a value of `angle`. */
+const markerStates = (angle: number) =>
+  [0, 45, 90, 135, 180, 225, 270, 315].map((marker) => [
+    String(marker),
+    marker < angle ? "under-value" : marker === angle ? "at-value" : "over-value",
+  ]);
 
 async function hydrated(page: Page) {
   await expect(async () => {
@@ -84,9 +99,9 @@ test.describe("Angle Slider", () => {
     const p90 = await dialPoint(control, 90);
     await page.mouse.click(p90.x, p90.y);
     await expect(thumb).toBeFocused();
-    await expect(thumb).toHaveAttribute("aria-valuenow", "90");
-    await expect(output).toHaveText("90°");
-    await expect(dial).toHaveAttribute("style", /--lu-angle:\s*90deg/);
+    await expect(thumb).toHaveAttribute("aria-valuenow", String(p90.angle));
+    await expect(output).toHaveText(`${p90.angle}°`);
+    await expect(dial).toHaveAttribute("style", new RegExp(`--lu-angle:\\s*${p90.angle}deg`));
 
     // Verify marker data-state updated live for 90°.
     const markerStatesAt90 = await dial
@@ -94,16 +109,7 @@ test.describe("Angle Slider", () => {
       .evaluateAll((els) =>
         els.map((el) => [el.getAttribute("data-value"), el.getAttribute("data-state")]),
       );
-    expect(markerStatesAt90).toEqual([
-      ["0", "under-value"],
-      ["45", "under-value"],
-      ["90", "at-value"],
-      ["135", "over-value"],
-      ["180", "over-value"],
-      ["225", "over-value"],
-      ["270", "over-value"],
-      ["315", "over-value"],
-    ]);
+    expect(markerStatesAt90).toEqual(markerStates(p90.angle));
 
     // Drag from 6 o'clock (180°) through 9 o'clock (270°) to 12 o'clock (0°).
     const p180 = await dialPoint(control, 180);
@@ -112,21 +118,21 @@ test.describe("Angle Slider", () => {
     await page.mouse.move(p180.x, p180.y);
     await page.mouse.down();
     await expect(dial).toHaveAttribute("data-dragging", "");
-    await expect(thumb).toHaveAttribute("aria-valuenow", "180");
+    await expect(thumb).toHaveAttribute("aria-valuenow", String(p180.angle));
 
     await page.mouse.move(p270.x, p270.y, { steps: 4 });
-    await expect(thumb).toHaveAttribute("aria-valuenow", "270");
+    await expect(thumb).toHaveAttribute("aria-valuenow", String(p270.angle));
 
     await page.mouse.move(p0.x, p0.y, { steps: 4 });
     await page.mouse.up();
     await expect(dial).not.toHaveAttribute("data-dragging", "");
-    await expect(thumb).toHaveAttribute("aria-valuenow", "0");
-    await expect(output).toHaveText("0°");
+    await expect(thumb).toHaveAttribute("aria-valuenow", String(p0.angle));
+    await expect(output).toHaveText(`${p0.angle}°`);
 
     // Secondary mouse button does not change value.
     const p135 = await dialPoint(control, 135);
     await page.mouse.click(p135.x, p135.y, { button: "right" });
-    await expect(thumb).toHaveAttribute("aria-valuenow", "0");
+    await expect(thumb).toHaveAttribute("aria-valuenow", String(p0.angle));
   });
 
   test("keyboard arrows, PageUp/PageDown, Shift+Arrow, Home, End, and wrap-around", async ({
@@ -280,16 +286,16 @@ test.describe("in an island", () => {
     const p180 = await dialPoint(control, 180);
     await page.mouse.move(p90.x, p90.y);
     await page.mouse.down();
-    await expect(state).toHaveText("value: 90, committed: 285, commits: 1");
+    await expect(state).toHaveText(`value: ${p90.angle}, committed: 285, commits: 1`);
     await page.mouse.move(p180.x, p180.y, { steps: 3 });
-    await expect(state).toHaveText("value: 180, committed: 285, commits: 1");
+    await expect(state).toHaveText(`value: ${p180.angle}, committed: 285, commits: 1`);
     await page.mouse.up();
-    await expect(state).toHaveText("value: 180, committed: 180, commits: 2");
+    await expect(state).toHaveText(`value: ${p180.angle}, committed: ${p180.angle}, commits: 2`);
 
     // Form reset restores initial 45° and syncs bind:value signal.
     await page.getByRole("button", { name: "Reset" }).click();
     await expect(thumb).toHaveAttribute("aria-valuenow", "45");
-    await expect(state).toHaveText("value: 45, committed: 180, commits: 2");
+    await expect(state).toHaveText(`value: 45, committed: ${p180.angle}, commits: 2`);
     expect(warnings).toEqual([]);
   });
 });
@@ -355,7 +361,10 @@ test.describe("WCAG 2.2 AA with the default theme", () => {
         invalidWidth: getComputedStyle(invalidCtrl).borderTopWidth,
         readonlyStyle: getComputedStyle(readonlyCtrl).borderTopStyle,
         disabledStyle: getComputedStyle(disabledCtrl).borderTopStyle,
-        armForcedAdjust: thumbBefore.forcedColorAdjust,
+        // WebKit has no forced-color-adjust; it maps colours without it.
+        armForcedAdjust: CSS.supports("forced-color-adjust", "none")
+          ? thumbBefore.forcedColorAdjust
+          : "none",
       };
     });
     expect(styles).toEqual({

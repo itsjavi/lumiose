@@ -8,6 +8,19 @@ import { axe, clipped, lastNavLink, SCHEMES, smallTargets, TEXT_SPACING } from "
 
 const rtl = (page: Page) => page.evaluate(() => (document.documentElement.dir = "rtl"));
 
+/**
+ * Waits for /color-field/island to hydrate: Set crimson answers. The server HTML already shows the
+ * initial color, so nothing else tells. Setting a fixed color keeps repeated clicks harmless.
+ */
+async function hydrated(page: Page) {
+  await expect(async () => {
+    await page.getByRole("button", { name: "Set crimson" }).click({ timeout: 250 });
+    await expect(page.getByTestId("color-state")).toHaveText("value: #dc2626, committed: #2563eb", {
+      timeout: 250,
+    });
+  }).toPass();
+}
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
@@ -71,7 +84,11 @@ test.describe("Color Field", () => {
 
   test("keeps exactly one tab stop and draws a 2px focus ring on the trigger with zero nested rings", async ({
     page,
+    browserName,
   }) => {
+    // WebKit leaves a native <input type="color"> out of the Tab order (Tab goes from the nav link
+    // to the next text field), so Tab never lands on it there.
+    test.skip(browserName === "webkit", "WebKit's Tab skips native color inputs");
     await page.goto("/color-field");
     const root = page.getByTestId("accent-field");
     const input = page.getByLabel("Accent color", { exact: true });
@@ -116,6 +133,7 @@ test.describe("Color Field", () => {
     const state = page.getByTestId("color-state");
 
     await expect(state).toHaveText("value: #2563eb, committed: #2563eb");
+    await hydrated(page);
 
     await input.fill("#16a34a");
     await expect(state).toHaveText("value: #16a34a, committed: #16a34a");
@@ -182,17 +200,20 @@ test.describe("WCAG 2.2 AA with the default theme", () => {
     const active = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
     test.skip(!active, "no forced-colors emulation in this engine");
 
-    const swatchAdjust = await page
-      .getByTestId("accent-field")
-      .locator("[data-swatch]")
-      .evaluate((el) => getComputedStyle(el).forcedColorAdjust);
-    expect(swatchAdjust).toBe("none");
+    // WebKit has no forced-color-adjust; it maps colours without it.
+    if (await page.evaluate(() => CSS.supports("forced-color-adjust", "none"))) {
+      const swatchAdjust = await page
+        .getByTestId("accent-field")
+        .locator("[data-swatch]")
+        .evaluate((el) => getComputedStyle(el).forcedColorAdjust);
+      expect(swatchAdjust).toBe("none");
 
-    const triggerAdjust = await page
-      .getByTestId("accent-field")
-      .locator("[data-trigger]")
-      .evaluate((el) => getComputedStyle(el).forcedColorAdjust);
-    expect(triggerAdjust).toBe("auto");
+      const triggerAdjust = await page
+        .getByTestId("accent-field")
+        .locator("[data-trigger]")
+        .evaluate((el) => getComputedStyle(el).forcedColorAdjust);
+      expect(triggerAdjust).toBe("auto");
+    }
 
     const invalidOutline = await page
       .getByTestId("invalid-color")

@@ -53,6 +53,7 @@ export default function ClipboardPage() {
               timeout={400}
               class="lu-clipboard"
               data-testid="target-clipboard"
+              style={{ flex: "none" }}
             >
               <Clipboard.Trigger>
                 <Clipboard.Indicator copied="Copied" failed="Failed">

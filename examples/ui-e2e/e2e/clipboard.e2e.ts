@@ -8,6 +8,17 @@ import { axe, clipped, SCHEMES, smallTargets, TEXT_SPACING } from "./a11y.ts";
 
 const rtl = (page: Page) => page.evaluate(() => (document.documentElement.dir = "rtl"));
 
+/**
+ * Waits for /clipboard/island to hydrate: Rotate token answers. The server HTML already shows the
+ * initial token, so nothing else tells. Setting a fixed token keeps repeated clicks harmless.
+ */
+async function hydrated(page: Page) {
+  await expect(async () => {
+    await page.getByRole("button", { name: "Rotate token" }).click({ timeout: 250 });
+    await expect(page.getByLabel("Deploy token")).toHaveValue("tok_rotated_999", { timeout: 250 });
+  }).toPass();
+}
+
 async function stubClipboard(page: Page, mode: "resolve" | "reject" = "resolve") {
   await page.evaluate((behavior) => {
     const writes: string[] = [];
@@ -169,7 +180,7 @@ test.describe("Clipboard", () => {
     await expect(valueLine).toContainText("tok_initial_123");
     await expect(statusLine).toHaveText("status: idle");
 
-    await page.getByRole("button", { name: "Rotate token" }).click();
+    await hydrated(page);
     await expect(input).toHaveValue("tok_rotated_999");
     await expect(valueLine).toContainText("tok_rotated_999");
 
@@ -227,6 +238,11 @@ test.describe("WCAG 2.2 AA with the default theme", () => {
     await page.goto("/clipboard");
     const active = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
     test.skip(!active, "no forced-colors emulation in this engine");
+    // WebKit has no forced-color-adjust; it maps colours without it.
+    test.skip(
+      !(await page.evaluate(() => CSS.supports("forced-color-adjust", "none"))),
+      "no forced-color-adjust in this engine",
+    );
     const adjust = await page
       .getByTestId("input-clipboard")
       .locator("button[data-trigger]")
