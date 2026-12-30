@@ -50,7 +50,7 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `onPausedChange`     | `(paused: boolean) => void`             |           | Called when the user pauses or resumes (`pausedchange` DOM event).                                      |
 | `bind:paused`        | `Signal<boolean>`                       |           | Stands in for `paused` and `onPausedChange`.                                                            |
 | `pauseOnInteraction` | `boolean`                               | `true`    | Pauses while the viewport is hovered or an item inside it has focus.                                    |
-| `loopCount`          | `number`                                | `0`       | Finite number of iterations before stopping (`0` loops indefinitely).                                   |
+| `loopCount`          | `number`                                | `0`       | Finite number of iterations before stopping (`0` loops indefinitely). A new count runs again.           |
 | `onLoopComplete`     | `() => void`                            |           | Called when a finite `loopCount` completes (`loopcomplete` DOM event).                                  |
 | `lang`               | `string`                                |           | BCP 47 language tag for localized default `"Pause"` / `"Play"` toggle labels.                           |
 

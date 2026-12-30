@@ -288,7 +288,7 @@ export class MarqueeElement extends HTMLElement {
     this.#settled = false;
   }
 
-  attributeChangedCallback(name: string): void {
+  attributeChangedCallback(name: string, previous: string | null, next: string | null): void {
     if (!this.isConnected || !this.#settled) return;
     if (name === "side") {
       this.#syncSide();
@@ -314,7 +314,8 @@ export class MarqueeElement extends HTMLElement {
         this.#syncPausedState();
       }
     } else if (name === "loop-count") {
-      this.#syncLoopCount();
+      // Hydrating an island sets the same count again, maybe after the loops ended: keep them ended.
+      if (previous !== next) this.#syncLoopCount();
     } else if (name === "lang") {
       this.#syncToggleLabels();
     }
@@ -392,9 +393,12 @@ export class MarqueeElement extends HTMLElement {
 
   #syncLoopCount(): void {
     const count = this.loopCount;
+    const completed = this.#completed;
     this.#completed = false;
     this.removeAttribute("data-complete");
     this.style.setProperty("--lu-marquee-loops", count > 0 ? String(count) : "infinite");
+    // Ended loops do not run again by themselves when the count changes.
+    if (completed) this.#restartAnimations();
     this.#syncPausedState();
   }
 

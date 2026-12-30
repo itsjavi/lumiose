@@ -305,6 +305,28 @@ describe("<lu-marquee>", () => {
     expect(el.hasAttribute("data-paused")).toBe(false);
   });
 
+  it("keeps ended loops ended when loop-count is set to the same value, restarts them on a new one", async () => {
+    const el = await mount(`
+      <lu-marquee loop-count="1">
+        <div data-viewport>
+          <div data-content><div data-item>Item</div></div>
+        </div>
+      </lu-marquee>
+    `);
+    el.content!.dispatchEvent(new Event("animationend", { bubbles: true }));
+    expect(el.hasAttribute("data-complete")).toBe(true);
+
+    // Hydrating an island writes the same count again, possibly after the loop ended.
+    el.setAttribute("loop-count", "1");
+    expect(el.hasAttribute("data-complete")).toBe(true);
+    expect(el.hasAttribute("data-paused")).toBe(true);
+
+    el.setAttribute("loop-count", "3");
+    expect(el.hasAttribute("data-complete")).toBe(false);
+    expect(el.hasAttribute("data-paused")).toBe(false);
+    expect(el.style.getPropertyValue("--lu-marquee-loops")).toBe("3");
+  });
+
   it("stops animation and removes clones under prefers-reduced-motion: reduce, restoring when motion returns", async () => {
     motionMatches = true;
     const el = await mount(`
