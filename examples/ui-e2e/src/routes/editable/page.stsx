@@ -126,7 +126,7 @@ export default function EditablePage() {
                   <Editable.CancelTrigger />
                 </Editable.Control>
               </Editable.Root>
-              <footer>
+              <footer style={{ "margin-block-start": "1rem" }}>
                 <Dialog.Close class="lu-button">Close</Dialog.Close>
               </footer>
             </Dialog.Popup>

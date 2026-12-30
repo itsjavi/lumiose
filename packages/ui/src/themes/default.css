@@ -4651,6 +4651,7 @@
     --lu-angle-slider-size: 5rem;
     display: inline-grid;
     grid-template-columns: minmax(0, 1fr) auto;
+    justify-self: start;
     align-items: baseline;
     gap: 0.375rem 0.75rem;
     min-inline-size: var(--lu-angle-slider-size);
@@ -4658,6 +4659,9 @@
     color: var(--lu-foreground);
     font-size: 0.875rem;
     line-height: 1.25;
+  }
+  .lu-angle-slider:not(:has(> label)) {
+    grid-template-columns: auto;
   }
   .lu-angle-slider > :where(label) {
     font-weight: 500;
@@ -4669,6 +4673,10 @@
     text-align: end;
     color: var(--lu-muted-foreground);
     font-variant-numeric: tabular-nums;
+  }
+  .lu-angle-slider:not(:has(> label)) > :where(output[data-value]) {
+    justify-self: center;
+    text-align: center;
   }
   .lu-angle-slider:not(:defined) > :where(input[data-input]) {
     grid-column: 1 / -1;
