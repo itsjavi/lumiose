@@ -35,6 +35,40 @@ describe("DateField client script", () => {
     expect(focusedFirst).toEqual([true]);
   });
 
+  it("blurs another focused date field, then opens this picker in a later task", () => {
+    vi.useFakeTimers();
+    try {
+      document.body.innerHTML = `
+        <lu-date-field data-type="date">
+          <input type="date" aria-label="Start date" />
+          <button type="button" data-action="picker" aria-label="Choose start date"></button>
+        </lu-date-field>
+        <lu-date-field data-type="date">
+          <input type="date" aria-label="End date" />
+          <button type="button" data-action="picker" aria-label="Choose end date"></button>
+        </lu-date-field>
+      `;
+      const [first, second] = document.querySelectorAll<DateFieldElement>("lu-date-field");
+      const previous = first!.input!;
+      const input = second!.input!;
+      const showPicker = vi.fn();
+      input.showPicker = showPicker;
+      previous.focus();
+
+      // Safari closes the first picker by a round trip to the app: opening this one in the same
+      // task lets the late reply clear it, so it waits for the reply.
+      second!.trigger!.click();
+      expect(document.activeElement).not.toBe(previous);
+      expect(showPicker).not.toHaveBeenCalled();
+
+      vi.runAllTimers();
+      expect(showPicker).toHaveBeenCalledTimes(1);
+      expect(document.activeElement).toBe(input);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("keeps the input focused when showPicker throws or is unavailable", () => {
     const throwingHost = mount(`
       <lu-date-field data-type="date">

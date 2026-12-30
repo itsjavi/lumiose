@@ -40,7 +40,7 @@ function isDisabled(input: HTMLInputElement): boolean {
 // indicator gives it. Safari focuses no button on click and closes its picker when the input loses
 // focus: without it, a click outside left the picker open. Where the browser has no picker for the
 // type (time in Safari on macOS), the focused field is what the click shows.
-function openPicker(input: HTMLInputElement): void {
+function showPicker(input: HTMLInputElement): void {
   input.focus({ preventScroll: true });
   if (typeof input.showPicker !== "function") return;
   try {
@@ -48,6 +48,31 @@ function openPicker(input: HTMLInputElement): void {
   } catch {
     // Not allowed here (a cross-origin frame) or not supported: the field keeps the focus.
   }
+}
+
+const PICKER_TYPES = new Set(["date", "datetime-local", "month", "week", "time"]);
+// Safari's reply took 1 to 4 ms in system WebKit; the margin covers a busier app.
+const PICKER_HANDOFF_MS = 50;
+
+// A click that leaves another date field focused (pressed by a script or assistive technology; a
+// mouse press moves focus first) blurs that field, then opens this picker shortly after. Safari
+// closes the old picker by a round trip to the app, and a reply that lands after this picker opens
+// clears this one's state instead: the next triggers then only update the stale picker, until a
+// click outside.
+function openPicker(input: HTMLInputElement): void {
+  const previous = document.activeElement;
+  if (
+    previous instanceof HTMLInputElement &&
+    previous !== input &&
+    PICKER_TYPES.has(previous.type)
+  ) {
+    previous.blur();
+    setTimeout(() => {
+      if (input.isConnected) showPicker(input);
+    }, PICKER_HANDOFF_MS);
+    return;
+  }
+  showPicker(input);
 }
 
 export class DateFieldElement extends HTMLElement {

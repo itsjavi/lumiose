@@ -171,7 +171,9 @@ The native `<input>` stays visible and directly keyboard-typeable (no hidden sha
 Users can type dates directly into the native segments or tab to `DateField.Trigger` and press
 Enter or Space to open the browser picker. The trigger moves focus to the input first, as the
 browser's own indicator does, so the picker closes when focus leaves the field (Safari closes it
-only then) and focus is on the field when it closes. In Firefox, the browser's own picker button inside the
+only then) and focus is on the field when it closes. If another date field still has focus when
+the trigger is pressed (by a script or assistive technology), the trigger blurs it and opens its
+own picker 50 ms later, so that Safari has closed the other picker first. In Firefox, the browser's own picker button inside the
 input takes the trigger's place. When `DateField.Root` is `disabled` or `readOnly`, the
 trigger button is disabled and skipped in the tab order.
 
