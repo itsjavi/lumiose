@@ -139,7 +139,12 @@ export default function EditablePage() {
             method="get"
             action="#submitted"
             data-testid="editable-form"
-            style={{ display: "grid", gap: "0.75rem", "inline-size": "18rem", "max-inline-size": "100%" }}
+            style={{
+              display: "grid",
+              gap: "0.75rem",
+              "inline-size": "18rem",
+              "max-inline-size": "100%",
+            }}
           >
             <Field.Root name="project" class="lu-field" data-testid="form-field">
               <Field.Label>Project name</Field.Label>
