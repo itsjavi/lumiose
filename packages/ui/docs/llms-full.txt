@@ -4543,13 +4543,16 @@ with no nested border or focus ring on the input. Focusing the input thickens th
 `@lumiose/ui/date-field.css` sits in `@layer lu.core`: it lays out the input and trigger in a flex
 row, keeps the input shrinkable (`min-inline-size: 0`), hides the trigger until `<lu-date-field>`
 is defined, and hides `::-webkit-calendar-picker-indicator` once defined when a custom trigger is
-present.
+present. Firefox draws its own picker button inside the input, a labelled tab stop that opens the
+same picker, and no CSS hides it, so there the stylesheet hides the trigger instead (in browsers
+without `::-webkit-calendar-picker-indicator`).
 
 ## Keyboard and focus
 
 The native `<input>` stays visible and directly keyboard-typeable (no hidden shadow-DOM tab traps).
 Users can type dates directly into the native segments or tab to `DateField.Trigger` and press
-Enter or Space to open the browser picker. When `DateField.Root` is `disabled` or `readOnly`, the
+Enter or Space to open the browser picker. In Firefox, the browser's own picker button inside the
+input takes the trigger's place. When `DateField.Root` is `disabled` or `readOnly`, the
 trigger button is disabled and skipped in the tab order.
 
 ## Without JavaScript
@@ -4563,6 +4566,9 @@ until `<lu-date-field>` is defined, so users never see duplicate icons or an ine
 - **`input.showPicker()`**: Chrome and Edge 99, Firefox 101, Safari 16 (on iOS Safari or when
   blocked, the script catches errors and focuses the visible input).
 - **`:has()`**: Chrome and Edge 105, Firefox 121, Safari 15.4.
+- **The trigger** shows where the browser's own indicator can be hidden
+  (`::-webkit-calendar-picker-indicator`): Chrome, Edge and Safari. Firefox keeps its own picker
+  button instead.
 - **Custom elements and `MutationObserver`**: every supported browser.
 
 ## Related

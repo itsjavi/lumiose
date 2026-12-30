@@ -1,10 +1,11 @@
 // Date Field (TASK-646): progressive native date/datetime-local/time fields, no-JS plain native
-// fallback with trigger hidden, Trigger click calling showPicker() with focus() fallback, single-
-// frame focus geometry, bind:value island sync, form submit/reset, disabled/readonly/fieldset
-// propagation, localized labels, RTL, 320px reflow (including datetime-local), forced colors, and
-// WCAG 2.2 AA axe checks in light and dark.
+// fallback with trigger hidden, Firefox's own picker button in place of the trigger, Trigger click
+// calling showPicker() with focus() fallback, single-frame focus geometry, bind:value island sync,
+// form submit/reset, disabled/readonly/fieldset propagation, localized labels, RTL, 320px reflow
+// (including datetime-local), forced colors, and WCAG 2.2 AA axe checks in light and dark.
 import { expect, test, type Page } from "@playwright/test";
 import { axe, clipped, SCHEMES, smallTargets, TEXT_SPACING } from "./a11y.ts";
+import { skipIn } from "./browsers.ts";
 
 const rtl = (page: Page) => page.evaluate(() => (document.documentElement.dir = "rtl"));
 
@@ -29,41 +30,10 @@ test.describe("without JavaScript", () => {
 });
 
 test.describe("Date Field", () => {
-  test("clicking the trigger calls input.showPicker() and falls back to focus() when it throws", async ({
-    page,
-  }) => {
+  test("focusing the input thickens the outer frame", async ({ page }) => {
     await page.goto("/date-field");
     const input = page.getByLabel("Event date", { exact: true });
     const group = input.locator("xpath=ancestor::lu-date-field");
-    const trigger = group.getByRole("button", { name: "Choose date" });
-
-    // Spy on showPicker() so headless Chromium records the invocation without blocking on a native dialog.
-    await input.evaluate((el: HTMLInputElement) => {
-      el.dataset.pickerCalls = "0";
-      el.showPicker = () => {
-        el.dataset.pickerCalls = String(Number(el.dataset.pickerCalls ?? "0") + 1);
-      };
-    });
-    await trigger.click();
-    await expect(input).toHaveAttribute("data-picker-calls", "1");
-
-    // When showPicker() throws (e.g. restricted browser / iframe), clicking the trigger focuses the input.
-    await input.evaluate((el: HTMLInputElement) => {
-      el.showPicker = () => {
-        throw new DOMException("Not allowed", "NotAllowedError");
-      };
-    });
-    await trigger.click();
-    await expect(input).toBeFocused();
-  });
-
-  test("focusing the input thickens the outer frame; focusing the trigger rings only the button", async ({
-    page,
-  }) => {
-    await page.goto("/date-field");
-    const input = page.getByLabel("Event date", { exact: true });
-    const group = input.locator("xpath=ancestor::lu-date-field");
-    const trigger = group.locator("button");
 
     await input.focus();
     const inputState = await group.evaluate((el) => ({
@@ -71,13 +41,6 @@ test.describe("Date Field", () => {
       inputOutline: getComputedStyle(el.querySelector("input")!).outlineStyle,
     }));
     expect(inputState).toEqual({ groupOutline: "solid", inputOutline: "none" });
-
-    await trigger.focus();
-    const triggerState = await group.evaluate((el) => ({
-      groupOutline: getComputedStyle(el).outlineStyle,
-      buttonOutline: getComputedStyle(el.querySelector("button")!).outlineStyle,
-    }));
-    expect(triggerState).toEqual({ groupOutline: "none", buttonOutline: "solid" });
   });
 
   test("submits edited values and restores defaults on form reset", async ({ page }) => {
@@ -128,15 +91,6 @@ test.describe("Date Field", () => {
     await expect(fsHost.locator("button")).toBeEnabled();
   });
 
-  test("uses localized trigger labels for date, datetime-local, and time", async ({ page }) => {
-    await page.goto("/date-field");
-    await expect(page.getByRole("button", { name: "Elegir fecha", exact: true })).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Elegir fecha y hora", exact: true }),
-    ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Elegir hora", exact: true })).toBeVisible();
-  });
-
   test("syncs bind:value cleanly inside an island including outside updates and form reset", async ({
     page,
   }) => {
@@ -159,6 +113,78 @@ test.describe("Date Field", () => {
     await expect(dateInput).toHaveValue("2026-05-01");
     await expect(timeInput).toHaveValue("09:30");
     await expect(state).toHaveText("date: 2026-05-01, time: 09:30");
+  });
+
+  test("in Firefox, the trigger gives way to the browser's own picker button", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== "firefox", "only Firefox draws a picker button that no CSS hides");
+    await page.goto("/date-field");
+    for (const name of ["Event date", "Meeting date and time", "Alarm time"]) {
+      const host = page.getByLabel(name, { exact: true }).locator("xpath=ancestor::lu-date-field");
+      // Defined, so the trigger would show where the browser's indicator can be hidden.
+      await expect.poll(() => host.evaluate((el) => el.matches(":defined"))).toBe(true);
+      await expect(host.locator("button")).toBeHidden();
+    }
+  });
+});
+
+test.describe("Date Field trigger", () => {
+  // Firefox draws its own picker button inside the input, which no CSS hides, so date-field.css
+  // hides the trigger there; the test above checks that.
+  skipIn(["firefox"], "Firefox keeps its own picker button and hides the trigger");
+
+  test("clicking the trigger calls input.showPicker() and falls back to focus() when it throws", async ({
+    page,
+  }) => {
+    await page.goto("/date-field");
+    const input = page.getByLabel("Event date", { exact: true });
+    const group = input.locator("xpath=ancestor::lu-date-field");
+    const trigger = group.getByRole("button", { name: "Choose date" });
+
+    // Spy on showPicker() so headless Chromium records the invocation without blocking on a native dialog.
+    await input.evaluate((el: HTMLInputElement) => {
+      el.dataset.pickerCalls = "0";
+      el.showPicker = () => {
+        el.dataset.pickerCalls = String(Number(el.dataset.pickerCalls ?? "0") + 1);
+      };
+    });
+    await trigger.click();
+    await expect(input).toHaveAttribute("data-picker-calls", "1");
+
+    // When showPicker() throws (e.g. restricted browser / iframe), clicking the trigger focuses the input.
+    await input.evaluate((el: HTMLInputElement) => {
+      el.showPicker = () => {
+        throw new DOMException("Not allowed", "NotAllowedError");
+      };
+    });
+    await trigger.click();
+    await expect(input).toBeFocused();
+  });
+
+  test("focusing the trigger rings only the button, not the frame", async ({ page }) => {
+    await page.goto("/date-field");
+    const group = page
+      .getByLabel("Event date", { exact: true })
+      .locator("xpath=ancestor::lu-date-field");
+    const trigger = group.locator("button");
+
+    await trigger.focus();
+    const triggerState = await group.evaluate((el) => ({
+      groupOutline: getComputedStyle(el).outlineStyle,
+      buttonOutline: getComputedStyle(el.querySelector("button")!).outlineStyle,
+    }));
+    expect(triggerState).toEqual({ groupOutline: "none", buttonOutline: "solid" });
+  });
+
+  test("uses localized trigger labels for date, datetime-local, and time", async ({ page }) => {
+    await page.goto("/date-field");
+    await expect(page.getByRole("button", { name: "Elegir fecha", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Elegir fecha y hora", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Elegir hora", exact: true })).toBeVisible();
   });
 
   test("mirrors the trigger button cleanly to the inline-end side in RTL", async ({ page }) => {

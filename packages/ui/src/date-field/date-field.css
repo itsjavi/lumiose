@@ -3,7 +3,8 @@
  * input and picker trigger button side by side inside one element, hides the trigger until the
  * script upgrades `<lu-date-field>` (so without JS it renders a plain native input with its native
  * picker indicator), and hides the Chromium/WebKit UA picker icon once defined whenever a custom
- * trigger is present. Sits in `@layer lu.core`, so any app CSS wins.
+ * trigger is present, or, in Firefox, whose own picker button no CSS hides, the trigger. Sits in
+ * `@layer lu.core`, so any app CSS wins.
  */
 @layer lu.core, lu.theme;
 
@@ -30,5 +31,14 @@
   }
   lu-date-field:defined:has([data-action="picker"]) input::-webkit-calendar-picker-indicator {
     display: none;
+  }
+  /*
+   * Firefox draws its own picker button inside the input, a labelled tab stop that opens the same
+   * picker, and no CSS reaches it: there the trigger gives way to it rather than doubling it.
+   */
+  @supports not selector(::-webkit-calendar-picker-indicator) {
+    lu-date-field > button[data-action="picker"] {
+      display: none;
+    }
   }
 }
