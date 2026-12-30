@@ -1,6 +1,6 @@
 // Date Field's client script (decision-62, decision-63, decision-92, TASK-646): upgrades
-// `<lu-date-field>` so its trigger button opens the native picker via `input.showPicker()` with a
-// `try/catch` fallback to `input.focus()`, keeps `data-type`, `data-disabled`, `data-readonly`,
+// `<lu-date-field>` so its trigger button focuses the input and opens the native picker via
+// `input.showPicker()` (in a `try/catch`), keeps `data-type`, `data-disabled`, `data-readonly`,
 // `data-invalid`, and localized trigger labels in sync with dynamic input/fieldset changes, and
 // disables the trigger when the input is disabled or read-only. It must not import `lumiose`:
 // server-rendered pages load it without the runtime.
@@ -36,15 +36,17 @@ function isDisabled(input: HTMLInputElement): boolean {
   return false;
 }
 
+// The picker belongs to the input, so the input takes focus first, as a click on the browser's own
+// indicator gives it. Safari focuses no button on click and closes its picker when the input loses
+// focus: without it, a click outside left the picker open. Where the browser has no picker for the
+// type (time in Safari on macOS), the focused field is what the click shows.
 function openPicker(input: HTMLInputElement): void {
-  if (typeof input.showPicker === "function") {
-    try {
-      input.showPicker();
-    } catch {
-      input.focus();
-    }
-  } else {
-    input.focus();
+  input.focus({ preventScroll: true });
+  if (typeof input.showPicker !== "function") return;
+  try {
+    input.showPicker();
+  } catch {
+    // Not allowed here (a cross-origin frame) or not supported: the field keeps the focus.
   }
 }
 

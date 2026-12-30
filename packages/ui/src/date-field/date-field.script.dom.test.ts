@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-// Date Field's client script (TASK-646): clicking the trigger calls `input.showPicker()` with a
-// `try/catch` fallback to `input.focus()` (and falls back when `showPicker` is missing), respects
+// Date Field's client script (TASK-646): clicking the trigger focuses the input and calls
+// `input.showPicker()`, the input keeping the focus when that throws or is missing, respects
 // disabled and readonly inputs, updates localized labels from `lang`, and dynamically syncs
 // `data-type`, `data-invalid`, `data-disabled`, and `data-readonly` (including `<fieldset disabled>`).
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -17,7 +17,7 @@ function mount(html: string): DateFieldElement {
 }
 
 describe("DateField client script", () => {
-  it("calls input.showPicker() when the trigger is clicked", () => {
+  it("focuses the input, then calls input.showPicker(), when the trigger is clicked", () => {
     const host = mount(`
       <lu-date-field data-type="date">
         <input type="date" aria-label="Start date" />
@@ -25,14 +25,17 @@ describe("DateField client script", () => {
       </lu-date-field>
     `);
     const input = host.input!;
-    const showPicker = vi.fn();
+    // Safari closes its picker when the input loses focus, so the input must have it first.
+    const focusedFirst: boolean[] = [];
+    const showPicker = vi.fn(() => focusedFirst.push(document.activeElement === input));
     input.showPicker = showPicker;
 
     host.trigger!.click();
     expect(showPicker).toHaveBeenCalledTimes(1);
+    expect(focusedFirst).toEqual([true]);
   });
 
-  it("falls back to input.focus() when showPicker throws or is unavailable", () => {
+  it("keeps the input focused when showPicker throws or is unavailable", () => {
     const throwingHost = mount(`
       <lu-date-field data-type="date">
         <input type="date" aria-label="Start date" />
@@ -47,6 +50,7 @@ describe("DateField client script", () => {
 
     throwingHost.trigger!.click();
     expect(focusSpy).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(input);
 
     const missingHost = mount(`
       <lu-date-field data-type="time">
@@ -60,6 +64,7 @@ describe("DateField client script", () => {
 
     missingHost.trigger!.click();
     expect(timeFocusSpy).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(timeInput);
   });
 
   it("syncs data-invalid, data-disabled, data-readonly, and disables/enables the trigger dynamically", async () => {

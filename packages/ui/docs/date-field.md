@@ -1,6 +1,6 @@
 # Date Field
 
-> A visible, keyboard-typeable native `<input type="date">`, `"datetime-local"`, `"time"`, `"month"`, or `"week"` paired with a progressive picker trigger button inside one outer frame (matching [Password Field](password-field.md) geometry). Without JavaScript it renders the standard native input with its browser picker indicator while keeping the custom trigger hidden. A lightweight client script invokes `input.showPicker()` with a `focus()` fallback and keeps `data-type`, `data-disabled`, `data-readonly`, `data-invalid`, and localized trigger labels in sync.
+> A visible, keyboard-typeable native `<input type="date">`, `"datetime-local"`, `"time"`, `"month"`, or `"week"` paired with a progressive picker trigger button inside one outer frame (matching [Password Field](password-field.md) geometry). Without JavaScript it renders the standard native input with its browser picker indicator while keeping the custom trigger hidden. A lightweight client script focuses the input and calls `input.showPicker()`, and keeps `data-type`, `data-disabled`, `data-readonly`, `data-invalid`, and localized trigger labels in sync.
 
 ```ts
 import { DateField } from "@lumiose/ui"; // or "@lumiose/ui/date-field"
@@ -169,7 +169,9 @@ without `::-webkit-calendar-picker-indicator`).
 
 The native `<input>` stays visible and directly keyboard-typeable (no hidden shadow-DOM tab traps).
 Users can type dates directly into the native segments or tab to `DateField.Trigger` and press
-Enter or Space to open the browser picker. In Firefox, the browser's own picker button inside the
+Enter or Space to open the browser picker. The trigger moves focus to the input first, as the
+browser's own indicator does, so the picker closes when focus leaves the field (Safari closes it
+only then) and focus is on the field when it closes. In Firefox, the browser's own picker button inside the
 input takes the trigger's place. When `DateField.Root` is `disabled` or `readOnly`, the
 trigger button is disabled and skipped in the tab order.
 
@@ -181,8 +183,9 @@ until `<lu-date-field>` is defined, so users never see duplicate icons or an ine
 
 ## Browser support
 
-- **`input.showPicker()`**: Chrome and Edge 99, Firefox 101, Safari 16 (on iOS Safari or when
-  blocked, the script catches errors and focuses the visible input).
+- **`input.showPicker()`**: Chrome and Edge 99, Firefox 101, Safari 16. Where it is blocked or
+  missing, the trigger only focuses the input. Safari on macOS has no time picker: there the
+  trigger of a `type="time"` field focuses its first segment, for typing or the arrow keys.
 - **`:has()`**: Chrome and Edge 105, Firefox 121, Safari 15.4.
 - **The trigger** shows where the browser's own indicator can be hidden
   (`::-webkit-calendar-picker-indicator`): Chrome, Edge and Safari. Firefox keeps its own picker

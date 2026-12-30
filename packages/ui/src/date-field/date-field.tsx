@@ -2,8 +2,8 @@
 // datetime-local, time, month, or week `<input>` paired with a progressive picker trigger button
 // inside one outer frame (mirroring PasswordField). Without JavaScript it renders the standard
 // native input with its UA picker indicator and keeps the custom trigger hidden. Its client script
-// (date-field.script.ts, decision-63) invokes `input.showPicker()` inside a `try/catch` fallback
-// to `input.focus()`, and keeps `data-type`, `data-disabled`, `data-readonly`, `data-invalid`, and
+// (date-field.script.ts, decision-63) focuses the input and calls `input.showPicker()` inside a
+// `try/catch`, and keeps `data-type`, `data-disabled`, `data-readonly`, `data-invalid`, and
 // localized trigger labels synced dynamically.
 import { createContext, ref, untrack, useContext, useId } from "lumiose";
 import { batched } from "../batched.ts";
@@ -99,7 +99,7 @@ export type DateFieldInputProps = BindableProps<
 };
 
 /**
- * The button that opens the native date/time picker via `showPicker()` (with a `focus()` fallback).
+ * The button that focuses the input and opens the native date/time picker via `showPicker()`.
  * Draws `--lu-icon-calendar` (or `--lu-icon-clock` for `type="time"`) in the default theme when
  * `:empty`; pass children to replace the default icon.
  */
@@ -144,7 +144,7 @@ function Root({
   children,
   ...rest
 }: DateFieldRootProps) {
-  // Progressive picker trigger (`showPicker()` with `focus()` fallback) and state sync (decision-63).
+  // Progressive picker trigger (focus, then `showPicker()`) and state sync (decision-63).
   dateFieldScript();
   const generated = useId();
   const field = useField();
