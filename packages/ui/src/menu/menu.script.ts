@@ -29,7 +29,7 @@
 // the runtime.
 
 import { moved, openLayer } from "../layer/layer.ts";
-import { anchoring, place } from "../placement/place.ts";
+import { anchoring, misanchored, place } from "../placement/place.ts";
 
 const ITEM = "[role^='menuitem']";
 /** Typed characters add up into one search until this pause (ms), as in Base UI. */
@@ -265,10 +265,13 @@ export class MenuElement extends HTMLElement {
     if (!anchoring) for (const type of ["scroll", "resize"]) window[method](type, this, true);
   }
 
-  /** Places the popup next to its trigger where CSS anchor positioning is missing. */
+  /**
+   * Places the popup next to its trigger where CSS anchor positioning is missing, or misplaces it:
+   * a submenu on a scrolled page in Safari (../placement/place.ts), placed before focus moves in.
+   */
   #place(): void {
     const trigger = this.trigger;
-    if (!anchoring && trigger && this.open) place(this.popup!, trigger);
+    if (trigger && this.open && (!anchoring || misanchored(trigger))) place(this.popup!, trigger);
   }
 
   #focus(edge: Edge): void {

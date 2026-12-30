@@ -1756,7 +1756,7 @@ users can type or step degrees, submit forms, and reset them with zero JavaScrip
 
 # Autocomplete
 
-> A text input with suggestions, for text that may be anything (a search, a tag, an address): the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Autocomplete. Unlike a [Combobox](combobox.md), the text is the value: the input has the name and submits what is typed, and choosing a suggestion only fills it in. It runs on the Combobox's element (`<lu-combobox free>`, 5.8 kB) and parts, on server-rendered pages and in islands; `bind:value` keeps a signal in sync. Filtering, inline completion, groups, an empty state and a status.
+> A text input with suggestions, for text that may be anything (a search, a tag, an address): the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Autocomplete. Unlike a [Combobox](combobox.md), the text is the value: the input has the name and submits what is typed, and choosing a suggestion only fills it in. It runs on the Combobox's element (`<lu-combobox free>`, 7.3 kB) and parts, on server-rendered pages and in islands; `bind:value` keeps a signal in sync. Filtering, inline completion, groups, an empty state and a status.
 
 ```ts
 import { Autocomplete } from "@lumiose/ui"; // or "@lumiose/ui/autocomplete"
@@ -1901,7 +1901,7 @@ Focus stays in the input: the highlight moves through `aria-activedescendant`.
 ## Without JavaScript, and the element's script
 
 The input is a native text field with the name: typing, `required`, submission and reset work with
-no script; the suggestions need it. `<lu-combobox>`'s script (5.8 kB brotli, shared with Combobox)
+no script; the suggestions need it. `<lu-combobox>`'s script (7.3 kB brotli, shared with Combobox)
 filters and opens them, moves the highlight, fills in a choice (firing `input` and `change` on the
 input) and runs inline completion.
 
@@ -3730,7 +3730,7 @@ options, so the server does not know the selected option's label when it writes 
 script puts the label in as it upgrades the element (decision-62).
 
 A page that renders a `Combobox` loads the script once, with the dismissal and placement modules
-it shares with Menu and Popover: 5.8 kB (brotli) without the Lumiose runtime, and an island loads
+it shares with Menu and Popover: 7.3 kB (brotli) without the Lumiose runtime, and an island loads
 the same modules. It defines `lu-combobox`, which upgrades every combobox on
 the page in place: it reads the selection the server rendered (`aria-selected="true"`), puts its
 label in the input (text typed before it ran is kept, as a search), renders the chips, and from
@@ -4173,7 +4173,7 @@ anchor positioning where available, with `@lumiose/ui`'s placement script fallba
 
 # Context Menu
 
-> A menu opened at the pointer by a right-click in its trigger area, a long press on a touch screen, or Shift+F10 and the ContextMenu key: Menu's popup and items, with Menu's keys, typeahead, submenus and dismissal. A 0.9 kB script on top of Menu's (5.4 kB together) opens it; without JavaScript the browser shows its own menu. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
+> A menu opened at the pointer by a right-click in its trigger area, a long press on a touch screen, or Shift+F10 and the ContextMenu key: Menu's popup and items, with Menu's keys, typeahead, submenus and dismissal. A 0.9 kB script on top of Menu's (5.9 kB together) opens it; without JavaScript the browser shows its own menu. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
 
 ```ts
 import { ContextMenu } from "@lumiose/ui"; // or "@lumiose/ui/context-menu"
@@ -4358,7 +4358,7 @@ browser's own menu, and the popup stays hidden. `open`, `onOpenChange` and `bind
 component to run in an island.
 
 A page that renders a `ContextMenu` loads Menu's script and a 0.9 kB (brotli) one of its own,
-5.4 kB together, without the Lumiose runtime; an island loads the same modules. The element opens the menu on a
+5.9 kB together, without the Lumiose runtime; an island loads the same modules. The element opens the menu on a
 right-click, a long press or the keys, at the pointer, through a zero-size anchor that it moves
 there (CSS anchor positioning places the popup, with Menu's flips; without it, the shared
 placement script does). Menu's script does the rest: keys, items, submenus, and dismissal shared
@@ -6713,7 +6713,7 @@ natively scrollable flex strip (`overflow-x: auto` or `overflow-y: auto`) with a
 
 # Menu
 
-> A menu of commands, links, checkbox and radio items and submenus, opened by a button: the trigger's `popovertarget` opens it and CSS anchor positioning places it, so it works in server HTML with no JavaScript, and a 4.4 kB script adds the APG Menu Button keyboard contract where JavaScript runs. `bind:open`, `bind:checked` and `bind:value` keep signals in sync in islands.
+> A menu of commands, links, checkbox and radio items and submenus, opened by a button: the trigger's `popovertarget` opens it and CSS anchor positioning places it, so it works in server HTML with no JavaScript, and a 5.0 kB script adds the APG Menu Button keyboard contract where JavaScript runs. `bind:open`, `bind:checked` and `bind:value` keep signals in sync in islands.
 
 ```ts
 import { Menu } from "@lumiose/ui"; // or "@lumiose/ui/menu"
@@ -7039,7 +7039,7 @@ Tab starts over from the top (the script returns focus to the trigger). `open`, 
 the `bind:` props need the component to run in the browser, in an island.
 
 The keyboard contract comes from a small script: a page that renders a `Menu` loads it once, with
-the dismissal and placement modules it shares with Popover and Combobox: 4.4 kB (brotli) without
+the dismissal and placement modules it shares with Popover and Combobox: 5.0 kB (brotli) without
 the Lumiose runtime, and an island loads the same modules. It defines `lu-menu`,
 which upgrades every menu on the page in place, and adds what the native popover lacks: focus on
 open and its return on close, the arrows, Home, End and typeahead, Escape one level at a time, Tab,
@@ -7064,7 +7064,8 @@ The element is also an API of its own, for scripts and other frameworks:
 - **CSS anchor positioning** places the popup: Chrome and Edge 125, Firefox 147, Safari 26
   (partly; 27 fully). Elsewhere the client script places the popup with the same sides,
   alignment, offsets and flips; without JavaScript it shows where the browser shows any popover,
-  in the middle of the viewport, and still works.
+  in the middle of the viewport, and still works. Safari 27.0 places a submenu a page scroll away
+  from its trigger, out of view on a scrolled page: there the script places submenus too.
 - **`showPopover({ source })`**, which ties a popup the script opens to its trigger: Chrome 137,
   Firefox 144, Safari 26. Older browsers open it the same way.
 - **`CloseWatcher`**, for the Android back gesture on a menu opened by a click, a tap or a key:
@@ -7256,7 +7257,7 @@ flex row (a column when vertical); each `<lu-menu>` adds no box.
 Each trigger opens its menu through `popovertarget`, and the browser light-dismisses it: without
 JavaScript every trigger is a tab stop, and the menus open with Enter, Space or a click.
 
-A page that renders a `Menubar` loads Menu's script and a 1.1 kB (brotli) one of its own, 5.5 kB
+A page that renders a `Menubar` loads Menu's script and a 1.1 kB (brotli) one of its own, 6.1 kB
 together, without the Lumiose runtime; an island loads the same modules. The menubar's script makes the bar one
 tab stop once the page has loaded, and adds the arrow keys between items and menus and the hover
 switching. Each menu stays Menu's: its keys, items, submenus and dismissal.
@@ -7382,7 +7383,7 @@ above. `role="meter"` reaches screen readers in recent versions; older ones read
 
 # Navigation Menu
 
-> A site's navigation whose items open panels of links, after Base UI's NavigationMenu and the WAI-ARIA disclosure navigation pattern: a `<nav>` landmark around a list, each trigger opening its content through `popovertarget` (a native popover placed under it by CSS anchor positioning), so the links work and the panels open on a click, one at a time, in server HTML with no JavaScript. A 4.0 kB script adds hover intent, the arrow keys, closing when focus leaves and the direction a panel comes in from. `bind:value` (or `value` and `onValueChange`) keeps the open item in a signal.
+> A site's navigation whose items open panels of links, after Base UI's NavigationMenu and the WAI-ARIA disclosure navigation pattern: a `<nav>` landmark around a list, each trigger opening its content through `popovertarget` (a native popover placed under it by CSS anchor positioning), so the links work and the panels open on a click, one at a time, in server HTML with no JavaScript. A 4.5 kB script adds hover intent, the arrow keys, closing when focus leaves and the direction a panel comes in from. `bind:value` (or `value` and `onValueChange`) keeps the open item in a signal.
 
 ```ts
 import { NavigationMenu } from "@lumiose/ui"; // or "@lumiose/ui/navigation-menu"
@@ -7618,7 +7619,7 @@ The `<nav>`, its links and the triggers are HTML: each trigger opens its content
 closes it. `value`, `onValueChange` and `bind:value` need the component to run in an island.
 
 A page that renders a `NavigationMenu` loads its script, with the dismissal and placement modules
-it shares with Menu and Popover: 4.0 kB (brotli) without the Lumiose runtime; an island loads the
+it shares with Menu and Popover: 4.5 kB (brotli) without the Lumiose runtime; an island loads the
 same modules. `<lu-navigation-menu>`
 takes over the trigger's click (so a click keeps a content opened by hover open), opens contents on
 hover, adds the arrow keys, closes a content when focus leaves its item, dismisses contents as Menu
@@ -8388,7 +8389,7 @@ hidden (`visibility: hidden; pointer-events: none`) so users never see or tab to
 
 # Popover
 
-> A popup anchored to its trigger: a native `popover` opened and closed by the trigger's `popovertarget`, placed with CSS anchor positioning, so it works in server HTML with no JavaScript. A 3.2 kB script moves focus into it and back, dismisses it as Base UI does (not on a right-click), keeps `aria-expanded` current and places it in browsers without anchor positioning. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands. A trigger can open it on hover (`openOnHover`), and a `modal` popover is a modal `<dialog>` that makes the page behind it inert.
+> A popup anchored to its trigger: a native `popover` opened and closed by the trigger's `popovertarget`, placed with CSS anchor positioning, so it works in server HTML with no JavaScript. A 3.7 kB script moves focus into it and back, dismisses it as Base UI does (not on a right-click), keeps `aria-expanded` current and places it in browsers without anchor positioning. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands. A trigger can open it on hover (`openOnHover`), and a `modal` popover is a modal `<dialog>` that makes the page behind it inert.
 
 ```ts
 import { Popover } from "@lumiose/ui"; // or "@lumiose/ui/popover"
@@ -8632,7 +8633,7 @@ scripts.
 `open`, `onOpenChange` and `bind:open` need the component to run in an island.
 
 A page that renders a `Popover` loads its script once, with the dismissal and placement modules it
-shares with Menu, Combobox and Tooltip: 3.2 kB (brotli) without the Lumiose runtime. A trigger
+shares with Menu, Combobox and Tooltip: 3.7 kB (brotli) without the Lumiose runtime. A trigger
 with `openOnHover` adds 1.0 kB, the hover timing it shares with
 [Preview Card](preview-card.md); a page without one goes without it. An island loads the same
 modules. The scripts cover every Popover on the page:
@@ -8660,6 +8661,8 @@ popover's `dialog::backdrop`) styles the layer under it, without an element of i
   commands; Chrome 134 and Firefox 141 for `closedby`. Elsewhere Dialog's script stands in.
 - **CSS anchor positioning**: Chrome and Edge 125, Firefox 147, Safari 26. Elsewhere the client
   script places the popup; without JavaScript there it opens in the middle of the viewport.
+  Safari 27.0 places a popup whose trigger is in a fixed box (a dialog, another popover) a page
+  scroll away on a scrolled page: there the script places it too.
 - Safari and Firefox do not follow a trigger moved by a CSS `transform`.
 
 ## Related
@@ -8672,7 +8675,7 @@ popover's `dialog::backdrop`) styles the layer under it, without an element of i
 
 # Preview Card
 
-> A card that previews a link's destination while the pointer or keyboard focus rests on the link, after Base UI's PreviewCard. The trigger is the link itself, which works as a link without JavaScript; the card is a manual popover placed with [Popover](popover.md)'s placement and opened with its hover timing by a 3.4 kB script. It is hoverable, persistent and dismissible (WCAG 1.4.13). `bind:open` keeps a signal in sync.
+> A card that previews a link's destination while the pointer or keyboard focus rests on the link, after Base UI's PreviewCard. The trigger is the link itself, which works as a link without JavaScript; the card is a manual popover placed with [Popover](popover.md)'s placement and opened with its hover timing by a 3.9 kB script. It is hoverable, persistent and dismissible (WCAG 1.4.13). `bind:open` keeps a signal in sync.
 
 ```ts
 import { PreviewCard } from "@lumiose/ui"; // or "@lumiose/ui/preview-card"
@@ -8787,7 +8790,7 @@ the link, with a fade (none where motion is reduced).
 ## Without JavaScript, and the client script
 
 The link is a plain link and the card never opens. A page that renders a `PreviewCard` loads its
-script once, with the hover timing, dismissal and placement modules it shares with Popover: 3.4 kB
+script once, with the hover timing, dismissal and placement modules it shares with Popover: 3.9 kB
 (brotli) without the Lumiose runtime; an island loads the same modules. It runs hover and focus with
 their delays, dismissal, `data-popup-open`, and the placement in browsers without CSS anchor
 positioning.
@@ -11672,7 +11675,7 @@ Custom elements and `role="toolbar"`: every supported browser and screen reader.
 
 # Tooltip
 
-> A short tip next to its trigger, on hover or keyboard focus: a native `popover="hint"` with `role="tooltip"`, placed with CSS anchor positioning. The trigger is described by the tip in server HTML, so screen readers announce it without hovering; a 2.1 kB script opens and closes it as Base UI's tooltip does. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
+> A short tip next to its trigger, on hover or keyboard focus: a native `popover="hint"` with `role="tooltip"`, placed with CSS anchor positioning. The trigger is described by the tip in server HTML, so screen readers announce it without hovering; a 2.6 kB script opens and closes it as Base UI's tooltip does. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
 
 ```ts
 import { Tooltip } from "@lumiose/ui"; // or "@lumiose/ui/tooltip"
@@ -11792,7 +11795,7 @@ A tooltip inside a popover keeps the popover open, and one inside a dialog belon
 
 Without JavaScript the tip never shows, but the trigger keeps its description: screen readers
 announce it. A page that renders a `Tooltip` loads its script once, with the placement module it
-shares with Popover and Menu: 2.1 kB (brotli) without the Lumiose runtime; an island loads the
+shares with Popover and Menu: 2.6 kB (brotli) without the Lumiose runtime; an island loads the
 same modules. It opens and closes every tooltip on the page, and places them
 in browsers without CSS anchor positioning.
 

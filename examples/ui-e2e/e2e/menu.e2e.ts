@@ -434,6 +434,30 @@ test.describe("pointer", () => {
     expect(Math.round(a.x + a.width - (p.x + p.width))).toBe(0);
   });
 
+  test("a submenu sits beside its trigger on a scrolled page", async ({ page }) => {
+    // Safari 27.0 subtracts the page's scroll a second time from a popup anchored in another
+    // popover: the submenu opened a scroll away, out of view, so place.ts places it.
+    await page.goto("/menu");
+    await page.evaluate(() => {
+      const spacer = document.createElement("div");
+      spacer.style.blockSize = "3000px";
+      document.body.prepend(spacer);
+      document.body.style.paddingBlockEnd = "3000px";
+    });
+    const { trigger, menu, item } = actions(page);
+    // At the top of the window, so the submenu fits below its trigger and keeps its side.
+    await trigger.evaluate((element) => element.scrollIntoView({ block: "start" }));
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(1000);
+    await trigger.click();
+    await expect(menu).toBeVisible();
+    await item("Share").hover();
+    const share = page.getByRole("menu", { name: "Share" });
+    await expect(share).toBeVisible();
+    const [s, st] = [(await share.boundingBox())!, (await item("Share").boundingBox())!];
+    expect(s.x).toBeGreaterThan(st.x + st.width - 8);
+    expect(Math.abs(s.y + 1 - st.y)).toBeLessThanOrEqual(1);
+  });
+
   test("a server-rendered page with menus loads only Menu's client script", async ({
     page,
   }, testInfo) => {

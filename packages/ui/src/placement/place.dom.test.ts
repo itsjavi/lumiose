@@ -3,7 +3,7 @@
 // anchor names in `style`, through the computed style when a strict CSP moved them into a
 // stylesheet, or as the trigger `place` was given. happy-dom has no anchor positioning and no
 // layout; examples/ui-e2e checks the hiding itself in the browsers.
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { place } from "./place.ts";
 
 let observed: Element[];
@@ -64,4 +64,85 @@ it("watches the trigger place() was given, when no anchor name can be read", () 
   expect(popup.hasAttribute("data-anchor-hidden")).toBe(true);
   toggle(popup, "closed");
   expect(observed).toEqual([]);
+});
+
+// Safari 27.0 places a popup anchored in a fixed box (a submenu's trigger in its menu's popover) a
+// page scroll away. happy-dom has no anchor positioning: the probe's measurements are mocked, as
+// WebKit and Chromium report them; examples/ui-e2e checks a submenu on a scrolled page for real.
+
+/** place.ts loaded afresh with anchor positioning, the probe's box `off` px from its anchor. */
+async function load(off: number) {
+  vi.resetModules();
+  vi.stubGlobal("CSS", { supports: () => true });
+  const probed = vi.fn();
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    // The probe's anchored box is the childless one it appends to the body.
+    const box = this.parentElement === document.body && this.childElementCount === 0;
+    if (box) probed();
+    return DOMRect.fromRect({ x: 0, y: box ? off : 0, width: 1, height: 1 });
+  });
+  return { ...(await import("./place.ts")), probed };
+}
+
+const fixedAnchor = () => {
+  document.body.innerHTML = `<div style="position: fixed"><button id="t">Share</button></div>
+    <button id="free">Open</button>`;
+  return document.getElementById("t")!;
+};
+
+describe("misanchored", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("does not probe at the top of the page, where the bug has no effect", async () => {
+    const { misanchored, probed } = await load(-1200);
+    vi.stubGlobal("scrollX", 0);
+    vi.stubGlobal("scrollY", 0);
+    expect(misanchored(fixedAnchor())).toBe(false);
+    expect(probed).not.toHaveBeenCalled();
+  });
+
+  it("probes once on a scrolled page, for anchors in a fixed box only", async () => {
+    const { misanchored, probed } = await load(-1200);
+    vi.stubGlobal("scrollX", 0);
+    vi.stubGlobal("scrollY", 1200);
+    const anchor = fixedAnchor();
+    expect(misanchored(document.getElementById("free")!)).toBe(false);
+    expect(probed).not.toHaveBeenCalled();
+    expect(misanchored(anchor)).toBe(true);
+    // Known now, also at the top of the page.
+    vi.stubGlobal("scrollY", 0);
+    expect(misanchored(anchor)).toBe(true);
+    expect(probed).toHaveBeenCalledTimes(1);
+    // The probe leaves nothing behind.
+    expect(document.body.children).toHaveLength(2);
+  });
+
+  it("keeps anchor positioning where the probe lands on its anchor (Chromium)", async () => {
+    const { misanchored, probed } = await load(0);
+    vi.stubGlobal("scrollX", 0);
+    vi.stubGlobal("scrollY", 1200);
+    const anchor = fixedAnchor();
+    expect(misanchored(anchor)).toBe(false);
+    expect(misanchored(anchor)).toBe(false);
+    expect(probed).toHaveBeenCalledTimes(1);
+  });
+
+  it("places a popup anchored in a fixed box when it opens, where anchoring misplaces it", async () => {
+    await load(-1200);
+    vi.stubGlobal("scrollX", 0);
+    vi.stubGlobal("scrollY", 1200);
+    document.body.innerHTML = `<div style="position: fixed">
+        <button id="t" style="anchor-name: --lu-s">Share</button>
+      </div>
+      <div id="p" popover data-side="inline-end" data-align="start" style="position-anchor: --lu-s">
+        Copy link
+      </div>`;
+    const popup = document.getElementById("p")!;
+    toggle(popup, "open");
+    expect(popup.style.top).toMatch(/px$/);
+    expect(popup.style.left).toMatch(/px$/);
+    toggle(popup, "closed");
+  });
 });

@@ -2,7 +2,9 @@
 // before 147, Safari before 26): the same sides, alignment, offsets and flips as placement.css,
 // from the popup's `data-side` and `data-align`. Client scripts call it while a popup is open. A
 // popup taller than the room on both sides takes the roomier one, and `--lu-available-height`
-// caps it there (placement.css lets it scroll, TASK-428).
+// caps it there (placement.css lets it scroll, TASK-428). It also places, on opening, scroll and
+// resize, a popup whose anchor sits in a fixed box (a submenu's, in its menu's popover) where the
+// browser's anchor positioning misplaces it on a scrolled page (`misanchored`: Safari 27.0).
 //
 // It also watches the trigger of every open anchored popover (not a modal one): scrolled out of
 // view, of the page or of a scroller around it, the popup gets `data-anchor-hidden`, which
@@ -14,8 +16,65 @@
 
 export const anchoring = typeof CSS !== "undefined" && CSS.supports("anchor-name: --a");
 
-const px = (style: CSSStyleDeclaration, name: string) =>
-  Number.parseFloat(style.getPropertyValue(name)) || 0;
+/**
+ * Whether the browser's anchor positioning misplaces a popup on a scrolled page when its anchor
+ * sits in a fixed-position box: WebKit (Safari 27.0) subtracts the page's scroll a second time, so
+ * a submenu, whose trigger is in its menu's popover, opens a scroll away, out of view. Unknown
+ * until a probe can tell, with the page scrolled.
+ */
+let scrollMisplaces: boolean | undefined;
+
+/** Whether `element` or an ancestor is fixed: a popover or a modal dialog, by the UA styles. */
+function inFixed(element: Element): boolean {
+  for (let each: Element | null = element; each; each = each.parentElement) {
+    if (getComputedStyle(each).position === "fixed") return true;
+  }
+  return false;
+}
+
+/** An anchor in a fixed box and a box anchored to it: whether the box lands on the anchor. */
+function probe(): boolean {
+  const hidden =
+    "position: fixed; top: 0; left: 0; width: 1px; height: 1px; visibility: hidden; pointer-events: none;";
+  const host = document.createElement("div");
+  const anchor = document.createElement("div");
+  const box = document.createElement("div");
+  host.style.cssText = hidden;
+  anchor.style.cssText = "anchor-name: --lu-scroll-probe; width: 1px; height: 1px;";
+  box.style.cssText = `${hidden} position-anchor: --lu-scroll-probe; top: anchor(top); left: anchor(left);`;
+  host.append(anchor);
+  document.body.append(host, box);
+  const a = anchor.getBoundingClientRect();
+  const b = box.getBoundingClientRect();
+  host.remove();
+  box.remove();
+  return Math.abs(a.top - b.top) > 1 || Math.abs(a.left - b.left) > 1;
+}
+
+/**
+ * Whether CSS anchor positioning misplaces, right now, a popup anchored to `anchor`: then the
+ * popup's script places it with `place`, as where anchor positioning is missing.
+ */
+export function misanchored(anchor: Element): boolean {
+  if (!anchoring || scrollMisplaces === false || !inFixed(anchor)) return false;
+  if (scrollMisplaces === undefined) {
+    // At the top of the page the bug has no effect, and the probe cannot see it.
+    if (!scrollX && !scrollY) return false;
+    scrollMisplaces = probe();
+  }
+  return scrollMisplaces;
+}
+
+/** An offset property's length in pixels: custom properties compute to what was written. */
+function px(style: CSSStyleDeclaration, name: string): number {
+  const value = style.getPropertyValue(name).trim();
+  const length = Number.parseFloat(value) || 0;
+  if (value.endsWith("rem")) {
+    return length * Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+  }
+  if (value.endsWith("em")) return length * Number.parseFloat(style.fontSize);
+  return length;
+}
 
 /**
  * Sets the popup's position from its trigger's box, in viewport pixels. An open popover also
@@ -83,6 +142,30 @@ export function place(popup: HTMLElement, trigger: Element) {
     y = Math.min(Math.max(y, 0), vh - h);
   }
   Object.assign(popup.style, { inset: "auto", margin: "0", left: `${x}px`, top: `${y}px` });
+  // Where anchor positioning runs but misplaces (`misanchored`), its alignments and fallbacks
+  // would move the popup again.
+  if (anchoring) {
+    Object.assign(popup.style, { justifySelf: "normal", alignSelf: "normal" });
+    popup.style.setProperty("position-try-fallbacks", "none");
+  }
+}
+
+/** Open popups anchored in a fixed box, which `misanchored` may tell `place` to place. */
+const fixedAnchored = new Map<HTMLElement, Element>();
+
+/** On scroll and resize: places the open popups that anchor positioning misplaces. */
+function replace(): void {
+  if (scrollMisplaces === false) return follow(false);
+  for (const [popup, anchor] of fixedAnchored) {
+    if (misanchored(anchor)) place(popup, anchor);
+  }
+}
+
+function follow(on: boolean): void {
+  if (!on) fixedAnchored.clear();
+  const method = on ? "addEventListener" : "removeEventListener";
+  window[method]("scroll", replace, { capture: true, passive: true });
+  window[method]("resize", replace);
 }
 
 /** The open popups that each watched trigger anchors. */
@@ -133,9 +216,16 @@ function onToggle(event: Event): void {
   if (!(popup instanceof HTMLElement) || !popup.matches("[popover][data-side]")) return;
   if ((event as ToggleEvent).newState === "open") {
     const anchor = anchorOf(popup);
-    if (anchor) watch(popup, anchor);
+    if (!anchor) return;
+    watch(popup, anchor);
+    if (anchoring && scrollMisplaces !== false && inFixed(anchor)) {
+      if (fixedAnchored.size === 0) follow(true);
+      fixedAnchored.set(popup, anchor);
+      if (misanchored(anchor)) place(popup, anchor);
+    }
     return;
   }
+  if (fixedAnchored.delete(popup) && fixedAnchored.size === 0) follow(false);
   popup.removeAttribute("data-anchor-hidden");
   for (const [anchor, popups] of anchored) {
     if (!popups.delete(popup) || popups.size > 0) continue;

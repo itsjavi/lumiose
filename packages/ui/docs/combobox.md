@@ -434,7 +434,7 @@ options, so the server does not know the selected option's label when it writes 
 script puts the label in as it upgrades the element (decision-62).
 
 A page that renders a `Combobox` loads the script once, with the dismissal and placement modules
-it shares with Menu and Popover: 5.8 kB (brotli) without the Lumiose runtime, and an island loads
+it shares with Menu and Popover: 7.3 kB (brotli) without the Lumiose runtime, and an island loads
 the same modules. It defines `lu-combobox`, which upgrades every combobox on
 the page in place: it reads the selection the server rendered (`aria-selected="true"`), puts its
 label in the input (text typed before it ran is kept, as a search), renders the chips, and from
