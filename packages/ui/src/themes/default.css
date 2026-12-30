@@ -930,9 +930,57 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
-  /* With a Select.Trigger, the button is the whole control: it takes the padding and the target. */
-  .lu-select:has(> button) {
-    padding: 0;
+  /* With a Select.Trigger, the button is the whole control: it takes the padding and the target.
+     Only where it is drawn: elsewhere select.css hides it and the select keeps its padding. */
+  @supports (appearance: base-select) {
+    .lu-select:has(> button) {
+      padding: 0;
+    }
+  }
+  /*
+   * The classic select (Firefox) has no `::picker-icon`, and no `::before` or `::after` either:
+   * its own arrow gives way to the same chevron as a background. Each arm of
+   * --lu-icon-chevron-down (0.875rem, 0.75rem from the end, 1.5/16 thick) is a diagonal line
+   * across a square tile, since a gradient can take the theme's colour and an SVG image cannot.
+   */
+  @supports not (appearance: base-select) {
+    .lu-select {
+      appearance: none;
+      padding-inline-end: 2.125rem;
+      background-image:
+        linear-gradient(
+          to top right,
+          transparent calc(50% - 0.041rem - 0.3px),
+          var(--lu-muted-foreground) calc(50% - 0.041rem + 0.3px),
+          var(--lu-muted-foreground) calc(50% + 0.041rem - 0.3px),
+          transparent calc(50% + 0.041rem + 0.3px)
+        ),
+        linear-gradient(
+          to bottom right,
+          transparent calc(50% - 0.041rem - 0.3px),
+          var(--lu-muted-foreground) calc(50% - 0.041rem + 0.3px),
+          var(--lu-muted-foreground) calc(50% + 0.041rem - 0.3px),
+          transparent calc(50% + 0.041rem + 0.3px)
+        );
+      background-repeat: no-repeat;
+      background-size: 0.3008rem 0.3008rem;
+      background-position:
+        right 1.1465rem center,
+        right 0.9277rem center;
+    }
+    .lu-select:dir(rtl) {
+      background-position:
+        left 0.9277rem center,
+        left 1.1465rem center;
+    }
+    /* Forced colours drop gradients: the browser's own arrow, in system colours, comes back. */
+    @media (forced-colors: active) {
+      .lu-select {
+        appearance: auto;
+        padding-inline-end: 0.75rem;
+        background-image: none;
+      }
+    }
   }
   .lu-select > :where(button) {
     display: inline-flex;

@@ -142,6 +142,10 @@ new list primitives such as `Command` and `InlineAutocomplete`) share one visual
   inline padding (`padding: 0.5rem var(--lu-item-padding-inline) 0`) paired with negative
   `margin-inline` on `optgroup option` so group labels breathe and align while hovered options
   remain edge-to-edge.
+- **Classic `<select>` fallback (Firefox):** Keep rules that hand the control's padding to
+  `Select.Trigger` inside `@supports (appearance: base-select)`: elsewhere the trigger is hidden and
+  the select keeps its own padding. A classic select draws no pseudo-elements, so its chevron is a
+  background in the theme's colour (gradients, which take `var()`), not `::picker-icon`.
 - **Shrink-to-fit flex slots (e.g. `OTPField`):** Set an explicit `inline-size` alongside
   `flex: 0 1 <size>` and a comfortable `min-inline-size` (`>= 2rem`) so character boxes never
   collapse into narrow strips inside auto-sized forms.

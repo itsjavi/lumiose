@@ -9511,7 +9511,8 @@ export function ThemePicker() {
 **With the default theme**, put `lu-select` on `Root`. It makes the select a customizable select
 and styles the control, the picker, the options (inverted on hover and keyboard focus, with no outline;
 disabled), the groups and the separators; the focused control's edge is twice as thick and the
-picker shares it; in browsers without customizable select it styles the closed control. Its colours
+picker shares it; in browsers without customizable select it styles the closed control alike, with
+the same padding and chevron. Its colours
 come from the theme's `--lu-` properties ([UI components](README.md#the-default-theme)).
 
 **With your own CSS**, opt in to customizable select and style the select's parts and states:
@@ -9597,7 +9598,8 @@ picker shows the labels alone.
 - **Customizable select** (`appearance: base-select`, `::picker(select)`, `<selectedcontent>`, a
   `<button>` and rich content inside `<select>`): Chrome and Edge 135, Safari 26 (the end-to-end
   tests run it in Chromium and WebKit 26.6). Firefox has none yet: it shows its classic select,
-  styled by the theme when closed, with the options' text (or their `label`).
+  styled by the theme when closed (the same padding, and a chevron drawn as a background in place
+  of `::picker-icon`), with the options' text (or their `label`).
 - Firefox 155 keeps the `Trigger` and the tags inside options in the DOM (`select.css` hides the
   `Trigger`). Older browsers without customizable select drop them from server HTML, so an
   island's select falls back to rendering on the client there
