@@ -4544,8 +4544,8 @@ with no nested border or focus ring on the input. Focusing the input thickens th
 row, keeps the input shrinkable (`min-inline-size: 0`), hides the trigger until `<lu-date-field>`
 is defined, and hides `::-webkit-calendar-picker-indicator` once defined when a custom trigger is
 present. Firefox draws its own picker button inside the input, a labelled tab stop that opens the
-same picker, and no CSS hides it, so there the stylesheet hides the trigger instead (in browsers
-without `::-webkit-calendar-picker-indicator`).
+same picker, and no CSS hides it, so there the stylesheet hides the trigger instead. Safari on
+macOS draws no picker icon in the input, so it shows only the trigger.
 
 ## Keyboard and focus
 
@@ -4569,9 +4569,9 @@ until `<lu-date-field>` is defined, so users never see duplicate icons or an ine
   missing, the trigger only focuses the input. Safari on macOS has no time picker: there the
   trigger of a `type="time"` field focuses its first segment, for typing or the arrow keys.
 - **`:has()`**: Chrome and Edge 105, Firefox 121, Safari 15.4.
-- **The trigger** shows where the browser's own indicator can be hidden
-  (`::-webkit-calendar-picker-indicator`): Chrome, Edge and Safari. Firefox keeps its own picker
-  button instead.
+- **The trigger** shows in Chrome, Edge and Safari. Chrome and Edge hide their own indicator
+  (`::-webkit-calendar-picker-indicator`) in its favour; Safari on macOS draws none. Firefox keeps
+  its own picker button instead.
 - **Custom elements and `MutationObserver`**: every supported browser.
 
 ## Related
