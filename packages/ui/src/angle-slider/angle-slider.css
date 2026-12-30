@@ -1,0 +1,50 @@
+/*
+ * The CSS AngleSlider needs to work, and nothing else (decision-62, decision-92):
+ * - Before `<lu-angle-slider>` is defined (or without JavaScript), `[data-control]` stays hidden
+ *   and the native `<input type="number" data-input>` stays visible so forms still edit and submit.
+ * - Once `:defined`, the native `<input>` is hidden while staying synced for native form submission
+ *   and reset, and `[data-control]` handles pointer drag/click (`touch-action: none` on the control
+ *   only) with `[data-thumb]` rotated by `--lu-angle` and each `[data-marker]` rotated by
+ *   `--lu-marker-value`.
+ * Sits in `@layer lu.core`, so any theme or app CSS overrides cleanly.
+ */
+@layer lu.core, lu.theme;
+
+@layer lu.core {
+  lu-angle-slider {
+    display: block;
+    box-sizing: border-box;
+  }
+  /* Without JS (`:not(:defined)`): hide the visual dial; the native numeric input stays usable. */
+  lu-angle-slider:not(:defined) [data-control] {
+    display: none !important;
+  }
+  /* Upgraded (`:defined`): hide the native input from layout/a11y while keeping form submission. */
+  lu-angle-slider:defined input[data-input] {
+    display: none;
+  }
+  lu-angle-slider [data-control] {
+    position: relative;
+    box-sizing: border-box;
+    touch-action: none;
+    user-select: none;
+  }
+  lu-angle-slider [data-thumb] {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    rotate: var(--lu-angle, 0deg);
+  }
+  lu-angle-slider [data-marker-group] {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  lu-angle-slider [data-marker] {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    pointer-events: none;
+    rotate: var(--lu-marker-value, 0deg);
+  }
+}

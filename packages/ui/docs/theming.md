@@ -54,6 +54,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-progress-circle`     | `Progress.Root`                                | A circular SVG ring (`--lu-size`, `--lu-thickness`), label and centered value               |
 | `lu-meter`               | `Meter.Root`                                   | The label and value above a bar                                                             |
 | `lu-slider`              | `Slider.Root`                                  | The label and value above the track, the indicator and 24px thumbs                          |
+| `lu-angle-slider`        | `AngleSlider.Root`                             | A circular 80px dial with rotating indicator arm, tick markers and circular focus ring      |
 | `lu-number-field`        | `NumberField.Root`                             | The label above one bordered group: the input between its buttons                           |
 | `lu-otp-field`           | `OTPField.Root`                                | A box per character, the caret's box with a 2px edge while focused                          |
 | `lu-preview-card`        | `PreviewCard.Popup`                            | A surface like a popover's, with a fade                                                     |

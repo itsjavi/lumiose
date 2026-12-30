@@ -98,6 +98,7 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 | [Progress](progress.md)                       | Available: native `<progress>`, indeterminate when unknown, no script                     |
 | [Meter](meter.md)                             | Available: native `<meter>`, no script                                                    |
 | [Slider](slider.md)                           | Available: native range inputs, `<lu-slider>` adds ranges and Page Up and Page Down       |
+| [Angle Slider](angle-slider.md)               | Available: `<lu-angle-slider>`, rotary 0°–359° dial with native numeric input fallback    |
 | [Number Field](number-field.md)               | Available: native number input, or a formatted spinbutton; press-and-hold buttons         |
 | [Autocomplete](autocomplete.md)               | Available: free text with suggestions, on Combobox's `<lu-combobox>`                      |
 | [OTP Field](otp-field.md)                     | Available: one native input under visual slots; autofill, paste, validation natively      |

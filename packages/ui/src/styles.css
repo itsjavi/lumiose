@@ -18,6 +18,7 @@
 @import "./toast/toast.css";
 @import "./progress/progress.css";
 @import "./slider/slider.css";
+@import "./angle-slider/angle-slider.css";
 @import "./context-menu/context-menu.css";
 @import "./drawer/drawer.css";
 @import "./number-field/number-field.css";

@@ -214,6 +214,17 @@ export type {
   SliderValue,
   SliderValueProps,
 } from "./slider/slider.tsx";
+export { AngleSlider } from "./angle-slider/angle-slider.tsx";
+export type {
+  AngleSliderControlProps,
+  AngleSliderInputProps,
+  AngleSliderLabelProps,
+  AngleSliderMarkerGroupProps,
+  AngleSliderMarkerProps,
+  AngleSliderRootProps,
+  AngleSliderThumbProps,
+  AngleSliderValueProps,
+} from "./angle-slider/angle-slider.tsx";
 export { ContextMenu } from "./context-menu/context-menu.tsx";
 export type {
   ContextMenuPopupProps,

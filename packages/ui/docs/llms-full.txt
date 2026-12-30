@@ -109,6 +109,7 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 | [Progress](progress.md)                       | Available: native `<progress>`, indeterminate when unknown, no script                     |
 | [Meter](meter.md)                             | Available: native `<meter>`, no script                                                    |
 | [Slider](slider.md)                           | Available: native range inputs, `<lu-slider>` adds ranges and Page Up and Page Down       |
+| [Angle Slider](angle-slider.md)               | Available: `<lu-angle-slider>`, rotary 0°–359° dial with native numeric input fallback    |
 | [Number Field](number-field.md)               | Available: native number input, or a formatted spinbutton; press-and-hold buttons         |
 | [Autocomplete](autocomplete.md)               | Available: free text with suggestions, on Combobox's `<lu-combobox>`                      |
 | [OTP Field](otp-field.md)                     | Available: one native input under visual slots; autofill, paste, validation natively      |
@@ -344,6 +345,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-progress-circle`     | `Progress.Root`                                | A circular SVG ring (`--lu-size`, `--lu-thickness`), label and centered value               |
 | `lu-meter`               | `Meter.Root`                                   | The label and value above a bar                                                             |
 | `lu-slider`              | `Slider.Root`                                  | The label and value above the track, the indicator and 24px thumbs                          |
+| `lu-angle-slider`        | `AngleSlider.Root`                             | A circular 80px dial with rotating indicator arm, tick markers and circular focus ring      |
 | `lu-number-field`        | `NumberField.Root`                             | The label above one bordered group: the input between its buttons                           |
 | `lu-otp-field`           | `OTPField.Root`                                | A box per character, the caret's box with a 2px edge while focused                          |
 | `lu-preview-card`        | `PreviewCard.Popup`                            | A surface like a popover's, with a fade                                                     |
@@ -1525,6 +1527,218 @@ Standard HTML elements and WAI-ARIA `status`, `alert`, and `note` roles: every b
 - [Toast](toast.md): ephemeral notices in a top-layer viewport with timers and swipe dismissal.
 - [Spinner](spinner.md): inline loading indicator with `role="status"`.
 - [Field](field.md): inline validation messages attached to a form control.
+
+<!-- source: angle-slider.md -->
+
+# Angle Slider
+
+> A rotary angle dial (`0`–`359` degrees, `0°` at 12 o'clock increasing clockwise, modulo-360 wrap-around). Without JavaScript, `AngleSlider.Control` stays hidden and `AngleSlider.Input` renders a visible native `<input type="number" min="0" max="359">` so forms remain editable and submittable. Once `<lu-angle-slider>` upgrades, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the hidden native input in sync for form submission and reset.
+
+```ts
+import { AngleSlider } from "@lumiose/ui"; // or "@lumiose/ui/angle-slider"
+import "@lumiose/ui/angle-slider.css"; // or "@lumiose/ui/styles.css" for every component
+import "@lumiose/ui/themes/default.css"; // optional: the default theme
+```
+
+## Anatomy
+
+```tsx
+<AngleSlider.Root>
+  <AngleSlider.Label />
+  <AngleSlider.Value />
+  <AngleSlider.Control>
+    <AngleSlider.Thumb />
+    <AngleSlider.MarkerGroup>
+      <AngleSlider.Marker value={0} />
+      <AngleSlider.Marker value={90} />
+      <AngleSlider.Marker value={180} />
+      <AngleSlider.Marker value={270} />
+    </AngleSlider.MarkerGroup>
+  </AngleSlider.Control>
+  <AngleSlider.Input />
+</AngleSlider.Root>
+```
+
+| Part          | Renders                                                                                                                   |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `Root`        | `<lu-angle-slider>` with `--lu-angle`, `data-disabled`, `data-readonly`, `data-invalid`, and `data-dragging`.             |
+| `Label`       | `<label for>` the native input; once upgraded, clicking it focuses `Thumb` (`[role="slider"]`).                           |
+| `Value`       | `<output aria-live="off" data-value="">` displaying the formatted degree value (kept live on server pages too).           |
+| `Control`     | `<div data-control="">` interactive dial surface (`touch-action: none`); single-pointer click or drag sets the angle.     |
+| `Thumb`       | `<div role="slider" data-thumb="">` focusable indicator rotated by `--lu-angle`, with ARIA slider attributes and keys.    |
+| `MarkerGroup` | `<div aria-hidden="true" data-marker-group="">` decorative container for angle tick marks.                                |
+| `Marker`      | `<div data-marker="">` positioned via `--lu-marker-value` with live `data-state="at-value \| under-value \| over-value"`. |
+| `Input`       | `<input type="number" min="0" max="359">` visible without JS; hidden and synced once upgraded for form submit/reset.      |
+
+## API
+
+### AngleSlider.Root
+
+| Prop               | Type                       | Default       |                                                                                               |
+| ------------------ | -------------------------- | ------------- | --------------------------------------------------------------------------------------------- |
+| `value`            | `number`                   |               | Sets the angle in degrees (normalized modulo 360) when it changes. Pair with `onValueChange`. |
+| `defaultValue`     | `number`                   | `0`           | Initial angle when uncontrolled; restored on form reset.                                      |
+| `onValueChange`    | `(value: number) => void`  |               | Called live on pointer move, click, key press, or form reset with the angle in `[0, 360)`.    |
+| `onValueCommitted` | `(value: number) => void`  |               | Called when an angle change commits: on pointer release or key press.                         |
+| `bind:value`       | `Signal<number>`           |               | Stands in for `value` and `onValueChange`.                                                    |
+| `step`             | `number`                   | `1`           | Step increment in degrees for pointer snapping and arrow keys.                                |
+| `largeStep`        | `number`                   | `15`          | Step increment for `PageUp`, `PageDown`, and `Shift` with an arrow key.                       |
+| `disabled`         | `boolean`                  | `false`       | Disables interaction, removes `Thumb` from the tab order, and sets `data-disabled`.           |
+| `readOnly`         | `boolean`                  | `false`       | Prevents edits while keeping `Thumb` focusable, and sets `data-readonly`.                     |
+| `required`         | `boolean`                  | `false`       | Marks the native input required for form validation.                                          |
+| `name`, `form`     | `string`                   |               | Submitted field name (overrides `Field.Root`) and external form id.                           |
+| `id`               | `string`                   |               | Native input id for `<label for>`. Default: generated, or the Field's.                        |
+| `format`           | `Intl.NumberFormatOptions` | narrow degree | Formats `AngleSlider.Value` and `aria-valuetext` (default `45°`). Invalid options fall back.  |
+| `locale`           | `string`                   | the runtime's | BCP 47 locale for formatted degree values.                                                    |
+
+Every other prop passes through to `<lu-angle-slider>`, with `aria-label`, `aria-labelledby`, and
+`aria-describedby` forwarded to `Thumb` (and `Input` when no label is rendered).
+
+### AngleSlider.Marker
+
+| Prop    | Type     | Default |                                                                |
+| ------- | -------- | ------- | -------------------------------------------------------------- |
+| `value` | `number` |         | Angle in degrees where this marker sits (`--lu-marker-value`). |
+
+Each marker exposes `data-state="at-value"`, `"under-value"`, or `"over-value"` relative to the
+current angle, kept live by `<lu-angle-slider>`'s script.
+
+### AngleSlider.Value
+
+| Prop       | Type                                                     | Default |                                                                   |
+| ---------- | -------------------------------------------------------- | ------- | ----------------------------------------------------------------- |
+| `children` | `(formattedValue: string, value: number) => JSX.Element` |         | Renders the value your way (omits `for` so the script leaves it). |
+
+### The other parts
+
+`Label` takes `<label>` props (a custom `id` updates `Thumb`'s `aria-labelledby`). `Control` and
+`MarkerGroup` take `<div>` props. `Thumb` takes `<div>` props except `role` and the slider value
+bounds. `Input` takes `<input>` props except the type, value, bounds, step, name, form, id, and
+required attributes owned by `Root`. Inside a [Field](field.md), `AngleSlider` takes the field's
+control id, label, name, description, error, disabled, and invalid states automatically.
+
+## Example
+
+### Interactive rotation dial
+
+A rotation dial with 45° tick markers and `bind:value`:
+
+```tsx check
+import { AngleSlider } from "@lumiose/ui";
+import { signal } from "lumiose";
+
+const MARKERS = [0, 45, 90, 135, 180, 225, 270, 315];
+
+export function RotationAngleDial() {
+  const angle = signal(45);
+  return (
+    <div style={{ "inline-size": "12rem", "max-inline-size": "100%" }}>
+      <AngleSlider.Root name="rotation" bind:value={angle} step={5} class="lu-angle-slider">
+        <AngleSlider.Label>Rotation</AngleSlider.Label>
+        <AngleSlider.Value />
+        <AngleSlider.Control>
+          <AngleSlider.Thumb />
+          <AngleSlider.MarkerGroup>
+            {MARKERS.map((deg) => (
+              <AngleSlider.Marker value={deg} />
+            ))}
+          </AngleSlider.MarkerGroup>
+        </AngleSlider.Control>
+        <AngleSlider.Input />
+      </AngleSlider.Root>
+    </div>
+  );
+}
+```
+
+### Inside a Field with 15° steps
+
+Composed inside a [Field](field.md) so `Field.Label` names the dial and focuses `Thumb` on click:
+
+```tsx check
+import { AngleSlider, Field } from "@lumiose/ui";
+
+export function GradientAnglePicker() {
+  return (
+    <div style={{ "inline-size": "12rem", "max-inline-size": "100%" }}>
+      <Field.Root name="gradientAngle" class="lu-field">
+        <Field.Label>Gradient angle</Field.Label>
+        <AngleSlider.Root defaultValue={135} step={15} largeStep={45} class="lu-angle-slider">
+          <AngleSlider.Value />
+          <AngleSlider.Control>
+            <AngleSlider.Thumb />
+            <AngleSlider.MarkerGroup>
+              {[0, 90, 180, 270].map((deg) => (
+                <AngleSlider.Marker value={deg} />
+              ))}
+            </AngleSlider.MarkerGroup>
+          </AngleSlider.Control>
+          <AngleSlider.Input />
+        </AngleSlider.Root>
+      </Field.Root>
+    </div>
+  );
+}
+```
+
+## Styling
+
+**With the default theme**, put `lu-angle-slider` on `Root`: a `5rem` (`80px`) circular dial
+(`--lu-angle-slider-size`) edged in `--lu-input`, a rotating indicator arm and pivot dot in
+`--lu-primary`, tick markers that darken under the value and lengthen at the exact value, and a
+circular `2px` focus ring (`outline-offset: 2px`) around `[data-control]` when `Thumb` is focused.
+Invalid dials use a `2px` edge, read-only dials use a dotted ring on `--lu-muted`, and disabled
+dials use a dashed ring. Under `forced-colors: active`, the arm, pivot, and ticks re-establish
+contrast with `CanvasText`, `Highlight`, and `GrayText`.
+
+**With your own CSS**, style `<lu-angle-slider>` through its parts, attributes, and custom
+properties:
+
+- `[data-label]`, `[data-control]`, `[data-thumb]`, `[data-marker-group]`, `[data-marker]`,
+  `[data-value]`, `[data-input]`
+- `[data-disabled]`, `[data-readonly]`, `[data-invalid]`, `[data-dragging]`
+- `[data-marker][data-state="at-value" | "under-value" | "over-value"]`
+- `--lu-angle` on `<lu-angle-slider>` and `--lu-marker-value` on each `[data-marker]`
+
+`@lumiose/ui/angle-slider.css` sits in `@layer lu.core`: it hides `[data-control]` before
+`:defined`, hides `input[data-input]` once `:defined`, sets `touch-action: none` on
+`[data-control]` only, and rotates `[data-thumb]` and `[data-marker]` via `--lu-angle` and
+`--lu-marker-value`.
+
+## Keyboard and focus
+
+| Key                                                 | Does                                                           |
+| --------------------------------------------------- | -------------------------------------------------------------- |
+| Tab                                                 | Focuses `AngleSlider.Thumb` (`role="slider"`).                 |
+| Arrow Right / Arrow Up                              | Increases by `step` clockwise, wrapping `359° -> 0°`.          |
+| Arrow Left / Arrow Down                             | Decreases by `step` counter-clockwise, wrapping `0° -> 359°`.  |
+| Page Up / Shift + Arrow Right / Shift + Arrow Up    | Increases by `largeStep` clockwise (wraps modulo 360).         |
+| Page Down / Shift + Arrow Left / Shift + Arrow Down | Decreases by `largeStep` counter-clockwise (wraps modulo 360). |
+| Home                                                | Jumps to `0°`.                                                 |
+| End                                                 | Jumps to the highest step below `360°` (`359°` at `step=1`).   |
+
+Single-pointer clicks anywhere on `Control` jump directly to that angle without requiring a drag
+(WCAG 2.5.1, 2.5.7). Clicking `AngleSlider.Label` or a surrounding `Field.Label` focuses `Thumb`.
+
+## Without JavaScript
+
+Before `<lu-angle-slider>` is defined (or with JavaScript disabled), `[data-control]` stays hidden
+and `AngleSlider.Input` remains visible as a native `<input type="number" min="0" max="359">`, so
+users can type or step degrees, submit forms, and reset them with zero JavaScript.
+
+## Browser support
+
+- **Custom elements, Pointer Events (`setPointerCapture`), `MutationObserver`, CSS `rotate`, and
+  `Intl.NumberFormat` unit degrees**: every supported browser (Chrome, Edge, Firefox, Safari).
+- **`:has()`** (for the default theme's circular focus ring): Chrome and Edge 105, Firefox 121,
+  Safari 15.4.
+
+## Related
+
+- [Slider](slider.md): linear single-value and range sliders on native `<input type="range">`.
+- [Number Field](number-field.md): numeric input with step buttons and pointer scrubbing.
+- [Field](field.md): label, description, and validation errors around an `AngleSlider`.
+- [Form](form.md): refill after failed submissions and native form reset syncing.
 
 <!-- source: autocomplete.md -->
 

@@ -181,6 +181,12 @@ const COMPONENTS: Component[] = [
     css: "slider/slider.css",
   },
   {
+    name: "angle-slider",
+    module: "angle-slider/angle-slider.tsx",
+    scripts: ["angle-slider/angle-slider.script.ts"],
+    css: "angle-slider/angle-slider.css",
+  },
+  {
     name: "context-menu",
     module: "context-menu/context-menu.tsx",
     scripts: ["context-menu/context-menu.script.ts"],

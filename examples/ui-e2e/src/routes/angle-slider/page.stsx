@@ -1,0 +1,170 @@
+import { AngleSlider, Button, Field, Fieldset, Form } from "@lumiose/ui";
+import { Title } from "lumiose";
+
+const MARKERS = [0, 45, 90, 135, 180, 225, 270, 315];
+
+// Server-rendered, no island: works without JavaScript as a visible native `<input type="number">`
+// (the dial control stays hidden until `<lu-angle-slider>` defines). With JS, the dial supports
+// single-pointer clicks, pointer-captured drags, full slider keyboard navigation with modulo-360
+// wrap-around, live markers/value output, Field invalid/disabled/fieldset-disabled propagation,
+// readOnly mode, RTL logical layout, and native form submit & reset.
+export default function AngleSliderPage() {
+  return (
+    <>
+      <Title>Angle Slider</Title>
+      <h1>Angle Slider</h1>
+      <Form
+        method="get"
+        action="/angle-slider"
+        errors={{ invalidAngle: "Choose a steeper angle." }}
+        class="grid"
+        data-testid="angle-form"
+      >
+        <section aria-labelledby="dial-heading">
+          <h2 id="dial-heading">Rotation dial</h2>
+          <AngleSlider.Root
+            name="rotation"
+            defaultValue={45}
+            step={1}
+            largeStep={15}
+            locale="en-US"
+            class="lu-angle-slider"
+            data-testid="rotation-dial"
+          >
+            <AngleSlider.Label>Rotation</AngleSlider.Label>
+            <AngleSlider.Value />
+            <AngleSlider.Control>
+              <AngleSlider.Thumb />
+              <AngleSlider.MarkerGroup>
+                {MARKERS.map((deg) => (
+                  <AngleSlider.Marker value={deg} />
+                ))}
+              </AngleSlider.MarkerGroup>
+            </AngleSlider.Control>
+            <AngleSlider.Input />
+          </AngleSlider.Root>
+
+          <AngleSlider.Root
+            name="stepped"
+            defaultValue={90}
+            step={15}
+            largeStep={45}
+            locale="en-US"
+            class="lu-angle-slider"
+            data-testid="stepped-dial"
+          >
+            <AngleSlider.Label>Stepped angle</AngleSlider.Label>
+            <AngleSlider.Value />
+            <AngleSlider.Control>
+              <AngleSlider.Thumb />
+              <AngleSlider.MarkerGroup>
+                {[0, 90, 180, 270].map((deg) => (
+                  <AngleSlider.Marker value={deg} />
+                ))}
+              </AngleSlider.MarkerGroup>
+            </AngleSlider.Control>
+            <AngleSlider.Input />
+          </AngleSlider.Root>
+        </section>
+
+        <section aria-labelledby="states-heading">
+          <h2 id="states-heading">Field and states</h2>
+          <Field.Root name="invalidAngle" class="lu-field">
+            <Field.Label>Invalid angle</Field.Label>
+            <Field.Description>Must be between 0 and 359 degrees.</Field.Description>
+            <AngleSlider.Root
+              defaultValue={120}
+              locale="en-US"
+              class="lu-angle-slider"
+              data-testid="invalid-dial"
+            >
+              <AngleSlider.Value />
+              <AngleSlider.Control>
+                <AngleSlider.Thumb />
+              </AngleSlider.Control>
+              <AngleSlider.Input />
+            </AngleSlider.Root>
+            <Field.Error />
+          </Field.Root>
+
+          <AngleSlider.Root
+            name="readonlyAngle"
+            defaultValue={180}
+            readOnly
+            locale="en-US"
+            class="lu-angle-slider"
+            data-testid="readonly-dial"
+          >
+            <AngleSlider.Label>Read-only angle</AngleSlider.Label>
+            <AngleSlider.Value />
+            <AngleSlider.Control>
+              <AngleSlider.Thumb />
+            </AngleSlider.Control>
+            <AngleSlider.Input />
+          </AngleSlider.Root>
+
+          <Field.Root name="disabledAngle" disabled class="lu-field">
+            <Field.Label>Disabled angle</Field.Label>
+            <AngleSlider.Root
+              defaultValue={270}
+              locale="en-US"
+              class="lu-angle-slider"
+              data-testid="disabled-dial"
+            >
+              <AngleSlider.Value />
+              <AngleSlider.Control>
+                <AngleSlider.Thumb />
+              </AngleSlider.Control>
+              <AngleSlider.Input />
+            </AngleSlider.Root>
+          </Field.Root>
+
+          <Fieldset.Root disabled class="lu-fieldset" data-testid="disabled-fieldset">
+            <Fieldset.Legend>Disabled fieldset</Fieldset.Legend>
+            <AngleSlider.Root
+              name="fieldsetAngle"
+              defaultValue={30}
+              locale="en-US"
+              class="lu-angle-slider"
+              data-testid="fieldset-dial"
+            >
+              <AngleSlider.Label>Fieldset angle</AngleSlider.Label>
+              <AngleSlider.Value />
+              <AngleSlider.Control>
+                <AngleSlider.Thumb />
+              </AngleSlider.Control>
+              <AngleSlider.Input />
+            </AngleSlider.Root>
+          </Fieldset.Root>
+        </section>
+
+        <section aria-labelledby="rtl-heading" dir="rtl">
+          <h2 id="rtl-heading">Right to left</h2>
+          <AngleSlider.Root
+            name="rtlAngle"
+            defaultValue={60}
+            locale="en-US"
+            class="lu-angle-slider"
+            data-testid="rtl-dial"
+          >
+            <AngleSlider.Label>Direction</AngleSlider.Label>
+            <AngleSlider.Value />
+            <AngleSlider.Control>
+              <AngleSlider.Thumb />
+            </AngleSlider.Control>
+            <AngleSlider.Input />
+          </AngleSlider.Root>
+        </section>
+
+        <footer>
+          <Button type="submit" class="lu-button" data-variant="primary">
+            Apply
+          </Button>
+          <Button type="reset" class="lu-button">
+            Reset
+          </Button>
+        </footer>
+      </Form>
+    </>
+  );
+}

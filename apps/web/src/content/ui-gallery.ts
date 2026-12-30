@@ -30,6 +30,7 @@ const CATEGORY_LABELS: readonly { id: GalleryCategory; label: string }[] = [
 ];
 
 const COMPONENT_CATEGORIES: Readonly<Record<string, GalleryCategory>> = {
+  "angle-slider": "inputs",
   autocomplete: "inputs",
   button: "inputs",
   checkbox: "inputs",

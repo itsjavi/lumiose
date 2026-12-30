@@ -1,0 +1,12 @@
+import { Title } from "lumiose";
+import { AngleSliderSignals } from "../../../islands/AngleSliderSignals.tsx";
+
+export default function AngleSliderIslandPage() {
+  return (
+    <>
+      <Title>Angle Slider in an island, bound to signals</Title>
+      <h1>Angle Slider in an island, bound to signals</h1>
+      <AngleSliderSignals client:load />
+    </>
+  );
+}
