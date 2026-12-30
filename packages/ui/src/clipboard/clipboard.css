@@ -13,12 +13,16 @@
     position: relative;
     display: inline-flex;
     flex-direction: column;
-    min-inline-size: 0;
     max-inline-size: 100%;
     box-sizing: border-box;
   }
+  /*
+   * Only a root with a control frame may shrink below its content, so a long value can wrap. A
+   * copy-only root keeps its trigger's width in a flex row, so the widest indicator label fits.
+   */
   lu-clipboard:has(> [data-control]) {
     display: flex;
+    min-inline-size: 0;
   }
   lu-clipboard [data-control] {
     display: flex;

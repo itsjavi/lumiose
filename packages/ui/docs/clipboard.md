@@ -170,8 +170,9 @@ export function CodeBlockClipboard() {
 
 `@lumiose/ui/clipboard.css` sits in `@layer lu.core`: it lays out `[data-control]` in a flex row,
 hides `button[data-trigger]` while `:not(:defined)`, stacks `Clipboard.Indicator` slots in one
-grid cell so swapping labels causes zero layout shift, and visually hides the auto-injected
-`[data-live]` region.
+grid cell so swapping labels causes zero layout shift, keeps a root without `Clipboard.Control`
+from shrinking below its trigger in a flex row, and visually hides the auto-injected `[data-live]`
+region.
 
 ## Keyboard and focus
 
