@@ -19,7 +19,17 @@ export function HexColorInputGroup() {
   };
 
   return (
-    <div style={{ "inline-size": "14rem", "max-inline-size": "100%" }}>
+    <div
+      style={{
+        display: "grid",
+        gap: "0.375rem",
+        "inline-size": "14rem",
+        "max-inline-size": "100%",
+      }}
+    >
+      <label class="lu-label" for="brand-color-hex">
+        Brand color
+      </label>
       <InputGroup.Root class="lu-input-group">
         <InputGroup.Addon align="inline-start">
           <ColorField.Root
@@ -32,11 +42,11 @@ export function HexColorInputGroup() {
           </ColorField.Root>
         </InputGroup.Addon>
         <Input
+          id="brand-color-hex"
           name="brandColor"
           value={draft()}
           onValueChange={onType}
           placeholder="#2563eb"
-          aria-label="Brand color hex value"
           spellcheck={false}
         />
       </InputGroup.Root>
