@@ -5368,7 +5368,7 @@
   }
   @media (min-width: 36rem) {
     .lu-steps[data-orientation="vertical"]:has(> [data-content], > [data-completed-content]) {
-      grid-template-columns: minmax(12rem, max-content) minmax(0, 1fr);
+      grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
       align-items: start;
       column-gap: 1.5rem;
       row-gap: 1rem;

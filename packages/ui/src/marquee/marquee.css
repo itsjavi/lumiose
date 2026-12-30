@@ -146,10 +146,14 @@
     display: none;
   }
 
-  /* Reduced motion: stop animation, hide clones, and keep the viewport natively scrollable. */
+  /* Reduced motion: stop animation, hide clones/toggle, and keep the viewport natively scrollable. */
   @media (prefers-reduced-motion: reduce) {
-    lu-marquee [data-clone] {
+    lu-marquee [data-clone],
+    lu-marquee button[data-toggle] {
       display: none !important;
+    }
+    lu-marquee > [data-viewport] {
+      grid-column: 1 / -1;
     }
     lu-marquee [data-content] {
       animation: none !important;
@@ -158,8 +162,12 @@
       display: none;
     }
   }
-  lu-marquee[data-reduced-motion] [data-clone] {
+  lu-marquee[data-reduced-motion] [data-clone],
+  lu-marquee[data-reduced-motion] button[data-toggle] {
     display: none !important;
+  }
+  lu-marquee[data-reduced-motion] > [data-viewport] {
+    grid-column: 1 / -1;
   }
   lu-marquee[data-reduced-motion] [data-content] {
     animation: none !important;

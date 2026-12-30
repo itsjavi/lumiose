@@ -182,6 +182,7 @@ test.describe("Marquee", () => {
     const marquee = page.getByTestId("basic-marquee");
     await expect(marquee).toHaveAttribute("data-reduced-motion", "");
     await expect(marquee.locator("[data-clone]")).toHaveCount(0);
+    await expect(marquee.locator("button[data-toggle]")).toBeHidden();
 
     const style = await marquee.evaluate((host) => {
       const vp = host.querySelector("[data-viewport]")!;
