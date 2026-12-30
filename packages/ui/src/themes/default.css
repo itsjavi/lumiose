@@ -108,13 +108,10 @@
  *                                       rotating thumb arm, tick markers and tabular readout
  *   .lu-editable                        an Editable.Root: inline preview swapping to a single-line
  *                                       input or multiline textarea with edit/save/cancel triggers
-<<<<<<< HEAD
  *   .lu-steps                           a Steps.Root: horizontal or vertical (sidebar and nested)
  *                                       multi-step wizard, routed link stepper or progress tracker
-=======
  *   .lu-marquee                         a Marquee.Root: infinite-scroll strip with optional edge
  *                                       fades and a 36px pause/play toggle button
->>>>>>> 9a113173 (feat(ui): add Marquee accessible infinite-scroll primitive (TASK-649))
  */
 @layer lu.core, lu.theme;
 
