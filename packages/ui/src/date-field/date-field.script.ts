@@ -44,7 +44,7 @@ function isDisabled(input: HTMLInputElement): boolean {
 // Safari grants no user activation to the click that closes an open picker, so `showPicker()`
 // refuses the next field's: there a click on the input opens it instead, as a click on the field
 // does, which needs only the click itself.
-function showPicker(input: HTMLInputElement): void {
+function openPicker(input: HTMLInputElement): void {
   input.focus({ preventScroll: true });
   if (typeof input.showPicker !== "function") return;
   try {
@@ -53,31 +53,6 @@ function showPicker(input: HTMLInputElement): void {
     if (error instanceof DOMException && error.name === "NotAllowedError") input.click();
     // Otherwise not allowed here (a cross-origin frame) or not supported: the field keeps the focus.
   }
-}
-
-const PICKER_TYPES = new Set(["date", "datetime-local", "month", "week", "time"]);
-// Safari's reply took 1 to 4 ms in system WebKit; the margin covers a busier app.
-const PICKER_HANDOFF_MS = 50;
-
-// A click that leaves another date field focused (pressed by a script or assistive technology; a
-// mouse press moves focus first) blurs that field, then opens this picker shortly after. Safari
-// closes the old picker by a round trip to the app, and a reply that lands after this picker opens
-// clears this one's state instead: the next triggers then only update the stale picker, until a
-// click outside.
-function openPicker(input: HTMLInputElement): void {
-  const previous = document.activeElement;
-  if (
-    previous instanceof HTMLInputElement &&
-    previous !== input &&
-    PICKER_TYPES.has(previous.type)
-  ) {
-    previous.blur();
-    setTimeout(() => {
-      if (input.isConnected) showPicker(input);
-    }, PICKER_HANDOFF_MS);
-    return;
-  }
-  showPicker(input);
 }
 
 export class DateFieldElement extends HTMLElement {
