@@ -3256,6 +3256,11 @@ One tab stop: the native `<input type="color">` inside `ColorField.Trigger`. `Sp
 opens the browser's color picker natively, and focus stays cleanly visible via
 `[data-trigger]:has(> input:focus-visible)`.
 
+WebKit leaves native color inputs out of the Tab order, even with `tabindex`, while buttons and
+selects stay in it. In WebKit-based browsers Tab can therefore skip the trigger. When keyboard
+users must set the value there, pair it with an editable hex input, as in
+[Composed inside Input Group](#composed-inside-input-group-with-an-editable-hex-input).
+
 ## Without JavaScript
 
 Before `<lu-color-field>` is defined (or with JavaScript disabled), `[data-swatch]` is hidden and
