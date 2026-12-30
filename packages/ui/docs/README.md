@@ -125,6 +125,7 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 | [Command](command.md)                         | Available: `<lu-command>`, inline, popover-triggered, or inside `Dialog.Popup`            |
 | [Clipboard](clipboard.md)                     | Available: `<lu-clipboard>`, copies a value or target element with timed status           |
 | [Editable](editable.md)                       | Available: `<lu-editable>`, inline single-line and multiline editing with preview         |
+| [Steps](steps.md)                             | Available: `<lu-steps>`, horizontal and vertical multi-step wizard, links, and progress   |
 
 ## Ids
 
@@ -190,6 +191,7 @@ language (TASK-456):
 | "Copy", "Copied", "Copy failed"                      | [Clipboard](clipboard.md)'s trigger and status labels     | `aria-label` / `Clipboard.Status` (or `lang`) |
 | "Choose color"                                       | [Color Field](color-field.md)'s fallback input label      | `Field.Label` / `aria-label` (or `lang`)      |
 | "Edit", "Save", "Cancel"                             | [Editable](editable.md)'s action button labels            | `aria-label` / children (or `lang`)           |
+| "Completed", "Previous", "Next"                      | [Steps](steps.md)' completed status and nav button labels | `aria-label` / children (or `lang`)           |
 
 Validation messages are the browser's, in its language; a Field's `validate` and a form action's
 errors are yours.

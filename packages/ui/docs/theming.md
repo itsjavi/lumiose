@@ -84,6 +84,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-color-field`         | `ColorField.Root`                              | Bordered swatch trigger (or swatch + value pill) over a native `<input type="color">`       |
 | `lu-clipboard`           | `Clipboard.Root`                               | Single-frame input/value + copy button, or standalone copy button with copy/check/x icons   |
 | `lu-editable`            | `Editable.Root`                                | Inline preview swapping to a single-line input or multiline textarea with action triggers   |
+| `lu-steps`               | `Steps.Root`                                   | Horizontal or vertical (sidebar and nested) step list, indicators, separators, and panels   |
 
 Its colours and radius are custom properties with shadcn/ui's names and a `--lu-` prefix:
 
@@ -143,21 +144,21 @@ The theme draws every embedded indicator (chevrons, checkmarks, clear and close 
 symbols and menu radio dots) with shared `16×16` SVG masks on `background: currentColor`, so they
 keep one stroke weight and follow light, dark and forced colours. Override any of them on `:root`:
 
-| Property                  | Used for                                                                                      |
-| ------------------------- | --------------------------------------------------------------------------------------------- |
-| `--lu-icon-chevron-down`  | Accordion, Collapsible, Combobox, Select and Navigation Menu triggers                         |
-| `--lu-icon-chevron-right` | Menu and Context Menu submenus, Breadcrumb separators, Pagination prev/next (mirrored in RTL) |
-| `--lu-icon-check`         | Checkbox, Menu checkbox items, Combobox and Select selected options                           |
-| `--lu-icon-minus`         | Indeterminate Checkbox and empty `NumberField.Decrement` buttons                              |
-| `--lu-icon-plus`          | Empty `NumberField.Increment` buttons                                                         |
-| `--lu-icon-x`             | Empty `Combobox.Clear`, Combobox chip remove buttons and empty `Toast.Close`                  |
-| `--lu-icon-dot`           | Menu and Context Menu radio items                                                             |
-| `--lu-icon-info`          | Default and `info` Alert banners                                                              |
-| `--lu-icon-warning`       | `warning` Alert banners                                                                       |
-| `--lu-icon-alert`         | `destructive` and assertive Alert banners                                                     |
-| `--lu-icon-ellipsis`      | Empty `Breadcrumb.Ellipsis` and `Pagination.Ellipsis` indicators                              |
-| `--lu-icon-copy`          | Empty `Clipboard.Trigger` and `Clipboard.Indicator` idle copy icons                           |
-| `--lu-icon-pencil`        | Empty `Editable.EditTrigger` buttons                                                          |
+| Property                  | Used for                                                                                       |
+| ------------------------- | ---------------------------------------------------------------------------------------------- |
+| `--lu-icon-chevron-down`  | Accordion, Collapsible, Combobox, Select and Navigation Menu triggers                          |
+| `--lu-icon-chevron-right` | Menu and Context Menu submenus, Breadcrumb separators, Pagination and Steps prev/next (RTL)    |
+| `--lu-icon-check`         | Checkbox, Menu checkbox items, Combobox, Select, Editable Save, and completed Steps indicators |
+| `--lu-icon-minus`         | Indeterminate Checkbox and empty `NumberField.Decrement` buttons                               |
+| `--lu-icon-plus`          | Empty `NumberField.Increment` buttons                                                          |
+| `--lu-icon-x`             | Empty `Combobox.Clear`, Combobox chip remove buttons and empty `Toast.Close`                   |
+| `--lu-icon-dot`           | Menu and Context Menu radio items                                                              |
+| `--lu-icon-info`          | Default and `info` Alert banners                                                               |
+| `--lu-icon-warning`       | `warning` Alert banners                                                                        |
+| `--lu-icon-alert`         | `destructive` and assertive Alert banners                                                      |
+| `--lu-icon-ellipsis`      | Empty `Breadcrumb.Ellipsis` and `Pagination.Ellipsis` indicators                               |
+| `--lu-icon-copy`          | Empty `Clipboard.Trigger` and `Clipboard.Indicator` idle copy icons                            |
+| `--lu-icon-pencil`        | Empty `Editable.EditTrigger` buttons                                                           |
 
 Passing your own children to `Combobox.Trigger`, `Combobox.Clear`, `NavigationMenu.Icon`,
 `NumberField.Decrement`, `NumberField.Increment` or `Toast.Close` replaces the default icon.

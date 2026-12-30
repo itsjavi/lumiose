@@ -107,6 +107,8 @@
  *                                       rotating thumb arm, tick markers and tabular readout
  *   .lu-editable                        an Editable.Root: inline preview swapping to a single-line
  *                                       input or multiline textarea with edit/save/cancel triggers
+ *   .lu-steps                           a Steps.Root: horizontal or vertical (sidebar and nested)
+ *                                       multi-step wizard, routed link stepper or progress tracker
  */
 @layer lu.core, lu.theme;
 
@@ -5047,6 +5049,478 @@
       opacity: 1;
       border-style: dashed;
       border-color: GrayText;
+      color: GrayText;
+    }
+  }
+
+  /* Steps (TASK-650) -------------------------------------------------------------------------- */
+
+  .lu-steps {
+    display: grid;
+    gap: 1rem;
+    color: var(--lu-foreground);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .lu-steps > :where([data-list]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .lu-steps > :where([data-list]) > :where([data-item]) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-inline-size: 0;
+  }
+  .lu-steps:not([data-orientation="vertical"])
+    > :where([data-list])
+    > :where([data-item]:not(:last-child)) {
+    flex: 1 1 auto;
+  }
+  .lu-steps:not([data-orientation="vertical"])
+    > :where([data-list])
+    > :where([data-item]:last-child) {
+    flex: 0 1 auto;
+  }
+  .lu-steps:not([data-orientation="vertical"])
+    > :where([data-list])
+    > :where(
+      [data-item]:not(:has(> [data-trigger], > [data-link])):has(> [data-indicator]):has(
+          > [data-description]
+        )
+    ) {
+    display: grid;
+    grid-template-columns: auto auto minmax(1rem, 1fr);
+    column-gap: 0.5rem;
+    row-gap: 0.125rem;
+    align-items: center;
+  }
+  .lu-steps:not([data-orientation="vertical"])
+    > :where([data-list])
+    > :where(
+      [data-item]:not(:has(> [data-trigger], > [data-link])):has(> [data-indicator]):has(
+          > [data-description]
+        )
+    )
+    > :where([data-indicator]) {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .lu-steps:not([data-orientation="vertical"])
+    > :where([data-list])
+    > :where(
+      [data-item]:not(:has(> [data-trigger], > [data-link])):has(> [data-indicator]):has(
+          > [data-description]
+        )
+    )
+    > :where([data-title]) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .lu-steps:not([data-orientation="vertical"])
+    > :where([data-list])
+    > :where(
+      [data-item]:not(:has(> [data-trigger], > [data-link])):has(> [data-indicator]):has(
+          > [data-description]
+        )
+    )
+    > :where([data-description]) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .lu-steps:not([data-orientation="vertical"])
+    > :where([data-list])
+    > :where(
+      [data-item]:not(:has(> [data-trigger], > [data-link])):has(> [data-indicator]):has(
+          > [data-description]
+        )
+    )
+    > :where([data-separator]) {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+  .lu-steps :where([data-trigger], [data-link]) {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+    max-inline-size: 100%;
+    margin: 0;
+    padding-block: 0.25rem;
+    padding-inline-start: 0.25rem;
+    padding-inline-end: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: calc(var(--lu-radius) - 2px);
+    background: transparent;
+    color: var(--lu-foreground);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .lu-steps :where([data-trigger], [data-link]):has(> [data-indicator]):has(> [data-description]) {
+    display: inline-grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.5rem;
+    row-gap: 0.125rem;
+    align-items: center;
+  }
+  .lu-steps
+    :where([data-trigger], [data-link]):has(> [data-indicator]):has(> [data-description])
+    > :where([data-indicator]) {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .lu-steps
+    :where([data-trigger], [data-link]):has(> [data-indicator]):has(> [data-description])
+    > :where([data-title]) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .lu-steps
+    :where([data-trigger], [data-link]):has(> [data-indicator]):has(> [data-description])
+    > :where([data-description]) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .lu-steps :where([data-trigger]:not(:disabled), [data-link]:not([aria-disabled="true"])):hover {
+    background: var(--lu-muted);
+  }
+  .lu-steps :where([data-trigger], [data-link]):focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: 2px;
+  }
+  .lu-steps :where([data-trigger]:disabled, [data-link][aria-disabled="true"]) {
+    color: var(--lu-muted-foreground);
+    cursor: not-allowed;
+  }
+  .lu-steps
+    :where([data-trigger]:disabled, [data-link][aria-disabled="true"])
+    :where([data-indicator]) {
+    border-style: dashed;
+  }
+  .lu-steps :where([data-indicator]) {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border: 1px solid var(--lu-input);
+    border-radius: calc(var(--lu-radius) - 2px);
+    background: var(--lu-background);
+    color: var(--lu-muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .lu-steps :where([data-indicator][data-current]) {
+    border-width: 2px;
+    border-color: var(--lu-primary);
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+  }
+  .lu-steps :where([data-indicator][data-complete]) {
+    border-color: var(--lu-primary);
+    background: var(--lu-primary);
+    color: var(--lu-primary-foreground);
+  }
+  .lu-steps :where([data-indicator][data-complete]:empty)::before {
+    content: "";
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    background: currentColor;
+    mask: var(--lu-icon-check) center / contain no-repeat;
+  }
+  .lu-steps :where([data-title]) {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--lu-foreground);
+    overflow-wrap: anywhere;
+  }
+  .lu-steps :where([data-item][data-current]) :where([data-title]) {
+    font-weight: 600;
+  }
+  /* Keep incomplete step labels at >= 4.5:1 contrast via --lu-muted-foreground, never opacity. */
+  .lu-steps :where([data-item][data-incomplete]) :where([data-title]) {
+    color: var(--lu-muted-foreground);
+  }
+  .lu-steps :where([data-description]) {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--lu-muted-foreground);
+    overflow-wrap: anywhere;
+  }
+  .lu-steps :where([data-separator]) {
+    display: block;
+    flex: 1 1 1rem;
+    min-inline-size: 1rem;
+    block-size: 1px;
+    background: var(--lu-border);
+  }
+  .lu-steps :where([data-separator][data-complete]) {
+    block-size: 2px;
+    background: var(--lu-primary);
+  }
+  .lu-steps :where([data-item]:last-child) > :where([data-separator]) {
+    display: none;
+  }
+  .lu-steps[data-orientation="vertical"] > :where([data-list]) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+  }
+  .lu-steps[data-orientation="vertical"] > :where([data-list]) > :where([data-item]) {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+    row-gap: 0.25rem;
+    align-items: start;
+  }
+  .lu-steps[data-orientation="vertical"]
+    > :where([data-list])
+    > :where([data-item])
+    > :where([data-trigger], [data-link]) {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: start;
+  }
+  .lu-steps[data-orientation="vertical"]
+    > :where([data-list])
+    > :where([data-item])
+    > :where([data-indicator]) {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+  }
+  .lu-steps[data-orientation="vertical"]
+    > :where([data-list])
+    > :where([data-item])
+    > :where([data-title]) {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+  .lu-steps[data-orientation="vertical"]
+    > :where([data-list])
+    > :where([data-item])
+    > :where([data-description]) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .lu-steps[data-orientation="vertical"]
+    > :where([data-list])
+    > :where([data-item])
+    > :where([data-separator]) {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: center;
+    align-self: stretch;
+    flex: none;
+    inline-size: 1px;
+    min-inline-size: 0;
+    block-size: auto;
+    min-block-size: 1.25rem;
+  }
+  .lu-steps[data-orientation="vertical"]
+    > :where([data-list])
+    > :where([data-item]:has(> [data-description]):has(> [data-content]))
+    > :where([data-separator]) {
+    grid-row: 2 / span 2;
+  }
+  .lu-steps[data-orientation="vertical"]
+    > :where([data-list])
+    > :where([data-item])
+    > :where([data-separator][data-complete]) {
+    inline-size: 2px;
+    block-size: auto;
+  }
+  .lu-steps[data-orientation="vertical"]
+    > :where([data-list])
+    > :where([data-item])
+    > :where([data-content]) {
+    grid-column: 2;
+    grid-row: 2;
+    padding-block: 0.25rem 0.75rem;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .lu-steps[data-orientation="vertical"]
+    > :where([data-list])
+    > :where([data-item]:has(> [data-description]))
+    > :where([data-content]) {
+    grid-row: 3;
+  }
+  @media (min-width: 36rem) {
+    .lu-steps[data-orientation="vertical"]:has(> [data-content], > [data-completed-content]) {
+      grid-template-columns: minmax(12rem, max-content) minmax(0, 1fr);
+      align-items: start;
+      column-gap: 1.5rem;
+      row-gap: 1rem;
+    }
+    .lu-steps[data-orientation="vertical"]:has(> [data-content], > [data-completed-content])
+      > :where([data-list]) {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+    .lu-steps[data-orientation="vertical"]:has(> [data-content], > [data-completed-content])
+      > :where(:not([data-list])) {
+      grid-column: 2;
+    }
+  }
+  .lu-steps > :where([data-content], [data-completed-content]) {
+    padding: 1rem;
+    border: 1px solid var(--lu-border);
+    border-radius: calc(var(--lu-radius) - 2px);
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .lu-steps :where(button[data-prev], button[data-next]) {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+    margin: 0;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--lu-input);
+    border-radius: calc(var(--lu-radius) - 2px);
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+  .lu-steps :where(button[data-prev]:empty, button[data-next]:empty) {
+    padding: 0;
+  }
+  .lu-steps :where(button[data-prev]:hover:not(:disabled)) {
+    background: var(--lu-muted);
+  }
+  .lu-steps :where(button[data-prev]:active:not(:disabled)) {
+    background: var(--lu-border);
+  }
+  .lu-steps :where(button[data-next]) {
+    border-color: transparent;
+    background: var(--lu-primary);
+    color: var(--lu-primary-foreground);
+  }
+  .lu-steps :where(button[data-next]:hover:not(:disabled)) {
+    background: color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground));
+  }
+  .lu-steps :where(button[data-next]:active:not(:disabled)) {
+    background: color-mix(in srgb, var(--lu-primary) 72%, var(--lu-primary-foreground));
+  }
+  .lu-steps :where(button[data-prev], button[data-next]):focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: 2px;
+  }
+  .lu-steps :where(button[data-prev], button[data-next]):disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .lu-steps :where(button[data-prev]:empty, button[data-next]:empty)::before {
+    content: "";
+    flex: none;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    background: currentColor;
+    mask: var(--lu-icon-chevron-right) center / contain no-repeat;
+  }
+  .lu-steps :where(button[data-prev]:empty)::before {
+    scale: -1 1;
+  }
+  :where([dir="rtl"]) .lu-steps :where(button[data-prev]:empty)::before,
+  .lu-steps[dir="rtl"] :where(button[data-prev]:empty)::before {
+    scale: none;
+  }
+  :where([dir="rtl"]) .lu-steps :where(button[data-next]:empty)::before,
+  .lu-steps[dir="rtl"] :where(button[data-next]:empty)::before {
+    scale: -1 1;
+  }
+  :where([dir="rtl"]) :where([dir="ltr"]) .lu-steps :where(button[data-prev]:empty)::before,
+  .lu-steps[dir="ltr"] :where(button[data-prev]:empty)::before {
+    scale: -1 1;
+  }
+  :where([dir="rtl"]) :where([dir="ltr"]) .lu-steps :where(button[data-next]:empty)::before,
+  .lu-steps[dir="ltr"] :where(button[data-next]:empty)::before {
+    scale: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lu-steps
+      :where([data-trigger], [data-link], [data-indicator], button[data-prev], button[data-next]) {
+      transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
+    }
+  }
+  @media (forced-colors: active) {
+    .lu-steps :where([data-indicator]) {
+      border-color: CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+    .lu-steps :where([data-indicator][data-current]) {
+      border-color: Highlight;
+      background: Canvas;
+      color: CanvasText;
+    }
+    .lu-steps :where([data-indicator][data-complete]) {
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+    .lu-steps :where([data-indicator][data-complete]:empty)::before,
+    .lu-steps :where(button[data-prev]:empty, button[data-next]:empty)::before {
+      forced-color-adjust: none;
+      background: currentColor;
+    }
+    .lu-steps :where([data-separator]) {
+      forced-color-adjust: none;
+      background: GrayText;
+    }
+    .lu-steps :where([data-separator][data-complete]) {
+      background: Highlight;
+    }
+    .lu-steps :where([data-trigger]:disabled, [data-link][aria-disabled="true"]) {
+      color: GrayText;
+    }
+    .lu-steps
+      :where([data-trigger]:disabled, [data-link][aria-disabled="true"])
+      :where([data-indicator]) {
+      border-color: GrayText;
+      color: GrayText;
+    }
+    .lu-steps :where(button[data-next]) {
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+    .lu-steps :where(button[data-next]:focus-visible) {
+      outline-color: CanvasText;
+    }
+    .lu-steps :where(button[data-prev], button[data-next]):disabled {
+      opacity: 1;
+      border-style: dashed;
+      border-color: GrayText;
+      background: Canvas;
       color: GrayText;
     }
   }

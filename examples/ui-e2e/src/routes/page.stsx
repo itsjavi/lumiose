@@ -22,6 +22,9 @@ export default function Home() {
           <a href="/tabs">Tabs</a> (<a href="/tabs/island">in an island</a>)
         </li>
         <li>
+          <a href="/steps">Steps</a> (<a href="/steps/island">in an island</a>)
+        </li>
+        <li>
           <a href="/layers">Layers</a>: popovers, cards and dialogs inside each other
         </li>
         <li>

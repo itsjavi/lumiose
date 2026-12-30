@@ -323,6 +323,12 @@ const COMPONENTS: Component[] = [
     scripts: ["editable/editable.script.ts"],
     css: "editable/editable.css",
   },
+  {
+    name: "steps",
+    module: "steps/steps.tsx",
+    scripts: ["steps/steps.script.ts"],
+    css: "steps/steps.css",
+  },
 ];
 
 const CLIENT_SCRIPT = /\?client$/;

@@ -136,6 +136,7 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 | [Command](command.md)                         | Available: `<lu-command>`, inline, popover-triggered, or inside `Dialog.Popup`            |
 | [Clipboard](clipboard.md)                     | Available: `<lu-clipboard>`, copies a value or target element with timed status           |
 | [Editable](editable.md)                       | Available: `<lu-editable>`, inline single-line and multiline editing with preview         |
+| [Steps](steps.md)                             | Available: `<lu-steps>`, horizontal and vertical multi-step wizard, links, and progress   |
 
 ## Ids
 
@@ -201,6 +202,7 @@ language (TASK-456):
 | "Copy", "Copied", "Copy failed"                      | [Clipboard](clipboard.md)'s trigger and status labels     | `aria-label` / `Clipboard.Status` (or `lang`) |
 | "Choose color"                                       | [Color Field](color-field.md)'s fallback input label      | `Field.Label` / `aria-label` (or `lang`)      |
 | "Edit", "Save", "Cancel"                             | [Editable](editable.md)'s action button labels            | `aria-label` / children (or `lang`)           |
+| "Completed", "Previous", "Next"                      | [Steps](steps.md)' completed status and nav button labels | `aria-label` / children (or `lang`)           |
 
 Validation messages are the browser's, in its language; a Field's `validate` and a form action's
 errors are yours.
@@ -377,6 +379,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-color-field`         | `ColorField.Root`                              | Bordered swatch trigger (or swatch + value pill) over a native `<input type="color">`       |
 | `lu-clipboard`           | `Clipboard.Root`                               | Single-frame input/value + copy button, or standalone copy button with copy/check/x icons   |
 | `lu-editable`            | `Editable.Root`                                | Inline preview swapping to a single-line input or multiline textarea with action triggers   |
+| `lu-steps`               | `Steps.Root`                                   | Horizontal or vertical (sidebar and nested) step list, indicators, separators, and panels   |
 
 Its colours and radius are custom properties with shadcn/ui's names and a `--lu-` prefix:
 
@@ -436,21 +439,21 @@ The theme draws every embedded indicator (chevrons, checkmarks, clear and close 
 symbols and menu radio dots) with shared `16×16` SVG masks on `background: currentColor`, so they
 keep one stroke weight and follow light, dark and forced colours. Override any of them on `:root`:
 
-| Property                  | Used for                                                                                      |
-| ------------------------- | --------------------------------------------------------------------------------------------- |
-| `--lu-icon-chevron-down`  | Accordion, Collapsible, Combobox, Select and Navigation Menu triggers                         |
-| `--lu-icon-chevron-right` | Menu and Context Menu submenus, Breadcrumb separators, Pagination prev/next (mirrored in RTL) |
-| `--lu-icon-check`         | Checkbox, Menu checkbox items, Combobox and Select selected options                           |
-| `--lu-icon-minus`         | Indeterminate Checkbox and empty `NumberField.Decrement` buttons                              |
-| `--lu-icon-plus`          | Empty `NumberField.Increment` buttons                                                         |
-| `--lu-icon-x`             | Empty `Combobox.Clear`, Combobox chip remove buttons and empty `Toast.Close`                  |
-| `--lu-icon-dot`           | Menu and Context Menu radio items                                                             |
-| `--lu-icon-info`          | Default and `info` Alert banners                                                              |
-| `--lu-icon-warning`       | `warning` Alert banners                                                                       |
-| `--lu-icon-alert`         | `destructive` and assertive Alert banners                                                     |
-| `--lu-icon-ellipsis`      | Empty `Breadcrumb.Ellipsis` and `Pagination.Ellipsis` indicators                              |
-| `--lu-icon-copy`          | Empty `Clipboard.Trigger` and `Clipboard.Indicator` idle copy icons                           |
-| `--lu-icon-pencil`        | Empty `Editable.EditTrigger` buttons                                                          |
+| Property                  | Used for                                                                                       |
+| ------------------------- | ---------------------------------------------------------------------------------------------- |
+| `--lu-icon-chevron-down`  | Accordion, Collapsible, Combobox, Select and Navigation Menu triggers                          |
+| `--lu-icon-chevron-right` | Menu and Context Menu submenus, Breadcrumb separators, Pagination and Steps prev/next (RTL)    |
+| `--lu-icon-check`         | Checkbox, Menu checkbox items, Combobox, Select, Editable Save, and completed Steps indicators |
+| `--lu-icon-minus`         | Indeterminate Checkbox and empty `NumberField.Decrement` buttons                               |
+| `--lu-icon-plus`          | Empty `NumberField.Increment` buttons                                                          |
+| `--lu-icon-x`             | Empty `Combobox.Clear`, Combobox chip remove buttons and empty `Toast.Close`                   |
+| `--lu-icon-dot`           | Menu and Context Menu radio items                                                              |
+| `--lu-icon-info`          | Default and `info` Alert banners                                                               |
+| `--lu-icon-warning`       | `warning` Alert banners                                                                        |
+| `--lu-icon-alert`         | `destructive` and assertive Alert banners                                                      |
+| `--lu-icon-ellipsis`      | Empty `Breadcrumb.Ellipsis` and `Pagination.Ellipsis` indicators                               |
+| `--lu-icon-copy`          | Empty `Clipboard.Trigger` and `Clipboard.Indicator` idle copy icons                            |
+| `--lu-icon-pencil`        | Empty `Editable.EditTrigger` buttons                                                           |
 
 Passing your own children to `Combobox.Trigger`, `Combobox.Clear`, `NavigationMenu.Icon`,
 `NumberField.Decrement`, `NumberField.Increment` or `Toast.Close` replaces the default icon.
@@ -5993,21 +5996,21 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 ### InlineAutocomplete.Root
 
-| Prop              | Type                                                       | Default      |                                                                                     |
-| ----------------- | ---------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------- |
-| `triggers`        | `readonly string[]`                                        | `["@"]`      | Trigger strings that open the popup before the caret (e.g. `["@", "/", "$"]`)       |
-| `filter`          | `"contains" \| "startsWith" \| "none"`                     | `"contains"` | Static client filtering mode, or `"none"` when an island filters asynchronously     |
-| `insertSpace`     | `boolean`                                                  | `true`       | Appends a trailing space after `item.value` unless whitespace already follows       |
-| `autoHighlight`   | `boolean`                                                  | `true`       | Highlights the first matching item automatically while open                         |
-| `keepHighlight`   | `boolean`                                                  | `false`      | Keeps pointer highlight after the pointer leaves the list                           |
-| `limit`           | `number`                                                   |              | Maximum number of visible matching items                                            |
-| `disabled`        | `boolean`                                                  | `false`      | Disables popup opening and selection                                                |
-| `open`            | `boolean`                                                  |              | Opens or closes the popup in the browser. Pair with `onOpenChange`.                 |
-| `onOpenChange`    | `(open: boolean) => void`                                  |              | Called when the popup opens or closes (`openchange` event)                          |
-| `onTriggerChange` | `(trigger: string \| null) => void`                        |              | Called when the active trigger changes (`triggerchange` event)                      |
-| `onQueryChange`   | `(query: string, trigger: string \| null) => void`         |              | Called when the query after the active trigger changes (`querychange` event)        |
+| Prop              | Type                                                       | Default      |                                                                                       |
+| ----------------- | ---------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------- |
+| `triggers`        | `readonly string[]`                                        | `["@"]`      | Trigger strings that open the popup before the caret (e.g. `["@", "/", "$"]`)         |
+| `filter`          | `"contains" \| "startsWith" \| "none"`                     | `"contains"` | Static client filtering mode, or `"none"` when an island filters asynchronously       |
+| `insertSpace`     | `boolean`                                                  | `true`       | Appends a trailing space after `item.value` unless whitespace already follows         |
+| `autoHighlight`   | `boolean`                                                  | `true`       | Highlights the first matching item automatically while open                           |
+| `keepHighlight`   | `boolean`                                                  | `false`      | Keeps pointer highlight after the pointer leaves the list                             |
+| `limit`           | `number`                                                   |              | Maximum number of visible matching items                                              |
+| `disabled`        | `boolean`                                                  | `false`      | Disables popup opening and selection                                                  |
+| `open`            | `boolean`                                                  |              | Opens or closes the popup in the browser. Pair with `onOpenChange`.                   |
+| `onOpenChange`    | `(open: boolean) => void`                                  |              | Called when the popup opens or closes (`openchange` event)                            |
+| `onTriggerChange` | `(trigger: string \| null) => void`                        |              | Called when the active trigger changes (`triggerchange` event)                        |
+| `onQueryChange`   | `(query: string, trigger: string \| null) => void`         |              | Called when the query after the active trigger changes (`querychange` event)          |
 | `onItemSelect`    | `(event: CustomEvent<InlineAutocompleteItemSelectDetail>)` |              | Fired before insertion; call `event.preventDefault()` to handle action items yourself |
-| `bind:open`       | `Signal<boolean>`                                          |              | Stands in for `open` and `onOpenChange`                                             |
+| `bind:open`       | `Signal<boolean>`                                          |              | Stands in for `open` and `onOpenChange`                                               |
 
 ### InlineAutocomplete.Input and Textarea
 
@@ -9990,6 +9993,247 @@ browsers without `HTMLButtonElement.prototype.command`.
 - [Collapsible](collapsible.md): show and hide a single disclosure section.
 - [Separator](separator.md): a static hairline divider between content.
 - [Scroll Area](scroll-area.md): scrollable panel contents with custom scrollbars.
+
+<!-- source: steps.md -->
+
+# Steps
+
+> Horizontal and vertical multi-step progress and wizard primitive on `<lu-steps>`. Renders a semantic ordered list (`<ol role="list">`) with `aria-current="step"` on the active step and localized visually-hidden `"Completed"` status on finished steps. Supports interactive client wizards, multi-page routed links (`Steps.Link`), progress-only trackers, `linear` enforcement, and both vertical sidebar and nested-item layouts.
+
+```ts
+import { Steps } from "@lumiose/ui"; // or "@lumiose/ui/steps"
+import "@lumiose/ui/steps.css"; // or "@lumiose/ui/styles.css" for every component
+import "@lumiose/ui/themes/default.css"; // optional: the default theme
+```
+
+## Anatomy
+
+```tsx
+<Steps.Root defaultStep={0}>
+  <Steps.List>
+    <Steps.Item>
+      <Steps.Trigger>
+        <Steps.Indicator />
+        <Steps.Title>Account</Steps.Title>
+        <Steps.Description>Email and password</Steps.Description>
+      </Steps.Trigger>
+      <Steps.Separator />
+    </Steps.Item>
+  </Steps.List>
+  <Steps.Content>Account details</Steps.Content>
+  <Steps.CompletedContent>All steps complete</Steps.CompletedContent>
+  <Steps.PrevTrigger>Back</Steps.PrevTrigger>
+  <Steps.NextTrigger>Next</Steps.NextTrigger>
+</Steps.Root>
+```
+
+| Part               | Renders                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `Root`             | `<lu-steps>`, managing step state (`0..count`), `data-orientation`, `data-linear`, and `data-complete`.      |
+| `List`             | `<ol role="list" data-list>` preserving ordered-list semantics across browsers (never `role="tablist"`).     |
+| `Item`             | `<li data-item data-index="…">` carrying `data-state="complete" \| "current" \| "incomplete"`.               |
+| `Trigger`          | `<button type="button" data-trigger>` with `aria-current="step"` and visually-hidden `"Completed"` status.   |
+| `Link`             | `<a data-link>` for multi-page routed steppers; navigates with zero JS and carries `aria-current="step"`.    |
+| `Indicator`        | `<span data-indicator aria-hidden="true">` showing the 1-based step number or `--lu-icon-check` when empty.  |
+| `Title`            | `<span data-title>` for the step's primary label.                                                            |
+| `Description`      | `<span data-description>` for a secondary step subtitle.                                                     |
+| `Separator`        | `<span data-separator aria-hidden="true">` connector line reflecting `data-state` and `data-complete`.       |
+| `Content`          | `<div data-content>` visible when `step === index`, `hidden` otherwise (sibling of `List` or inside `Item`). |
+| `CompletedContent` | `<div data-completed-content>` visible when all steps are finished (`step === count`), `hidden` otherwise.   |
+| `PrevTrigger`      | `<button type="button" data-prev>` stepping back, disabled at step `0`, localized `"Previous"` when empty.   |
+| `NextTrigger`      | `<button type="button" data-next>` stepping forward, disabled at `count`, localized `"Next"` when empty.     |
+
+## API
+
+### Steps.Root
+
+| Prop             | Type                         | Default        |                                                                                         |
+| ---------------- | ---------------------------- | -------------- | --------------------------------------------------------------------------------------- |
+| `step`           | `number`                     |                | Controlled 0-based active step (`0..count`). Pair with `onStepChange` or `bind:step`.   |
+| `defaultStep`    | `number`                     | `0`            | Initial 0-based step when `step` is omitted.                                            |
+| `bind:step`      | `Signal<number>`             |                | Two-way reactive binding standing in for `step` and `onStepChange`.                     |
+| `count`          | `number`                     | derived        | Total step count. Auto-derived from rendered `Steps.Item` elements when omitted.        |
+| `onStepChange`   | `(step: number) => void`     |                | Called when the active step changes (`stepchange` DOM event).                           |
+| `onStepComplete` | `() => void`                 |                | Called when the active step reaches `count` (`stepcomplete` DOM event).                 |
+| `linear`         | `boolean`                    | `false`        | Blocks jumping forward past the current step; completed steps and Next/Prev still work. |
+| `orientation`    | `"horizontal" \| "vertical"` | `"horizontal"` | Layout and arrow-key navigation axis (`data-orientation`).                              |
+| `lang`           | `string`                     |                | BCP 47 language tag for localized `"Completed"`, `"Previous"`, and `"Next"` labels.     |
+
+### Steps.Item and Steps.Content
+
+| Prop    | On   | Type     |                                                                                                        |
+| ------- | ---- | -------- | ------------------------------------------------------------------------------------------------------ |
+| `index` | both | `number` | 0-based step index. Auto-derived in render order (`0, 1, 2, …`), or inherited from `Item` when nested. |
+
+### Steps.Link
+
+Accepts every native `<a>` prop plus `disabled?: boolean`. When `disabled` (or blocked ahead in
+`linear` mode), `href` is omitted and `role="link"` with `aria-disabled="true"` prevents
+navigation without JavaScript.
+
+### Steps.Indicator, Steps.PrevTrigger and Steps.NextTrigger
+
+Leave `Steps.Indicator` empty to render the 1-based step number (`data-step`) and switch to
+`--lu-icon-check` on `data-complete`; pass custom children to override without overwriting. Leave
+`Steps.PrevTrigger` or `Steps.NextTrigger` empty to paint RTL-mirrored `--lu-icon-chevron-right`
+icons with localized `"Previous"` / `"Next"` `aria-label`s, or pass text children.
+
+## Example
+
+### Horizontal interactive wizard
+
+Click step triggers or use Back and Next to advance through every step and reach
+`Steps.CompletedContent`:
+
+```tsx check
+import { Steps } from "@lumiose/ui";
+
+export function AccountSetupSteps() {
+  return (
+    <Steps.Root defaultStep={0} class="lu-steps">
+      <Steps.List aria-label="Account setup">
+        <Steps.Item>
+          <Steps.Trigger>
+            <Steps.Indicator />
+            <Steps.Title>Account</Steps.Title>
+          </Steps.Trigger>
+          <Steps.Separator />
+        </Steps.Item>
+        <Steps.Item>
+          <Steps.Trigger>
+            <Steps.Indicator />
+            <Steps.Title>Workspace</Steps.Title>
+          </Steps.Trigger>
+          <Steps.Separator />
+        </Steps.Item>
+        <Steps.Item>
+          <Steps.Trigger>
+            <Steps.Indicator />
+            <Steps.Title>Confirm</Steps.Title>
+          </Steps.Trigger>
+        </Steps.Item>
+      </Steps.List>
+
+      <Steps.Content>Choose an email and password for your account.</Steps.Content>
+      <Steps.Content>Name your workspace and pick a default region.</Steps.Content>
+      <Steps.Content>Review your details before creating the project.</Steps.Content>
+      <Steps.CompletedContent>
+        Account setup complete. Your workspace is ready.
+      </Steps.CompletedContent>
+
+      <div style={{ display: "flex", gap: "0.5rem" }}>
+        <Steps.PrevTrigger>Back</Steps.PrevTrigger>
+        <Steps.NextTrigger>Continue</Steps.NextTrigger>
+      </div>
+    </Steps.Root>
+  );
+}
+```
+
+### Vertical nested stepper
+
+Set `orientation="vertical"` and place `Steps.Content` directly inside each `Steps.Item` so panels
+open inline beside the vertical connector rail:
+
+```tsx check
+import { Steps } from "@lumiose/ui";
+
+export function VerticalDeploymentSteps() {
+  return (
+    <Steps.Root defaultStep={1} orientation="vertical" class="lu-steps">
+      <Steps.List aria-label="Deployment checklist">
+        <Steps.Item>
+          <Steps.Trigger>
+            <Steps.Indicator />
+            <Steps.Title>Connect repo</Steps.Title>
+            <Steps.Description>GitHub repository linked</Steps.Description>
+          </Steps.Trigger>
+          <Steps.Separator />
+          <Steps.Content>Repository webhook and branch protection are active.</Steps.Content>
+        </Steps.Item>
+        <Steps.Item>
+          <Steps.Trigger>
+            <Steps.Indicator />
+            <Steps.Title>Configure env</Steps.Title>
+            <Steps.Description>Runtime secrets and URLs</Steps.Description>
+          </Steps.Trigger>
+          <Steps.Separator />
+          <Steps.Content>Add your database URL and session secret before deploying.</Steps.Content>
+        </Steps.Item>
+        <Steps.Item>
+          <Steps.Trigger>
+            <Steps.Indicator />
+            <Steps.Title>Deploy</Steps.Title>
+            <Steps.Description>Promote to production</Steps.Description>
+          </Steps.Trigger>
+          <Steps.Content>
+            Trigger the first production build and verify health checks.
+          </Steps.Content>
+        </Steps.Item>
+      </Steps.List>
+    </Steps.Root>
+  );
+}
+```
+
+## Styling
+
+**With the default theme**, put `lu-steps` on `Steps.Root`:
+
+- **Three distinct states in monochrome and forced colours:** completed indicators fill with
+  `--lu-primary` / `--lu-primary-foreground` and paint `--lu-icon-check`, current indicators draw a
+  2px `--lu-primary` frame with bold labels, and incomplete indicators use a 1px frame with
+  `--lu-muted-foreground` labels (`>= 4.5:1` contrast, never dimmed with `opacity`).
+- **Horizontal and vertical layouts:** horizontal lists wrap cleanly down to `320px`. Vertical
+  steppers align the connector rail directly under `Steps.Indicator`, stretching alongside open
+  nested `Steps.Content`, or render a two-column sidebar layout (`>= 36rem`) when `Steps.Content`
+  panels are siblings of `Steps.List`.
+- **Target sizes and icons:** `Trigger`, `Link`, `PrevTrigger`, and `NextTrigger` keep at least
+  `36×36px` targets. Empty `PrevTrigger` and `NextTrigger` buttons paint RTL-mirrored
+  `--lu-icon-chevron-right` masks (`forced-color-adjust: none` in `forced-colors: active`).
+
+**With your own CSS**, style `<lu-steps>` through its state attributes and part hooks:
+
+- `[data-orientation="horizontal" | "vertical"]`, `[data-linear]`, `[data-complete]`
+- `[data-state="complete" | "current" | "incomplete"]`, `[data-complete]`, `[data-current]`,
+  `[data-incomplete]` on `Item`, `Trigger`, `Link`, `Indicator`, and `Separator`
+- `[data-list]`, `[data-item]`, `[data-trigger]`, `[data-link]`, `[data-indicator]`,
+  `[data-title]`, `[data-description]`, `[data-separator]`, `[data-content]`,
+  `[data-completed-content]`, `[data-prev]`, `[data-next]`
+
+`@lumiose/ui/steps.css` sits in `@layer lu.core`: it enforces `[hidden] { display: none !important; }`
+so theme `display` rules never break panel hiding, visually hides `[data-sr-status]` for screen
+readers, and paints `attr(data-step)` on empty `Steps.Indicator` slots.
+
+## Keyboard and focus
+
+- **Ordered list semantics:** `Steps.List` renders `<ol role="list">` rather than `role="tablist"`.
+  Active steps carry `aria-current="step"` on `Steps.Trigger` / `Steps.Link` (or on `Steps.Item` in
+  progress-only trackers), and completed steps include a localized visually-hidden `"Completed"`
+  status span.
+- **Arrow navigation:** `ArrowRight` / `ArrowLeft` (swapped in `[dir="rtl"]`) in horizontal mode,
+  `ArrowDown` / `ArrowUp` in vertical mode, and `Home` / `End` move focus across enabled
+  `Steps.Trigger` and `Steps.Link` controls, skipping disabled triggers in `linear` mode.
+- **Activation:** `Enter` or `Space` activates a focused `Steps.Trigger`; `Enter` follows a focused
+  `Steps.Link`. Moving focus never activates a step automatically.
+
+## Without JavaScript
+
+Before `<lu-steps>` upgrades (or with JavaScript disabled), the active `Steps.Content` panel is
+visible, inactive panels and `Steps.CompletedContent` carry `hidden`, `Steps.Link` navigates
+normally as a native anchor, and all step numbers, checkmarks, titles, and separators render
+statically from server HTML.
+
+## Browser support
+
+- **Custom elements, `:has()`, `attr()`, and CSS Grid/Flexbox**: every supported browser.
+- **RTL mirroring**: uses logical properties and `[dir="rtl"]` selectors without `:dir()`.
+
+## Related
+
+- [Tabs](tabs.md): tabbed panel switching following the WAI-ARIA tabs pattern.
+- [Pagination](pagination.md): page-by-page navigation links and buttons.
+- [Progress](progress.md): determinate and indeterminate progress bars.
 
 <!-- source: switch.md -->
 

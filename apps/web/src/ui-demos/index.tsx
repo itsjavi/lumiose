@@ -82,6 +82,8 @@ import { PriceRange } from "./slider-1.tsx";
 import { LoadingSpinner } from "./spinner-1.tsx";
 import { SpinnerButton } from "./spinner-2.tsx";
 import { WorkspaceSplitter } from "./splitter-1.tsx";
+import { AccountSetupSteps } from "./steps-1.tsx";
+import { VerticalDeploymentSteps } from "./steps-2.tsx";
 import { AirplaneMode } from "./switch-1.tsx";
 import { AccountSettings } from "./tabs-1.tsx";
 import { Project } from "./tabs-2.tsx";
@@ -275,6 +277,10 @@ function demoById(id: string) {
       return <SpinnerButton client:visible />;
     case "splitter-1":
       return <WorkspaceSplitter />;
+    case "steps-1":
+      return <AccountSetupSteps />;
+    case "steps-2":
+      return <VerticalDeploymentSteps />;
     case "switch-1":
       return <AirplaneMode client:visible />;
     case "tabs-1":

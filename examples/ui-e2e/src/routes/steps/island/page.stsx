@@ -1,0 +1,12 @@
+import { Title } from "lumiose";
+import { StepsSignals } from "../../../islands/StepsSignals.tsx";
+
+export default function StepsIslandPage() {
+  return (
+    <>
+      <Title>Steps (island)</Title>
+      <h1>Steps (island)</h1>
+      <StepsSignals client:load />
+    </>
+  );
+}

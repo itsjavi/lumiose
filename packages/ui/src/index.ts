@@ -444,3 +444,23 @@ export type {
   EditableTextareaProps,
   EditableValueEventDetail,
 } from "./editable/editable.tsx";
+export { Steps } from "./steps/steps.tsx";
+export type {
+  StepsChangeDetail,
+  StepsCompletedContentProps,
+  StepsContentProps,
+  StepsDescriptionProps,
+  StepsElement,
+  StepsIndicatorProps,
+  StepsItemProps,
+  StepsItemState,
+  StepsLinkProps,
+  StepsListProps,
+  StepsNextTriggerProps,
+  StepsOrientation,
+  StepsPrevTriggerProps,
+  StepsRootProps,
+  StepsSeparatorProps,
+  StepsTitleProps,
+  StepsTriggerProps,
+} from "./steps/steps.tsx";

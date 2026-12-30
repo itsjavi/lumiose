@@ -1,0 +1,258 @@
+import { Steps } from "@lumiose/ui";
+import { Title } from "lumiose";
+
+// Server-rendered, no island: active Steps.Content is visible, inactive panels and
+// CompletedContent carry `hidden`, Steps.Link navigates natively, and `<lu-steps>` upgrades in
+// place without loading the Lumiose island runtime.
+export default function StepsPage() {
+  return (
+    <>
+      <Title>Steps</Title>
+      <h1>Steps</h1>
+      <div class="grid">
+        <section aria-labelledby="horizontal-heading">
+          <h2 id="horizontal-heading">Horizontal wizard</h2>
+          <Steps.Root defaultStep={0} class="lu-steps" data-testid="horizontal-steps">
+            <Steps.List aria-label="Account setup">
+              <Steps.Item>
+                <Steps.Trigger>
+                  <Steps.Indicator />
+                  <Steps.Title>Account</Steps.Title>
+                  <Steps.Description>Email and password</Steps.Description>
+                </Steps.Trigger>
+                <Steps.Separator />
+              </Steps.Item>
+              <Steps.Item>
+                <Steps.Trigger>
+                  <Steps.Indicator />
+                  <Steps.Title>Workspace</Steps.Title>
+                  <Steps.Description>Name and region</Steps.Description>
+                </Steps.Trigger>
+                <Steps.Separator />
+              </Steps.Item>
+              <Steps.Item>
+                <Steps.Trigger>
+                  <Steps.Indicator />
+                  <Steps.Title>Review</Steps.Title>
+                  <Steps.Description>Confirm settings</Steps.Description>
+                </Steps.Trigger>
+              </Steps.Item>
+            </Steps.List>
+
+            <Steps.Content>Step 1 panel: enter your email and password.</Steps.Content>
+            <Steps.Content>Step 2 panel: choose your workspace name.</Steps.Content>
+            <Steps.Content>Step 3 panel: review and confirm your setup.</Steps.Content>
+            <Steps.CompletedContent>
+              All steps finished. Your account is ready.
+            </Steps.CompletedContent>
+
+            <div style={{ display: "flex", gap: "0.5rem", "flex-wrap": "wrap" }}>
+              <Steps.PrevTrigger>Back</Steps.PrevTrigger>
+              <Steps.NextTrigger>Next</Steps.NextTrigger>
+            </div>
+          </Steps.Root>
+        </section>
+
+        <section aria-labelledby="linear-heading">
+          <h2 id="linear-heading">Linear progression</h2>
+          <Steps.Root defaultStep={1} linear class="lu-steps" data-testid="linear-steps">
+            <Steps.List aria-label="Checkout flow">
+              <Steps.Item>
+                <Steps.Trigger>
+                  <Steps.Indicator />
+                  <Steps.Title>Cart</Steps.Title>
+                </Steps.Trigger>
+                <Steps.Separator />
+              </Steps.Item>
+              <Steps.Item>
+                <Steps.Trigger>
+                  <Steps.Indicator />
+                  <Steps.Title>Shipping</Steps.Title>
+                </Steps.Trigger>
+                <Steps.Separator />
+              </Steps.Item>
+              <Steps.Item>
+                <Steps.Trigger>
+                  <Steps.Indicator />
+                  <Steps.Title>Payment</Steps.Title>
+                </Steps.Trigger>
+              </Steps.Item>
+            </Steps.List>
+
+            <Steps.Content>Linear panel 1: cart items.</Steps.Content>
+            <Steps.Content>Linear panel 2: shipping address.</Steps.Content>
+            <Steps.Content>Linear panel 3: payment details.</Steps.Content>
+            <Steps.CompletedContent>Checkout complete.</Steps.CompletedContent>
+
+            <div style={{ display: "flex", gap: "0.5rem", "flex-wrap": "wrap" }}>
+              <Steps.PrevTrigger>Previous step</Steps.PrevTrigger>
+              <Steps.NextTrigger>Next step</Steps.NextTrigger>
+            </div>
+          </Steps.Root>
+        </section>
+
+        <section aria-labelledby="sidebar-heading">
+          <h2 id="sidebar-heading">Vertical sidebar</h2>
+          <Steps.Root
+            defaultStep={0}
+            orientation="vertical"
+            class="lu-steps"
+            data-testid="sidebar-steps"
+          >
+            <Steps.List aria-label="Sidebar setup">
+              <Steps.Item>
+                <Steps.Trigger>
+                  <Steps.Indicator />
+                  <Steps.Title>Profile</Steps.Title>
+                </Steps.Trigger>
+                <Steps.Separator />
+              </Steps.Item>
+              <Steps.Item>
+                <Steps.Trigger>
+                  <Steps.Indicator />
+                  <Steps.Title>Notifications</Steps.Title>
+                </Steps.Trigger>
+                <Steps.Separator />
+              </Steps.Item>
+              <Steps.Item>
+                <Steps.Trigger>
+                  <Steps.Indicator />
+                  <Steps.Title>Security</Steps.Title>
+                </Steps.Trigger>
+              </Steps.Item>
+            </Steps.List>
+
+            <Steps.Content>Sidebar panel 1: profile details.</Steps.Content>
+            <Steps.Content>Sidebar panel 2: notification channels.</Steps.Content>
+            <Steps.Content>Sidebar panel 3: two-factor security.</Steps.Content>
+          </Steps.Root>
+        </section>
+
+        <section aria-labelledby="nested-heading">
+          <h2 id="nested-heading">Vertical nested items</h2>
+          <Steps.Root
+            defaultStep={1}
+            orientation="vertical"
+            class="lu-steps"
+            data-testid="nested-steps"
+          >
+            <Steps.List aria-label="Deployment checklist">
+              <Steps.Item>
+                <Steps.Trigger>
+                  <Steps.Indicator />
+                  <Steps.Title>Repository</Steps.Title>
+                  <Steps.Description>Source connected</Steps.Description>
+                </Steps.Trigger>
+                <Steps.Separator />
+                <Steps.Content>Nested panel 1: repository settings.</Steps.Content>
+              </Steps.Item>
+              <Steps.Item>
+                <Steps.Trigger>
+                  <Steps.Indicator />
+                  <Steps.Title>Environment</Steps.Title>
+                  <Steps.Description>Runtime secrets</Steps.Description>
+                </Steps.Trigger>
+                <Steps.Separator />
+                <Steps.Content>Nested panel 2: environment variables.</Steps.Content>
+              </Steps.Item>
+              <Steps.Item>
+                <Steps.Trigger>
+                  <Steps.Indicator />
+                  <Steps.Title>Launch</Steps.Title>
+                  <Steps.Description>Production deploy</Steps.Description>
+                </Steps.Trigger>
+                <Steps.Content>Nested panel 3: deploy to production.</Steps.Content>
+              </Steps.Item>
+            </Steps.List>
+          </Steps.Root>
+        </section>
+
+        <section aria-labelledby="links-heading">
+          <h2 id="links-heading">Routed links</h2>
+          <Steps.Root defaultStep={1} class="lu-steps" data-testid="link-steps">
+            <Steps.List aria-label="Onboarding pages">
+              <Steps.Item>
+                <Steps.Link href="#step-plan">
+                  <Steps.Indicator />
+                  <Steps.Title>Plan</Steps.Title>
+                </Steps.Link>
+                <Steps.Separator />
+              </Steps.Item>
+              <Steps.Item>
+                <Steps.Link href="#step-team">
+                  <Steps.Indicator />
+                  <Steps.Title>Team</Steps.Title>
+                </Steps.Link>
+                <Steps.Separator />
+              </Steps.Item>
+              <Steps.Item>
+                <Steps.Link href="#step-billing">
+                  <Steps.Indicator />
+                  <Steps.Title>Billing</Steps.Title>
+                </Steps.Link>
+              </Steps.Item>
+            </Steps.List>
+          </Steps.Root>
+        </section>
+
+        <section aria-labelledby="progress-heading">
+          <h2 id="progress-heading">Progress-only tracker</h2>
+          <Steps.Root defaultStep={1} class="lu-steps" data-testid="progress-steps">
+            <Steps.List aria-label="Order progress">
+              <Steps.Item>
+                <Steps.Indicator>A</Steps.Indicator>
+                <Steps.Title>Ordered</Steps.Title>
+                <Steps.Separator />
+              </Steps.Item>
+              <Steps.Item>
+                <Steps.Indicator />
+                <Steps.Title>Packed</Steps.Title>
+                <Steps.Separator />
+              </Steps.Item>
+              <Steps.Item>
+                <Steps.Indicator />
+                <Steps.Title>Delivered</Steps.Title>
+              </Steps.Item>
+            </Steps.List>
+          </Steps.Root>
+        </section>
+
+        <section aria-labelledby="localized-heading">
+          <h2 id="localized-heading">Localized icon controls</h2>
+          <Steps.Root defaultStep={1} lang="es" class="lu-steps" data-testid="localized-steps">
+            <Steps.List aria-label="Registro">
+              <Steps.Item>
+                <Steps.Trigger>
+                  <Steps.Indicator />
+                  <Steps.Title>Cuenta</Steps.Title>
+                </Steps.Trigger>
+                <Steps.Separator />
+              </Steps.Item>
+              <Steps.Item>
+                <Steps.Trigger>
+                  <Steps.Indicator />
+                  <Steps.Title>Perfil</Steps.Title>
+                </Steps.Trigger>
+                <Steps.Separator />
+              </Steps.Item>
+              <Steps.Item>
+                <Steps.Trigger>
+                  <Steps.Indicator />
+                  <Steps.Title>Listo</Steps.Title>
+                </Steps.Trigger>
+              </Steps.Item>
+            </Steps.List>
+            <Steps.Content>Paso 1: datos de cuenta.</Steps.Content>
+            <Steps.Content>Paso 2: perfil del usuario.</Steps.Content>
+            <Steps.Content>Paso 3: confirmar registro.</Steps.Content>
+            <Steps.CompletedContent>Registro completado.</Steps.CompletedContent>
+            <div style={{ display: "flex", gap: "0.5rem" }}>
+              <Steps.PrevTrigger />
+              <Steps.NextTrigger />
+            </div>
+          </Steps.Root>
+        </section>
+      </div>
+    </>
+  );
+}
