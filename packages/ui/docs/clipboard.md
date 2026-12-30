@@ -79,8 +79,9 @@ copied or failed feedback is active.
 
 An explicit `<span role="status">` placed outside `Clipboard.Trigger`. Leave children empty so
 `<lu-clipboard>` writes localized `"Copied"` / `"Copy failed"` announcements into it and clears
-them when `timeout` expires. When `Clipboard.Status` is omitted, `<lu-clipboard>` injects a
-visually hidden `<span role="status" data-live>` automatically.
+them when `timeout` expires. When `Clipboard.Status` is omitted, `<lu-clipboard>` announces
+through the visually hidden `<span role="status" data-live>` that `Clipboard.Root` renders last;
+with a `Clipboard.Status` that span stays empty and loses its `role`.
 
 ## Example
 
@@ -171,8 +172,7 @@ export function CodeBlockClipboard() {
 `@lumiose/ui/clipboard.css` sits in `@layer lu.core`: it lays out `[data-control]` in a flex row,
 hides `button[data-trigger]` while `:not(:defined)`, stacks `Clipboard.Indicator` slots in one
 grid cell so swapping labels causes zero layout shift, keeps a root without `Clipboard.Control`
-from shrinking below its trigger in a flex row, and visually hides the auto-injected `[data-live]`
-region.
+from shrinking below its trigger in a flex row, and visually hides the `[data-live]` region.
 
 ## Keyboard and focus
 

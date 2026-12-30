@@ -129,8 +129,8 @@ test.describe("Clipboard", () => {
     await expect(esTrigger).toBeEnabled();
     await expect(esStatus).toHaveText("Error al copiar");
 
-    // Explicit Clipboard.Status suppresses auto-injected [data-live].
-    await expect(esRoot.locator("[data-live]")).toHaveCount(0);
+    // Explicit Clipboard.Status takes the role of the [data-live] region away.
+    await expect(esRoot.locator('[role="status"][data-live]')).toHaveCount(0);
 
     await expect(esRoot).not.toHaveAttribute("data-failed", "", { timeout: 1000 });
     await expect(esStatus).toHaveText("");
@@ -169,6 +169,14 @@ test.describe("Clipboard", () => {
   test("syncs bind:value, Clipboard.Value, and onStatusChange cleanly inside an island", async ({
     page,
   }) => {
+    // The island hydrates the server's nodes: a mismatch (LUM4006) would render it afresh.
+    await page.addInitScript(() =>
+      document.addEventListener("DOMContentLoaded", () => {
+        (window as unknown as { serverRoot?: Element }).serverRoot = document.querySelector(
+          '[data-testid="island-clipboard"]',
+        )!;
+      }),
+    );
     await page.goto("/clipboard/island");
     await stubClipboard(page, "resolve");
 
@@ -183,6 +191,11 @@ test.describe("Clipboard", () => {
     await hydrated(page);
     await expect(input).toHaveValue("tok_rotated_999");
     await expect(valueLine).toContainText("tok_rotated_999");
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { serverRoot: Element }).serverRoot.isConnected,
+      ),
+    ).toBe(true);
 
     await page.getByTestId("island-clipboard").getByRole("button", { name: "Copy" }).click();
     await expect(statusLine).toHaveText("status: copied");

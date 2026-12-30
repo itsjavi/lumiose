@@ -3,7 +3,7 @@
  * input or value beside the copy trigger, hides the trigger until `<lu-clipboard>` upgrades (so
  * without JS a readonly `Clipboard.Input` stays selectable with no dead button), swaps
  * `Clipboard.Indicator` states in place with zero layout shift, and visually hides the
- * auto-injected live-announcement region while keeping it in the accessibility tree. Sits in
+ * `[data-live]` announcement region while keeping it in the accessibility tree. Sits in
  * `@layer lu.core`, so any app CSS wins.
  */
 @layer lu.core, lu.theme;

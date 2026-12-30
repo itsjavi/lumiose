@@ -293,11 +293,20 @@ export class ClipboardElement extends HTMLElement {
       (child): child is HTMLSpanElement =>
         child instanceof HTMLSpanElement && child.hasAttribute("data-live"),
     );
+    // Clipboard.Root renders [data-live]; removing it before an island hydrates would break the
+    // hydration, so an explicit Clipboard.Status only takes its role away.
     if (explicit) {
-      existingLive?.remove();
+      if (existingLive) {
+        existingLive.removeAttribute("role");
+        if (existingLive.textContent !== "") existingLive.textContent = "";
+      }
       return explicit.hasAttribute("data-auto-status") ? explicit : null;
     }
-    if (existingLive) return existingLive;
+    if (existingLive) {
+      if (existingLive.getAttribute("role") !== "status")
+        existingLive.setAttribute("role", "status");
+      return existingLive;
+    }
     const live = document.createElement("span");
     live.setAttribute("role", "status");
     live.setAttribute("data-live", "");

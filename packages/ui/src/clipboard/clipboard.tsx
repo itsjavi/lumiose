@@ -182,6 +182,9 @@ function Root({
         })}
       >
         {children}
+        {/* Rendered here, not injected on upgrade: a node the server did not render breaks the
+        hydration of an island holding the Clipboard. Inert when there is a Clipboard.Status. */}
+        <span role="status" data-live="" />
       </lu-clipboard>
     </ClipboardContext>
   );

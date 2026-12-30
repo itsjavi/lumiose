@@ -164,7 +164,7 @@ describe("Clipboard client script", () => {
       events.push((event as CustomEvent<ClipboardStatusChangeDetail>).detail);
     });
 
-    // Explicit Clipboard.Status suppresses auto-injected [data-live].
+    // An explicit Clipboard.Status replaces the [data-live] region.
     expect(host.querySelector("[data-live]")).toBeNull();
 
     trigger.click();
@@ -206,5 +206,36 @@ describe("Clipboard client script", () => {
     `);
     expect(host.trigger!.getAttribute("aria-label")).toBe("Copier");
     expect(host.querySelector("label")!.hasAttribute("for")).toBe(false);
+  });
+
+  // Clipboard.Root renders [data-live]: adding or removing a node before an island hydrates would
+  // break the hydration (LUM4006).
+  it("announces through the server-rendered [data-live] without adding a node", async () => {
+    const host = await mount(`
+      <lu-clipboard value="token"><button type="button" data-trigger></button><span role="status" data-live></span></lu-clipboard>
+    `);
+    const live = host.querySelector<HTMLElement>("[data-live]")!;
+    expect(host.children).toHaveLength(2);
+
+    host.trigger!.click();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(host.querySelectorAll("[data-live]")).toHaveLength(1);
+    expect(live.textContent).toBe("Copied");
+  });
+
+  it("keeps the server-rendered [data-live] but takes its role away when there is a Clipboard.Status", async () => {
+    const host = await mount(`
+      <lu-clipboard value="token"><button type="button" data-trigger></button><span role="status" data-status data-auto-status></span><span role="status" data-live></span></lu-clipboard>
+    `);
+    const live = host.querySelector<HTMLElement>("[data-live]")!;
+    expect(live.isConnected).toBe(true);
+    expect(live.hasAttribute("role")).toBe(false);
+
+    host.trigger!.click();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(live.textContent).toBe("");
+    expect(host.querySelector("[data-status]")!.textContent).toBe("Copied");
   });
 });
