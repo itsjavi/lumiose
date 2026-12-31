@@ -1,6 +1,6 @@
 # Field
 
-> A form field: a label, a native control, a description and its errors, wired with `for`, `aria-describedby` and `aria-invalid`, after Base UI's Field. Validation is the browser's constraint validation (`required`, `type`, `pattern`, `minlength`…); a 2.05 kB script shows it in the field's Error parts at the right time, instead of the browser's bubble, and focuses the first invalid field on submit. A Form's server errors render in the HTML, so they work without JavaScript. In an island, `validate` adds checks of your own, async ones included, and `Field.Validity` renders from the field's validity.
+> A form field: a label, a description, a native control and its errors, wired with `for`, `aria-describedby` and `aria-invalid`, after Base UI's Field. Validation is the browser's constraint validation (`required`, `type`, `pattern`, `minlength`…); a 2.05 kB script shows it in the field's Error parts at the right time, instead of the browser's bubble, and focuses the first invalid field on submit. A Form's server errors render in the HTML, so they work without JavaScript. In an island, `validate` adds checks of your own, async ones included, and `Field.Validity` renders from the field's validity.
 
 ```ts
 import { Field } from "@lumiose/ui"; // or "@lumiose/ui/field"
@@ -13,8 +13,8 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 ```tsx
 <Field.Root>
   <Field.Label />
-  <Field.Control />
   <Field.Description />
+  <Field.Control />
   <Field.Error />
   <Field.Validity />
 </Field.Root>
@@ -23,9 +23,9 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | Part          | Renders                                                                                                                                      |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Root`        | `<lu-field>`, a block around the other parts, with `validation-mode`.                                                                        |
-| `Label`       | `<label for="…">`, pointing at the control.                                                                                                  |
-| `Control`     | `<input>`: [Input](input.md), with its own or a generated `id`, plus the field's `name`, `aria-describedby` and `aria-invalid`.              |
+| `Label`       | `<label>` with `for` pointing at the control. A radio or checkbox group gets a label without `for`.                                          |
 | `Description` | `<p>` that describes the control; several get ids of their own, and the control is described by each.                                        |
+| `Control`     | `<input>`: [Input](input.md), with its own or a generated `id`, plus the field's `name`, `aria-describedby` and `aria-invalid`.              |
 | `Error`       | `<output hidden>`: without children, the field's message (`for` the control); with children, your message. Shown while the field is invalid. |
 | `Validity`    | No element: what its function child returns for the field's validity, in an island.                                                          |
 
@@ -33,9 +33,9 @@ Instead of `Field.Control`, a field can hold a [Checkbox](checkbox.md), a [Switc
 [Select](select.md), a [Radio Group](radio-group.md), a [Checkbox Group](checkbox-group.md), a
 [Combobox](combobox.md), an [Autocomplete](autocomplete.md), a [Number Field](number-field.md) or a
 [Slider](slider.md): they take the field's wiring the same way (a Combobox and an Autocomplete
-through their input). A Radio Group or Checkbox Group takes it as a group: `Field.Label` names the
-group (`aria-labelledby`, as there is no single radio or checkbox for its `for`), and the group,
-not each control, gets `aria-describedby` and `aria-invalid`.
+through their input). Put `Field.Label` before a Radio Group or Checkbox Group so the group
+can use it as its name through `aria-labelledby` in the server HTML. The label has no `for`
+because it names the whole group. The group gets `aria-describedby` and `aria-invalid`.
 
 ## API
 
@@ -127,6 +127,7 @@ export function EmailField() {
     <form method="post">
       <Field.Root name="email" validationMode="onBlur" class="lu-field">
         <Field.Label>Email</Field.Label>
+        <Field.Description>We never share it.</Field.Description>
         <Field.Control
           id="invite-email"
           type="email"
@@ -134,7 +135,6 @@ export function EmailField() {
           autocomplete="email"
           class="lu-input"
         />
-        <Field.Description>We never share it.</Field.Description>
         <Field.Error match="valueMissing">Enter your email.</Field.Error>
         <Field.Error match="typeMismatch">Enter an email like ada@example.com.</Field.Error>
       </Field.Root>
@@ -204,10 +204,12 @@ export function HandleField() {
 
 ## Styling
 
-**With the default theme**, put `lu-field` on `Root` and `lu-input` on the control: the parts
-stack with a small gap, the label is medium weight, the description muted, the errors
-full-strength text in a medium weight, and an invalid control gets an edge twice as thick. Neither
-is red: set `--lu-destructive` for a colour, one that keeps 4.5:1 on the page in light and dark.
+**With the default theme**, put `lu-field` on `Root` and `lu-input` on the control. The parts
+stack in document order with a small gap. Put each `Field.Description` between the label and
+the control so it works without JavaScript. The label is medium weight, descriptions are
+muted, errors use full-strength text in a medium weight, and an invalid control gets an edge
+twice as thick. To give errors and invalid controls a colour, set `--lu-destructive` to one
+that keeps 4.5:1 contrast on the page in light and dark.
 
 **With your own CSS**, style the parts through `class` and state:
 
@@ -258,12 +260,13 @@ reports the first problem in its own bubble, and the form submits when everythin
 errors from a Form render in the HTML, visible and linked with `aria-describedby` and
 `aria-invalid`.
 
-Two limits of the server HTML, which the script corrects once it runs (decision-62): the server
-writes the control's attributes before it renders the parts after it, so a Description below the
-control is linked only by the script, and an invalid field's control points `aria-describedby` at
-the message Error's id (`Field.Error` without children or `match`) even when the field only has
-Errors with children or a `match`. Give a field that must read well without JavaScript a message
-Error, and its Descriptions before the control.
+**Without JavaScript, only descriptions before the control are linked.** Put every
+`Field.Description` before the control so the server can include its id in `aria-describedby`.
+The script links any later descriptions when it runs.
+
+For server errors, include a `Field.Error` without children or `match`. An invalid control's
+`aria-describedby` points at that message in the server HTML, even if the field only has
+errors with children or a `match`. The script updates the references to the errors it shows.
 
 A page that renders a `Field` loads a 2.05 kB (brotli) script once, without the Lumiose runtime; an
 island loads the same module. On a submit attempt (a submit button, Enter in a field, `requestSubmit()` or
@@ -273,9 +276,9 @@ browser's message, or one your `validate` set), with the timing above, and focus
 invalid control, with no bubble on a later control outside a field. A form action's errors move
 focus to the first field that shows one, when the page renders back (unless an `autofocus` element
 has it) and when an island's errors arrive. It also keeps `aria-invalid` and
-`aria-describedby` current (a description rendered after the control is linked once the script
-runs), and hides server errors once the value changes. When an async `validate` settles, Field.Root
-fires `validitychange` (not bubbling) on the control, and the script shows the new verdict. When a
+`aria-describedby` current and hides server errors once the value changes. When an async
+`validate` settles, Field.Root fires `validitychange` (not bubbling) on the control, and the
+script shows the new verdict. When a
 form action's errors arrive in an island, Field.Root fires it on `<lu-field>` with the messages
 (`detail.errors`), and the script shows them as the server's, even when they repeat.
 

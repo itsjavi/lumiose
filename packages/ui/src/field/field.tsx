@@ -569,8 +569,8 @@ function ErrorPart({ match, children, ...rest }: FieldErrorProps) {
  * @example
  * <Field.Root name="email">
  *   <Field.Label>Email</Field.Label>
- *   <Field.Control type="email" required />
  *   <Field.Description>We never share it.</Field.Description>
+ *   <Field.Control type="email" required />
  *   <Field.Error />
  * </Field.Root>
  */
