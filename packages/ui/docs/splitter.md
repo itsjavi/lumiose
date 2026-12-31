@@ -139,7 +139,9 @@ selection on resize triggers, and sets `col-resize` / `row-resize` cursors.
 | Enter                              | Toggles collapse on the adjacent collapsible panel (preferring the preceding panel).  |
 | Space / Enter (on CollapseTrigger) | Toggles the targeted panel between collapsed and its last expanded size.              |
 
-Dragging is always paired with keyboard resizing (WCAG 2.5.7).
+Dragging is paired with keyboard resizing. WCAG 2.5.7 also asks for a single-pointer alternative
+to dragging, which Splitter does not have: an app that needs one provides it, such as buttons that
+set `sizes` ([Accessibility](accessibility.md#known-gaps)).
 
 ## Without JavaScript
 

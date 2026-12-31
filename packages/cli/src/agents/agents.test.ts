@@ -207,6 +207,10 @@ describe("agent files", () => {
       "values={failed?.values}",
       '"Without JavaScript"',
       "Ids section",
+      // TASK-655: a target, how it is tested, and where the coverage matrix is (decision-98).
+      "targets WCAG 2.2 AA",
+      "axe",
+      "ui/accessibility",
     ]) {
       expect(content[UI_SKILL_FILE], topic).toContain(topic);
     }

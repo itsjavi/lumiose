@@ -310,7 +310,9 @@ Don't add per-component CSS imports by guessing: not every component has one (th
 
 ## 8. Keep it accessible
 
-@lumiose/ui targets WCAG 2.2 AA when its components are used as documented. Keep it that way:
+@lumiose/ui targets WCAG 2.2 AA when its components are used as documented. It is tested with axe
+and the keyboard in Chromium, and in Playwright's Firefox and WebKit, not yet with screen readers;
+\`ui/accessibility\` lists what is tested and the known gaps. Your part:
 
 - A dialog needs a name: a \`Dialog.Title\`, or an \`aria-label\` on \`Dialog.Popup\`. Use
   \`role="alertdialog"\` on \`Dialog.Root\` for a confirmation that needs an answer.

@@ -168,7 +168,7 @@ Passing your own children to `Combobox.Trigger`, `Combobox.Clear`, `NavigationMe
 
 ### Contrast
 
-The theme meets WCAG 2.2 AA in light and dark, in every state:
+The theme's colours meet WCAG 2.2 AA's contrast minimums in light and dark, in every state:
 
 | Pair                                                       | Light  | Dark   | Needs |
 | ---------------------------------------------------------- | ------ | ------ | ----- |

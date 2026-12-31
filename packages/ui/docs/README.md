@@ -46,12 +46,13 @@ Anatomy, API, Example, Styling, Keyboard and focus, Without JavaScript, Browser 
   elements report changes with lowercase DOM events, like native ones: `openchange`,
   `checkedchange` and `change`. The callbacks run inside `batch()`, as event handlers do: what
   they write renders together, and the DOM is current as soon as the event returns.
-- **Keyboard contracts.** Every component follows its WAI-ARIA Authoring Practices pattern, and
-  its end-to-end tests check the keyboard paths.
-- **WCAG 2.2 AA.** Every component meets it: the components own semantics, keyboard and
-  behaviour, and the default theme owns the visual criteria (contrast, non-text contrast, focus
-  visible, target size). Each component's end-to-end tests run axe with the WCAG A and AA rules,
-  closed and open, in light and dark, and check reflow at 320 CSS pixels and text spacing.
+- **Keyboard contracts.** Each component follows its WAI-ARIA Authoring Practices pattern, and
+  its end-to-end tests check the keys in its Keyboard and focus table.
+- **A WCAG 2.2 AA target.** The components own semantics, keyboard and behaviour, and the default
+  theme owns the visual criteria (contrast, non-text contrast, focus visible, target size). They
+  are tested with axe and the keyboard in Chromium, and in Playwright's Firefox and WebKit when the
+  UI changes; no screen-reader pass is recorded yet. [Accessibility](accessibility.md) has the
+  dated coverage matrix and the known gaps.
 
 This is the approach of [Timeless](https://timeless.build), ported to Lumiose.
 
