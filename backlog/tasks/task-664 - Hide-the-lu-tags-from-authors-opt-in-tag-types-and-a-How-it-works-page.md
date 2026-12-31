@@ -4,9 +4,9 @@ title: 'Hide the lu-* tags from authors: opt-in tag types and a How it works pag
 status: To Do
 assignee: []
 created_date: '2026-12-30T23:36:24Z'
-updated_date: '2026-12-30T23:38:44Z'
+updated_date: '2026-12-31T00:09:40Z'
 field_updated_at:
-  content: '2026-12-30T23:38:44.932Z'
+  content: '2026-12-31T00:09:40.919Z'
 labels:
   - ui
   - dx
@@ -48,4 +48,8 @@ decision-94. Importing @lumiose/ui adds 29 `lu-*` tags to JSX autocomplete throu
 Asked 2026-12-30T23:37:47Z
 
 > Name of the opt-in entry for the `lu-*` JSX tag types (decision-94), used when driving the elements from other frameworks. Suggested: `@lumiose/ui/elements`, imported for its types only (`import type {} from "@lumiose/ui/elements"` or a `types` entry in tsconfig).
+
+Answered 2026-12-31T00:09:40Z
+
+> User, 2026-12-30: `@lumiose/ui/elements`.
 <!-- SECTION:QUESTIONS:END -->

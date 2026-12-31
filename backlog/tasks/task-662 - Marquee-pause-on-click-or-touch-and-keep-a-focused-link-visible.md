@@ -4,9 +4,9 @@ title: 'Marquee: pause on click or touch, and keep a focused link visible'
 status: To Do
 assignee: []
 created_date: '2026-12-30T23:36:17Z'
-updated_date: '2026-12-30T23:38:43Z'
+updated_date: '2026-12-31T00:09:40Z'
 field_updated_at:
-  content: '2026-12-30T23:38:43.654Z'
+  content: '2026-12-31T00:09:40.455Z'
 labels:
   - ui
   - a11y
@@ -52,4 +52,8 @@ Asked 2026-12-30T23:37:47Z
 >
 > 1. **Name.** Marquee already has `pauseOnInteraction`, which pauses while hover or focus lasts. Options: a new boolean `pauseOnClick` (the suggestion in the decision), or widening the existing prop, e.g. `pauseOnInteraction="click"` meaning hover, focus and click/touch. Suggested: `pauseOnClick`, since it reads on its own and leaves the existing prop as is.
 > 2. **Keyboard users.** A click or touch pause doesn't reach the keyboard, and WCAG 2.2.2 needs a pause keyboard users can use too. Suggested: when the option is on, the strip takes one tab stop (named after the strip, e.g. "News, paused" / "News, playing") and Enter or Space toggles the pause; links inside keep their own tab stops.
+
+Answered 2026-12-31T00:09:40Z
+
+> User, 2026-12-30: name it `pauseOnClick` (a new boolean; `pauseOnInteraction` stays as is). Keyboard users get a Pause/Play button that Marquee renders visually hidden until it receives keyboard focus, like a skip link; an author's own `Marquee.Toggle` replaces it.
 <!-- SECTION:QUESTIONS:END -->

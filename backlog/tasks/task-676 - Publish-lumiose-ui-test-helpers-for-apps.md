@@ -4,9 +4,9 @@ title: Publish @lumiose/ui test helpers for apps
 status: To Do
 assignee: []
 created_date: '2026-12-30T23:36:53Z'
-updated_date: '2026-12-30T23:38:52Z'
+updated_date: '2026-12-31T00:09:42Z'
 field_updated_at:
-  content: '2026-12-30T23:38:52.536Z'
+  content: '2026-12-31T00:09:42.784Z'
 labels:
   - ui
   - test
@@ -39,3 +39,17 @@ decision-105. Apps get no testing help. The internal helpers in examples/ui-e2e/
 - [ ] #3 The accessibility checks use the same axe rules as the internal suite
 - [ ] #4 A docs page covers the helpers and the skill links it
 <!-- AC:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-31T00:09:42Z
+
+> How should the app test helpers ship, and in what style?
+
+Answered 2026-12-31T00:09:42Z
+
+> User, 2026-12-30: an `@lumiose/ui/testing` entry of the package, with Playwright as an optional peer dependency. Plain async functions that take Playwright locators, e.g. `openMenu(locator)`, `chooseOption(locator, "Spain")`, `expectAccessible(page)`.
+<!-- SECTION:QUESTIONS:END -->

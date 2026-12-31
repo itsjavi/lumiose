@@ -4,9 +4,9 @@ title: 'lumiose check: flag @lumiose/ui parts passed into an island'
 status: To Do
 assignee: []
 created_date: '2026-12-30T23:36:48Z'
-updated_date: '2026-12-30T23:38:51Z'
+updated_date: '2026-12-31T00:09:43Z'
 field_updated_at:
-  content: '2026-12-30T23:38:51.198Z'
+  content: '2026-12-31T00:09:43.715Z'
 labels:
   - ui
   - diagnostics
@@ -37,3 +37,27 @@ A page that passes `<Menu.Item>` or `<Tabs.Tab>` as children or props to an isla
 - [ ] #2 The message tells the author to pass data and render the Root and its parts inside the island
 - [ ] #3 The diagnostic's code and message are approved on this task before it ships
 <!-- AC:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-31T00:09:43Z
+
+> Approve the diagnostic code, severity and message?
+
+Answered 2026-12-31T00:09:43Z
+
+> User, 2026-12-30: approved. Error `LUM4012`, title "Part passed into an island outside its Root":
+>
+> ```
+> error LUM4012: <Menu.Item> is passed into the island
+> <ActionsMenu client:load>, so it renders in the page,
+> outside the <Menu.Root> that the island renders.
+>
+> help: pass the items to the island as data, and render
+> <Menu.Root> and its parts inside the island.
+> docs: lumiose explain LUM4012
+> ```
+<!-- SECTION:QUESTIONS:END -->

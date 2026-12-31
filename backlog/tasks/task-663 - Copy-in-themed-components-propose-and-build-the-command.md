@@ -4,9 +4,9 @@ title: 'Copy-in themed components: propose and build the command'
 status: To Do
 assignee: []
 created_date: '2026-12-30T23:36:19Z'
-updated_date: '2026-12-30T23:38:44Z'
+updated_date: '2026-12-31T00:11:49Z'
 field_updated_at:
-  content: '2026-12-30T23:38:44.298Z'
+  content: '2026-12-31T00:11:49.049Z'
 labels:
   - ui
   - dx
@@ -42,3 +42,33 @@ decision-93: primitives stay headless, and the opt-in default theme ships as the
 - [ ] #4 TASK-545 is answered by the approved design
 - [ ] #5 The UI docs, the examples and `create-lumiose --ui` use the themed components
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-31T00:11:49Z
+
+---
+
+User suggestion, 2026-12-30: host our own component registry on lumiose.dev, served by apps/web. The proposal should cover it: each themed component as a registry item (wrapper TSX and its CSS, `@lumiose/ui` as a dependency, the shared tokens file as a registry dependency), served as static JSON (for example `/r/<name>.json`) built from the package's per-component sources. `lumiose ui add` reads the same items, and the format should stay compatible with the shadcn CLI's registry items where that costs little, so `npx shadcn add https://lumiose.dev/r/<name>.json` also works. The proposal checks the current shadcn registry schema and notes where it assumes Tailwind (`cssVars`) or React aliases.
+
+---
+<!-- COMMENTS:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-31T00:09:41Z
+
+> What should the copy-in command look like, where does it write, does it copy the CSS, and what does the rendered HTML carry for variants?
+
+Answered 2026-12-31T00:09:41Z
+
+> User, 2026-12-30:
+> - Command: `lumiose ui add <names>` (and `--all`), under a `ui` group that leaves room for later commands such as a diff.
+> - Location: `src/components/ui/`, changeable with `--dir` and remembered in the project's config.
+> - CSS: copy each component's theme CSS next to its wrapper, plus one shared tokens file, so the app owns the whole look and pages ship only the theme CSS of the components they add (settles TASK-545). The package keeps building `themes/default.css` from the same per-component files.
+> - Variants: themed components take a typed `variant` and render `data-variant`, as today; authors never write `data-variant`.
+<!-- SECTION:QUESTIONS:END -->
