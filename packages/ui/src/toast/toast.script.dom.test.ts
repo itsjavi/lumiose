@@ -72,6 +72,9 @@ it("moves focus to the next toast when a toast is closed via keyboard focus", as
   origin.focus();
   c1.focus();
   c1.dispatchEvent(new FocusEvent("focusin", { bubbles: true, relatedTarget: origin }));
+  // Browsers may fire focusout(relatedTarget: null) synchronously during toast removal before the
+  // MutationObserver microtask runs #removed.
+  c1.dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: null }));
   t1.remove();
   await Promise.resolve();
   expect(document.activeElement).toBe(c2);

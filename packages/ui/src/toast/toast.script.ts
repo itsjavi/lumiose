@@ -78,6 +78,8 @@ export class LuToastViewport extends HTMLElement {
   #focused = false;
   #previous: HTMLElement | null = null;
   #focusedToast: HTMLElement | null = null;
+  /** Whether `#focusedToast` held keyboard (`:focus-visible`) focus; survives `focusout(null)` on removal. */
+  #focusedByKeyboard = false;
   #swipe: Swipe | undefined;
   #observer: MutationObserver | undefined;
   /** Where the viewport belongs while a modal dialog holds it. */
@@ -246,13 +248,15 @@ export class LuToastViewport extends HTMLElement {
   #removed(toast: HTMLElement) {
     this.#stop(toast);
     if (this.#focusedToast !== toast) return;
+    const keyboard = this.#focusedByKeyboard;
     this.#focusedToast = null;
-    const next = this.#focused
+    this.#focusedByKeyboard = false;
+    const next = keyboard
       ? this.toasts.find((each) => !each.hidden && !this.#closing.has(each))
       : undefined;
     const target = next?.querySelector<HTMLElement>(CONTROLS) ?? this.#previous;
     if (target?.isConnected) target.focus({ preventScroll: true });
-    else if (this.#focused && this.active) this.focus({ preventScroll: true });
+    else if (keyboard && this.active) this.focus({ preventScroll: true });
     // Removing the focused element fires no `focusout` in every browser.
     const active = document.activeElement;
     this.#focused = this.contains(active) && active!.matches(":focus-visible");
@@ -337,8 +341,10 @@ export class LuToastViewport extends HTMLElement {
     // Where focus came from, to return to when the toasts it went to are gone.
     const from = event.relatedTarget;
     if (from instanceof HTMLElement && !this.contains(from)) this.#previous = from;
-    this.#focused = (event.target as Element).matches(":focus-visible");
+    const visible = (event.target as Element).matches(":focus-visible");
+    this.#focused = visible;
     this.#focusedToast = this.#toastOf(event.target) ?? null;
+    this.#focusedByKeyboard = visible;
     this.syncTimers();
   };
 
@@ -346,7 +352,10 @@ export class LuToastViewport extends HTMLElement {
     if (this.contains(event.relatedTarget as Node | null)) return;
     this.#focused = false;
     // A toast that leaves takes focus with it: `#removed` moves focus on, so keep track of it.
-    if (event.relatedTarget !== null) this.#focusedToast = null;
+    if (event.relatedTarget !== null) {
+      this.#focusedToast = null;
+      this.#focusedByKeyboard = false;
+    }
     this.syncTimers();
   };
 

@@ -42,6 +42,8 @@ import { anchoring, place } from "../placement/place.ts";
 /** The last press, until a key is pressed: what an opening came from. */
 let press: PointerEvent | undefined;
 const openers = new WeakMap<HTMLElement, HTMLElement>();
+/** Trigger clicked just before `beforetoggle`, cleared on the next microtask if click was cancelled. */
+let clickedTrigger: { popup: HTMLElement; trigger: HTMLElement } | undefined;
 /** The popovers that held focus as they started to close. */
 const holding = new WeakSet<HTMLElement>();
 /** The open popovers that the fallback placement follows on scroll and resize. */
@@ -138,7 +140,10 @@ on("click", (event) => {
   if (!isPopover(popup) || trigger!.matches("[popovertargetaction=hide]")) return;
   if (!popup.matches(":popover-open")) {
     popup.popover = "manual";
-    openers.set(popup, trigger!);
+    clickedTrigger = { popup, trigger: trigger! };
+    queueMicrotask(() => {
+      if (clickedTrigger?.popup === popup) clickedTrigger = undefined;
+    });
   } else if (hovered(popup)) {
     event.preventDefault();
     openers.set(popup, trigger!);
@@ -201,12 +206,14 @@ on("beforetoggle", (event) => {
       }),
     );
   }
-  if (!openers.has(popup)) {
-    const active = document.activeElement;
-    const pressed = press && (press.target as Element).closest?.<HTMLElement>("[popovertarget]");
-    const opener = active instanceof HTMLElement && active !== document.body ? active : pressed;
-    if (opener) openers.set(popup, opener);
-  }
+  const clicked = clickedTrigger?.popup === popup ? clickedTrigger.trigger : undefined;
+  if (clicked) clickedTrigger = undefined;
+  const active = document.activeElement;
+  const pressed = press && (press.target as Element).closest?.<HTMLElement>("[popovertarget]");
+  const opener =
+    clicked ?? (active instanceof HTMLElement && active !== document.body ? active : pressed);
+  if (opener) openers.set(popup, opener);
+  else openers.delete(popup);
   // Placed in the frame it first paints in, once it can be measured (`toggle` may come later).
   if (!anchoring) {
     requestAnimationFrame(() => {
@@ -241,12 +248,13 @@ on("toggle", (event) => {
   const held = holding.has(popup);
   holding.delete(popup);
   hover?.forget(popup);
+  const returnTo = anchor(popup);
+  openers.delete(popup);
   // A hover opened it and focus was elsewhere: closing it moves no focus.
   if (wasHovered && !held) return;
   const active = document.activeElement;
   if (active && active !== document.body && !popup.contains(active)) return;
-  anchor(popup)?.focus({ preventScroll: true });
-  openers.delete(popup);
+  returnTo?.focus({ preventScroll: true });
 });
 
 if (!anchoring) {

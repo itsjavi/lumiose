@@ -278,9 +278,11 @@ on("toggle", (event) => {
   if (!trigger && opener) {
     const popover = opener.closest<HTMLElement>("[popover]");
     if (popover && popover.id !== "" && !isPopoverOpen(popover)) {
-      trigger = [...document.querySelectorAll<HTMLElement>("[popovertarget]")].find(
-        (each) => each.getAttribute("popovertarget") === popover.id && isVisible(each),
-      );
+      trigger = [
+        ...document.querySelectorAll<HTMLElement>(
+          "[popovertarget]:not([popovertargetaction=hide])",
+        ),
+      ].find((each) => each.getAttribute("popovertarget") === popover.id && isVisible(each));
     }
   }
   trigger ??= [
