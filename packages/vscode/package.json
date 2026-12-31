@@ -40,7 +40,7 @@
     "@vscode/vsce": "^4.1.1",
     "ovsx": "^1.5.0",
     "rolldown": "^1.6.0",
-    "tm-grammars": "^1.34.2",
+    "tm-grammars": "^1.34.7",
     "vscode-languageclient": "^12.0.0",
     "vscode-oniguruma": "^2.0.1",
     "vscode-textmate": "^9.4.1"
