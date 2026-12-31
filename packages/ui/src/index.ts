@@ -91,7 +91,7 @@ export type { ValidationMode } from "./field/context.ts";
 export { Fieldset } from "./fieldset/fieldset.tsx";
 export type { FieldsetLegendProps, FieldsetRootProps } from "./fieldset/fieldset.tsx";
 export { Form } from "./form/form.tsx";
-export type { FormProps } from "./form/form.tsx";
+export type { FormProps, FormValues } from "./form/form.tsx";
 export type { FormErrors } from "./field/context.ts";
 export { Input } from "./input/input.tsx";
 export type { InputProps } from "./input/input.tsx";
