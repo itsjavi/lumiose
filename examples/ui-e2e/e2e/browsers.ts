@@ -34,3 +34,14 @@ export function dragPath(
     dy: clamp(y + dy, viewport.height) - y,
   };
 }
+
+/**
+ * The keys that move focus to the next (`"Tab"`) or previous (`"Shift+Tab"`) link or button. WebKit
+ * on macOS follows Safari's default, where Tab stops only at text fields and Option-Tab reaches
+ * every control; WebKit on Linux, as in CI, stops at every control with Tab.
+ */
+export function tabTo(page: Page, key: "Tab" | "Shift+Tab" = "Tab"): string {
+  const webkitMac =
+    page.context().browser()?.browserType().name() === "webkit" && process.platform === "darwin";
+  return webkitMac ? key.replace("Tab", "Alt+Tab") : key;
+}

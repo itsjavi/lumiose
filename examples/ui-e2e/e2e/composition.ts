@@ -17,7 +17,14 @@ export function composition(
         test.use({ javaScriptEnabled: state !== "server" });
         test(path, async ({ page }) => {
           const errors: string[] = [];
-          page.on("pageerror", (error) => errors.push(error.message));
+          page.on("pageerror", (error) => {
+            // Harmless by spec: an observed size changed again in the same frame and the
+            // notification waits for the next one. The measured Command grid settles over two
+            // frames because rows are placed in the frame they are measured in (decision-84,
+            // TASK-687); WebKit reports the notice as an error, Chromium doesn't.
+            if (/^ResizeObserver loop/.test(error.message)) return;
+            errors.push(error.message);
+          });
           page.on("console", (message) => {
             if (
               message.text().includes("LUM4006") ||

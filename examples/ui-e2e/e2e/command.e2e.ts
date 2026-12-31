@@ -1,6 +1,7 @@
 // Command (TASK-634): inline filtering, keywords, groups, popover mode, Dialog composition,
 // keyboard navigation, RTL, forced-colors, 320px reflow, and WCAG 2.2 AA axe checks.
 import { expect, test } from "@playwright/test";
+import { tabTo } from "./browsers.ts";
 import { axe, clipped, focusFill, SCHEMES, TEXT_SPACING } from "./a11y.ts";
 import { composition, entries } from "./composition.ts";
 
@@ -17,9 +18,9 @@ test.describe("without JavaScript", () => {
       expect(page.url()).toBe(url);
     }
     await page.getByRole("combobox", { name: "Filter commands" }).focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabTo(page));
     await expect(page.getByRole("option", { name: "Dialog fixture" })).toBeFocused();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabTo(page));
     await expect(page.getByRole("option", { name: "Combobox fixture" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/combobox$/);
@@ -43,7 +44,7 @@ test.describe("inline and popover modes", () => {
     await page.goto("/command");
     const input = page.getByRole("combobox", { name: "Filter commands" });
     await input.focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabTo(page));
     await expect(page.getByRole("button", { name: "Actions…" })).toBeFocused();
     await input.focus();
     await page.keyboard.press("ArrowDown");
@@ -202,9 +203,9 @@ composition("disabled links in a dialog palette", "/command/island", async (page
   await expect(page).toHaveURL(/\/command\/island$/);
   await input.focus();
   if (state === "server") {
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabTo(page));
     await expect(dialog.getByRole("option", { name: "Docs" })).toBeFocused();
-    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press(tabTo(page, "Shift+Tab"));
   } else {
     await page.keyboard.press("ArrowDown");
     const profile = dialog.getByRole("option", { name: "Profile", exact: true });
