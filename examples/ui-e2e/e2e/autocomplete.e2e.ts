@@ -313,10 +313,11 @@ test.describe("WCAG 2.2 AA with the default theme (doc-9 section 17)", () => {
     });
     await ready(page);
     await page.waitForLoadState("networkidle");
-    // With the modules the scripts share with others (the layer model, the fallback placement).
+    // Combobox shares its localized Remove label, layer model and placement fallback with other controls.
     expect(scripts.toSorted()).toEqual([
       expect.stringMatching(/\/combobox\.script-[\w-]+\.js$/),
       expect.stringMatching(/\/field\.script-[\w-]+\.js$/),
+      expect.stringMatching(/\/labels-[\w-]+\.js$/),
       expect.stringMatching(/\/layer-[\w-]+\.js$/),
       expect.stringMatching(/\/place-[\w-]+\.js$/),
     ]);
