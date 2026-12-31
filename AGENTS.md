@@ -25,6 +25,10 @@
   built binary.
 - TypeScript sources run through Node's type stripping, so keep them within `erasableSyntaxOnly`.
 - Pin Rust dependencies exactly, in `[workspace.dependencies]`.
+- Browser targets: framework code and the CSS build target use Baseline widely available.
+  `@lumiose/ui` may also use Baseline newly available features without a fallback, and uses
+  features outside Baseline (customizable `<select>`) only as progressive enhancement over the
+  native element (decision-108).
 
 `.github/CONTRIBUTING.md` covers the e2e suites, fuzzing, demos and releases.
 

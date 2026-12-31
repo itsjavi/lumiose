@@ -541,6 +541,11 @@ The browser code targets the browsers covered by
 feature is used only with a fallback (View Transitions and speculation rules are progressive: other
 browsers navigate normally).
 
+`@lumiose/ui` targets [Baseline newly available](https://web.dev/baseline): features in the
+current release of every major browser, such as popover and CSS anchor positioning, need no
+fallback there. A feature outside Baseline, such as customizable `<select>`, is an enhancement: the
+component works without it on the native element underneath.
+
 Production CSS is minified for Chrome and Edge 123, Firefox 124 and Safari 17.5 (Baseline widely
 available on 2026-10-01, with the Safari release that brought `light-dark()`), so syntax they all
 support, such as `:dir()`, nesting and `light-dark()`, stays as written. A `build.cssTarget` or

@@ -1316,6 +1316,14 @@ components outside that Base UI set. For table styling, use
 | [Virtual List](virtual-list.md#api)                          | Extra component. Supply a keyed row function and a fixed or measured size.                                       |
 | [Virtual Table](virtual-table.md#anatomy)                    | Extra component. Spacer rows reserve height around the visible rows in a native table.                           |
 
+## Browsers
+
+`@lumiose/ui` targets [Baseline newly available](https://web.dev/baseline) features, which the
+current release of every major browser supports, such as popover, invoker commands and CSS anchor
+positioning. A feature outside Baseline, such as customizable `<select>`, is an enhancement: the
+component works without it on the native element underneath. Each component page's browser
+support callout names what it relies on.
+
 ## Related
 
 - [UI components](README.md): the approach and the components.

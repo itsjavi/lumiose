@@ -1,13 +1,13 @@
 ---
 id: TASK-686
 title: Check popup placement where anchor positioning is only partly supported
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-30T23:37:17Z'
-updated_date: '2026-12-31T15:20:35Z'
+updated_date: '2026-12-31T22:17:00Z'
 field_updated_at:
-  status: '2026-12-31T13:54:14.439Z'
-  content: '2026-12-31T15:20:35.308Z'
+  status: '2026-12-31T22:17:00.255Z'
+  content: '2026-12-31T22:17:00.255Z'
 labels:
   - ui
   - css
@@ -31,6 +31,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T13:57:32Z'
     checked: {ac: [2]}
+  - at: '2026-12-31T22:17:00Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -41,8 +44,7 @@ packages/ui/src/placement/place.ts:15-36 turns the fallback on only when `anchor
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Placement is checked for clipping, zoom, transforms, scroll containers and right-to-left in engines with partial support
-- [x] #2 The fallback checks every anchor feature the CSS uses, or the gap is documented
+- [x] #1 The fallback checks every anchor feature the CSS uses, or the gap is documented
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -59,4 +61,12 @@ Chromium 153 and WebKit 26.6 accepted all tested anchor declarations. On the Pop
 On main: placement checks every anchor feature the placement and theme CSS use (not only anchor-name) before trusting CSS anchor positioning, keeps leftover CSS positioning from fighting the scripted fallback, and accounts for CSS zoom. Simulating missing position-try fallbacks reproduced 128 px clipping at the edge (159 px at 125% zoom); fixed within 1 px for edges, RTL, transformed triggers and scroll containers (33 Playwright cases). popover.md says it places popups with missing or partial support. AC #1 stays open: Chromium and WebKit support every feature used, and Firefox failed to launch ("Could not find profile folder"), so no naturally partial engine was tested. Screenshot: backlog/assets/task-686-popup-rtl-zoom.png.
 
 Linux WebKit applied 125% CSS zoom but did not expose currentCSSZoom. With position-try masked, the RTL popup extended 52 px below a 500 px viewport. Scripted placement now multiplies the computed zoom of the popup and its ancestors when that property is missing. A unit test covers nested zoom. The original WebKit placement test passed unchanged. In development and production the gap measured 4.5 px, the popup stayed in view and Escape closed it. Checked light and dark at 720 px and light at 390 px, with no console errors. The test still simulates partial anchor support. Screenshots in [light](../assets/task-686-webkit-zoom-light.png), [dark](../assets/task-686-webkit-zoom-dark.png) and [mobile](../assets/task-686-webkit-zoom-mobile.png).
+
+AC #1 (check placement in an engine with only partial anchor positioning) is removed as out of scope by the user's decision on 2026-12-31 (decision-108): @lumiose/ui targets Baseline newly available, every major engine now supports anchor positioning fully, and older engines with partial support are not a target. The placement fallback built here stays.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Placement checks every anchor feature the placement and theme CSS use before trusting CSS anchor positioning, keeps leftover CSS positioning from fighting the scripted fallback, and accounts for CSS zoom (also where currentCSSZoom is missing). Simulated partial support is covered by 33 Playwright cases and unit tests. Checking a naturally partial engine is out of scope under decision-108 (Baseline newly available), so that criterion was removed.
+<!-- SECTION:FINAL_SUMMARY:END -->
