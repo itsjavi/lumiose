@@ -1,3 +1,4 @@
+import { expectAccessible, openPopup } from "@lumiose/ui/testing";
 import { expect, test } from "@playwright/test";
 
 test("@lumiose/ui from a tarball renders, hydrates and loads its client script", async ({
@@ -21,8 +22,8 @@ test("@lumiose/ui from a tarball renders, hydrates and loads its client script",
 
   await page.goto("/ui");
   // Loads the client script: it marks a dialog with an open dialog inside it.
-  await page.getByRole("button", { name: "Settings" }).click();
-  const settings = page.getByRole("dialog", { name: "Settings" });
+  const settings = await openPopup(page.getByRole("button", { name: "Settings" }));
+  await expectAccessible(settings);
   await settings.getByRole("button", { name: "Advanced" }).click();
   await expect(page.getByRole("dialog", { name: "Advanced" })).toBeVisible();
   await expect(settings).toHaveAttribute("data-nested-dialog-open");

@@ -211,6 +211,11 @@ describe("agent files", () => {
       "targets WCAG 2.2 AA",
       "axe",
       "ui/accessibility",
+      "@lumiose/ui/testing",
+      "chooseOption",
+      "expectAccessible",
+      "npx lumiose docs ui/testing",
+      'docs_get("ui/testing")',
     ]) {
       expect(content[UI_SKILL_FILE], topic).toContain(topic);
     }

@@ -53,6 +53,11 @@ Open on 2026-12-31, found by reviews that the automated checks missed:
   keeps moving and can leave the strip. With `pauseOnClick={false}` and no `Marquee.Toggle`,
   nothing stops the motion for good.
 
+## Test your app
+
+[Testing](testing.md) shows how to use `expectAccessible` from `@lumiose/ui/testing`
+to run the same axe rules on a page or a single component in Playwright.
+
 ## Related
 
 - [Theming](theming.md#contrast): the default theme's contrast ratios.

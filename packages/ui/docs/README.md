@@ -9,7 +9,7 @@ table below lists them as they land.
 These pages ship in the package, in `node_modules/@lumiose/ui/docs`, so they match the installed
 version, and the Lumiose site renders them with a live demo of each example at
 [lumiose.dev/ui](https://lumiose.dev/ui/). Start with [Installation](installation.md),
-[Themed components](themed-components.md) and [Theming](theming.md). For coding agents, `llms.txt` indexes them and `llms-full.txt` holds them all.
+[Themed components](themed-components.md), [Theming](theming.md) and [Testing](testing.md). For coding agents, `llms.txt` indexes them and `llms-full.txt` holds them all.
 Run `lumiose docs ui` for the index or `lumiose docs dialog` for one page. With the MCP server,
 call `ui_components()` for export names, summaries and topics, then
 `ui_components({ name: "Dialog" })` for its imports, parts, props, events and styling hooks.

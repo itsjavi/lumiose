@@ -1,0 +1,9 @@
+{
+  "extends": ["../../tsconfig.base.json", "../../tsconfig.build.json"],
+  "compilerOptions": {
+    "rootDir": "src/testing",
+    "outDir": "dist/testing",
+    "types": ["node"]
+  },
+  "include": ["src/testing"]
+}

@@ -64,7 +64,11 @@ describe("tarballProblems", () => {
   it("accepts TypeScript exports of a package that ships its sources (@lumiose/ui)", () => {
     const ui = manifest({
       name: "@lumiose/ui",
-      exports: { ".": "./dist/index.ts", "./dialog": "./dist/dialog/dialog.tsx" },
+      exports: {
+        ".": "./dist/index.ts",
+        "./dialog": "./dist/dialog/dialog.tsx",
+        "./testing": { types: "./dist/testing/index.d.ts", default: "./dist/testing/index.js" },
+      },
       bin: {},
     });
     const files = [
@@ -73,8 +77,24 @@ describe("tarballProblems", () => {
       "package.json",
       "dist/index.ts",
       "dist/dialog/dialog.tsx",
+      "dist/testing/index.js",
+      "dist/testing/index.d.ts",
     ];
     assert.deepEqual(tarballProblems(ui, files), []);
+  });
+
+  it("requires compiled JavaScript and declarations for the UI test runner", () => {
+    for (const entry of [
+      undefined,
+      "./dist/index.ts",
+      { default: "./dist/index.js" },
+      { types: "./dist/index.d.ts", default: "./dist/index.ts" },
+    ]) {
+      const ui = manifest({ name: "@lumiose/ui", exports: { "./testing": entry }, bin: {} });
+      assert.deepEqual(tarballProblems(ui, [...FILES, "dist/index.ts"]), [
+        "export ./testing: Node needs JavaScript and declarations",
+      ]);
+    }
   });
 
   it("reports missing or TypeScript exports and bins", () => {

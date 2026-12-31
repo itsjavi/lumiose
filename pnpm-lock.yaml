@@ -1464,12 +1464,18 @@ importers:
 
   packages/ui:
     devDependencies:
+      '@axe-core/playwright':
+        specifier: 4.14.1
+        version: 4.14.1(playwright-core@1.63.0)
       '@lumiose/compiler':
         specifier: workspace:*
         version: link:../compiler
       '@lumiose/vite':
         specifier: workspace:*
         version: link:../vite
+      '@playwright/test':
+        specifier: 1.63.0
+        version: 1.63.0
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5

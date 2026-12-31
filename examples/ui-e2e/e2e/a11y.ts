@@ -3,8 +3,8 @@
 // criteria axe cannot make (target size, reflow, text spacing, focus visible).
 import AxeBuilder from "@axe-core/playwright";
 import { test, type Locator, type Page } from "@playwright/test";
+import { WCAG_AA_TAGS } from "@lumiose/ui/testing";
 
-export const WCAG_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 export const SCHEMES = ["light", "dark"] as const;
 
 interface AxeNode {
@@ -24,7 +24,7 @@ const why = (node: AxeNode) =>
  * "needs review" results are printed and added to the test's annotations, for a check by hand.
  */
 export async function axe(page: Page): Promise<string[]> {
-  const results = await new AxeBuilder({ page }).withTags(WCAG_AA).analyze();
+  const results = await new AxeBuilder({ page }).withTags([...WCAG_AA_TAGS]).analyze();
   const review = results.incomplete.flatMap((result) =>
     result.nodes.map((node) => `${result.id}: ${node.target.join(" ")}: ${why(node)}`),
   );

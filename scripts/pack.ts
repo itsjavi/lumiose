@@ -67,6 +67,9 @@ export const INDEPENDENT_PACKAGES: ReadonlySet<string> = new Set(["@lumiose/ui"]
  */
 export const SOURCE_PACKAGES: ReadonlySet<string> = new Set(["@lumiose/ui"]);
 
+// Even a source package must compile entries that run directly in Node.
+const NODE_ENTRIES: Record<string, string[]> = { "@lumiose/ui": ["./testing"] };
+
 /** Paths that must never be published. */
 const FORBIDDEN = [
   /^src\//,
@@ -113,6 +116,18 @@ export function tarballProblems(manifest: Manifest, files: string[]): string[] {
   }
   for (const file of files) {
     if (FORBIDDEN.some((pattern) => pattern.test(file))) problems.push(`ships ${file}`);
+  }
+  for (const key of NODE_ENTRIES[manifest.name] ?? []) {
+    const entry = manifest.exports?.[key];
+    if (
+      !entry ||
+      typeof entry !== "object" ||
+      !("default" in entry && typeof entry.default === "string" && entry.default.endsWith(".js")) ||
+      !("types" in entry && typeof entry.types === "string" && entry.types.endsWith(".d.ts")) ||
+      targets(entry).some((path) => !path.endsWith(".js") && !path.endsWith(".d.ts"))
+    ) {
+      problems.push(`export ${key}: Node needs JavaScript and declarations`);
+    }
   }
   const named = [
     ...targets(manifest.exports),
@@ -220,12 +235,6 @@ function pack(dir: string, out: string): Packed {
 /** The app files that use the packed @lumiose/ui, with their Playwright test (TASK-390). */
 const PACK_UI_FIXTURE = join(REPO, "scripts/fixtures/pack-ui");
 
-/** The Playwright version of the repository's browser tests, whose Chromium CI caches. */
-function playwrightVersion(): string {
-  const manifest = readManifest(join(REPO, "examples/ui-e2e"));
-  return manifest.devDependencies!["@playwright/test"]!;
-}
-
 /**
  * Creates an app with the packed create-lumiose --ui, adds a page that uses the packed @lumiose/ui,
  * checks and builds it with the packed packages, and runs its browser test in dev and build.
@@ -269,7 +278,10 @@ function smoke(packed: Packed[], out: string): void {
     for (const deps of [manifest.dependencies, manifest.devDependencies]) {
       for (const name of Object.keys(deps)) if (name in overrides) deps[name] = overrides[name]!;
     }
-    manifest.devDependencies["@playwright/test"] = playwrightVersion();
+    const peers = readManifest(join(REPO, "examples/ui-e2e")).devDependencies!;
+    for (const name of ["@playwright/test", "@axe-core/playwright"]) {
+      manifest.devDependencies[name] = peers[name]!;
+    }
     writeFileSync(join(app, "package.json"), JSON.stringify({ ...manifest, overrides }, null, 2));
     cpSync(PACK_UI_FIXTURE, app, { recursive: true });
     run("npm", NPM_INSTALL, app);

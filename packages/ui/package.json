@@ -117,6 +117,7 @@
     "./splitter.css": "./src/splitter/splitter.css",
     "./file-upload": "./src/file-upload/file-upload.tsx",
     "./file-upload.css": "./src/file-upload/file-upload.css",
+    "./testing": "./src/testing/index.ts",
     "./themes/default.css": "./src/themes/default.css",
     "./package.json": "./package.json"
   },
@@ -219,6 +220,10 @@
       "./splitter.css": "./dist/splitter/splitter.css",
       "./file-upload": "./dist/file-upload/file-upload.tsx",
       "./file-upload.css": "./dist/file-upload/file-upload.css",
+      "./testing": {
+        "types": "./dist/testing/index.d.ts",
+        "default": "./dist/testing/index.js"
+      },
       "./themes/default.css": "./dist/themes/default.css",
       "./package.json": "./package.json"
     }
@@ -235,14 +240,26 @@
     "prepack": "pnpm run build"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@lumiose/compiler": "workspace:*",
     "@lumiose/vite": "workspace:*",
+    "@playwright/test": "1.63.0",
     "@types/node": "^24.19.5",
     "happy-dom": "^21.0.4",
     "lumiose": "workspace:*",
     "vite": "^8.4.6"
   },
   "peerDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": ">=1.50.0 <2",
     "lumiose": "workspace:^"
+  },
+  "peerDependenciesMeta": {
+    "@axe-core/playwright": {
+      "optional": true
+    },
+    "@playwright/test": {
+      "optional": true
+    }
   }
 }

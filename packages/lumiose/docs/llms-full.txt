@@ -5924,6 +5924,9 @@ test("signs the guestbook", async ({ page }) => {
 > **Scope:** keep these tests to the flows that need a real browser and a server: navigation,
 > forms that post to actions, and the islands on them.
 
+For apps using `@lumiose/ui`, [Testing UI components](https://lumiose.dev/ui/testing/)
+covers the Playwright helpers for popups, options, forms and axe.
+
 ## API
 
 | API                                                     | Use                                                                |

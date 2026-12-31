@@ -328,7 +328,14 @@ and the keyboard in Chromium, and in Playwright's Firefox and WebKit, not yet wi
 - Keep a visible focus style (\`:focus-visible\`) and, when changing theme colours, a contrast of
   4.5:1 for text and 3:1 for borders and focus rings.
 
-## 9. Verify
+## 9. Test
+
+In Playwright tests, import helpers from \`@lumiose/ui/testing\` (experimental).
+Use \`waitForUpgrade\`, \`openPopup\`, \`openMenu\`, \`closePopup\`, \`chooseMenuItem\`, \`chooseOption\`,
+\`formData\`, \`fieldError\`, \`expectAccessible\` and \`WCAG_AA_TAGS\`. For keyboard actions and
+the optional axe peer, read \`npx lumiose docs ui/testing\` or \`docs_get("ui/testing")\`.
+
+## 10. Verify
 
 1. \`npx lumiose check --format json\`: the parts' props are typed; fix every error.
 2. Try it without JavaScript where the page is server-rendered: it should behave as the

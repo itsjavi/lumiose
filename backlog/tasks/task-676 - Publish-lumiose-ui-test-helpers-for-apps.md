@@ -1,13 +1,13 @@
 ---
 id: TASK-676
 title: Publish @lumiose/ui test helpers for apps
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-30T23:36:53Z'
-updated_date: '2026-12-31T13:22:38Z'
+updated_date: '2026-12-31T13:40:57Z'
 field_updated_at:
-  status: '2026-12-31T13:16:23.885Z'
-  content: '2026-12-31T13:22:38.296Z'
+  status: '2026-12-31T13:40:57.223Z'
+  content: '2026-12-31T13:40:57.223Z'
 labels:
   - ui
   - test
@@ -30,6 +30,11 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T13:22:38Z'
     checked: {ac: [1]}
+  - at: '2026-12-31T13:38:31Z'
+    checked: {ac: [2, 3, 4]}
+  - at: '2026-12-31T13:40:57Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -41,9 +46,9 @@ decision-105. Apps get no testing help. The internal helpers in examples/ui-e2e/
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 The entry or package name, its API and its test-runner dependency are approved on this task
-- [ ] #2 Helpers cover opening and choosing in Menu, Select, Combobox and Command, and checking names, focus and FormData
-- [ ] #3 The accessibility checks use the same axe rules as the internal suite
-- [ ] #4 A docs page covers the helpers and the skill links it
+- [x] #2 Helpers cover opening and choosing in Menu, Select, Combobox and Command, and checking names, focus and FormData
+- [x] #3 The accessibility checks use the same axe rules as the internal suite
+- [x] #4 A docs page covers the helpers and the skill links it
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -472,7 +477,21 @@ Checked against the `examples/ui-e2e` dev server, in Chromium with Playwright 1.
   - `expectAccessible` on /menu.
 - Not checked: Firefox and WebKit (only Chromium is installed here), the Playwright and axe lower
   bounds, the `box-shadow` focus rings, and the 2 helpers.
+
+Implemented the approved experimental @lumiose/ui/testing entry. The workspace uses the TypeScript sources. The tarball ships six JavaScript modules with declarations, because Node cannot strip types under node_modules. Playwright >=1.50.0 <2 and @axe-core/playwright ^4.10.0 are optional peers. Only expectAccessible imports axe. The fixture shares WCAG_AA_TAGS. The new guide is available through lumiose docs ui/testing and the lumiose-ui skill. The component catalog stayed unchanged.
+
+Checked the 20 Playwright cases in Chromium dev and build and WebKit build, including the corrected no-script case. Native menu links take Enter directly when scripts are off because Tab can skip links. Open by keyboard when checking focus return on browsers that leave clicked buttons unfocused. Firefox stopped before running tests with “Could not find profile folder”, including with a fresh profile. Check Firefox in Linux CI.
+
+Passed UI typecheck and fixture check, 1,250 UI tests, 69 docs, skill and website tests, 54 script tests, lint (existing warnings), UI and framework docs generation and checks. Verified the guide at 1280px. pack:check --smoke checked 16 tarballs, including the UI entry, and the packed app passed in dev and preview. The final no-script adjustment was built and exercised separately. No compiler rebuild or full pnpm check.
+
+Tested pinned Playwright 1.63.0 and axe 4.14.1. The minimum pair 1.50.0 and 4.10.0 passed a packed-entry smoke test with Node 24, a CommonJS runner config and installed Chromium, including the missing-axe case. Playwright 1.50 stalled on an ESM config even without the UI import. Its own declarations need skipLibCheck with TypeScript 7. The packed consumer also type-checked with TypeScript 5.9 without that flag.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+On main: `@lumiose/ui/testing` (experimental) exports waitForUpgrade, openPopup, openMenu, closePopup, chooseMenuItem, chooseOption, formData (always arrays), fieldError (a reader), expectAccessible and WCAG_AA_TAGS. Helpers act with the pointer by default and with `{ keyboard: true }` through each component's keys, skip the script wait when the page runs no script (script-only helpers say they need JavaScript), and run as named test steps. The entry ships six compiled JavaScript modules with declarations (packages/ui/scripts/build.ts compiles src/testing with tsconfig.testing.json); optional peers `@playwright/test >=1.50.0 <2` and `@axe-core/playwright ^4.10.0`, axe loaded only for a check; examples/ui-e2e/e2e/a11y.ts imports WCAG_AA_TAGS from it. Docs: packages/ui/docs/testing.md, links from README, accessibility.md and lumiose's concepts/testing, and a Test section in the lumiose-ui skill. Checked: after rebase 1,285 UI tests, site/skill/docs tests (106), typecheck, theme and docs checks, the UI build; before rebase testing.e2e.ts in Chromium dev and build and WebKit build (20 each), pack:check --smoke (16 packages). Not checked: Firefox (its profile folder was missing). Playwright 1.50's ESM loader stalled on its own; the lowest peers passed with a CommonJS runner and need skipLibCheck under TypeScript 7.
+<!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Questions & answers
 

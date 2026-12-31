@@ -101,6 +101,7 @@ describe("docs", () => {
       "",
       "accessibility",
       "installation",
+      "testing",
       "themed-components",
       "theming",
       "virtualizer",
