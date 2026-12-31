@@ -19,12 +19,19 @@ const VOID: [&str; 16] = [
 ];
 
 /// The offset of the first start tag of `html` nested deeper than [`MAX_NESTING`] elements, from
-/// a scan of its tags (comments and quoted attribute values skipped, raw text elements skipped
-/// to their end tag, elements with optional end tags not counted).
+/// a scan of its tags (comments and quoted attribute values skipped, HTML raw text elements
+/// skipped to their end tag, elements with optional end tags not counted, and open element names
+/// tracked so unmatched end tags or HTML `<div/>` cannot reset or bypass depth).
 pub(crate) fn html_too_deep(html: &str) -> Option<usize> {
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum Ns {
+        Html,
+        Foreign,
+    }
+
     let lower = html.to_ascii_lowercase();
     let bytes = lower.as_bytes();
-    let mut depth = 0usize;
+    let mut stack: Vec<(&str, Ns)> = Vec::new();
     let mut at = 0;
     let skip_to = |from: usize, end: &str| {
         lower[from..]
@@ -64,13 +71,41 @@ pub(crate) fn html_too_deep(html: &str) -> Option<usize> {
             }
             i += 1;
         }
-        let self_closing = i > 0 && bytes.get(i - 1) == Some(&b'/');
+        let self_closing = i > name_end && bytes.get(i - 1) == Some(&b'/');
         at = (i + 1).min(lower.len());
+        let ns = stack.last().map_or(Ns::Html, |&(_, ns)| ns);
+        if closing {
+            if let Some(pos) = stack.iter().rposition(|&(open, _)| open == name) {
+                stack.truncate(pos);
+            }
+            continue;
+        }
+        if ns == Ns::Foreign {
+            if self_closing {
+                continue;
+            }
+            let child_ns = if matches!(name, "foreignobject" | "desc" | "title" | "annotation-xml")
+            {
+                Ns::Html
+            } else {
+                Ns::Foreign
+            };
+            stack.push((name, child_ns));
+            if stack.len() > MAX_NESTING {
+                return Some(start);
+            }
+            continue;
+        }
         if OPTIONAL_END.contains(&name) || VOID.contains(&name) {
             continue;
         }
-        if closing {
-            depth = depth.saturating_sub(1);
+        if matches!(name, "svg" | "math") {
+            if !self_closing {
+                stack.push((name, Ns::Foreign));
+                if stack.len() > MAX_NESTING {
+                    return Some(start);
+                }
+            }
             continue;
         }
         if matches!(
@@ -88,11 +123,11 @@ pub(crate) fn html_too_deep(html: &str) -> Option<usize> {
             at = skip_to(at, &format!("</{name}"));
             continue;
         }
-        if !self_closing {
-            depth += 1;
-            if depth > MAX_NESTING {
-                return Some(start);
-            }
+        // In HTML mode, `/` on a non-void element is ignored by the HTML5 parser, so `<div/>`
+        // still opens a nested element.
+        stack.push((name, Ns::Html));
+        if stack.len() > MAX_NESTING {
+            return Some(start);
         }
     }
     None
@@ -125,6 +160,12 @@ mod tests {
         assert_eq!(html_too_deep(&"<div>".repeat(512)), None);
         assert_eq!(html_too_deep(&"<div>".repeat(513)), Some(512 * 5));
         assert_eq!(html_too_deep(&"<div></div>".repeat(10_000)), None);
+        // Self-closing HTML non-void elements, unmatched end tags, and self-closing foreign raw
+        // text tags cannot bypass the nesting limit.
+        assert_eq!(html_too_deep(&"<div/>".repeat(513)), Some(512 * 6));
+        assert_eq!(html_too_deep(&"<div></span>".repeat(513)), Some(512 * 12));
+        assert!(html_too_deep(&format!("<svg><style/>{}", "<div>".repeat(513))).is_some());
+        assert_eq!(html_too_deep(&"<svg><g/></svg>".repeat(1000)), None);
         // Optional end tags, void and self-closing elements, comments and raw text do not nest.
         assert_eq!(html_too_deep(&"<li>a<p>b<br><img/>".repeat(10_000)), None);
         assert_eq!(
