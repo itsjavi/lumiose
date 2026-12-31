@@ -38,6 +38,11 @@ fn deep_nesting_is_an_error() {
         format!(".a{{width:{}1px{}}}", "calc(".repeat(n), ")".repeat(n)),
         format!("{}.a{}{{color:red}}", ":is(".repeat(n), ")".repeat(n)),
         format!(
+            "{}.a{}{{color:red}}",
+            ":is(url(\"\") ".repeat(10_000),
+            ")".repeat(10_000)
+        ),
+        format!(
             "@media {}screen{} {{ .a {{ color: red }} }}",
             "(".repeat(n),
             ")".repeat(n)

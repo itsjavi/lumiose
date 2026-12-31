@@ -49,6 +49,15 @@ fn rejects_values_that_break_out() {
         "\"unterminated",
         "red /* a comment",
         "red\\",
+        "\"\n} body { background: red } .x { a: \"",
+        "\"\r} body { background: red } .x { a: \"",
+        "\"\x0c} body { background: red } .x { a: \"",
+        "url(a') } body { background: red } .x { a: '",
+        "\\75 rl(a') } body { background: red } .x { a: '",
+        "url(a",
+        "red\\\n} body { background: red }",
+        "\"a\\</style>\\<img src=x onerror=alert(1)>\"",
+        "url(a\\</style>\\<img\\ src=x\\ onerror=alert(1)>)",
     ] {
         let (css, codes) = compile(value);
         assert!(codes.contains(&"LUM3021".to_owned()), "{value}: {codes:?}");
@@ -66,6 +75,9 @@ fn accepts_values_with_strings_and_functions() {
         "\"a;b{c}\"",
         "'it''s'",
         "url(\"x.png\")",
+        "url(x.png)",
+        "\"a\\\nb\"",
+        "\"a\\\r\nb\"",
         "var(--x, \"}\")",
         "\\31 0px",
     ] {

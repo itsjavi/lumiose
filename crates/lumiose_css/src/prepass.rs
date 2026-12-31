@@ -211,7 +211,15 @@ pub(crate) fn scan(css: &str) -> Scan {
             }
             b'u' | b'U' if is_url_open(bytes, pos) => {
                 item.begin(pos);
-                pos = skip_url(css, pos + 4);
+                let next = skip_url(css, pos + 4);
+                if matches!(bytes.get(next), Some(b'"' | b'\'')) {
+                    // Quoted `url("...")` leaves `(` open until its matching `)` is scanned.
+                    item.parens += 1;
+                    if item.parens > MAX_PARENS && out.too_deep.is_none() {
+                        out.too_deep = Some(pos + 3);
+                    }
+                }
+                pos = next;
             }
             _ if byte.is_ascii_whitespace() => pos += 1,
             _ => {
