@@ -180,8 +180,9 @@ button inside the input takes the trigger's place. When `DateField.Root` is `dis
 ## Without JavaScript
 
 Without JavaScript, `Root` renders the plain native `<input>` with the browser's own
-picker indicator, validation, and form submission. The custom trigger stays hidden (`display: none`)
-until the script runs, so users never see duplicate icons or an inert button.
+picker indicator, validation, and form submission. The custom trigger stays hidden until the
+script runs. The default theme places Chromium's native picker icon in the space reserved for
+the trigger, so the input keeps its width. Firefox keeps its own picker button throughout.
 
 The element `Root` renders, its properties and its DOM events, for scripts and other
 frameworks: [How it works](how-it-works.md#lu-date-field).

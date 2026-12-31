@@ -242,8 +242,9 @@ Keep required controls visible or put each panel's form on a separate page.
 The server HTML is complete: the selected tab, its panel and the tab stop are right before any
 script loads, and the panels of the other tabs are `hidden`. Selecting another tab needs
 The script, a 1.43 kB (brotli) module that a page rendering `Tabs` loads once, without
-the Lumiose runtime; an island loads the same module. A `Tabs.Indicator` is placed by CSS alone until then; the
-script makes it follow a new selection. `value`, `onValueChange` and `bind:value` need the
+the Lumiose runtime; an island loads the same module. CSS anchor positioning places `Tabs.Indicator` over the selected tab.
+In browsers without anchor positioning, the indicator stays hidden until the script places it.
+The default theme highlights the selected tab in either case. `value`, `onValueChange` and `bind:value` need the
 component to run in an island.
 
 ## Browser support

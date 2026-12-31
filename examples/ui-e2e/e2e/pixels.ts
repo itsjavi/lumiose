@@ -1,10 +1,19 @@
 // The pixels of a Playwright screenshot, for what computed styles cannot tell: whether a native
-// part (a `<progress>` bar, a `<meter>` value) paints at all. Reads the 8-bit RGB or RGBA,
-// non-interlaced PNGs Playwright writes; nothing else.
+// part (a `<progress>` bar, a `<meter>` value) paints at all, or whether two renders look the same
+// (no-js-parity.e2e.ts). Reads the 8-bit RGB or RGBA, non-interlaced PNGs Playwright writes;
+// nothing else.
 import { inflateSync } from "node:zlib";
 
-/** The screenshot's pixels, as `[r, g, b]` triples. */
-export function pixels(png: Buffer): [number, number, number][] {
+/** A decoded screenshot: `channels` bytes per pixel (3 or 4), rows top to bottom. */
+export interface Image {
+  width: number;
+  height: number;
+  channels: number;
+  data: Uint8Array;
+}
+
+/** Decodes a screenshot. */
+export function decode(png: Buffer): Image {
   let at = 8;
   let width = 0;
   let height = 0;
@@ -47,8 +56,15 @@ export function pixels(png: Buffer): [number, number, number][] {
       out[y * stride + x] = (row[x]! + predicted) & 0xff;
     }
   }
+  return { width, height, channels, data: out };
+}
+
+/** The screenshot's pixels, as `[r, g, b]` triples. */
+export function pixels(png: Buffer): [number, number, number][] {
+  const { channels, data } = decode(png);
   const result: [number, number, number][] = [];
-  for (let i = 0; i < out.length; i += channels) result.push([out[i]!, out[i + 1]!, out[i + 2]!]);
+  for (let i = 0; i < data.length; i += channels)
+    result.push([data[i]!, data[i + 1]!, data[i + 2]!]);
   return result;
 }
 

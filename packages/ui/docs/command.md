@@ -369,6 +369,8 @@ In popover mode, `Command.Trigger` opens `Command.Popup` through native `popover
 `popover="auto"`. Tab reaches each enabled `Command.LinkItem`. Enter or a click follows its link.
 Disabling the link or its `Command.Root` removes the `href`, so neither can navigate.
 Filtering, arrow navigation, custom `filter` predicates and `onSelect` need JavaScript.
+An inline [Virtual Grid](virtual-grid.md) shows only its initial cells until the script measures
+the grid. The list can grow taller when more rows appear.
 
 The element `Root` renders, its properties and its DOM events, for scripts and other
 frameworks: [How it works](how-it-works.md#lu-command).

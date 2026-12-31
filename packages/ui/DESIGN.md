@@ -150,7 +150,26 @@ new list primitives such as `Command` and `InlineAutocomplete`) share one visual
   `flex: 0 1 <size>` and a comfortable `min-inline-size` (`>= 2rem`) so character boxes never
   collapse into narrow strips inside auto-sized forms.
 
-## 7. Component naming, demos, and the `/ui` gallery
+## 7. Without JavaScript: the upgraded look, with no shift (decision-107)
+
+- **The server render is the upgraded initial state.** With JavaScript disabled, a component looks
+  like it does once its script has run, before anyone touches it: the same structure, sizes and
+  look. Render on the server what the script would otherwise draw (AngleSlider draws its dial at
+  its value), so loading the script swaps no styles and shifts nothing.
+- **Parts that need JavaScript keep their place.** A trigger or button that works only with the
+  script is in the server HTML with `visibility: hidden` until its element is `:defined`, never
+  `display: none`, so it appears where its space already was.
+- **Native fallbacks match or are built in.** A native control that stands in for the upgraded
+  part is styled like it, or becomes part of the upgraded look and stays in it (AngleSlider's
+  number input is its readout and editor in both states). It stays the labelled control until the
+  upgrade, and a part that only works upgraded, like a `role="slider"` thumb, stays out of focus
+  and the accessibility tree until then, so no name is announced twice.
+- **The check guards it.** `examples/ui-e2e/e2e/no-js-parity.e2e.ts` loads every fixture page
+  with JavaScript off and on, in light and dark, and compares each component's size, parts,
+  pixels and layout shifts. A new difference fails it; a known one is listed there with its
+  reason, and each component page's "Without JavaScript" section says what differs.
+
+## 8. Component naming, demos, and the `/ui` gallery
 
 ### Public names (decision-62, decision-95)
 
@@ -186,7 +205,8 @@ new list primitives such as `Command` and `InlineAutocomplete`) share one visual
 
 Before shipping a new component, theme change, or demo:
 
-1. Check light, dark, `forced-colors: active`, RTL (`dir="rtl"`), keyboard-only, and `390px` views.
+1. Check light, dark, `forced-colors: active`, RTL (`dir="rtl"`), keyboard-only, and `390px` views,
+   and with JavaScript disabled: the page looks the same as after the upgrade (section 7).
 2. Interact with every control in its live `/ui` cell: confirm zero pointer-target jump and full
    hover/highlight text contrast.
 3. Verify all embedded icons use the `--lu-icon-*` tokens (or custom user children) with matching

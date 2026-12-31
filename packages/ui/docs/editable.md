@@ -212,7 +212,9 @@ and part hooks:
 
 Before the script runs (or with JavaScript disabled), `@lumiose/ui/editable.css` hides
 `Preview`, `EditTrigger`, `SubmitTrigger`, and `CancelTrigger` and displays `Editable.Input` or
-`Editable.Textarea` directly so forms always remain editable and submittable.
+`Editable.Textarea` directly so forms always remain editable and submittable. The actions keep
+their space. The default theme gives the native editor the preview’s resting appearance until
+you hover over it or focus it.
 
 The element `Root` renders, its properties and its DOM events, for scripts and other
 frameworks: [How it works](how-it-works.md#lu-editable).

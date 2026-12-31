@@ -222,7 +222,8 @@ returns focus to the viewport so it is never lost when the button hides.
 
 The viewport scrolls with its native scrollbars, from the keyboard too. It keeps its
 `tabindex="0"` then, so an area that does not overflow is a tab stop with nothing to scroll: one
-reason to name it. `JumpToBottom` stays hidden until the script runs. The script
+reason to name it. `JumpToBottom` stays hidden until the script runs. With `stickToBottom`,
+the viewport starts at the top and scrolls to the latest content on upgrade. The script
 hides the native scrollbars and runs the custom ones: thumbs sized and moved on every scroll and
 resize (a ResizeObserver follows content that grows), dragging and track presses, the wheel over
 a scrollbar (which scrolls the viewport, and the page once the viewport is at its end), hover and

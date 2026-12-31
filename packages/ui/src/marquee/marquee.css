@@ -43,8 +43,7 @@
     overflow-y: hidden;
   }
 
-  /* Without JS or when Toggle is omitted, Viewport spans the full inline track. */
-  lu-marquee:not(:defined) > [data-viewport],
+  /* A Toggle keeps its grid track until upgrade, unless motion is reduced. */
   lu-marquee:not(:has(> button[data-toggle])) > [data-viewport] {
     grid-column: 1 / -1;
   }
@@ -186,8 +185,10 @@
   }
 
   /* Without JavaScript (:not(:defined)), there is no animation to pause: hide Toggle and clones. */
+  lu-marquee:not(:defined) button[data-toggle] {
+    visibility: hidden;
+  }
   lu-marquee:not(:defined) button[data-focus-toggle],
-  lu-marquee:not(:defined) button[data-toggle],
   lu-marquee:not(:defined) [data-clone] {
     display: none !important;
   }

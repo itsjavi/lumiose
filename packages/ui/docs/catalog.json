@@ -221,7 +221,7 @@
       "name": "AngleSlider",
       "aliases": ["Angle Slider", "angle-slider"],
       "topic": "ui/angle-slider",
-      "summary": "A rotary angle dial (clockwise from `0°` at 12 o'clock, in steps of `1°` by default). Without JavaScript, `AngleSlider.Control` stays hidden and `AngleSlider.Input` renders a visible native `<input type=\"number\" min=\"0\">` so forms remain editable and submittable. Once its script runs, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the hidden native input in sync for form submission and reset.",
+      "summary": "A rotary angle dial (clockwise from `0°` at 12 o'clock, in steps of `1°` by default). The server draws the dial at its value, and `AngleSlider.Input`, a native `<input type=\"number\" min=\"0\">`, shows the value and edits it, so the dial looks the same with and without JavaScript and forms stay editable and submittable. Once its script runs, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the input in sync for form submission and reset.",
       "imports": [
         "import { AngleSlider } from \"@lumiose/ui\"; // or \"@lumiose/ui/angle-slider\"",
         "import \"@lumiose/ui/angle-slider.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -245,7 +245,7 @@
         },
         {
           "name": "AngleSlider.Thumb",
-          "renders": "`<div role=\"slider\" data-thumb=\"\">` focusable indicator rotated by `--lu-angle`, with ARIA slider attributes and keys.",
+          "renders": "`<div role=\"slider\" data-thumb=\"\">` indicator rotated by `--lu-angle`, with ARIA slider attributes and keys once upgraded.",
           "elementProps": "HTMLDivElement"
         },
         {
@@ -265,7 +265,7 @@
         },
         {
           "name": "AngleSlider.Input",
-          "renders": "`<input type=\"number\" min=\"0\">` visible without JS; hidden and synced once upgraded for form submit/reset.",
+          "renders": "`<input type=\"number\" min=\"0\">`: the value's readout and editor, and what the form submits, with and without JS.",
           "elementProps": "HTMLInputElement"
         }
       ],
@@ -428,13 +428,12 @@
         "[data-dragging]",
         "--lu-angle",
         "--lu-marker-value",
-        ":defined",
-        "input[data-input]"
+        ":defined"
       ],
       "indexSummary": "A rotary angle picker.",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Type and submit degrees",
+        "withoutJavaScript": "The dial shows its value; type, step and submit degrees",
         "withoutIsland": "Yes",
         "bindings": ["value"]
       }

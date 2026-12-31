@@ -160,6 +160,8 @@ dropzone once the list is empty.
 Without JavaScript, `Trigger` and `Clear` stay hidden and the native `<input type="file">` stays
 visible with its `id`, `name`, `accept`, `multiple`, `required`, `disabled`, and `Field` attributes,
 so standard `<form enctype="multipart/form-data">` submissions and browser validation work as usual.
+When a dropzone or trigger takes over, the native picker disappears. This can change the
+height of the field.
 
 The script upgrades the markup in place: it handles drag-and-drop without child-element
 flicker, validates `accept`, `maxFileSize`, and `maxFiles`, syncs accepted and remaining files back

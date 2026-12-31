@@ -234,7 +234,8 @@ The server marks the current step and includes localized completion text for scr
 Progress trackers show their numbers, checkmarks and titles. `Steps.Link` works as a native link.
 
 `Steps.Trigger` (including its contents), `Steps.PrevTrigger` and `Steps.NextTrigger` stay hidden
-until the script runs. Only the active panel is visible, or `Steps.CompletedContent` when
+but keep their space so the active panel stays in place when its script runs.
+Only the active panel is visible, or `Steps.CompletedContent` when
 all steps are complete. Use `Steps.Link` for a wizard that works without JavaScript.
 
 The element `Root` renders, its properties and its DOM events, for scripts and other

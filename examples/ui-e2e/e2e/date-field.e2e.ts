@@ -12,6 +12,24 @@ const rtl = (page: Page) => page.evaluate(() => (document.documentElement.dir = 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
+  test("the native picker opens in the reserved trigger space in LTR and RTL", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== "chromium", "Chromium exposes the native picker indicator");
+    await page.goto("/date-field");
+    const input = page.getByLabel("Event date", { exact: true });
+    const field = input.locator("xpath=ancestor::lu-date-field");
+    for (const dir of ["ltr", "rtl"]) {
+      if (dir === "rtl") await rtl(page);
+      const box = (await field.boundingBox())!;
+      await page.mouse.click(box.x + (dir === "rtl" ? 18 : box.width - 18), box.y + box.height / 2);
+      await expect(field.locator("input:open")).toHaveCount(1);
+      await page.keyboard.press("Escape");
+      await expect(field.locator("input:open")).toHaveCount(0);
+    }
+  });
+
   test("renders plain native temporal inputs with custom triggers hidden", async ({ page }) => {
     await page.goto("/date-field");
     const dateInput = page.getByLabel("Event date", { exact: true });
@@ -194,9 +212,16 @@ test.describe("Date Field trigger", () => {
     const trigger = input
       .locator("xpath=ancestor::lu-date-field")
       .getByRole("button", { name: "Choose date" });
-    const inputBox = (await input.boundingBox())!;
+    const field = input.locator("xpath=ancestor::lu-date-field");
+    const fieldBox = (await field.boundingBox())!;
     const triggerBox = (await trigger.boundingBox())!;
-    expect(triggerBox.x).toBeLessThan(inputBox.x);
+    expect(triggerBox.x - fieldBox.x).toBeCloseTo(1);
+    expect(
+      await trigger.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === el;
+      }),
+    ).toBe(true);
   });
 });
 

@@ -243,7 +243,10 @@ users must set the value there, pair it with an editable hex input, as in
 
 Before the script runs (or with JavaScript disabled), `[data-swatch]` is hidden and
 the real `<input type="color">` stays visible (`opacity: 1`), so picking a color, preset
-`<datalist>` swatches, form submission and reset all work without JavaScript.
+`<datalist>` swatches, form submission and reset all work without JavaScript. The default theme
+draws that input as the swatch, in its place and size, so the field looks the same before and
+after the upgrade. `ColorField.Value` shows the server's value until the script runs: it does not
+follow a color picked without JavaScript.
 
 A color input always has a value (by default `#000000`). Even with `required`, the browser
 cannot tell whether someone chose a color or left the default in place.

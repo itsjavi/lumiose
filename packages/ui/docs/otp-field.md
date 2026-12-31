@@ -140,7 +140,8 @@ auto-submits.
 ## Without JavaScript, and the element's script
 
 The input is a native text field: autofill, typing, paste, `pattern` and `required` validation and
-submission work with no script, and the slots stay hidden. The script (1.55 kB
+submission work with no script, and the slots stay hidden. In the default theme, the plain
+input is 36px tall and the slots are 44px tall. The script (1.55 kB
 brotli) shows the slots, cleans the value as it changes (firing `valueinvalid` for refused input),
 fires `valuecomplete`, auto-submits, and follows a form reset.
 

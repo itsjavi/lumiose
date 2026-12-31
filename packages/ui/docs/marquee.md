@@ -255,6 +255,8 @@ and hides it when the Root holds a `Marquee.Toggle`.
 Before the script runs (or with JavaScript disabled), `@lumiose/ui/marquee.css` hides
 `Marquee.Toggle`, the focus-revealed Pause button and `Marquee.Edge` and leaves `Marquee.Viewport` as a clean single-copy
 natively scrollable flex strip (`overflow-x: auto` or `overflow-y: auto`) with all items accessible.
+The toggle keeps its space so the strip stays in place on upgrade. With reduced motion the strip
+uses the full width in both states.
 
 The element `Root` renders, its properties and its DOM events, for scripts and other
 frameworks: [How it works](how-it-works.md#lu-marquee).

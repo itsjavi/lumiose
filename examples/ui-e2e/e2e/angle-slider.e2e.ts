@@ -1,9 +1,9 @@
-// Angle Slider (TASK-647): no-JS fallback (visible native numeric input), single-pointer click &
-// drag across all four quadrants, keyboard arrows / PageUp / PageDown / Shift+Arrow / Home / End
-// with modulo-360 wrap-around, live marker `data-state`, Label click focusing Thumb, `bind:value` +
-// `onValueCommitted` island sync, native form submit & reset, Field invalid/disabled/readOnly and
-// `<fieldset disabled>`, RTL logical layout, 320px reflow + >=24px targets + text spacing,
-// forced-colors, and WCAG 2.2 AA axe in light & dark.
+// Angle Slider (TASK-647): no-JS render (the dial at its value, the number input as its editor,
+// decision-107), single-pointer click & drag across all four quadrants, keyboard arrows / PageUp /
+// PageDown / Shift+Arrow / Home / End with modulo-360 wrap-around, live marker `data-state`, Label
+// click focusing Thumb, `bind:value` + `onValueCommitted` island sync, native form submit & reset,
+// Field invalid/disabled/readOnly and `<fieldset disabled>`, RTL logical layout, 320px reflow +
+// >=24px targets + text spacing, forced-colors, and WCAG 2.2 AA axe in light & dark.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { axe, clipped, lastNavLink, SCHEMES, smallTargets, TEXT_SPACING } from "./a11y.ts";
 
@@ -50,23 +50,36 @@ async function hydrated(page: Page) {
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("hides the dial control, keeps the numeric input visible, and submits in a form", async ({
+  test("draws the dial at its value, edits through the number input, and submits in a form", async ({
     page,
   }) => {
     await page.goto("/angle-slider");
     const dial = page.getByTestId("rotation-dial");
-    await expect(dial.locator("[data-control]")).toBeHidden();
+    // The dial as upgraded (decision-107), but its thumb, which needs the script, is no control:
+    // the labelled number input is the one control, without a duplicate name.
+    await expect(dial.locator("[data-control]")).toBeVisible();
+    await expect(dial).toHaveCSS("--lu-angle", "45deg");
+    await expect(dial.locator('[data-marker][data-state="at-value"]')).toHaveCount(1);
+    await expect(dial.locator("[data-thumb]")).toHaveCSS("visibility", "hidden");
+    await expect(page.getByRole("slider")).toHaveCount(0);
 
     const input = page.getByRole("spinbutton", { name: "Rotation", exact: true });
     await expect(input).toBeVisible();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(input).toBeFocused();
     await expect(input).toHaveAttribute("type", "number");
     await expect(input).toHaveValue("45");
 
     const bearing = page.getByRole("spinbutton", { name: "Bearing" });
     await expect(bearing).toHaveAttribute("max", "352");
     await expect(bearing).toHaveValue("0");
-    // Firefox disables the page context that toHaveJSProperty needs when JavaScript is off.
+    // Firefox disables the page context that toHaveJSProperty and evaluate need when JavaScript is
+    // off, so validity is read through :valid and :invalid.
     await expect(bearing.and(page.locator("input:valid"))).toHaveCount(1);
+    await bearing.fill("351");
+    await expect(bearing.and(page.locator("input:invalid"))).toHaveCount(1);
+    await bearing.fill("0");
     await input.fill("135");
     await page.getByRole("button", { name: "Apply" }).click();
     await expect(page).toHaveURL(/rotation=135/);
@@ -75,6 +88,31 @@ test.describe("without JavaScript", () => {
 });
 
 test.describe("Angle Slider", () => {
+  test("the focused editor keeps partial digits and takes over the slider name", async ({
+    page,
+  }) => {
+    await page.goto("/angle-slider");
+    const dial = page.getByTestId("bearing-dial");
+    const thumb = dial.getByRole("slider", { name: "Bearing", exact: true });
+    const input = dial.getByRole("spinbutton", { name: "Bearing", exact: true });
+    await expect(thumb).toHaveCount(1);
+    await expect(input).toHaveCount(0);
+    await dial.locator("input").click();
+    await expect(input).toBeFocused();
+    await expect(thumb).toHaveCount(0);
+    await input.selectText();
+    await input.pressSequentially("352");
+    await expect(input).toHaveValue("352");
+    await expect(dial).toHaveCSS("--lu-angle", "352deg");
+    await input.press("Tab");
+    await expect(input).toHaveCount(0);
+    await expect(thumb).toHaveAttribute("aria-valuenow", "352");
+    const values = await page
+      .getByTestId("angle-form")
+      .evaluate((form: HTMLFormElement) => new FormData(form).getAll("bearing"));
+    expect(values).toEqual(["352"]);
+  });
+
   test("an 11-degree dial upgrades and resets to the valid server value", async ({ page }) => {
     await page.goto("/angle-slider");
     const dial = page.getByTestId("bearing-dial");
@@ -107,7 +145,9 @@ test.describe("Angle Slider", () => {
     const input = dial.locator("input[data-input]");
 
     await expect(control).toBeVisible();
-    await expect(input).toBeHidden();
+    // The input stays the visible readout (decision-107); the thumb is the control for keyboards
+    // and assistive technology, so the input leaves both.
+    await expect(input).toBeVisible();
     await expect(input).toHaveAttribute("aria-hidden", "true");
     await expect(input).toHaveAttribute("tabindex", "-1");
     await expect(thumb).toHaveAttribute("aria-valuenow", "45");
@@ -248,7 +288,13 @@ test.describe("Angle Slider", () => {
 
     // Field invalid
     const invalidDial = page.getByTestId("invalid-dial");
-    const invalidThumb = invalidDial.getByRole("slider");
+    // Field focuses the first server error. The editor owns the name until focus leaves.
+    const editor = invalidDial.getByRole("spinbutton", { name: "Invalid angle" });
+    await expect(editor).toBeFocused();
+    await expect(editor).toHaveAttribute("aria-invalid", "true");
+    await expect(editor).toHaveAttribute("aria-describedby", /-description.*-error/);
+    await editor.press("Tab");
+    const invalidThumb = invalidDial.getByRole("slider", { name: "Invalid angle" });
     await expect(invalidDial).toHaveAttribute("data-invalid", "");
     await expect(invalidThumb).toHaveAttribute("aria-invalid", "true");
     await expect(invalidThumb).toHaveAttribute("aria-describedby", /-description.*-error/);
@@ -280,10 +326,10 @@ test.describe("Angle Slider", () => {
     await expect(fieldsetThumb).toHaveAttribute("aria-disabled", "true");
     await expect(fieldsetThumb).toHaveAttribute("tabindex", "-1");
 
-    // RTL logical layout: label sits on the right (inline-start) of the value output.
+    // RTL logical layout: label sits on the right (inline-start) of the readout input.
     const rtlDial = page.getByTestId("rtl-dial");
     const labelBox = (await rtlDial.locator("label").boundingBox())!;
-    const valueBox = (await rtlDial.locator("output[data-value]").boundingBox())!;
+    const valueBox = (await rtlDial.locator("input[data-input]").boundingBox())!;
     expect(labelBox.x).toBeGreaterThan(valueBox.x);
   });
 });

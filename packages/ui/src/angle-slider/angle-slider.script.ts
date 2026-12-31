@@ -105,6 +105,8 @@ export class AngleSliderElement extends HTMLElement {
     this.addEventListener("pointerdown", this.#onPointerDown);
     this.addEventListener("keydown", this.#onKeyDown);
     this.addEventListener("input", this.#onNativeInput, true);
+    this.addEventListener("focus", this.#onEditorFocus, true);
+    this.addEventListener("blur", this.#onEditorFocus, true);
     this.addEventListener("change", this.#onNativeChange, true);
     document.addEventListener("click", this.#onDocumentClick);
     document.addEventListener("reset", this.#onReset, true);
@@ -130,6 +132,8 @@ export class AngleSliderElement extends HTMLElement {
     this.removeEventListener("pointerdown", this.#onPointerDown);
     this.removeEventListener("keydown", this.#onKeyDown);
     this.removeEventListener("input", this.#onNativeInput, true);
+    this.removeEventListener("focus", this.#onEditorFocus, true);
+    this.removeEventListener("blur", this.#onEditorFocus, true);
     this.removeEventListener("change", this.#onNativeChange, true);
     document.removeEventListener("click", this.#onDocumentClick);
     document.removeEventListener("reset", this.#onReset, true);
@@ -278,7 +282,7 @@ export class AngleSliderElement extends HTMLElement {
     }
   }
 
-  #sync(): void {
+  #sync(writeInput = true): void {
     const step = this.#step();
     const max = lastStep(step);
     const formatted = formatAngle(
@@ -290,13 +294,8 @@ export class AngleSliderElement extends HTMLElement {
     this.style.setProperty("--lu-angle", `${this.#value}deg`);
 
     const input = this.input;
-    if (input) {
-      const str = String(this.#value);
-      if (input.value !== str) input.value = str;
-      if (input.tabIndex !== -1) input.tabIndex = -1;
-      if (input.getAttribute("aria-hidden") !== "true") {
-        input.setAttribute("aria-hidden", "true");
-      }
+    if (input && writeInput && input.value !== String(this.#value)) {
+      input.value = String(this.#value);
     }
 
     const thumb = this.thumb;
@@ -371,8 +370,7 @@ export class AngleSliderElement extends HTMLElement {
 
     const thumb = this.thumb;
     if (thumb) {
-      const targetTabIndex = disabled ? -1 : 0;
-      if (thumb.tabIndex !== targetTabIndex) thumb.tabIndex = targetTabIndex;
+      this.#syncEditor(input, thumb, disabled);
       if (disabled) {
         if (thumb.getAttribute("aria-disabled") !== "true") {
           thumb.setAttribute("aria-disabled", "true");
@@ -564,6 +562,27 @@ export class AngleSliderElement extends HTMLElement {
     thumb.focus({ preventScroll: true });
   };
 
+  // The thumb owns the name until someone focuses the readout, including by clicking
+  // it or through native validation. Never hide a focused editor from assistive technology.
+  #syncEditor(input: HTMLInputElement | null, thumb: HTMLElement, disabled: boolean): void {
+    const editing = input !== null && input === this.ownerDocument.activeElement;
+    if (input) {
+      input.tabIndex = -1;
+      if (editing) input.removeAttribute("aria-hidden");
+      else input.setAttribute("aria-hidden", "true");
+    }
+    thumb.tabIndex = disabled || editing ? -1 : 0;
+    if (editing) thumb.setAttribute("aria-hidden", "true");
+    else thumb.removeAttribute("aria-hidden");
+  }
+
+  #onEditorFocus = (event: Event): void => {
+    const input = this.input;
+    const thumb = this.thumb;
+    if (input && thumb && event.target === input)
+      this.#syncEditor(input, thumb, this.#isDisabled());
+  };
+
   #onNativeInput = (event: Event): void => {
     if (this.#dispatching) return;
     const input = this.input;
@@ -571,7 +590,9 @@ export class AngleSliderElement extends HTMLElement {
     const parsed = parseNumber(input.value);
     if (parsed === null) return;
     this.#value = normalizeAngle(parsed, this.#step());
-    this.#sync();
+    // A partial number can be off the step grid (the first 3 of 352 at step 11).
+    // Turn the dial, but write the snapped value back only when the edit is committed.
+    this.#sync(false);
   };
 
   #onNativeChange = (event: Event): void => {

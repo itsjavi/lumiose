@@ -42,23 +42,17 @@
     flex: 0 0 auto;
     box-sizing: border-box;
   }
-  /* Without JavaScript (`:not(:defined)`), show the native control directly and hide JS-only parts. */
+  /* Keep the actions for the initial mode in the grid, out of the tab order until upgrade.
+     The native editor stands in for the preview and remains usable without the script. */
+  lu-editable:not(:defined) button[data-action] {
+    visibility: hidden;
+  }
   lu-editable:not(:defined) [data-preview],
-  lu-editable:not(:defined) button[data-action="edit"],
-  lu-editable:not(:defined) button[data-action="submit"],
-  lu-editable:not(:defined) button[data-action="cancel"],
-  lu-editable:not(:defined) [data-control]:not(:has(> :not(button[data-action]))) {
-    display: none !important;
-  }
-  /* Upgraded resting state: show preview and edit trigger; hide control and submit/cancel triggers. */
   lu-editable:defined:not([data-editing]) [data-input],
-  lu-editable:defined:not([data-editing]) button[data-action="submit"],
-  lu-editable:defined:not([data-editing]) button[data-action="cancel"] {
-    display: none !important;
-  }
-  /* Upgraded editing state: show input/textarea and submit/cancel triggers; hide preview and edit trigger. */
-  lu-editable:defined[data-editing] [data-preview],
-  lu-editable:defined[data-editing] button[data-action="edit"] {
+  lu-editable:not([data-editing]) button[data-action="submit"],
+  lu-editable:not([data-editing]) button[data-action="cancel"],
+  lu-editable[data-editing] [data-preview],
+  lu-editable[data-editing] button[data-action="edit"] {
     display: none !important;
   }
   @supports (field-sizing: content) {

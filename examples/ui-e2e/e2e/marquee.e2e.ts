@@ -19,13 +19,21 @@ test.describe("without JavaScript", () => {
   test("renders a single-copy natively scrollable strip and hides Marquee.Toggle", async ({
     page,
   }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/marquee");
     const marquee = page.getByTestId("basic-marquee");
     const viewport = marquee.locator("[data-viewport]");
 
     await expect(marquee.locator("[data-content]")).toHaveCount(1);
     await expect(marquee.locator("[data-clone]")).toHaveCount(0);
-    await expect(marquee.locator("button[data-toggle]")).toBeHidden();
+    const toggle = marquee.locator("button[data-toggle]");
+    await expect(toggle).toBeHidden();
+    expect(
+      await toggle.evaluate((button: HTMLButtonElement) => button.offsetWidth),
+    ).toBeGreaterThanOrEqual(24);
+    expect(await viewport.evaluate((el: HTMLElement) => el.offsetWidth)).toBeLessThan(
+      await marquee.evaluate((el: HTMLElement) => el.offsetWidth),
+    );
     await expect(marquee.getByRole("link", { name: "Northwind" })).toBeVisible();
     await expect(
       page.getByTestId("click-marquee").locator("button[data-focus-toggle]"),

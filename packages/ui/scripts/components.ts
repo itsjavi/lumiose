@@ -32,8 +32,8 @@ export const components: Record<string, Entry> = {
   },
   "angle-slider": {
     summary: "A rotary angle picker.",
-    withoutJavaScript: "Type and submit degrees",
-    evidence: "type or step through degrees",
+    withoutJavaScript: "The dial shows its value; type, step and submit degrees",
+    evidence: "People type a value or step it with the arrow keys",
     withoutIsland: "Yes",
     bindings: ["value"],
     section: "API",

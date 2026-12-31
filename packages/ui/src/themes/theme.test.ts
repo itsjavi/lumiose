@@ -14,9 +14,10 @@ import {
 const css = readFileSync(DEFAULT_THEME_FILE, "utf8");
 
 // cssRulesHash of default.css before it was split (commit 9668ef47, with TASK-665's selector
-// renames since): the same rules, in the same order in each layer and at-rule. A deliberate change to the theme's rules updates it:
+// renames and TASK-695's AngleSlider readout since): the same rules, in the same order in each
+// layer and at-rule. A deliberate change to the theme's rules updates it:
 // `node packages/ui/scripts/theme.ts --rules-hash packages/ui/src/themes/default.css`.
-const RULES = "feb2f15530f148d153494bd5ae8290eef07b763215039a528345434ff229571b";
+const RULES = "78c67094be9cfde6cee4635fbae73ed32527b83ebfc11ca7b6eec46d437b6d3f";
 
 describe("themes/default.css", () => {
   it("is current: run `pnpm --filter @lumiose/ui theme:gen`", () => {

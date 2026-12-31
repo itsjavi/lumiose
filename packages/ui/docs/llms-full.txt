@@ -827,65 +827,65 @@ can filter a long list on a server page without an island, but it needs its scri
   in an island. A part name identifies where to bind, as in `Input.value` on `DateField.Input`.
   A dash means no two-way prop. You can still pass a signal’s value to a display such as Meter.
 
-| Component                                                                      | Server HTML | Without JavaScript                                    | Without an island                 | Signal bindings                                                        |
-| ------------------------------------------------------------------------------ | ----------- | ----------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------- |
-| [Accordion](accordion.md#without-javascript-and-the-elements-script)           | Yes         | Native panels open and close                          | Yes                               | `value`                                                                |
-| [Alert](alert.md#without-javascript)                                           | Yes         | The full banner and its role                          | Yes                               | —                                                                      |
-| [Angle Slider](angle-slider.md#without-javascript)                             | Yes         | Type and submit degrees                               | Yes                               | `value`                                                                |
-| [Autocomplete](autocomplete.md#without-javascript-and-the-elements-script)     | Yes         | Text submits without suggestions                      | Yes, except virtual views         | `value`, `open`                                                        |
-| [Avatar](avatar.md#without-javascript-and-the-client-script)                   | Yes         | Image alone if supplied                               | Yes                               | —                                                                      |
-| [Breadcrumb](breadcrumb.md#without-javascript)                                 | Yes         | Links and current page                                | Yes                               | —                                                                      |
-| [Button](button.md#without-javascript-and-the-client-script)                   | Yes         | Submit and reset. Focusable disabled buttons can act  | Yes                               | —                                                                      |
-| [Checkbox](checkbox.md#without-javascript-and-the-client-script)               | Yes         | Toggles and submits. Read-only needs JS               | Yes                               | `checked`                                                              |
-| [Checkbox Group](checkbox-group.md#without-javascript-and-the-client-script)   | Yes         | Boxes submit. Parent cannot toggle them               | Yes                               | `value`                                                                |
-| [Clipboard](clipboard.md#without-javascript)                                   | Yes         | Copy text manually from Input                         | Copy in a secure context          | `value`                                                                |
-| [Collapsible](collapsible.md#without-javascript-and-the-client-script)         | Yes         | Native panel opens and closes                         | Yes                               | `open`                                                                 |
-| [Color Field](color-field.md#without-javascript)                               | Yes         | Pick, submit and reset a color                        | Yes                               | `value`                                                                |
-| [Combobox](combobox.md#without-javascript-and-the-elements-script)             | Yes         | No popup or submitted value                           | Yes, except virtual views         | `value`, `open`                                                        |
-| [Command](command.md#without-javascript)                                       | Yes         | Popup and links only                                  | Filtering and links               | `value`, `open`                                                        |
-| [Context Menu](context-menu.md#without-javascript-and-the-client-script)       | Yes         | Browser menu only                                     | Navigation and selection          | `open`, `CheckboxItem.checked`, `RadioGroup.value`, `SubmenuRoot.open` |
-| [Date Field](date-field.md#without-javascript)                                 | Yes         | Native picker and submission                          | Yes                               | `Input.value`                                                          |
-| [Dialog](dialog.md#without-javascript-and-the-client-script)                   | Yes         | Open and close with invoker support                   | Yes                               | `open`                                                                 |
-| [Drawer](drawer.md#without-javascript-and-the-client-script)                   | Yes         | Dialog controls with invokers. No swipe               | Yes                               | `open`                                                                 |
-| [Editable](editable.md#without-javascript)                                     | Yes         | Edit and submit directly                              | Yes                               | `value`, `editing`                                                     |
-| [Field](field.md#without-javascript-and-the-fields-script)                     | Yes         | Native validation and server errors                   | Built-in checks and inline errors | `Control.value`                                                        |
-| [Fieldset](fieldset.md#without-javascript)                                     | Yes         | Legend and disabled state                             | Yes                               | —                                                                      |
-| [File Upload](file-upload.md#without-javascript-and-the-elements-script)       | Yes         | Native file picker and multipart upload               | Yes                               | `files`                                                                |
-| [Form](form.md#without-javascript)                                             | Yes         | Post, show errors and refill                          | Yes                               | —                                                                      |
-| [Inline Autocomplete](inline-autocomplete.md#without-javascript)               | Yes         | Text submits without suggestions                      | Yes                               | `open`, `Input.value`, `Textarea.value`                                |
-| [Input](input.md#without-javascript)                                           | Yes         | Type, validate and submit                             | Yes                               | `value`                                                                |
-| [Input Group](input-group.md#without-javascript)                               | Yes         | Layout and input work. No click-to-focus on icons     | Yes                               | —                                                                      |
-| [Marquee](marquee.md#without-javascript)                                       | Yes         | Scroll a single copy by hand                          | Yes                               | `paused`                                                               |
-| [Menu](menu.md#without-javascript-and-the-client-script)                       | Yes         | Popup and links. No commands or arrow keys            | Navigation and selection          | `open`, `CheckboxItem.checked`, `RadioGroup.value`, `SubmenuRoot.open` |
-| [Menubar](menubar.md#without-javascript-and-the-client-script)                 | Yes         | Tab to each trigger and open its menu                 | Yes                               | —                                                                      |
-| [Meter](meter.md#without-javascript)                                           | Yes         | Full reading and label                                | Yes                               | —                                                                      |
-| [Navigation Menu](navigation-menu.md#without-javascript-and-the-client-script) | Yes         | Links and click-to-open panels                        | Yes                               | `value`                                                                |
-| [Number Field](number-field.md#without-javascript-and-the-elements-script)     | Yes         | Native number. Formatted input submits typed text     | Yes                               | `value`                                                                |
-| [OTP Field](otp-field.md#without-javascript-and-the-elements-script)           | Yes         | Type, paste, autofill and submit                      | Yes                               | `value`                                                                |
-| [Pagination](pagination.md#without-javascript)                                 | Yes         | Links work. Buttons need an island                    | Links only                        | —                                                                      |
-| [Password Field](password-field.md#without-javascript)                         | Yes         | Masked input submits. No reveal                       | Yes                               | `visible`, `Input.value`                                               |
-| [Popover](popover.md#without-javascript-and-the-client-script)                 | Yes         | Click to open and dismiss. No hover                   | Yes                               | `open`                                                                 |
-| [Preview Card](preview-card.md#without-javascript-and-the-client-script)       | Yes         | Link works. No preview                                | Yes                               | `open`                                                                 |
-| [Progress](progress.md#without-javascript)                                     | Yes         | Initial bar or circle                                 | Yes                               | —                                                                      |
-| [Radio Group](radio-group.md#without-javascript-and-the-client-script)         | Yes         | Native choice and submission. Read-only needs JS      | Yes                               | `value`                                                                |
-| [Scroll Area](scroll-area.md#without-javascript-and-the-elements-script)       | Yes         | Native scrolling and scrollbars                       | Yes                               | —                                                                      |
-| [Select](select.md#without-javascript-and-the-client-script)                   | Yes         | Pick, validate, reset and submit                      | Yes                               | `value`                                                                |
-| [Separator](separator.md#without-javascript-and-the-client-script)             | Yes         | Full divider                                          | Yes                               | —                                                                      |
-| [Slider](slider.md#without-javascript-and-the-elements-script)                 | Yes         | Ranges submit. Thumbs can cross and labels stay fixed | Yes                               | `value`                                                                |
-| [Spinner](spinner.md#without-javascript)                                       | Yes         | Status and label                                      | Yes                               | —                                                                      |
-| [Splitter](splitter.md#without-javascript)                                     | Yes         | Initial sizes only                                    | Yes                               | `sizes`, `Panel.collapsed`                                             |
-| [Steps](steps.md#without-javascript)                                           | Yes         | Links and current panel only                          | Yes                               | `step`                                                                 |
-| [Switch](switch.md#without-javascript-and-the-client-script)                   | Yes         | Toggles and submits. Read-only needs JS               | Yes                               | `checked`                                                              |
-| [Tabs](tabs.md#without-javascript-and-the-elements-script)                     | Yes         | Selected panel only. Cannot switch                    | Yes                               | `value`                                                                |
-| [Textarea](textarea.md#without-javascript)                                     | Yes         | Native editing and submission                         | Yes                               | `value`                                                                |
-| [Toast](toast.md#without-javascript-and-the-elements-script)                   | Yes         | Stays until navigation. Cannot close                  | Server notices only               | —                                                                      |
-| [Toggle](toggle.md#without-javascript)                                         | Yes         | Initial state only                                    | In a group only                   | `pressed`                                                              |
-| [Toggle Group](toggle-group.md#without-javascript-and-the-elements-script)     | Yes         | Initial states only                                   | Yes                               | `value`                                                                |
-| [Toolbar](toolbar.md#without-javascript-and-the-elements-script)               | Yes         | Tab to each item individually                         | Yes                               | —                                                                      |
-| [Tooltip](tooltip.md#without-javascript-and-the-client-script)                 | Yes         | Accessible description. No visible tip                | Yes                               | `open`                                                                 |
-| [Virtual Grid](virtual-grid.md#without-javascript)                             | Yes         | Initial cells only (zero by default)                  | No                                | —                                                                      |
-| [Virtual List](virtual-list.md#without-javascript)                             | Yes         | Initial rows only (zero by default)                   | No                                | —                                                                      |
-| [Virtual Table](virtual-table.md#without-javascript)                           | Yes         | Header and initial rows only (zero by default)        | No                                | —                                                                      |
+| Component                                                                      | Server HTML | Without JavaScript                                      | Without an island                 | Signal bindings                                                        |
+| ------------------------------------------------------------------------------ | ----------- | ------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------- |
+| [Accordion](accordion.md#without-javascript-and-the-elements-script)           | Yes         | Native panels open and close                            | Yes                               | `value`                                                                |
+| [Alert](alert.md#without-javascript)                                           | Yes         | The full banner and its role                            | Yes                               | —                                                                      |
+| [Angle Slider](angle-slider.md#without-javascript)                             | Yes         | The dial shows its value; type, step and submit degrees | Yes                               | `value`                                                                |
+| [Autocomplete](autocomplete.md#without-javascript-and-the-elements-script)     | Yes         | Text submits without suggestions                        | Yes, except virtual views         | `value`, `open`                                                        |
+| [Avatar](avatar.md#without-javascript-and-the-client-script)                   | Yes         | Image alone if supplied                                 | Yes                               | —                                                                      |
+| [Breadcrumb](breadcrumb.md#without-javascript)                                 | Yes         | Links and current page                                  | Yes                               | —                                                                      |
+| [Button](button.md#without-javascript-and-the-client-script)                   | Yes         | Submit and reset. Focusable disabled buttons can act    | Yes                               | —                                                                      |
+| [Checkbox](checkbox.md#without-javascript-and-the-client-script)               | Yes         | Toggles and submits. Read-only needs JS                 | Yes                               | `checked`                                                              |
+| [Checkbox Group](checkbox-group.md#without-javascript-and-the-client-script)   | Yes         | Boxes submit. Parent cannot toggle them                 | Yes                               | `value`                                                                |
+| [Clipboard](clipboard.md#without-javascript)                                   | Yes         | Copy text manually from Input                           | Copy in a secure context          | `value`                                                                |
+| [Collapsible](collapsible.md#without-javascript-and-the-client-script)         | Yes         | Native panel opens and closes                           | Yes                               | `open`                                                                 |
+| [Color Field](color-field.md#without-javascript)                               | Yes         | Pick, submit and reset a color                          | Yes                               | `value`                                                                |
+| [Combobox](combobox.md#without-javascript-and-the-elements-script)             | Yes         | No popup or submitted value                             | Yes, except virtual views         | `value`, `open`                                                        |
+| [Command](command.md#without-javascript)                                       | Yes         | Popup and links only                                    | Filtering and links               | `value`, `open`                                                        |
+| [Context Menu](context-menu.md#without-javascript-and-the-client-script)       | Yes         | Browser menu only                                       | Navigation and selection          | `open`, `CheckboxItem.checked`, `RadioGroup.value`, `SubmenuRoot.open` |
+| [Date Field](date-field.md#without-javascript)                                 | Yes         | Native picker and submission                            | Yes                               | `Input.value`                                                          |
+| [Dialog](dialog.md#without-javascript-and-the-client-script)                   | Yes         | Open and close with invoker support                     | Yes                               | `open`                                                                 |
+| [Drawer](drawer.md#without-javascript-and-the-client-script)                   | Yes         | Dialog controls with invokers. No swipe                 | Yes                               | `open`                                                                 |
+| [Editable](editable.md#without-javascript)                                     | Yes         | Edit and submit directly                                | Yes                               | `value`, `editing`                                                     |
+| [Field](field.md#without-javascript-and-the-fields-script)                     | Yes         | Native validation and server errors                     | Built-in checks and inline errors | `Control.value`                                                        |
+| [Fieldset](fieldset.md#without-javascript)                                     | Yes         | Legend and disabled state                               | Yes                               | —                                                                      |
+| [File Upload](file-upload.md#without-javascript-and-the-elements-script)       | Yes         | Native file picker and multipart upload                 | Yes                               | `files`                                                                |
+| [Form](form.md#without-javascript)                                             | Yes         | Post, show errors and refill                            | Yes                               | —                                                                      |
+| [Inline Autocomplete](inline-autocomplete.md#without-javascript)               | Yes         | Text submits without suggestions                        | Yes                               | `open`, `Input.value`, `Textarea.value`                                |
+| [Input](input.md#without-javascript)                                           | Yes         | Type, validate and submit                               | Yes                               | `value`                                                                |
+| [Input Group](input-group.md#without-javascript)                               | Yes         | Layout and input work. No click-to-focus on icons       | Yes                               | —                                                                      |
+| [Marquee](marquee.md#without-javascript)                                       | Yes         | Scroll a single copy by hand                            | Yes                               | `paused`                                                               |
+| [Menu](menu.md#without-javascript-and-the-client-script)                       | Yes         | Popup and links. No commands or arrow keys              | Navigation and selection          | `open`, `CheckboxItem.checked`, `RadioGroup.value`, `SubmenuRoot.open` |
+| [Menubar](menubar.md#without-javascript-and-the-client-script)                 | Yes         | Tab to each trigger and open its menu                   | Yes                               | —                                                                      |
+| [Meter](meter.md#without-javascript)                                           | Yes         | Full reading and label                                  | Yes                               | —                                                                      |
+| [Navigation Menu](navigation-menu.md#without-javascript-and-the-client-script) | Yes         | Links and click-to-open panels                          | Yes                               | `value`                                                                |
+| [Number Field](number-field.md#without-javascript-and-the-elements-script)     | Yes         | Native number. Formatted input submits typed text       | Yes                               | `value`                                                                |
+| [OTP Field](otp-field.md#without-javascript-and-the-elements-script)           | Yes         | Type, paste, autofill and submit                        | Yes                               | `value`                                                                |
+| [Pagination](pagination.md#without-javascript)                                 | Yes         | Links work. Buttons need an island                      | Links only                        | —                                                                      |
+| [Password Field](password-field.md#without-javascript)                         | Yes         | Masked input submits. No reveal                         | Yes                               | `visible`, `Input.value`                                               |
+| [Popover](popover.md#without-javascript-and-the-client-script)                 | Yes         | Click to open and dismiss. No hover                     | Yes                               | `open`                                                                 |
+| [Preview Card](preview-card.md#without-javascript-and-the-client-script)       | Yes         | Link works. No preview                                  | Yes                               | `open`                                                                 |
+| [Progress](progress.md#without-javascript)                                     | Yes         | Initial bar or circle                                   | Yes                               | —                                                                      |
+| [Radio Group](radio-group.md#without-javascript-and-the-client-script)         | Yes         | Native choice and submission. Read-only needs JS        | Yes                               | `value`                                                                |
+| [Scroll Area](scroll-area.md#without-javascript-and-the-elements-script)       | Yes         | Native scrolling and scrollbars                         | Yes                               | —                                                                      |
+| [Select](select.md#without-javascript-and-the-client-script)                   | Yes         | Pick, validate, reset and submit                        | Yes                               | `value`                                                                |
+| [Separator](separator.md#without-javascript-and-the-client-script)             | Yes         | Full divider                                            | Yes                               | —                                                                      |
+| [Slider](slider.md#without-javascript-and-the-elements-script)                 | Yes         | Ranges submit. Thumbs can cross and labels stay fixed   | Yes                               | `value`                                                                |
+| [Spinner](spinner.md#without-javascript)                                       | Yes         | Status and label                                        | Yes                               | —                                                                      |
+| [Splitter](splitter.md#without-javascript)                                     | Yes         | Initial sizes only                                      | Yes                               | `sizes`, `Panel.collapsed`                                             |
+| [Steps](steps.md#without-javascript)                                           | Yes         | Links and current panel only                            | Yes                               | `step`                                                                 |
+| [Switch](switch.md#without-javascript-and-the-client-script)                   | Yes         | Toggles and submits. Read-only needs JS                 | Yes                               | `checked`                                                              |
+| [Tabs](tabs.md#without-javascript-and-the-elements-script)                     | Yes         | Selected panel only. Cannot switch                      | Yes                               | `value`                                                                |
+| [Textarea](textarea.md#without-javascript)                                     | Yes         | Native editing and submission                           | Yes                               | `value`                                                                |
+| [Toast](toast.md#without-javascript-and-the-elements-script)                   | Yes         | Stays until navigation. Cannot close                    | Server notices only               | —                                                                      |
+| [Toggle](toggle.md#without-javascript)                                         | Yes         | Initial state only                                      | In a group only                   | `pressed`                                                              |
+| [Toggle Group](toggle-group.md#without-javascript-and-the-elements-script)     | Yes         | Initial states only                                     | Yes                               | `value`                                                                |
+| [Toolbar](toolbar.md#without-javascript-and-the-elements-script)               | Yes         | Tab to each item individually                           | Yes                               | —                                                                      |
+| [Tooltip](tooltip.md#without-javascript-and-the-client-script)                 | Yes         | Accessible description. No visible tip                  | Yes                               | `open`                                                                 |
+| [Virtual Grid](virtual-grid.md#without-javascript)                             | Yes         | Initial cells only (zero by default)                    | No                                | —                                                                      |
+| [Virtual List](virtual-list.md#without-javascript)                             | Yes         | Initial rows only (zero by default)                     | No                                | —                                                                      |
+| [Virtual Table](virtual-table.md#without-javascript)                           | Yes         | Header and initial rows only (zero by default)          | No                                | —                                                                      |
 
 ## Differences from Base UI
 
@@ -2639,7 +2639,7 @@ Standard HTML elements and WAI-ARIA `status`, `alert`, and `note` roles: every b
 
 # Angle Slider
 
-> A rotary angle dial (clockwise from `0°` at 12 o'clock, in steps of `1°` by default). Without JavaScript, `AngleSlider.Control` stays hidden and `AngleSlider.Input` renders a visible native `<input type="number" min="0">` so forms remain editable and submittable. Once its script runs, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the hidden native input in sync for form submission and reset.
+> A rotary angle dial (clockwise from `0°` at 12 o'clock, in steps of `1°` by default). The server draws the dial at its value, and `AngleSlider.Input`, a native `<input type="number" min="0">`, shows the value and edits it, so the dial looks the same with and without JavaScript and forms stay editable and submittable. Once its script runs, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the input in sync for form submission and reset.
 
 ```ts
 import { AngleSlider } from "@lumiose/ui"; // or "@lumiose/ui/angle-slider"
@@ -2666,16 +2666,16 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 </AngleSlider.Root>
 ```
 
-| Part          | Renders                                                                                                                   |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `Root`        | `<lu-angle-slider>` with `--lu-angle`, `data-disabled`, `data-readonly`, `data-invalid`, and `data-dragging`.             |
-| `Label`       | `<label for>` the native input; once upgraded, clicking it focuses `Thumb` (`[role="slider"]`).                           |
-| `Value`       | `<output aria-live="off" data-value="">` displaying the formatted degree value (kept live on server pages too).           |
-| `Control`     | `<div data-control="">` interactive dial surface (`touch-action: none`); single-pointer click or drag sets the angle.     |
-| `Thumb`       | `<div role="slider" data-thumb="">` focusable indicator rotated by `--lu-angle`, with ARIA slider attributes and keys.    |
-| `MarkerGroup` | `<div aria-hidden="true" data-marker-group="">` decorative container for angle tick marks.                                |
-| `Marker`      | `<div data-marker="">` positioned via `--lu-marker-value` with live `data-state="at-value \| under-value \| over-value"`. |
-| `Input`       | `<input type="number" min="0">` visible without JS; hidden and synced once upgraded for form submit/reset.                |
+| Part          | Renders                                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `Root`        | `<lu-angle-slider>` with `--lu-angle`, `data-disabled`, `data-readonly`, `data-invalid`, and `data-dragging`.              |
+| `Label`       | `<label for>` the native input; once upgraded, clicking it focuses `Thumb` (`[role="slider"]`).                            |
+| `Value`       | `<output aria-live="off" data-value="">` displaying the formatted degree value (kept live on server pages too).            |
+| `Control`     | `<div data-control="">` interactive dial surface (`touch-action: none`); single-pointer click or drag sets the angle.      |
+| `Thumb`       | `<div role="slider" data-thumb="">` indicator rotated by `--lu-angle`, with ARIA slider attributes and keys once upgraded. |
+| `MarkerGroup` | `<div aria-hidden="true" data-marker-group="">` decorative container for angle tick marks.                                 |
+| `Marker`      | `<div data-marker="">` positioned via `--lu-marker-value` with live `data-state="at-value \| under-value \| over-value"`.  |
+| `Input`       | `<input type="number" min="0">`: the value's readout and editor, and what the form submits, with and without JS.           |
 
 ## API
 
@@ -2795,9 +2795,13 @@ export function GradientAnglePicker() {
 (`--lu-angle-slider-size`) edged in `--lu-input`, a rotating indicator arm and pivot dot in
 `--lu-primary`, tick markers that darken under the value and lengthen at the exact value, and a
 circular `2px` focus ring (`outline-offset: 2px`) around `[data-control]` when `Thumb` is focused.
+`Input` is a compact `1.75rem` (`28px`) number field at the end of the label's row (centred above
+the dial without a `Label`), without spin buttons, that thickens its border when focused. Beside
+an `Input`, the theme doesn't draw `Value`: without JavaScript it couldn't follow what people type.
 Invalid dials use a `2px` edge, read-only dials use a dotted ring on `--lu-muted`, and disabled
-dials use a dashed ring. Under `forced-colors: active`, the arm, pivot, and ticks re-establish
-contrast with `CanvasText`, `Highlight`, and `GrayText`.
+dials (or an input disabled by a `<fieldset disabled>`) use a dashed ring. Under
+`forced-colors: active`, the arm, pivot, and ticks re-establish contrast with `CanvasText`,
+`Highlight`, and `GrayText`.
 
 **With your own CSS**, give `Root` a `class` and style it through its parts, attributes, and
 custom properties:
@@ -2808,16 +2812,16 @@ custom properties:
 - `[data-marker][data-state="at-value" | "under-value" | "over-value"]`
 - `--lu-angle` on `Root` and `--lu-marker-value` on each `[data-marker]`
 
-`@lumiose/ui/angle-slider.css` sits in `@layer lu.core`: it hides `[data-control]` before
-`:defined`, hides `input[data-input]` once `:defined`, sets `touch-action: none` on
-`[data-control]` only, and rotates `[data-thumb]` and `[data-marker]` via `--lu-angle` and
-`--lu-marker-value`.
+`@lumiose/ui/angle-slider.css` sits in `@layer lu.core`: before `:defined` it sets
+`visibility: hidden` on `[data-thumb]` (its pseudo-elements and children stay visible) and
+`pointer-events: none` on `[data-control]`; it sets `touch-action: none` on `[data-control]` only,
+and rotates `[data-thumb]` and `[data-marker]` via `--lu-angle` and `--lu-marker-value`.
 
 ## Keyboard and focus
 
 | Key                                                 | Does                                                                 |
 | --------------------------------------------------- | -------------------------------------------------------------------- |
-| Tab                                                 | Focuses `AngleSlider.Thumb` (`role="slider"`).                       |
+| Tab                                                 | Focuses `AngleSlider.Thumb` (`role="slider"`), not the input.        |
 | Arrow Right / Arrow Up                              | Moves clockwise one step, wrapping to `0°`.                          |
 | Arrow Left / Arrow Down                             | Moves back one step, wrapping to the last step.                      |
 | Page Up / Shift + Arrow Right / Shift + Arrow Up    | Increases by `largeStep` clockwise (rounded to whole steps).         |
@@ -2827,12 +2831,18 @@ custom properties:
 
 Single-pointer clicks anywhere on `Control` jump directly to that angle without requiring a drag
 (WCAG 2.5.1, 2.5.7). Clicking `AngleSlider.Label` or a surrounding `Field.Label` focuses `Thumb`.
+After upgrade, Tab reaches the thumb. Clicking the number lets you type a value. While the
+input has focus, assistive technology announces it in place of the thumb. The dial follows
+the nearest step as you type. The input shows the snapped value when you finish editing.
 
 ## Without JavaScript
 
-Before the script runs (or with JavaScript disabled), `[data-control]` stays hidden
-and `AngleSlider.Input` stays visible. Users can type or step through degrees, submit the form
-and reset it.
+The server renders the upgraded look: the dial at its value (`--lu-angle`, each marker's
+`data-state`) and the input with the value, so the page looks the same before and after
+its script runs and the upgrade shifts nothing. Until then, `Thumb` is hidden from
+the keyboard and assistive technology, and the dial ignores the pointer: the input, named by the
+label, is the control. People type a value or step it with the arrow keys, submit the form and
+reset it. The dial shows the server's value until the script loads; then it follows the input.
 
 The number input’s `max` and the dial’s End key use the largest multiple of `step` below `360°`.
 That’s `359°` by default, `345°` for `step={15}`, `352°` for `step={11}` and `359.5°` for
@@ -4395,7 +4405,10 @@ users must set the value there, pair it with an editable hex input, as in
 
 Before the script runs (or with JavaScript disabled), `[data-swatch]` is hidden and
 the real `<input type="color">` stays visible (`opacity: 1`), so picking a color, preset
-`<datalist>` swatches, form submission and reset all work without JavaScript.
+`<datalist>` swatches, form submission and reset all work without JavaScript. The default theme
+draws that input as the swatch, in its place and size, so the field looks the same before and
+after the upgrade. `ColorField.Value` shows the server's value until the script runs: it does not
+follow a color picked without JavaScript.
 
 A color input always has a value (by default `#000000`). Even with `required`, the browser
 cannot tell whether someone chose a color or left the default in place.
@@ -4859,7 +4872,8 @@ must work without JavaScript, use [Select](select.md).
 
 In the server HTML the input is empty even with a selected value: the input renders before the
 options, so the server does not know the selected option's label when it writes the input. The
-script puts the label in as it upgrades the element (decision-62).
+script puts the label in as it upgrades the element. With `multiple`, selected chips appear
+above the input and can move it down. The trigger and clear button keep their places while hidden.
 
 A page that renders a `Combobox` loads the script once, with the dismissal and placement modules
 it shares with Menu and Popover: 9.34 kB (brotli) without the Lumiose runtime, and an island loads
@@ -5273,6 +5287,8 @@ In popover mode, `Command.Trigger` opens `Command.Popup` through native `popover
 `popover="auto"`. Tab reaches each enabled `Command.LinkItem`. Enter or a click follows its link.
 Disabling the link or its `Command.Root` removes the `href`, so neither can navigate.
 Filtering, arrow navigation, custom `filter` predicates and `onSelect` need JavaScript.
+An inline [Virtual Grid](virtual-grid.md) shows only its initial cells until the script measures
+the grid. The list can grow taller when more rows appear.
 
 The element `Root` renders, its properties and its DOM events, for scripts and other
 frameworks: [How it works](how-it-works.md#lu-command).
@@ -5685,8 +5701,9 @@ button inside the input takes the trigger's place. When `DateField.Root` is `dis
 ## Without JavaScript
 
 Without JavaScript, `Root` renders the plain native `<input>` with the browser's own
-picker indicator, validation, and form submission. The custom trigger stays hidden (`display: none`)
-until the script runs, so users never see duplicate icons or an inert button.
+picker indicator, validation, and form submission. The custom trigger stays hidden until the
+script runs. The default theme places Chromium's native picker icon in the space reserved for
+the trigger, so the input keeps its width. Firefox keeps its own picker button throughout.
 
 The element `Root` renders, its properties and its DOM events, for scripts and other
 frameworks: [How it works](how-it-works.md#lu-date-field).
@@ -5942,6 +5959,7 @@ The browser's modal dialog provides the
 The trigger, the close buttons, Escape and the click outside are HTML features: a dialog in a
 server-rendered page works before any script loads, and with none. `open`, `onOpenChange`,
 `bind:open` and a live `aria-expanded` need the component to run in the browser, in an island.
+If `open` starts as `true`, the dialog stays closed until the island loads and opens it as a modal.
 
 Where the native element falls short of Base UI's dialog, a small script closes the gap: a page
 that renders a `Dialog` loads it once, as a 1.66 kB (brotli) module without the Lumiose runtime, and
@@ -6403,7 +6421,9 @@ and part hooks:
 
 Before the script runs (or with JavaScript disabled), `@lumiose/ui/editable.css` hides
 `Preview`, `EditTrigger`, `SubmitTrigger`, and `CancelTrigger` and displays `Editable.Input` or
-`Editable.Textarea` directly so forms always remain editable and submittable.
+`Editable.Textarea` directly so forms always remain editable and submittable. The actions keep
+their space. The default theme gives the native editor the preview’s resting appearance until
+you hover over it or focus it.
 
 The element `Root` renders, its properties and its DOM events, for scripts and other
 frameworks: [How it works](how-it-works.md#lu-editable).
@@ -7005,6 +7025,8 @@ dropzone once the list is empty.
 Without JavaScript, `Trigger` and `Clear` stay hidden and the native `<input type="file">` stays
 visible with its `id`, `name`, `accept`, `multiple`, `required`, `disabled`, and `Field` attributes,
 so standard `<form enctype="multipart/form-data">` submissions and browser validation work as usual.
+When a dropzone or trigger takes over, the native picker disappears. This can change the
+height of the field.
 
 The script upgrades the markup in place: it handles drag-and-drop without child-element
 flicker, validates `accept`, `maxFileSize`, and `maxFiles`, syncs accepted and remaining files back
@@ -7949,6 +7971,8 @@ and hides it when the Root holds a `Marquee.Toggle`.
 Before the script runs (or with JavaScript disabled), `@lumiose/ui/marquee.css` hides
 `Marquee.Toggle`, the focus-revealed Pause button and `Marquee.Edge` and leaves `Marquee.Viewport` as a clean single-copy
 natively scrollable flex strip (`overflow-x: auto` or `overflow-y: auto`) with all items accessible.
+The toggle keeps its space so the strip stays in place on upgrade. With reduced motion the strip
+uses the full width in both states.
 
 The element `Root` renders, its properties and its DOM events, for scripts and other
 frameworks: [How it works](how-it-works.md#lu-marquee).
@@ -9133,7 +9157,9 @@ off). Ctrl with the wheel zooms the page, and a sideways swipe never steps. Text
 ## Without JavaScript, and the element's script
 
 Without `format`, the native number input works and submits with no script; the buttons, which
-need it, stay hidden and the native spinners show. With `format`, the text input submits its text
+need it, stay hidden but keep their space. The native spinners still work. In Chromium, the
+default theme places them in the padding to keep the value centred.
+With `format`, the text input submits its text
 as typed until the script moves the name to the hidden input, so a form that must work without
 JavaScript should leave `format` out.
 
@@ -9299,7 +9325,8 @@ auto-submits.
 ## Without JavaScript, and the element's script
 
 The input is a native text field: autofill, typing, paste, `pattern` and `required` validation and
-submission work with no script, and the slots stay hidden. The script (1.55 kB
+submission work with no script, and the slots stay hidden. In the default theme, the plain
+input is 36px tall and the slots are 44px tall. The script (1.55 kB
 brotli) shows the slots, cleans the value as it changes (firing `valueinvalid` for refused input),
 fires `valuecomplete`, auto-submits, and follows a form reset.
 
@@ -10691,7 +10718,8 @@ returns focus to the viewport so it is never lost when the button hides.
 
 The viewport scrolls with its native scrollbars, from the keyboard too. It keeps its
 `tabindex="0"` then, so an area that does not overflow is a tab stop with nothing to scroll: one
-reason to name it. `JumpToBottom` stays hidden until the script runs. The script
+reason to name it. `JumpToBottom` stays hidden until the script runs. With `stickToBottom`,
+the viewport starts at the top and scrolls to the latest content on upgrade. The script
 hides the native scrollbars and runs the custom ones: thumbs sized and moved on every scroll and
 resize (a ResizeObserver follows content that grows), dragging and track presses, the wheel over
 a scrollbar (which scrolls the viewport, and the page once the viewport is at its end), hover and
@@ -11868,7 +11896,8 @@ The server marks the current step and includes localized completion text for scr
 Progress trackers show their numbers, checkmarks and titles. `Steps.Link` works as a native link.
 
 `Steps.Trigger` (including its contents), `Steps.PrevTrigger` and `Steps.NextTrigger` stay hidden
-until the script runs. Only the active panel is visible, or `Steps.CompletedContent` when
+but keep their space so the active panel stays in place when its script runs.
+Only the active panel is visible, or `Steps.CompletedContent` when
 all steps are complete. Use `Steps.Link` for a wizard that works without JavaScript.
 
 The element `Root` renders, its properties and its DOM events, for scripts and other
@@ -12235,8 +12264,9 @@ Keep required controls visible or put each panel's form on a separate page.
 The server HTML is complete: the selected tab, its panel and the tab stop are right before any
 script loads, and the panels of the other tabs are `hidden`. Selecting another tab needs
 The script, a 1.43 kB (brotli) module that a page rendering `Tabs` loads once, without
-the Lumiose runtime; an island loads the same module. A `Tabs.Indicator` is placed by CSS alone until then; the
-script makes it follow a new selection. `value`, `onValueChange` and `bind:value` need the
+the Lumiose runtime; an island loads the same module. CSS anchor positioning places `Tabs.Indicator` over the selected tab.
+In browsers without anchor positioning, the indicator stays hidden until the script places it.
+The default theme highlights the selected tab in either case. `value`, `onValueChange` and `bind:value` need the
 component to run in an island.
 
 ## Browser support
@@ -13094,7 +13124,9 @@ slider keeps all four arrows. Base UI advises putting at most one input in a too
 ## Without JavaScript, and the element's script
 
 Before JavaScript runs, Tab reaches each focusable item individually. Disabled checkboxes and
-radios start natively disabled, so they cannot toggle and the form omits them. The toolbar
+radios start natively disabled, so they cannot toggle and the form omits them. The default theme
+dims them the same way before and after the script (`:disabled`, then `aria-disabled="true"`), so
+the upgrade changes nothing you see. The toolbar
 script (1.50 kB Brotli with Button's script) enables arrow navigation, sets one tab stop and
 restores focusability to those inputs when `focusableWhenDisabled` is true.
 
@@ -13445,7 +13477,9 @@ cell, focus moves to the grid's list element without scrolling.
 
 ## Without JavaScript
 
-The server renders the first `initial` cells, which your CSS lays out. See
+The server renders the first `initial` cells, which your CSS lays out. With the default
+`initial={0}`, the grid starts empty. When the script measures the columns, it sets the
+height for all rows, which can move content below the grid. See
 [Virtualizer](virtualizer.md#server-rendering) for grids that must be complete in the HTML.
 
 ## Browser support

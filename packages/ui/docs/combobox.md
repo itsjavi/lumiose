@@ -438,7 +438,8 @@ must work without JavaScript, use [Select](select.md).
 
 In the server HTML the input is empty even with a selected value: the input renders before the
 options, so the server does not know the selected option's label when it writes the input. The
-script puts the label in as it upgrades the element (decision-62).
+script puts the label in as it upgrades the element. With `multiple`, selected chips appear
+above the input and can move it down. The trigger and clear button keep their places while hidden.
 
 A page that renders a `Combobox` loads the script once, with the dismissal and placement modules
 it shares with Menu and Popover: 9.34 kB (brotli) without the Lumiose runtime, and an island loads

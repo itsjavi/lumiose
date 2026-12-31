@@ -1,11 +1,13 @@
-// AngleSlider (decision-62, decision-92, TASK-647): a rotary angle dial primitive (`0`–`359`
-// degrees, `0°` at 12 o'clock increasing clockwise, modulo-360 wrap-around). Without JavaScript,
-// `AngleSlider.Control` stays hidden and `AngleSlider.Input` renders a visible native
-// `<input type="number" min="0" max="359">` so forms remain editable and submittable. Once
-// `<lu-angle-slider>` upgrades (`:defined`), the dial handles single-pointer clicks and
+// AngleSlider (decision-62, decision-92, decision-107, TASK-647, TASK-695): a rotary angle dial
+// primitive (`0`–`359` degrees, `0°` at 12 o'clock increasing clockwise, modulo-360 wrap-around).
+// The server draws the dial at its value, and `AngleSlider.Input`, a native
+// `<input type="number" min="0" max="359">`, is its readout and editor with and without
+// JavaScript, so forms stay editable and submittable and the upgrade swaps nothing. Until
+// `<lu-angle-slider>` is defined, the core CSS keeps `AngleSlider.Thumb` out of focus and the
+// accessibility tree. Once it upgrades (`:defined`), the dial handles single-pointer clicks and
 // pointer-captured drags, full APG slider keyboard navigation on `AngleSlider.Thumb`, live
-// `--lu-angle`, marker `data-state`, and `AngleSlider.Value` updates, while keeping the hidden
-// native `<input>` synced for native form submission and reset.
+// `--lu-angle`, marker `data-state`, and `AngleSlider.Value` updates, while keeping the input
+// synced for native form submission and reset.
 import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
 import { chained } from "../batched.ts";
 import {
@@ -111,8 +113,9 @@ export type AngleSliderValueProps = Without<JSX.IntrinsicElements["output"], "ch
 };
 
 /**
- * The native `<input type="number" min={0} max={359}>` that powers no-JS editing, native form
- * submission, `Form.values` refill, and form reset. Hidden once `<lu-angle-slider>` upgrades.
+ * The native `<input type="number" min={0} max={359}>`: the value's readout and editor, native form
+ * submission, `Form.values` refill, and form reset. Once `<lu-angle-slider>` upgrades it stays
+ * visible but leaves the tab order and the accessibility tree, where `AngleSlider.Thumb` takes over.
  */
 export type AngleSliderInputProps = Omit<
   JSX.IntrinsicElements["input"],
@@ -417,9 +420,9 @@ function Input(props: AngleSliderInputProps) {
 
 /**
  * A rotary angle dial (`0`–`359` degrees, `0°` at 12 o'clock clockwise, modulo-360 wrap-around).
- * Without JavaScript, `AngleSlider.Input` renders a visible native `<input type="number">` for
- * editing and form submission; once `<lu-angle-slider>` upgrades, the dial supports pointer clicks,
- * drags, and full keyboard navigation while keeping the native input synced for form submit/reset.
+ * The server draws the dial at its value and `AngleSlider.Input`, a native `<input type="number">`,
+ * edits it and submits it with and without JavaScript; once `<lu-angle-slider>` upgrades, the dial
+ * supports pointer clicks, drags, and full keyboard navigation and follows the input.
  *
  * @example
  * <AngleSlider.Root name="rotation" defaultValue={45} class="lu-angle-slider">

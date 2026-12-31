@@ -235,7 +235,9 @@ off). Ctrl with the wheel zooms the page, and a sideways swipe never steps. Text
 ## Without JavaScript, and the element's script
 
 Without `format`, the native number input works and submits with no script; the buttons, which
-need it, stay hidden and the native spinners show. With `format`, the text input submits its text
+need it, stay hidden but keep their space. The native spinners still work. In Chromium, the
+default theme places them in the padding to keep the value centred.
+With `format`, the text input submits its text
 as typed until the script moves the name to the hidden input, so a form that must work without
 JavaScript should leave `format` out.
 

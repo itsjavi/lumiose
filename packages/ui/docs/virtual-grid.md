@@ -189,7 +189,9 @@ cell, focus moves to the grid's list element without scrolling.
 
 ## Without JavaScript
 
-The server renders the first `initial` cells, which your CSS lays out. See
+The server renders the first `initial` cells, which your CSS lays out. With the default
+`initial={0}`, the grid starts empty. When the script measures the columns, it sets the
+height for all rows, which can move content below the grid. See
 [Virtualizer](virtualizer.md#server-rendering) for grids that must be complete in the HTML.
 
 ## Browser support

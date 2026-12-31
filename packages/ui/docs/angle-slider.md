@@ -1,6 +1,6 @@
 # Angle Slider
 
-> A rotary angle dial (clockwise from `0°` at 12 o'clock, in steps of `1°` by default). Without JavaScript, `AngleSlider.Control` stays hidden and `AngleSlider.Input` renders a visible native `<input type="number" min="0">` so forms remain editable and submittable. Once its script runs, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the hidden native input in sync for form submission and reset.
+> A rotary angle dial (clockwise from `0°` at 12 o'clock, in steps of `1°` by default). The server draws the dial at its value, and `AngleSlider.Input`, a native `<input type="number" min="0">`, shows the value and edits it, so the dial looks the same with and without JavaScript and forms stay editable and submittable. Once its script runs, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the input in sync for form submission and reset.
 
 ```ts
 import { AngleSlider } from "@lumiose/ui"; // or "@lumiose/ui/angle-slider"
@@ -27,16 +27,16 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 </AngleSlider.Root>
 ```
 
-| Part          | Renders                                                                                                                   |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `Root`        | `<lu-angle-slider>` with `--lu-angle`, `data-disabled`, `data-readonly`, `data-invalid`, and `data-dragging`.             |
-| `Label`       | `<label for>` the native input; once upgraded, clicking it focuses `Thumb` (`[role="slider"]`).                           |
-| `Value`       | `<output aria-live="off" data-value="">` displaying the formatted degree value (kept live on server pages too).           |
-| `Control`     | `<div data-control="">` interactive dial surface (`touch-action: none`); single-pointer click or drag sets the angle.     |
-| `Thumb`       | `<div role="slider" data-thumb="">` focusable indicator rotated by `--lu-angle`, with ARIA slider attributes and keys.    |
-| `MarkerGroup` | `<div aria-hidden="true" data-marker-group="">` decorative container for angle tick marks.                                |
-| `Marker`      | `<div data-marker="">` positioned via `--lu-marker-value` with live `data-state="at-value \| under-value \| over-value"`. |
-| `Input`       | `<input type="number" min="0">` visible without JS; hidden and synced once upgraded for form submit/reset.                |
+| Part          | Renders                                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `Root`        | `<lu-angle-slider>` with `--lu-angle`, `data-disabled`, `data-readonly`, `data-invalid`, and `data-dragging`.              |
+| `Label`       | `<label for>` the native input; once upgraded, clicking it focuses `Thumb` (`[role="slider"]`).                            |
+| `Value`       | `<output aria-live="off" data-value="">` displaying the formatted degree value (kept live on server pages too).            |
+| `Control`     | `<div data-control="">` interactive dial surface (`touch-action: none`); single-pointer click or drag sets the angle.      |
+| `Thumb`       | `<div role="slider" data-thumb="">` indicator rotated by `--lu-angle`, with ARIA slider attributes and keys once upgraded. |
+| `MarkerGroup` | `<div aria-hidden="true" data-marker-group="">` decorative container for angle tick marks.                                 |
+| `Marker`      | `<div data-marker="">` positioned via `--lu-marker-value` with live `data-state="at-value \| under-value \| over-value"`.  |
+| `Input`       | `<input type="number" min="0">`: the value's readout and editor, and what the form submits, with and without JS.           |
 
 ## API
 
@@ -156,9 +156,13 @@ export function GradientAnglePicker() {
 (`--lu-angle-slider-size`) edged in `--lu-input`, a rotating indicator arm and pivot dot in
 `--lu-primary`, tick markers that darken under the value and lengthen at the exact value, and a
 circular `2px` focus ring (`outline-offset: 2px`) around `[data-control]` when `Thumb` is focused.
+`Input` is a compact `1.75rem` (`28px`) number field at the end of the label's row (centred above
+the dial without a `Label`), without spin buttons, that thickens its border when focused. Beside
+an `Input`, the theme doesn't draw `Value`: without JavaScript it couldn't follow what people type.
 Invalid dials use a `2px` edge, read-only dials use a dotted ring on `--lu-muted`, and disabled
-dials use a dashed ring. Under `forced-colors: active`, the arm, pivot, and ticks re-establish
-contrast with `CanvasText`, `Highlight`, and `GrayText`.
+dials (or an input disabled by a `<fieldset disabled>`) use a dashed ring. Under
+`forced-colors: active`, the arm, pivot, and ticks re-establish contrast with `CanvasText`,
+`Highlight`, and `GrayText`.
 
 **With your own CSS**, give `Root` a `class` and style it through its parts, attributes, and
 custom properties:
@@ -169,16 +173,16 @@ custom properties:
 - `[data-marker][data-state="at-value" | "under-value" | "over-value"]`
 - `--lu-angle` on `Root` and `--lu-marker-value` on each `[data-marker]`
 
-`@lumiose/ui/angle-slider.css` sits in `@layer lu.core`: it hides `[data-control]` before
-`:defined`, hides `input[data-input]` once `:defined`, sets `touch-action: none` on
-`[data-control]` only, and rotates `[data-thumb]` and `[data-marker]` via `--lu-angle` and
-`--lu-marker-value`.
+`@lumiose/ui/angle-slider.css` sits in `@layer lu.core`: before `:defined` it sets
+`visibility: hidden` on `[data-thumb]` (its pseudo-elements and children stay visible) and
+`pointer-events: none` on `[data-control]`; it sets `touch-action: none` on `[data-control]` only,
+and rotates `[data-thumb]` and `[data-marker]` via `--lu-angle` and `--lu-marker-value`.
 
 ## Keyboard and focus
 
 | Key                                                 | Does                                                                 |
 | --------------------------------------------------- | -------------------------------------------------------------------- |
-| Tab                                                 | Focuses `AngleSlider.Thumb` (`role="slider"`).                       |
+| Tab                                                 | Focuses `AngleSlider.Thumb` (`role="slider"`), not the input.        |
 | Arrow Right / Arrow Up                              | Moves clockwise one step, wrapping to `0°`.                          |
 | Arrow Left / Arrow Down                             | Moves back one step, wrapping to the last step.                      |
 | Page Up / Shift + Arrow Right / Shift + Arrow Up    | Increases by `largeStep` clockwise (rounded to whole steps).         |
@@ -188,12 +192,18 @@ custom properties:
 
 Single-pointer clicks anywhere on `Control` jump directly to that angle without requiring a drag
 (WCAG 2.5.1, 2.5.7). Clicking `AngleSlider.Label` or a surrounding `Field.Label` focuses `Thumb`.
+After upgrade, Tab reaches the thumb. Clicking the number lets you type a value. While the
+input has focus, assistive technology announces it in place of the thumb. The dial follows
+the nearest step as you type. The input shows the snapped value when you finish editing.
 
 ## Without JavaScript
 
-Before the script runs (or with JavaScript disabled), `[data-control]` stays hidden
-and `AngleSlider.Input` stays visible. Users can type or step through degrees, submit the form
-and reset it.
+The server renders the upgraded look: the dial at its value (`--lu-angle`, each marker's
+`data-state`) and the input with the value, so the page looks the same before and after
+its script runs and the upgrade shifts nothing. Until then, `Thumb` is hidden from
+the keyboard and assistive technology, and the dial ignores the pointer: the input, named by the
+label, is the control. People type a value or step it with the arrow keys, submit the form and
+reset it. The dial shows the server's value until the script loads; then it follows the input.
 
 The number input’s `max` and the dial’s End key use the largest multiple of `step` below `360°`.
 That’s `359°` by default, `345°` for `step={15}`, `352°` for `step={11}` and `359.5°` for

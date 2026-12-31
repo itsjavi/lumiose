@@ -3,8 +3,8 @@ import { Title } from "lumiose";
 
 const MARKERS = [0, 45, 90, 135, 180, 225, 270, 315];
 
-// Server-rendered, no island: works without JavaScript as a visible native `<input type="number">`
-// (the dial control stays hidden until `<lu-angle-slider>` defines). With JS, the dial supports
+// Server-rendered, no island: without JavaScript the dial shows at its value and its native
+// `<input type="number">` edits it, as after the upgrade (decision-107). With JS, the dial supports
 // single-pointer clicks, pointer-captured drags, full slider keyboard navigation with modulo-360
 // wrap-around, live markers/value output, Field invalid/disabled/fieldset-disabled propagation,
 // readOnly mode, RTL logical layout, and native form submit & reset.

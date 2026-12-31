@@ -1085,7 +1085,9 @@
     outline-offset: 0;
     border-radius: calc(var(--lu-radius) - 4px);
   }
-  :is(.lu-checkbox, .lu-radio, .lu-switch):disabled {
+  /* Disabled but focusable (a toolbar's, `aria-disabled`) looks disabled too: the server renders
+     it natively disabled until the script can cancel its toggle (decision-107). */
+  :is(.lu-checkbox, .lu-radio, .lu-switch):is(:disabled, [aria-disabled="true"]) {
     opacity: 0.5;
     cursor: not-allowed;
   }
@@ -1740,6 +1742,20 @@
     font: inherit;
     font-variant-numeric: tabular-nums;
     text-align: center;
+  }
+  /* A native spin button takes space on one side of the text in Chromium. Keep it
+     clickable in the end padding without moving the centred value on upgrade. */
+  @supports selector(input::-webkit-inner-spin-button) {
+    .lu-number-field:not(:defined) :where(input[type="number"]:not([data-value-input])) {
+      position: relative;
+      padding-inline: 1rem;
+    }
+    .lu-number-field:not(:defined) input[type="number"]::-webkit-inner-spin-button {
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block: 0;
+      margin: 0;
+    }
   }
   .lu-number-field > div > :where(input) {
     border: 0;
@@ -4004,6 +4020,52 @@
   .lu-date-field > :where(input):disabled {
     opacity: 0.5;
   }
+  /* Chromium only hit-tests the native icon inside the input. Extend the end padding
+     under the trigger in both states so a direct click works even before hovering. */
+  @supports selector(input::-webkit-calendar-picker-indicator) {
+    .lu-date-field:has(> button[data-action="picker"]) > input {
+      margin-inline-end: -2.25rem;
+      padding-inline-end: 2.75rem;
+    }
+    .lu-date-field > button[data-action="picker"] {
+      position: relative;
+    }
+  }
+  .lu-date-field:not(:defined):has(> button[data-action="picker"]) {
+    position: relative;
+  }
+  .lu-date-field:not(:defined):has(> button[data-action="picker"])
+    > input::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block: 0;
+    box-sizing: border-box;
+    inline-size: 2.25rem;
+    block-size: 100%;
+    margin: 0;
+    color: var(--lu-muted-foreground);
+    background: currentColor;
+    mask: var(--lu-icon-calendar) center / 1rem no-repeat;
+  }
+  /* Chromium lays out the date segments and their indicator left to right even in RTL. */
+  [dir="rtl"]
+    .lu-date-field:not(:defined):has(> button[data-action="picker"])
+    > input::-webkit-calendar-picker-indicator,
+  .lu-date-field[dir="rtl"]:not(:defined):has(> button[data-action="picker"])
+    > input::-webkit-calendar-picker-indicator {
+    direction: rtl;
+  }
+  .lu-date-field[data-type="time"]:not(:defined):has(> button[data-action="picker"])
+    > input::-webkit-calendar-picker-indicator {
+    mask-image: var(--lu-icon-clock);
+  }
+  @media (forced-colors: active) {
+    .lu-date-field:not(:defined):has(> button[data-action="picker"])
+      > input::-webkit-calendar-picker-indicator {
+      forced-color-adjust: none;
+      color: ButtonText;
+    }
+  }
   .lu-date-field > :where(button[data-action="picker"]) {
     min-inline-size: 2.25rem;
     min-block-size: calc(2.25rem - 2px);
@@ -4374,14 +4436,35 @@
   .lu-color-field [data-trigger] > input[type="color"]:focus-visible {
     outline: none;
   }
-  /* Without JS (`:not(:defined)`): keep the visible native color input at >=24px target size. */
+  /*
+   * Without JS (`:not(:defined)`): the visible native color input is drawn as the swatch, in its
+   * place and size (a 24px target), so the upgrade swaps nothing you see (decision-107). Each
+   * engine's swatch pseudo-element has its own rule: one an engine doesn't know drops its rule.
+   */
   .lu-color-field:not(:defined) [data-trigger] > input[type="color"] {
-    inline-size: 1.75rem;
-    block-size: 1.75rem;
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin: 0;
     padding: 0;
     border: 0;
+    border-radius: calc(var(--lu-radius) - 4px);
     background: transparent;
+    color: inherit;
     cursor: pointer;
+  }
+  .lu-color-field:not(:defined) [data-trigger] > input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  .lu-color-field:not(:defined) [data-trigger] > input[type="color"]::-webkit-color-swatch {
+    /* currentColor: a `light-dark()` token would resolve in the swatch's own (light) scheme. */
+    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    border-radius: calc(var(--lu-radius) - 4px);
+  }
+  .lu-color-field:not(:defined) [data-trigger] > input[type="color"]::-moz-color-swatch {
+    /* currentColor: a `light-dark()` token would resolve in the swatch's own (light) scheme. */
+    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    border-radius: calc(var(--lu-radius) - 4px);
   }
   .lu-color-field [data-swatch] {
     flex: none;
@@ -4447,7 +4530,8 @@
     outline: 2px solid var(--lu-ring);
     outline-offset: -1px;
   }
-  .lu-input-group > :where([data-align]) .lu-color-field [data-swatch] {
+  .lu-input-group > :where([data-align]) .lu-color-field [data-swatch],
+  .lu-input-group > :where([data-align]) .lu-color-field:not(:defined) [data-trigger] > input {
     inline-size: 1.25rem;
     block-size: 1.25rem;
   }
@@ -4480,6 +4564,8 @@
   }
 
   /* AngleSlider (TASK-647) -------------------------------------------------------------------- */
+  /* Disabled reads the input too: a disabled fieldset disables it before the script sets
+     `data-disabled` (decision-107). */
 
   .lu-angle-slider {
     --lu-angle-slider-size: 5rem;
@@ -4512,19 +4598,60 @@
     justify-self: center;
     text-align: center;
   }
-  .lu-angle-slider:not(:defined) > :where(input[data-input]) {
-    grid-column: 1 / -1;
+  /*
+   * The number input is the readout and its editor, with and without JavaScript (decision-107):
+   * it takes the Value's place at the end of the label's row, so a Value beside it, which cannot
+   * follow typing without the script, is not drawn.
+   */
+  .lu-angle-slider:has(> input[data-input]) > :where(output[data-value]) {
+    display: none;
+  }
+  .lu-angle-slider > :where(input[data-input]) {
+    grid-row: 1;
+    grid-column: -2;
+    justify-self: end;
     box-sizing: border-box;
-    inline-size: 100%;
-    min-inline-size: var(--lu-angle-slider-size);
-    min-block-size: 2.25rem;
-    padding: 0.375rem 0.625rem;
+    inline-size: calc(5ch + 1.25rem);
+    min-block-size: 1.75rem;
+    margin: 0;
+    padding: 0.125rem 0.5rem;
     border: 1px solid var(--lu-input);
     border-radius: calc(var(--lu-radius) - 2px);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
     font-variant-numeric: tabular-nums;
+    text-align: end;
+    appearance: textfield;
+  }
+  .lu-angle-slider > :where(input[data-input])::-webkit-inner-spin-button,
+  .lu-angle-slider > :where(input[data-input])::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+  .lu-angle-slider:not(:has(> label)) > :where(input[data-input]) {
+    justify-self: center;
+    text-align: center;
+  }
+  .lu-angle-slider > :where(input[data-input]):focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: -1px;
+  }
+  .lu-angle-slider[data-invalid] > :where(input[data-input]),
+  .lu-angle-slider > :where(input[data-input][aria-invalid="true"]) {
+    border-color: var(--lu-destructive);
+    box-shadow: 0 0 0 1px var(--lu-destructive);
+  }
+  .lu-angle-slider > :where(input[data-input]):read-only {
+    border-style: dotted;
+    background: var(--lu-muted);
+  }
+  .lu-angle-slider > :where(input[data-input]):disabled {
+    border-style: dashed;
+    border-color: var(--lu-muted-foreground);
+    background: var(--lu-muted);
+    color: var(--lu-muted-foreground);
+    cursor: not-allowed;
   }
   .lu-angle-slider [data-control] {
     grid-column: 1 / -1;
@@ -4536,7 +4663,10 @@
     background: var(--lu-background);
     cursor: grab;
   }
-  .lu-angle-slider:not([data-disabled], [data-readonly]) [data-control]:hover {
+  .lu-angle-slider:not(:defined) [data-control] {
+    cursor: default;
+  }
+  .lu-angle-slider:defined:not([data-disabled], [data-readonly]) [data-control]:hover {
     background: var(--lu-muted);
   }
   .lu-angle-slider[data-dragging] [data-control] {
@@ -4603,18 +4733,18 @@
     background: var(--lu-muted);
     cursor: default;
   }
-  .lu-angle-slider[data-disabled] > :where(label) {
+  .lu-angle-slider:is([data-disabled], :has(> input[data-input]:disabled)) > :where(label) {
     color: var(--lu-muted-foreground);
     cursor: not-allowed;
   }
-  .lu-angle-slider[data-disabled] [data-control] {
+  .lu-angle-slider:is([data-disabled], :has(> input[data-input]:disabled)) [data-control] {
     border-style: dashed;
     border-color: var(--lu-muted-foreground);
     background: var(--lu-muted);
     opacity: 0.5;
     cursor: not-allowed;
   }
-  .lu-angle-slider[data-disabled] [data-value] {
+  .lu-angle-slider:is([data-disabled], :has(> input[data-input]:disabled)) [data-value] {
     color: var(--lu-muted-foreground);
     cursor: not-allowed;
   }
@@ -4650,17 +4780,22 @@
       border-width: 2px;
       border-color: Highlight;
     }
+    .lu-angle-slider[data-invalid] > :where(input[data-input]),
+    .lu-angle-slider > :where(input[data-input][aria-invalid="true"]) {
+      border-color: Highlight;
+      outline: 1px solid Highlight;
+    }
     .lu-angle-slider[data-readonly] [data-control] {
       border-style: dotted;
       border-color: CanvasText;
     }
-    .lu-angle-slider[data-disabled] [data-control] {
+    .lu-angle-slider:is([data-disabled], :has(> input[data-input]:disabled)) [data-control] {
       opacity: 1;
       border-style: dashed;
       border-color: GrayText;
     }
-    .lu-angle-slider[data-disabled] [data-thumb]::before,
-    .lu-angle-slider[data-disabled] [data-thumb]::after {
+    .lu-angle-slider:is([data-disabled], :has(> input[data-input]:disabled)) [data-thumb]::before,
+    .lu-angle-slider:is([data-disabled], :has(> input[data-input]:disabled)) [data-thumb]::after {
       background: GrayText;
     }
   }
@@ -4691,7 +4826,6 @@
     grid-column: 1;
     min-inline-size: 0;
   }
-  .lu-editable:not(:defined) > :where([data-area]),
   .lu-editable:not(:has(> [data-control])) > :where([data-area]) {
     grid-column: 1 / -1;
   }
@@ -4786,6 +4920,17 @@
   .lu-editable :where([data-input])::placeholder {
     color: var(--lu-muted-foreground);
   }
+  /* Use the resting preview's frame until someone points at or focuses the native editor. */
+  .lu-editable:where(:not(:defined, [data-editing]):has([data-preview]))
+    :where([data-input]:not(:hover, :focus)) {
+    border-color: transparent;
+    background: transparent;
+  }
+  .lu-editable:where(:not(:defined, [data-editing]):has([data-preview]))[data-disabled]
+    :where([data-input]) {
+    color: var(--lu-muted-foreground);
+    opacity: 1;
+  }
   /* Single-frame focus ring matching `.lu-input` and `.lu-textarea`. */
   .lu-editable :where([data-input]:focus-visible) {
     outline: 2px solid var(--lu-ring);
@@ -4856,7 +5001,7 @@
     color: var(--lu-muted-foreground);
     cursor: not-allowed;
   }
-  .lu-editable[data-disabled] :where([data-input]),
+  .lu-editable:defined[data-disabled] :where([data-input]),
   .lu-editable :where([data-input]:disabled),
   .lu-editable :where(button[data-action]:disabled) {
     opacity: 0.5;
@@ -4887,6 +5032,8 @@
       background: currentColor;
     }
     /* A transparent border would be forced to CanvasText, and every preview would look framed. */
+    .lu-editable:where(:not(:defined, [data-editing]):has([data-preview]))
+      :where([data-input]:not(:hover, :focus)),
     .lu-editable :where([data-preview]) {
       border-color: Canvas;
     }

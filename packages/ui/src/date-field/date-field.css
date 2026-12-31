@@ -27,7 +27,7 @@
     box-sizing: border-box;
   }
   lu-date-field:not(:defined) > button[data-action="picker"] {
-    display: none;
+    visibility: hidden;
   }
   lu-date-field:defined:has([data-action="picker"]) input::-webkit-calendar-picker-indicator {
     display: none;

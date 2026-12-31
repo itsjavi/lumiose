@@ -1,11 +1,14 @@
 /*
- * The CSS AngleSlider needs to work, and nothing else (decision-62, decision-92):
- * - Before `<lu-angle-slider>` is defined (or without JavaScript), `[data-control]` stays hidden
- *   and the native `<input type="number" data-input>` stays visible so forms still edit and submit.
- * - Once `:defined`, the native `<input>` is hidden while staying synced for native form submission
- *   and reset, and `[data-control]` handles pointer drag/click (`touch-action: none` on the control
- *   only) with `[data-thumb]` rotated by `--lu-angle` and each `[data-marker]` rotated by
- *   `--lu-marker-value`.
+ * The CSS AngleSlider needs to work, and nothing else (decision-62, decision-92, decision-107):
+ * - The dial and the native `<input type="number" data-input>` render the same with and without
+ *   JavaScript: the server draws the dial at its value (`--lu-angle`, each marker's `data-state`),
+ *   and the input stays visible as the value's editor, so a page without the script looks like the
+ *   upgraded one and the upgrade shifts nothing.
+ * - Until `<lu-angle-slider>` is defined, `[data-thumb]` (`role="slider"`, which needs the script)
+ *   is `visibility: hidden`, out of the tab order and the accessibility tree, while its drawing
+ *   (pseudo-elements and children) stays visible: the labelled number input is the control.
+ * - `[data-control]` handles pointer drag/click (`touch-action: none` on the control only) with
+ *   `[data-thumb]` rotated by `--lu-angle` and each `[data-marker]` rotated by `--lu-marker-value`.
  * Sits in `@layer lu.core`, so any theme or app CSS overrides cleanly.
  */
 @layer lu.core, lu.theme;
@@ -15,13 +18,17 @@
     display: block;
     box-sizing: border-box;
   }
-  /* Without JS (`:not(:defined)`): hide the visual dial; the native numeric input stays usable. */
-  lu-angle-slider:not(:defined) [data-control] {
-    display: none !important;
+  lu-angle-slider:not(:defined) [data-thumb] {
+    visibility: hidden;
   }
-  /* Upgraded (`:defined`): hide the native input from layout/a11y while keeping form submission. */
-  lu-angle-slider:defined input[data-input] {
-    display: none;
+  lu-angle-slider:not(:defined) [data-thumb]::before,
+  lu-angle-slider:not(:defined) [data-thumb]::after,
+  lu-angle-slider:not(:defined) [data-thumb] > * {
+    visibility: visible;
+  }
+  /* The dial answers the pointer once the script runs. */
+  lu-angle-slider:not(:defined) [data-control] {
+    pointer-events: none;
   }
   lu-angle-slider [data-control] {
     position: relative;

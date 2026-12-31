@@ -22,7 +22,9 @@
     ),
   lu-steps:not(:defined)
     [data-item]:has([data-trigger]:is([data-complete], [data-current], [data-incomplete]))
-    > [data-separator],
+    > [data-separator] {
+    visibility: hidden;
+  }
   lu-steps [hidden] {
     display: none !important;
   }
