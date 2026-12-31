@@ -6,7 +6,7 @@
 // is set. The Viewport scrolls natively, is focusable while it overflows (keyboard scrolling) and
 // traps nothing; without JavaScript its native scrollbars show.
 import { createContext, untrack, useContext, useId } from "lumiose";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 import scrollAreaScript from "./scroll-area.script.ts?client";
 import type {
@@ -121,8 +121,10 @@ function Root({
         stick-to-bottom={stickToBottom ? "" : undefined}
         stick-threshold={stickThreshold}
         data-at-bottom={initialAtBottom}
-        on:atbottomchange={batched((event: CustomEvent<ScrollAreaAtBottomChangeDetail>) =>
-          onAtBottomChange?.(event.detail.atBottom),
+        on:atbottomchange={chained(
+          rest["on:atbottomchange"],
+          (event: CustomEvent<ScrollAreaAtBottomChangeDetail>) =>
+            onAtBottomChange?.(event.detail.atBottom),
         )}
       >
         {children}

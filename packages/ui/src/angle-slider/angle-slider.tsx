@@ -7,7 +7,7 @@
 // `--lu-angle`, marker `data-state`, and `AngleSlider.Value` updates, while keeping the hidden
 // native `<input>` synced for native form submission and reset.
 import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import {
   controlLabel,
   useInputId,
@@ -277,7 +277,7 @@ function Root({
         data-readonly={context.readOnly() ? "" : undefined}
         data-invalid={context.invalid() ? "" : undefined}
         style={withStyle(style, { "--lu-angle": `${displayValue()}deg` })}
-        on:input={batched((event: Event) => {
+        on:input={chained(rest["on:input"], (event: Event) => {
           const host = element();
           if (!host) return;
           if (event.target !== host && event.target !== host.input) return;
@@ -285,7 +285,7 @@ function Root({
           current.set(next);
           onValueChange?.(next);
         })}
-        on:change={batched((event: Event) => {
+        on:change={chained(rest["on:change"], (event: Event) => {
           const host = element();
           if (!host) return;
           if (event.target !== host && event.target !== host.input) return;

@@ -6,7 +6,7 @@
 // finite `loopCount` completion, `prefers-reduced-motion: reduce` fallback, and WCAG 2.2.2
 // Pause/Play toggle control.
 import { createContext, effect, ref, signal, untrack, useContext } from "lumiose";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { marqueeLabels } from "../locale/labels.ts";
 import { notInside } from "../not-inside.ts";
 import { withStyle } from "../placement/placement.ts";
@@ -229,14 +229,14 @@ function Root({
         data-reverse={reverse ? "" : undefined}
         data-paused={isPaused() ? "" : undefined}
         data-user-paused={isPaused() ? "" : undefined}
-        on:pausedchange={batched((event: Event) => {
+        on:pausedchange={chained(rest["on:pausedchange"], (event: Event) => {
           const detail = (event as CustomEvent<MarqueePausedChangeDetail>).detail;
           if (!detail) return;
           if (detail.paused === untrack(currentPaused)) return;
           currentPaused.set(detail.paused);
           onPausedChange?.(detail.paused);
         })}
-        on:loopcomplete={batched(() => {
+        on:loopcomplete={chained(rest["on:loopcomplete"], () => {
           onLoopComplete?.();
         })}
       >

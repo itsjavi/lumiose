@@ -13,7 +13,7 @@ import {
   useFormValues,
 } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 
 /** The fieldset props CheckboxGroup passes through, without the brand of intrinsic elements' props. */
 type FieldsetProps = Omit<JSX.IntrinsicElements["fieldset"], symbol>;
@@ -106,7 +106,7 @@ export function CheckboxGroup({
         }
         aria-describedby={describedBy(field, rest["aria-describedby"])}
         aria-invalid={rest["aria-invalid"] ?? (field?.invalid() ? "true" : undefined)}
-        on:change={batched((event: Event) => {
+        on:change={chained(rest["on:change"], (event: Event) => {
           if (!(event.target as Element).matches("input[type=checkbox]")) return;
           // checkbox.script.ts ran first, for a parent's toggle.
           report(checked(event.currentTarget as HTMLFieldSetElement));

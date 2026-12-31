@@ -25,7 +25,7 @@ import type {
 import commandScript from "./command.script.ts?client";
 import { anchorName, placement, withStyle, type PlacementProps } from "../placement/placement.ts";
 import { register } from "../combobox/context.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 import {
   useVirtualOptionItem,
@@ -232,14 +232,15 @@ function Root({
         disabled={disabled}
         filter={filterMode()}
         loop={loop === false ? "false" : undefined}
-        on:input={batched((event: Event) => {
+        on:input={chained(rest["on:input"], (event: Event) => {
           const input = host()?.input;
           if (input && event.target === input) onValueChange?.(input.value);
         })}
-        on:openchange={batched((event: CustomEvent<CommandOpenChangeDetail>) =>
-          onOpenChange?.(event.detail.open),
+        on:openchange={chained(
+          rest["on:openchange"],
+          (event: CustomEvent<CommandOpenChangeDetail>) => onOpenChange?.(event.detail.open),
         )}
-        on:itemselect={batched((event: CustomEvent<CommandSelectDetail>) =>
+        on:itemselect={chained(rest["on:itemselect"], (event: CustomEvent<CommandSelectDetail>) =>
           onSelect?.(event.detail.value),
         )}
       >
@@ -456,7 +457,7 @@ function Item({
       data-keywords={keywords?.length ? keywords.join("\n") : undefined}
       data-close-on-select={closeOnSelect === false ? "false" : undefined}
       aria-disabled={disabled || undefined}
-      on:itemselect={batched((event: CustomEvent<CommandSelectDetail>) =>
+      on:itemselect={chained(rest["on:itemselect"], (event: CustomEvent<CommandSelectDetail>) =>
         onSelect?.(event.detail.value),
       )}
     >
@@ -497,7 +498,7 @@ function LinkItem({
       data-keywords={keywords?.length ? keywords.join("\n") : undefined}
       data-close-on-select={closeOnSelect === false ? "false" : undefined}
       aria-disabled={disabled || undefined}
-      on:itemselect={batched((event: CustomEvent<CommandSelectDetail>) =>
+      on:itemselect={chained(rest["on:itemselect"], (event: CustomEvent<CommandSelectDetail>) =>
         onSelect?.(event.detail.value),
       )}
     >

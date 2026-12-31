@@ -6,7 +6,7 @@
 // labels, reverts to `type="password"` on form submit, and syncs `data-invalid`/`data-disabled`.
 // Honors Form's never-refill rule: it never reads `useFormValues`.
 import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { controlLabel, useInputId, describedBy, useField } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { passwordLabels } from "../locale/labels.ts";
@@ -188,7 +188,7 @@ function Root({
         data-visible={context.visible() ? "" : undefined}
         data-disabled={context.disabled() ? "" : undefined}
         data-invalid={context.invalid() ? "" : undefined}
-        on:visiblechange={batched(report)}
+        on:visiblechange={chained(rest["on:visiblechange"], report)}
       >
         {children}
       </lu-password-field>
@@ -222,7 +222,7 @@ function Input({ value, defaultValue, onValueChange, ...rest }: PasswordFieldInp
       aria-describedby={field.describedBy(rest["aria-describedby"])}
       aria-invalid={rest["aria-invalid"] ?? (field.invalid() || undefined)}
       value={value !== undefined ? value : untrack(() => defaultValue)}
-      on:input={batched((event: Event) =>
+      on:input={chained(rest["on:input"], (event: Event) =>
         onValueChange?.((event.currentTarget as HTMLInputElement).value),
       )}
     />

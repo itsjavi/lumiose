@@ -7,7 +7,7 @@
 import { createContext, effect, ref, untrack, useContext, useId } from "lumiose";
 import { controlLabel, useInputId, describedBy, useField } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 import type {
   FileUploadElement,
@@ -262,14 +262,16 @@ function Root({
         data-invalid={field?.invalid() ? "" : undefined}
         data-empty={context.initialEmpty ? "" : undefined}
         data-remove-label={removeLabel}
-        on:fileschange={batched((event: CustomEvent<FileUploadFilesDetail>) =>
-          onFilesChange?.(event.detail.files),
+        on:fileschange={chained(
+          rest["on:fileschange"],
+          (event: CustomEvent<FileUploadFilesDetail>) => onFilesChange?.(event.detail.files),
         )}
-        on:fileaccept={batched((event: CustomEvent<FileUploadFilesDetail>) =>
+        on:fileaccept={chained(rest["on:fileaccept"], (event: CustomEvent<FileUploadFilesDetail>) =>
           onFileAccept?.(event.detail.files),
         )}
-        on:filereject={batched((event: CustomEvent<FileUploadRejectDetail>) =>
-          onFileReject?.(event.detail.rejections),
+        on:filereject={chained(
+          rest["on:filereject"],
+          (event: CustomEvent<FileUploadRejectDetail>) => onFileReject?.(event.detail.rejections),
         )}
       >
         {children}

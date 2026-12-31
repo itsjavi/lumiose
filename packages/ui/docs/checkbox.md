@@ -38,9 +38,10 @@ Name it with a wrapping `<label>`, a `<label for>`, a `Field.Label`, or `aria-la
 | `uncheckedValue`  | `string`                     |         | What it submits when unchecked (by the script); by default an unchecked box submits nothing.                            |
 
 Every other native prop passes through: `name`, `required`, `disabled`, `form`, `id`, `class`,
-`aria-*`. Inside a [Field](field.md) it takes the field's `name`, `aria-describedby` and
-`aria-invalid`. The label points at the checkbox's own `id` or the one Field generates.
-Inside a Checkbox Group the checkbox takes its `checked` state and `name` from the group.
+`aria-*`, events: an `on:change` you pass runs before `onCheckedChange`, on the same event. Inside
+a [Field](field.md) it takes the field's `name`, `aria-describedby` and `aria-invalid`. The label
+points at the checkbox's own `id` or the one Field generates. Inside a Checkbox Group the checkbox
+takes its `checked` state and `name` from the group.
 
 **Differences from Base UI's Checkbox.** The box is the native input, so there is no
 `Checkbox.Indicator`: draw the box and its mark with `appearance: none` and `::before` (as the

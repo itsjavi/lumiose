@@ -11,7 +11,7 @@ import {
 } from "../toggle/context.ts";
 import type { ToggleGroupElement } from "./toggle-group.script.ts";
 import toggleGroupScript from "./toggle-group.script.ts?client";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -108,7 +108,7 @@ export function ToggleGroup({
         multiple={multiple}
         data-orientation={orientation ?? "horizontal"}
         data-loop-focus={loopFocus === false ? "false" : undefined}
-        on:valuechange={batched(() => {
+        on:valuechange={chained(rest["on:valuechange"], () => {
           const host = element()!;
           const next = host.value;
           values.set(next);

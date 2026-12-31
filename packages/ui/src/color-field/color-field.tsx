@@ -8,7 +8,7 @@
 // JavaScript, the real `<input type="color">` stays visible (`opacity: 1`) and the decorative
 // swatch stays hidden.
 import { createContext, effect, isServer, ref, signal, untrack, useContext, useId } from "lumiose";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import {
   controlLabel,
   useInputId,
@@ -245,14 +245,14 @@ function Root({
         data-disabled={context.disabled() ? "" : undefined}
         data-invalid={context.invalid() ? "" : undefined}
         data-alpha={context.alpha() ? "" : undefined}
-        on:input={batched((event: Event) => {
+        on:input={chained(rest["on:input"], (event: Event) => {
           const input = element()?.input;
           if (!input || event.target !== input) return;
           const next = input.value;
           current.set(next);
           onValueChange?.(next);
         })}
-        on:change={batched((event: Event) => {
+        on:change={chained(rest["on:change"], (event: Event) => {
           const input = element()?.input;
           if (!input || event.target !== input) return;
           const next = input.value;

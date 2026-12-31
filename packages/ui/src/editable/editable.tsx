@@ -7,7 +7,7 @@
 // pointerdown-guarded Cancel/Submit blur handling, `autoResize`, Field/Form wiring, and localized
 // button labels.
 import { createContext, effect, isServer, ref, signal, untrack, useContext, useId } from "lumiose";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import {
   controlLabel,
   useInputId,
@@ -332,7 +332,7 @@ function Root({
         data-readonly={context.readOnly() ? "" : undefined}
         data-invalid={context.invalid() ? "" : undefined}
         data-empty={context.value().length === 0 ? "" : undefined}
-        on:editchange={batched((event: Event) => {
+        on:editchange={chained(rest["on:editchange"], (event: Event) => {
           const detail = (event as CustomEvent<EditableEditChangeDetail>).detail;
           if (!detail) return;
           if (detail.editing === untrack(currentEditing)) return;
@@ -340,12 +340,12 @@ function Root({
           onEditChange?.(detail.editing);
           onEditingChange?.(detail.editing);
         })}
-        on:valuecommit={batched((event: Event) => {
+        on:valuecommit={chained(rest["on:valuecommit"], (event: Event) => {
           const detail = (event as CustomEvent<EditableValueEventDetail>).detail;
           if (!detail) return;
           onValueCommit?.(detail.value);
         })}
-        on:valuerevert={batched((event: Event) => {
+        on:valuerevert={chained(rest["on:valuerevert"], (event: Event) => {
           const detail = (event as CustomEvent<EditableValueEventDetail>).detail;
           if (!detail) return;
           if (detail.value !== untrack(currentValue)) {
@@ -432,7 +432,7 @@ function InputPart(props: EditableInputProps) {
       data-input=""
       data-auto-resize={editable.autoResize() ? "" : undefined}
       value={currentValue()}
-      on:input={batched((event: Event) => {
+      on:input={chained(props["on:input"], (event: Event) => {
         editable.setValue((event.currentTarget as HTMLInputElement).value);
       })}
     />
@@ -476,7 +476,7 @@ function TextareaPart(props: EditableTextareaProps) {
       aria-invalid={props["aria-invalid"] ?? (editable.invalid() || undefined)}
       data-input=""
       data-auto-resize={editable.autoResize() ? "" : undefined}
-      on:input={batched((event: Event) => {
+      on:input={chained(props["on:input"], (event: Event) => {
         editable.setValue((event.currentTarget as HTMLTextAreaElement).value);
       })}
     >

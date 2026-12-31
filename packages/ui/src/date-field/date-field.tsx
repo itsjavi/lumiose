@@ -6,7 +6,7 @@
 // `try/catch`, and keeps `data-type`, `data-disabled`, `data-readonly`, `data-invalid`, and
 // localized trigger labels synced dynamically.
 import { createContext, ref, untrack, useContext, useId } from "lumiose";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import {
   controlLabel,
   useInputId,
@@ -222,7 +222,7 @@ function Input({ value, defaultValue, onValueChange, ...rest }: DateFieldInputPr
       aria-describedby={field.describedBy(rest["aria-describedby"])}
       aria-invalid={rest["aria-invalid"] ?? (field.invalid() || undefined)}
       value={value !== undefined ? value : untrack(() => sent?.[0] ?? defaultValue)}
-      on:input={batched((event: Event) =>
+      on:input={chained(rest["on:input"], (event: Event) =>
         onValueChange?.((event.currentTarget as HTMLInputElement).value),
       )}
     />

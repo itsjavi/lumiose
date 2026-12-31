@@ -8,7 +8,7 @@
 import { createContext, effect, ref, useContext, useId } from "lumiose";
 import { anchorName, placement, withStyle, type PlacementProps } from "../placement/placement.ts";
 import tooltipScript from "./tooltip.script.ts?client";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 
 /**
@@ -135,7 +135,7 @@ function Popup({
       }}
       id={tooltip.popupId}
       popover="hint"
-      on:toggle={batched((event: ToggleEvent) =>
+      on:toggle={chained(rest["on:toggle"], (event: ToggleEvent) =>
         tooltip.props.onOpenChange?.(event.newState === "open"),
       )}
     >

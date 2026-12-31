@@ -6,7 +6,7 @@
 // ms without disabling the trigger, emits `statuschange`, and announces localized status text in
 // an external `role="status"` live region.
 import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { clipboardLabels } from "../locale/labels.ts";
 import { notInside } from "../not-inside.ts";
 import type { ClipboardElement, ClipboardStatusChangeDetail } from "./clipboard.script.ts";
@@ -176,7 +176,7 @@ function Root({
         value={target === undefined ? context.value() : undefined}
         target={target}
         timeout={timeout}
-        on:statuschange={batched((event: Event) => {
+        on:statuschange={chained(rest["on:statuschange"], (event: Event) => {
           const detail = (event as CustomEvent<ClipboardStatusChangeDetail>).detail;
           if (detail) onStatusChange?.(detail);
         })}
@@ -224,7 +224,7 @@ function Input(props: ClipboardInputProps) {
       id={clipboard.inputId}
       data-input=""
       value={clipboard.value()}
-      on:input={batched((event: Event) => {
+      on:input={chained(props["on:input"], (event: Event) => {
         clipboard.setValue((event.currentTarget as HTMLInputElement).value);
       })}
     />

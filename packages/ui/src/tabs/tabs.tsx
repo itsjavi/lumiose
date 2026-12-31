@@ -19,7 +19,7 @@ import {
 import { withStyle } from "../placement/placement.ts";
 import defineTabs from "./tabs.script.ts?client";
 import type { LuTabs } from "./tabs.script.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 
 declare module "lumiose/jsx-runtime" {
@@ -182,7 +182,7 @@ function Root({
         ref={element}
         // The anchor the selected tab carries for a Tabs.Indicator (tabs.css).
         style={withStyle(rest.style, { "--lu-tabs-anchor": `--lu-tabs-${id}` })}
-        on:valuechange={batched(() => {
+        on:valuechange={chained(rest["on:valuechange"], () => {
           const next = element()?.value;
           if (next == null) return;
           selected.set(next);

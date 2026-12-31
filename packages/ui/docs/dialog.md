@@ -60,7 +60,8 @@ its triggers point at (see [Ids](README.md#ids)), and `command` and `commandfor`
   is open, the trigger is inert.
 - **`Popup`**: `closedby` is `"any"` for a dialog (Escape or a click outside closes it) and
   `"closerequest"` for an alert dialog (Escape only); pass `closedby="none"` to allow neither. Native
-  events work as on a `<dialog>`: `on:close` runs after any close, and
+  events work as on a `<dialog>`: an `on:toggle` runs before `Root`'s `onOpenChange`, `on:close`
+  runs after any close, and
   `event.currentTarget.returnValue` holds the value of the `Close` that closed it (it is unchanged
   after Escape). To keep a dialog open (unsaved changes, say), use `closedby="none"` while it must
   stay, not `preventDefault()` on its `cancel` event: browsers let a page cancel only the first of

@@ -16,7 +16,7 @@ import {
   type Signal,
 } from "lumiose";
 import dialogScript from "./dialog.script.ts?client";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 
 /**
@@ -150,7 +150,9 @@ function Popup({ children, ref: forwarded, ...rest }: DialogPopupProps) {
         forwarded?.(element);
       }}
       id={dialog.popupId}
-      on:toggle={batched((event: ToggleEvent) => dialog.onToggle(event.newState === "open"))}
+      on:toggle={chained(rest["on:toggle"], (event: ToggleEvent) =>
+        dialog.onToggle(event.newState === "open"),
+      )}
     >
       {isServer ? content : children}
     </dialog>

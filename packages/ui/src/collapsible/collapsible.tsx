@@ -6,7 +6,7 @@
 // trigger. Ported from Timeless's approach (https://timeless.build).
 import { createContext, effect, ref, untrack, useContext, useId } from "lumiose";
 import collapsibleScript from "./collapsible.script.ts?client";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 
 /**
@@ -98,7 +98,7 @@ function Root({
           forwarded?.(element);
         }}
         open={shown}
-        on:toggle={batched((event: ToggleEvent) => {
+        on:toggle={chained(rest["on:toggle"], (event: ToggleEvent) => {
           const now = event.newState === "open";
           if (now === shown) return;
           shown = now;

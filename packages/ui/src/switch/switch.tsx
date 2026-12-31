@@ -7,7 +7,7 @@ import { ref, untrack } from "lumiose";
 import checkboxScript from "../checkbox/checkbox.script.ts?client";
 import { useFieldProps, useField, useFormValues } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 
 /**
  * The native checkbox props Root passes through, without the brand of intrinsic elements' props,
@@ -75,7 +75,7 @@ function Root({
       checked={checked ?? initial}
       aria-readonly={readOnly ? "true" : undefined}
       data-unchecked-value={uncheckedValue}
-      on:change={batched((event: Event) =>
+      on:change={chained(rest["on:change"], (event: Event) =>
         onCheckedChange?.((event.currentTarget as HTMLInputElement).checked),
       )}
     />

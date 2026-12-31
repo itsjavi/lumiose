@@ -32,7 +32,7 @@ import {
 import fieldScript from "./field.script.ts?client";
 import { listenToForm, reportValidity } from "../form/native.ts";
 import { Input, type InputProps } from "../input/input.tsx";
-import { batched } from "../batched.ts";
+import { batched, chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 
 declare module "lumiose/jsx-runtime" {
@@ -425,15 +425,15 @@ function Root({
         id={id}
         data-field-target={isServer ? serverTarget() : undefined}
         validation-mode={validationMode ?? form?.validationMode()}
-        on:input={batched((event: Event) => {
+        on:input={chained(rest["on:input"], (event: Event) => {
           run(event.target, validationDebounceTime);
           snapshot(event.target);
         })}
-        on:change={batched((event: Event) => {
+        on:change={chained(rest["on:change"], (event: Event) => {
           run(event.target);
           snapshot(event.target);
         })}
-        on:focusout={batched((event: Event) => snapshot(event.target))}
+        on:focusout={chained(rest["on:focusout"], (event: Event) => snapshot(event.target))}
       >
         {isServer ? content : children}
       </lu-field>

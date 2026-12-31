@@ -14,7 +14,7 @@ import {
   useId,
   type Signal,
 } from "lumiose";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 import { withStyle } from "../placement/placement.ts";
 import { TOGGLE_PANEL_COMMAND } from "./command.ts";
@@ -241,7 +241,7 @@ function Root({
         step={step}
         large-step={largeStep}
         disabled={disabled || undefined}
-        on:sizeschange={batched(() => {
+        on:sizeschange={chained(rest["on:sizeschange"], () => {
           const host = element();
           if (host) onSizesChange?.(host.sizes);
         })}
@@ -335,7 +335,7 @@ function Panel({
       data-collapsed={initialCollapsed ? "" : undefined}
       inert={shouldInert || undefined}
       style={panelStyle()}
-      on:collapsedchange={batched(() => {
+      on:collapsedchange={chained(rest["on:collapsedchange"], () => {
         const el = panelEl();
         if (!el) return;
         const now = el.hasAttribute("data-collapsed");

@@ -29,7 +29,7 @@ import { Input, type InputProps } from "../input/input.tsx";
 import { Textarea, type TextareaProps } from "../textarea/textarea.tsx";
 import { labelledBy, useField } from "../field/context.ts";
 import { withStyle, type PlacementProps } from "../placement/placement.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 
 export type {
@@ -241,17 +241,24 @@ function Root({
         keep-highlight={keepHighlight || undefined}
         limit={limit}
         disabled={context.disabled() || undefined}
-        on:openchange={batched((event: CustomEvent<InlineAutocompleteOpenChangeDetail>) =>
-          onOpenChange?.(event.detail.open),
+        on:openchange={chained(
+          rest["on:openchange"],
+          (event: CustomEvent<InlineAutocompleteOpenChangeDetail>) =>
+            onOpenChange?.(event.detail.open),
         )}
-        on:triggerchange={batched((event: CustomEvent<InlineAutocompleteTriggerChangeDetail>) =>
-          onTriggerChange?.(event.detail.trigger),
+        on:triggerchange={chained(
+          rest["on:triggerchange"],
+          (event: CustomEvent<InlineAutocompleteTriggerChangeDetail>) =>
+            onTriggerChange?.(event.detail.trigger),
         )}
-        on:querychange={batched((event: CustomEvent<InlineAutocompleteQueryChangeDetail>) =>
-          onQueryChange?.(event.detail.query, event.detail.trigger),
+        on:querychange={chained(
+          rest["on:querychange"],
+          (event: CustomEvent<InlineAutocompleteQueryChangeDetail>) =>
+            onQueryChange?.(event.detail.query, event.detail.trigger),
         )}
-        on:itemselect={batched((event: CustomEvent<InlineAutocompleteItemSelectDetail>) =>
-          onItemSelect?.(event),
+        on:itemselect={chained(
+          rest["on:itemselect"],
+          (event: CustomEvent<InlineAutocompleteItemSelectDetail>) => onItemSelect?.(event),
         )}
       >
         {children}

@@ -27,7 +27,7 @@ import { useInputId, describedBy, labelledBy, useField, useFormValues } from "..
 import { onFormReset } from "../form/reset.ts";
 import { anchorName, placement, withStyle, type PlacementProps } from "../placement/placement.ts";
 import { ComboboxContext, register, useCombobox, type ComboboxContextValue } from "./context.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 import {
   useVirtualOptionItem,
@@ -290,13 +290,14 @@ function Root<Multiple extends boolean | undefined = false>({
         multiple={multiple}
         filter={filter}
         limit={limit}
-        on:change={batched(() => {
+        on:change={chained(rest["on:change"], () => {
           const next = host()!.value;
           selected.set(list(next));
           onValueChange?.(next as ComboboxValue<Multiple>);
         })}
-        on:openchange={batched((event: CustomEvent<ComboboxOpenChangeDetail>) =>
-          onOpenChange?.(event.detail.open),
+        on:openchange={chained(
+          rest["on:openchange"],
+          (event: CustomEvent<ComboboxOpenChangeDetail>) => onOpenChange?.(event.detail.open),
         )}
       >
         {children}

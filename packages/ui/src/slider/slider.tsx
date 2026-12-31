@@ -19,7 +19,7 @@ import { percent } from "../progress/value.ts";
 import { formatValues } from "./format.ts";
 import type { SliderElement } from "./slider.script.ts";
 import sliderScript from "./slider.script.ts?client";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 
 declare module "lumiose/jsx-runtime" {
@@ -268,12 +268,12 @@ function Root<V extends SliderValue = number>({
         format={format ? JSON.stringify(format) : undefined}
         locale={locale}
         style={withStyle(style, untrack(range))}
-        on:input={batched(() => {
+        on:input={chained(rest["on:input"], () => {
           const next = current();
           values.set(asList(next, low()));
           onValueChange?.(next);
         })}
-        on:change={batched(() => onValueCommitted?.(current()))}
+        on:change={chained(rest["on:change"], () => onValueCommitted?.(current()))}
       >
         {children}
       </lu-slider>

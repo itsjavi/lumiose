@@ -30,7 +30,7 @@ import { onFormReset } from "../form/reset.ts";
 import { formatNumber, formatter, parseNumber } from "./format.ts";
 import type { NumberFieldElement } from "./number-field.script.ts";
 import numberFieldScript from "./number-field.script.ts?client";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 
 declare module "lumiose/jsx-runtime" {
@@ -301,8 +301,8 @@ function Root({
         allow-out-of-range={allowOutOfRange}
         data-icons={icons ?? "plus-minus"}
         data-buttons={buttons ?? "split"}
-        on:input={batched(report)}
-        on:change={batched(() => {
+        on:input={chained(rest["on:input"], report)}
+        on:change={chained(rest["on:change"], () => {
           report();
           onValueCommitted?.(element()?.value ?? null);
         })}

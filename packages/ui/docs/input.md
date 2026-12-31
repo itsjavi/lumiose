@@ -29,10 +29,11 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `bind:value`    | `Signal<string>`          |         | Stands in for `value` and `onValueChange`.                                  |
 
 Every native `<input>` prop passes through: `type`, `name`, `required`, `pattern`, `minlength`,
-`placeholder`, `autocomplete`, `readonly`, `disabled`, `class`, `aria-*`, events. Inside a Field,
-`Field.Label` and the message `Field.Error` point at the input's `id`. If you omit it, Field
-generates one. The input's own `name` and `aria-invalid` win over the field's, while
-`aria-describedby` merges with the field's description and error ids.
+`placeholder`, `autocomplete`, `readonly`, `disabled`, `class`, `aria-*`, events: an `on:input`
+you pass runs before `onValueChange`, on the same event. Inside a Field, `Field.Label` and the
+message `Field.Error` point at the input's `id`. If you omit it, Field generates one. The input's
+own `name` and `aria-invalid` win over the field's, while `aria-describedby` merges with the
+field's description and error ids.
 
 **Differences from Base UI's Input.** The same element and props; `bind:value` stands in for the
 pair.

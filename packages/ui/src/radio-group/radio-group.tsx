@@ -13,7 +13,7 @@ import {
   useFormValues,
 } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 
 interface RadioGroupContextValue {
@@ -130,7 +130,7 @@ export function RadioGroup({
         role="radiogroup"
         aria-required={required ? "true" : undefined}
         aria-readonly={readOnly ? "true" : undefined}
-        on:change={batched((event: Event) => {
+        on:change={chained(rest["on:change"], (event: Event) => {
           const radio = event.target as HTMLInputElement;
           if (radio.type !== "radio" || !radio.checked) return;
           selected.set(radio.value);

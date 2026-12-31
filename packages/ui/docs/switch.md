@@ -34,8 +34,9 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `uncheckedValue`  | `string`                     |         | What it submits when off (by the script); by default an off switch submits nothing. |
 
 Every other native prop passes through: `name`, `required`, `disabled`, `form`, `id`, `class`,
-`aria-*`. Inside a [Field](field.md) it takes the field's wiring. The label points at the
-switch's own `id` or the one Field generates.
+`aria-*`, events: an `on:change` you pass runs before `onCheckedChange`, on the same event. Inside
+a [Field](field.md) it takes the field's wiring. The label points at the switch's own `id` or the
+one Field generates.
 
 **Differences from Base UI's Switch.** The switch is the native input, so there is no
 `Switch.Thumb`: draw the track and thumb with `appearance: none` and `::before`. No `nativeButton` or

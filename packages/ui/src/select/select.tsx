@@ -18,7 +18,7 @@ import { createContext, effect, ref, signal, untrack, useContext, type Signal } 
 import selectScript from "./select.script.ts?client";
 import { useFieldProps, useField, useFormValues } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 
 declare module "lumiose/jsx-runtime" {
@@ -133,7 +133,7 @@ function Root({ value, defaultValue, onValueChange, children, ...rest }: SelectR
           select(element);
           rest.ref?.(element);
         }}
-        on:change={batched((event: Event) =>
+        on:change={chained(rest["on:change"], (event: Event) =>
           onValueChange?.((event.currentTarget as HTMLSelectElement).value),
         )}
       >

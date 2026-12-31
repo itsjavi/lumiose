@@ -940,6 +940,7 @@
         }
       ],
       "events": [
+        { "part": "Checkbox.Root", "name": "on:change" },
         {
           "part": "Checkbox.Root",
           "name": "onCheckedChange",
@@ -2639,6 +2640,7 @@
         }
       ],
       "events": [
+        { "part": "Dialog.Popup", "name": "on:toggle" },
         { "part": "Dialog.Popup", "name": "on:close" },
         {
           "part": "Dialog.Root",
@@ -3872,6 +3874,7 @@
         }
       ],
       "events": [
+        { "part": "Input", "name": "on:input" },
         {
           "part": "Input",
           "name": "onValueChange",
@@ -6209,6 +6212,7 @@
         }
       ],
       "events": [
+        { "part": "Select.Root", "name": "on:change" },
         {
           "part": "Select.Root",
           "name": "onValueChange",
@@ -7004,6 +7008,7 @@
         }
       ],
       "events": [
+        { "part": "Switch.Root", "name": "on:change" },
         {
           "part": "Switch.Root",
           "name": "onCheckedChange",
@@ -7198,6 +7203,7 @@
         }
       ],
       "events": [
+        { "part": "Textarea", "name": "on:input" },
         {
           "part": "Textarea",
           "name": "onValueChange",
@@ -7382,6 +7388,7 @@
         }
       ],
       "events": [
+        { "part": "Toggle", "name": "on:click" },
         {
           "part": "Toggle",
           "name": "onPressedChange",

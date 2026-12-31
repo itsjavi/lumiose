@@ -16,7 +16,7 @@ import {
   untrack,
   useContext,
 } from "lumiose";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { stepsLabels } from "../locale/labels.ts";
 import { notInside } from "../not-inside.ts";
 import type {
@@ -295,7 +295,7 @@ function Root({
         data-orientation={context.orientation()}
         data-linear={context.linear() ? "" : undefined}
         data-complete={context.count() > 0 && context.step() >= context.count() ? "" : undefined}
-        on:stepchange={batched((event: Event) => {
+        on:stepchange={chained(rest["on:stepchange"], (event: Event) => {
           const detail = (event as CustomEvent<StepsChangeDetail>).detail;
           if (!detail) return;
           if (detail.step !== untrack(currentStep)) {
@@ -310,7 +310,7 @@ function Root({
             if (host?.isConnected && host.step !== clamped) host.step = clamped;
           }
         })}
-        on:stepcomplete={batched(() => {
+        on:stepcomplete={chained(rest["on:stepcomplete"], () => {
           onStepComplete?.();
         })}
       >

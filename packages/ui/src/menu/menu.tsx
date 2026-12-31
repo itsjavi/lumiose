@@ -21,7 +21,7 @@ import type { MenuCheckedChangeDetail, MenuElement, MenuOpenChangeDetail } from 
 import menuScript from "./menu.script.ts?client";
 import { anchorName, placement, withStyle, type Align, type Side } from "../placement/placement.ts";
 import { OUTSIDE_TOOLBAR, ToolbarContext } from "../toolbar/context.ts";
-import { batched } from "../batched.ts";
+import { batched, chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 
 declare module "lumiose/jsx-runtime" {
@@ -383,8 +383,9 @@ function CheckboxItem({
       {...rest}
       role="menuitemcheckbox"
       aria-checked={checked ?? defaultChecked ?? false}
-      on:checkedchange={batched((event: CustomEvent<MenuCheckedChangeDetail>) =>
-        onCheckedChange?.(event.detail.checked),
+      on:checkedchange={chained(
+        rest["on:checkedchange"],
+        (event: CustomEvent<MenuCheckedChangeDetail>) => onCheckedChange?.(event.detail.checked),
       )}
     >
       {children}
@@ -450,12 +451,15 @@ function RadioGroup({
         <GroupElement
           {...rest}
           group={group}
-          on:checkedchange={batched((event: CustomEvent<MenuCheckedChangeDetail>) => {
-            const item = event.target as HTMLButtonElement;
-            if (item.getAttribute("role") === "menuitemradio" && event.detail.checked) {
-              onValueChange?.(item.value);
-            }
-          })}
+          on:checkedchange={chained(
+            rest["on:checkedchange"],
+            (event: CustomEvent<MenuCheckedChangeDetail>) => {
+              const item = event.target as HTMLButtonElement;
+              if (item.getAttribute("role") === "menuitemradio" && event.detail.checked) {
+                onValueChange?.(item.value);
+              }
+            },
+          )}
         >
           {children}
         </GroupElement>

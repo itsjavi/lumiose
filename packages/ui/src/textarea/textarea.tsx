@@ -5,7 +5,7 @@
 import { effect, isServer, ref, untrack } from "lumiose";
 import { useFieldProps, useField, useFormValues } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import textareaScript from "./textarea.script.ts?client";
 
 const px = (value: string) => Number.parseFloat(value) || 0;
@@ -134,7 +134,7 @@ export function Textarea({
         textarea(element);
         rest.ref?.(element);
       }}
-      on:input={batched((event: Event) =>
+      on:input={chained(rest["on:input"], (event: Event) =>
         onValueChange?.((event.currentTarget as HTMLTextAreaElement).value),
       )}
     >

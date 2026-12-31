@@ -32,7 +32,8 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 Every native `<textarea>` prop passes through: `name`, `rows`, `cols`, `required`, `minlength`,
 `maxlength`, `placeholder`, `autocomplete`, `readonly`, `disabled`, `wrap`, `class`, `aria-*`,
-events. Inside a [Field](field.md), its own `id`, `name`, `disabled` and `aria-invalid` win over
+events: an `on:input` you pass runs before `onValueChange`, on the same event. Inside a
+[Field](field.md), its own `id`, `name`, `disabled` and `aria-invalid` win over
 the field's, while `aria-describedby` merges with the field's description and error ids. Inside a
 [Form](form.md) with `values`, it refills from the submitted text unless `value` is set or the
 control is disabled.
