@@ -1,13 +1,13 @@
 ---
 id: TASK-666
 title: 'Report LUM4002 only when a client: directive is present'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-30T23:36:29Z'
-updated_date: '2026-12-31T00:50:43Z'
+updated_date: '2026-12-31T00:51:20Z'
 field_updated_at:
-  status: '2026-12-31T00:45:56.901Z'
-  content: '2026-12-31T00:50:43.633Z'
+  status: '2026-12-31T00:51:20.041Z'
+  content: '2026-12-31T00:51:20.041Z'
 labels:
   - compiler
   - diagnostics
@@ -29,6 +29,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T00:50:43Z'
     checked: {ac: [1, 2, 3]}
+  - at: '2026-12-31T00:51:20Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -57,3 +60,9 @@ Implemented in 990db1ba. Requiring a directive on the island branch still left t
 
 Verified all four cases in CLI and language server fixtures. The bookshelf example reported TS2322 for the plain callback and unknown prop, LUM4002 for the island callback, and no error for the data-only island. It checked cleanly after removing the trial code. All 17 bookshelf Playwright tests passed. CLI, language server and JSX suites had 209 passes and one existing expected failure for colon completions. CLI, language server, framework and UI type checks passed. UI check time was 0.442 s before and 0.427 s after in single runs, with no speed claim. Lint passed with 52 warnings outside the changed files. Formatted the changes, regenerated the error docs and passed docs:check. Left In Progress for integration.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+On main: `lumiose check` (packages/cli/src/check/island-sites.ts, index.ts) and the language server (packages/language-server/src/diagnostics.ts) map a NotSerializable error to LUM4002 only when the JSX element has a `client:*` directive; otherwise the TypeScript error stands, naming the expected callback type. jsx-runtime names the props union (`ComponentProps<P>`) so unknown-prop errors no longer print both branches. LUM4002.md explains the case. Checked: CLI and language-server tests for no directive + wrong callback, no directive + unknown prop, directive + function prop (LUM4002) and directive + serializable props (103 passed), the bookshelf example via the real CLI, type checks of CLI, language server, lumiose and @lumiose/ui.
+<!-- SECTION:FINAL_SUMMARY:END -->
