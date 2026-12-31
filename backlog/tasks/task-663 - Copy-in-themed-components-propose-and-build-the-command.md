@@ -4,9 +4,9 @@ title: 'Copy-in themed components: propose and build the command'
 status: To Do
 assignee: []
 created_date: '2026-12-30T23:36:19Z'
-updated_date: '2026-12-31T00:11:49Z'
+updated_date: '2026-12-31T00:20:28Z'
 field_updated_at:
-  content: '2026-12-31T00:11:49.049Z'
+  content: '2026-12-31T00:20:28.269Z'
 labels:
   - ui
   - dx
@@ -41,6 +41,7 @@ decision-93: primitives stay headless, and the opt-in default theme ships as the
 - [ ] #3 Themed components take a typed `variant`, and authors never write `data-variant`
 - [ ] #4 TASK-545 is answered by the approved design
 - [ ] #5 The UI docs, the examples and `create-lumiose --ui` use the themed components
+- [ ] #6 `npx shadcn add https://lumiose.dev/r/<component>.json` installs a themed component into a Lumiose app, from a registry that apps/web serves on lumiose.dev
 <!-- AC:END -->
 
 ## Comments
@@ -71,4 +72,14 @@ Answered 2026-12-31T00:09:41Z
 > - Location: `src/components/ui/`, changeable with `--dir` and remembered in the project's config.
 > - CSS: copy each component's theme CSS next to its wrapper, plus one shared tokens file, so the app owns the whole look and pages ship only the theme CSS of the components they add (settles TASK-545). The package keeps building `themes/default.css` from the same per-component files.
 > - Variants: themed components take a typed `variant` and render `data-variant`, as today; authors never write `data-variant`.
+
+### Q2
+
+Asked 2026-12-31T00:20:26Z
+
+> Should the copy-in components also install with the shadcn CLI?
+
+Answered 2026-12-31T00:20:27Z
+
+> User, 2026-12-31: yes, that is the goal. Lumiose serves its own registry on lumiose.dev (from apps/web), and `npx shadcn add https://lumiose.dev/r/{component}.json` installs a themed component, as `lumiose ui add` does.
 <!-- SECTION:QUESTIONS:END -->

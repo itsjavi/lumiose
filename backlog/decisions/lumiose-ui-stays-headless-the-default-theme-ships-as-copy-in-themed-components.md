@@ -1,4 +1,5 @@
 ---
+updated_date: '2026-12-31T00:20:28Z'
 id: decision-93
 title: >-
   @lumiose/ui stays headless; the default theme ships as copy-in themed
@@ -24,6 +25,7 @@ User decision, 2026-12-30.
 - **Card, Badge, Kbd, KbdGroup, ButtonGroup, Label, Table and Skeleton become themed components** in that layer, and render their ARIA (Table's labelled, focusable scroll region; Skeleton's `aria-hidden`). No new headless primitives for them.
 - **Themed components take a typed `variant` prop.** Authors never write `data-variant` (user, 2026-12-30: "no data-variant, I prefer variant for the JSX components"). Whether the rendered HTML keeps `data-variant` as the theme's selector is proposed with the command.
 - **Per-component theme CSS** (TASK-545) is settled as part of the command's design.
+- **Registry** (user, 2026-12-31): Lumiose serves the themed components as a registry on lumiose.dev, from apps/web, compatible with the shadcn CLI, so `npx shadcn add https://lumiose.dev/r/{component}.json` installs one, as `lumiose ui add` does.
 <!-- SECTION:DECISION:END -->
 
 ## Consequences
