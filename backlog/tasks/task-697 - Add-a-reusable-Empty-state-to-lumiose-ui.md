@@ -4,9 +4,9 @@ title: Add a reusable Empty state to @lumiose/ui
 status: To Do
 assignee: []
 created_date: '2026-12-31T14:37:58Z'
-updated_date: '2026-12-31T14:54:34Z'
+updated_date: '2026-12-31T14:56:03Z'
 field_updated_at:
-  content: '2026-12-31T14:54:34.294Z'
+  content: '2026-12-31T14:56:03.403Z'
 labels:
   - ui
 dependencies: []
@@ -36,6 +36,7 @@ Pages and collections need a place to explain why there is no content and what s
 - [ ] #2 A text-only example and an example with a keyboard-accessible action work at narrow widths and in RTL.
 - [ ] #3 Package docs, the UI gallery and accessibility tests cover the component.
 - [ ] #4 Empty is available through the themed component registry and CLI only, with no headless export.
+- [ ] #5 Examples show plain `Empty.Media` by default and a small themed background around the icon with `<Empty.Media variant="icon">`.
 <!-- AC:END -->
 
 ## Questions & answers
@@ -66,4 +67,8 @@ Answered 2026-12-31T14:54:32Z
 Asked 2026-12-31T14:54:34Z
 
 > Should Empty.Media be plain by default with an optional `variant="icon"` for a small themed icon background, or should all media styling be left to the caller?
+
+Answered 2026-12-31T14:56:00Z
+
+> Keep `Empty.Media` plain by default. Give icons a small themed background with `variant="icon"`.
 <!-- SECTION:QUESTIONS:END -->

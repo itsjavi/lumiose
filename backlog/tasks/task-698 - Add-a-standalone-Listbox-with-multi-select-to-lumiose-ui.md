@@ -4,9 +4,9 @@ title: Add a standalone Listbox with multi-select to @lumiose/ui
 status: To Do
 assignee: []
 created_date: '2026-12-31T14:38:13Z'
-updated_date: '2026-12-31T14:54:35Z'
+updated_date: '2026-12-31T14:56:04Z'
 field_updated_at:
-  content: '2026-12-31T14:54:35.773Z'
+  content: '2026-12-31T14:56:04.400Z'
 labels:
   - ui
 dependencies: []
@@ -38,6 +38,9 @@ Some forms need all choices visible while people select several values. Combobox
 - [ ] #3 Form submission includes each selected value and reset restores the initial selection.
 - [ ] #4 Package docs, a live gallery example and tests cover keyboard interaction, selection, form behavior and accessibility.
 - [ ] #5 In single-selection mode, choosing another enabled option replaces the previous selection and submits only the new value.
+- [ ] #6 In single-selection mode, arrow keys and typeahead move focus without changing the value. Space, Enter or a click selects the item.
+- [ ] #7 In multiple-selection mode, click, tap, Space and Enter each toggle one item without affecting the other selections.
+- [ ] #8 In multiple-selection mode, Shift+click and Shift+Arrow select a range of items. Tests cover both gestures and verify that disabled items in the range remain unselected.
 <!-- AC:END -->
 
 ## Questions & answers
@@ -79,9 +82,17 @@ Asked 2026-12-31T14:54:35Z
 
 > In single selection, should arrows and typeahead move focus only until Space, Enter or a click selects the item, or should the selection follow focus immediately?
 
+Answered 2026-12-31T14:56:01Z
+
+> Arrow keys and typeahead move focus without changing the selection. Space, Enter or a click selects the item.
+
 ### Q5
 
 Asked 2026-12-31T14:54:35Z
 
 > In multiple selection, should click, tap, Space and Enter toggle one item at a time without modifiers? Should the first version also support selecting a contiguous range with Shift+click and Shift+Arrow?
+
+Answered 2026-12-31T14:56:02Z
+
+> Click, tap, Space or Enter toggles one item without clearing the others. Include Shift+click and Shift+Arrow for range selection in the first version.
 <!-- SECTION:QUESTIONS:END -->
