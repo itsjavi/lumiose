@@ -90,51 +90,17 @@ fn script_tags(html: &str) -> Vec<usize> {
                 .find("</script")
                 .map_or(lower.len(), |end| start + end + 8);
         } else if rest.as_bytes().get(1).is_some_and(u8::is_ascii_alphabetic) {
-            // Advance past a start tag's `>` outside quoted attribute values (HTML5 §13.2.5.35:
-            // quotes only open a quoted value immediately after `=` plus optional whitespace) so
-            // `<!--` or `<script` in an attribute value is ignored while stray quotes in unquoted
-            // attributes, attribute names, or prose do not swallow a following `<script>`.
+            // Advance past a start tag's `>` outside HTML5-quoted attribute values so `<!--` or
+            // `<script` inside a quoted attribute value is ignored while stray quotes cannot
+            // swallow a following `<script>`.
             let mut i = start + 2;
             while i < bytes.len()
                 && !matches!(bytes[i], b' ' | b'\t' | b'\n' | b'\r' | 0x0c | b'/' | b'>')
             {
                 i += 1;
             }
-            let mut after_eq = false;
-            let mut quote: Option<u8> = None;
-            while i < bytes.len() {
-                let b = bytes[i];
-                if let Some(q) = quote {
-                    if b == q {
-                        quote = None;
-                    }
-                    i += 1;
-                    continue;
-                }
-                match b {
-                    b'>' => {
-                        i += 1;
-                        break;
-                    }
-                    b'=' => {
-                        after_eq = true;
-                        i += 1;
-                    }
-                    b' ' | b'\t' | b'\n' | b'\r' | 0x0c => {
-                        i += 1;
-                    }
-                    b'"' | b'\'' if after_eq => {
-                        quote = Some(b);
-                        after_eq = false;
-                        i += 1;
-                    }
-                    _ => {
-                        after_eq = false;
-                        i += 1;
-                    }
-                }
-            }
-            at = i;
+            let (gt, _) = crate::limits::scan_start_tag(bytes, i);
+            at = (gt + 1).min(lower.len());
         } else {
             at = start + 1;
         }

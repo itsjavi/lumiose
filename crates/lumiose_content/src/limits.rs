@@ -71,17 +71,109 @@ const SCOPE_BOUNDARY: &[&str] = &[
     "template",
     "table",
     "applet",
-    "caption",
     "marquee",
     "object",
-    "td",
-    "th",
     "foreignobject",
     "desc",
     "title",
+    "mi",
+    "mo",
+    "mn",
+    "ms",
+    "mtext",
     "svg",
     "math",
 ];
+
+/// Scans past a start tag's attributes from `pos` (just after the tag name) to its closing `>`
+/// following HTML5 §13.2.5.32–§13.2.5.39 attribute states. Returns `(gt_index, has_font_breakout)`
+/// where `gt_index` is the byte index of `>` (or `bytes.len()` if unclosed) and
+/// `has_font_breakout` is true when an attribute named `color`, `face`, or `size` was seen.
+pub(crate) fn scan_start_tag(bytes: &[u8], mut i: usize) -> (usize, bool) {
+    #[derive(Clone, Copy)]
+    enum State {
+        BeforeName,
+        Name(usize),
+        AfterName,
+        BeforeValue,
+        Unquoted,
+        Quoted(u8),
+    }
+
+    let is_ws = |b: u8| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0x0c);
+    let mut state = State::BeforeName;
+    let mut has_font_breakout = false;
+    let mut check_name = |start: usize, end: usize| {
+        let attr = &bytes[start..end];
+        if attr.eq_ignore_ascii_case(b"color")
+            || attr.eq_ignore_ascii_case(b"face")
+            || attr.eq_ignore_ascii_case(b"size")
+        {
+            has_font_breakout = true;
+        }
+    };
+
+    while i < bytes.len() {
+        let b = bytes[i];
+        match state {
+            State::BeforeName => match b {
+                b'>' => return (i, has_font_breakout),
+                b'/' => {}
+                _ if is_ws(b) => {}
+                _ => state = State::Name(i),
+            },
+            State::Name(start) => match b {
+                b'>' => {
+                    check_name(start, i);
+                    return (i, has_font_breakout);
+                }
+                b'=' => {
+                    check_name(start, i);
+                    state = State::BeforeValue;
+                }
+                b'/' => {
+                    check_name(start, i);
+                    state = State::BeforeName;
+                }
+                _ if is_ws(b) => {
+                    check_name(start, i);
+                    state = State::AfterName;
+                }
+                _ => {}
+            },
+            State::AfterName => match b {
+                b'>' => return (i, has_font_breakout),
+                b'=' => state = State::BeforeValue,
+                b'/' => state = State::BeforeName,
+                _ if is_ws(b) => {}
+                _ => state = State::Name(i),
+            },
+            State::BeforeValue => match b {
+                b'>' => return (i, has_font_breakout),
+                b'"' | b'\'' => state = State::Quoted(b),
+                _ if is_ws(b) => {}
+                _ => state = State::Unquoted,
+            },
+            State::Unquoted => match b {
+                b'>' => return (i, has_font_breakout),
+                _ if is_ws(b) => state = State::BeforeName,
+                _ => {}
+            },
+            State::Quoted(q) => {
+                if b == q {
+                    // HTML5 §13.2.5.39: after attribute value (quoted) transitions to before
+                    // attribute name (reconsuming any non-ws/non-`/`/non-`>` as a new name).
+                    state = State::BeforeName;
+                }
+            }
+        }
+        i += 1;
+    }
+    if let State::Name(start) = state {
+        check_name(start, bytes.len());
+    }
+    (bytes.len(), has_font_breakout)
+}
 
 /// The offset of the first start tag of `html` nested deeper than [`MAX_NESTING`] elements, from
 /// a scan of its tags (comments and quoted attribute values skipped, HTML raw text elements
@@ -124,22 +216,30 @@ pub(crate) fn html_too_deep(html: &str) -> Option<usize> {
             at = start + 1;
             continue;
         }
-        // To the tag's `>`, outside quoted values.
-        let mut i = name_end;
-        let mut quote = None;
-        while i < bytes.len() {
-            match (quote, bytes[i]) {
-                (None, b'"' | b'\'') => quote = Some(bytes[i]),
-                (Some(q), b) if b == q => quote = None,
-                (None, b'>') => break,
-                _ => {}
-            }
-            i += 1;
-        }
+        // To the tag's `>`: end tags scan straight to `>` (no quoted attributes in HTML5),
+        // start tags follow HTML5 §13.2.5.32–§13.2.5.39 attribute quoting rules.
+        let (i, has_font_breakout) = if closing {
+            let gt = lower[name_end..]
+                .find('>')
+                .map_or(lower.len(), |off| name_end + off);
+            (gt, false)
+        } else {
+            scan_start_tag(bytes, name_end)
+        };
         let self_closing = i > name_end && bytes.get(i - 1) == Some(&b'/');
         at = (i + 1).min(lower.len());
         let ns = stack.last().map_or(Ns::Html, |&(_, ns)| ns);
         if closing {
+            // HTML5 §13.2.6.5: `</br>` and `</p>` break out of foreign content.
+            if ns == Ns::Foreign && matches!(name, "br" | "p") {
+                while let Some(&(_, frame_ns)) = stack.last() {
+                    if frame_ns == Ns::Html {
+                        break;
+                    }
+                    stack.pop();
+                }
+                continue;
+            }
             // Stop searching at HTML5 scope boundaries so e.g. `</div>` inside `<template>` or
             // `<table>` cannot close an outer `<div>`.
             for pos in (0..stack.len()).rev() {
@@ -155,7 +255,7 @@ pub(crate) fn html_too_deep(html: &str) -> Option<usize> {
             continue;
         }
         if ns == Ns::Foreign {
-            if FOREIGN_BREAKOUT.contains(&name) {
+            if FOREIGN_BREAKOUT.contains(&name) || (name == "font" && has_font_breakout) {
                 while let Some(&(_, frame_ns)) = stack.last() {
                     if frame_ns == Ns::Html {
                         break;
@@ -166,12 +266,22 @@ pub(crate) fn html_too_deep(html: &str) -> Option<usize> {
                 if self_closing {
                     continue;
                 }
-                let child_ns =
-                    if matches!(name, "foreignobject" | "desc" | "title" | "annotation-xml") {
-                        Ns::Html
-                    } else {
-                        Ns::Foreign
-                    };
+                let child_ns = if matches!(
+                    name,
+                    "foreignobject"
+                        | "desc"
+                        | "title"
+                        | "annotation-xml"
+                        | "mi"
+                        | "mo"
+                        | "mn"
+                        | "ms"
+                        | "mtext"
+                ) {
+                    Ns::Html
+                } else {
+                    Ns::Foreign
+                };
                 stack.push((name, child_ns));
                 if stack.len() > MAX_NESTING {
                     return Some(start);
@@ -251,6 +361,17 @@ mod tests {
         assert!(html_too_deep(&format!("<svg>{}", "<div/>".repeat(513))).is_some());
         assert!(html_too_deep(&"<div><template></div>".repeat(513)).is_some());
         assert!(html_too_deep(&"<div><table></div>".repeat(513)).is_some());
+        // Stray quotes in start/end tags, MathML integration points, `</br>`/`</p>`, and
+        // `<font color=...>` foreign breakouts cannot bypass the nesting limit.
+        assert!(html_too_deep(&format!("<div a=x'>{}", "<div>".repeat(513))).is_some());
+        assert!(html_too_deep(&format!("<div \">{}", "<div>".repeat(513))).is_some());
+        assert!(html_too_deep(&format!("</div'>{}", "<div>".repeat(513))).is_some());
+        assert!(html_too_deep(&format!("<math><mi>{}", "<section/>".repeat(513))).is_some());
+        assert!(html_too_deep(&format!("<svg></br>{}", "<section/>".repeat(513))).is_some());
+        assert!(html_too_deep(&format!("<svg></p>{}", "<section/>".repeat(513))).is_some());
+        assert!(
+            html_too_deep(&format!("<svg><font color=x/>{}", "<section/>".repeat(513))).is_some()
+        );
         assert_eq!(html_too_deep(&"<svg><g/></svg>".repeat(1000)), None);
         // Optional end tags, void and self-closing elements, comments and raw text do not nest.
         assert_eq!(html_too_deep(&"<li>a<p>b<br><img/>".repeat(10_000)), None);
