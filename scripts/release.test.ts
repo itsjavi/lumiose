@@ -345,7 +345,22 @@ describe("release", () => {
 /** The fixture plus @lumiose/ui, a package outside lockstep at its own version, and commits to each. */
 function fixtureWithUi(options: { private?: boolean } = {}): string {
   const repo = fixture();
-  mkdirSync(join(repo, "packages/ui"), { recursive: true });
+  mkdirSync(join(repo, "packages/ui/themed"), { recursive: true });
+  mkdirSync(join(repo, "apps/web/src/registry"), { recursive: true });
+  writeFileSync(join(repo, "apps/web/src/registry/snapshot.json"), "{}");
+  writeFileSync(join(repo, "packages/ui/themed/tokens.css"), "/* tokens */");
+  writeFileSync(
+    join(repo, "packages/ui/registry.json"),
+    JSON.stringify({
+      items: [
+        {
+          name: "tokens",
+          type: "registry:ui",
+          files: [{ path: "themed/tokens.css", type: "registry:ui" }],
+        },
+      ],
+    }),
+  );
   writeFileSync(
     join(repo, "packages/ui/package.json"),
     `${JSON.stringify(
@@ -393,6 +408,9 @@ describe("packages outside lockstep (@lumiose/ui)", () => {
       log: (line) => lines.push(line),
     });
     assert.match(lines.join("\n"), /dry run: @lumiose\/ui 0\.3\.0 -> 0\.4\.0/);
+    const snapshot = () =>
+      JSON.parse(readFileSync(join(repo, "apps/web/src/registry/snapshot.json"), "utf8"));
+    assert.deepEqual(snapshot(), {});
     assert.doesNotMatch(lines.join("\n"), /scale gate/);
     assert.equal(version(repo, "packages/ui/package.json"), "0.3.0");
 
@@ -406,6 +424,9 @@ describe("packages outside lockstep (@lumiose/ui)", () => {
     assert.equal(version(repo, "packages/lumiose/package.json"), "0.1.0");
     assert.equal(version(repo, "packages/compiler/npm/linux-x64-gnu/package.json"), "0.1.0");
     assert.match(readFileSync(join(repo, "Cargo.toml"), "utf8"), /version = "0\.1\.0"/);
+    assert.deepEqual(snapshot()["tokens.json"].dependencies, ["@lumiose/ui@0.4.0"]);
+    assert.equal(snapshot()["tokens.json"].files[0].content, "/* tokens */");
+    assert.equal(snapshot()["registry.json"].items[0].files[0].content, undefined);
     const own = readFileSync(join(repo, "packages/ui/CHANGELOG.md"), "utf8");
     assert.match(own, /^# Changelog\n\n@lumiose\/ui has its own versions/);
     assert.match(own, /## 0\.4\.0 \(2026-10-12\)\n\n### Features\n\n- \*\*ui:\*\* dialog/);
@@ -421,6 +442,7 @@ describe("packages outside lockstep (@lumiose/ui)", () => {
     git(repo, "add", "-A");
     git(repo, "commit", "-q", "-m", "feat(ui): menu");
     release(repo, "0.5.0", { package: "@lumiose/ui", date: "2026-10-13", log: () => {} });
+    assert.equal(snapshot()["tokens.json"].meta.lumiose.ui, "0.5.0");
     const next = readFileSync(join(repo, "packages/ui/CHANGELOG.md"), "utf8");
     const latest = next.slice(next.indexOf("## 0.5.0"), next.indexOf("## 0.4.0"));
     assert.match(latest, /menu/);

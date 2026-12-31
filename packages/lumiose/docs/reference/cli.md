@@ -27,21 +27,22 @@ lumiose help --format json      # every command, for agents
 Every option, and the commands it applies to. An option passed to a command it does not apply to
 is a usage error (exit 2).
 
-| Name                    | Type            | Default         | Description                                                                            |
-| ----------------------- | --------------- | --------------- | -------------------------------------------------------------------------------------- |
-| `--root <dir>`, `--cwd` | `string`        | `.`             | All commands. Project root; the default is the current directory. `--cwd` is an alias. |
-| `--format <format>`     | `human \| json` | `human`         | All commands. Output format.                                                           |
-| `-h, --help`            | `boolean`       | `false`         | All commands. Help for the command.                                                    |
-| `-v, --version`         | `boolean`       | `false`         | Without a command. The version (`{ command: "version", ok, version }` in JSON).        |
-| `-p, --project <file>`  | `string`        | `tsconfig.json` | `check`. tsconfig path relative to the root.                                           |
-| `--check`               | `boolean`       | `false`         | `fmt`. List unformatted files and exit 1 instead of writing.                           |
-| `--mcp`                 | `boolean`       | `false`         | `agents init`. Also register `lumiose mcp` for Claude Code and Codex.                  |
-| `--port <n>`            | `number`        | —               | `dev`, `preview`. Port; `0` picks a free one. Each command has its own default.        |
-| `--host <addr>`         | `string`        | `localhost`     | `dev`, `preview`. Listen address (`0.0.0.0`: all addresses).                           |
-| `--all`                 | `boolean`       | `false`         | `ui add`. Every themed component.                                                      |
-| `--dir <dir>`           | `string`        | see `ui add`    | `ui add`, `ui list`. Where the themed components go, below `src/`.                     |
-| `--overwrite`           | `boolean`       | `false`         | `ui add`. Replace the named components' files that differ from the package's copy.     |
-| `--dry-run`             | `boolean`       | `false`         | `ui add`. Print what would be written, write nothing.                                  |
+| Name                    | Type            | Default           | Description                                                                            |
+| ----------------------- | --------------- | ----------------- | -------------------------------------------------------------------------------------- |
+| `--root <dir>`, `--cwd` | `string`        | `.`               | All commands. Project root; the default is the current directory. `--cwd` is an alias. |
+| `--format <format>`     | `human \| json` | `human`           | All commands. Output format.                                                           |
+| `-h, --help`            | `boolean`       | `false`           | All commands. Help for the command.                                                    |
+| `-v, --version`         | `boolean`       | `false`           | Without a command. The version (`{ command: "version", ok, version }` in JSON).        |
+| `-p, --project <file>`  | `string`        | `tsconfig.json`   | `check`. tsconfig path relative to the root.                                           |
+| `--check`               | `boolean`       | `false`           | `fmt`. List unformatted files and exit 1 instead of writing.                           |
+| `--mcp`                 | `boolean`       | `false`           | `agents init`. Also register `lumiose mcp` for Claude Code and Codex.                  |
+| `--port <n>`            | `number`        | —                 | `dev`, `preview`. Port; `0` picks a free one. Each command has its own default.        |
+| `--host <addr>`         | `string`        | `localhost`       | `dev`, `preview`. Listen address (`0.0.0.0`: all addresses).                           |
+| `--all`                 | `boolean`       | `false`           | `ui add`. Every themed component.                                                      |
+| `--dir <dir>`           | `string`        | see `ui add`      | `ui add`, `ui list`. Where the themed components go, below `src/`.                     |
+| `--registry <url>`      | `string`        | installed package | `ui add`. Read a Lumiose registry from a URL.                                          |
+| `--overwrite`           | `boolean`       | `false`           | `ui add`. Replace the named components' files that differ from the package's copy.     |
+| `--dry-run`             | `boolean`       | `false`           | `ui add`. Print what would be written, write nothing.                                  |
 
 ## lumiose dev
 
@@ -460,9 +461,9 @@ lumiose agents init --format json   # { files: [{ file, action: "created" | "upd
 
 Copies `@lumiose/ui`'s themed components into the app: each one's `.tsx` and `.css` file, the
 items they need (every one needs the shared `tokens.css`), and an `@import` for each component's
-CSS in `ui.css`, which the root layout imports once. It reads the items from the installed
+CSS in `ui.css`, which the root layout imports once. By default it reads the items from the installed
 `@lumiose/ui` (its `registry.json` and `themed/` folder), so it works offline and the copies match
-that version; it stops with exit 2 when `@lumiose/ui` is not installed. The first run writes
+that version. This default needs `@lumiose/ui` installed (exit 2 if missing). The first run writes
 `components.json` (`aliases.ui`, in the format the shadcn CLI reads) and adds
 `"imports": { "#/*": "./src/*" }` to `package.json`; it stops with exit 2 if `#/*` maps elsewhere.
 It never prompts: a missing file is written, an identical one is left alone, and one that differs
@@ -479,11 +480,18 @@ lumiose ui add --all [options]
 
 ```sh
 lumiose ui add button card
+lumiose ui add button --registry https://lumiose.dev/r/
 lumiose ui add --all --dry-run       # what would be written; nothing is
 lumiose ui add button --overwrite    # take the package's copy of an edited file
 lumiose ui add badge --dir src/ui    # another directory, remembered in components.json
 lumiose ui add card --format json    # { dryRun, version, dir, files, setup, layout }
 ```
+
+Pass a trusted Lumiose registry directory or its `registry.json` to `--registry`. The command
+reads the index and fetches each requested item and its dependencies from that directory.
+It reports the snapshot version and leaves npm dependencies alone. Install the matching
+`@lumiose/ui` version in the app. A failed request or inconsistent snapshot exits 2 before
+the command writes any files.
 
 With `--format json`, `files` lists each file as `{ file, item, action, requested }`, where
 `action` is `"created"`, `"overwritten"`, `"updated"` (ui.css), `"unchanged"` or `"kept"`, and
@@ -497,6 +505,7 @@ With `--format json`, `files` lists each file as `{ file, item, action, requeste
 | `<names...>`            | `string[]`      | —                   | The components to add, such as `button` or `card`. Required, unless `--all`.                                            |
 | `--all`                 | `boolean`       | `false`             | Every themed component.                                                                                                 |
 | `--dir <dir>`           | `string`        | `src/components/ui` | Where the files go, below `src/`. Written to `components.json`; without it, `aliases.ui` there decides.                 |
+| `--registry <url>`      | `string`        | installed package   | HTTP or HTTPS URL of a Lumiose registry directory or its index.                                                         |
 | `--overwrite`           | `boolean`       | `false`             | Replace the named components' files that differ from the package's copy. Files of the items they need stay as they are. |
 | `--dry-run`             | `boolean`       | `false`             | Print what would be written, write nothing.                                                                             |
 | `--root <dir>`, `--cwd` | `string`        | `.`                 | Project root.                                                                                                           |

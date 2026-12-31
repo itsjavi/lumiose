@@ -2,10 +2,10 @@
 // default theme's components (a `.tsx` and a `.css` file each, plus the shared `tokens.css`) from
 // the installed @lumiose/ui into the app, where they are the app's code. The items come from the
 // package's `registry.json` (shadcn's registry format, file contents read next to it), offline and
-// matching the installed version. The first run writes `components.json` (where the files go, also
-// read by the shadcn CLI) and the `#/*` import of package.json; every run keeps `ui.css`, the one
-// file that imports the copies' CSS, which the root layout imports. It never prompts: a file that
-// differs from the package's copy is kept unless `--overwrite`.
+// matching the installed version, unless --registry supplies a snapshot URL. The first run writes
+// `components.json` (where the files go, also read by the shadcn CLI) and the `#/*` import
+// of package.json. Every run keeps `ui.css`, the stylesheet the root layout imports. It never
+// prompts: a file that differs from the package's copy is kept unless `--overwrite`.
 
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -73,11 +73,11 @@ function uiPackageDir(root: string): string | undefined {
  * built registry) or read with `readFile` from the paths (the package's source registry).
  */
 export function parseRegistry(
-  json: string,
+  json: string | RegistryJson,
   version: string,
   readFile: (path: string) => string,
 ): ThemedItems {
-  const registry = JSON.parse(json) as RegistryJson;
+  const registry = typeof json === "string" ? (JSON.parse(json) as RegistryJson) : json;
   const items = (registry.items ?? []).map((item) => ({
     name: item.name,
     title: item.title ?? item.name,
@@ -156,6 +156,11 @@ function jsonObject(text: string, file: string): Record<string, unknown> {
   return parsed as Record<string, unknown>;
 }
 
+// shadcn merges registry items' CSS imports into this file, even without Tailwind.
+function cssPath(alias: string) {
+  return `${alias.replace(/^#/, "src")}/${UI_CSS}`;
+}
+
 /** The `components.json` the first run writes (doc-17 section 5): what the shadcn CLI expects too. */
 export function componentsJson(uiAlias: string): Record<string, unknown> {
   return {
@@ -163,7 +168,7 @@ export function componentsJson(uiAlias: string): Record<string, unknown> {
     style: "new-york",
     rsc: false,
     tsx: true,
-    tailwind: { config: "", css: "", baseColor: "neutral", cssVariables: false },
+    tailwind: { config: "", css: cssPath(uiAlias), baseColor: "neutral", cssVariables: false },
     aliases: {
       components: "#/components",
       ui: uiAlias,
@@ -220,10 +225,19 @@ function resolveDir(
     action = "created";
   } else {
     const aliases = (config["aliases"] ?? {}) as Record<string, unknown>;
-    if (aliases["ui"] === alias) {
+    const tailwind = config["tailwind"] as Record<string, unknown> | undefined;
+    const previous = aliases["ui"];
+    // Migrate the original blank path and follow --dir, leaving a custom stylesheet alone.
+    const managed =
+      tailwind &&
+      (tailwind["css"] === "" ||
+        (typeof previous === "string" && tailwind["css"] === cssPath(previous)));
+    const updateCss = managed && tailwind["css"] !== cssPath(alias);
+    if (previous === alias && !updateCss) {
       content = current!;
       action = "unchanged";
     } else {
+      if (updateCss) tailwind["css"] = cssPath(alias);
       config["aliases"] = { ...aliases, ui: alias };
       content = `${JSON.stringify(config, null, jsonIndent(current!))}\n`;
       action = "updated";
@@ -328,6 +342,7 @@ function pascalCase(name: string): string {
 export interface UiAddOptions {
   root: string;
   names: string[];
+  registry?: string;
   all?: boolean;
   dir?: string;
   overwrite?: boolean;
@@ -363,9 +378,16 @@ export async function uiAddCommand(options: UiAddOptions): Promise<number> {
   const command = "ui add";
   let root: string;
   let source: ThemedItems;
+  let remote: Awaited<ReturnType<typeof import("./remote.ts").remoteRegistry>> | undefined;
   try {
     root = projectRoot(options.root);
-    source = options.items ?? installedItems(root);
+    if (options.registry !== undefined) {
+      const { remoteRegistry } = await import("./remote.ts");
+      remote = await remoteRegistry(options.registry);
+      source = parseRegistry(remote, remote.version, () => "");
+    } else {
+      source = options.items ?? installedItems(root);
+    }
   } catch (error) {
     return failed(options, command, error);
   }
@@ -377,7 +399,9 @@ export async function uiAddCommand(options: UiAddOptions): Promise<number> {
       name,
       suggestions: suggest(name, [...byName.keys()]),
     }));
-    const help = `Run "lumiose ui list" for the ${source.items.length} names.`;
+    const help = remote
+      ? `See ${remote.url} for the available names.`
+      : `Run "lumiose ui list" for the ${source.items.length} names.`;
     if (options.format === "json") {
       options.write(
         formatEnvelope(command, false, {
@@ -418,6 +442,13 @@ export async function uiAddCommand(options: UiAddOptions): Promise<number> {
   };
   for (const name of names) visit(name);
   const items = source.items.filter((item) => needed.has(item.name));
+  if (remote) {
+    try {
+      await Promise.all(items.map(remote.load));
+    } catch (error) {
+      return failed(options, command, error);
+    }
+  }
   const neededBy = (name: string) =>
     items
       .filter((item) => named.has(item.name) && item.dependencies.includes(name))
@@ -554,7 +585,7 @@ export async function uiAddCommand(options: UiAddOptions): Promise<number> {
       requested
         ? `Kept ${file}: it differs from ${UI_PACKAGE} ${source.version}'s copy.`
         : `Kept ${file} (needed by ${neededBy(item).join(", ")}): it differs from ${UI_PACKAGE} ${source.version}'s copy, so your edits stay.`,
-      `  Replace it: lumiose ui add ${item} --overwrite`,
+      `  Replace it: lumiose ui add ${item}${remote ? ` --registry ${remote.url}` : ""} --overwrite`,
     );
   }
   if (!imported) {

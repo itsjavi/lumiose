@@ -1479,6 +1479,9 @@ importers:
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
+      ajv:
+        specifier: 8.20.0
+        version: 8.20.0
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4

@@ -923,6 +923,34 @@ The command then exits with 1. `--overwrite` replaces the named components' file
 package's copy, and git shows what you had; `--dry-run` lists what would change. An edited
 `tokens.css` is kept even with `--overwrite`, unless you name `tokens`.
 
+## Add from a registry
+
+```sh
+npx lumiose ui add button --registry https://lumiose.dev/r/
+```
+
+Each `@lumiose/ui` release publishes a snapshot. The [index](https://lumiose.dev/r/registry.json)
+lists its components. Use a registry you trust, since you will run its code in your app.
+The command prints the snapshot version. Install that version of `@lumiose/ui` to match.
+
+> **Availability:** The first snapshot ships with the first UI release after 0.3.0.
+> Until then the public index is empty.
+
+### Use the shadcn CLI
+
+```sh
+npx lumiose ui add tokens
+npx shadcn add https://lumiose.dev/r/button.json
+```
+
+Run the first command once to set up [the project files](#setup-files) and
+[import ui.css](#import-uicss) in the root layout. Skip `shadcn init`, which expects Tailwind.
+The second command installs the snapshot's `@lumiose/ui` dependency, copies Button and merges
+its CSS import into `ui.css`. You can also use `npx shadcn add @lumiose/button` with that setup.
+
+> **Existing files:** shadcn can drop a leading comment and ask to replace `tokens.css` even
+> when its rules match. Choose No to keep your copy.
+
 ## Headless or themed
 
 The `@lumiose/ui` components are headless: no look, and the same parts whether you style them
@@ -940,7 +968,8 @@ removes a declaration from a copy has no effect while `default.css` is imported.
 The first run writes two settings and every run keeps `ui.css` current:
 
 - `components.json` records where the components go (`aliases.ui`, `"#/components/ui"`). It is
-  the shadcn CLI's file, and its other fields are what that CLI expects.
+  the shadcn CLI's file. Its `tailwind.css` field points to `src/components/ui/ui.css` so
+  shadcn can add imports without Tailwind. If it points to your own stylesheet, imports go there.
 - `package.json` gets `"imports": { "#/*": "./src/*" }`, the Node.js subpath import that
   `#/components/ui/button.tsx` resolves through. Vite and TypeScript read it without other
   configuration. The command stops if `#/*` already maps elsewhere.

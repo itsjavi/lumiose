@@ -1,0 +1,8 @@
+{
+  "registry.json": {
+    "$schema": "https://ui.shadcn.com/schema/registry.json",
+    "name": "lumiose",
+    "homepage": "https://lumiose.dev/ui/themed-components/",
+    "items": []
+  }
+}

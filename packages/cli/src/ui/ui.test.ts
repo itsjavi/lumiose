@@ -14,7 +14,8 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { registrySnapshot } from "../../../ui/scripts/registry.ts";
 import { main } from "../main.ts";
 import { uiCss } from "./index.ts";
 
@@ -72,6 +73,9 @@ async function runJson(root: string, ...argv: string[]) {
 const read = (root: string, file: string) => readFileSync(join(root, file), "utf8");
 const uiFiles = (root: string) => readdirSync(join(root, "src/components/ui")).toSorted();
 
+const config = (css: string) =>
+  JSON.stringify({ aliases: { ui: "#/components/ui" }, tailwind: { css } });
+
 describe("lumiose ui add", () => {
   it("sets the project up on the first run and copies the items and what they need", async () => {
     const root = project();
@@ -95,7 +99,7 @@ describe("lumiose ui add", () => {
       $schema: "https://ui.shadcn.com/schema.json",
       rsc: false,
       tsx: true,
-      tailwind: { css: "" },
+      tailwind: { css: "src/components/ui/ui.css" },
       aliases: { ui: "#/components/ui", components: "#/components" },
     });
     expect(read(root, "package.json")).toBe(
@@ -232,7 +236,10 @@ describe("lumiose ui add", () => {
   it("remembers --dir in components.json and refuses one outside src/", async () => {
     const root = project();
     expect((await run(root, "ui", "add", "badge", "--dir", "src/ui")).code).toBe(0);
-    expect(JSON.parse(read(root, "components.json")).aliases.ui).toBe("#/ui");
+    expect(JSON.parse(read(root, "components.json"))).toMatchObject({
+      aliases: { ui: "#/ui" },
+      tailwind: { css: "src/ui/ui.css" },
+    });
     const { stdout } = await run(root, "ui", "add", "card");
     expect(stdout).toContain("Added to src/ui");
     expect(stdout).toContain('import "#/ui/ui.css";');
@@ -242,6 +249,18 @@ describe("lumiose ui add", () => {
     const outside = await runJson(root, "ui", "add", "card", "--dir", "lib/ui");
     expect(outside.code).toBe(2);
     expect(outside.json.failure.message).toBe("--dir lib/ui is not inside src/.");
+  });
+
+  it("points shadcn at ui.css on migration and directory changes, preserving custom CSS paths", async () => {
+    const root = project({ files: { "components.json": config("") } });
+    const path = () => JSON.parse(read(root, "components.json")).tailwind.css;
+    await run(root, "ui", "add", "tokens");
+    expect(path()).toBe("src/components/ui/ui.css");
+    await run(root, "ui", "add", "button", "--dir", "src/ui");
+    expect(path()).toBe("src/ui/ui.css");
+    writeFileSync(join(root, "components.json"), config("src/styles.css"));
+    await run(root, "ui", "add", "badge", "--dir", "src/ui");
+    expect(path()).toBe("src/styles.css");
   });
 
   it("stops when #/* maps elsewhere or @lumiose/ui is missing", async () => {
@@ -262,6 +281,7 @@ describe("lumiose ui add", () => {
     const root = project();
     expect((await run(root, "ui", "add")).code).toBe(2);
     expect((await run(root, "ui", "add", "button", "--all")).code).toBe(2);
+    expect((await run(root, "ui", "list", "--registry", "https://example.org/r/")).code).toBe(2);
     expect((await run(root, "ui", "list", "--overwrite")).code).toBe(2);
     expect((await run(root, "ui", "list", "button")).code).toBe(2);
     expect((await run(root, "check", "--all")).code).toBe(2);
@@ -306,5 +326,80 @@ describe("ui.css", () => {
     );
     expect(uiCss(current, ["tokens.css"], order)).toBe(current);
     expect(uiCss("", ["card.css"], order)).toBe('@import "./card.css";\n');
+  });
+});
+
+describe("lumiose ui add --registry", () => {
+  const base = "https://example.org/r/";
+  function serve() {
+    const files: Record<string, unknown> = registrySnapshot("1.2.3", UI, base);
+    const requests: string[] = [];
+    vi.stubGlobal("fetch", async (url: URL) => {
+      requests.push(url.href);
+      const data = files[url.href.slice(base.length)];
+      return data === undefined ? new Response(null, { status: 404 }) : Response.json(data);
+    });
+    return { files, requests };
+  }
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("reads just the selected files and shared dependencies, in index order", async () => {
+    const root = project({ ui: false });
+    const { requests } = serve();
+    const result = await runJson(
+      root,
+      "ui",
+      "add",
+      "card",
+      "button",
+      "--registry",
+      base.slice(0, -1),
+    );
+    expect(result.code).toBe(0);
+    expect(result.json.version).toBe("1.2.3");
+    expect(requests).toEqual(
+      ["registry", "tokens", "button", "card"].map((n) => `${base}${n}.json`),
+    );
+    expect(read(root, "src/components/ui/button.tsx")).toBe(themed("button.tsx"));
+    expect(read(root, "src/components/ui/ui.css")).toContain(
+      '@import "./button.css";\n@import "./card.css";',
+    );
+  });
+
+  it("supports an explicit index URL, --all and --dry-run, and suggests names from the index", async () => {
+    const root = project();
+    const { requests } = serve();
+    const url = `${base}registry.json`;
+    const typo = await runJson(root, "ui", "add", "buton", "--registry", url);
+    expect(typo.code).toBe(1);
+    expect(typo.json.unknown[0].suggestions).toContain("button");
+    expect(requests).toEqual([url]);
+    const result = await runJson(root, "ui", "add", "--all", "--dry-run", "--registry", url);
+    expect(result.code).toBe(0);
+    expect(result.json.files).toContainEqual(expect.objectContaining({ item: "badge" }));
+    expect(readdirSync(root)).not.toContain("components.json");
+  });
+
+  it("fails before writing on missing files, inconsistent snapshots and unsafe paths", async () => {
+    const root = project();
+    const { files } = serve();
+    const add = () => runJson(root, "ui", "add", "button", "--registry", base);
+    const button = files["button.json"] as Record<string, unknown>;
+    delete files["button.json"];
+    expect((await add()).json.failure.message).toContain("HTTP 404");
+    files["button.json"] = { ...button, meta: { lumiose: { ui: "1.2.4" } } };
+    expect((await add()).json.failure.message).toContain("does not match");
+    for (const path of ["../outside.tsx", "dir\\outside.css", "ui.css", "package.json"]) {
+      files["button.json"] = { ...button, files: [{ path, content: "x" }] };
+      expect((await add()).code).toBe(2);
+    }
+    files["registry.json"] = { items: [] };
+    expect((await add()).json.failure.message).toContain("No themed components");
+    expect((await run(root, "ui", "add", "button", "--registry", "file:///")).code).toBe(2);
+    expect(read(root, "package.json")).toBe(PACKAGE_JSON);
+    expect(readdirSync(root)).not.toContain("components.json");
+    expect(readdirSync(join(root, "src"))).toEqual(["routes"]);
   });
 });

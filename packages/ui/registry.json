@@ -16,6 +16,7 @@
       "title": "Button",
       "description": "A native button with the default theme and a typed variant.",
       "dependencies": ["@lumiose/ui"],
+      "meta": { "lumiose": { "variants": { "Button": ["primary", "destructive"] } } },
       "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
       "files": [
         { "path": "themed/button.tsx", "type": "registry:ui" },
@@ -37,6 +38,7 @@
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
+      "meta": { "lumiose": { "variants": { "Badge": ["secondary", "outline", "destructive"] } } },
       "description": "An inline status label with a typed variant.",
       "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
       "files": [

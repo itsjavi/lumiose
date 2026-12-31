@@ -36,6 +36,7 @@ const OPTIONS = {
   host: { type: "string" },
   all: { type: "boolean" },
   dir: { type: "string" },
+  registry: { type: "string" },
   overwrite: { type: "boolean" },
   "dry-run": { type: "boolean" },
   help: { type: "boolean", short: "h" },
@@ -71,6 +72,10 @@ const OPTION_HELP: Record<OptionName, { flag: string; description: string }> = {
     flag: "--dir <dir>",
     description:
       "ui: where the themed files go, below src/ (default: components.json, else src/components/ui)",
+  },
+  registry: {
+    flag: "--registry <url>",
+    description: "ui add: read a Lumiose registry from a URL (default: installed @lumiose/ui)",
   },
   overwrite: {
     flag: "--overwrite",
@@ -283,7 +288,7 @@ const COMMANDS: readonly Command[] = [
     args: "<add|list> [names...]",
     summary:
       "Copy @lumiose/ui's themed components into the app (ui add button card), or list them (ui list)",
-    options: ["all", "dir", "overwrite", "dry-run"],
+    options: ["all", "dir", "registry", "overwrite", "dry-run"],
     positionals: { min: 1, max: Infinity },
     exitCodes:
       "0 written, unchanged or listed, 1 a file of a named component was kept or a name is unknown, 2 misuse or the tool failed",
@@ -299,7 +304,9 @@ const COMMANDS: readonly Command[] = [
       const ui = BY_NAME.get("ui");
       const dir = values.dir === undefined ? {} : { dir: values.dir };
       if (subcommand === "list") {
-        const extra = (["all", "overwrite", "dry-run"] as const).find((name) => values[name]);
+        const extra = (["all", "registry", "overwrite", "dry-run"] as const).find(
+          (name) => values[name] !== undefined,
+        );
         if (extra !== undefined) {
           throw new UsageError(`--${extra} does not apply to ui list (only to ui add).`, ui);
         }
@@ -329,6 +336,7 @@ const COMMANDS: readonly Command[] = [
         root,
         format,
         names,
+        registry: values.registry,
         all: values.all === true,
         overwrite: values.overwrite === true,
         dryRun: values["dry-run"] === true,

@@ -245,6 +245,7 @@
     "@lumiose/vite": "workspace:*",
     "@playwright/test": "1.63.0",
     "@types/node": "^24.19.5",
+    "ajv": "8.20.0",
     "happy-dom": "^21.0.4",
     "lumiose": "workspace:*",
     "vite": "^8.4.6"

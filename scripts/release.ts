@@ -28,6 +28,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { registrySnapshot } from "../packages/ui/scripts/registry.ts";
 import { INDEPENDENT_PACKAGES, publishable, readManifest } from "./pack.ts";
 
 const REPO = fileURLToPath(new URL("..", import.meta.url));
@@ -456,6 +457,13 @@ export function planPackageRelease(
   const changelogPath = join(dir, "CHANGELOG.md");
   const previous = existsSync(changelogPath) ? readFileSync(changelogPath, "utf8") : undefined;
   files.set(changelogPath, prependChangelog(previous, changelog, packageChangelogHeader(name)));
+  if (name === "@lumiose/ui") {
+    const snapshot = registrySnapshot(version, dir);
+    files.set(
+      join(repo, "apps/web/src/registry/snapshot.json"),
+      `${JSON.stringify(snapshot, null, 2)}\n`,
+    );
+  }
   return { current: manifest.version, tag: `${name}@${version}`, files, changelog };
 }
 

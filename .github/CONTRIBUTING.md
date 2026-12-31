@@ -10,6 +10,7 @@ pnpm install
 pnpm build:compiler   # the native compiler (crates/lumiose_napi) into packages/compiler
 pnpm check            # build, typecheck, lint, example formatting, tests, size, cargo test (CI adds cargo fmt, clippy, e2e, pack and audit)
 pnpm pack:check       # pack the publishable packages and check the tarballs (--smoke: build an app with them)
+node scripts/check-shadcn.ts  # opt-in registry check (npm, shadcn 4.24.1 and a packed static app)
 pnpm release:framework <x.y.z> --dry-run   # what a framework release would change (see Releases)
 pnpm release:ui <x.y.z> --dry-run          # what an @lumiose/ui release would change (see Releases)
 pnpm --filter lumiose test:properties [runs]   # the property tests with many cases (default 20000)
@@ -257,7 +258,8 @@ lockstep are listed in `INDEPENDENT_PACKAGES` (`scripts/pack.ts`).
 - `pnpm release:ui <x.y.z> [--dry-run]` (shorthand for `pnpm release <x.y.z> --package @lumiose/ui`) releases it alone: it sets the
   version in `packages/ui/package.json`, prepends the release to `packages/ui/CHANGELOG.md` from the
   Conventional Commits scoped `ui` (`feat(ui): …`, wherever they change files: the package, its docs,
-  its examples) since its last `@lumiose/ui@*` tag, commits
+  its examples) since its last `@lumiose/ui@*` tag, snapshots the themed components in
+  `apps/web/src/registry/snapshot.json` for the static `/r/*.json` endpoints, commits
   `chore(release): @lumiose/ui@X.Y.Z` and creates the annotated tag `@lumiose/ui@X.Y.Z`. No scale
   gate: it measures the framework.
 - `git push origin HEAD @lumiose/ui@X.Y.Z` runs the same release workflow, which publishes only

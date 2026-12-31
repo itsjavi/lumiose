@@ -6,6 +6,7 @@
     ".DS_Store",
     "backlog/",
     "artifacts/",
+    "apps/web/src/registry/snapshot.json",
     "dist/",
     "build/",
     "out/",
