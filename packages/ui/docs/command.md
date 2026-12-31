@@ -42,7 +42,7 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `List`                | `<div role="listbox">`: scrollable container for groups, items, links and separators |
 | `Group`, `GroupLabel` | `<div role="group">` labelled by its `<div role="presentation">`; auto-hides empty   |
 | `Item`                | `<div role="option" data-value>`: action item activated via Enter or click           |
-| `LinkItem`            | `<a role="option" tabindex="-1">`: navigation link item (`value` defaults to `href`) |
+| `LinkItem`            | `<a role="option">`: navigation link item (`value` defaults to `href`)               |
 | `Separator`           | `<div role="presentation">`: decorative divider; collapses next to hidden groups     |
 | `Shortcut`            | `<span aria-hidden="true">`: trailing keyboard shortcut hint inside an item          |
 | `Empty`, `Status`     | `<div role="status">`: shown when nothing matches, or for async/result messages      |
@@ -356,7 +356,7 @@ hidden.
 | Arrow Left / Right    | With `VirtualGrid` (when input is empty, caret is at the edge, or `Alt` is held), moves between columns.        |
 | Enter                 | Activates the highlighted item or link (clicks it and runs `onSelect`).                                         |
 | Escape                | Popover mode: closes popup and returns focus to `Trigger`. Inline/Dialog: clears non-empty query, else bubbles. |
-| Tab                   | Popover mode: closes popup and moves focus onward.                                                              |
+| Tab                   | Leaves the list without stopping on links. Closes the popup in popover mode.                                    |
 
 Focus stays in `Command.Input` while `aria-activedescendant` tracks the highlighted option. In
 inline mode, leaving the input clears the highlight so focus is never falsely indicated.
@@ -364,9 +364,9 @@ inline mode, leaving the input clears the highlight so focus is never falsely in
 ## Without JavaScript
 
 In popover mode, `Command.Trigger` opens `Command.Popup` through native `popovertarget` and
-`popover="auto"`. In all modes, `Command.LinkItem` renders a real `<a href>` link that navigates
-without JavaScript. Filtering, keyboard highlight navigation, custom `filter` predicates, and
-`onSelect` run through `<lu-command>`'s client script.
+`popover="auto"`. Tab reaches each enabled `Command.LinkItem`. Enter or a click follows its link.
+Disabling the link or its `Command.Root` removes the `href`, so neither can navigate.
+Filtering, arrow navigation, custom `filter` predicates and `onSelect` need JavaScript.
 
 ## Browser support
 

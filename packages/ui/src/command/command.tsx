@@ -477,16 +477,16 @@ function LinkItem({
   href,
   ...rest
 }: CommandLinkItemProps) {
-  useCommand();
+  const command = useCommand();
+  const unavailable = () => command.disabled() || disabled;
   const itemId = useId();
   const virtualItem = useVirtualOptionItem();
   const isGrid = () => virtualItem?.mode === "grid";
   const resolved = () => value ?? href ?? "";
   return (
     <a
-      tabindex={-1}
       {...rest}
-      href={href}
+      href={unavailable() ? undefined : href}
       id={rest.id ?? itemId}
       role={isGrid() ? "gridcell" : "option"}
       data-index={virtualItem ? virtualItem.index() : undefined}
@@ -497,7 +497,7 @@ function LinkItem({
       data-label={label}
       data-keywords={keywords?.length ? keywords.join("\n") : undefined}
       data-close-on-select={closeOnSelect === false ? "false" : undefined}
-      aria-disabled={disabled || undefined}
+      aria-disabled={unavailable() || undefined}
       on:itemselect={chained(rest["on:itemselect"], (event: CustomEvent<CommandSelectDetail>) =>
         onSelect?.(event.detail.value),
       )}

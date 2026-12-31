@@ -1821,7 +1821,7 @@
         },
         {
           "name": "Command.LinkItem",
-          "renders": "`<a role=\"option\" tabindex=\"-1\">`: navigation link item (`value` defaults to `href`)",
+          "renders": "`<a role=\"option\">`: navigation link item (`value` defaults to `href`)",
           "elementProps": "HTMLAnchorElement"
         },
         {

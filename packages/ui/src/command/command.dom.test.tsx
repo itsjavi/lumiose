@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { signal } from "lumiose";
 import { render } from "lumiose/dom";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Command } from "./command.tsx";
@@ -65,6 +66,41 @@ function key(target: Element, name: string, init: KeyboardEventInit = {}) {
 }
 
 describe("Command (DOM)", () => {
+  it("keeps link focus on the input and restores the current destination when enabled", async () => {
+    const rootDisabled = signal(true);
+    const disabled = signal(false);
+    const href = signal("#first");
+    const el = setup(() => (
+      <Command.Root disabled={rootDisabled()}>
+        <Command.Input aria-label="Search" />
+        <Command.List>
+          <Command.LinkItem href={href()} disabled={disabled()} value="custom">
+            Docs
+          </Command.LinkItem>
+        </Command.List>
+      </Command.Root>
+    ));
+    await tick();
+    const link = el.querySelector("a")!;
+    expect(link.hasAttribute("href")).toBe(false);
+    expect(link.getAttribute("tabindex")).toBe("-1");
+    disabled.set(true);
+    rootDisabled.set(false);
+    href.set("#next");
+    await tick();
+    expect(link.hasAttribute("href")).toBe(false);
+    disabled.set(false);
+    await tick();
+    expect(link.getAttribute("href")).toBe("#next");
+    expect(link.hasAttribute("aria-disabled")).toBe(false);
+    el.input!.focus();
+    expect(el.input!.getAttribute("aria-activedescendant")).toBe(link.id);
+    expect(document.activeElement).toBe(el.input);
+    rootDisabled.set(true);
+    await tick();
+    expect(link.hasAttribute("href")).toBe(false);
+  });
+
   it("filters by label, value, and keywords, hides empty groups, collapses separators, and toggles Empty", async () => {
     const el = setup(() => (
       <Command.Root>

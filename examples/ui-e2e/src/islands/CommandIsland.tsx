@@ -26,6 +26,9 @@ export function CommandIsland() {
             <Command.Item value="test" keywords={["verify"]}>
               Run tests
             </Command.Item>
+            <Command.LinkItem href="#build" disabled={last() !== "build"}>
+              Build log
+            </Command.LinkItem>
           </Command.List>
           <Command.Empty>No results.</Command.Empty>
         </Command.Root>

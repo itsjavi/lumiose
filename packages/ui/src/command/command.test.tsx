@@ -44,12 +44,30 @@ describe("Command (SSR)", () => {
     expect(html).toContain('aria-hidden="true"');
     expect(html).toContain('role="option"');
     expect(html).toContain('href="/settings"');
-    expect(html).toContain('tabindex="-1"');
+    expect(html).not.toContain("tabindex");
     expect(html).toContain('data-value="/settings"');
     expect(html).toContain('aria-disabled="true"');
     expect(html).toContain('data-separator=""');
     expect(html).toMatch(/<div[^>]*id="[^"]*-empty"[^>]*role="status"[^>]*hidden/);
   });
+
+  it.each([true, false])(
+    "omits disabled destinations (root disabled: %s)",
+    async (rootDisabled) => {
+      const html = await renderToString(() => (
+        <Command.Root disabled={rootDisabled}>
+          <Command.List>
+            <Command.LinkItem href="#no" value="custom" disabled={!rootDisabled}>
+              Unavailable
+            </Command.LinkItem>
+          </Command.List>
+        </Command.Root>
+      ));
+      expect(html).not.toContain("href=");
+      expect(html).toContain('aria-disabled="true"');
+      expect(html).toContain('data-value="custom"');
+    },
+  );
 
   it("renders popover-triggered mode with progressive popovertarget and anchor wiring", async () => {
     const html = await renderToString(() => (

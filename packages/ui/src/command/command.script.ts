@@ -181,6 +181,7 @@ export class CommandElement extends HTMLElement {
     this.addEventListener("click", this, true);
     // `toggle` does not bubble: listen in capture phase on the host element.
     this.addEventListener("toggle", this, true);
+    this.#prepareLinks(this);
     this.#observer ??= new MutationObserver((records) => this.#onMutation(records));
     this.#observer.observe(this, { childList: true, subtree: true });
     queueMicrotask(() => {
@@ -761,7 +762,27 @@ export class CommandElement extends HTMLElement {
     }
   }
 
+  // Native links stay in the tab order until the input owns keyboard navigation.
+  #prepareLinks(root: Element): void {
+    const links = "a[role=option], a[role=gridcell]";
+    if (
+      root instanceof HTMLAnchorElement &&
+      root.matches(ITEM) &&
+      root.closest("lu-command") === this
+    ) {
+      root.tabIndex = -1;
+    }
+    for (const link of root.querySelectorAll<HTMLAnchorElement>(links)) {
+      if (link.closest("lu-command") === this) link.tabIndex = -1;
+    }
+  }
+
   #onMutation(records: MutationRecord[]): void {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node instanceof Element) this.#prepareLinks(node);
+      }
+    }
     const list = this.list;
     if (!list || !records.some((r) => list.contains(r.target))) return;
     if (this.#syncing) return;

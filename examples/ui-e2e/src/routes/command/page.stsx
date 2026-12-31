@@ -27,12 +27,20 @@ export default function CommandPage() {
               <Command.Group>
                 <Command.GroupLabel>Navigate</Command.GroupLabel>
                 <Command.LinkItem href="/dialog">Dialog fixture</Command.LinkItem>
+                <Command.LinkItem href="#no" disabled>Disabled link</Command.LinkItem>
                 <Command.LinkItem href="/combobox">Combobox fixture</Command.LinkItem>
               </Command.Group>
             </Command.List>
             <Command.Empty>No matching commands.</Command.Empty>
           </Command.Root>
         </section>
+
+        <Command.Root class="lu-command" disabled>
+          <Command.Input aria-label="Disabled search" placeholder="Unavailable" />
+          <Command.List aria-label="Disabled commands">
+            <Command.LinkItem href="#root">Disabled by root</Command.LinkItem>
+          </Command.List>
+        </Command.Root>
 
         <section aria-labelledby="popover-heading">
           <h2 id="popover-heading">Popover</h2>

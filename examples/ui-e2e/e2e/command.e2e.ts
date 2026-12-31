@@ -6,6 +6,24 @@ import { axe, clipped, focusFill, SCHEMES, TEXT_SPACING } from "./a11y.ts";
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
+  test("tabs through enabled links and cannot navigate disabled ones", async ({ page }) => {
+    await page.goto("/command");
+    const url = page.url();
+    for (const name of ["Disabled link", "Disabled by root"]) {
+      const link = page.getByRole("option", { name });
+      await expect(link).toHaveAttribute("aria-disabled", "true");
+      await link.click({ force: true });
+      expect(page.url()).toBe(url);
+    }
+    await page.getByRole("combobox", { name: "Filter commands" }).focus();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("option", { name: "Dialog fixture" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("option", { name: "Combobox fixture" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/combobox$/);
+  });
+
   test("opens popover through native popovertarget and renders real links", async ({ page }) => {
     await page.goto("/command");
     await expect(page.getByRole("option", { name: "Dialog fixture" })).toHaveAttribute(
@@ -18,6 +36,20 @@ test.describe("without JavaScript", () => {
 });
 
 test.describe("inline and popover modes", () => {
+  test("after upgrade Tab leaves the list and Enter follows the highlighted link", async ({
+    page,
+  }) => {
+    await page.goto("/command");
+    const input = page.getByRole("combobox", { name: "Filter commands" });
+    await input.focus();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Actions…" })).toBeFocused();
+    await input.focus();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/dialog$/);
+  });
+
   test("filters by keyword, hides empty groups, navigates with arrows, and shows Empty", async ({
     page,
   }) => {
@@ -65,6 +97,9 @@ test.describe("in an island", () => {
   }) => {
     await page.goto("/command/island");
     const input = page.getByRole("combobox", { name: "Search inline commands" });
+    const log = page.getByText("Build log");
+    await expect(log).toHaveAttribute("tabindex", "-1");
+    await expect(log).not.toHaveAttribute("href");
     await expect(async () => {
       await input.fill("comp", { timeout: 250 });
       await expect(page.getByTestId("command-status")).toContainText("query=comp", {
@@ -73,6 +108,9 @@ test.describe("in an island", () => {
     }).toPass();
     await page.keyboard.press("Enter");
     await expect(page.getByTestId("command-status")).toContainText("last=build");
+
+    await expect(log).toHaveAttribute("href", "#build");
+    await expect(log).toHaveAttribute("tabindex", "-1");
 
     // Dialog composition: Escape clears query first, second Escape closes dialog.
     await page.getByTestId("dialog-trigger").click();
