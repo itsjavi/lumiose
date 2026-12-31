@@ -50,9 +50,6 @@ Open on 2026-12-31, found by reviews that the automated checks missed:
   linked to it ([Without JavaScript](field.md#without-javascript-and-the-fields-script)).
 - [Tabs](tabs.md): a required control in a hidden panel stops the form from submitting, with its
   error out of sight and focus left on the submit button.
-- [Toolbar](toolbar.md#keyboard-and-focus): an input whose caret the script cannot read, such as
-  `type="email"`, keeps the arrow keys, so they no longer move to the other items. A toolbar shown
-  later, inside a panel, can have two tab stops. A disabled `Toolbar.Input` checkbox still toggles.
 - [Marquee](marquee.md): pausing on focus can leave the focused link outside the visible strip,
   and a strip without `Marquee.Toggle` has no lasting way to stop the motion.
 - [Editable](editable.md): the focusable preview has no role, its label points at the hidden

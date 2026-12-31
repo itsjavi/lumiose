@@ -77,6 +77,66 @@ it("leaves a text field's caret its Left and Right until it reaches the edge", a
   expect(document.activeElement).toBe(el("help"));
 });
 
+it.each(["email", "number", "text"])(
+  "leaves a %s input with no readable caret in both directions",
+  async (type) => {
+    document.body.innerHTML = `<lu-toolbar><button id="new">New</button>
+    <input type="${type}" value="12"><button id="send">Send</button></lu-toolbar>
+    <button id="after">After</button>`;
+    const field = document.querySelector("input")!;
+    if (type === "text") Object.defineProperty(field, "selectionStart", { value: null });
+    await settle();
+    el("new").focus();
+    key(el("new"), "ArrowRight");
+    expect(document.activeElement).toBe(field);
+    expect(key(field, "ArrowUp")).toBe(true);
+    expect(key(field, "Home")).toBe(true);
+    expect(
+      field.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "ArrowRight",
+          shiftKey: true,
+          bubbles: true,
+          cancelable: true,
+        }),
+      ),
+    ).toBe(true);
+    key(field, "ArrowRight");
+    expect(document.activeElement).toBe(el("send"));
+    key(el("send"), "ArrowLeft");
+    expect(document.activeElement).toBe(field);
+    key(field, "ArrowLeft");
+    expect(document.activeElement).toBe(el("new"));
+    el("send").focus();
+    field.focus();
+    el("after").focus();
+    expect([el("new"), field, el("send")].map((item) => item.tabIndex)).toEqual([-1, -1, 0]);
+  },
+);
+
+it("sets a single tab stop before an ancestor panel becomes visible", async () => {
+  document.body.innerHTML = `<div hidden><lu-toolbar><button>A</button><button>B</button></lu-toolbar></div>`;
+  const panel = document.querySelector("div")!;
+  const items = [...panel.querySelectorAll("button")];
+  for (const item of items) item.checkVisibility = () => !panel.hidden;
+  await settle();
+  panel.hidden = false;
+  expect(items.map((item) => item.tabIndex)).toEqual([0, -1]);
+});
+
+it.each(["checkbox", "radio"])("prevents activation of a focusable disabled %s", async (type) => {
+  document.body.innerHTML = `<lu-toolbar><input type="${type}" disabled data-lu-disabled aria-disabled="true"></lu-toolbar>`;
+  await settle();
+  const input = document.querySelector("input")!;
+  input.focus();
+  expect(document.activeElement).toBe(input);
+  expect(key(input, " ")).toBe(false);
+  expect(input.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))).toBe(
+    false,
+  );
+  expect(input.checked).toBe(false);
+});
+
 it("stops at the ends without loop focus, follows a vertical orientation and the direction", async () => {
   mount('data-orientation="vertical" data-loop-focus="false"');
   await settle();

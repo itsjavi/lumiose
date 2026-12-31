@@ -7496,7 +7496,7 @@
       "name": "Toolbar",
       "aliases": ["toolbar"],
       "topic": "ui/toolbar",
-      "summary": "A set of controls with one tab stop, after Base UI's Toolbar and the APG toolbar pattern: `<lu-toolbar role=\"toolbar\">` moves focus between its items with the arrow keys, Home and End, following the orientation and the text direction. Its items are native: buttons that stay focusable when disabled, links, inputs, and the toggles of a Toggle Group inside it. In the server HTML every item is a tab stop, so each is reachable without JavaScript; a 1.2 kB script makes them one tab stop and moves it.",
+      "summary": "A toolbar groups native buttons, links, inputs and Toggle Group toggles into one tab stop. Use the arrow keys, Home and End to move between them. The keys follow the toolbar's orientation and text direction, as in Base UI and the APG toolbar pattern.",
       "imports": [
         "import { Toolbar } from \"@lumiose/ui\"; // or \"@lumiose/ui/toolbar\"",
         "import \"@lumiose/ui/toolbar.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -7516,7 +7516,7 @@
         { "name": "Toolbar.Link", "renders": "`<a>`", "elementProps": "HTMLAnchorElement" },
         {
           "name": "Toolbar.Input",
-          "renders": "`<input>`, `aria-disabled` and read-only when disabled (still focusable)",
+          "renders": "A native `<input>`. Disabled text fields stay focusable and read-only by default.",
           "elementProps": "HTMLInputElement"
         },
         {
@@ -7566,7 +7566,7 @@
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "Disabled, it stays focusable (`aria-disabled` and read-only). Default `true`."
+          "description": "Keeps a disabled input focusable. Checkboxes and radios need the script for this. Default `true`."
         },
         {
           "part": "Toolbar.Group",

@@ -1,6 +1,6 @@
 # Toolbar
 
-> A set of controls with one tab stop, after Base UI's Toolbar and the APG toolbar pattern: `<lu-toolbar role="toolbar">` moves focus between its items with the arrow keys, Home and End, following the orientation and the text direction. Its items are native: buttons that stay focusable when disabled, links, inputs, and the toggles of a [Toggle Group](toggle-group.md) inside it. In the server HTML every item is a tab stop, so each is reachable without JavaScript; a 1.2 kB script makes them one tab stop and moves it.
+> A toolbar groups native buttons, links, inputs and [Toggle Group](toggle-group.md) toggles into one tab stop. Use the arrow keys, Home and End to move between them. The keys follow the toolbar's orientation and text direction, as in Base UI and the APG toolbar pattern.
 
 ```ts
 import { Toolbar } from "@lumiose/ui"; // or "@lumiose/ui/toolbar"
@@ -27,7 +27,7 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `Root`      | `<lu-toolbar role="toolbar" aria-orientation data-orientation>`                                    |
 | `Button`    | A [Button](button.md): `<button type="button">`, `aria-disabled` when disabled (still focusable)   |
 | `Link`      | `<a>`                                                                                              |
-| `Input`     | `<input>`, `aria-disabled` and read-only when disabled (still focusable)                           |
+| `Input`     | A native `<input>`. Disabled text fields stay focusable and read-only by default.                  |
 | `Group`     | `<div role="group">`                                                                               |
 | `Separator` | A [Separator](separator.md), `<hr>`, across the toolbar: vertical in a row, horizontal in a column |
 
@@ -58,6 +58,12 @@ it is an item too. A disabled Root or Group reaches them: its toggles and trigge
 triggers lose `popovertarget`). A Menu in a vertical toolbar opens beside it, at its inline end, as
 in a vertical [Menubar](menubar.md). What a Menu's or a Popover's popup holds is not the toolbar's:
 its toggles and triggers keep their own tab stops.
+
+`Toolbar.Input` accepts all native input types. Hidden inputs stay out of the focus order.
+For disabled text and number fields, the browser enforces `readonly`. For checkboxes and radios,
+the script keeps the input focusable and cancels activation. A checked input still contributes
+its value to the form. Set `focusableWhenDisabled={false}` to skip the input and omit its value
+from the form. Use this setting for types such as `range`, `file` and `color` that ignore `readonly`.
 
 **Differences from Base UI's Toolbar.** No `render` or `nativeButton`: put other triggers
 (`Menu.Trigger`, `Popover.Trigger`) in the toolbar directly. Disabled items are `aria-disabled`
@@ -103,28 +109,35 @@ the buttons. Style the items with their own classes (`lu-button`, `lu-toggle`, `
 
 ## Keyboard and focus
 
-| Key                      | Does                                                                             |
-| ------------------------ | -------------------------------------------------------------------------------- |
-| Tab                      | Into the toolbar on the last focused item (at first, the first), and out of it.  |
-| Arrow Right / Arrow Left | In a row: the next or previous item (swapped right to left), looping.            |
-| Arrow Down / Arrow Up    | In a column: the next or previous item, looping.                                 |
-| Home / End               | The first or last item.                                                          |
-| Enter / Space            | Acts on the item: presses a button or a toggle, follows a link.                  |
-| Arrow Right              | In a column, on a Menu's trigger: opens the menu beside it (Left right to left). |
+| Key                      | Does                                                                                                                               |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Tab / Shift+Tab          | Enter or leave the toolbar in either direction. Re-entry usually returns to the last focused item.                                 |
+| Arrow Right / Arrow Left | In a row, move to the next or previous item, including from email and number inputs. The direction reverses in right-to-left text. |
+| Shift+Left / Shift+Right | Select text in an input without leaving it.                                                                                        |
+| Arrow Down / Arrow Up    | In a column: the next or previous item, looping.                                                                                   |
+| Home / End               | The first or last item.                                                                                                            |
+| Enter / Space            | Acts on the item: presses a button or a toggle, follows a link.                                                                    |
+| Arrow Right              | In a column, on a Menu's trigger: opens the menu beside it (Left right to left).                                                   |
 
-Natively disabled controls are skipped. When the item with the tab stop is removed, disabled or
-hidden, the first item takes it. A key an item handles itself (a Menu trigger's) moves nothing. A
-control keeps the keys it needs: a text field its
-caret's Left and Right (focus moves on at its start or end; with Shift they select) and Home and
-End, a number field or a slider its arrows, a select Up and Down. A text field the arrows reach has
-its text selected, as in Base UI. Base UI advises at most one input, last.
+The first item starts with the tab stop. It takes over again if the current item disappears,
+becomes hidden or is natively disabled. A toolbar revealed inside a panel has one tab stop
+before focus enters. Keys already handled by an item, such as a Menu trigger, stay with it.
+
+Moving into a text field with an arrow selects its text. Left and Right move the caret until
+it reaches the start or end, then move focus out. For `email`, `number` and other fields where
+the browser hides the caret position, Left and Right move focus immediately in a row. If you
+Tab out of one of these fields, the next visit starts on the last command, or the first
+available command if you haven't focused one yet.
+
+Text and number fields keep Home and End. A number field or select keeps Up and Down, and a
+slider keeps all four arrows. Base UI advises putting at most one input in a toolbar, last.
 
 ## Without JavaScript, and the element's script
 
-The server HTML is a labelled toolbar whose items are all tab stops, so Tab reaches each one
-without JavaScript or before the script runs. `<lu-toolbar>`'s script (1.2 kB brotli with Button's)
-makes the toolbar one tab stop, moves focus with the keys and keeps the tab stop on the last focused
-item.
+Before JavaScript runs, Tab reaches each focusable item individually. Disabled checkboxes and
+radios start natively disabled, so they cannot toggle and the form omits them. The toolbar
+script (1.5 kB Brotli with Button's script) enables arrow navigation, sets one tab stop and
+restores focusability to those inputs when `focusableWhenDisabled` is true.
 
 ## Browser support
 
