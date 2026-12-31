@@ -1,13 +1,13 @@
 ---
 id: TASK-659
 title: 'Command: disabled links don''t navigate before the script loads'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-30T23:36:09Z'
-updated_date: '2026-12-31T00:47:55Z'
+updated_date: '2026-12-31T00:54:49Z'
 field_updated_at:
-  status: '2026-12-31T00:45:32.970Z'
-  content: '2026-12-31T00:47:55.409Z'
+  status: '2026-12-31T00:54:49.410Z'
+  content: '2026-12-31T00:54:49.410Z'
 labels:
   - ui
   - bug
@@ -29,6 +29,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T00:47:55Z'
     checked: {ac: [1, 2, 3]}
+  - at: '2026-12-31T00:54:49Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -55,3 +58,9 @@ A disabled Command.LinkItem keeps its `href` and only gets `tabindex="-1"` (pack
 <!-- SECTION:NOTES:BEGIN -->
 The reactive href binding keeps the current destination while either disabled prop suppresses navigation. Upgrade removes links from the tab order, including newly mounted links. SSR and DOM checks passed, as did 20 Chromium dev/build cases. With scripts blocked, clicks on both disabled variants kept the URL unchanged and Tab reached both enabled links. Verified island re-enabling with no hydration errors. Updated Command and accessibility docs and checked generated files.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+On main (0a4956c0 after rebase): a disabled Command.LinkItem, or any item in a disabled Root, renders without href (reactive bindings restore it when enabled in an island); before upgrade, enabled items carry no tabindex=-1, so Tab reaches them, and the element applies its focus model when it connects. command.md's Without JavaScript and Keyboard sections match. Checked: 1,162 UI tests, Command e2e with and without JavaScript (147 Playwright tests passed across the picker fixtures), docs:check.
+<!-- SECTION:FINAL_SUMMARY:END -->
