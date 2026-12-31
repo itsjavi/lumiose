@@ -6,10 +6,10 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-30T23:35:52Z'
-updated_date: '2026-12-31T00:29:42Z'
+updated_date: '2026-12-31T00:51:42Z'
 field_updated_at:
   status: '2026-12-31T00:20:40.834Z'
-  content: '2026-12-31T00:29:42.263Z'
+  content: '2026-12-31T00:51:42.077Z'
 labels:
   - ui
   - dx
@@ -114,4 +114,13 @@ Evidence (6f49e7c5, 48a51de3):
 - Existing ui-e2e specs of the 38 changed components plus form, disabled-fieldset and number-otp-review, dev project: 533 passed, 25 skipped (build-only and other-browser tests), 0 failed. Not run: the build project for those specs, Firefox and WebKit.
 - Docs: README Parts (order), input/textarea/switch/checkbox/select/dialog/toggle pages; llms-full.txt regenerated.
 - Not run: pnpm check (left to integration), as asked.
+
+Review fixes (5f4ce708, 457ce339, 5d5de4d0, ad50fc50, 473afef6):
+1. Grouped Toggle cancellation: the ToggleGroup script asks every toggle a press changes (the pressed one, then the ones a one-at-a-time group releases) before changing any; one no keeps them all and fires no valuechange. A grouped Toggle no longer reports onPressedChange from pressedchange: ToggleGroup's valuechange handler reports each changed toggle (pressed before released, then onValueChange), through ToggleRecord.report. Tests: toggle-group.dom.test.tsx (cancelled press keeps bind:pressed, aria-pressed and the value; a no on the release cancels the switch; report order) and toggle-group.script.dom.test.ts (ask before change, all or nothing). These 4 fail on the previous code.
+2. chained keeps this: a regular function calling both handlers with the element as this. Test in caller-handlers.dom.test.tsx (fails on the previous helper).
+3. Toast veto: a managed Root leaves a close a caller cancelled alone, and sets data-ending-style when its manager takes over; the script reads a cancelled close without data-ending-style as a veto: it leaves the closing set, resets a swipe, keeps the timer stopped. Tests for an unmanaged and a managed toast (both fail on the previous code). toast.md documents it.
+4. Both handlers throw: AggregateError([caller's, part's]) with the part's as cause; one throwing rethrows that one. Tests.
+5. README Parts: the one-batch order is scoped to native on:x; a delegated onInput runs at the document in its own batch.
+Checks: @lumiose/ui 152 files / 1165 tests passed; typecheck clean; lint: no errors or new warnings; docs:gen + docs:check clean (catalog.json now lists Toast.Root on:close); e2e toggle, toast, toolbar, caller-handlers in dev and build: 99 passed, 3 skipped, 0 failed.
+Agreed, not done now: spread.ts leaves listeners on detached nodes that something else still holds (runtime behaviour from before this task); a caller that switches its onValueChange during the event changes the callback for that same event, since the part reads the prop when it calls it.
 <!-- SECTION:NOTES:END -->
