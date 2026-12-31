@@ -5720,7 +5720,7 @@
   .lu-marquee[data-orientation="vertical"] :where([data-edge][data-side="end"]) {
     background: linear-gradient(to top, var(--lu-background), transparent);
   }
-  .lu-marquee :where(button[data-toggle]) {
+  .lu-marquee :where(button[data-toggle], button[data-focus-toggle]) {
     gap: 0.375rem;
     min-inline-size: 2.25rem;
     min-block-size: 2.25rem;
@@ -5739,13 +5739,17 @@
   .lu-marquee :where(button[data-toggle]:empty) {
     padding: 0;
   }
-  .lu-marquee :where(button[data-toggle]:hover:not(:disabled)) {
+  /* The focus-revealed button names its action in text, since it appears without warning. */
+  .lu-marquee :where(button[data-focus-toggle])::after {
+    content: attr(aria-label);
+  }
+  .lu-marquee :where(button[data-toggle], button[data-focus-toggle]):where(:hover:not(:disabled)) {
     background: var(--lu-muted);
   }
-  .lu-marquee :where(button[data-toggle]:active:not(:disabled)) {
+  .lu-marquee :where(button[data-toggle], button[data-focus-toggle]):where(:active:not(:disabled)) {
     background: var(--lu-border);
   }
-  .lu-marquee :where(button[data-toggle]:focus-visible) {
+  .lu-marquee :where(button[data-toggle], button[data-focus-toggle]):where(:focus-visible) {
     outline: 2px solid var(--lu-ring);
     outline-offset: 2px;
   }
@@ -5753,18 +5757,19 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
-  .lu-marquee :where(button[data-toggle]:empty)::before {
+  .lu-marquee :where(button[data-toggle]:empty, button[data-focus-toggle])::before {
     content: "";
     inline-size: 1rem;
     block-size: 1rem;
     background: currentColor;
     mask: var(--lu-icon-pause) center / contain no-repeat;
   }
-  .lu-marquee[data-user-paused] :where(button[data-toggle]:empty)::before {
+  .lu-marquee[data-user-paused]
+    :where(button[data-toggle]:empty, button[data-focus-toggle])::before {
     mask: var(--lu-icon-play) center / contain no-repeat;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .lu-marquee :where(button[data-toggle]) {
+    .lu-marquee :where(button[data-toggle], button[data-focus-toggle]) {
       transition:
         background-color 150ms ease,
         border-color 150ms ease;
@@ -5774,15 +5779,15 @@
     .lu-marquee :where([data-edge]) {
       display: none;
     }
-    .lu-marquee :where(button[data-toggle]) {
+    .lu-marquee :where(button[data-toggle], button[data-focus-toggle]) {
       border-color: ButtonText;
       background: Canvas;
       color: ButtonText;
     }
-    .lu-marquee :where(button[data-toggle]:focus-visible) {
+    .lu-marquee :where(button[data-toggle], button[data-focus-toggle]):where(:focus-visible) {
       outline-color: Highlight;
     }
-    .lu-marquee :where(button[data-toggle]:empty)::before {
+    .lu-marquee :where(button[data-toggle]:empty, button[data-focus-toggle])::before {
       forced-color-adjust: none;
       background: currentColor;
     }

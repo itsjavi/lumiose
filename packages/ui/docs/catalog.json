@@ -3945,7 +3945,7 @@
       "name": "Marquee",
       "aliases": ["marquee"],
       "topic": "ui/marquee",
-      "summary": "Accessible infinite-scroll strip for logo rows, tickers, and announcements. Uses constant-speed compositor scrolling (`transform: translate3d`) with `aria-hidden=\"true\"` and `inert` clones, off-screen and interaction pausing, `prefers-reduced-motion: reduce` native scroll fallback, and a built-in WCAG 2.2.2 Pause/Play toggle.",
+      "summary": "Accessible infinite-scroll strip for logo rows, tickers, and announcements. Uses constant-speed compositor scrolling (`transform: translate3d`) with `aria-hidden=\"true\"` and `inert` clones, off-screen and interaction pausing, a click or tap to pause, `prefers-reduced-motion: reduce` native scroll fallback, and a WCAG 2.2.2 Pause/Play button.",
       "imports": [
         "import { Marquee } from \"@lumiose/ui\"; // or \"@lumiose/ui/marquee\"",
         "import \"@lumiose/ui/marquee.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -3954,7 +3954,7 @@
       "parts": [
         {
           "name": "Marquee.Root",
-          "renders": "`<lu-marquee>`, carrying `data-orientation`, `data-side`, `data-reverse`, `data-paused`, `data-user-paused`, `data-complete`.",
+          "renders": "`<lu-marquee>`, carrying `data-orientation`, `data-side`, `data-reverse`, `data-paused`, `data-user-paused`, `data-complete`. With `pauseOnClick`, its first child is a `<button type=\"button\" data-focus-toggle>` shown only while it has focus.",
           "elementProps": "MarqueeElement"
         },
         {
@@ -4055,6 +4055,14 @@
         },
         {
           "part": "Marquee.Root",
+          "name": "pauseOnClick",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "A click or tap on the strip, outside links, buttons and other interactive content, pauses or resumes it until the next one. Without `Marquee.Toggle`, Root also renders a Pause/Play button that keyboard users reach first and that shows only while it has focus. Default `true`."
+        },
+        {
+          "part": "Marquee.Root",
           "name": "loopCount",
           "type": "number",
           "required": false,
@@ -4134,6 +4142,7 @@
         "[data-clone]",
         "[data-item]",
         "button[data-toggle]",
+        "button[data-focus-toggle]",
         "--lu-marquee-spacing",
         "--lu-marquee-duration",
         "--lu-marquee-loops",

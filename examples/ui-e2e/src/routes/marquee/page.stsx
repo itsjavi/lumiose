@@ -44,6 +44,135 @@ export default function MarqueePage() {
           </div>
         </section>
 
+        <section aria-labelledby="click-heading">
+          <h2 id="click-heading">Without Toggle (pauseOnClick)</h2>
+          <div style={{ "inline-size": "100%", "max-inline-size": "24rem" }}>
+            <Marquee.Root speed={60} class="lu-marquee" data-testid="click-marquee">
+              <Marquee.Edge side="start" />
+              <Marquee.Viewport>
+                <Marquee.Content>
+                  <Marquee.Item>News:</Marquee.Item>
+                  <Marquee.Item>
+                    <a href="#click-alpine" class="lu-button">
+                      Alpine
+                    </a>
+                  </Marquee.Item>
+                  <Marquee.Item>
+                    <a href="#click-boreal" class="lu-button">
+                      Boreal
+                    </a>
+                  </Marquee.Item>
+                  <Marquee.Item>
+                    <a href="#click-coastal" class="lu-button">
+                      Coastal
+                    </a>
+                  </Marquee.Item>
+                  <Marquee.Item>
+                    <a href="#click-delta" class="lu-button">
+                      Delta
+                    </a>
+                  </Marquee.Item>
+                  <Marquee.Item>(updated hourly)</Marquee.Item>
+                </Marquee.Content>
+              </Marquee.Viewport>
+              <Marquee.Edge side="end" />
+            </Marquee.Root>
+          </div>
+        </section>
+
+        <section aria-labelledby="reverse-heading">
+          <h2 id="reverse-heading">Reverse without Toggle</h2>
+          <div style={{ "inline-size": "100%", "max-inline-size": "24rem" }}>
+            <Marquee.Root reverse speed={60} class="lu-marquee" data-testid="reverse-marquee">
+              <Marquee.Edge side="start" />
+              <Marquee.Viewport>
+                <Marquee.Content>
+                  <Marquee.Item>
+                    <a href="#reverse-alpine" class="lu-button">
+                      Alpine
+                    </a>
+                  </Marquee.Item>
+                  <Marquee.Item>
+                    <a href="#reverse-boreal" class="lu-button">
+                      Boreal
+                    </a>
+                  </Marquee.Item>
+                  <Marquee.Item>
+                    <a href="#reverse-coastal" class="lu-button">
+                      Coastal
+                    </a>
+                  </Marquee.Item>
+                  <Marquee.Item>
+                    <a href="#reverse-delta" class="lu-button">
+                      Delta
+                    </a>
+                  </Marquee.Item>
+                </Marquee.Content>
+              </Marquee.Viewport>
+              <Marquee.Edge side="end" />
+            </Marquee.Root>
+          </div>
+        </section>
+
+        <section aria-labelledby="vertical-links-heading">
+          <h2 id="vertical-links-heading">Vertical without Toggle</h2>
+          <div style={{ "inline-size": "100%", "max-inline-size": "20rem" }}>
+            <Marquee.Root
+              side="top"
+              speed={35}
+              spacing="0.5rem"
+              class="lu-marquee"
+              data-testid="vertical-links-marquee"
+              style={{ "block-size": "6rem" }}
+            >
+              <Marquee.Viewport>
+                <Marquee.Content>
+                  <Marquee.Item>
+                    <a href="#vertical-alpine" class="lu-button">
+                      Alpine
+                    </a>
+                  </Marquee.Item>
+                  <Marquee.Item>
+                    <a href="#vertical-boreal" class="lu-button">
+                      Boreal
+                    </a>
+                  </Marquee.Item>
+                  <Marquee.Item>
+                    <a href="#vertical-coastal" class="lu-button">
+                      Coastal
+                    </a>
+                  </Marquee.Item>
+                  <Marquee.Item>
+                    <a href="#vertical-delta" class="lu-button">
+                      Delta
+                    </a>
+                  </Marquee.Item>
+                </Marquee.Content>
+              </Marquee.Viewport>
+            </Marquee.Root>
+          </div>
+        </section>
+
+        <section aria-labelledby="no-click-heading">
+          <h2 id="no-click-heading">pauseOnClick off</h2>
+          <div style={{ "inline-size": "100%", "max-inline-size": "20rem" }}>
+            <Marquee.Root
+              pauseOnClick={false}
+              speed={45}
+              class="lu-marquee"
+              data-testid="no-click-marquee"
+            >
+              <Marquee.Viewport>
+                <Marquee.Content>
+                  <Marquee.Item>Static</Marquee.Item>
+                  <Marquee.Item>Ticker</Marquee.Item>
+                </Marquee.Content>
+              </Marquee.Viewport>
+              <Marquee.Toggle />
+            </Marquee.Root>
+          </div>
+        </section>
+
         <section aria-labelledby="autofill-heading">
           <h2 id="autofill-heading">Auto-fill short track</h2>
           <div style={{ "inline-size": "100%", "max-inline-size": "24rem" }}>

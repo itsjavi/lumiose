@@ -3,7 +3,9 @@
  * renders a single-copy natively scrollable flex strip before `<lu-marquee>` upgrades and under
  * `prefers-reduced-motion: reduce`, hides `Marquee.Toggle` before `:defined`, and runs a
  * constant-speed compositor-only `translate3d` keyframe loop once `:defined` when motion is
- * allowed. Sits in `@layer lu.core`, so any app CSS wins.
+ * allowed. The Pause/Play button Root renders for `pauseOnClick` (TASK-662) stays clipped until
+ * it has focus, like a skip link, and gives way to an author's `Marquee.Toggle`. Sits in
+ * `@layer lu.core`, so any app CSS wins.
  */
 @layer lu.core, lu.theme;
 
@@ -137,7 +139,54 @@
     justify-self: end;
   }
 
+  /*
+   * The focus-revealed Pause/Play button: out of the grid and clipped (keeping its size, so it is
+   * no small target) until it has focus, then in a column of its own before the viewport, so it
+   * covers none of the strip's links. Its focus never pauses the strip, so the motion it controls
+   * stays in sight.
+   */
+  lu-marquee > button[data-focus-toggle] {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+  lu-marquee > button[data-focus-toggle]:focus {
+    position: static;
+    grid-column: 1;
+    grid-row: 1;
+    clip-path: none;
+  }
+  lu-marquee:has(> button[data-focus-toggle]:focus) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  lu-marquee:has(> button[data-focus-toggle]:focus) > :is([data-viewport], [data-edge]) {
+    grid-column: 2;
+  }
+  lu-marquee[data-orientation="vertical"]:has(> button[data-focus-toggle]:focus) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  lu-marquee[data-orientation="vertical"]:has(> button[data-focus-toggle]:focus)
+    > :is([data-viewport], [data-edge]) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  lu-marquee[data-orientation="vertical"] > button[data-focus-toggle]:focus {
+    justify-self: start;
+  }
+  /* An author's Marquee.Toggle replaces it. */
+  lu-marquee:has(button[data-toggle]) > button[data-focus-toggle] {
+    display: none;
+  }
+
   /* Without JavaScript (:not(:defined)), there is no animation to pause: hide Toggle and clones. */
+  lu-marquee:not(:defined) button[data-focus-toggle],
   lu-marquee:not(:defined) button[data-toggle],
   lu-marquee:not(:defined) [data-clone] {
     display: none !important;
@@ -149,7 +198,8 @@
   /* Reduced motion: stop animation, hide clones/toggle, and keep the viewport natively scrollable. */
   @media (prefers-reduced-motion: reduce) {
     lu-marquee [data-clone],
-    lu-marquee button[data-toggle] {
+    lu-marquee button[data-toggle],
+    lu-marquee button[data-focus-toggle] {
       display: none !important;
     }
     lu-marquee > [data-viewport] {
@@ -163,6 +213,7 @@
     }
   }
   lu-marquee[data-reduced-motion] [data-clone],
+  lu-marquee[data-reduced-motion] button[data-focus-toggle],
   lu-marquee[data-reduced-motion] button[data-toggle] {
     display: none !important;
   }

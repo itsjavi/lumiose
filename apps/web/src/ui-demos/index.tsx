@@ -53,7 +53,8 @@ import { DocsSearchField } from "./input-group-1.tsx";
 import { MessageComposer } from "./input-group-2.tsx";
 import { Help } from "./installation-1.tsx";
 import { PartnerMarquee } from "./marquee-1.tsx";
-import { StatusTickerMarquee } from "./marquee-2.tsx";
+import { NewsMarquee } from "./marquee-2.tsx";
+import { StatusTickerMarquee } from "./marquee-3.tsx";
 import { ProjectMenu } from "./menu-1.tsx";
 import { EditorMenu } from "./menu-2.tsx";
 import { EditorMenus } from "./menubar-1.tsx";
@@ -223,6 +224,8 @@ function demoById(id: string) {
     case "marquee-1":
       return <PartnerMarquee />;
     case "marquee-2":
+      return <NewsMarquee />;
+    case "marquee-3":
       return <StatusTickerMarquee client:visible />;
     case "menu-1":
       return <ProjectMenu />;

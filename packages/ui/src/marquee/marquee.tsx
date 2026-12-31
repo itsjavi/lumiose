@@ -4,7 +4,8 @@
 // constant-speed compositor scrolling (`ResizeObserver`), `aria-hidden="true"` + `inert` clones,
 // `autoFill`, off-screen pausing (`IntersectionObserver`), hover/focus-within interaction pause,
 // finite `loopCount` completion, `prefers-reduced-motion: reduce` fallback, and WCAG 2.2.2
-// Pause/Play toggle control.
+// Pause/Play toggle control. TASK-662 (decision-99): `pauseOnClick` pauses on a click or tap, and
+// without `Marquee.Toggle` Root renders a Pause/Play button that shows only while it has focus.
 import { createContext, effect, ref, signal, untrack, useContext } from "lumiose";
 import { chained } from "../batched.ts";
 import { marqueeLabels } from "../locale/labels.ts";
@@ -32,7 +33,8 @@ declare module "lumiose/jsx-runtime" {
     interface IntrinsicElements {
       /**
        * Marquee's element, rendered by `Marquee.Root`. Properties `side`, `speed`, `spacing`,
-       * `autoFill`, `reverse`, `paused`, `pauseOnInteraction`, `loopCount`; events `pausedchange`,
+       * `autoFill`, `reverse`, `paused`, `pauseOnInteraction`, `pauseOnClick`, `loopCount`; events
+       * `pausedchange`,
        * `loopcomplete`; CSS custom properties `--lu-marquee-spacing`, `--lu-marquee-duration`,
        * `--lu-marquee-loops`; and state attributes `data-orientation`, `data-side`, `data-reverse`,
        * `data-paused`, `data-user-paused`, `data-reduced-motion`, `data-complete`.
@@ -45,6 +47,7 @@ declare module "lumiose/jsx-runtime" {
         reverse?: string;
         paused?: boolean;
         "pause-on-interaction"?: string;
+        "pause-on-click"?: string;
         "loop-count"?: string;
       };
     }
@@ -87,6 +90,12 @@ export interface MarqueeRootProps extends Omit<ElementProps, "children" | "lang"
   onPausedChange?: (paused: boolean) => void;
   /** Pauses while hovered or focused inside the viewport. Default `true`. */
   pauseOnInteraction?: boolean;
+  /**
+   * A click or tap on the strip, outside links, buttons and other interactive content, pauses
+   * or resumes it until the next one. Without `Marquee.Toggle`, Root also renders a Pause/Play
+   * button that keyboard users reach first and that shows only while it has focus. Default `true`.
+   */
+  pauseOnClick?: boolean;
   /** Number of loop iterations before stopping (`0` = infinite). Default `0`. */
   loopCount?: number;
   /** Called when a finite `loopCount` finishes (`loopcomplete` DOM event). */
@@ -162,6 +171,7 @@ function Root({
   defaultPaused,
   onPausedChange,
   pauseOnInteraction,
+  pauseOnClick,
   loopCount,
   onLoopComplete,
   lang,
@@ -223,6 +233,7 @@ function Root({
         reverse={reverse ? "" : undefined}
         paused={isPaused() || undefined}
         pause-on-interaction={pauseOnInteraction === false ? "false" : undefined}
+        pause-on-click={pauseOnClick === false ? "false" : undefined}
         loop-count={loops()}
         data-orientation={resolvedOrientation()}
         data-side={resolvedSide()}
@@ -240,6 +251,14 @@ function Root({
           onLoopComplete?.();
         })}
       >
+        {pauseOnClick === false ? null : (
+          // First in the tab order, clipped until focused; an author's Toggle hides it (CSS).
+          <button
+            type="button"
+            data-focus-toggle=""
+            aria-label={isPaused() ? marqueeLabels(lang).play : marqueeLabels(lang).pause}
+          />
+        )}
         {children}
       </lu-marquee>
     </MarqueeContext>
