@@ -2767,7 +2767,7 @@
       "name": "Editable",
       "aliases": ["editable"],
       "topic": "ui/editable",
-      "summary": "Inline text editing for single-line (`Editable.Input`) and multiline (`Editable.Textarea`) values. Shows a focusable preview at rest and swaps to the native form control on click, double-click, focus, keyboard `Enter`/`Space`, or `Editable.EditTrigger`. Without JavaScript, the native `<input>` or `<textarea>` renders directly so forms remain editable and submittable.",
+      "summary": "Inline text editing for single-line (`Editable.Input`) and multiline (`Editable.Textarea`) values. Shows a preview at rest and swaps to the native form control on click, double-click, focus, keyboard `Enter`/`Space`, or `Editable.EditTrigger`. Without JavaScript, the native `<input>` or `<textarea>` renders directly so forms remain editable and submittable.",
       "imports": [
         "import { Editable } from \"@lumiose/ui\"; // or \"@lumiose/ui/editable\"",
         "import \"@lumiose/ui/editable.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -2776,7 +2776,7 @@
       "parts": [
         {
           "name": "Editable.Root",
-          "renders": "`<lu-editable>`, carrying `data-editing`, `data-disabled`, `data-readonly`, `data-invalid`, `data-empty`.",
+          "renders": "`<lu-editable>`, carrying `data-editing`, `data-disabled`, `data-readonly`, `data-invalid`, `data-empty`, and a hidden `<span data-hint>` with the localized `\"Edit\"` that describes a button `Preview`.",
           "elementProps": "EditableElement"
         },
         {
@@ -2791,7 +2791,7 @@
         },
         {
           "name": "Editable.Preview",
-          "renders": "`<span data-preview>` showing the value or `placeholder` (with `data-placeholder-shown`).",
+          "renders": "`<span data-preview>` showing the value or `placeholder` (with `data-placeholder-shown`). Without an `EditTrigger`, an activatable preview is a `role=\"button\"` tab stop, named by the label and the value.",
           "elementProps": "HTMLSpanElement"
         },
         {
@@ -2811,7 +2811,7 @@
         },
         {
           "name": "Editable.EditTrigger",
-          "renders": "`<button type=\"button\">` that enters edit mode (localized `\"Edit\"` `aria-label` when empty).",
+          "renders": "`<button type=\"button\">` that enters edit mode, named `\"Edit\"` (localized) plus the field's label, such as \"Edit Document title\".",
           "elementProps": "HTMLButtonElement"
         },
         {
@@ -3025,6 +3025,7 @@
       ],
       "styling": [
         "lu-editable",
+        "--lu-input",
         "--lu-muted",
         "--lu-icon-pencil",
         "--lu-icon-check",

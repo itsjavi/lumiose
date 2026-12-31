@@ -28,7 +28,8 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 ```
 
 They sit in cascade layers, so your own CSS overrides them without specificity games
-([Theming](theming.md#cascade-layers)).
+([Theming](theming.md#cascade-layers)). The default theme also paints the page in its colours, light
+or dark, so the app needs no page background of its own.
 
 ## Use a component
 

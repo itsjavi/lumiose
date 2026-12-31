@@ -1,10 +1,10 @@
 /*
  * @lumiose/ui's default theme (decision-62): opt-in, for demos, getting started and the docs. It
- * styles the classes below, which you put on the parts through their `class` prop, and nothing
- * else. Every colour, radius and ring comes from a `--lu-` custom property named as in shadcn/ui,
- * with light and dark values that follow the page's `color-scheme`. All of it sits in the
- * `lu.theme` layer, above `lu.core`: any app CSS outside layers wins, so set a property on `:root`
- * (or any subtree) to restyle everything.
+ * styles the classes below, which you put on the parts through their `class` prop, and the page's
+ * background and text colour, and nothing else. Every colour, radius and ring comes from a `--lu-`
+ * custom property named as in shadcn/ui, with light and dark values that follow the page's
+ * `color-scheme`. All of it sits in the `lu.theme` layer, above `lu.core`: any app CSS outside
+ * layers wins, so set a property on `:root` (or any subtree) to restyle everything.
  *
  * The look has no opinions (decision-90): black, white and greys, square corners, no shadows, and
  * a layer told from the page by an edge in its text colour. --lu-accent is the one colour, a
@@ -140,6 +140,16 @@
     --lu-input: light-dark(#000, #fff);
     --lu-ring: light-dark(#000, #fff);
     --lu-radius: 0;
+  }
+
+  /*
+   * The page takes the theme's colours (decision-102), so dark mode shows `--lu-background` behind
+   * every surface instead of the browser's canvas, and muted text keeps the contrast the theme was
+   * measured against. App CSS outside the layers wins: set `background` and `color` on `:root`.
+   */
+  :root {
+    background: var(--lu-background);
+    color: var(--lu-foreground);
   }
 
   /*
@@ -4996,10 +5006,30 @@
     :where([data-preview]) {
     cursor: text;
   }
+  /*
+   * The editing cue (TASK-660): hovering an activatable preview draws the frame its input will
+   * have (`--lu-input`, 3:1), so the change is a shape, not only a tint. A preview that is its own
+   * button (no EditTrigger) also shows the pencil on hover and keyboard focus, in space reserved
+   * at the inline end so nothing reflows.
+   */
   .lu-editable:not([data-disabled], [data-readonly], [activation-mode="none"])
     :where([data-preview]:hover) {
-    border-color: var(--lu-border);
+    border-color: var(--lu-input);
     background: var(--lu-muted);
+  }
+  .lu-editable :where([data-preview][role="button"]) {
+    position: relative;
+    padding-inline-end: 2.125rem;
+  }
+  .lu-editable :where([data-preview][role="button"]:is(:hover, :focus-visible))::after {
+    content: "";
+    position: absolute;
+    inset-block-start: calc(0.375rem + (1.5em - 0.875rem) / 2);
+    inset-inline-end: 0.75rem;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    background: currentColor;
+    mask: var(--lu-icon-pencil) center / contain no-repeat;
   }
   .lu-editable :where([data-preview][data-placeholder-shown]) {
     color: var(--lu-muted-foreground);
@@ -5131,9 +5161,18 @@
     .lu-editable :where(button[data-action="submit"]:focus-visible) {
       outline-color: CanvasText;
     }
-    .lu-editable :where(button[data-action]:empty)::before {
+    .lu-editable :where(button[data-action]:empty)::before,
+    .lu-editable :where([data-preview][role="button"])::after {
       forced-color-adjust: none;
       background: currentColor;
+    }
+    /* A transparent border would be forced to CanvasText, and every preview would look framed. */
+    .lu-editable :where([data-preview]) {
+      border-color: Canvas;
+    }
+    .lu-editable:not([data-disabled], [data-readonly], [activation-mode="none"])
+      :where([data-preview]:hover) {
+      border-color: CanvasText;
     }
     .lu-editable:is([data-invalid], :has([aria-invalid="true"]))
       :where([data-preview], [data-input]) {

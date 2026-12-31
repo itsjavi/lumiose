@@ -131,7 +131,8 @@ export type EditableAreaProps = JSX.IntrinsicElements["div"];
 
 /**
  * A `<span data-preview>` displaying the resting value or `placeholder` (with
- * `data-placeholder-shown`). Focusable with `tabindex="0"` when activatable.
+ * `data-placeholder-shown`). Without an `EditTrigger`, an activatable preview becomes a
+ * `role="button"` tab stop named by the label and the value; with one, it leaves the tab order.
  */
 export type EditablePreviewProps = JSX.IntrinsicElements["span"];
 
@@ -158,7 +159,8 @@ export type EditableTextareaProps = Omit<
 export type EditableControlProps = JSX.IntrinsicElements["div"];
 
 /**
- * A `<button type="button">` that enters edit mode. Leave empty to paint the default theme's
+ * A `<button type="button">` that enters edit mode, and the field's keyboard entry point at rest:
+ * its name is "Edit" plus the field's label. Leave empty to paint the default theme's
  * `--lu-icon-pencil` mask with a localized `"Edit"` `aria-label`.
  */
 export type EditableEditTriggerProps = JSX.IntrinsicElements["button"];
@@ -356,6 +358,10 @@ function Root({
         })}
       >
         {children}
+        {/* Describes a `role="button"` Preview as editable (TASK-660); the script localizes it. */}
+        <span hidden data-hint="" id={`${generated}-hint`}>
+          {editableLabels(lang).edit}
+        </span>
       </lu-editable>
     </EditableContext>
   );
@@ -387,16 +393,16 @@ function Area({ children, ...rest }: EditableAreaProps) {
 function Preview({ children, ...rest }: EditablePreviewProps) {
   const editable = useEditable("Preview");
   const isEmpty = () => editable.value().length === 0;
-  const canFocus = () =>
-    !editable.disabled() && !editable.readOnly() && editable.activationMode() !== "none";
   const display = () => (isEmpty() ? (editable.placeholder() ?? "") : editable.value());
+  // The client script owns `tabindex`, `role`, `aria-labelledby` and `aria-describedby`: they
+  // depend on whether an EditTrigger is rendered (TASK-660). Without JavaScript it is hidden.
   return (
     <span
       {...rest}
+      id={rest.id ?? `${editable.rootId}-preview`}
       data-preview=""
       data-placeholder-shown={isEmpty() ? "" : undefined}
       data-custom-content={children !== undefined ? "" : undefined}
-      tabindex={rest.tabindex ?? (canFocus() ? 0 : undefined)}
     >
       {children !== undefined ? children : display()}
     </span>
@@ -507,6 +513,7 @@ function EditTrigger({ children, ...rest }: EditableEditTriggerProps) {
     <button
       type="button"
       {...rest}
+      id={rest.id ?? `${editable.rootId}-edit`}
       data-action="edit"
       aria-label={rest["aria-label"] ?? label()}
       data-custom-label={custom() ? "" : undefined}
@@ -557,7 +564,7 @@ function CancelTrigger({ children, ...rest }: EditableCancelTriggerProps) {
 
 /**
  * An inline text editing primitive supporting single-line (`Editable.Input`) and multiline
- * (`Editable.Textarea`) editing. Displays a focusable preview at rest and swaps to the native
+ * (`Editable.Textarea`) editing. Displays a preview at rest and swaps to the native
  * control on click, double-click, focus, keyboard `Enter`/`Space`, or `Editable.EditTrigger`.
  * Without JavaScript, the native `<input>` or `<textarea>` renders directly so forms still edit
  * and submit.

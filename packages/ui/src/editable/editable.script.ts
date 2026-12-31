@@ -81,6 +81,14 @@ function writeText(element: HTMLElement, value: string): void {
   }
 }
 
+let generatedIds = 0;
+
+/** The element's id, giving it a generated one first when it has none. */
+function idOf(element: Element): string {
+  if (!element.id) element.id = `lu-editable-${++generatedIds}`;
+  return element.id;
+}
+
 function resolveLabels(host: HTMLElement): { edit: string; save: string; cancel: string } {
   const lang =
     host.closest("[lang]")?.getAttribute("lang") ?? document.documentElement.lang ?? undefined;
@@ -151,6 +159,8 @@ export class EditableElement extends HTMLElement {
   #boundForm: HTMLFormElement | null = null;
   #observer: MutationObserver | null = null;
   #forcedDisabled = new WeakSet<HTMLButtonElement>();
+  /** The attributes this script set on each part, so the ones a caller passed are left alone. */
+  #managed = new WeakMap<Element, Set<string>>();
   #fallbackStyled = false;
 
   /** The underlying `<input>` or `<textarea>` (`Editable.Input` / `Editable.Textarea`). */
@@ -312,13 +322,14 @@ export class EditableElement extends HTMLElement {
         }
       }
     } else if (name === "activation-mode") {
-      this.#syncPreviewTabIndex();
+      this.#syncSemantics();
     } else if (name === "placeholder") {
       this.#syncPreview();
     } else if (name === "auto-resize") {
       this.#syncAutoResize();
     } else if (name === "lang") {
       this.#syncTriggerLabels();
+      this.#syncSemantics();
     }
   }
 
@@ -420,7 +431,14 @@ export class EditableElement extends HTMLElement {
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ["aria-invalid", "disabled", "readonly", "placeholder"],
+        attributeFilter: [
+          "aria-invalid",
+          "aria-labelledby",
+          "aria-describedby",
+          "disabled",
+          "readonly",
+          "placeholder",
+        ],
       });
       let fs = this.closest("fieldset");
       while (fs) {
@@ -493,7 +511,7 @@ export class EditableElement extends HTMLElement {
     const disabled = this.#isDisabled();
     const readOnly = this.#isReadOnly();
     const target =
-      preview && preview.hasAttribute("tabindex") && !disabled && !readOnly
+      preview && preview.tabIndex >= 0 && !disabled && !readOnly
         ? preview
         : editBtn && !editBtn.disabled
           ? editBtn
@@ -521,14 +539,75 @@ export class EditableElement extends HTMLElement {
     }
   }
 
-  #syncPreviewTabIndex(): void {
-    const canFocus = !this.#isDisabled() && !this.#isReadOnly() && this.activationMode !== "none";
+  /**
+   * Sets or removes an attribute this script owns on a part. An attribute the caller rendered
+   * (present before this script ever set it) is left as it is.
+   */
+  #manage(element: Element, name: string, value: string | null): void {
+    let owned = this.#managed.get(element);
+    if (!owned) {
+      owned = new Set();
+      this.#managed.set(element, owned);
+    }
+    if (value === null) {
+      if (owned.delete(name)) element.removeAttribute(name);
+      return;
+    }
+    if (element.hasAttribute(name) && !owned.has(name)) return;
+    owned.add(name);
+    if (element.getAttribute(name) !== value) element.setAttribute(name, value);
+  }
+
+  /** The ids of the labels that name the field: the input's `aria-labelledby`, or its `<label for>`s. */
+  #labelIds(): string[] {
+    const input = this.input;
+    const labelledBy = input?.getAttribute("aria-labelledby")?.trim();
+    if (labelledBy) return labelledBy.split(/\s+/);
+    const labels = input?.labels?.length
+      ? [...input.labels]
+      : this.#own<HTMLLabelElement>("label[data-label]");
+    return labels.map(idOf);
+  }
+
+  /**
+   * One tab stop per action (TASK-660). With an `EditTrigger`, the trigger is the keyboard entry
+   * point: it is named "Edit" plus the field's label, and the preview leaves the tab order (a
+   * pointer still activates it per `activationMode`). Without one, an activatable preview is the
+   * entry point: a `role="button"` named by the label and the value, described as "Edit" by the
+   * root's hidden hint (and by the field's description and error), in the tab order.
+   */
+  #syncSemantics(): void {
+    const interactive =
+      !this.#isDisabled() && !this.#isReadOnly() && this.activationMode !== "none";
+    const trigger = this.editTrigger;
+    const labelIds = this.#labelIds();
+    const hint = this.#own<HTMLElement>("[data-hint]")[0];
+
     for (const preview of this.#own<HTMLElement>("[data-preview]")) {
-      if (canFocus) {
-        if (!preview.hasAttribute("tabindex")) preview.setAttribute("tabindex", "0");
-      } else {
-        preview.removeAttribute("tabindex");
-      }
+      const entry = interactive && !trigger;
+      const named =
+        preview.hasAttribute("aria-label") && !this.#managed.get(preview)?.has("aria-label");
+      const describedBy = [
+        ...(hint ? [idOf(hint)] : []),
+        ...(this.input?.getAttribute("aria-describedby")?.trim().split(/\s+/) ?? []),
+      ].filter(Boolean);
+      this.#manage(preview, "tabindex", entry ? "0" : null);
+      this.#manage(preview, "role", entry ? "button" : null);
+      this.#manage(
+        preview,
+        "aria-labelledby",
+        entry && !named && labelIds.length > 0 ? [...labelIds, idOf(preview)].join(" ") : null,
+      );
+      this.#manage(
+        preview,
+        "aria-describedby",
+        entry && describedBy.length > 0 ? describedBy.join(" ") : null,
+      );
+    }
+
+    if (trigger) {
+      const own = !trigger.hasAttribute("data-custom-label") && labelIds.length > 0;
+      this.#manage(trigger, "aria-labelledby", own ? [idOf(trigger), ...labelIds].join(" ") : null);
     }
   }
 
@@ -539,8 +618,13 @@ export class EditableElement extends HTMLElement {
       submit: labels.save,
       cancel: labels.cancel,
     };
+    for (const hint of this.#own<HTMLElement>("[data-hint]")) writeText(hint, labels.edit);
     for (const button of this.#own<HTMLButtonElement>("button[data-action]")) {
-      if (button.hasAttribute("data-custom-label") || button.hasAttribute("aria-labelledby")) {
+      if (
+        button.hasAttribute("data-custom-label") ||
+        (button.hasAttribute("aria-labelledby") &&
+          !this.#managed.get(button)?.has("aria-labelledby"))
+      ) {
         continue;
       }
       const action = button.getAttribute("data-action") ?? "";
@@ -560,7 +644,7 @@ export class EditableElement extends HTMLElement {
     this.toggleAttribute("data-disabled", disabled);
     this.toggleAttribute("data-readonly", readOnly);
     this.toggleAttribute("data-invalid", invalid);
-    this.#syncPreviewTabIndex();
+    this.#syncSemantics();
 
     const blockEdit = disabled || readOnly;
     for (const button of this.#own<HTMLButtonElement>("button[data-action]")) {
@@ -702,7 +786,7 @@ export class EditableElement extends HTMLElement {
     if (label && label.closest(TAG) === this && !this.#editing) {
       if (!this.#isDisabled() && !this.#isReadOnly()) {
         const preview = this.preview;
-        if (preview && preview.hasAttribute("tabindex")) {
+        if (preview && preview.tabIndex >= 0) {
           preview.focus({ preventScroll: true });
         } else if (this.editTrigger && !this.editTrigger.disabled) {
           this.editTrigger.focus({ preventScroll: true });
@@ -713,7 +797,15 @@ export class EditableElement extends HTMLElement {
 
     const preview = event.target.closest("[data-preview]");
     if (preview && preview.closest(TAG) === this && !this.#editing) {
-      if (this.activationMode === "click") {
+      const mode = this.activationMode;
+      // "focus" also takes a click: with an EditTrigger the preview is not focusable. A click
+      // with no pointer behind it (`detail === 0`) is a screen reader activating the
+      // `role="button"` preview, which must work in "dblclick" too.
+      if (
+        mode === "click" ||
+        mode === "focus" ||
+        (mode === "dblclick" && event.detail === 0 && preview.getAttribute("role") === "button")
+      ) {
         this.edit();
       }
     }

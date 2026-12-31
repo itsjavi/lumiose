@@ -119,6 +119,20 @@ that follow the system only). Redefine a property outside layers to change it:
 }
 ```
 
+The theme also paints the page: `:root` gets `background: var(--lu-background)` and
+`color: var(--lu-foreground)`, so in dark mode every component sits on `--lu-background` rather
+than the browser's own dark canvas, and the [contrast](#contrast) below holds for text on the page.
+An app that paints the page itself sets `background` and `color` on `:root` (or `html`) outside
+layers, which wins over the theme. Paint `:root` rather than only `body`: the browser fills the
+area outside `body` (overscroll, or below a short page) from `:root` once it has a background.
+
+```css
+:root {
+  background: #fafafa;
+  color: #18181b;
+}
+```
+
 A shadcn/ui palette carries over under the same names, with one difference: `--lu-accent` is the
 decorative colour here, and hover surfaces use `--lu-muted`. Shadows are yours to add, on the
 classes above, outside layers.

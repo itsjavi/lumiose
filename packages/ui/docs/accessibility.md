@@ -50,8 +50,6 @@ Open on 2026-12-31, found by reviews that the automated checks missed:
   links [need the script](field.md#without-javascript-and-the-fields-script).
 - [Marquee](marquee.md): pausing on focus can leave the focused link outside the visible strip,
   and a strip without `Marquee.Toggle` has no lasting way to stop the motion.
-- [Editable](editable.md): the focusable preview has no role, its label points at the hidden
-  input, and nothing says it can be edited.
 - [Steps](steps.md#without-javascript): without JavaScript, a progress-only Steps has no current-step
   marker or completed text. When Next becomes disabled on the last step, focus falls back to the
   page.
