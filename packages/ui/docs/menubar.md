@@ -1,25 +1,28 @@
 # Menubar
 
-> A bar of menus, such as an app's File, Edit and View, after Base UI's Menubar and the WAI-ARIA menubar pattern: `Menu.Root`s inside `<lu-menubar role="menubar">`, whose triggers are the bar's items. Menu's popups, items, submenus and dismissal; the bar is one tab stop, the arrow keys move between its items and between open menus, and once a menu is open, hovering another item opens its menu instead. It shares Menu's script; without JavaScript each trigger opens its menu.
+> Menubar groups application menus such as File, Edit and View into one tab stop. Use the arrow keys to switch menus.
 
 ## Examples
 
-An editor's menus in a server-rendered page, with no island, styled by the default theme:
+```sh
+npx lumiose ui add menubar
+```
 
 ```tsx check
-import { Menu, Menubar } from "@lumiose/ui";
+import { Menu } from "#/components/ui/menu.tsx";
+import { Menubar } from "#/components/ui/menubar.tsx";
 
 export function EditorMenus() {
   return (
-    <Menubar aria-label="Editor" class="lu-menubar">
+    <Menubar aria-label="Editor">
       <Menu.Root>
         <Menu.Trigger>File</Menu.Trigger>
-        <Menu.Popup class="lu-menu">
+        <Menu.Popup>
           <Menu.Item>New file</Menu.Item>
           <Menu.Item>Open…</Menu.Item>
           <Menu.SubmenuRoot>
             <Menu.SubmenuTrigger>Share</Menu.SubmenuTrigger>
-            <Menu.Popup class="lu-menu">
+            <Menu.Popup>
               <Menu.Item>Email</Menu.Item>
               <Menu.Item>Copy link</Menu.Item>
             </Menu.Popup>
@@ -28,14 +31,14 @@ export function EditorMenus() {
       </Menu.Root>
       <Menu.Root>
         <Menu.Trigger>Edit</Menu.Trigger>
-        <Menu.Popup class="lu-menu">
+        <Menu.Popup>
           <Menu.Item>Undo</Menu.Item>
           <Menu.Item>Redo</Menu.Item>
         </Menu.Popup>
       </Menu.Root>
       <Menu.Root>
         <Menu.Trigger>View</Menu.Trigger>
-        <Menu.Popup class="lu-menu">
+        <Menu.Popup>
           <Menu.RadioGroup defaultValue="100">
             <Menu.GroupLabel>Zoom</Menu.GroupLabel>
             <Menu.RadioItem value="75">75%</Menu.RadioItem>
@@ -48,10 +51,11 @@ export function EditorMenus() {
 }
 ```
 
-In an island, a checkbox item bound to a signal and an item that writes a status line:
+### Show save status and word wrap
 
 ```tsx check
-import { Menu, Menubar } from "@lumiose/ui";
+import { Menu } from "#/components/ui/menu.tsx";
+import { Menubar } from "#/components/ui/menubar.tsx";
 import { signal } from "lumiose";
 
 export function DocumentMenus() {
@@ -59,16 +63,16 @@ export function DocumentMenus() {
   const status = signal("Not saved yet");
   return (
     <>
-      <Menubar aria-label="Document" class="lu-menubar">
+      <Menubar aria-label="Document">
         <Menu.Root>
           <Menu.Trigger>File</Menu.Trigger>
-          <Menu.Popup class="lu-menu">
+          <Menu.Popup>
             <Menu.Item onClick={() => status.set("Saved")}>Save</Menu.Item>
           </Menu.Popup>
         </Menu.Root>
         <Menu.Root>
           <Menu.Trigger>Edit</Menu.Trigger>
-          <Menu.Popup class="lu-menu">
+          <Menu.Popup>
             <Menu.CheckboxItem bind:checked={wrap}>Word wrap</Menu.CheckboxItem>
           </Menu.Popup>
         </Menu.Root>
@@ -106,8 +110,7 @@ export function DocumentMenus() {
 | `Menu.Trigger` inside it   | Menu's `<button popovertarget="…">`, with `role="menuitem"`: an item of the bar.                                      |
 | `Menu.Popup` and the items | As in [Menu](menu.md#anatomy).                                                                                        |
 
-A menubar's items are the triggers of its menus, each inside its `<lu-menu role="none">`, as in
-the APG example. Give the bar an `aria-label`.
+Give the bar an `aria-label`. Each `Menu.Trigger` is an item in the WAI-ARIA menubar pattern.
 
 ## Headless
 
@@ -117,20 +120,15 @@ import { Menu, Menubar } from "@lumiose/ui"; // or "@lumiose/ui/menu" and "@lumi
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
 The optional `@lumiose/ui/menubar.css` entry includes Menu's layout and the bar's row or column.
-For the optional default theme, see [Theming](theming.md).
 
-**With the default theme**, put `lu-menubar` on `Menubar` and `lu-menu` on each `Menu.Popup`: a
-bordered bar of the triggers, the one whose menu is open inverted (its focus indicator too), the
-others with a focus ring inside them.
+In `lu.core`, the bar is a flex row or a column when vertical. Style `class`,
+`[data-orientation]` and `[data-has-submenu-open]` on the bar. Use a class on `Menu.Trigger`
+or `[role="menubar"] > [role="none"] > [role="menuitem"]`. The open trigger has
+`[aria-expanded="true"]`.
 
-**With your own CSS**, style the bar through `class` and `[data-orientation]`, the items as
-`[role="menubar"] > [role="none"] > [role="menuitem"]` (or a `class` on each `Menu.Trigger`),
-with `[aria-expanded="true"]` for the open one, and
-`[data-has-submenu-open]` on the bar while a menu is open. The popups and items are
-[Menu's](menu.md#headless).
-
-`@lumiose/ui/menubar.css` holds Menu's rules and, in the `lu.core` layer, makes `Menubar` a
-flex row (a column when vertical); each `Menu.Root` adds no box.
+The [theme](themed-components.md#import-uicss) uses `lu-menubar` on `Menubar`
+and `lu-menu` on each [Menu.Popup](menu.md#headless). The bordered bar inverts
+the open trigger and gives the others an inset focus ring.
 
 ## Keyboard and focus
 
@@ -150,17 +148,12 @@ flex row (a column when vertical); each `Menu.Root` adds no box.
 
 ## Without JavaScript, and the client script
 
-Each trigger opens its menu through `popovertarget`, and the browser light-dismisses it: without
-JavaScript every trigger is a tab stop, and the menus open with Enter, Space or a click.
-
-A page that renders a `Menubar` loads Menu's script and its own, without the Lumiose runtime; an island loads the same modules. The menubar's script makes the bar one
-tab stop once the page has loaded, and adds the arrow keys between items and menus and the hover
-switching. Each menu stays Menu's: its keys, items, submenus and dismissal.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-menubar).
+Without the script, every trigger is a tab stop. Enter, Space or a click opens its menu through
+`popovertarget`. The browser handles outside clicks and Escape.
 
 > **Script:** 6.35 kB Brotli in total. Menubar adds 1.12 kB to Menu.
+> The [bar](how-it-works.md#lu-menubar) and Menu load once per page without the
+> Lumiose runtime, also in islands.
 
 > **Browser support:** As for [Menu](menu.md#without-javascript-and-the-client-script): popovers everywhere current, CSS anchor positioning in
 > Chrome and Edge 125, Firefox 147, Safari 26 (elsewhere the script places the popups).

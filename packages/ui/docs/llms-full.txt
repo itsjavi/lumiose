@@ -573,6 +573,21 @@ invoker commands: a `<button commandfor="…" command="--toggle">` (or `"--clear
 element's `id` works anywhere on the page; where the browser lacks invoker commands, the element
 handles the clicks of those inside it.
 
+On upgrade, Combobox removes the hidden inputs, takes over submission and keeps
+any text typed before upgrade as the filter. Each selection change fires `change` once.
+The manual popover closes on a main-button press outside, Escape, Android’s back
+gesture, Tab or focus leaving the field.
+
+In both Combobox and Autocomplete, the input and trigger point to `List` with
+`aria-controls`. Their `aria-haspopup` matches its role (`listbox` or `grid` with
+[Virtual Grid](virtual-grid.md)). Filtering waits for committed text. Safari’s
+composition-ending Enter (key 229) cannot select an option. Browser autofill in an
+unfocused field or from a suggestion leaves the popup closed.
+
+With `free`, Autocomplete’s native input owns the name and submits its text.
+Choosing a suggestion fires `input` and `change` on that input. The element also
+handles inline completion.
+
 ### lu-command
 
 `CommandElement` and `CommandElementEventMap`.
@@ -590,12 +605,19 @@ Rendered by [`Command.Root`](command.md).
 | `itemselect` | event, on the item  | Bubbles, `detail.value`. `event.preventDefault()` keeps the popover open.            |
 | `openchange` | event               | `detail.open`, after the popover opens or closes.                                    |
 
+The input controls the list. Its `aria-haspopup` matches the list’s role, `listbox`
+by default or `grid` with [Virtual Grid](virtual-grid.md).
+
 ### lu-context-menu
 
 `ContextMenuElement` and `ContextMenuElementEventMap`.
 
 Rendered by [`ContextMenu.Root`](context-menu.md), an element with no box. It opens its menu on a
 right-click, a long press, Shift+F10 or the ContextMenu key; the menu is a `<lu-menu>`.
+
+The element moves a zero-size anchor to the pointer. CSS anchor positioning or the
+placement script positions and flips the popup. [Menu](#lu-menu) handles keys,
+items, submenus and dismissal.
 
 ### lu-date-field
 
@@ -666,6 +688,10 @@ Rendered by [`InlineAutocomplete.Root`](inline-autocomplete.md).
 | `querychange`                                                                              | event              | `detail.trigger` and `detail.query`, when the text after the trigger changes.                                           |
 | `itemselect`                                                                               | event, cancelable  | `detail.value`, `label`, `trigger`, `query` and `item`, before the text goes in. `event.preventDefault()` keeps it out. |
 
+Both controls point to the list with `aria-controls` and to the highlighted option with
+`aria-activedescendant`. The input exposes an expanded or collapsed combobox. The textarea
+keeps its multiline textbox role with `aria-autocomplete="list"`.
+
 ### lu-input-group
 
 `InputGroupElement` and `InputGroupElementEventMap`.
@@ -700,12 +726,26 @@ Rendered by [`Menu.Root`](menu.md) and `Menu.SubmenuRoot`, and inside
 | `openchange`    | event                       | `detail.open`, after the menu opens or closes, like `toggle`.                               |
 | `checkedchange` | event, on the item, bubbles | `detail.checked`, when a click, Enter or Space checks or unchecks a checkbox or radio item. |
 
+The script upgrades every menu in place. It handles submenus, disabled items, checkbox
+and radio state, `data-highlighted`, typeahead and focus return. As in Popover and Combobox,
+the script opens a manual popover. A main-button press outside, Escape, another popup
+opening outside or a close request such as Android’s back gesture dismisses it.
+
+Menu shares CSS anchor placement with Popover and Tooltip. A submenu tries the opposite
+side, the opposite alignment, then below and above its trigger. A popup that fits nowhere
+shrinks to the available space and scrolls to keep focus visible. Scrolling its trigger
+out of view hides it (`data-anchor-hidden` with script).
+
 ### lu-menubar
 
 `MenubarElement` and `MenubarElementEventMap`.
 
 Rendered by [`Menubar`](menubar.md): a `role="menubar"` that moves focus between its menus'
 triggers. No properties or events of its own.
+
+Each `Menu.Root` has `role="none"` and adds no box. On upgrade the bar becomes one
+tab stop. Arrow keys move between items and open menus, and hovering can switch menus.
+[Menu](#lu-menu) handles each popup’s keys, items, submenus and dismissal.
 
 ### lu-navigation-menu
 
@@ -718,6 +758,10 @@ box.
 | ------------- | -------- | ------------------------------------------------------------------------------------- |
 | `value`       | property | The `value` of the item whose content is open, or `null`; setting it opens or closes. |
 | `valuechange` | event    | `detail.value`, when the open item changes.                                           |
+
+The element handles clicks to pin a panel opened by hover. It updates `aria-expanded`
+and `data-activation-direction` and shares dismissal and fallback placement with Menu
+and Popover.
 
 ### lu-number-field
 
@@ -3327,14 +3371,16 @@ points at the `id` you give `Root` or the one Field generates.
 
 # Autocomplete
 
-> A text input with suggestions, for text that may be anything (a search, a tag, an address): the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Autocomplete. Unlike a [Combobox](combobox.md), the text is the value: the input has the name and submits what is typed, and choosing a suggestion only fills it in. It runs on the Combobox's element (`<lu-combobox free>`) and parts, on server-rendered pages and in islands; `bind:value` keeps a signal in sync. Filtering, inline completion, groups, an empty state and a status.
+> Autocomplete suggests completions for free text such as a search query, tag or address. The form submits whatever you type, even if no suggestion matches.
 
 ## Examples
 
-A search with suggestions, in an island:
+```sh
+npx lumiose ui add autocomplete
+```
 
 ```tsx check
-import { Autocomplete } from "@lumiose/ui";
+import { Autocomplete } from "#/components/ui/autocomplete.tsx";
 import { signal } from "lumiose";
 
 const TOPICS = ["accessibility", "animation", "forms", "islands", "routing", "signals"];
@@ -3342,8 +3388,8 @@ const TOPICS = ["accessibility", "animation", "forms", "islands", "routing", "si
 export function TopicSearch() {
   const query = signal("");
   return (
-    <div style={{ display: "grid", gap: "0.5rem", "inline-size": "16rem" }}>
-      <Autocomplete.Root name="q" bind:value={query} class="lu-combobox">
+    <div style={{ display: "grid", gap: "0.5rem", "inline-size": "min(16rem, 100%)" }}>
+      <Autocomplete.Root name="q" bind:value={query}>
         <Autocomplete.Label>Search the docs</Autocomplete.Label>
         <Autocomplete.Input placeholder="Any topic" />
         <Autocomplete.Popup>
@@ -3352,7 +3398,7 @@ export function TopicSearch() {
               <Autocomplete.Item value={topic}>{topic}</Autocomplete.Item>
             ))}
           </Autocomplete.List>
-          <Autocomplete.Empty>No suggestions: press Enter to search.</Autocomplete.Empty>
+          <Autocomplete.Empty>No suggestions. Keep typing to search.</Autocomplete.Empty>
         </Autocomplete.Popup>
       </Autocomplete.Root>
       <p>{query() ? `Searching for “${query()}”` : "Type to search."}</p>
@@ -3394,8 +3440,7 @@ export function TopicSearch() {
 | `Group`, `GroupLabel` | `<div role="group">` named by its `<div role="presentation">`                   |
 | `Empty`, `Status`     | `<div role="status">`: shown when nothing matches, or a message you update      |
 
-The parts are [Combobox](combobox.md)'s, under this Root: their props and styling hooks are the
-same.
+Use [Combobox’s parts](combobox.md#anatomy), props and styling hooks inside `Root`.
 
 ## Headless
 
@@ -3405,43 +3450,34 @@ import { Autocomplete } from "@lumiose/ui"; // or "@lumiose/ui/autocomplete"
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
 The optional `@lumiose/ui/autocomplete.css` entry uses Combobox's CSS to place the popup and hide filtered options.
-For the optional default theme, see [Theming](theming.md).
 
-**With the default theme**, put `lu-combobox` on `Root`, as for a Combobox: the label, the input
-with its buttons, and the popup with the highlighted suggestion marked.
+Style `class`, `[aria-expanded]` on the input, `:popover-open` on the popup and
+`[data-highlighted]`, `[aria-disabled]` and `[hidden]` on suggestions. Adjust
+`--lu-side-offset` and `--lu-align-offset` as for [Combobox](combobox.md#headless).
 
-**With your own CSS**, style the parts through `class` and their state: `[aria-expanded]` on the
-input, `:popover-open` on the popup, `[data-highlighted]` and `[aria-disabled]` on the
-suggestions, `[hidden]` on filtered ones.
-
-`@lumiose/ui/autocomplete.css` is Combobox's stylesheet: it places the popup next to the input and
-keeps filtered suggestions hidden.
+The [theme](themed-components.md#import-uicss) uses `lu-combobox` on `Root` for the
+label, input, buttons, popup and highlighted suggestion.
 
 ## Keyboard and focus
 
-| Key                   | Does                                                                                                                                                                       |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Typing                | Filters the suggestions (with `"list"` and `"both"`) and opens them; an empty input closes them.                                                                           |
-| Arrow Down / Arrow Up | Opens the suggestions, then moves the highlight (with `"both"` and `"inline"`, into the input).                                                                            |
-| Enter                 | Fills in the highlighted suggestion (the first, with `autoHighlight`); with none, submits.                                                                                 |
-| Escape                | Open: closes the suggestions and keeps the typed text (taking back an inline completion). Closed: clears the text, as Base UI's; closed and empty, it goes on to the page. |
-| Tab                   | Closes the suggestions and moves on, keeping the text.                                                                                                                     |
+Follow the [combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/).
+Focus stays in the input. `aria-activedescendant` tracks the highlighted option or grid cell.
 
-The input and trigger point to the same `List` with `aria-controls`. Their `aria-haspopup`
-matches its role, `listbox` by default or `grid` with [Virtual Grid](virtual-grid.md). Focus stays
-in the input while `aria-activedescendant` tracks the highlighted suggestion or grid cell.
+- Type to open suggestions. `"list"` and `"both"` filter them. Emptying the input closes them.
+- Down and Up open and move through suggestions. `"both"` and `"inline"` preview them in the input.
+- Enter fills in the highlighted suggestion or submits when none is highlighted.
+- Escape closes and restores the typed text. As in Base UI, pressing it again clears
+  the text. Once empty and closed, Escape reaches the page.
+- Tab closes and moves on, keeping the text.
 
 ## Without JavaScript, and the element's script
 
-The named input submits the text you type, even if it matches no suggestion. Typing, `required`
-and reset work without JavaScript. Only the suggestions need it. The script (shared with Combobox)
-filters and opens them, moves the highlight, fills in a choice (firing `input` and `change` on the
-input) and runs inline completion.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-combobox).
+Typing, submission, `required` and reset work without JavaScript. Only the suggestions need it.
+Use `bind:value` in an island to track the text.
 
 > **Script:** 9.46 kB Brotli.
+> The [Combobox element](how-it-works.md#lu-combobox) filters, opens, highlights
+> and fills suggestions and handles inline completion, even without an island.
 
 > **Browser support:** As [Combobox](combobox.md#without-javascript-and-the-elements-script): popover, and CSS anchor positioning where available
 > (the script places the popup elsewhere).
@@ -3462,7 +3498,7 @@ frameworks: [How it works](how-it-works.md#lu-combobox).
 | `value`                             | `string`                                 |              | Puts this text in the input when it changes. Pair it with `onValueChange`.                              |
 | `defaultValue`                      | `string`                                 |              | The text at first; a form reset goes back to it.                                                        |
 | `onValueChange`                     | `(value: string) => void`                |              | Called as the text changes: typing, choosing a suggestion, clearing.                                    |
-| `bind:value`                        | `Signal<string>`                         |              | Stands in for `value` and `onValueChange`.                                                              |
+| `bind:value`                        | `Signal<string>`                         |              | Combines `value` and `onValueChange`.                                                                   |
 | `open`, `onOpenChange`, `bind:open` | `boolean`, `(open: boolean) => void`     |              | Open or close the suggestions, and hear about it, as in Combobox.                                       |
 | `mode`                              | `"list" \| "both" \| "inline" \| "none"` | `"list"`     | How the suggestions complete the text (below).                                                          |
 | `filter`                            | `"contains" \| "startsWith"`             | `"contains"` | How `"list"` and `"both"` filter the suggestions, ignoring case and accents.                            |
@@ -3474,14 +3510,10 @@ frameworks: [How it works](how-it-works.md#lu-combobox).
 | `name`                              | `string`                                 |              | The name the text is submitted under (the input's).                                                     |
 | `required`, `disabled`              | `boolean`                                | `false`      | As on a native input.                                                                                   |
 
-The modes follow Base UI's:
-
-- **`"list"`**: typing filters the suggestions; the input keeps what is typed while the arrows move
-  through them.
-- **`"both"`**: filtered, and the arrows show the highlighted suggestion in the input, its
-  completed part selected; Escape takes it back, Tab or a click elsewhere keeps it.
-- **`"inline"`**: the arrows show the highlighted suggestion in the input, unfiltered.
-- **`"none"`**: neither: the page filters the suggestions itself (results from a server).
+As in Base UI, `"list"` keeps the typed text while navigating matches. `"both"` also
+selects the completed suffix. Escape undoes it, Tab or an outside click accepts it.
+`"inline"` previews without filtering. `"none"` leaves filtering to the app, for example
+when loading server results.
 
 ### The other parts
 
@@ -4916,49 +4948,51 @@ server pages too.
 
 # Combobox
 
-> A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. A script runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.
+> Combobox lets people search a list and choose one or more options. The input shows the label and the form submits the value.
 
 ## Examples
 
-A city picker in a server-rendered page, with no island, in a form:
+```sh
+npx lumiose ui add combobox
+```
+
+Add the button with `npx lumiose ui add button`.
 
 ```tsx check
-import { Combobox } from "@lumiose/ui";
-
-const CITIES = [
-  { value: "ber", label: "Berlin" },
-  { value: "lis", label: "Lisbon" },
-  { value: "mad", label: "Madrid" },
-];
+import { Combobox } from "#/components/ui/combobox.tsx";
+import { Button } from "#/components/ui/button.tsx";
 
 export function CityField() {
   return (
     <form method="post">
-      <Combobox.Root name="city" defaultValue="lis" required class="lu-combobox">
+      <Combobox.Root name="city" defaultValue="lis" required>
         <Combobox.Label>City</Combobox.Label>
         <Combobox.Input placeholder="Search cities" />
         <Combobox.Clear aria-label="Clear city" />
         <Combobox.Trigger aria-label="Show cities" />
         <Combobox.Popup>
           <Combobox.List>
-            {CITIES.map((city) => (
-              <Combobox.Item value={city.value}>{city.label}</Combobox.Item>
-            ))}
+            <Combobox.Item value="ber">Berlin</Combobox.Item>
+            <Combobox.Item value="lis">Lisbon</Combobox.Item>
+            <Combobox.Item value="mad">Madrid</Combobox.Item>
           </Combobox.List>
           <Combobox.Empty>No city matches.</Combobox.Empty>
         </Combobox.Popup>
       </Combobox.Root>
-      <button class="lu-button">Save</button>
+      <Button type="submit">Save</Button>
     </form>
   );
 }
 ```
 
-In an island: several values bound to a signal, and options loaded as the user types.
-`bind:value={tags}` is short for `value={tags()}` plus `onValueChange={(next) => tags.set(next)}`.
+### Choose several tags from async results
+
+With `filter="none"`, new results reflect the selection and open the popup as you type.
+Chosen values keep their labels when results change. In an island, `bind:value={tags}`
+combines `value={tags()}` and `onValueChange={(next) => tags.set(next)}`.
 
 ```tsx check
-import { Combobox } from "@lumiose/ui";
+import { Combobox } from "#/components/ui/combobox.tsx";
 import { signal } from "lumiose";
 
 const TAGS = ["accessibility", "bug", "docs", "performance", "security", "ui"];
@@ -4971,7 +5005,7 @@ function searchTags(text: string): Promise<string[]> {
 }
 
 export function TagPicker() {
-  const tags = signal<string[]>([]);
+  const tags = signal<string[]>(["ui"]);
   const results = signal<string[]>([]);
   const searching = signal(false);
   const search = async (text: string) => {
@@ -4980,10 +5014,11 @@ export function TagPicker() {
     searching.set(false);
   };
   return (
-    <Combobox.Root multiple name="tags" filter="none" bind:value={tags} class="lu-combobox">
+    <Combobox.Root multiple name="tags" filter="none" bind:value={tags}>
       <Combobox.Label>Tags</Combobox.Label>
       <Combobox.Chips />
       <Combobox.Input
+        placeholder="Search tags"
         onInput={(event) => search((event.currentTarget as HTMLInputElement).value)}
       />
       <Combobox.Popup>
@@ -4999,16 +5034,14 @@ export function TagPicker() {
 }
 ```
 
-With `filter="none"`, the script gives new options the selection and opens the popup when results
-arrive while the user types; a chosen value keeps its label after its option is gone.
-
 ### Virtualized list (10,000 items)
 
-Compose `VirtualList` inside `Combobox.List` with `filter="none"` and `itemToStringLabel` so selected
-labels stay intact when scrolled out of view:
+Use `filter="none"` to search the whole list. `itemToStringLabel` keeps the selected
+label visible when its row scrolls out of view.
 
 ```tsx check
-import { Combobox, VirtualList } from "@lumiose/ui";
+import { Combobox } from "#/components/ui/combobox.tsx";
+import { VirtualList } from "@lumiose/ui";
 import { signal } from "lumiose";
 
 const CITIES = Array.from({ length: 10_000 }, (_, i) => ({
@@ -5027,7 +5060,6 @@ export function VirtualCityPicker() {
   return (
     <div style={{ display: "grid", gap: "0.5rem", "max-inline-size": "18rem" }}>
       <Combobox.Root
-        class="lu-combobox"
         bind:value={value}
         filter="none"
         itemToStringLabel={(id) => CITY_LABELS.get(id)}
@@ -5054,12 +5086,12 @@ export function VirtualCityPicker() {
 
 ### Virtualized grid picker (searchable 2D grid)
 
-Compose `VirtualGrid` inside `Combobox.List` with `filter="none"` and `itemToStringLabel` for a
-searchable multi-column picker with full grid ARIA (`role="grid"`, `role="gridcell"`, 2D arrow and
-`PageUp`/`PageDown` navigation):
+Use `VirtualGrid` for multiple columns. Arrow keys move between rows and columns.
+Page Up and Page Down move by a page of rows.
 
 ```tsx check
-import { Combobox, VirtualGrid } from "@lumiose/ui";
+import { Combobox } from "#/components/ui/combobox.tsx";
+import { VirtualGrid } from "@lumiose/ui";
 import { signal } from "lumiose";
 
 const TOKENS = Array.from({ length: 240 }, (_, i) => ({
@@ -5078,7 +5110,6 @@ export function VirtualTokenGridPicker() {
   return (
     <div style={{ display: "grid", gap: "0.5rem", "max-inline-size": "18rem" }}>
       <Combobox.Root
-        class="lu-combobox"
         bind:value={value}
         filter="none"
         itemToStringLabel={(id) => TOKEN_LABELS.get(id)}
@@ -5153,8 +5184,8 @@ export function VirtualTokenGridPicker() {
 | `Empty`      | `<div role="status" hidden>`, shown instead of the options when none matches the text. Inside a `Popup`.                                                       |
 | `Status`     | `<div role="status">` for a message whose changes are announced, such as "Searching…". Inside a `Popup`, or anywhere in the `Root`.                            |
 
-Every part goes inside `Root`. Options and groups go inside the `List`; the `Empty` and `Status`
-parts go next to it in a `Popup`, never inside the listbox.
+Keep every part in `Root`. Put options and groups inside `List`, `Empty` and `Status`
+beside it in `Popup`. A nonempty `Status` there opens the popup even while results load.
 
 ## Headless
 
@@ -5164,30 +5195,26 @@ import { Combobox } from "@lumiose/ui"; // or "@lumiose/ui/combobox"
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
 The optional `@lumiose/ui/combobox.css` entry places the popup and keeps filtered options hidden.
-For the optional default theme, see [Theming](theming.md).
 
-**With the default theme**, put `lu-combobox` on `Root`. It turns the root into the field's grid
-(the label, the chips, then the input with the trigger and clear buttons over its inline end, with
-a glyph when they are empty), and styles the popup, the options (the highlighted one inverted from edge to edge, with no
-outline; selected with a ✓; disabled), the group labels, the chips and the empty and status
-messages. The focused input's edge is twice as thick, and the popup shares that edge: the theme
-sets `--lu-side-offset` to `-1px`, so the two borders lie on each other. Its colours come from the
-theme's `--lu-` properties ([UI components](README.md#the-default-theme)).
+In `lu.core`, CSS anchors the popup to the input. It flips, then shrinks and scrolls
+to keep the highlight visible. Hidden options, groups and empty states stay hidden
+regardless of `display`. Style `class` and these states.
 
-**With your own CSS**, style the parts through `class` and their state:
+- Use `:disabled`, `:invalid` and `:user-invalid` on `Root`. On the input use `:disabled`,
+  `[aria-expanded="true"]` while open and `[aria-invalid="true"]` after an invalid submit.
+- On `:popover-open`, `data-side` and `data-align` give the requested placement.
+  Adjust `--lu-side-offset` and `--lu-align-offset`.
+- Options expose `[data-highlighted]`, `[aria-selected="true"]` and `[aria-disabled="true"]`.
+  Use `[role="group"]`, `[role="presentation"]` and `[role="status"]` for groups, labels and messages.
+- Each chip is a `[role="listitem"]` with a `button`. Use `[command="--toggle"]` and
+  `[command="--clear"]` for the field buttons. Clear is `[hidden]` when empty.
 
-- the input: `[aria-expanded="true"]` while the popup is open, `[aria-invalid="true"]` after a
-  submit found it empty, `:disabled`;
-- the popup: `:popover-open`, `data-side` and `data-align`;
-- options: `[data-highlighted]` on the active option (by keyboard or pointer; focus stays in the
-  input), `[aria-selected="true"]`, `[aria-disabled="true"]`;
-- `[role="group"]`, a group label's `[role="presentation"]`, `[role="status"]`;
-- chips: `[role="listitem"]` in the `Chips` list, and its `button`;
-- the buttons: `[command="--toggle"]`, `[command="--clear"]` (`[hidden]` while there is nothing to
-  clear);
-- `Root`: `:disabled`, `:invalid` and `:user-invalid`, since it is a form control.
-
-A starting point:
+The [theme](themed-components.md#import-uicss) uses `lu-combobox` on `Root` for a grid of
+label, chips and input. Empty buttons get icons at the input’s inline end. The focused
+border doubles in thickness and meets the popup (`--lu-side-offset: -1px`). Messages
+and controls use `--lu-` colours. [Shared item styles](themed-components.md#the-components)
+in `items.css` invert highlighted options edge to edge without an outline, check selected
+ones, dim disabled ones and style group labels.
 
 ```css
 .combobox [role="listbox"] {
@@ -5203,90 +5230,65 @@ A starting point:
   border-radius: 0.25rem;
 }
 .combobox [role="option"][data-highlighted] {
-  background: #f4f4f5;
-  outline: 2px solid #2563eb;
-  outline-offset: -2px;
+  background: var(--lu-primary);
+  color: var(--lu-primary-foreground);
 }
-.combobox [role="option"][aria-selected="true"]::before {
-  content: "✓" / "";
+.combobox [aria-selected="true"]::before {
+  content: "";
+  display: inline-block;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  mask: var(--lu-icon-check) center / contain no-repeat;
+  background: currentColor;
 }
 ```
 
-`@lumiose/ui/combobox.css` holds what the combobox needs to work, in the `lu.core` layer:
-`Root` has no box, the options, groups and empty state the script hides stay hidden whatever
-`display` your CSS gives them, and the shared placement rules anchor the popup to the input (with
-CSS anchor positioning, a popup sits on its `data-side` and `data-align`, keeps the gaps of
-`--lu-side-offset` and `--lu-align-offset`, flips when it does not fit, and shrinks to the room
-beside the input when it fits nowhere: the list scrolls, its highlight in view).
-
 ## Keyboard and focus
 
-The [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) uses list
-autocomplete and manual selection here. The input and trigger point to the same `List` with
-`aria-controls`. Their `aria-haspopup` matches its role, `listbox` by default or `grid` with
-[Virtual Grid](virtual-grid.md). Focus stays in the input while `aria-activedescendant` tracks
-the highlighted option or grid cell.
+Follow the [combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)
+with list autocomplete and manual selection. Focus stays in the input while
+`aria-activedescendant` tracks the highlighted option or grid cell.
 
-| Key                           | Does                                                                                                                                                                                                                                |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A character                   | Edits the text, filters the options and opens the popup when something matches (or there is an `Empty`). Never commits.                                                                                                             |
-| Arrow Down, Arrow Up          | Closed: opens the popup on the selected option, else the first (Arrow Up: the last). Open: the next or previous option, past the last back to the input, then around. Disabled options are skipped.                                 |
-| Page Down, Page Up            | With `VirtualList` or `VirtualGrid`, jumps by a page of rows.                                                                                                                                                                       |
-| Home, End                     | With `VirtualList` or `VirtualGrid`, jumps to the first or last item.                                                                                                                                                               |
-| Alt+Arrow Down                | Opens the popup without highlighting an option.                                                                                                                                                                                     |
-| Alt+Arrow Up                  | Closes the popup.                                                                                                                                                                                                                   |
-| Enter                         | Chooses the highlighted option. With nothing highlighted, closes the popup and lets Enter behave normally in a form field.                                                                                                          |
-| Space                         | With the popup open and an empty input, chooses the highlighted option instead of typing a space.                                                                                                                                   |
-| Escape                        | Open: closes the popup without choosing and puts the selection's label back. Closed: clears the text and the selection (a `change`), as Base UI's; closed and empty, it goes on to the page, so a dialog closes on the next Escape. |
-| Tab                           | Closes the popup without choosing and moves on.                                                                                                                                                                                     |
-| Backspace                     | With `multiple`, in an empty input: removes the last value.                                                                                                                                                                         |
-| Arrow Left                    | With `multiple`, at the start of the input: moves to the last chip (Arrow Right right to left).                                                                                                                                     |
-| Arrow Left, Right             | On a chip: the previous or next chip; past the last, back to the input.                                                                                                                                                             |
-| Backspace, Delete             | On a chip: removes its value; focus goes to the chip before it, else the one in its place, else the input.                                                                                                                          |
-| Letters, arrows, Enter, Space | On a chip: moves focus to the input (opening/navigating the popup for Arrow Down/Up, Enter and Space, or typing the character).                                                                                                     |
-| Home, End                     | Move the text cursor, as in any text field.                                                                                                                                                                                         |
+- Typing filters without choosing. Matches or `Empty` open the popup. Clearing the
+  text clears a single selection. Leaving without choosing restores its label,
+  even after a search with no matches.
+- Down or Up opens on the selection, otherwise the first or last option.
+  Arrows skip disabled options and cycle through the input. Alt+Down opens without
+  highlighting. Alt+Up closes.
+- Home and End move the caret. In a virtual list or grid they jump to the ends,
+  and Page Up and Page Down move by a page.
+- Enter chooses the highlight. Without one it closes and keeps native form behaviour.
+  Space chooses a highlight only with the popup open and the input empty.
+- A choice displays its label and closes. With `multiple`, it toggles the value,
+  clears the text and keeps the popup open.
+- Escape closes without choosing. When closed it clears text and selection.
+  When closed and empty it reaches the page, for example to close a dialog.
+  Tab closes and moves on.
+- Click the input to open, hover to highlight and click an option to choose.
+  Popup and button presses keep input focus. An outside click closes the popup.
+  A right-click or second finger leaves it open.
+- With `multiple`, Backspace in an empty input removes the last chip. Left at the
+  start moves to that chip (Right in RTL). Left and Right move between chips and
+  back to the input. Backspace or Delete focuses the preceding chip after removal,
+  then the replacement or the input if needed. Letters, Up, Down, Enter and Space
+  return to the input to type or operate the popup.
 
-- **Choosing** an option puts its label in the input and closes the popup, or, with `multiple`,
-  toggles it, clears the text and keeps the popup open. It fires `change` once per change.
-- **Emptying the input** clears a single selection. Closing the popup without choosing (Escape,
-  Tab, a click outside) puts the label back, and so does focus leaving the input after typing that
-  matched nothing.
-- **The pointer**: a click on the input opens the popup, hovering highlights an option, a click
-  chooses it; presses in the popup and on the buttons keep focus in the input. A click outside
-  closes the popup; a right-click or a second finger outside leaves it open, as in Base UI.
-- **IME**: while composing, Enter and the arrows belong to the input method, and the options are
-  filtered by the committed text only (Safari's committing Enter, which comes after the
-  composition as key 229, chooses nothing).
-- **Autofill**: text the browser fills in (an unfocused field, or a picked suggestion) never opens
-  the popup; a text that is an option's label or value exactly chooses it.
-- **A Status** with a message counts as something to show: inside a `Popup`, it opens with
-  "Searching…" while async options load.
+During composition the input method keeps Enter and the arrows. Autofill can choose
+an exact label or value without opening the popup.
 
 ## Without JavaScript, and the element's script
 
-The server shows the selected label in the input. With `multiple`, each selection appears as a
-chip above the input. The trigger, clear button and chip remove buttons keep their places while
-hidden. The label comes from the matching `Item`'s `label` or text, or from `itemToStringLabel`
-when the item isn't rendered.
+Server HTML shows the selection as text or chips. Labels come from `Item`’s `label`,
+its text or `itemToStringLabel` for unmounted items. Trigger, clear and remove buttons
+reserve space while hidden.
 
-The form submits each selected value once through a hidden input with the field's name. Typing
-leaves the selection unchanged. Opening the list, filtering, changing the selection and enforcing
-`required` need the script. Use [Select](select.md) if people need to change a choice without
-JavaScript.
-
-The script removes the hidden inputs, takes over form submission and keeps any text typed before
-it ran as the filter. It also handles the keyboard and opens the list as a manual popover. As in
-Menu and Popover, an outside press with the main button, a close request (Escape or the Android
-back gesture), Tab or moving focus elsewhere dismisses it.
-
-A page loads the script once, including the dismissal and placement modules it shares with Menu
-and Popover (without the Lumiose runtime). An island loads the same modules.
-
-Scripts and other frameworks can drive the combobox's element too: its properties, form
-behaviour, events and invoker commands (`--toggle`, `--clear`) are in
-[How it works](how-it-works.md#lu-combobox).
+The form submits each selected value once through a named hidden input. Typing leaves the selection
+unchanged. Opening, filtering, changing values and enforcing `required` need JavaScript.
+Use [Select](select.md) for a choice people can change without it.
 
 > **Script:** 9.46 kB Brotli.
+> The [element](how-it-works.md#lu-combobox) upgrades in place once per page without
+> the Lumiose runtime, also in islands. It shares placement and dismissal with Menu and Popover.
 
 > **Browser support:**
 >
@@ -5301,38 +5303,34 @@ behaviour, events and invoker commands (`--toggle`, `--clear`) are in
 
 ## Related
 
-- [Autocomplete](autocomplete.md): the same input and list for free text, when any text is fine
-  and the options only suggest it.
-- [Select](select.md): a native select, when the user picks from a short list without typing; it
-  works without JavaScript.
-- [Field](field.md): a label, a description and errors for a combobox.
-- [Menu](menu.md): commands rather than values, and the dismissal model the combobox shares.
-- [UI components](README.md): the approach, styling, the default theme and the other components.
-- [Islands](https://lumiose.dev/docs/concepts/islands/): running a component in the
-  browser, for `bind:value`, `bind:open` and async options.
-- [JSX](https://lumiose.dev/docs/concepts/jsx/): `bind:`, native events with `on:` and
-  `ref`.
+- [Autocomplete](autocomplete.md) accepts free text.
+- [Select](select.md) works without typing or JavaScript.
+- [Field](field.md) adds a label, description and errors.
+- [Menu](menu.md) offers commands with the same dismissal rules.
+- [UI components](README.md) covers styling and the default theme.
+- [Islands](https://lumiose.dev/docs/concepts/islands/) enable `bind:value`, `bind:open` and async options.
+- [JSX](https://lumiose.dev/docs/concepts/jsx/) covers `bind:`, `on:` and `ref`.
 
 ## API
 
 ### Combobox.Root
 
-| Prop                | Type                                     | Default      |                                                                                                                                                     |
-| ------------------- | ---------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`             | `string`, `string[]` with `multiple`     |              | Selects the option with this value (these values) when it changes. `""` or `[]` selects nothing.                                                    |
-| `defaultValue`      | `string`, `string[]` with `multiple`     |              | The selection at first, when `value` is left out.                                                                                                   |
-| `onValueChange`     | `(value) => void`                        |              | Called after the user chooses, removes or clears a value, with the new value. Typing never calls it.                                                |
-| `bind:value`        | `Signal<string>`, `Signal<string[]>`     |              | Stands in for `value` and `onValueChange`.                                                                                                          |
-| `open`              | `boolean`                                |              | Opens or closes the popup when it changes, in the browser. Server HTML always starts closed.                                                        |
-| `onOpenChange`      | `(open: boolean) => void`                |              | Called after the popup opens or closes, whatever did it.                                                                                            |
-| `bind:open`         | `Signal<boolean>`                        |              | Stands in for `open` and `onOpenChange`.                                                                                                            |
-| `multiple`          | `boolean`                                | `false`      | Several values: choosing an option toggles it and the popup stays open. `value` is then an array.                                                   |
-| `name`              | `string`                                 |              | The name the value is submitted under (with the script, an empty single selection submits `name=""`; with `multiple`, each value is its own entry). |
-| `required`          | `boolean`                                | `false`      | The form needs a value: the browser reports an empty combobox at its input on submit, and the input has `aria-required`.                            |
-| `disabled`          | `boolean`                                | `false`      | The input and the buttons are disabled. A disabled `<fieldset>` around it does the same.                                                            |
-| `filter`            | `"contains" \| "startsWith" \| "none"`   | `"contains"` | How typing filters the options by their label, ignoring case and accents. `"none"` leaves filtering to you (async options).                         |
-| `limit`             | `number`                                 |              | Shows at most this many matching options; a narrower query shows the rest.                                                                          |
-| `itemToStringLabel` | `(value: string) => string \| undefined` |              | Resolves a selected value's label when its option is not mounted (e.g. inside a `VirtualList` or `VirtualGrid`).                                    |
+| Prop                | Type                                     | Default      |                                                                                                             |
+| ------------------- | ---------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------- |
+| `value`             | `string`, `string[]` with `multiple`     |              | Selects by value. `""` or `[]` clears the selection.                                                        |
+| `defaultValue`      | `string`, `string[]` with `multiple`     |              | The selection at first, when `value` is left out.                                                           |
+| `onValueChange`     | `(value) => void`                        |              | Called after the user chooses, removes or clears a value, with the new value. Typing never calls it.        |
+| `bind:value`        | `Signal<string>`, `Signal<string[]>`     |              | Combines `value` and `onValueChange`.                                                                       |
+| `open`              | `boolean`                                |              | Controls the popup in the browser. Server HTML starts closed.                                               |
+| `onOpenChange`      | `(open: boolean) => void`                |              | Runs after any open or close, including changes to `open`.                                                  |
+| `bind:open`         | `Signal<boolean>`                        |              | Combines `open` and `onOpenChange`.                                                                         |
+| `multiple`          | `boolean`                                | `false`      | Toggles array entries and keeps the popup open.                                                             |
+| `name`              | `string`                                 |              | Submission key. With script an empty single selection submits `name=""`. Multiple values submit separately. |
+| `required`          | `boolean`                                | `false`      | Sets `aria-required` and reports a missing choice at the input on submit.                                   |
+| `disabled`          | `boolean`                                | `false`      | The input and the buttons are disabled. A disabled `<fieldset>` around it does the same.                    |
+| `filter`            | `"contains" \| "startsWith" \| "none"`   | `"contains"` | Matches labels ignoring case and accents. Use `"none"` for external filtering.                              |
+| `limit`             | `number`                                 |              | Shows at most this many matching options; a narrower query shows the rest.                                  |
+| `itemToStringLabel` | `(value: string) => string \| undefined` |              | Provides labels for unmounted selections in virtual lists or grids.                                         |
 
 Without `value`, `onValueChange` or `bind:value` the combobox keeps its own state. `Root` passes
 `class`, `style` and other element props to `<lu-combobox>`.
@@ -5351,8 +5349,8 @@ Without `value`, `onValueChange` or `bind:value` the combobox keeps its own stat
 | ------------- | -------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------ |
 | `side`        | `"top" \| "bottom" \| "left" \| "right" \| "inline-start" \| "inline-end"` | `"bottom"` | The input's side the popup goes on. It flips when it does not fit. |
 | `align`       | `"start" \| "center" \| "end"`                                             | `"start"`  | How the popup aligns with the input along that side.               |
-| `sideOffset`  | `number`                                                                   |            | The gap between the input and the popup, in CSS pixels.            |
-| `alignOffset` | `number`                                                                   |            | A shift along the side, away from the aligned edge, in CSS pixels. |
+| `sideOffset`  | `number`                                                                   |            | Gap from the input in CSS pixels.                                  |
+| `alignOffset` | `number`                                                                   |            | Shift away from the aligned edge in CSS pixels.                    |
 
 The placement props go on the part that is the popover: the `Popup` when there is one, else the
 `List`.
@@ -5368,13 +5366,11 @@ choose another language.
 
 ### The other parts
 
-Each part takes the props of the element it renders (`class`, `style`, `aria-*`, `data-*`, event
-handlers, `ref`) and passes them through. Your props override the defaults (`tabindex`,
-`autocomplete`, `hidden`). A `Label`'s `id` names it, and the list points at it, and an `Item`'s
-`id` names the option (the input points at it only once the script highlights it). The `Root`,
-`Input`, `List`, `Popup`, `Empty`, `Chips` and group labels keep their own ids, which other parts
-or the element's script find them by (see [Ids](README.md#ids)); the roles, ARIA references,
-commands and the anchor stay the parts' own, since they connect the parts.
+Native props pass through, including `class`, `style`, `aria-*`, `data-*`, events and `ref`.
+Override `tabindex`, `autocomplete` or `hidden`. The list references its label’s `id`.
+The input references an item’s `id` only while highlighted. `Root`, `Input`, `List`,
+`Popup`, `Empty`, `Chips` and group labels keep their [ids](README.md#ids). Parts own
+roles, ARIA references, commands and anchors.
 
 - **`Input`**: `placeholder`, `onInput` (for async options) and `aria-describedby` pass through.
   Its `type` and `value` are the combobox's. Inside a [Field](field.md), it takes the field's id
@@ -5386,29 +5382,31 @@ commands and the anchor stay the parts' own, since they connect the parts.
 - **`Group`**: `aria-labelledby` points at its `GroupLabel` while one renders.
 - **`List`**: named by the `Label`, or inside a [Field](field.md) by the field's label.
 
-**Differences from Base UI's Combobox.** No `Portal`, `Positioner`, `Backdrop`, `Arrow`, `Value`,
-`Icon`, `ItemIndicator`, `Row`, `Collection` or `Separator`: the top layer and anchor positioning
-replace the first ones, and the theme draws the selected mark from `[aria-selected="true"]`. The
-options are markup, not an `items` array, and filtering compares their labels; `filter="none"`
-hands it to you, as Base UI's `filter={null}`, and `limit` caps visible matches. The server
-renders chips from the selected options' labels. The script updates them without an island. `Label` is a part of its own (Base UI uses
-`Field.Label`). Arrow keys skip disabled options, as in Zag. No `autoHighlight` (see
-[Autocomplete](autocomplete.md) for free-text `autoHighlight` and `inline`), controlled
-`inputValue`, `actionsRef`, or `render` props. Use `label` on `Item` for mounted options and
-`itemToStringLabel` for selected values outside the rendered list.
+**Differences from Base UI's Combobox.** The top layer and CSS anchors replace `Portal`,
+`Positioner`, `Backdrop` and `Arrow`. Style `[aria-selected="true"]` for the mark.
+No `Value`, `Icon`, `ItemIndicator`, `Row`, `Collection` or `Separator`. Use markup for
+options and `label` for filtering, `itemToStringLabel` for unmounted values.
+`filter="none"` works like Base UI’s `filter={null}`. `limit` caps matches.
+
+Chips update without an island. Combobox has its own `Label` alongside `Field.Label`.
+Arrows skip disabled options as in Zag. No controlled `inputValue`, `actionsRef`,
+`render` or `autoHighlight`. [Autocomplete](autocomplete.md) supports `autoHighlight`
+and `inline` for free text.
 
 <!-- source: command.md -->
 
 # Command
 
-> A modular, filterable command and action list with keyboard navigation, grouping, keywords, links, and shortcuts. It renders inline by default, supports a button-triggered top-layer popover (`Command.Trigger` and `Command.Popup` with `bind:open`), and composes directly inside [Dialog](dialog.md) for a modal command palette with no separate `Command.Dialog` wrapper.
+> Command lets people search actions and links and run them from the keyboard. Show the list inline, in a popover or in a modal command palette.
 
 ## Examples
 
-Inline command list with grouped actions, keywords, shortcuts, links, and live selection feedback:
+```sh
+npx lumiose ui add command
+```
 
 ```tsx check
-import { Command } from "@lumiose/ui";
+import { Command } from "#/components/ui/command.tsx";
 import { signal } from "lumiose";
 
 export function QuickCommands() {
@@ -5416,7 +5414,7 @@ export function QuickCommands() {
   const last = signal("None");
   return (
     <div style={{ display: "grid", gap: "0.75rem", "max-inline-size": "22rem" }}>
-      <Command.Root class="lu-command" bind:value={query} onSelect={(v) => last.set(v)}>
+      <Command.Root bind:value={query} onSelect={(v) => last.set(v)}>
         <Command.Input placeholder="Type a command…" aria-label="Search commands" />
         <Command.List aria-label="Commands">
           <Command.Group>
@@ -5448,19 +5446,19 @@ export function QuickCommands() {
 }
 ```
 
-### Button-triggered popover mode
+### Open commands from a button
 
-Pair `Command.Trigger` and `Command.Popup` on `Command.Root` for a floating command launcher:
+Pair `Command.Trigger` and `Command.Popup` for a floating list. `bind:open` tracks the popup.
 
 ```tsx check
-import { Command } from "@lumiose/ui";
+import { Command } from "#/components/ui/command.tsx";
 import { signal } from "lumiose";
 
 export function CommandPopover() {
   const open = signal(false);
   return (
-    <Command.Root class="lu-command" bind:open={open}>
-      <Command.Trigger class="lu-button">Actions…</Command.Trigger>
+    <Command.Root bind:open={open}>
+      <Command.Trigger>Actions…</Command.Trigger>
       <Command.Popup>
         <Command.Input placeholder="Jump to…" aria-label="Jump to action" />
         <Command.List aria-label="Actions">
@@ -5474,12 +5472,14 @@ export function CommandPopover() {
 }
 ```
 
-### Dialog palette mode (with `⌘K` / `Ctrl+K`)
+### Toggle a palette with ⌘K or Ctrl+K
 
-Compose `Command.Root` directly inside `Dialog.Popup` and wire global hotkeys in your island:
+Add [Dialog](dialog.md) with `npx lumiose ui add dialog`. Put `Command.Root` directly
+inside `Dialog.Popup` and register the shortcut in an island. There is no `Command.Dialog`.
 
 ```tsx check
-import { Command, Dialog } from "@lumiose/ui";
+import { Command } from "#/components/ui/command.tsx";
+import { Dialog } from "#/components/ui/dialog.tsx";
 import { onCleanup, signal } from "lumiose";
 
 export function CommandPalette() {
@@ -5496,14 +5496,14 @@ export function CommandPalette() {
   }
   return (
     <Dialog.Root bind:open={open}>
-      <Dialog.Trigger class="lu-button">Command palette (⌘K)</Dialog.Trigger>
-      <Dialog.Popup class="lu-dialog">
+      <Dialog.Trigger>Command palette (⌘K)</Dialog.Trigger>
+      <Dialog.Popup>
         <Dialog.Title
           style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden" }}
         >
           Command palette
         </Dialog.Title>
-        <Command.Root class="lu-command" onSelect={() => open.set(false)}>
+        <Command.Root onSelect={() => open.set(false)}>
           <Command.Input placeholder="Search commands…" aria-label="Search commands" autofocus />
           <Command.List aria-label="Commands">
             <Command.Group>
@@ -5522,11 +5522,13 @@ export function CommandPalette() {
 
 ### Virtualized list palette (inline and dialog)
 
-Compose `VirtualList` inside `Command.List` with `filter="none"` to search thousands of actions
-smoothly both inline and inside `Dialog.Popup`:
+Set `filter="none"` to search all 1,000 actions before `VirtualList` renders the visible rows.
+The inline list and dialog share a query.
 
 ```tsx check
-import { Command, Dialog, VirtualList } from "@lumiose/ui";
+import { Command } from "#/components/ui/command.tsx";
+import { Dialog } from "#/components/ui/dialog.tsx";
+import { VirtualList } from "@lumiose/ui";
 import { signal } from "lumiose";
 
 const COMMANDS = Array.from({ length: 1_000 }, (_, i) => ({
@@ -5544,12 +5546,7 @@ export function VirtualCommandPalette() {
   };
   return (
     <div style={{ display: "grid", gap: "0.75rem", "max-inline-size": "22rem" }}>
-      <Command.Root
-        class="lu-command"
-        filter="none"
-        bind:value={query}
-        onSelect={(v) => last.set(v)}
-      >
+      <Command.Root filter="none" bind:value={query} onSelect={(v) => last.set(v)}>
         <Command.Input placeholder="Search 1,000 actions…" aria-label="Search actions" />
         <Command.List aria-label="Actions">
           <VirtualList items={filtered()} itemKey={(item) => item.id} size={32} initial={12}>
@@ -5559,17 +5556,14 @@ export function VirtualCommandPalette() {
         <Command.Empty>No actions match.</Command.Empty>
       </Command.Root>
       <Dialog.Root bind:open={open}>
-        <Dialog.Trigger class="lu-button" style={{ "justify-self": "start" }}>
-          Open in dialog
-        </Dialog.Trigger>
-        <Dialog.Popup class="lu-dialog">
+        <Dialog.Trigger style={{ "justify-self": "start" }}>Open in dialog</Dialog.Trigger>
+        <Dialog.Popup>
           <Dialog.Title
             style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden" }}
           >
             Search actions
           </Dialog.Title>
           <Command.Root
-            class="lu-command"
             filter="none"
             bind:value={query}
             onSelect={(v) => {
@@ -5599,11 +5593,11 @@ export function VirtualCommandPalette() {
 
 ### Virtualized grid picker
 
-Compose `VirtualGrid` inside `Command.List` with `filter="none"` for a searchable 2D swatch or
-token picker with full grid ARIA and arrow-key navigation:
+Filter the swatches before passing them to `VirtualGrid`. Arrow keys move between cells.
 
 ```tsx check
-import { Command, VirtualGrid } from "@lumiose/ui";
+import { Command } from "#/components/ui/command.tsx";
+import { VirtualGrid } from "@lumiose/ui";
 import { signal } from "lumiose";
 
 const SHADES = Array.from({ length: 120 }, (_, i) => {
@@ -5622,12 +5616,7 @@ export function VirtualSwatchGrid() {
   };
   return (
     <div style={{ display: "grid", gap: "0.75rem", "max-inline-size": "20rem" }}>
-      <Command.Root
-        class="lu-command"
-        filter="none"
-        bind:value={query}
-        onSelect={(v) => chosen.set(v)}
-      >
+      <Command.Root filter="none" bind:value={query} onSelect={(v) => chosen.set(v)}>
         <Command.Input placeholder="Filter swatches…" aria-label="Filter swatches" />
         <Command.List aria-label="Grey swatches">
           <VirtualGrid items={filtered()} itemKey={(item) => item.id} columns={4} size={40} gap={4}>
@@ -5652,8 +5641,6 @@ export function VirtualSwatchGrid() {
 <Command.Root>
   <Command.Trigger /> {/* optional: popover mode */}
   <Command.Popup>
-    {" "}
-    {/* optional: popover mode */}
     <Command.Input />
     <Command.List>
       <Command.Group>
@@ -5692,21 +5679,18 @@ import { Command } from "@lumiose/ui"; // or "@lumiose/ui/command"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/command.css` entry places popover mode and keeps filtered items hidden.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/command.css` entry positions the popup and keeps filtered items hidden.
 
-**With the default theme**, add `class="lu-command"` on `Command.Root`. Items, group labels,
-separators, disabled dimming, inverted highlight, and the popup frame reuse the shared
-selectable-item contract from [Theming](theming.md) alongside `Menu`, `Select`, and `Combobox` (no
-leading checkmark gutter). Placed directly inside `.lu-dialog`, the command list drops its outer
-border so the dialog supplies the single frame.
+Style `class`, `[data-highlighted]` and `[aria-disabled="true"]` on items, `[aria-expanded]`
+on the trigger and `:popover-open`, `[data-side]` and `[data-align]` on the popup.
+Adjust `--lu-side-offset` and `--lu-align-offset`. Filtered items, groups, separators
+and `Empty` use `[hidden]`.
 
-**With your own CSS**, style parts through `class` and state attributes: `[data-highlighted]` and
-`[aria-disabled="true"]` on items, `[aria-expanded]` on `Trigger`, `:popover-open`, `[data-side]`,
-and `[data-align]` on `Popup`, and `[hidden]` on filtered items, groups, separators, and `Empty`.
-
-`@lumiose/ui/command.css` handles layout, popover anchor placement, and keeping `[hidden]` parts
-hidden.
+The [theme](themed-components.md#import-uicss) uses `lu-command` on `Root` and `lu-button`
+on `Trigger` (`variant="primary"` or `"destructive"`). [Shared item styles](themed-components.md#the-components)
+in `items.css` frame the popup, style group labels and separators, dim disabled items
+and invert the highlight without reserving checkmark space. Directly inside `.lu-dialog`,
+the inline list drops its border so the dialog supplies the frame.
 
 ## Keyboard and focus
 
@@ -5721,23 +5705,20 @@ hidden.
 | Escape                | Popover mode: closes popup and returns focus to `Trigger`. Inline/Dialog: clears non-empty query, else bubbles. |
 | Tab                   | Leaves the list without stopping on links. Closes the popup in popover mode.                                    |
 
-`Command.Trigger` opens a dialog. Inside it, or in inline mode, `Command.Input` controls the
-list. Its `aria-haspopup` matches the list role, `listbox` by default or `grid` with
-[Virtual Grid](virtual-grid.md). Focus stays in the input while `aria-activedescendant` tracks
-the highlighted option or grid cell. Leaving the inline input clears the highlight.
+The trigger opens a non-modal dialog. In every mode focus stays in the input while
+`aria-activedescendant` tracks the highlighted option or grid cell. Leaving the inline
+input clears the highlight.
 
 ## Without JavaScript
 
-In popover mode, `Command.Trigger` opens `Command.Popup` through native `popovertarget` and
-`popover="auto"`. Tab reaches each enabled `Command.LinkItem`. Enter or a click follows its link.
-Disabling the link or its `Command.Root` removes the `href`, so neither can navigate.
-Filtering, arrow navigation, custom `filter` predicates and `onSelect` need JavaScript.
-An inline [Virtual Grid](virtual-grid.md) or [Virtual List](virtual-list.md) shows the first
-window in a scrolling list capped at 20rem. It reserves the estimated height of the remaining
-rows. Set `initial` to change how many items the server renders.
+`popovertarget` and `popover="auto"` open the popup. Tab reaches each enabled link.
+Enter or a click follows them. Disabling a link or its `Root` removes `href`.
+The [command element](how-it-works.md#lu-command) adds filtering, arrow keys and selection.
+Custom `filter` functions and `onSelect` need an island.
 
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-command).
+Inline [Virtual Grid](virtual-grid.md) and [Virtual List](virtual-list.md) render the
+first `initial` items in a scrolling list capped at 20rem. Remaining rows reserve
+their estimated height.
 
 > **Browser support:** Inline and dialog modes work in every modern browser. Popover mode uses the Popover API and CSS
 > anchor positioning where available, with `@lumiose/ui`'s placement script fallback elsewhere.
@@ -5758,7 +5739,7 @@ frameworks: [How it works](how-it-works.md#lu-command).
 | `value`                             | `string`                                     |              | Controlled search query text. Pair with `onValueChange`.                                                             |
 | `defaultValue`                      | `string`                                     |              | Initial search query text when `value` is omitted.                                                                   |
 | `onValueChange`                     | `(value: string) => void`                    |              | Called as the query changes (typing, clearing with Escape).                                                          |
-| `bind:value`                        | `Signal<string>`                             |              | Stands in for `value` and `onValueChange`.                                                                           |
+| `bind:value`                        | `Signal<string>`                             |              | Combines `value` and `onValueChange`.                                                                                |
 | `open`, `onOpenChange`, `bind:open` | `boolean`, `(open: boolean) => void`         |              | Control and observe popover open state in `Trigger` + `Popup` mode.                                                  |
 | `filter`                            | `"contains" \| "startsWith" \| "none" \| fn` | `"contains"` | Built-in accent-insensitive matching, `"none"` for external search, or custom `(item, query) => boolean` in islands. |
 | `loopFocus`                         | `boolean`                                    | `true`       | Wraps Arrow navigation from the last item back to the first and vice versa.                                          |
@@ -5780,20 +5761,22 @@ Takes `PlacementProps` (`side`, `align`, `sideOffset`, `alignOffset`). Defaults 
 | `closeOnClick` | `boolean`                 | `true`  | Closes `Command.Popup` on activation in popover mode; modified link clicks always stay open. |
 | `onSelect`     | `(value: string) => void` |         | Called when this item is activated via Enter or click, with its `value`.                     |
 
-Calling `event.preventDefault()` on an `itemselect` event prevents closing the popover.
+See [How it works](how-it-works.md#lu-command) for cancelling dismissal on selection.
 
 <!-- source: context-menu.md -->
 
 # Context Menu
 
-> A menu opened at the pointer by a right-click in its trigger area, a long press on a touch screen, or Shift+F10 and the ContextMenu key: Menu's popup and items, with Menu's keys, typeahead, submenus and dismissal. Its script opens it; without JavaScript the browser shows its own menu. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
+> Context Menu offers actions for the item you right-click or long-press. With focus in the area, press Shift+F10 or the ContextMenu key.
 
 ## Examples
 
-A file's actions in a server-rendered page, with no island, styled by the default theme:
+```sh
+npx lumiose ui add context-menu
+```
 
 ```tsx check
-import { ContextMenu } from "@lumiose/ui";
+import { ContextMenu } from "#/components/ui/context-menu.tsx";
 
 export function FileActions() {
   return (
@@ -5810,13 +5793,13 @@ export function FileActions() {
       >
         Right-click report.pdf
       </ContextMenu.Trigger>
-      <ContextMenu.Popup class="lu-menu" aria-label="File actions">
+      <ContextMenu.Popup aria-label="File actions">
         <ContextMenu.Item>Rename</ContextMenu.Item>
         <ContextMenu.Item>Duplicate</ContextMenu.Item>
         <ContextMenu.Separator />
         <ContextMenu.SubmenuRoot>
           <ContextMenu.SubmenuTrigger>Move to</ContextMenu.SubmenuTrigger>
-          <ContextMenu.Popup class="lu-menu">
+          <ContextMenu.Popup>
             <ContextMenu.Item>Archive</ContextMenu.Item>
             <ContextMenu.Item>Trash</ContextMenu.Item>
           </ContextMenu.Popup>
@@ -5827,10 +5810,10 @@ export function FileActions() {
 }
 ```
 
-In an island, with a checkbox item and a radio group bound to signals:
+### Bind gallery options to signals
 
 ```tsx check
-import { ContextMenu } from "@lumiose/ui";
+import { ContextMenu } from "#/components/ui/context-menu.tsx";
 import { signal } from "lumiose";
 
 export function GalleryOptions() {
@@ -5842,7 +5825,7 @@ export function GalleryOptions() {
         <ContextMenu.Trigger class="gallery" tabindex={0} aria-label="Gallery">
           Right-click the gallery
         </ContextMenu.Trigger>
-        <ContextMenu.Popup class="lu-menu" aria-label="View options">
+        <ContextMenu.Popup aria-label="View options">
           <ContextMenu.CheckboxItem bind:checked={grid}>Show the grid</ContextMenu.CheckboxItem>
           <ContextMenu.RadioGroup bind:value={sort}>
             <ContextMenu.GroupLabel>Sort by</ContextMenu.GroupLabel>
@@ -5903,56 +5886,35 @@ import { ContextMenu } from "@lumiose/ui"; // or "@lumiose/ui/context-menu"
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
 The optional `@lumiose/ui/context-menu.css` entry includes Menu's layout and suppresses the iOS callout over the area.
-For the optional default theme, see [Theming](theming.md).
 
-**With the default theme**, put `lu-menu` on each `Popup`, as on a Menu's: a surface with its
-items, checkbox and radio marks, separators and group labels. The theme leaves the area to you.
+The `lu.core` layer sets `-webkit-touch-callout: none` to suppress link previews on long press.
+`Root` exposes the pointer position in pixels as `--lu-context-x` and `--lu-context-y`.
 
-**With your own CSS**, style the popup and items as a Menu's ([Menu: Headless](menu.md#headless)):
-`:popover-open`, `[data-highlighted]`, `[aria-checked]`, `[aria-disabled]`, `[data-side]`. The
-element sets `--lu-context-x` and `--lu-context-y` (the pointer, in pixels) on the root.
-
-`@lumiose/ui/context-menu.css` holds Menu's rules and two of its own, in the `lu.core` layer:
-`Root` adds no box, and the area has `-webkit-touch-callout: none`, so iOS shows no
-preview over the menu on a long press.
+Style `:popover-open`, `[data-side]`, `[data-highlighted]`, `[aria-checked]` and
+`[aria-disabled]` as in [Menu](menu.md#headless). The [theme](themed-components.md#import-uicss)
+uses `lu-menu` on each `Popup` for the surface, items, marks, separators and group labels.
+Style the trigger area yourself.
 
 ## Keyboard and focus
 
-| Key                           | Does                                                                                 |
-| ----------------------------- | ------------------------------------------------------------------------------------ |
-| Shift+F10, ContextMenu        | With focus in the area: opens the menu below the focused element, on its first item. |
-| Arrow keys, Home, End, typing | Menu's: move between items, open and close submenus, typeahead.                      |
-| Enter, Space                  | Run the item (checkbox and radio items toggle and stay open).                        |
-| Escape                        | Closes the menu (one submenu at a time).                                             |
-| Tab, Shift+Tab                | Close the menu.                                                                      |
-
-- **A right-click or a long press** opens the menu with focus on the popup: the arrows then reach
-  the items. A right-click inside the open menu does nothing; another one in the area moves the
-  menu there.
-- **Nested**: in the area of a Context Menu inside another's, the inner one opens, by a right-click,
-  a long press or the keys; a disabled inner one leaves it to the outer.
-- **On close**, focus returns to where it was before the menu opened (the area, for the keys),
-  unless a click outside landed on a control, which keeps it.
-- **A long press** (500ms, one finger, moving less than 10px) is the touch alternative to the
-  right-click, and the keys the keyboard one (WCAG 2.5.1). Offer the menu's commands elsewhere too
-  when they matter: a context menu is hard to discover.
+- Shift+F10 or ContextMenu opens below the focused element on the first item.
+  Right-click or hold one finger still for 500 ms (less than 10px movement) to focus
+  the popup. Right-click elsewhere in the area to move it. Right-clicks inside it do nothing.
+- The innermost enabled area handles all three gestures. Keep important commands
+  available elsewhere too (WCAG 2.5.1).
+- [Menu’s keys](menu.md#keyboard-and-focus) apply, including arrows, Home, End and
+  typeahead. Enter or Space runs an item. Checkboxes and radio items stay open.
+- Escape closes one level. Tab or Shift+Tab closes the menu. Focus returns to its
+  previous position unless an outside click focused another control.
 
 ## Without JavaScript, and the client script
 
-Opening a menu at the pointer needs the script: without JavaScript a right-click shows the
-browser's own menu, and the popup stays hidden. `open`, `onOpenChange` and `bind:open` need the
-component to run in an island.
-
-A page that renders a `ContextMenu` loads Menu's script and its own, without the Lumiose runtime; an island loads the same modules. The element opens the menu on a
-right-click, a long press or the keys, at the pointer, through a zero-size anchor that it moves
-there (CSS anchor positioning places the popup, with Menu's flips; without it, the shared
-placement script does). Menu's script does the rest: keys, items, submenus, and dismissal shared
-with [Popover](popover.md) and [Combobox](combobox.md).
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-context-menu).
+A right-click shows the browser's own menu. The custom popup stays hidden.
+`open`, `onOpenChange` and `bind:open` need an island.
 
 > **Script:** 6.14 kB Brotli in total. Context Menu adds 0.92 kB to Menu.
+> The [element](how-it-works.md#lu-context-menu) and Menu load once per page
+> without the Lumiose runtime, also in islands.
 
 > **Browser support:**
 >
@@ -5975,8 +5937,8 @@ frameworks: [How it works](how-it-works.md#lu-context-menu).
 | Prop           | Type                      | Default |                                                                                                                                                            |
 | -------------- | ------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `open`         | `boolean`                 |         | Opens or closes the menu when it changes, in the browser, where it last opened (the window's top start corner at first). Server HTML always starts closed. |
-| `onOpenChange` | `(open: boolean) => void` |         | Called after the menu opens or closes, whatever did it: a right-click, a long press, a key, an item, Escape, a click outside or `open`.                    |
-| `bind:open`    | `Signal<boolean>`         |         | Stands in for `open` and `onOpenChange`.                                                                                                                   |
+| `onOpenChange` | `(open: boolean) => void` |         | Runs after any open or close, including changes to `open`.                                                                                                 |
+| `bind:open`    | `Signal<boolean>`         |         | Combines `open` and `onOpenChange`.                                                                                                                        |
 | `disabled`     | `boolean`                 | `false` | The area keeps the browser's own menu.                                                                                                                     |
 
 ### ContextMenu.Popup
@@ -6395,26 +6357,26 @@ trigger `handle`/`payload`, `onOpenChangeComplete`, or `render` props (use `on:c
 
 # Drawer
 
-> A panel that slides in from an edge of the window and that a swipe toward that edge closes: a Dialog (a native modal `<dialog>` opened by an invoker command, so it works in server HTML with no JavaScript) against the edge its `swipeDirection` names. The swipe script extends Dialog, with the close buttons, Escape and a click on the backdrop as its alternatives. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
+> Drawer slides a modal panel in from a window edge. Swipe it back toward that edge, press Escape or use the close button to dismiss it.
 
 ## Examples
 
-A bottom sheet in a server-rendered page, with no island, styled by the default theme:
+```sh
+npx lumiose ui add drawer
+```
 
 ```tsx check
-import { Drawer } from "@lumiose/ui";
+import { Drawer } from "#/components/ui/drawer.tsx";
 
 export function FiltersSheet() {
   return (
     <Drawer.Root>
-      <Drawer.Trigger class="lu-button">Filters</Drawer.Trigger>
-      <Drawer.Popup class="lu-drawer">
+      <Drawer.Trigger>Filters</Drawer.Trigger>
+      <Drawer.Popup>
         <Drawer.Title>Filters</Drawer.Title>
         <Drawer.Description>Swipe down, or press Done, to close.</Drawer.Description>
         <footer role="none">
-          <Drawer.Close class="lu-button" data-variant="primary">
-            Done
-          </Drawer.Close>
+          <Drawer.Close variant="primary">Done</Drawer.Close>
         </footer>
       </Drawer.Popup>
     </Drawer.Root>
@@ -6422,25 +6384,28 @@ export function FiltersSheet() {
 }
 ```
 
-In an island, a side drawer bound to a signal: `bind:open={open}` is short for `open={open()}`
+### Open a side drawer from a button
+
+In an island, `bind:open={open}` is short for `open={open()}`
 plus `onOpenChange={(next) => open.set(next)}`, and the signal follows a swipe too.
 
 ```tsx check
-import { Drawer } from "@lumiose/ui";
+import { Drawer } from "#/components/ui/drawer.tsx";
+import { Button } from "#/components/ui/button.tsx";
 import { signal } from "lumiose";
 
 export function NavigationDrawer() {
   const open = signal(false);
   return (
     <>
-      <button type="button" class="lu-button" onClick={() => open.set(true)}>
+      <Button type="button" onClick={() => open.set(true)}>
         Menu
-      </button>
+      </Button>
       <Drawer.Root bind:open={open} swipeDirection="left">
-        <Drawer.Popup class="lu-drawer">
+        <Drawer.Popup>
           <Drawer.Title>Menu</Drawer.Title>
           <Drawer.Description>Swipe left to close.</Drawer.Description>
-          <Drawer.Close class="lu-button">Close</Drawer.Close>
+          <Drawer.Close>Close</Drawer.Close>
         </Drawer.Popup>
       </Drawer.Root>
       <p>{open() ? "The menu is open" : "The menu is closed"}</p>
@@ -6484,20 +6449,22 @@ import { Drawer } from "@lumiose/ui"; // or "@lumiose/ui/drawer"
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
 The optional `@lumiose/ui/drawer.css` entry puts the dialog against its edge and locks the page's scroll.
-For the optional default theme, see [Theming](theming.md).
 
-**With the default theme**, put `lu-drawer` on `Popup`: a surface against its edge (`--lu-radius`
-rounds its inner corners), with a handle on a bottom sheet, the title, the description and a `<footer role="none">` styled. It
-slides in and out from its edge, follows a swipe, and leaves from where the swipe let go; the
-backdrop fades with it.
+The `lu.core` rules stretch `dialog[data-swipe-direction]` along its edge and prevent
+text selection during a swipe. With classic scrollbars, the drawer ends at the gutter
+[Dialog reserves](how-it-works.md#native-dialogs) on overflowing pages to prevent shifts.
+On pages that fit, it spans the window. Firefox keeps the gutter without JavaScript.
 
-**With your own CSS**, style the drawer through `class`, `[data-swipe-direction]`, `dialog[open]`
-and `::backdrop`, and the swipe through the script's state, named as in Base UI:
+Style `class`, `[data-swipe-direction]`, `dialog[open]` and `::backdrop`. As in Base UI,
+`[data-swiping]` exposes `--lu-drawer-swipe-movement-x` and `--lu-drawer-swipe-movement-y`
+in pixels toward the edge. `--lu-drawer-swipe-progress` runs from 0 to 1 for the backdrop.
+`[data-swipe-dismiss]` holds the direction until the drawer exits.
 
-- `[data-swiping]` while a swipe runs, with `--lu-drawer-swipe-movement-x` or
-  `--lu-drawer-swipe-movement-y` (pixels, toward the edge) and `--lu-drawer-swipe-progress` (0 to 1,
-  for the backdrop);
-- `[data-swipe-dismiss]` (the direction) when a swipe closed it, until it has left.
+The [theme](themed-components.md#import-uicss) uses `lu-button` on `Trigger` and `Close`
+(`variant="primary"` or `"destructive"`). `lu-drawer` on `Popup` rounds the inner corners
+with `--lu-radius`, adds a bottom sheet handle and styles the title, description and
+`<footer role="none">`. The backdrop fades as the panel slides, following a swipe
+and continuing from the release point.
 
 ```css
 .drawer {
@@ -6520,49 +6487,27 @@ and `::backdrop`, and the swipe through the script's state, named as in Base UI:
 }
 ```
 
-`@lumiose/ui/drawer.css` holds Dialog's scroll lock and, in the `lu.core` layer, puts each
-`dialog[data-swipe-direction]` against its edge, across that edge's length, instead of the
-browser's centred box; a swiped drawer selects no text.
-
-With classic scrollbars (Windows, Linux), the scroll lock keeps the scrollbar's space on a page
-that overflows, so the page does not shift: a drawer across the window stops at that gutter, as
-the page does. On a page that fits the window there is no gutter, and the drawer spans it all
-([Dialog's scroll lock](dialog.md#headless); without JavaScript in Firefox, the gutter stays).
-
 ## Keyboard and focus
 
-| Key            | Does                                                                         |
-| -------------- | ---------------------------------------------------------------------------- |
-| Enter, Space   | On the trigger: opens the drawer.                                            |
-| Tab, Shift+Tab | Move between the focusable elements of the drawer; the page behind is inert. |
-| Escape         | Closes the drawer on top.                                                    |
-
-- **Focus** moves into the drawer on open and returns to the trigger on close, a swipe included, as
-  with [Dialog](dialog.md#keyboard-and-focus): on open, to the element with `autofocus`, or else the
-  first tab stop, or else the drawer. Base UI's Drawer focuses the drawer itself; give the drawer
-  `autofocus` (`<Drawer.Popup autofocus>`) for that, where the script runs. Opened by touch, it
-  focuses itself already.
-- **A swipe** is a dragging movement: the close buttons, Escape and a click on the backdrop close
-  the drawer without one (WCAG 2.5.7). Give a drawer a visible close button.
-- **The swipe** needs to travel 40% of the drawer's size toward its edge, or to be a quick flick;
-  shorter, the drawer springs back. It never starts on a button, link or field.
+- Enter or Space opens the drawer. Focus moves to `autofocus`, the first tab stop or
+  the drawer. Touch skips the tab stop. With the script, `<Drawer.Popup autofocus>`
+  focuses the drawer itself as in Base UI.
+- Tab and Shift+Tab stay inside. Escape closes the top drawer. Closing always returns
+  focus to the trigger, even after a swipe.
+- Swipe at least 40% of the drawer’s size or flick quickly toward its edge.
+  A shorter drag springs back. Offer a visible close button alongside Escape and
+  backdrop clicks so dragging is optional (WCAG 2.5.7).
 
 ## Without JavaScript, and the client script
 
-The trigger, the close buttons, Escape and the click outside are HTML features, as for Dialog: a
-drawer in a server-rendered page works before any script loads, and with none, against its edge.
-`open`, `onOpenChange` and `bind:open` need the component to run in an island.
-
-A page that renders a `Drawer` loads Dialog's script and its own (with the animation module it shares with Toast), without the Lumiose runtime; an island
-loads the same modules. The drawer's script handles the
-swipe, with the mouse and pen through pointer events and on touch screens through touch events,
-taking the gesture from scrolling only once it is a swipe.
-
-Not in this Drawer, next to Base UI's: snap points, a swipe area that opens the drawer from the
-edge, indented backgrounds, the virtual keyboard provider, detached triggers (`createHandle`), and
-non-modal drawers.
+As in [Dialog](dialog.md#without-javascript-and-the-client-script), the trigger,
+the close buttons, Escape and outside clicks work in server HTML. CSS places the panel at its edge.
+`open`, `onOpenChange` and `bind:open` need an island.
 
 > **Script:** 3.03 kB Brotli in total. Drawer adds 1.37 kB to Dialog.
+> Both load once without the Lumiose runtime, also in islands. Drawer shares animation code
+> with Toast and tracks pointer events for mouse and pen. Touch events take over from
+> scrolling only when a swipe starts.
 
 > **Browser support:**
 >
@@ -6580,12 +6525,12 @@ non-modal drawers.
 
 ### Drawer.Root
 
-| Prop             | Type                                  | Default  |                                                                                                                                                   |
-| ---------------- | ------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `open`           | `boolean`                             |          | Opens or closes the drawer when it changes, in the browser. Server HTML always starts closed: a modal dialog opens only from a trigger or script. |
-| `onOpenChange`   | `(open: boolean) => void`             |          | Called after the drawer opens or closes, whatever did it: the trigger, a close button, Escape, a click outside, a swipe or `open`.                |
-| `bind:open`      | `Signal<boolean>`                     |          | Stands in for `open` and `onOpenChange`.                                                                                                          |
-| `swipeDirection` | `"down" \| "up" \| "left" \| "right"` | `"down"` | The direction a swipe closes the drawer in, and the window's edge it sits against: `"down"` is a bottom sheet.                                    |
+| Prop             | Type                                  | Default  |                                                                                                                |
+| ---------------- | ------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------- |
+| `open`           | `boolean`                             |          | Controls the drawer in the browser. Server HTML starts closed.                                                 |
+| `onOpenChange`   | `(open: boolean) => void`             |          | Runs after any open or close, including changes to `open`.                                                     |
+| `bind:open`      | `Signal<boolean>`                     |          | Combines `open` and `onOpenChange`.                                                                            |
+| `swipeDirection` | `"down" \| "up" \| "left" \| "right"` | `"down"` | The direction a swipe closes the drawer in, and the window's edge it sits against: `"down"` is a bottom sheet. |
 
 ### The other parts
 
@@ -6602,6 +6547,10 @@ Close buttons pass their `value` to the dialog.
   links and fields. The toasts' region has it, so a toast's swipe never swipes a drawer it sits in.
 - A swipe starts only in the drawer's box: a drag that starts on the backdrop does nothing. A
   mouse or pen drag in `Content` selects its text and never swipes (a touch swipe still does).
+
+**Differences from Base UI's Drawer.** No snap points, swipe area to open from the edge,
+indented backgrounds, virtual keyboard provider, detached triggers (`createHandle`) or
+non-modal drawers.
 
 <!-- source: editable.md -->
 
@@ -7593,27 +7542,29 @@ Field's script shows the problems in the fields instead of the browser's bubble.
 
 # Inline Autocomplete
 
-> Contextual popup suggestions while typing inline triggers such as `@mentions`, `/commands`, and `$variables` inside a native `<input>` or `<textarea>`. Works in server HTML with zero hydration and in async islands.
+> Inline Autocomplete suggests mentions, commands or variables at the text cursor. Choose a suggestion to replace just the word you’re typing.
 
 ## Examples
 
-A server-rendered composer with `@`, `/`, and `$` triggers and zero hydration:
+```sh
+npx lumiose ui add inline-autocomplete
+```
+
+Add the label with `npx lumiose ui add label`.
 
 ```tsx check
-import { InlineAutocomplete } from "@lumiose/ui";
+import { InlineAutocomplete } from "#/components/ui/inline-autocomplete.tsx";
+import { Label } from "#/components/ui/label.tsx";
 
 export function InlineMentionComposer() {
   return (
     <div style={{ "inline-size": "min(20rem, 100%)" }}>
-      <label for="inline-msg" class="lu-label">
-        Message
-      </label>
-      <InlineAutocomplete.Root triggers={["@", "/", "$"]} class="lu-inline-autocomplete">
+      <Label for="inline-msg">Message</Label>
+      <InlineAutocomplete.Root triggers={["@", "/", "$"]}>
         <InlineAutocomplete.Textarea
           id="inline-msg"
           rows={3}
           placeholder="Type @ to mention, / for commands, or $ for variables"
-          class="lu-textarea"
           style={{ "margin-block-start": "0.375rem" }}
         />
         <InlineAutocomplete.Popup>
@@ -7642,10 +7593,13 @@ export function InlineMentionComposer() {
 }
 ```
 
-Async filtering in an island with `filter="none"` and `preventDefault()` on action triggers:
+### Run a slash command
+
+Use `filter="none"` to filter in an island, including when loading matches asynchronously.
+For `/clear`, `preventDefault()` lets the action run without inserting its name.
 
 ```tsx check
-import { InlineAutocomplete } from "@lumiose/ui";
+import { InlineAutocomplete } from "#/components/ui/inline-autocomplete.tsx";
 import { signal } from "lumiose";
 
 const PEOPLE = [
@@ -7660,13 +7614,8 @@ export function AsyncInlineComposer() {
   const trigger = signal<string | null>(null);
   const lastAction = signal("none");
   const matches = () => {
-    const q = query().toLowerCase();
-    if (trigger() === "/") {
-      return [{ value: "/clear", label: "Clear draft" }].filter((i) =>
-        i.label.toLowerCase().includes(q),
-      );
-    }
-    return PEOPLE.filter((p) => p.label.toLowerCase().includes(q));
+    const items = trigger() === "/" ? [{ value: "/clear", label: "Clear draft" }] : PEOPLE;
+    return items.filter((item) => item.label.toLowerCase().includes(query().toLowerCase()));
   };
 
   return (
@@ -7674,7 +7623,6 @@ export function AsyncInlineComposer() {
       <InlineAutocomplete.Root
         triggers={["@", "/"]}
         filter="none"
-        class="lu-inline-autocomplete"
         onTriggerChange={(next) => trigger.set(next)}
         onQueryChange={(next) => query.set(next)}
         onItemSelect={(event) => {
@@ -7689,7 +7637,6 @@ export function AsyncInlineComposer() {
           aria-label="Prompt"
           placeholder="Type @ or /"
           bind:value={draft}
-          class="lu-input"
           style={{ "inline-size": "100%" }}
         />
         <InlineAutocomplete.Popup>
@@ -7748,46 +7695,34 @@ import { InlineAutocomplete } from "@lumiose/ui"; // or "@lumiose/ui/inline-auto
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
 The optional `@lumiose/ui/inline-autocomplete.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
 
-**With the default theme**, put `lu-inline-autocomplete` on `InlineAutocomplete.Root` and
-`lu-input` or `lu-textarea` on the control. The popup, items, group labels, separators, disabled
-dimming and inverted highlight come from the shared selectable-item contract used by
-[Menu](menu.md), [Combobox](combobox.md) and [Select](select.md), with no empty leading checkmark
-gutter.
+The `lu.core` rules place the top-layer popup at the measured caret. Style `class`,
+`[role="listbox"]`, `[role="option"]`, `[data-highlighted]`, `[aria-disabled="true"]`,
+`[data-side]` and `[data-align]`. Adjust `--lu-side-offset` and `--lu-align-offset` on the popup.
 
-**With your own CSS**, give `InlineAutocomplete.Root` a `class`, and style `[role="listbox"]`, `[role="option"]`,
-`[data-highlighted]`, `[aria-disabled="true"]`, `[data-side]` and `[data-align]`. Override
-`--lu-side-offset` and `--lu-align-offset` on the popup to tune the gap from the caret.
-
-`inline-autocomplete.css` (included in `styles.css`) keeps the popup in the top layer at the
-measured caret position in `@layer lu.core`.
+The [theme](themed-components.md#import-uicss) uses `lu-inline-autocomplete` on `Root`,
+`lu-input` on `Input` and `lu-textarea` on `Textarea`. [Shared item styles](themed-components.md#the-components)
+in `items.css` draw the popup, group labels and separators, dim disabled items and invert
+the highlight. Like Command, suggestions reserve no space for checkmarks.
 
 ## Keyboard and focus
 
-Focus stays in the text control. `Input` exposes a combobox with an expanded or collapsed
-listbox. `Textarea` keeps its native multiline textbox role and exposes list suggestions through
-`aria-autocomplete="list"`. Both controls point to the list with `aria-controls` and to the
-highlighted suggestion with `aria-activedescendant`. Screen readers can use that reference to
-announce the suggestion as you move through the list.
+Focus stays in the native text control. Screen readers can follow the highlighted
+suggestion through `aria-activedescendant`.
 
-- **While closed:** every key behaves as in a native `<input>` or `<textarea>` (`Enter` inserts a
-  newline in `Textarea` or submits in `Input`, `Tab` moves focus, arrows move the caret).
-- **While open:** `ArrowDown` and `ArrowUp` move the highlight across enabled items (wrapping),
-  `Enter` and `Tab` accept the highlighted item (replacing `<trigger><query>` and preserving undo
-  history), and `Escape` closes only the popup without clearing text or closing a parent dialog.
-- **Trigger boundaries:** triggers activate at the start of input, after whitespace, or after
+- With the popup closed, arrows move the caret, Tab moves focus and Enter adds
+  a newline in `Textarea` or submits in `Input`.
+- With it open, Up and Down wrap among enabled items. Enter or Tab replaces
+  `<trigger><query>` and preserves undo. Escape dismisses only the popup,
+  keeping the text and any parent dialog open.
+- Triggers activate at the start of input, after whitespace, or after
   opening punctuation (`(`, `[`, `{`, `'`, `"`, `` ` ``), never inside words like email addresses.
-- **IME safety:** keys during input-method composition are never intercepted.
+- During input method composition, the control leaves every key to the input method.
 
 ## Without JavaScript
 
-The `<input>` or `<textarea>` stays a normal native text control: typing, newlines, form
-submission, validation and refill work with no script. Trigger detection and popup suggestions
-require the client script.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-inline-autocomplete).
+Typing, newlines, submission, validation and refill work. Trigger detection and popup suggestions
+need the [element’s script](how-it-works.md#lu-inline-autocomplete), which runs without an island.
 
 > **Browser support:** Every browser with `<dialog>`/`popover` support (Chrome and Edge 114, Firefox 125, Safari 17)
 > for the top-layer popup. Caret anchoring uses an off-screen mirror element with `place()` in every
@@ -7815,11 +7750,11 @@ frameworks: [How it works](how-it-works.md#lu-inline-autocomplete).
 | `limit`           | `number`                                                   |              | Maximum number of visible matching items                                              |
 | `disabled`        | `boolean`                                                  | `false`      | Disables popup opening and selection                                                  |
 | `open`            | `boolean`                                                  |              | Opens or closes the popup in the browser. Pair with `onOpenChange`.                   |
-| `onOpenChange`    | `(open: boolean) => void`                                  |              | Called when the popup opens or closes (`openchange` event)                            |
-| `onTriggerChange` | `(trigger: string \| null) => void`                        |              | Called when the active trigger changes (`triggerchange` event)                        |
-| `onQueryChange`   | `(query: string, trigger: string \| null) => void`         |              | Called when the query after the active trigger changes (`querychange` event)          |
+| `onOpenChange`    | `(open: boolean) => void`                                  |              | Called when the popup opens or closes                                                 |
+| `onTriggerChange` | `(trigger: string \| null) => void`                        |              | Called when the active trigger changes                                                |
+| `onQueryChange`   | `(query: string, trigger: string \| null) => void`         |              | Called when the query after the active trigger changes                                |
 | `onItemSelect`    | `(event: CustomEvent<InlineAutocompleteItemSelectDetail>)` |              | Fired before insertion; call `event.preventDefault()` to handle action items yourself |
-| `bind:open`       | `Signal<boolean>`                                          |              | Stands in for `open` and `onOpenChange`                                               |
+| `bind:open`       | `Signal<boolean>`                                          |              | Combines `open` and `onOpenChange`                                                    |
 
 ### InlineAutocomplete.Input and Textarea
 
@@ -8408,26 +8343,28 @@ A Toggle replaces the Pause/Play button Root renders for keyboard users with `pa
 
 # Menu
 
-> A menu of commands, links, checkbox and radio items and submenus, opened by a button: the trigger's `popovertarget` opens it and CSS anchor positioning places it, so it works in server HTML with no JavaScript, and a script adds the APG Menu Button keyboard contract where JavaScript runs. `bind:open`, `bind:checked` and `bind:value` keep signals in sync in islands.
+> Menu opens a list of actions and links from a button. Group related commands in submenus or let people change settings with checkboxes and radio items.
 
 ## Examples
 
-A menu in a server-rendered page, with no island, styled by the default theme:
+```sh
+npx lumiose ui add menu
+```
 
 ```tsx check
-import { Menu } from "@lumiose/ui";
+import { Menu } from "#/components/ui/menu.tsx";
 
 export function ProjectMenu() {
   return (
     <Menu.Root>
-      <Menu.Trigger class="lu-button">Project</Menu.Trigger>
-      <Menu.Popup class="lu-menu">
+      <Menu.Trigger>Project</Menu.Trigger>
+      <Menu.Popup>
         <Menu.LinkItem href="/settings">Settings</Menu.LinkItem>
         <Menu.LinkItem href="/members">Members</Menu.LinkItem>
         <Menu.Separator />
         <Menu.SubmenuRoot>
           <Menu.SubmenuTrigger>Export</Menu.SubmenuTrigger>
-          <Menu.Popup class="lu-menu">
+          <Menu.Popup>
             <Menu.LinkItem href="/export.csv" download>
               CSV
             </Menu.LinkItem>
@@ -8442,12 +8379,13 @@ export function ProjectMenu() {
 }
 ```
 
-In an island, with a command, a checkbox item and a radio group bound to signals, and a status
-line that follows them. `bind:checked={wrap}` is short for `checked={wrap()}` plus
-`onCheckedChange={(next) => wrap.set(next)}`, and `bind:value` likewise.
+### Change editor settings
+
+In an island, `bind:checked={wrap}` combines `checked={wrap()}` and
+`onCheckedChange={(next) => wrap.set(next)}`. Use `bind:value` the same way on a radio group.
 
 ```tsx check
-import { Menu } from "@lumiose/ui";
+import { Menu } from "#/components/ui/menu.tsx";
 import { signal } from "lumiose";
 
 export function EditorMenu() {
@@ -8457,8 +8395,8 @@ export function EditorMenu() {
   return (
     <>
       <Menu.Root>
-        <Menu.Trigger class="lu-button">View</Menu.Trigger>
-        <Menu.Popup class="lu-menu" align="end">
+        <Menu.Trigger>View</Menu.Trigger>
+        <Menu.Popup align="end">
           <Menu.Item onClick={() => formatted.set(formatted() + 1)}>Format document</Menu.Item>
           <Menu.Item disabled>Fold all</Menu.Item>
           <Menu.Separator />
@@ -8521,9 +8459,8 @@ export function EditorMenu() {
 | `SubmenuRoot`    | `<lu-menu>` for a submenu, inside a `Popup`.                                                                                                         |
 | `SubmenuTrigger` | `<button type="button" role="menuitem" popovertarget="…" aria-haspopup="menu">`: an item of the parent menu.                                         |
 
-The trigger and the popup sit inside `Root`; a submenu's trigger and popup sit inside its
-`SubmenuRoot`, which sits in the parent's `Popup`, as deep as you like. Items, groups and separators
-go inside a `Popup`, radio items inside a `RadioGroup`.
+Put items, groups and separators inside `Popup`, radio items in `RadioGroup`.
+Nest `SubmenuRoot` with its own trigger and popup inside a parent `Popup` at any depth.
 
 ## Headless
 
@@ -8533,24 +8470,23 @@ import { Menu } from "@lumiose/ui"; // or "@lumiose/ui/menu"
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
 The optional `@lumiose/ui/menu.css` entry places the popup next to its trigger and stacks the items.
-For the optional default theme, see [Theming](theming.md).
 
-**With the default theme**, put `lu-menu` on every `Popup`, submenus included, and `lu-button` on
-the trigger. `lu-menu` styles the surface, the items (the highlighted one inverted from edge to edge, which is
-also its focus indicator; disabled ones dimmed), the checkbox and radio marks, the arrow of a submenu trigger, the separators and the group labels, and
-fades the popup in and out. Its colours come from the theme's `--lu-` properties
-([UI components](README.md#the-default-theme)), and it sets a 4px gap with `--lu-side-offset`.
+In `lu.core`, popups and groups use a single grid column with flex items.
+Style `class` and the following states.
 
-**With your own CSS**, style the parts through `class` and their state:
+- Use `:popover-open`, `data-side` and `data-align` on popups. The script sets
+  `data-anchor-hidden` when the trigger scrolls out of view. Triggers have
+  `[aria-expanded="true"]` while open. `sideOffset` and `alignOffset` set `--lu-side-offset` and `--lu-align-offset`.
+- Items expose `[data-highlighted]` for pointer or keyboard focus, `:focus-visible`,
+  `[aria-disabled="true"]` and `[aria-checked="true"]`.
+- Target separators with `[role="separator"]`, groups with `[role="group"]` and labels
+  with `[role="presentation"]`.
 
-- the popup: `:popover-open`, `data-side` and `data-align` (where it was asked to go);
-- the trigger and a submenu trigger: `[aria-expanded="true"]` while their menu is open;
-- items: `[data-highlighted]` on the item that has focus (by keyboard or pointer),
-  `:focus-visible`, `[aria-disabled="true"]`, and `[aria-checked="true"]` on checkbox and radio
-  items;
-- `[role="separator"]`, `[role="group"]` and a group label's `[role="presentation"]`.
-
-A starting point:
+The [theme](themed-components.md#import-uicss) uses `lu-menu` on every `Popup`.
+[Shared item styles](themed-components.md#the-components) in `items.css` invert the
+focused row edge to edge, dim disabled items and style marks, separators and group labels.
+The popup uses `--lu-` colours, submenu arrows, a fade and a 4px gap. Outside a Menubar,
+`Trigger` uses `lu-button` and accepts `variant="primary"` or `"destructive"`.
 
 ```css
 .menu {
@@ -8568,86 +8504,54 @@ A starting point:
   background: none;
   font: inherit;
 }
-.menu [role^="menuitem"][data-highlighted] {
-  background: #f4f4f5;
+.menu [data-highlighted]:not([aria-disabled="true"]) {
+  background: var(--lu-primary);
+  color: var(--lu-primary-foreground);
 }
-.menu [role^="menuitem"][aria-disabled="true"] {
-  opacity: 0.5;
+.menu [aria-disabled="true"] {
+  color: var(--lu-muted-foreground);
 }
 .menu [aria-checked="true"]::before {
-  content: "✓" / "";
+  content: "";
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  mask: var(--lu-icon-check) center / contain no-repeat;
+  background: currentColor;
 }
 ```
 
-`@lumiose/ui/menu.css` holds what the menu needs to work, in the `lu.core` layer: `Root` has
-no box, and the popup and its groups lay the items out in a column (`display: grid`, items
-`display: flex`). It imports the placement rules Menu shares with Popover and Tooltip: with CSS
-anchor positioning, a popup sits on its `data-side` and `data-align`, keeps the gaps of
-`--lu-side-offset` and `--lu-align-offset`, flips when it does not fit (a submenu tries the other
-side, then the other alignment, then below and above its trigger), shrinks to the room beside its
-trigger and scrolls when it fits nowhere (the focused item stays in view), and hides while its
-trigger is scrolled out of view (`data-anchor-hidden`, where the script runs). The `sideOffset` and `alignOffset` props set those two properties on the
-popup.
-
 ## Keyboard and focus
 
-The [WAI-ARIA Menu Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/), with
-Base UI's behaviour where the pattern leaves a choice:
+Follow the [Menu Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/)
+and Base UI where it leaves a choice.
 
-| Key                       | Does                                                                                                                                   |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Enter, Space              | On the trigger: opens the menu on its first item. On an item: runs it (a link item too), or checks it. On a submenu trigger: opens it. |
-| Arrow Down, Arrow Up      | On the trigger: opens the menu on its first item, or on its last. In the menu: the next or previous item, looping.                     |
-| Home, End                 | The first or last item.                                                                                                                |
-| Arrow Right (Left in RTL) | On a submenu trigger, or the trigger of a menu in a vertical Toolbar or Menubar: opens it on its first item.                           |
-| Arrow Left (Right in RTL) | In a submenu: closes it, back on its trigger.                                                                                          |
-| A character               | The next item whose text starts with it; characters typed within 750 ms add up, and Space among them is text.                          |
-| Escape                    | Closes one level: the submenu on top, or the menu. Focus goes back to its trigger.                                                     |
-| Tab, Shift+Tab            | Close the whole menu. Tab moves on from the trigger; Shift+Tab stays on it.                                                            |
-
-- **On open**, focus moves to the first item that can run (Arrow Up: the last one). Opened by a
-  pointer, the popup itself takes focus and no item is highlighted until a key or the pointer
-  picks one.
-- **On close**, focus returns to the trigger without scrolling the page, after Escape, Tab, an
-  item that ran or a click outside on nothing focusable; a click on a button or a field outside
-  leaves focus there.
-- **Running an item** closes the whole menu and returns focus before the item's `onClick` runs,
-  so a handler that opens a dialog gets focus back on the trigger when it closes. Checkbox and
-  radio items stay open.
-- **Disabled items** (`aria-disabled`) stay in the arrow order and typeahead, as the pattern
-  asks, but do not run.
-- **The pointer** highlights the item under it, and leaving the items clears the highlight. A
-  mouse press on the trigger opens the menu at once: releasing it on an item runs the item, and
-  releasing it outside closes the menu. A submenu opens after the pointer rests 100 ms on its
-  trigger, and stays open while the pointer heads for it across other items.
-- **A click outside** closes the whole menu, submenus included, and a click in a menu closes the
-  submenus open from it. A right-click, a middle click or a second finger outside leaves the menu
-  open, as in Base UI.
+- Enter, Space or Down opens on the first enabled item. Up opens on the last.
+  Up and Down move between items and wrap by default. Home and End go to the ends.
+- Type a prefix to jump to the next match. Keys within 750 ms combine, including Space.
+  Disabled items stay reachable by arrows and typeahead.
+- Enter or Space activates an item, including a link. Commands close all menus before
+  `onClick` so a dialog can return focus to the trigger. Checkboxes and radios stay open.
+- Right opens a submenu on its first item, or a menu in a vertical Toolbar or Menubar.
+  Left closes a submenu and refocuses its trigger. Reverse these keys in RTL.
+- Escape closes one level. Tab and Shift+Tab close all levels. Focus returns to the
+  trigger without scrolling, then Tab moves on. An outside control you click keeps focus.
+- Press the trigger with the mouse to open. Release on an item to run it or outside to
+  close. Pointer opening focuses the popup until a key or hover highlights an item.
+  Leaving the items clears the highlight.
+- Hover a submenu trigger for 100 ms to open it. Crossing other items toward the submenu
+  keeps it open. Clicking the parent closes its submenus. A main-button click outside
+  closes everything. Right and middle clicks and a second finger leave it open.
 
 ## Without JavaScript, and the client script
 
-The trigger opens the popup with `popovertarget`, and Escape or a click outside closes it: a menu
-in a server-rendered page opens before any script loads, and with none. Tab then moves through the
-items in order, and links work; commands, which run JavaScript, need it anyway. Escape in a
-submenu closes it, but the browser leaves focus on the page rather than on the submenu's trigger:
-Tab starts over from the top (the script returns focus to the trigger). `open`, `onOpenChange` and
-the `bind:` props need the component to run in the browser, in an island.
-
-The keyboard contract comes from a small script: a page that renders a `Menu` loads it once, with
-the dismissal and placement modules it shares with Popover and Combobox without
-the Lumiose runtime, and an island loads the same modules. It upgrades every menu on the page in place, and adds what the native popover lacks: focus on
-open and its return on close, the arrows, Home, End and typeahead, Escape one level at a time, Tab,
-submenus, checkbox and radio items, disabled items, `data-highlighted`, and the pointer behaviour
-above. It also takes over dismissal, with the model Menu shares with [Popover](popover.md) and
-[Combobox](combobox.md): the popup becomes a manual popover when the script opens it, and the
-script closes it on a click outside (main button only), on Escape, on a close request such as the
-Android back gesture, and when another popup opens outside it. Until it loads (or without JavaScript) the menu behaves as a
-native `popover="auto"` of buttons, which any click outside closes.
-
-Scripts and other frameworks can drive the menu's element too: its `open` property and its
-`openchange` and `checkedchange` events are in [How it works](how-it-works.md#lu-menu).
+`popovertarget` opens the menu. Escape and any outside click close it. Tab visits
+each item and links work. Escape inside a submenu leaves focus on the page, so Tab
+starts over from the top. Commands need JavaScript. Use `open`, `onOpenChange`,
+`bind:open`, `bind:checked` and `bind:value` in an island.
 
 > **Script:** 5.23 kB Brotli.
+> The [menu element](how-it-works.md#lu-menu) adds focus, keys, pointer handling,
+> selection and dismissal once per page without the Lumiose runtime, also in islands.
 
 > **Browser support:**
 >
@@ -8677,12 +8581,12 @@ Scripts and other frameworks can drive the menu's element too: its `open` proper
 
 ### Menu.Root
 
-| Prop           | Type                      | Default |                                                                                                                                              |
-| -------------- | ------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `open`         | `boolean`                 |         | Opens or closes the menu when it changes, in the browser. Server HTML always starts closed: a popover opens only from its trigger or script. |
-| `onOpenChange` | `(open: boolean) => void` |         | Called after the menu opens or closes, whatever did it: the trigger, a key, a click outside, an item that ran, `open`.                       |
-| `bind:open`    | `Signal<boolean>`         |         | Stands in for `open` and `onOpenChange`: the signal opens and closes the menu, and follows it.                                               |
-| `loopFocus`    | `boolean`                 | `true`  | Arrow keys wrap from the last item to the first and back; set `false` to stop at the ends.                                                   |
+| Prop           | Type                      | Default |                                                              |
+| -------------- | ------------------------- | ------- | ------------------------------------------------------------ |
+| `open`         | `boolean`                 |         | Controls the menu in the browser. Server HTML starts closed. |
+| `onOpenChange` | `(open: boolean) => void` |         | Runs after any open or close, including changes to `open`.   |
+| `bind:open`    | `Signal<boolean>`         |         | Combines `open` and `onOpenChange`.                          |
+| `loopFocus`    | `boolean`                 | `true`  | Wraps arrows at either end.                                  |
 
 Without `open`, `onOpenChange` or `bind:open` the menu keeps its own state. A menu opened from the
 server HTML before its island hydrated stays open, and `onOpenChange(true)` tells the signal.
@@ -8694,25 +8598,25 @@ server HTML before its island hydrated stays open, and `onOpenChange(true)` tell
 | ------------- | -------------------------------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------- |
 | `side`        | `"top" \| "bottom" \| "left" \| "right" \| "inline-start" \| "inline-end"` | `"bottom"`, `"inline-end"` in a submenu | The trigger's side the popup goes on. It flips when it does not fit. |
 | `align`       | `"start" \| "center" \| "end"`                                             | `"start"`                               | How the popup aligns with the trigger along that side.               |
-| `sideOffset`  | `number`                                                                   |                                         | The gap between the trigger and the popup, in CSS pixels.            |
-| `alignOffset` | `number`                                                                   |                                         | A shift along the side, away from the aligned edge, in CSS pixels.   |
+| `sideOffset`  | `number`                                                                   |                                         | Gap from the trigger in CSS pixels.                                  |
+| `alignOffset` | `number`                                                                   |                                         | Shift away from the aligned edge in CSS pixels.                      |
 
 ### Menu.Item
 
-| Prop           | Type                          | Default |                                                                                                             |
-| -------------- | ----------------------------- | ------- | ----------------------------------------------------------------------------------------------------------- |
-| `onClick`      | `(event: MouseEvent) => void` |         | Runs the command, on a click, Enter or Space. The menu has closed and focus is back on the trigger by then. |
-| `disabled`     | `boolean`                     | `false` | Unavailable (`aria-disabled`): the arrows and typeahead still reach it, but it does not run.                |
-| `label`        | `string`                      |         | The text typeahead matches, when the item's text content is not it.                                         |
-| `closeOnClick` | `boolean`                     | `true`  | Whether running the item closes the menu.                                                                   |
+| Prop           | Type                          | Default |                                                                                              |
+| -------------- | ----------------------------- | ------- | -------------------------------------------------------------------------------------------- |
+| `onClick`      | `(event: MouseEvent) => void` |         | Runs on click, Enter or Space after closing and restoring focus by default.                  |
+| `disabled`     | `boolean`                     | `false` | Unavailable (`aria-disabled`): the arrows and typeahead still reach it, but it does not run. |
+| `label`        | `string`                      |         | Overrides the item text for typeahead.                                                       |
+| `closeOnClick` | `boolean`                     | `true`  | Whether running the item closes the menu.                                                    |
 
 ### Menu.LinkItem
 
-| Prop           | Type      | Default |                                                                                                                                                                              |
-| -------------- | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `href`         | `string`  |         | Where the link goes. A Ctrl, Cmd or Shift click, or a link with `download`, leaves the menu open.                                                                            |
-| `label`        | `string`  |         | The text typeahead matches.                                                                                                                                                  |
-| `closeOnClick` | `boolean` | `true`  | Whether following the link closes the menu. Base UI keeps it open by default; here it closes, like the other items, since a layout's menu outlives a client-side navigation. |
+| Prop           | Type      | Default |                                                                                                   |
+| -------------- | --------- | ------- | ------------------------------------------------------------------------------------------------- |
+| `href`         | `string`  |         | Where the link goes. A Ctrl, Cmd or Shift click, or a link with `download`, leaves the menu open. |
+| `label`        | `string`  |         | Text for typeahead.                                                                               |
+| `closeOnClick` | `boolean` | `true`  | Closes on navigation because layout menus survive client navigation. Base UI defaults to open.    |
 
 ### Menu.CheckboxItem
 
@@ -8721,19 +8625,19 @@ server HTML before its island hydrated stays open, and `onOpenChange(true)` tell
 | `checked`         | `boolean`                    |         | Checks or unchecks the item when it changes. Pair it with `onCheckedChange`. |
 | `defaultChecked`  | `boolean`                    | `false` | Whether it starts checked when `checked` is left out.                        |
 | `onCheckedChange` | `(checked: boolean) => void` |         | Called after a click, Enter or Space checks or unchecks it.                  |
-| `bind:checked`    | `Signal<boolean>`            |         | Stands in for `checked` and `onCheckedChange`.                               |
+| `bind:checked`    | `Signal<boolean>`            |         | Combines `checked` and `onCheckedChange`.                                    |
 | `disabled`        | `boolean`                    | `false` | Unavailable: it can be highlighted, but it does not toggle.                  |
-| `label`           | `string`                     |         | The text typeahead matches.                                                  |
+| `label`           | `string`                     |         | Text for typeahead.                                                          |
 | `closeOnClick`    | `boolean`                    | `false` | Whether toggling it closes the menu.                                         |
 
 ### Menu.RadioGroup
 
-| Prop            | Type                      | Default |                                                                                        |
-| --------------- | ------------------------- | ------- | -------------------------------------------------------------------------------------- |
-| `value`         | `string`                  |         | Checks the radio item with this `value` when it changes. Pair it with `onValueChange`. |
-| `defaultValue`  | `string`                  |         | The radio item checked at first when `value` is left out.                              |
-| `onValueChange` | `(value: string) => void` |         | Called with the `value` of the radio item a click, Enter or Space checks.              |
-| `bind:value`    | `Signal<string>`          |         | Stands in for `value` and `onValueChange`.                                             |
+| Prop            | Type                      | Default |                                                           |
+| --------------- | ------------------------- | ------- | --------------------------------------------------------- |
+| `value`         | `string`                  |         | Checks the matching item. Pair with `onValueChange`.      |
+| `defaultValue`  | `string`                  |         | The radio item checked at first when `value` is left out. |
+| `onValueChange` | `(value: string) => void` |         | Reports the item checked by click, Enter or Space.        |
+| `bind:value`    | `Signal<string>`          |         | Combines `value` and `onValueChange`.                     |
 
 ### Menu.RadioItem
 
@@ -8741,7 +8645,7 @@ server HTML before its island hydrated stays open, and `onOpenChange(true)` tell
 | -------------- | --------- | ------- | ---------------------------------------------------------- |
 | `value`        | `string`  |         | Required: the value its group takes when it is checked.    |
 | `disabled`     | `boolean` | `false` | Unavailable: it can be highlighted, but it is not checked. |
-| `label`        | `string`  |         | The text typeahead matches.                                |
+| `label`        | `string`  |         | Text for typeahead.                                        |
 | `closeOnClick` | `boolean` | `false` | Whether checking it closes the menu.                       |
 
 ### Menu.SubmenuTrigger
@@ -8753,52 +8657,50 @@ server HTML before its island hydrated stays open, and `onOpenChange(true)` tell
 
 ### The other parts
 
-Each part takes the props of the element it renders (`class`, `style`, `aria-*`, `data-*`, event
-handlers, `ref`) and passes them through. Your props override the defaults (`type`, `tabindex`,
-`aria-labelledby`, `data-side`, `data-align`). A `Trigger`'s, `SubmenuTrigger`'s or
-`GroupLabel`'s `id` names it, and the popup or group points at it; the `Popup` keeps its own `id`,
-which the trigger points at (see [Ids](README.md#ids)); the roles, `popovertarget` and the anchor
-stay the parts' own. Your `style` is kept, after the anchor's.
+Native props pass through, including `class`, `style`, `aria-*`, `data-*`, events and `ref`.
+Override `type`, `tabindex`, `aria-labelledby`, `data-side` or `data-align`. Your styles
+follow the anchor. Parts keep their roles, anchor, `popovertarget` and [id links](README.md#ids)
+between triggers and popups and between labels and groups.
 
-- **`Trigger`**: `aria-expanded` is left to the browser in server HTML, where `popovertarget`
-  implies it, and set by the script once it runs. Disable it with the native `disabled`.
-- **`Group`** and **`RadioGroup`**: `aria-labelledby` points at their `GroupLabel` while one
-  renders; without one, give the group an `aria-label`.
-- **`Separator`**: a horizontal rule between items; `aria-orientation` passes through.
+- `Trigger` accepts `disabled`. The browser infers `aria-expanded` until the script sets it.
+- `Group` and `RadioGroup` use `aria-labelledby` while `GroupLabel` renders.
+  Otherwise provide `aria-label`.
+- `Separator` accepts `aria-orientation` and defaults to horizontal.
 
-**Differences from Base UI's Menu.** No `Portal`, `Positioner`, `Backdrop`, or `Arrow`: the top
-layer and anchor positioning replace them, and the placement props go on `Popup`. The menu is not
-modal: the page keeps scrolling (the popup follows its trigger), and a press outside closes the
-menu and reaches what it lands on. Items render buttons, so they run with Enter and Space without
-the script. There are no indicator parts: style `[aria-checked="true"]`. Submenus open on hover
-after 100 ms, which no prop changes, and the root trigger does not open on hover. No `modal`,
-`openOnHover`, `closeParentOnClick`, detached trigger `handle`/`payload`, `actionsRef`, or `render`
-props (`loopFocus` is supported on `Menu.Root` and `Menu.SubmenuRoot`).
+**Differences from Base UI's Menu.** The top layer and CSS anchors replace `Portal`,
+`Positioner`, `Backdrop` and `Arrow`. Set placement on `Popup`. Pages scroll under open
+menus, popups follow their triggers and outside presses reach the page. Native buttons
+respond to Enter and Space without script. Use `[aria-checked="true"]` for indicators.
+Only submenus open on hover and the 100 ms delay is fixed. No `modal`, `openOnHover`,
+`closeParentOnClick`, detached `handle` or `payload`, `actionsRef` or `render`.
 
 <!-- source: menubar.md -->
 
 # Menubar
 
-> A bar of menus, such as an app's File, Edit and View, after Base UI's Menubar and the WAI-ARIA menubar pattern: `Menu.Root`s inside `<lu-menubar role="menubar">`, whose triggers are the bar's items. Menu's popups, items, submenus and dismissal; the bar is one tab stop, the arrow keys move between its items and between open menus, and once a menu is open, hovering another item opens its menu instead. It shares Menu's script; without JavaScript each trigger opens its menu.
+> Menubar groups application menus such as File, Edit and View into one tab stop. Use the arrow keys to switch menus.
 
 ## Examples
 
-An editor's menus in a server-rendered page, with no island, styled by the default theme:
+```sh
+npx lumiose ui add menubar
+```
 
 ```tsx check
-import { Menu, Menubar } from "@lumiose/ui";
+import { Menu } from "#/components/ui/menu.tsx";
+import { Menubar } from "#/components/ui/menubar.tsx";
 
 export function EditorMenus() {
   return (
-    <Menubar aria-label="Editor" class="lu-menubar">
+    <Menubar aria-label="Editor">
       <Menu.Root>
         <Menu.Trigger>File</Menu.Trigger>
-        <Menu.Popup class="lu-menu">
+        <Menu.Popup>
           <Menu.Item>New file</Menu.Item>
           <Menu.Item>Open…</Menu.Item>
           <Menu.SubmenuRoot>
             <Menu.SubmenuTrigger>Share</Menu.SubmenuTrigger>
-            <Menu.Popup class="lu-menu">
+            <Menu.Popup>
               <Menu.Item>Email</Menu.Item>
               <Menu.Item>Copy link</Menu.Item>
             </Menu.Popup>
@@ -8807,14 +8709,14 @@ export function EditorMenus() {
       </Menu.Root>
       <Menu.Root>
         <Menu.Trigger>Edit</Menu.Trigger>
-        <Menu.Popup class="lu-menu">
+        <Menu.Popup>
           <Menu.Item>Undo</Menu.Item>
           <Menu.Item>Redo</Menu.Item>
         </Menu.Popup>
       </Menu.Root>
       <Menu.Root>
         <Menu.Trigger>View</Menu.Trigger>
-        <Menu.Popup class="lu-menu">
+        <Menu.Popup>
           <Menu.RadioGroup defaultValue="100">
             <Menu.GroupLabel>Zoom</Menu.GroupLabel>
             <Menu.RadioItem value="75">75%</Menu.RadioItem>
@@ -8827,10 +8729,11 @@ export function EditorMenus() {
 }
 ```
 
-In an island, a checkbox item bound to a signal and an item that writes a status line:
+### Show save status and word wrap
 
 ```tsx check
-import { Menu, Menubar } from "@lumiose/ui";
+import { Menu } from "#/components/ui/menu.tsx";
+import { Menubar } from "#/components/ui/menubar.tsx";
 import { signal } from "lumiose";
 
 export function DocumentMenus() {
@@ -8838,16 +8741,16 @@ export function DocumentMenus() {
   const status = signal("Not saved yet");
   return (
     <>
-      <Menubar aria-label="Document" class="lu-menubar">
+      <Menubar aria-label="Document">
         <Menu.Root>
           <Menu.Trigger>File</Menu.Trigger>
-          <Menu.Popup class="lu-menu">
+          <Menu.Popup>
             <Menu.Item onClick={() => status.set("Saved")}>Save</Menu.Item>
           </Menu.Popup>
         </Menu.Root>
         <Menu.Root>
           <Menu.Trigger>Edit</Menu.Trigger>
-          <Menu.Popup class="lu-menu">
+          <Menu.Popup>
             <Menu.CheckboxItem bind:checked={wrap}>Word wrap</Menu.CheckboxItem>
           </Menu.Popup>
         </Menu.Root>
@@ -8885,8 +8788,7 @@ export function DocumentMenus() {
 | `Menu.Trigger` inside it   | Menu's `<button popovertarget="…">`, with `role="menuitem"`: an item of the bar.                                      |
 | `Menu.Popup` and the items | As in [Menu](menu.md#anatomy).                                                                                        |
 
-A menubar's items are the triggers of its menus, each inside its `<lu-menu role="none">`, as in
-the APG example. Give the bar an `aria-label`.
+Give the bar an `aria-label`. Each `Menu.Trigger` is an item in the WAI-ARIA menubar pattern.
 
 ## Headless
 
@@ -8896,20 +8798,15 @@ import { Menu, Menubar } from "@lumiose/ui"; // or "@lumiose/ui/menu" and "@lumi
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
 The optional `@lumiose/ui/menubar.css` entry includes Menu's layout and the bar's row or column.
-For the optional default theme, see [Theming](theming.md).
 
-**With the default theme**, put `lu-menubar` on `Menubar` and `lu-menu` on each `Menu.Popup`: a
-bordered bar of the triggers, the one whose menu is open inverted (its focus indicator too), the
-others with a focus ring inside them.
+In `lu.core`, the bar is a flex row or a column when vertical. Style `class`,
+`[data-orientation]` and `[data-has-submenu-open]` on the bar. Use a class on `Menu.Trigger`
+or `[role="menubar"] > [role="none"] > [role="menuitem"]`. The open trigger has
+`[aria-expanded="true"]`.
 
-**With your own CSS**, style the bar through `class` and `[data-orientation]`, the items as
-`[role="menubar"] > [role="none"] > [role="menuitem"]` (or a `class` on each `Menu.Trigger`),
-with `[aria-expanded="true"]` for the open one, and
-`[data-has-submenu-open]` on the bar while a menu is open. The popups and items are
-[Menu's](menu.md#headless).
-
-`@lumiose/ui/menubar.css` holds Menu's rules and, in the `lu.core` layer, makes `Menubar` a
-flex row (a column when vertical); each `Menu.Root` adds no box.
+The [theme](themed-components.md#import-uicss) uses `lu-menubar` on `Menubar`
+and `lu-menu` on each [Menu.Popup](menu.md#headless). The bordered bar inverts
+the open trigger and gives the others an inset focus ring.
 
 ## Keyboard and focus
 
@@ -8929,17 +8826,12 @@ flex row (a column when vertical); each `Menu.Root` adds no box.
 
 ## Without JavaScript, and the client script
 
-Each trigger opens its menu through `popovertarget`, and the browser light-dismisses it: without
-JavaScript every trigger is a tab stop, and the menus open with Enter, Space or a click.
-
-A page that renders a `Menubar` loads Menu's script and its own, without the Lumiose runtime; an island loads the same modules. The menubar's script makes the bar one
-tab stop once the page has loaded, and adds the arrow keys between items and menus and the hover
-switching. Each menu stays Menu's: its keys, items, submenus and dismissal.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-menubar).
+Without the script, every trigger is a tab stop. Enter, Space or a click opens its menu through
+`popovertarget`. The browser handles outside clicks and Escape.
 
 > **Script:** 6.35 kB Brotli in total. Menubar adds 1.12 kB to Menu.
+> The [bar](how-it-works.md#lu-menubar) and Menu load once per page without the
+> Lumiose runtime, also in islands.
 
 > **Browser support:** As for [Menu](menu.md#without-javascript-and-the-client-script): popovers everywhere current, CSS anchor positioning in
 > Chrome and Edge 125, Firefox 147, Safari 26 (elsewhere the script places the popups).
@@ -9081,18 +8973,20 @@ no `Meter.Indicator`. Root has no `role`; the `<meter>` has it (`meter`).
 
 # Navigation Menu
 
-> A site's navigation whose items open panels of links, after Base UI's NavigationMenu and the WAI-ARIA disclosure navigation pattern: a `<nav>` landmark around a list, each trigger opening its content through `popovertarget` (a native popover placed under it by CSS anchor positioning), so the links work and the panels open on a click, one at a time, in server HTML with no JavaScript. A script adds hover intent, the arrow keys, closing when focus leaves and the direction a panel comes in from. `bind:value` (or `value` and `onValueChange`) keeps the open item in a signal.
+> Navigation Menu groups site links into panels. Visitors can open one panel at a time by clicking, hovering or using the keyboard.
 
 ## Examples
 
-A site's main navigation in a server-rendered page, with no island, styled by the default theme:
+```sh
+npx lumiose ui add navigation-menu
+```
 
 ```tsx check
-import { NavigationMenu } from "@lumiose/ui";
+import { NavigationMenu } from "#/components/ui/navigation-menu.tsx";
 
 export function MainNavigation() {
   return (
-    <NavigationMenu.Root aria-label="Main" class="lu-navigation-menu">
+    <NavigationMenu.Root aria-label="Main">
       <NavigationMenu.List>
         <NavigationMenu.Item>
           <NavigationMenu.Trigger>
@@ -9135,17 +9029,17 @@ export function MainNavigation() {
 }
 ```
 
-In an island, the open item in a signal:
+### Track the open panel in an island
 
 ```tsx check
-import { NavigationMenu } from "@lumiose/ui";
+import { NavigationMenu } from "#/components/ui/navigation-menu.tsx";
 import { signal } from "lumiose";
 
 export function SiteNavigation() {
   const open = signal<string | null>(null);
   return (
     <>
-      <NavigationMenu.Root aria-label="Site" bind:value={open} class="lu-navigation-menu">
+      <NavigationMenu.Root aria-label="Site" bind:value={open}>
         <NavigationMenu.List>
           <NavigationMenu.Item value="docs">
             <NavigationMenu.Trigger>Docs</NavigationMenu.Trigger>
@@ -9209,16 +9103,17 @@ import { NavigationMenu } from "@lumiose/ui"; // or "@lumiose/ui/navigation-menu
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
 The optional `@lumiose/ui/navigation-menu.css` entry places each content next to its trigger.
-For the optional default theme, see [Theming](theming.md).
 
-**With the default theme**, put `lu-navigation-menu` on `Root`: the list in a row (a column when
-vertical), the triggers and links as 36px targets, the current page underlined (with a small square in
-`--lu-accent` before it, a decoration), an open trigger filled with its icon turned, and each content a surface of links (the hovered or focused one inverted) that fades and slides in.
+The `lu.core` rules share [Popover’s](popover.md#headless) and Menu’s CSS anchor placement
+and flips. Style `class`, `[aria-expanded="true"]` on triggers, `[aria-current="page"]` and
+`[data-active]` on links, and `:popover-open`, `[data-side]` and `[data-align]` on panels.
+`[data-activation-direction]` gives the new trigger’s position relative to the previous
+one (`left`, `right`, `up`, `down`). It’s absent on first open.
 
-**With your own CSS**, style the parts through `class`, the triggers' `[aria-expanded="true"]`,
-links' `[aria-current="page"]`, and the contents' `:popover-open`, `[data-side]` and
-`[data-activation-direction]` (`left`, `right`, `up` or `down`: where the content's trigger is from
-the trigger of the content that was open before; absent when none was):
+The [theme](themed-components.md#import-uicss) uses `lu-navigation-menu` on `Root`.
+Triggers and links form a row or vertical column of 36px targets. The current page
+has an underline and a decorative `--lu-accent` square. Open triggers fill and their
+icons turn. Panels fade and slide in. Links invert on hover or focus.
 
 ```css
 .panel {
@@ -9238,49 +9133,32 @@ the trigger of the content that was open before; absent when none was):
 }
 ```
 
-`@lumiose/ui/navigation-menu.css`, in the `lu.core` layer, holds the shared placement rules that put
-each content next to its trigger, with the same flips as Popover and Menu, and gives
-the element around `Root`'s `<nav>` no box.
-
 ## Keyboard and focus
 
-| Key                     | Does                                                                                                        |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Tab, Shift+Tab          | Every trigger and link is a tab stop; from an open trigger, Tab goes into its content.                      |
-| Enter, Space            | On a trigger: opens or closes its content.                                                                  |
-| Arrow Right, Arrow Left | Between the top-level triggers and links (Down and Up when vertical; swapped right to left).                |
-| Home, End               | The first or last top-level trigger or link.                                                                |
-| Arrow Down              | On a trigger: opens its content on its first link (Arrow Right when vertical). In a content: the next link. |
-| Arrow Up                | In a content: the previous link.                                                                            |
-| Escape                  | Closes the open content and returns to its trigger.                                                         |
+Follow the WAI-ARIA disclosure navigation pattern. Links keep their native roles and behaviour.
 
-- **The pointer**: resting on a trigger opens its content after `delay`, at once while another one
-  is open; leaving the item closes it after `closeDelay`, unless a click kept it open. On the way
-  from a trigger to its open content, another trigger the pointer crosses waits 300ms before it
-  takes over, so a diagonal path into a wide panel keeps it. A click toggles a content; a click
-  outside closes it, but not a right-click or a press in a toast.
-- **Focus** leaving an open item for elsewhere on the page closes its content. It is a navigation
-  landmark, not a menu: links keep their roles and the browser's link behaviour.
+- Tab and Shift+Tab visit each trigger and link. Tab from an open trigger enters its panel.
+  Moving focus outside the item closes the panel.
+- Enter, Space or a click toggles the panel. Escape closes it and refocuses its trigger.
+- Right and Left move between top-level items (reversed in RTL). Use Down and Up
+  when vertical. Home and End go to the first and last items.
+- Down on a trigger opens on its first link (Right when vertical).
+  Down and Up move between panel links.
+- Hover waits for `delay` unless another panel is open. Crossing another trigger on
+  the way to a panel gives you 300 ms to reach it. Leaving starts `closeDelay`
+  unless a click pinned the panel.
+- A main-button press outside or opening another layer closes the panel.
+  Right-clicks and presses in a toast leave it open.
 
 ## Without JavaScript, and the client script
 
-The `<nav>`, its links and the triggers are HTML: each trigger opens its content with
-`popovertarget`, one at a time (an auto popover closes the others), and Escape or a click outside
-closes it. `value`, `onValueChange` and `bind:value` need the component to run in an island.
-
-A page that renders a `NavigationMenu` loads its script, with the dismissal and placement modules
-it shares with Menu and Popover without the Lumiose runtime; an island loads the
-same modules. The script
-takes over the trigger's click (so a click keeps a content opened by hover open), opens contents on
-hover, adds the arrow keys, closes a content when focus leaves its item, dismisses contents as Menu
-and Popover do (a press of the main button outside, an Escape, another layer opening), keeps
-`aria-expanded` and `data-activation-direction` current, and places the contents where CSS anchor
-positioning is missing.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-navigation-menu).
+Links work and each trigger opens its content with `popovertarget`.
+The native auto popover closes the others.
+Escape or an outside click dismisses it. `value`, `onValueChange` and `bind:value` need an island.
 
 > **Script:** 4.75 kB Brotli.
+> The [navigation element](how-it-works.md#lu-navigation-menu) adds hover, arrow keys and
+> focus dismissal once per page without the Lumiose runtime, also in islands.
 
 > **Browser support:**
 >
@@ -9304,7 +9182,7 @@ frameworks: [How it works](how-it-works.md#lu-navigation-menu).
 | `value`         | `string \| null`                  |                | The `value` of the item whose content is open, or `null`; opens or closes them when it changes, in the browser.     |
 | `defaultValue`  | `string \| null`                  | `null`         | The item open at first, in the browser, when `value` is left out.                                                   |
 | `onValueChange` | `(value: string \| null) => void` |                | Called after a content opens (its item's `value`) or the open one closes (`null`), whatever did it.                 |
-| `bind:value`    | `Signal<string \| null>`          |                | Stands in for `value` and `onValueChange`.                                                                          |
+| `bind:value`    | `Signal<string \| null>`          |                | Combines `value` and `onValueChange`.                                                                               |
 | `delay`         | `number`                          | `50`           | How long the pointer rests on a trigger before its content opens, in milliseconds.                                  |
 | `closeDelay`    | `number`                          | `50`           | How long after the pointer leaves an item its content closes, in milliseconds (300 while it heads for the content). |
 | `orientation`   | `"horizontal" \| "vertical"`      | `"horizontal"` | Which way the items run: vertical moves with Arrow Up and Down and places contents at the inline end.               |
@@ -10194,22 +10072,26 @@ eye/eye-off SVG masks, or pass children (text or a custom icon) to replace them.
 
 # Popover
 
-> A popup anchored to its trigger: a native `popover` opened and closed by the trigger's `popovertarget`, placed with CSS anchor positioning, so it works in server HTML with no JavaScript. A script moves focus into it and back, dismisses it as Base UI does (not on a right-click), keeps `aria-expanded` current and places it in browsers with missing or partial anchor positioning. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands. A trigger can open it on hover (`openOnHover`), and a `modal` popover is a modal `<dialog>` that makes the page behind it inert.
+> Popover opens a panel next to a button and keeps the rest of the page usable. Set `modal` to keep interaction inside the panel.
 
 ## Examples
 
+```sh
+npx lumiose ui add popover
+```
+
 ```tsx check
-import { Popover } from "@lumiose/ui";
+import { Popover } from "#/components/ui/popover.tsx";
 
 export function Notifications() {
   return (
     <Popover.Root>
-      <Popover.Trigger class="lu-button">Notifications</Popover.Trigger>
-      <Popover.Popup class="lu-popover" align="start">
+      <Popover.Trigger>Notifications</Popover.Trigger>
+      <Popover.Popup align="start">
         <Popover.Title>Notifications</Popover.Title>
         <Popover.Description>You are all caught up.</Popover.Description>
         <footer role="none">
-          <Popover.Close class="lu-button">Close</Popover.Close>
+          <Popover.Close>Close</Popover.Close>
         </footer>
       </Popover.Popup>
     </Popover.Root>
@@ -10217,12 +10099,14 @@ export function Notifications() {
 }
 ```
 
-In an island, bound to a signal: `bind:open={open}` is short for `open={open()}` plus
-`onOpenChange={(next) => open.set(next)}`. A popover opened by the signal still anchors to its
-trigger and treats it as its invoker.
+### Follow the open state
+
+In an island, `bind:open={open}` combines `open={open()}` and
+`onOpenChange={(next) => open.set(next)}`. Opening from a signal still uses the
+trigger as the anchor and invoker.
 
 ```tsx check
-import { Popover } from "@lumiose/ui";
+import { Popover } from "#/components/ui/popover.tsx";
 import { signal } from "lumiose";
 
 export function Filters() {
@@ -10230,8 +10114,8 @@ export function Filters() {
   return (
     <>
       <Popover.Root bind:open={open}>
-        <Popover.Trigger class="lu-button">Filters</Popover.Trigger>
-        <Popover.Popup class="lu-popover" side="right" sideOffset={8}>
+        <Popover.Trigger>Filters</Popover.Trigger>
+        <Popover.Popup side="right" sideOffset={8}>
           <Popover.Title>Filters</Popover.Title>
         </Popover.Popup>
       </Popover.Root>
@@ -10241,36 +10125,48 @@ export function Filters() {
 }
 ```
 
-A profile card that opens on hover, and a modal popover with a form:
+### Open a profile on hover
 
 ```tsx check
-import { Popover } from "@lumiose/ui";
+import { Popover } from "#/components/ui/popover.tsx";
 
-export function HoverAndModal() {
+export function HoverProfile() {
   return (
-    <>
-      <Popover.Root>
-        <Popover.Trigger class="lu-button" openOnHover delay={200}>
-          Ada Lovelace
-        </Popover.Trigger>
-        <Popover.Popup class="lu-popover" sideOffset={8}>
-          <Popover.Title>Ada Lovelace</Popover.Title>
-          <Popover.Description>Wrote the first published program.</Popover.Description>
-        </Popover.Popup>
-      </Popover.Root>
-      <Popover.Root modal>
-        <Popover.Trigger class="lu-button">Rename</Popover.Trigger>
-        <Popover.Popup class="lu-popover" align="start" sideOffset={8}>
-          <Popover.Title>Rename the file</Popover.Title>
-          <label>
-            Name <input class="lu-input" value="report.pdf" />
-          </label>
-          <footer role="none">
-            <Popover.Close class="lu-button">Done</Popover.Close>
-          </footer>
-        </Popover.Popup>
-      </Popover.Root>
-    </>
+    <Popover.Root>
+      <Popover.Trigger openOnHover delay={200}>
+        Ada Lovelace
+      </Popover.Trigger>
+      <Popover.Popup sideOffset={8}>
+        <Popover.Title>Ada Lovelace</Popover.Title>
+        <Popover.Description>Wrote the first published program.</Popover.Description>
+      </Popover.Popup>
+    </Popover.Root>
+  );
+}
+```
+
+### Edit a name in a modal popover
+
+Add the text field with `npx lumiose ui add input`.
+
+```tsx check
+import { Popover } from "#/components/ui/popover.tsx";
+import { Input } from "#/components/ui/input.tsx";
+
+export function RenameFile() {
+  return (
+    <Popover.Root modal>
+      <Popover.Trigger>Rename</Popover.Trigger>
+      <Popover.Popup align="start" sideOffset={8}>
+        <Popover.Title>Rename the file</Popover.Title>
+        <label>
+          Name <Input value="report.pdf" />
+        </label>
+        <footer role="none">
+          <Popover.Close variant="primary">Done</Popover.Close>
+        </footer>
+      </Popover.Popup>
+    </Popover.Root>
   );
 }
 ```
@@ -10301,9 +10197,7 @@ With `modal`, the `Trigger` is a `<button command="show-modal" commandfor="…">
 `<dialog closedby="any" data-side="…" data-align="…">` and the `Close` a
 `<button command="close" commandfor="…">`.
 
-The popup is a non-modal dialog, as in Base UI: the page around it stays usable (unless `modal`). A popover may
-contain another `Popover.Root`: the inner popup opens on top, and closing the outer one closes
-both.
+As in Base UI the dialog is non-modal by default. A nested `Popover.Root` opens on top.
 
 ## Headless
 
@@ -10313,17 +10207,18 @@ import { Popover } from "@lumiose/ui"; // or "@lumiose/ui/popover"
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
 The optional `@lumiose/ui/popover.css` entry places the popup next to its trigger.
-For the optional default theme, see [Theming](theming.md).
 
-**With the default theme**, put `lu-popover` on `Popup`: a surface with the title, the
-description and a `<footer role="none">` styled, a 4px gap to the trigger, and a fade. Its colours come from the
-theme's `--lu-` properties ([UI components](README.md#the-default-theme)).
+It shares Tooltip’s `lu.core` rules for CSS anchor positioning, flips and
+`position-visibility: anchors-visible`.
 
-**With your own CSS**, style the popup through `class` and its state: `:popover-open` (`[open]`
-for a modal popover, whose `::backdrop` is transparent until you style it),
-`[data-side]` and `[data-align]` (the requested placement; a flip does not change them), and the
-trigger through `[aria-expanded]`. Two custom properties set the offsets, and the props override
-them: `--lu-side-offset` and `--lu-align-offset`.
+Style `class`, `:popover-open` (modal `[open]`), `[aria-expanded]` on the trigger and
+`::backdrop` (transparent by default for modals). A flip preserves the requested
+`data-side` and `data-align`. Use `[data-side]` and `[data-align]` for styling. Props override `--lu-side-offset` and
+`--lu-align-offset`.
+
+The [theme](themed-components.md#import-uicss) uses `lu-popover` on `Popup` for a 4px gap,
+a fade and `--lu-` colours. It styles the title, description and `<footer role="none">`.
+`Trigger` and `Close` use `lu-button` with optional `variant="primary"` or `"destructive"`.
 
 ```css
 .popover {
@@ -10335,72 +10230,37 @@ them: `--lu-side-offset` and `--lu-align-offset`.
 }
 ```
 
-`@lumiose/ui/popover.css` holds the placement, in the `lu.core` layer: for each `data-side` and
-`data-align`, the CSS anchor positioning that puts the popup next to its trigger, with flips and
-`position-visibility: anchors-visible`. Tooltip shares it.
-
 ## Keyboard and focus
 
-| Key          | Does                                                                                                                                                                      |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Enter, Space | On the trigger: opens or closes the popover.                                                                                                                              |
-| Tab          | Moves through the popup, then on to the element after the trigger. When the trigger is the last element, focus leaves the popup.                                          |
-| Shift+Tab    | From the start of the popup, back to the trigger. The popover stays open.                                                                                                 |
-| Escape       | Closes the popover on top. With nested popovers, or a popover in a dialog, one Escape closes one layer. An Escape that ends an input method's composition closes nothing. |
-
-- **On open**, focus moves to the popup's first tab stop (the checked radio of a group, not an
-  item a roving widget takes out of the order), or to the popup itself when it has none. Opened by touch, the popup focuses itself, so no virtual keyboard opens.
-- **On close**, focus returns to the trigger without scrolling, unless a click outside landed on
-  another control, which keeps it. Escape and the close buttons return it too.
-- **Tab past the popup** closes it, so it never covers the control that takes focus; Shift+Tab
-  back to its trigger keeps it open, and so does focus moving into a toast.
-- **Closing it**, whatever closed it (a bound `open` set to false), closes the popovers, menus and
-  dialogs open inside it.
-- **A click outside** closes the popover; a right-click or a second finger does not. A press inside a nested popover does not close its
-  parent, and opening another popover closes the first.
-- Popovers opened from a dialog belong inside its `Popup`: everything outside a modal dialog is
-  inert.
-- **Opened on hover**, the popover leaves focus where it is, and closing it moves none (unless
-  focus had gone into it); it stays open while the pointer is on the trigger or the popup, and
-  Escape closes it without moving the pointer (WCAG 1.4.13).
-- **A modal popover** keeps Tab inside it (the page behind it is inert), and Escape, a press
-  outside or a close button closes it; focus returns to the trigger.
-- **`modal="trap-focus"`** keeps Tab and Shift+Tab going around the popup's tab stops (a radio
-  group is one stop, as a roving toolbar is), and nothing else: the page scrolls, and a press
-  outside lands where it is pressed (and closes the popover).
+- Enter or Space toggles the popup. Focus moves to the first tab stop, respecting
+  checked radios and roving focus. The popup itself takes focus on touch or when it has no tab stops.
+- Tab past the popup closes it and moves on from the trigger, even if it comes last.
+  Shift+Tab back to the trigger or moving into a toast keeps it open.
+- Escape closes one layer, even inside a dialog, unless it ends input composition.
+  A main-button press outside or opening an unrelated popover closes it too.
+  Right-clicks, second touches and presses in nested popovers leave it open.
+- Closing by any means closes nested popovers, menus and dialogs. Focus returns to
+  the trigger without scrolling unless another control received the outside click.
+- Hover leaves focus alone, including on close unless focus entered the popup.
+  Escape works with the pointer still on the popup (WCAG 1.4.13).
+- `modal` keeps Tab and Shift+Tab inside. Put popovers inside a modal dialog’s `Popup`
+  since everything outside is inert. `modal="trap-focus"` only loops focus. A radio
+  group or roving toolbar counts as one stop. Scrolling and outside presses still
+  reach the page, and an outside press closes the popup.
 
 ## Without JavaScript, and the client script
 
-The trigger, the close buttons, Escape, the click outside and the placement are HTML and CSS
-features: a popover in a server-rendered page works before any script loads, and with none. So
-does a modal popover, through invoker commands and `closedby` (where a browser lacks them,
-[Dialog](dialog.md)'s script, which a modal popover loads, stands in). Opening on hover needs the
-scripts.
-`open`, `onOpenChange` and `bind:open` need the component to run in an island.
+Native buttons, Escape, any outside press and CSS placement work in server HTML.
+Modals use invoker commands and `closedby` with [Dialog’s fallback](how-it-works.md#native-dialogs).
+`open`, `onOpenChange` and `bind:open` need an island.
 
-A page that renders a `Popover` loads its script once, with the dismissal and placement modules it
-shares with Menu, Combobox and Tooltip without the Lumiose runtime. A trigger
-with `openOnHover` adds the hover timing it shares with
-[Preview Card](preview-card.md); a page without one goes without it. An island loads the same
-modules. The scripts cover every Popover on the page:
-
-- focus on open (the first focusable element, or the popup) and its return on close;
-- dismissal, shared with [Menu](menu.md) and [Combobox](combobox.md): a trigger's click makes the
-  popup a manual popover, which the script closes on a click outside (main button only, so a
-  right-click or a second finger does not close it, as in Base UI), on Escape and other close
-  requests (the Android back gesture), and when another popover opens outside it. Until the
-  script loads, the browser's light dismiss closes it on any press outside;
-- `aria-expanded` on the triggers;
-- placement in browsers with missing or partial CSS anchor positioning, accounting for CSS `zoom`
-  on the popup and its ancestors and updating on scroll and resize;
-- opening on hover: the delays, the grace and the safe triangle to cross the gap to the popup,
-  and keeping it open after a click on the trigger;
-- `modal="trap-focus"`'s Tab loop.
-
-No `Backdrop` part: an open popover is in the top layer, so `.lu-popover::backdrop` (or a modal
-popover's `dialog::backdrop`) styles the layer under it, without an element of its own.
+The script handles focus, `aria-expanded` and manual dismissal, including Android’s back
+gesture. Menu, Combobox and Tooltip share dismissal or placement code. Fallback placement
+accounts for CSS `zoom` on the popup and ancestors and updates on scroll and resize.
+Opening on hover needs JavaScript. Only `openOnHover` loads [Preview Card’s](preview-card.md) hover timing.
 
 > **Script:** 3.97 kB Brotli. `openOnHover` adds 0.96 kB.
+> The modules load once per page without the Lumiose runtime, also in islands.
 
 > **Browser support:**
 >
@@ -10425,9 +10285,9 @@ popover's `dialog::backdrop`) styles the layer under it, without an element of i
 
 | Prop           | Type                      | Default |                                                                                                                                                                      |
 | -------------- | ------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `open`         | `boolean`                 |         | Opens or closes the popover when it changes, in the browser. Server HTML always starts closed: a popover opens only from its trigger or script.                      |
-| `onOpenChange` | `(open: boolean) => void` |         | Called after the popover opens or closes, whatever did it: the trigger, a close button, Escape, a click outside, another popover or `open`.                          |
-| `bind:open`    | `Signal<boolean>`         |         | Stands in for `open` and `onOpenChange`.                                                                                                                             |
+| `open`         | `boolean`                 |         | Controls the popover in the browser. Server HTML starts closed.                                                                                                      |
+| `onOpenChange` | `(open: boolean) => void` |         | Runs after any open or close, including changes to `open`.                                                                                                           |
+| `bind:open`    | `Signal<boolean>`         |         | Combines `open` and `onOpenChange`.                                                                                                                                  |
 | `modal`        | `boolean \| "trap-focus"` | `false` | A modal popover: the page behind it is inert and does not scroll, focus stays inside, and a press outside or Escape closes it. `"trap-focus"` only keeps Tab inside. |
 
 ### Popover.Trigger
@@ -10438,11 +10298,10 @@ popover's `dialog::backdrop`) styles the layer under it, without an element of i
 | `delay`       | `number`  | `300`   | With `openOnHover`: how long the pointer rests on the trigger before the popover opens, in ms.                                                           |
 | `closeDelay`  | `number`  | `0`     | With `openOnHover`: how long the popover stays open after the pointer leaves, in ms (at least 100 ms to cross the gap to the popup).                     |
 
-A hover opens the popover without moving focus, and a click on the trigger then keeps it open
-until it is dismissed. Touch and the keyboard open it with a click (a tap, Enter or Space), as
-without `openOnHover`. On the way from the trigger to the popup, the pointer may take its time:
-while it moves inside the triangle from where it left the trigger to the popup's near side (Base
-UI's safe polygon), the popover waits; a stop or a turn away lets it close.
+Click after hovering to keep the popup open until dismissed. A tap, Enter or Space still
+opens it. The pointer can cross the gap at any speed inside the triangle between its
+exit point and the popup’s near edge (Base UI’s safe polygon). Stopping or turning
+away lets the popup close.
 
 ### Popover.Popup
 
@@ -10450,15 +10309,14 @@ UI's safe polygon), the popover waits; a stop or a turn away lets it close.
 | ------------- | -------------------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
 | `side`        | `"top" \| "bottom" \| "left" \| "right" \| "inline-start" \| "inline-end"` | `"bottom"` | The trigger's side the popup goes on. `inline-start` and `inline-end` follow `dir`.            |
 | `align`       | `"start" \| "center" \| "end"`                                             | `"center"` | How the popup lines up with the trigger along that side.                                       |
-| `sideOffset`  | `number`                                                                   | `0`        | The gap between the trigger and the popup, in CSS pixels.                                      |
+| `sideOffset`  | `number`                                                                   | `0`        | Gap from the trigger in CSS pixels.                                                            |
 | `alignOffset` | `number`                                                                   | `0`        | A shift along the side, in CSS pixels: away from the aligned edge, or right/down when centred. |
 
-The popup flips to the opposite side when it does not fit, and goes below (or above) the trigger
-when a `left` or `right` popup fits on neither side. A popup too tall for the room on both sides shrinks to the room beside its trigger
-(below, or above when below has less than 8rem), and scrolls; without anchor positioning the
-script writes that room as `--lu-available-height`, which the default theme's caps use. It hides while its trigger is
-scrolled out of view, of the page or of a scroller around it (`data-anchor-hidden` on the popup,
-where the script runs), and comes back with it.
+If the popup cannot fit, it flips. If neither left nor right fits, it tries below or above.
+A tall popup scrolls in the available space below, or above if less than 8rem remains
+below. Without CSS anchors the script sets `--lu-available-height` for the theme’s height
+limits. Scrolling the trigger out of the page or a scroller hides the popup until it
+returns. The fallback sets `data-anchor-hidden`.
 
 ### The other parts
 
@@ -10484,12 +10342,16 @@ are no detached triggers (`handle`/`payload`), `actionsRef`, `initialFocus`, `fi
 
 # Preview Card
 
-> A card that previews a link's destination while the pointer or keyboard focus rests on the link, after Base UI's PreviewCard. The trigger is the link itself, which works as a link without JavaScript; the card is a manual popover placed with [Popover](popover.md)'s placement and opened with its hover timing by a script. It is hoverable, persistent and dismissible (WCAG 1.4.13). `bind:open` keeps a signal in sync.
+> Preview Card shows a link’s destination on hover or keyboard focus. Keep the same information on the linked page so everyone can reach it.
 
 ## Examples
 
+```sh
+npx lumiose ui add preview-card
+```
+
 ```tsx check
-import { PreviewCard } from "@lumiose/ui";
+import { PreviewCard } from "#/components/ui/preview-card.tsx";
 
 export function SignalsLink() {
   return (
@@ -10498,7 +10360,7 @@ export function SignalsLink() {
         Lumiose components update through{" "}
         <PreviewCard.Trigger href="/docs/concepts/signals/">signals</PreviewCard.Trigger>.
       </p>
-      <PreviewCard.Popup class="lu-preview-card">
+      <PreviewCard.Popup>
         <strong>Signals</strong>
         <p>Values that update whatever reads them.</p>
       </PreviewCard.Popup>
@@ -10506,8 +10368,6 @@ export function SignalsLink() {
   );
 }
 ```
-
-A card is a visual enhancement, as Base UI says: what it shows should also be on the linked page.
 
 ## Anatomy
 
@@ -10526,8 +10386,8 @@ A card is a visual enhancement, as Base UI says: what it shows should also be on
 | `Trigger` | `<a href data-preview-card="…">`, with an `anchor-name` in its `style`; `data-popup-open` while it is open |
 | `Popup`   | `<div popover="manual" data-side data-align>`, placed next to the link                                     |
 
-The card is a `<div>`: put it after the paragraph that holds the link, not inside it (a `<p>`
-cannot hold a `<div>`), with the Root around both.
+Put `Popup` after the link’s paragraph. A paragraph cannot contain the card’s `<div>`.
+Wrap both in `Root`.
 
 ## Headless
 
@@ -10537,40 +10397,30 @@ import { PreviewCard } from "@lumiose/ui"; // or "@lumiose/ui/preview-card"
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
 The optional `@lumiose/ui/preview-card.css` entry places the card next to its link.
-For the optional default theme, see [Theming](theming.md).
 
-**With the default theme**, put `lu-preview-card` on `Popup`: a surface like a popover's, 8px from
-the link, with a fade (none where motion is reduced).
+Style `class`, `:popover-open`, `[data-side]`, `[data-align]` and the link’s `[data-popup-open]`.
+Set `--lu-side-offset` and `--lu-align-offset` for the shared [Popover](popover.md#headless)
+and Tooltip placement rules (`placement.css`).
 
-**With your own CSS**, style the card through `class`, `:popover-open`, `[data-side]` and
-`[data-align]`, and the link through `[data-popup-open]`. `--lu-side-offset` and
-`--lu-align-offset` set the offsets.
-
-`@lumiose/ui/preview-card.css` is the placement Popover and Tooltip share (placement.css).
+The [theme](themed-components.md#import-uicss) uses `lu-preview-card` on `Popup` for a
+popover surface 8px from the link. It fades unless the user prefers reduced motion.
 
 ## Keyboard and focus
 
-| Key    | Does                                                                                                        |
-| ------ | ----------------------------------------------------------------------------------------------------------- |
-| Tab    | Onto the link: the card opens after the delay, focus stays on the link. Again: into the open card, then on. |
-| Escape | Closes the card without moving the pointer; from inside the card, focus goes back to the link.              |
-| Enter  | Follows the link.                                                                                           |
-
-- **Hover** opens the card after the delay; it stays while the pointer is on the link or the card
-  (it may cross the gap between them) and closes after the close delay once it left both.
-- **Focus** opens it too; it closes when focus leaves the link and the card. The open card follows
-  its link in the focus order (the link is its invoker).
-- **Touch** follows the link: no card opens on a tap.
-- **A press outside** closes it, as Escape does (the dismissal model of Popover and Menu).
+- Tab to the link to open the card after `delay`. Focus stays on the link, its invoker.
+  Tab again to enter the card. Leaving both closes it.
+- Enter or a tap follows the link. Touch skips the preview.
+- Escape closes the card without moving the pointer. Focus inside returns to the link.
+  An outside press also closes it, as in Popover and Menu.
+- Hover opens the card after `delay`. Cross the gap onto the card to keep it open.
+  Leaving both starts `closeDelay` (WCAG 1.4.13).
 
 ## Without JavaScript, and the client script
 
-The link is a plain link and the card never opens. A page that renders a `PreviewCard` loads its
-script once, with the hover timing, dismissal and placement modules it shares with Popover without the Lumiose runtime; an island loads the same modules. It runs hover and focus with
-their delays, dismissal, `data-popup-open`, and the placement in browsers without CSS anchor
-positioning.
+The link works and the card never opens. Use `bind:open` in an island to follow the card.
 
-> **Script:** 4.11 kB Brotli.
+> **Script:** 4.11 kB Brotli, once per page without the Lumiose runtime, also in islands.
+> It sets `data-popup-open` and shares hover and focus timing, dismissal and placement with Popover.
 
 > **Browser support:** Popover and CSS anchor positioning as in [Popover](popover.md#without-javascript-and-the-client-script): the script places
 > the card where anchor positioning is missing.
@@ -10584,11 +10434,11 @@ positioning.
 
 ### PreviewCard.Root
 
-| Prop           | Type                      | Default |                                                           |
-| -------------- | ------------------------- | ------- | --------------------------------------------------------- |
-| `open`         | `boolean`                 |         | Opens or closes the card when it changes, in the browser. |
-| `onOpenChange` | `(open: boolean) => void` |         | Called after the card opens or closes, whatever did it.   |
-| `bind:open`    | `Signal<boolean>`         |         | Stands in for `open` and `onOpenChange`.                  |
+| Prop           | Type                      | Default |                                                            |
+| -------------- | ------------------------- | ------- | ---------------------------------------------------------- |
+| `open`         | `boolean`                 |         | Opens or closes the card when it changes, in the browser.  |
+| `onOpenChange` | `(open: boolean) => void` |         | Runs after any open or close, including changes to `open`. |
+| `bind:open`    | `Signal<boolean>`         |         | Combines `open` and `onOpenChange`.                        |
 
 ### PreviewCard.Trigger
 
@@ -10604,16 +10454,11 @@ Every other `<a>` prop passes through: `href`, `target`, `class`, `aria-*`.
 `side`, `align`, `sideOffset` and `alignOffset`, as on [Popover.Popup](popover.md#popoverpopup);
 every other `<div>` prop passes through.
 
-**Differences from Base UI's PreviewCard.** No `Portal`, `Positioner` or `Viewport`: the top
-layer and CSS anchor positioning replace them, and the placement props are on `Popup`.
-
-- **No `Backdrop`**: the open card is in the top layer, so `.lu-preview-card::backdrop` styles the
-  layer under it, without an element.
-- **No `Arrow`**, as in Popover and Tooltip: anchor positioning gives no arrow offset when the card
-  shifts to fit. A pointer that follows `data-side` is a `::before` of your CSS.
-- **No detached triggers** (`handle`, `payload`) or `actionsRef`: a card's content is markup
-  rendered with it, so each link has its Root and its card, in server HTML too. In an island, a
-  signal per link does what a payload does.
+**Differences from Base UI's PreviewCard.** The top layer and CSS anchors replace `Portal`,
+`Positioner` and `Viewport`. Style `.lu-preview-card::backdrop` directly. Use `::before` with
+`data-side` for a pointer. As in Popover and Tooltip, a shift to fit gives no arrow offset.
+There are no `Backdrop`, `Arrow`, detached triggers (`handle`, `payload`) or `actionsRef`.
+Each link has its own `Root` and card in server HTML. In an island, use one signal per link for the payload.
 
 <!-- source: progress.md -->
 
@@ -11199,20 +11044,25 @@ UI's `--scroll-area-*`); the viewport is focusable while it overflows; `stickToB
 
 # Select
 
-> A native `<select>` for picking one value from a list: it works with no JavaScript, submits with its form and keeps the platform's keyboard, typeahead and mobile pickers. Where the browser has customizable select (`appearance: base-select`, see [Browser support](#without-javascript-and-the-client-script)), `Select.Trigger` and `Select.Value` shape the button, the picker is styleable and options may hold more than text; elsewhere it is the classic select. No script, but a tiny one for items with a `label`; `bind:value` keeps a signal in sync in islands.
+> Select lets people choose one value from a list. It keeps the browser’s keyboard shortcuts, typeahead and mobile picker and works without JavaScript.
 
 ## Examples
 
-A select in a server-rendered page, with no island, styled by the default theme:
+```sh
+npx lumiose ui add select
+```
+
+Add the button with `npx lumiose ui add button`.
 
 ```tsx check
-import { Select } from "@lumiose/ui";
+import { Select } from "#/components/ui/select.tsx";
+import { Button } from "#/components/ui/button.tsx";
 
 export function PlanField() {
   return (
     <form method="post">
       <label for="plan">Plan</label>
-      <Select.Root id="plan" name="plan" defaultValue="pro" class="lu-select">
+      <Select.Root id="plan" name="plan" defaultValue="pro">
         <Select.Trigger>
           <Select.Value />
         </Select.Trigger>
@@ -11226,23 +11076,25 @@ export function PlanField() {
           </Select.Item>
         </Select.Group>
       </Select.Root>
-      <button class="lu-button">Save</button>
+      <Button type="submit">Save</Button>
     </form>
   );
 }
 ```
 
-In an island, bound to a signal. `bind:value={theme}` is short for `value={theme()}` plus
+### Bind a theme preference
+
+In an island, `bind:value={theme}` combines `value={theme()}` and
 `onValueChange={(next) => theme.set(next)}`.
 
 ```tsx check
-import { Select } from "@lumiose/ui";
+import { Select } from "#/components/ui/select.tsx";
 import { signal } from "lumiose";
 
 export function ThemePicker() {
   const theme = signal("system");
   return (
-    <Select.Root aria-label="Theme" bind:value={theme} class="lu-select">
+    <Select.Root aria-label="Theme" bind:value={theme}>
       <Select.Trigger>
         <Select.Value />
       </Select.Trigger>
@@ -11278,9 +11130,8 @@ export function ThemePicker() {
 | `Group`     | `<optgroup label="…">` of options.                                                                      |
 | `Separator` | `<hr>` between options or groups.                                                                       |
 
-The picker, the popup of options, is the select's own `::picker(select)`: there is no part for it.
-Browsers without customizable select drop the `Trigger` and show their own control and picker, with
-the options' text.
+The browser supplies `::picker(select)`. Classic selects show their own button and
+text-only picker.
 
 ## Headless
 
@@ -11290,26 +11141,21 @@ import { Select } from "@lumiose/ui"; // or "@lumiose/ui/select"
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
 The optional `@lumiose/ui/select.css` entry makes a select with a Trigger a customizable select.
-For the optional default theme, see [Theming](theming.md).
 
-**With the default theme**, put `lu-select` on `Root`. It makes the select a customizable select
-and styles the control, the picker, the options (inverted on hover and keyboard focus, with no outline;
-disabled), the groups and the separators; the focused control's edge is twice as thick and the
-picker shares it; in browsers without customizable select it styles the closed control alike, with
-the same padding and chevron. Its colours
-come from the theme's `--lu-` properties ([UI components](README.md#the-default-theme)).
+In `lu.core`, a leading `Trigger` enables `appearance: base-select` on the control and
+picker for `Value` and rich options. Without support, CSS hides the trigger to keep
+Firefox from announcing a nameless button. Without `Trigger`, opt in through CSS or the theme.
 
-**With your own CSS**, opt in to customizable select and style the select's parts and states:
+Style `select`, `:open`, `:focus-visible`, `:disabled`, `:invalid`, `:user-invalid` and
+`::picker-icon`. Anchor `::picker(select)` with `position-area` and `position-try-fallbacks`.
+Style `option:checked`, `option:hover`, `option:focus-visible`, `option:disabled`,
+`option::checkmark`, `optgroup` and `hr`. Inside the trigger, style `selectedcontent`.
 
-- the control: the `select` itself, `:open` while its picker is open, `:focus-visible`,
-  `:disabled`, `:invalid` and `:user-invalid`, and `::picker-icon`;
-- the picker: `::picker(select)`, placed with anchor positioning (`position-area`,
-  `position-try-fallbacks` work on it);
-- options: `option`, `option:checked`, `option:hover`, `option:focus-visible`, `option:disabled`,
-  and `option::checkmark`;
-- `optgroup`, `hr`, and inside the `Trigger`, `selectedcontent`.
-
-A starting point:
+The [theme](themed-components.md#import-uicss) uses `lu-select` on `Root` for `--lu-`
+colours, a focus border twice as thick shared with the picker and matching padding and
+chevron on classic controls. [Shared item styles](themed-components.md#the-components)
+in `items.css` invert hovered and focused options without an outline, dim disabled
+options and style groups and separators.
 
 ```css
 .select,
@@ -11333,52 +11179,31 @@ A starting point:
 }
 ```
 
-`@lumiose/ui/select.css` holds what Select needs to work, in the `lu.core` layer: a select whose
-first child is a `Trigger` gets `appearance: base-select` (and so does its picker), since only a
-customizable select renders the trigger, `Value` and options with more than text. Where
-customizable select is missing, it hides the `Trigger` (Firefox keeps it in the select, a nameless
-button for assistive technology otherwise). A select with no `Trigger` keeps the browser's look
-until your CSS or the theme opts in.
-
 ## Keyboard and focus
 
-The platform's: the select is one tab stop with `role="combobox"`, and the browser runs the
-keyboard. In Chromium's customizable select:
+The select is one tab stop. Clicking its label focuses it and may open it.
+Click the control to open, an option to choose or outside to close.
+Shortcuts vary by platform. These work in Chromium’s customizable picker.
 
-| Key                         | Does                                                                                                    |
-| --------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Space, Arrow Down, Arrow Up | On the control: opens the picker, with focus on the selected option.                                    |
-| Alt+Arrow Down, F4          | On the control: opens the picker.                                                                       |
-| Arrow Down, Arrow Up        | In the picker: the next or previous option; disabled options are skipped.                               |
-| Home, End                   | In the picker: the first or last option.                                                                |
-| A character                 | In the picker: typeahead, the next option whose text starts with it.                                    |
-| Enter, Space                | In the picker: selects the focused option and closes the picker.                                        |
-| Escape                      | Closes the picker without selecting, focus back on the control; closed, it goes on, so a dialog closes. |
-| Tab                         | In the picker: closes it, focus back on the control; from there Tab moves on.                           |
-
-Clicking a `<label for>` focuses the select and can also open its picker
-(see [Browser support](#without-javascript-and-the-client-script)). Click the control to open the picker, an option to
-select it or outside to close it. Other browsers keep their own select keyboard and pickers,
-which differ by platform.
+- Space, Down or Up opens on the selected option. Alt+Down and F4 also open it.
+- Down and Up skip disabled options. Home and End go to the ends. Type a character
+  to find the next option starting with it.
+- Enter or Space selects and closes. Enter on the closed control leaves it closed.
+- Escape or Tab closes without choosing and returns focus to the control. Another
+  Escape can close a dialog. Another Tab moves on.
 
 ## Without JavaScript, and the client script
 
-Select needs none: it is a native control, in server HTML and with JavaScript off, on every
-browser. It submits under its `name`, is validated (`required`), resets with its form, takes the
-browser's autofill and is disabled by a disabled `<fieldset>`. `value`, `onValueChange` and
-`bind:value` need the component to run in the browser, in an island; there `value` sets the
-control's value when it changes, and its `change` event calls `onValueChange`.
+Select works without JavaScript. It submits under its `name` and supports `required`,
+reset, autofill and disabled fieldsets.
+In an island, `value` updates the control and `change` calls `onValueChange`.
 
-Items with a `label` are the exception. A customizable select's picker shows an `<option>`'s
-`label` attribute instead of its content, through the browser's own style, which no CSS
-overrides. So a page whose selects have such items loads a script once, without
-the Lumiose runtime (an island loads the same module). When a customizable select is pressed or
-takes focus, before its picker opens, the script removes the attribute from its items: the picker
-shows their content, typeahead matches the label's hidden copy, and `aria-label` keeps their name.
-A classic select keeps the attribute, which it shows. Without the script, the customizable
-picker shows the labels alone.
+The browser displays an option’s `label` instead of rich content, regardless of CSS.
+The script removes `label` from customizable options on press or focus before opening.
+Classic selects keep the attribute. Without JavaScript both show the label alone.
 
 > **Script:** 0.19 kB Brotli only for items with a `label`.
+> It loads once per page without the Lumiose runtime, also in islands.
 
 > **Browser support:**
 >
@@ -11414,7 +11239,7 @@ picker shows the labels alone.
 | `value`         | `string`                  |                  | Selects the option with this value when it changes. Pair it with `onValueChange`. |
 | `defaultValue`  | `string`                  | the first option | The option selected at first, when `value` is left out.                           |
 | `onValueChange` | `(value: string) => void` |                  | Called after the user selects another option, with its value.                     |
-| `bind:value`    | `Signal<string>`          |                  | Stands in for `value` and `onValueChange`.                                        |
+| `bind:value`    | `Signal<string>`          |                  | Combines `value` and `onValueChange`.                                             |
 | `name`          | `string`                  |                  | The name the value is submitted under.                                            |
 | `required`      | `boolean`                 | `false`          | The form needs a value: an option whose value is `""` counts as none.             |
 | `disabled`      | `boolean`                 | `false`          | The select cannot be used.                                                        |
@@ -11433,11 +11258,9 @@ select also takes the field's name and ARIA references.
 | `disabled` | `boolean` | `false` | The option cannot be selected; the arrow keys skip it.                                                                                       |
 | `label`    | `string`  |         | The option's name, for typeahead, assistive technology and the classic select, when its content starts with an icon or holds more than text. |
 
-A customizable select's picker shows each item's content, with or without `label`. The classic
-select, which shows text only, shows the `label`. An item with a `label` renders the `<option>`'s
-`label` and `aria-label`, and a hidden copy of it first in its content (`<span hidden
-data-label>`), which typeahead matches: so `option.text`, and `<selectedcontent>`'s
-`textContent`, start with the label, while the rendered text does not.
+An item with `label` renders `label`, `aria-label` and a leading `<span hidden data-label>`
+for typeahead. The hidden copy starts `option.text` and `<selectedcontent>`’s `textContent`.
+The picker can show rich content while `aria-label` preserves the accessible name.
 
 ### Select.Group
 
@@ -11450,15 +11273,13 @@ data-label>`), which typeahead matches: so `option.text`, and `<selectedcontent>
 `Trigger`, `Value` and `Separator` take the props of the element they render (`class`, `style`,
 `aria-*`, `data-*`) and pass them through.
 
-**Differences from Base UI's Select.** Select is the native control, chosen over the listbox
-pattern because it works without JavaScript, carries forms, autofill, validation and the mobile
-pickers, and needs no script. So it has no `open`, `onOpenChange` or `modal` (the platform fires no
-event when the picker opens; style `:open` instead), no `Label` (use `<label for>`), no `multiple`
-or built-in filtering (use [Combobox](combobox.md)), no `alignItemWithTrigger` (the picker opens
-below the control and flips), no `items`, `itemToStringLabel`, `highlightItemOnHover`, `actionsRef`,
-or `render` props, no `Portal`, `Positioner`, `Popup`, `List`, `Icon`, `ItemText`, `ItemIndicator`,
-`GroupLabel`, `Arrow` or scroll arrows (the picker, `::picker-icon` and `option::checkmark` are the
-platform's), and Enter does not open it (Space and the arrows do, as on any select).
+**Differences from Base UI's Select.** The native control handles forms and mobile pickers.
+There’s no picker opening event, `open`, `onOpenChange` or `modal`. Use `:open`.
+Use `<label for>` for `Label` and [Combobox](combobox.md) for `multiple` or filtering.
+The picker opens below and flips. No `alignItemWithTrigger`, `items`, `itemToStringLabel`,
+`highlightItemOnHover`, `actionsRef` or `render`. Native picker parts replace `Portal`,
+`Positioner`, `Popup`, `List`, `Icon`, `ItemText`, `ItemIndicator`, `GroupLabel`, `Arrow`
+and scroll arrows.
 
 <!-- source: separator.md -->
 
@@ -13583,20 +13404,22 @@ rather than `data-disabled` and `data-focusable`.
 
 # Tooltip
 
-> A short tip next to its trigger, on hover or keyboard focus: a native `popover="hint"` with `role="tooltip"`, placed with CSS anchor positioning. The trigger is described by the tip in server HTML, so screen readers announce it without hovering; a script opens and closes it as Base UI's tooltip does. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
+> Tooltip describes a control on hover or keyboard focus. Screen readers can announce the tip even when it’s hidden.
 
 ## Examples
 
+```sh
+npx lumiose ui add tooltip
+```
+
 ```tsx check
-import { Tooltip } from "@lumiose/ui";
+import { Tooltip } from "#/components/ui/tooltip.tsx";
 
 export function BoldButton() {
   return (
     <Tooltip.Root>
-      <Tooltip.Trigger class="lu-button" aria-label="Bold">
-        B
-      </Tooltip.Trigger>
-      <Tooltip.Popup class="lu-tooltip">Bold (Ctrl+B)</Tooltip.Popup>
+      <Tooltip.Trigger aria-label="Bold">B</Tooltip.Trigger>
+      <Tooltip.Popup>Bold (Ctrl+B)</Tooltip.Popup>
     </Tooltip.Root>
   );
 }
@@ -13617,10 +13440,8 @@ export function BoldButton() {
 | `Trigger` | `<button type="button" aria-describedby="…">`, with an `anchor-name` in its `style`.                        |
 | `Popup`   | `<span popover="hint" role="tooltip" data-side="…" data-align="…">`: a `<span>`, so it fits in a paragraph. |
 
-**Accessibility model.** The tooltip follows the
-[WAI-ARIA tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/): the tip is the
-trigger's description, always, not only while it shows. It is not its name: give an icon-only
-trigger an `aria-label` (Base UI asks the same).
+The tip always describes the trigger. Give an icon-only trigger its own name with
+`aria-label`, as in Base UI.
 
 ## Headless
 
@@ -13630,48 +13451,38 @@ import { Tooltip } from "@lumiose/ui"; // or "@lumiose/ui/tooltip"
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
 The optional `@lumiose/ui/tooltip.css` entry places the tip next to its trigger.
-For the optional default theme, see [Theming](theming.md).
 
-**With the default theme**, put `lu-tooltip` on `Popup`: inverted colours, a 6px gap and a fade.
+Style `class`, `:popover-open`, `[data-side]` and `[data-align]`. Adjust `--lu-side-offset`
+and `--lu-align-offset` as for [Popover](popover.md#headless), which shares the placement CSS.
 
-**With your own CSS**, style the tip through `class`, `:popover-open`, `[data-side]` and
-`[data-align]`, and the offsets through `--lu-side-offset` and `--lu-align-offset`, as for
-[Popover](popover.md#headless). `@lumiose/ui/tooltip.css` holds the placement both share.
+The [theme](themed-components.md#import-uicss) uses `lu-tooltip` on `Popup` for inverted
+colours, a 6px gap and a fade. `Trigger` uses `lu-button` and accepts `variant="primary"`
+or `"destructive"`.
 
 ## Keyboard and focus
 
-The [WAI-ARIA tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/), with Base UI's
-and Zag's opening rules:
+Follow the [tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/).
+Opening works as in Base UI and Zag.
 
-| Key          | Does                                                                             |
-| ------------ | -------------------------------------------------------------------------------- |
-| Tab          | Focusing the trigger from the keyboard opens the tip at once; leaving closes it. |
-| Escape       | Closes the tip, and only the tip: a dialog or popover around it stays open.      |
-| Enter, Space | Activate the trigger and close the tip, unless `closeOnClick={false}`.           |
+- Tab opens the tip immediately on keyboard focus (`:focus-visible`). Touch and mouse
+  focus leave it closed. Blur or scrolling around the trigger closes it.
+- Escape closes only the tip. Enter, Space or a click activates the trigger and closes
+  the tip unless `closeOnClick={false}`.
+- A mouse or pen hover waits for `delay`. Only one tip opens at a time. Moving to another
+  trigger while a tip is open or within 400 ms of closing skips the delay.
+- A press cancels a pending tip or dismisses an open one. The pointer can cross the gap
+  onto the tip. Leaving both starts `closeDelay` (WCAG 1.4.13).
 
-- **Opens** after `delay` of hover with a mouse or a pen, or at once on keyboard focus
-  (`:focus-visible`). A touch never opens it, and neither does the focus a mouse click gives.
-- **One at a time.** Within 400 ms of another tooltip closing, or while one is open, the next one
-  opens without delay, so moving along a toolbar reads each tip.
-- **A press before the delay** cancels the opening.
-- **Closes** on Escape (only the tip: a dialog or popover around it stays open), on a press, on a
-  click of the trigger (unless `closeOnClick={false}`), on blur, and when something around the
-  trigger scrolls.
-- **Hoverable** (WCAG 1.4.13): the pointer can move from the trigger onto the tip, across the gap,
-  and the tip stays; it closes `closeDelay` after the pointer leaves both.
-
-A tooltip inside a popover keeps the popover open, and one inside a dialog belongs inside its
-`Popup` (everything outside a modal dialog is inert).
+A tooltip keeps its parent popover open. In a modal dialog put it inside `Popup`,
+since the rest of the page is inert.
 
 ## Without JavaScript, and the client script
 
-Without JavaScript the tip never shows, but the trigger keeps its description: screen readers
-announce it. A page that renders a `Tooltip` loads its script once, with the placement module it
-shares with Popover and Menu without the Lumiose runtime; an island loads the
-same modules. It opens and closes every tooltip on the page, and places them
-in browsers without CSS anchor positioning.
+Screen readers still announce the description, though the tip never shows.
+In an island, `bind:open` keeps a signal in sync.
 
-> **Script:** 2.86 kB Brotli.
+> **Script:** 2.86 kB Brotli, once per page without the Lumiose runtime, also in islands.
+> It opens and closes every tip and shares fallback placement with Popover and Menu.
 
 > **Browser support:**
 >
@@ -13692,8 +13503,8 @@ in browsers without CSS anchor positioning.
 | Prop                    | Type                      | Default |                                                                                                                                                                                                      |
 | ----------------------- | ------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `open`                  | `boolean`                 |         | Opens or closes the tip when it changes, in the browser.                                                                                                                                             |
-| `onOpenChange`          | `(open: boolean) => void` |         | Called after the tip opens or closes, whatever did it: hover, focus, Escape, `open`.                                                                                                                 |
-| `bind:open`             | `Signal<boolean>`         |         | Stands in for `open` and `onOpenChange`.                                                                                                                                                             |
+| `onOpenChange`          | `(open: boolean) => void` |         | Runs after any open or close, including changes to `open`.                                                                                                                                           |
+| `bind:open`             | `Signal<boolean>`         |         | Combines `open` and `onOpenChange`.                                                                                                                                                                  |
 | `disabled`              | `boolean`                 | `false` | Hover and focus do not open the tip, and turning it on closes an open tip.                                                                                                                           |
 | `disableHoverablePopup` | `boolean`                 | `false` | Closes the tip as soon as the pointer leaves the trigger, instead of letting it move onto the tip. WCAG 1.4.13 asks for hoverable content: use it only for tips that cover something the user needs. |
 
@@ -13715,13 +13526,10 @@ These props reach the client script as attributes of the trigger: `data-delay`,
 The placement props of [Popover.Popup](popover.md#popoverpopup): `side` (default `"top"`),
 `align`, `sideOffset` and `alignOffset`.
 
-**Differences from Base UI's Tooltip.** No `Provider` part: the 400 ms group warm window is built
-into the shared client script across all tooltips on the page. No `Portal`, `Positioner`,
-`Viewport`, or `Arrow` parts: `popover="hint"` (falling back to `"manual"`) and CSS anchor
-positioning replace them, with placement props on `Popup`. The tooltip always describes its
-trigger via `aria-describedby` in server HTML (the WAI-ARIA tooltip pattern) so screen readers
-announce it without hovering. No `trackCursorAxis`, detached trigger `handle`/`payload`,
-`actionsRef`, `onOpenChangeComplete`, or `render` props.
+**Differences from Base UI's Tooltip.** Every tip shares the 400 ms delay rule without
+a `Provider`. Native `popover="hint"` (or `"manual"`) and CSS anchors replace `Portal`,
+`Positioner`, `Viewport` and `Arrow`. Server HTML already sets `aria-describedby`.
+No `trackCursorAxis`, detached `handle` or `payload`, `actionsRef`, `onOpenChangeComplete` or `render`.
 
 <!-- source: virtual-grid.md -->
 

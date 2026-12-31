@@ -1,17 +1,19 @@
 # Navigation Menu
 
-> A site's navigation whose items open panels of links, after Base UI's NavigationMenu and the WAI-ARIA disclosure navigation pattern: a `<nav>` landmark around a list, each trigger opening its content through `popovertarget` (a native popover placed under it by CSS anchor positioning), so the links work and the panels open on a click, one at a time, in server HTML with no JavaScript. A script adds hover intent, the arrow keys, closing when focus leaves and the direction a panel comes in from. `bind:value` (or `value` and `onValueChange`) keeps the open item in a signal.
+> Navigation Menu groups site links into panels. Visitors can open one panel at a time by clicking, hovering or using the keyboard.
 
 ## Examples
 
-A site's main navigation in a server-rendered page, with no island, styled by the default theme:
+```sh
+npx lumiose ui add navigation-menu
+```
 
 ```tsx check
-import { NavigationMenu } from "@lumiose/ui";
+import { NavigationMenu } from "#/components/ui/navigation-menu.tsx";
 
 export function MainNavigation() {
   return (
-    <NavigationMenu.Root aria-label="Main" class="lu-navigation-menu">
+    <NavigationMenu.Root aria-label="Main">
       <NavigationMenu.List>
         <NavigationMenu.Item>
           <NavigationMenu.Trigger>
@@ -54,17 +56,17 @@ export function MainNavigation() {
 }
 ```
 
-In an island, the open item in a signal:
+### Track the open panel in an island
 
 ```tsx check
-import { NavigationMenu } from "@lumiose/ui";
+import { NavigationMenu } from "#/components/ui/navigation-menu.tsx";
 import { signal } from "lumiose";
 
 export function SiteNavigation() {
   const open = signal<string | null>(null);
   return (
     <>
-      <NavigationMenu.Root aria-label="Site" bind:value={open} class="lu-navigation-menu">
+      <NavigationMenu.Root aria-label="Site" bind:value={open}>
         <NavigationMenu.List>
           <NavigationMenu.Item value="docs">
             <NavigationMenu.Trigger>Docs</NavigationMenu.Trigger>
@@ -128,16 +130,17 @@ import { NavigationMenu } from "@lumiose/ui"; // or "@lumiose/ui/navigation-menu
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
 The optional `@lumiose/ui/navigation-menu.css` entry places each content next to its trigger.
-For the optional default theme, see [Theming](theming.md).
 
-**With the default theme**, put `lu-navigation-menu` on `Root`: the list in a row (a column when
-vertical), the triggers and links as 36px targets, the current page underlined (with a small square in
-`--lu-accent` before it, a decoration), an open trigger filled with its icon turned, and each content a surface of links (the hovered or focused one inverted) that fades and slides in.
+The `lu.core` rules share [Popover’s](popover.md#headless) and Menu’s CSS anchor placement
+and flips. Style `class`, `[aria-expanded="true"]` on triggers, `[aria-current="page"]` and
+`[data-active]` on links, and `:popover-open`, `[data-side]` and `[data-align]` on panels.
+`[data-activation-direction]` gives the new trigger’s position relative to the previous
+one (`left`, `right`, `up`, `down`). It’s absent on first open.
 
-**With your own CSS**, style the parts through `class`, the triggers' `[aria-expanded="true"]`,
-links' `[aria-current="page"]`, and the contents' `:popover-open`, `[data-side]` and
-`[data-activation-direction]` (`left`, `right`, `up` or `down`: where the content's trigger is from
-the trigger of the content that was open before; absent when none was):
+The [theme](themed-components.md#import-uicss) uses `lu-navigation-menu` on `Root`.
+Triggers and links form a row or vertical column of 36px targets. The current page
+has an underline and a decorative `--lu-accent` square. Open triggers fill and their
+icons turn. Panels fade and slide in. Links invert on hover or focus.
 
 ```css
 .panel {
@@ -157,49 +160,32 @@ the trigger of the content that was open before; absent when none was):
 }
 ```
 
-`@lumiose/ui/navigation-menu.css`, in the `lu.core` layer, holds the shared placement rules that put
-each content next to its trigger, with the same flips as Popover and Menu, and gives
-the element around `Root`'s `<nav>` no box.
-
 ## Keyboard and focus
 
-| Key                     | Does                                                                                                        |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Tab, Shift+Tab          | Every trigger and link is a tab stop; from an open trigger, Tab goes into its content.                      |
-| Enter, Space            | On a trigger: opens or closes its content.                                                                  |
-| Arrow Right, Arrow Left | Between the top-level triggers and links (Down and Up when vertical; swapped right to left).                |
-| Home, End               | The first or last top-level trigger or link.                                                                |
-| Arrow Down              | On a trigger: opens its content on its first link (Arrow Right when vertical). In a content: the next link. |
-| Arrow Up                | In a content: the previous link.                                                                            |
-| Escape                  | Closes the open content and returns to its trigger.                                                         |
+Follow the WAI-ARIA disclosure navigation pattern. Links keep their native roles and behaviour.
 
-- **The pointer**: resting on a trigger opens its content after `delay`, at once while another one
-  is open; leaving the item closes it after `closeDelay`, unless a click kept it open. On the way
-  from a trigger to its open content, another trigger the pointer crosses waits 300ms before it
-  takes over, so a diagonal path into a wide panel keeps it. A click toggles a content; a click
-  outside closes it, but not a right-click or a press in a toast.
-- **Focus** leaving an open item for elsewhere on the page closes its content. It is a navigation
-  landmark, not a menu: links keep their roles and the browser's link behaviour.
+- Tab and Shift+Tab visit each trigger and link. Tab from an open trigger enters its panel.
+  Moving focus outside the item closes the panel.
+- Enter, Space or a click toggles the panel. Escape closes it and refocuses its trigger.
+- Right and Left move between top-level items (reversed in RTL). Use Down and Up
+  when vertical. Home and End go to the first and last items.
+- Down on a trigger opens on its first link (Right when vertical).
+  Down and Up move between panel links.
+- Hover waits for `delay` unless another panel is open. Crossing another trigger on
+  the way to a panel gives you 300 ms to reach it. Leaving starts `closeDelay`
+  unless a click pinned the panel.
+- A main-button press outside or opening another layer closes the panel.
+  Right-clicks and presses in a toast leave it open.
 
 ## Without JavaScript, and the client script
 
-The `<nav>`, its links and the triggers are HTML: each trigger opens its content with
-`popovertarget`, one at a time (an auto popover closes the others), and Escape or a click outside
-closes it. `value`, `onValueChange` and `bind:value` need the component to run in an island.
-
-A page that renders a `NavigationMenu` loads its script, with the dismissal and placement modules
-it shares with Menu and Popover without the Lumiose runtime; an island loads the
-same modules. The script
-takes over the trigger's click (so a click keeps a content opened by hover open), opens contents on
-hover, adds the arrow keys, closes a content when focus leaves its item, dismisses contents as Menu
-and Popover do (a press of the main button outside, an Escape, another layer opening), keeps
-`aria-expanded` and `data-activation-direction` current, and places the contents where CSS anchor
-positioning is missing.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-navigation-menu).
+Links work and each trigger opens its content with `popovertarget`.
+The native auto popover closes the others.
+Escape or an outside click dismisses it. `value`, `onValueChange` and `bind:value` need an island.
 
 > **Script:** 4.75 kB Brotli.
+> The [navigation element](how-it-works.md#lu-navigation-menu) adds hover, arrow keys and
+> focus dismissal once per page without the Lumiose runtime, also in islands.
 
 > **Browser support:**
 >
@@ -223,7 +209,7 @@ frameworks: [How it works](how-it-works.md#lu-navigation-menu).
 | `value`         | `string \| null`                  |                | The `value` of the item whose content is open, or `null`; opens or closes them when it changes, in the browser.     |
 | `defaultValue`  | `string \| null`                  | `null`         | The item open at first, in the browser, when `value` is left out.                                                   |
 | `onValueChange` | `(value: string \| null) => void` |                | Called after a content opens (its item's `value`) or the open one closes (`null`), whatever did it.                 |
-| `bind:value`    | `Signal<string \| null>`          |                | Stands in for `value` and `onValueChange`.                                                                          |
+| `bind:value`    | `Signal<string \| null>`          |                | Combines `value` and `onValueChange`.                                                                               |
 | `delay`         | `number`                          | `50`           | How long the pointer rests on a trigger before its content opens, in milliseconds.                                  |
 | `closeDelay`    | `number`                          | `50`           | How long after the pointer leaves an item its content closes, in milliseconds (300 while it heads for the content). |
 | `orientation`   | `"horizontal" \| "vertical"`      | `"horizontal"` | Which way the items run: vertical moves with Arrow Up and Down and places contents at the inline end.               |

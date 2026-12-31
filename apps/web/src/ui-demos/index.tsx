@@ -72,7 +72,8 @@ import { SignInPasswordField } from "./password-field-1.tsx";
 import { ApiSecretField } from "./password-field-2.tsx";
 import { Notifications } from "./popover-1.tsx";
 import { Filters } from "./popover-2.tsx";
-import { HoverAndModal } from "./popover-3.tsx";
+import { HoverProfile } from "./popover-3.tsx";
+import { RenameFile } from "./popover-4.tsx";
 import { SignalsLink } from "./preview-card-1.tsx";
 import { UploadProgress } from "./progress-1.tsx";
 import { CircularProgress } from "./progress-2.tsx";
@@ -270,7 +271,9 @@ function demoById(id: string) {
     case "popover-2":
       return <Filters client:visible />;
     case "popover-3":
-      return <HoverAndModal />;
+      return <HoverProfile />;
+    case "popover-4":
+      return <RenameFile />;
     case "preview-card-1":
       return <SignalsLink />;
     case "progress-1":

@@ -1,13 +1,15 @@
 # Autocomplete
 
-> A text input with suggestions, for text that may be anything (a search, a tag, an address): the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Autocomplete. Unlike a [Combobox](combobox.md), the text is the value: the input has the name and submits what is typed, and choosing a suggestion only fills it in. It runs on the Combobox's element (`<lu-combobox free>`) and parts, on server-rendered pages and in islands; `bind:value` keeps a signal in sync. Filtering, inline completion, groups, an empty state and a status.
+> Autocomplete suggests completions for free text such as a search query, tag or address. The form submits whatever you type, even if no suggestion matches.
 
 ## Examples
 
-A search with suggestions, in an island:
+```sh
+npx lumiose ui add autocomplete
+```
 
 ```tsx check
-import { Autocomplete } from "@lumiose/ui";
+import { Autocomplete } from "#/components/ui/autocomplete.tsx";
 import { signal } from "lumiose";
 
 const TOPICS = ["accessibility", "animation", "forms", "islands", "routing", "signals"];
@@ -15,8 +17,8 @@ const TOPICS = ["accessibility", "animation", "forms", "islands", "routing", "si
 export function TopicSearch() {
   const query = signal("");
   return (
-    <div style={{ display: "grid", gap: "0.5rem", "inline-size": "16rem" }}>
-      <Autocomplete.Root name="q" bind:value={query} class="lu-combobox">
+    <div style={{ display: "grid", gap: "0.5rem", "inline-size": "min(16rem, 100%)" }}>
+      <Autocomplete.Root name="q" bind:value={query}>
         <Autocomplete.Label>Search the docs</Autocomplete.Label>
         <Autocomplete.Input placeholder="Any topic" />
         <Autocomplete.Popup>
@@ -25,7 +27,7 @@ export function TopicSearch() {
               <Autocomplete.Item value={topic}>{topic}</Autocomplete.Item>
             ))}
           </Autocomplete.List>
-          <Autocomplete.Empty>No suggestions: press Enter to search.</Autocomplete.Empty>
+          <Autocomplete.Empty>No suggestions. Keep typing to search.</Autocomplete.Empty>
         </Autocomplete.Popup>
       </Autocomplete.Root>
       <p>{query() ? `Searching for “${query()}”` : "Type to search."}</p>
@@ -67,8 +69,7 @@ export function TopicSearch() {
 | `Group`, `GroupLabel` | `<div role="group">` named by its `<div role="presentation">`                   |
 | `Empty`, `Status`     | `<div role="status">`: shown when nothing matches, or a message you update      |
 
-The parts are [Combobox](combobox.md)'s, under this Root: their props and styling hooks are the
-same.
+Use [Combobox’s parts](combobox.md#anatomy), props and styling hooks inside `Root`.
 
 ## Headless
 
@@ -78,43 +79,34 @@ import { Autocomplete } from "@lumiose/ui"; // or "@lumiose/ui/autocomplete"
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
 The optional `@lumiose/ui/autocomplete.css` entry uses Combobox's CSS to place the popup and hide filtered options.
-For the optional default theme, see [Theming](theming.md).
 
-**With the default theme**, put `lu-combobox` on `Root`, as for a Combobox: the label, the input
-with its buttons, and the popup with the highlighted suggestion marked.
+Style `class`, `[aria-expanded]` on the input, `:popover-open` on the popup and
+`[data-highlighted]`, `[aria-disabled]` and `[hidden]` on suggestions. Adjust
+`--lu-side-offset` and `--lu-align-offset` as for [Combobox](combobox.md#headless).
 
-**With your own CSS**, style the parts through `class` and their state: `[aria-expanded]` on the
-input, `:popover-open` on the popup, `[data-highlighted]` and `[aria-disabled]` on the
-suggestions, `[hidden]` on filtered ones.
-
-`@lumiose/ui/autocomplete.css` is Combobox's stylesheet: it places the popup next to the input and
-keeps filtered suggestions hidden.
+The [theme](themed-components.md#import-uicss) uses `lu-combobox` on `Root` for the
+label, input, buttons, popup and highlighted suggestion.
 
 ## Keyboard and focus
 
-| Key                   | Does                                                                                                                                                                       |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Typing                | Filters the suggestions (with `"list"` and `"both"`) and opens them; an empty input closes them.                                                                           |
-| Arrow Down / Arrow Up | Opens the suggestions, then moves the highlight (with `"both"` and `"inline"`, into the input).                                                                            |
-| Enter                 | Fills in the highlighted suggestion (the first, with `autoHighlight`); with none, submits.                                                                                 |
-| Escape                | Open: closes the suggestions and keeps the typed text (taking back an inline completion). Closed: clears the text, as Base UI's; closed and empty, it goes on to the page. |
-| Tab                   | Closes the suggestions and moves on, keeping the text.                                                                                                                     |
+Follow the [combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/).
+Focus stays in the input. `aria-activedescendant` tracks the highlighted option or grid cell.
 
-The input and trigger point to the same `List` with `aria-controls`. Their `aria-haspopup`
-matches its role, `listbox` by default or `grid` with [Virtual Grid](virtual-grid.md). Focus stays
-in the input while `aria-activedescendant` tracks the highlighted suggestion or grid cell.
+- Type to open suggestions. `"list"` and `"both"` filter them. Emptying the input closes them.
+- Down and Up open and move through suggestions. `"both"` and `"inline"` preview them in the input.
+- Enter fills in the highlighted suggestion or submits when none is highlighted.
+- Escape closes and restores the typed text. As in Base UI, pressing it again clears
+  the text. Once empty and closed, Escape reaches the page.
+- Tab closes and moves on, keeping the text.
 
 ## Without JavaScript, and the element's script
 
-The named input submits the text you type, even if it matches no suggestion. Typing, `required`
-and reset work without JavaScript. Only the suggestions need it. The script (shared with Combobox)
-filters and opens them, moves the highlight, fills in a choice (firing `input` and `change` on the
-input) and runs inline completion.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-combobox).
+Typing, submission, `required` and reset work without JavaScript. Only the suggestions need it.
+Use `bind:value` in an island to track the text.
 
 > **Script:** 9.46 kB Brotli.
+> The [Combobox element](how-it-works.md#lu-combobox) filters, opens, highlights
+> and fills suggestions and handles inline completion, even without an island.
 
 > **Browser support:** As [Combobox](combobox.md#without-javascript-and-the-elements-script): popover, and CSS anchor positioning where available
 > (the script places the popup elsewhere).
@@ -135,7 +127,7 @@ frameworks: [How it works](how-it-works.md#lu-combobox).
 | `value`                             | `string`                                 |              | Puts this text in the input when it changes. Pair it with `onValueChange`.                              |
 | `defaultValue`                      | `string`                                 |              | The text at first; a form reset goes back to it.                                                        |
 | `onValueChange`                     | `(value: string) => void`                |              | Called as the text changes: typing, choosing a suggestion, clearing.                                    |
-| `bind:value`                        | `Signal<string>`                         |              | Stands in for `value` and `onValueChange`.                                                              |
+| `bind:value`                        | `Signal<string>`                         |              | Combines `value` and `onValueChange`.                                                                   |
 | `open`, `onOpenChange`, `bind:open` | `boolean`, `(open: boolean) => void`     |              | Open or close the suggestions, and hear about it, as in Combobox.                                       |
 | `mode`                              | `"list" \| "both" \| "inline" \| "none"` | `"list"`     | How the suggestions complete the text (below).                                                          |
 | `filter`                            | `"contains" \| "startsWith"`             | `"contains"` | How `"list"` and `"both"` filter the suggestions, ignoring case and accents.                            |
@@ -147,14 +139,10 @@ frameworks: [How it works](how-it-works.md#lu-combobox).
 | `name`                              | `string`                                 |              | The name the text is submitted under (the input's).                                                     |
 | `required`, `disabled`              | `boolean`                                | `false`      | As on a native input.                                                                                   |
 
-The modes follow Base UI's:
-
-- **`"list"`**: typing filters the suggestions; the input keeps what is typed while the arrows move
-  through them.
-- **`"both"`**: filtered, and the arrows show the highlighted suggestion in the input, its
-  completed part selected; Escape takes it back, Tab or a click elsewhere keeps it.
-- **`"inline"`**: the arrows show the highlighted suggestion in the input, unfiltered.
-- **`"none"`**: neither: the page filters the suggestions itself (results from a server).
+As in Base UI, `"list"` keeps the typed text while navigating matches. `"both"` also
+selects the completed suffix. Escape undoes it, Tab or an outside click accepts it.
+`"inline"` previews without filtering. `"none"` leaves filtering to the app, for example
+when loading server results.
 
 ### The other parts
 

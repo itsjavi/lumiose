@@ -1,6 +1,7 @@
 // Generated from packages/ui/docs/command.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Command, VirtualGrid } from "@lumiose/ui";
+import { Command } from "../../../../packages/ui/themed/command.tsx";
+import { VirtualGrid } from "@lumiose/ui";
 import { signal } from "lumiose";
 
 const SHADES = Array.from({ length: 120 }, (_, i) => {
@@ -19,12 +20,7 @@ export function VirtualSwatchGrid() {
   };
   return (
     <div style={{ display: "grid", gap: "0.75rem", "max-inline-size": "20rem" }}>
-      <Command.Root
-        class="lu-command"
-        filter="none"
-        bind:value={query}
-        onSelect={(v) => chosen.set(v)}
-      >
+      <Command.Root filter="none" bind:value={query} onSelect={(v) => chosen.set(v)}>
         <Command.Input placeholder="Filter swatches…" aria-label="Filter swatches" />
         <Command.List aria-label="Grey swatches">
           <VirtualGrid items={filtered()} itemKey={(item) => item.id} columns={4} size={40} gap={4}>

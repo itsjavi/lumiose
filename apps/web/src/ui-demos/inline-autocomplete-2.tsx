@@ -1,6 +1,6 @@
 // Generated from packages/ui/docs/inline-autocomplete.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { InlineAutocomplete } from "@lumiose/ui";
+import { InlineAutocomplete } from "../../../../packages/ui/themed/inline-autocomplete.tsx";
 import { signal } from "lumiose";
 
 const PEOPLE = [
@@ -15,13 +15,8 @@ export function AsyncInlineComposer() {
   const trigger = signal<string | null>(null);
   const lastAction = signal("none");
   const matches = () => {
-    const q = query().toLowerCase();
-    if (trigger() === "/") {
-      return [{ value: "/clear", label: "Clear draft" }].filter((i) =>
-        i.label.toLowerCase().includes(q),
-      );
-    }
-    return PEOPLE.filter((p) => p.label.toLowerCase().includes(q));
+    const items = trigger() === "/" ? [{ value: "/clear", label: "Clear draft" }] : PEOPLE;
+    return items.filter((item) => item.label.toLowerCase().includes(query().toLowerCase()));
   };
 
   return (
@@ -29,7 +24,6 @@ export function AsyncInlineComposer() {
       <InlineAutocomplete.Root
         triggers={["@", "/"]}
         filter="none"
-        class="lu-inline-autocomplete"
         onTriggerChange={(next) => trigger.set(next)}
         onQueryChange={(next) => query.set(next)}
         onItemSelect={(event) => {
@@ -44,7 +38,6 @@ export function AsyncInlineComposer() {
           aria-label="Prompt"
           placeholder="Type @ or /"
           bind:value={draft}
-          class="lu-input"
           style={{ "inline-size": "100%" }}
         />
         <InlineAutocomplete.Popup>

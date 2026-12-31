@@ -1,6 +1,6 @@
 // Generated from packages/ui/docs/context-menu.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { ContextMenu } from "@lumiose/ui";
+import { ContextMenu } from "../../../../packages/ui/themed/context-menu.tsx";
 import { signal } from "lumiose";
 
 export function GalleryOptions() {
@@ -12,7 +12,7 @@ export function GalleryOptions() {
         <ContextMenu.Trigger class="gallery" tabindex={0} aria-label="Gallery">
           Right-click the gallery
         </ContextMenu.Trigger>
-        <ContextMenu.Popup class="lu-menu" aria-label="View options">
+        <ContextMenu.Popup aria-label="View options">
           <ContextMenu.CheckboxItem bind:checked={grid}>Show the grid</ContextMenu.CheckboxItem>
           <ContextMenu.RadioGroup bind:value={sort}>
             <ContextMenu.GroupLabel>Sort by</ContextMenu.GroupLabel>

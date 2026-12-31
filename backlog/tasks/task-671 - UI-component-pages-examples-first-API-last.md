@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-30T23:36:41Z'
-updated_date: '2026-12-31T20:28:27Z'
+updated_date: '2026-12-31T20:44:26Z'
 field_updated_at:
   status: '2026-12-31T20:11:41.396Z'
   assignee: '2026-12-31T20:11:41.396Z'
-  content: '2026-12-31T20:28:27.927Z'
+  content: '2026-12-31T20:44:26.904Z'
 labels:
   - ui
   - docs
@@ -170,4 +170,15 @@ Dialog [light](../assets/task-671-dialog-light.png), [dark](../assets/task-671-d
 Switch [light](../assets/task-671-switch-light.png), [dark](../assets/task-671-switch-dark.png), [390 px](../assets/task-671-switch-mobile.png).
 
 Phase A is on main as one commit: all 57 pages follow Examples, Anatomy, Headless, Keyboard and focus, Without JavaScript, Related, API; browser notes and script sizes are callouts; the site shows the first demo with its Preview/Code toggle and pairs the usage sample with Anatomy; Dialog, Switch and Tabs are fully converted with themed examples. The PENDING set in packages/cli/src/docs/ui.test.ts lists the 54 pages phase B converts. Checked after the rebase: UI and web type checks, 1,418 UI tests, 222 apps/web and CLI tests, docs checks for ui, lumiose and stsx, 118 demos regenerated.
+
+Phase B, overlays, menus and pickers. Converted Menu, Combobox, Select, Command, Popover, Autocomplete, Inline Autocomplete, Context Menu, Menubar, Navigation Menu, Preview Card, Tooltip and Drawer. The 13 pages now have 30 checked themed demos, including separate hover and modal Popover examples. The pages total 17,221 words including code and full reference tables, down from 22,098. Moved element details into How it works. Regenerated the UI indexes, catalog and web demos. The catalog retains every previous styling hook and the same parts, props and events.
+
+Checked all 30 examples in Chromium with the default theme. For Menu and Combobox, checked the Preview/Code tabs, keyboard opening, dark mode, forced colours with RTL, 390 px reflow and native fallbacks without JavaScript. The server is stopped. The coordinator handles the web Playwright suite.
+
+Follow-up for Combobox. The async TagPicker with an initially empty selection and Combobox.Chips logged LUM4006 on hydration. It now starts with the ui tag selected to show an existing chip. Adding docs from the async results then worked without a hydration warning. The empty initial selection still needs investigation in the component or runtime.
+
+Menu [light](../assets/task-671-menu-light.png), [390 px](../assets/task-671-menu-mobile.png).
+Combobox [light](../assets/task-671-combobox-light.png), [390 px](../assets/task-671-combobox-mobile.png).
+
+UI and web type checks, UI and framework docs checks, formatting and pnpm check passed. The UI fallback evidence test passed after restoring its phrases. Four CLI tests needed permission to bind to localhost and passed with it. The full run passed 3,857 Vitest cases with one expected failure and two skips, 54 script tests, size and Rust checks.
 <!-- SECTION:NOTES:END -->

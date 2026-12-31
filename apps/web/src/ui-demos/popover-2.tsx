@@ -1,6 +1,6 @@
 // Generated from packages/ui/docs/popover.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Popover } from "@lumiose/ui";
+import { Popover } from "../../../../packages/ui/themed/popover.tsx";
 import { signal } from "lumiose";
 
 export function Filters() {
@@ -8,8 +8,8 @@ export function Filters() {
   return (
     <>
       <Popover.Root bind:open={open}>
-        <Popover.Trigger class="lu-button">Filters</Popover.Trigger>
-        <Popover.Popup class="lu-popover" side="right" sideOffset={8}>
+        <Popover.Trigger>Filters</Popover.Trigger>
+        <Popover.Popup side="right" sideOffset={8}>
           <Popover.Title>Filters</Popover.Title>
         </Popover.Popup>
       </Popover.Root>

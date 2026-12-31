@@ -1,6 +1,6 @@
 // Generated from packages/ui/docs/menu.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Menu } from "@lumiose/ui";
+import { Menu } from "../../../../packages/ui/themed/menu.tsx";
 import { signal } from "lumiose";
 
 export function EditorMenu() {
@@ -10,8 +10,8 @@ export function EditorMenu() {
   return (
     <>
       <Menu.Root>
-        <Menu.Trigger class="lu-button">View</Menu.Trigger>
-        <Menu.Popup class="lu-menu" align="end">
+        <Menu.Trigger>View</Menu.Trigger>
+        <Menu.Popup align="end">
           <Menu.Item onClick={() => formatted.set(formatted() + 1)}>Format document</Menu.Item>
           <Menu.Item disabled>Fold all</Menu.Item>
           <Menu.Separator />

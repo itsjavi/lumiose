@@ -1,6 +1,6 @@
 // Generated from packages/ui/docs/combobox.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Combobox } from "@lumiose/ui";
+import { Combobox } from "../../../../packages/ui/themed/combobox.tsx";
 import { signal } from "lumiose";
 
 const TAGS = ["accessibility", "bug", "docs", "performance", "security", "ui"];
@@ -13,7 +13,7 @@ function searchTags(text: string): Promise<string[]> {
 }
 
 export function TagPicker() {
-  const tags = signal<string[]>([]);
+  const tags = signal<string[]>(["ui"]);
   const results = signal<string[]>([]);
   const searching = signal(false);
   const search = async (text: string) => {
@@ -22,10 +22,11 @@ export function TagPicker() {
     searching.set(false);
   };
   return (
-    <Combobox.Root multiple name="tags" filter="none" bind:value={tags} class="lu-combobox">
+    <Combobox.Root multiple name="tags" filter="none" bind:value={tags}>
       <Combobox.Label>Tags</Combobox.Label>
       <Combobox.Chips />
       <Combobox.Input
+        placeholder="Search tags"
         onInput={(event) => search((event.currentTarget as HTMLInputElement).value)}
       />
       <Combobox.Popup>

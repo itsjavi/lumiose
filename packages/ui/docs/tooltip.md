@@ -1,19 +1,21 @@
 # Tooltip
 
-> A short tip next to its trigger, on hover or keyboard focus: a native `popover="hint"` with `role="tooltip"`, placed with CSS anchor positioning. The trigger is described by the tip in server HTML, so screen readers announce it without hovering; a script opens and closes it as Base UI's tooltip does. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
+> Tooltip describes a control on hover or keyboard focus. Screen readers can announce the tip even when it’s hidden.
 
 ## Examples
 
+```sh
+npx lumiose ui add tooltip
+```
+
 ```tsx check
-import { Tooltip } from "@lumiose/ui";
+import { Tooltip } from "#/components/ui/tooltip.tsx";
 
 export function BoldButton() {
   return (
     <Tooltip.Root>
-      <Tooltip.Trigger class="lu-button" aria-label="Bold">
-        B
-      </Tooltip.Trigger>
-      <Tooltip.Popup class="lu-tooltip">Bold (Ctrl+B)</Tooltip.Popup>
+      <Tooltip.Trigger aria-label="Bold">B</Tooltip.Trigger>
+      <Tooltip.Popup>Bold (Ctrl+B)</Tooltip.Popup>
     </Tooltip.Root>
   );
 }
@@ -34,10 +36,8 @@ export function BoldButton() {
 | `Trigger` | `<button type="button" aria-describedby="…">`, with an `anchor-name` in its `style`.                        |
 | `Popup`   | `<span popover="hint" role="tooltip" data-side="…" data-align="…">`: a `<span>`, so it fits in a paragraph. |
 
-**Accessibility model.** The tooltip follows the
-[WAI-ARIA tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/): the tip is the
-trigger's description, always, not only while it shows. It is not its name: give an icon-only
-trigger an `aria-label` (Base UI asks the same).
+The tip always describes the trigger. Give an icon-only trigger its own name with
+`aria-label`, as in Base UI.
 
 ## Headless
 
@@ -47,48 +47,38 @@ import { Tooltip } from "@lumiose/ui"; // or "@lumiose/ui/tooltip"
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
 The optional `@lumiose/ui/tooltip.css` entry places the tip next to its trigger.
-For the optional default theme, see [Theming](theming.md).
 
-**With the default theme**, put `lu-tooltip` on `Popup`: inverted colours, a 6px gap and a fade.
+Style `class`, `:popover-open`, `[data-side]` and `[data-align]`. Adjust `--lu-side-offset`
+and `--lu-align-offset` as for [Popover](popover.md#headless), which shares the placement CSS.
 
-**With your own CSS**, style the tip through `class`, `:popover-open`, `[data-side]` and
-`[data-align]`, and the offsets through `--lu-side-offset` and `--lu-align-offset`, as for
-[Popover](popover.md#headless). `@lumiose/ui/tooltip.css` holds the placement both share.
+The [theme](themed-components.md#import-uicss) uses `lu-tooltip` on `Popup` for inverted
+colours, a 6px gap and a fade. `Trigger` uses `lu-button` and accepts `variant="primary"`
+or `"destructive"`.
 
 ## Keyboard and focus
 
-The [WAI-ARIA tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/), with Base UI's
-and Zag's opening rules:
+Follow the [tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/).
+Opening works as in Base UI and Zag.
 
-| Key          | Does                                                                             |
-| ------------ | -------------------------------------------------------------------------------- |
-| Tab          | Focusing the trigger from the keyboard opens the tip at once; leaving closes it. |
-| Escape       | Closes the tip, and only the tip: a dialog or popover around it stays open.      |
-| Enter, Space | Activate the trigger and close the tip, unless `closeOnClick={false}`.           |
+- Tab opens the tip immediately on keyboard focus (`:focus-visible`). Touch and mouse
+  focus leave it closed. Blur or scrolling around the trigger closes it.
+- Escape closes only the tip. Enter, Space or a click activates the trigger and closes
+  the tip unless `closeOnClick={false}`.
+- A mouse or pen hover waits for `delay`. Only one tip opens at a time. Moving to another
+  trigger while a tip is open or within 400 ms of closing skips the delay.
+- A press cancels a pending tip or dismisses an open one. The pointer can cross the gap
+  onto the tip. Leaving both starts `closeDelay` (WCAG 1.4.13).
 
-- **Opens** after `delay` of hover with a mouse or a pen, or at once on keyboard focus
-  (`:focus-visible`). A touch never opens it, and neither does the focus a mouse click gives.
-- **One at a time.** Within 400 ms of another tooltip closing, or while one is open, the next one
-  opens without delay, so moving along a toolbar reads each tip.
-- **A press before the delay** cancels the opening.
-- **Closes** on Escape (only the tip: a dialog or popover around it stays open), on a press, on a
-  click of the trigger (unless `closeOnClick={false}`), on blur, and when something around the
-  trigger scrolls.
-- **Hoverable** (WCAG 1.4.13): the pointer can move from the trigger onto the tip, across the gap,
-  and the tip stays; it closes `closeDelay` after the pointer leaves both.
-
-A tooltip inside a popover keeps the popover open, and one inside a dialog belongs inside its
-`Popup` (everything outside a modal dialog is inert).
+A tooltip keeps its parent popover open. In a modal dialog put it inside `Popup`,
+since the rest of the page is inert.
 
 ## Without JavaScript, and the client script
 
-Without JavaScript the tip never shows, but the trigger keeps its description: screen readers
-announce it. A page that renders a `Tooltip` loads its script once, with the placement module it
-shares with Popover and Menu without the Lumiose runtime; an island loads the
-same modules. It opens and closes every tooltip on the page, and places them
-in browsers without CSS anchor positioning.
+Screen readers still announce the description, though the tip never shows.
+In an island, `bind:open` keeps a signal in sync.
 
-> **Script:** 2.86 kB Brotli.
+> **Script:** 2.86 kB Brotli, once per page without the Lumiose runtime, also in islands.
+> It opens and closes every tip and shares fallback placement with Popover and Menu.
 
 > **Browser support:**
 >
@@ -109,8 +99,8 @@ in browsers without CSS anchor positioning.
 | Prop                    | Type                      | Default |                                                                                                                                                                                                      |
 | ----------------------- | ------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `open`                  | `boolean`                 |         | Opens or closes the tip when it changes, in the browser.                                                                                                                                             |
-| `onOpenChange`          | `(open: boolean) => void` |         | Called after the tip opens or closes, whatever did it: hover, focus, Escape, `open`.                                                                                                                 |
-| `bind:open`             | `Signal<boolean>`         |         | Stands in for `open` and `onOpenChange`.                                                                                                                                                             |
+| `onOpenChange`          | `(open: boolean) => void` |         | Runs after any open or close, including changes to `open`.                                                                                                                                           |
+| `bind:open`             | `Signal<boolean>`         |         | Combines `open` and `onOpenChange`.                                                                                                                                                                  |
 | `disabled`              | `boolean`                 | `false` | Hover and focus do not open the tip, and turning it on closes an open tip.                                                                                                                           |
 | `disableHoverablePopup` | `boolean`                 | `false` | Closes the tip as soon as the pointer leaves the trigger, instead of letting it move onto the tip. WCAG 1.4.13 asks for hoverable content: use it only for tips that cover something the user needs. |
 
@@ -132,10 +122,7 @@ These props reach the client script as attributes of the trigger: `data-delay`,
 The placement props of [Popover.Popup](popover.md#popoverpopup): `side` (default `"top"`),
 `align`, `sideOffset` and `alignOffset`.
 
-**Differences from Base UI's Tooltip.** No `Provider` part: the 400 ms group warm window is built
-into the shared client script across all tooltips on the page. No `Portal`, `Positioner`,
-`Viewport`, or `Arrow` parts: `popover="hint"` (falling back to `"manual"`) and CSS anchor
-positioning replace them, with placement props on `Popup`. The tooltip always describes its
-trigger via `aria-describedby` in server HTML (the WAI-ARIA tooltip pattern) so screen readers
-announce it without hovering. No `trackCursorAxis`, detached trigger `handle`/`payload`,
-`actionsRef`, `onOpenChangeComplete`, or `render` props.
+**Differences from Base UI's Tooltip.** Every tip shares the 400 ms delay rule without
+a `Provider`. Native `popover="hint"` (or `"manual"`) and CSS anchors replace `Portal`,
+`Positioner`, `Viewport` and `Arrow`. Server HTML already sets `aria-describedby`.
+No `trackCursorAxis`, detached `handle` or `payload`, `actionsRef`, `onOpenChangeComplete` or `render`.

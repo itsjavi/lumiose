@@ -1,25 +1,27 @@
 # Menu
 
-> A menu of commands, links, checkbox and radio items and submenus, opened by a button: the trigger's `popovertarget` opens it and CSS anchor positioning places it, so it works in server HTML with no JavaScript, and a script adds the APG Menu Button keyboard contract where JavaScript runs. `bind:open`, `bind:checked` and `bind:value` keep signals in sync in islands.
+> Menu opens a list of actions and links from a button. Group related commands in submenus or let people change settings with checkboxes and radio items.
 
 ## Examples
 
-A menu in a server-rendered page, with no island, styled by the default theme:
+```sh
+npx lumiose ui add menu
+```
 
 ```tsx check
-import { Menu } from "@lumiose/ui";
+import { Menu } from "#/components/ui/menu.tsx";
 
 export function ProjectMenu() {
   return (
     <Menu.Root>
-      <Menu.Trigger class="lu-button">Project</Menu.Trigger>
-      <Menu.Popup class="lu-menu">
+      <Menu.Trigger>Project</Menu.Trigger>
+      <Menu.Popup>
         <Menu.LinkItem href="/settings">Settings</Menu.LinkItem>
         <Menu.LinkItem href="/members">Members</Menu.LinkItem>
         <Menu.Separator />
         <Menu.SubmenuRoot>
           <Menu.SubmenuTrigger>Export</Menu.SubmenuTrigger>
-          <Menu.Popup class="lu-menu">
+          <Menu.Popup>
             <Menu.LinkItem href="/export.csv" download>
               CSV
             </Menu.LinkItem>
@@ -34,12 +36,13 @@ export function ProjectMenu() {
 }
 ```
 
-In an island, with a command, a checkbox item and a radio group bound to signals, and a status
-line that follows them. `bind:checked={wrap}` is short for `checked={wrap()}` plus
-`onCheckedChange={(next) => wrap.set(next)}`, and `bind:value` likewise.
+### Change editor settings
+
+In an island, `bind:checked={wrap}` combines `checked={wrap()}` and
+`onCheckedChange={(next) => wrap.set(next)}`. Use `bind:value` the same way on a radio group.
 
 ```tsx check
-import { Menu } from "@lumiose/ui";
+import { Menu } from "#/components/ui/menu.tsx";
 import { signal } from "lumiose";
 
 export function EditorMenu() {
@@ -49,8 +52,8 @@ export function EditorMenu() {
   return (
     <>
       <Menu.Root>
-        <Menu.Trigger class="lu-button">View</Menu.Trigger>
-        <Menu.Popup class="lu-menu" align="end">
+        <Menu.Trigger>View</Menu.Trigger>
+        <Menu.Popup align="end">
           <Menu.Item onClick={() => formatted.set(formatted() + 1)}>Format document</Menu.Item>
           <Menu.Item disabled>Fold all</Menu.Item>
           <Menu.Separator />
@@ -113,9 +116,8 @@ export function EditorMenu() {
 | `SubmenuRoot`    | `<lu-menu>` for a submenu, inside a `Popup`.                                                                                                         |
 | `SubmenuTrigger` | `<button type="button" role="menuitem" popovertarget="…" aria-haspopup="menu">`: an item of the parent menu.                                         |
 
-The trigger and the popup sit inside `Root`; a submenu's trigger and popup sit inside its
-`SubmenuRoot`, which sits in the parent's `Popup`, as deep as you like. Items, groups and separators
-go inside a `Popup`, radio items inside a `RadioGroup`.
+Put items, groups and separators inside `Popup`, radio items in `RadioGroup`.
+Nest `SubmenuRoot` with its own trigger and popup inside a parent `Popup` at any depth.
 
 ## Headless
 
@@ -125,24 +127,23 @@ import { Menu } from "@lumiose/ui"; // or "@lumiose/ui/menu"
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
 The optional `@lumiose/ui/menu.css` entry places the popup next to its trigger and stacks the items.
-For the optional default theme, see [Theming](theming.md).
 
-**With the default theme**, put `lu-menu` on every `Popup`, submenus included, and `lu-button` on
-the trigger. `lu-menu` styles the surface, the items (the highlighted one inverted from edge to edge, which is
-also its focus indicator; disabled ones dimmed), the checkbox and radio marks, the arrow of a submenu trigger, the separators and the group labels, and
-fades the popup in and out. Its colours come from the theme's `--lu-` properties
-([UI components](README.md#the-default-theme)), and it sets a 4px gap with `--lu-side-offset`.
+In `lu.core`, popups and groups use a single grid column with flex items.
+Style `class` and the following states.
 
-**With your own CSS**, style the parts through `class` and their state:
+- Use `:popover-open`, `data-side` and `data-align` on popups. The script sets
+  `data-anchor-hidden` when the trigger scrolls out of view. Triggers have
+  `[aria-expanded="true"]` while open. `sideOffset` and `alignOffset` set `--lu-side-offset` and `--lu-align-offset`.
+- Items expose `[data-highlighted]` for pointer or keyboard focus, `:focus-visible`,
+  `[aria-disabled="true"]` and `[aria-checked="true"]`.
+- Target separators with `[role="separator"]`, groups with `[role="group"]` and labels
+  with `[role="presentation"]`.
 
-- the popup: `:popover-open`, `data-side` and `data-align` (where it was asked to go);
-- the trigger and a submenu trigger: `[aria-expanded="true"]` while their menu is open;
-- items: `[data-highlighted]` on the item that has focus (by keyboard or pointer),
-  `:focus-visible`, `[aria-disabled="true"]`, and `[aria-checked="true"]` on checkbox and radio
-  items;
-- `[role="separator"]`, `[role="group"]` and a group label's `[role="presentation"]`.
-
-A starting point:
+The [theme](themed-components.md#import-uicss) uses `lu-menu` on every `Popup`.
+[Shared item styles](themed-components.md#the-components) in `items.css` invert the
+focused row edge to edge, dim disabled items and style marks, separators and group labels.
+The popup uses `--lu-` colours, submenu arrows, a fade and a 4px gap. Outside a Menubar,
+`Trigger` uses `lu-button` and accepts `variant="primary"` or `"destructive"`.
 
 ```css
 .menu {
@@ -160,86 +161,54 @@ A starting point:
   background: none;
   font: inherit;
 }
-.menu [role^="menuitem"][data-highlighted] {
-  background: #f4f4f5;
+.menu [data-highlighted]:not([aria-disabled="true"]) {
+  background: var(--lu-primary);
+  color: var(--lu-primary-foreground);
 }
-.menu [role^="menuitem"][aria-disabled="true"] {
-  opacity: 0.5;
+.menu [aria-disabled="true"] {
+  color: var(--lu-muted-foreground);
 }
 .menu [aria-checked="true"]::before {
-  content: "✓" / "";
+  content: "";
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  mask: var(--lu-icon-check) center / contain no-repeat;
+  background: currentColor;
 }
 ```
 
-`@lumiose/ui/menu.css` holds what the menu needs to work, in the `lu.core` layer: `Root` has
-no box, and the popup and its groups lay the items out in a column (`display: grid`, items
-`display: flex`). It imports the placement rules Menu shares with Popover and Tooltip: with CSS
-anchor positioning, a popup sits on its `data-side` and `data-align`, keeps the gaps of
-`--lu-side-offset` and `--lu-align-offset`, flips when it does not fit (a submenu tries the other
-side, then the other alignment, then below and above its trigger), shrinks to the room beside its
-trigger and scrolls when it fits nowhere (the focused item stays in view), and hides while its
-trigger is scrolled out of view (`data-anchor-hidden`, where the script runs). The `sideOffset` and `alignOffset` props set those two properties on the
-popup.
-
 ## Keyboard and focus
 
-The [WAI-ARIA Menu Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/), with
-Base UI's behaviour where the pattern leaves a choice:
+Follow the [Menu Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/)
+and Base UI where it leaves a choice.
 
-| Key                       | Does                                                                                                                                   |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Enter, Space              | On the trigger: opens the menu on its first item. On an item: runs it (a link item too), or checks it. On a submenu trigger: opens it. |
-| Arrow Down, Arrow Up      | On the trigger: opens the menu on its first item, or on its last. In the menu: the next or previous item, looping.                     |
-| Home, End                 | The first or last item.                                                                                                                |
-| Arrow Right (Left in RTL) | On a submenu trigger, or the trigger of a menu in a vertical Toolbar or Menubar: opens it on its first item.                           |
-| Arrow Left (Right in RTL) | In a submenu: closes it, back on its trigger.                                                                                          |
-| A character               | The next item whose text starts with it; characters typed within 750 ms add up, and Space among them is text.                          |
-| Escape                    | Closes one level: the submenu on top, or the menu. Focus goes back to its trigger.                                                     |
-| Tab, Shift+Tab            | Close the whole menu. Tab moves on from the trigger; Shift+Tab stays on it.                                                            |
-
-- **On open**, focus moves to the first item that can run (Arrow Up: the last one). Opened by a
-  pointer, the popup itself takes focus and no item is highlighted until a key or the pointer
-  picks one.
-- **On close**, focus returns to the trigger without scrolling the page, after Escape, Tab, an
-  item that ran or a click outside on nothing focusable; a click on a button or a field outside
-  leaves focus there.
-- **Running an item** closes the whole menu and returns focus before the item's `onClick` runs,
-  so a handler that opens a dialog gets focus back on the trigger when it closes. Checkbox and
-  radio items stay open.
-- **Disabled items** (`aria-disabled`) stay in the arrow order and typeahead, as the pattern
-  asks, but do not run.
-- **The pointer** highlights the item under it, and leaving the items clears the highlight. A
-  mouse press on the trigger opens the menu at once: releasing it on an item runs the item, and
-  releasing it outside closes the menu. A submenu opens after the pointer rests 100 ms on its
-  trigger, and stays open while the pointer heads for it across other items.
-- **A click outside** closes the whole menu, submenus included, and a click in a menu closes the
-  submenus open from it. A right-click, a middle click or a second finger outside leaves the menu
-  open, as in Base UI.
+- Enter, Space or Down opens on the first enabled item. Up opens on the last.
+  Up and Down move between items and wrap by default. Home and End go to the ends.
+- Type a prefix to jump to the next match. Keys within 750 ms combine, including Space.
+  Disabled items stay reachable by arrows and typeahead.
+- Enter or Space activates an item, including a link. Commands close all menus before
+  `onClick` so a dialog can return focus to the trigger. Checkboxes and radios stay open.
+- Right opens a submenu on its first item, or a menu in a vertical Toolbar or Menubar.
+  Left closes a submenu and refocuses its trigger. Reverse these keys in RTL.
+- Escape closes one level. Tab and Shift+Tab close all levels. Focus returns to the
+  trigger without scrolling, then Tab moves on. An outside control you click keeps focus.
+- Press the trigger with the mouse to open. Release on an item to run it or outside to
+  close. Pointer opening focuses the popup until a key or hover highlights an item.
+  Leaving the items clears the highlight.
+- Hover a submenu trigger for 100 ms to open it. Crossing other items toward the submenu
+  keeps it open. Clicking the parent closes its submenus. A main-button click outside
+  closes everything. Right and middle clicks and a second finger leave it open.
 
 ## Without JavaScript, and the client script
 
-The trigger opens the popup with `popovertarget`, and Escape or a click outside closes it: a menu
-in a server-rendered page opens before any script loads, and with none. Tab then moves through the
-items in order, and links work; commands, which run JavaScript, need it anyway. Escape in a
-submenu closes it, but the browser leaves focus on the page rather than on the submenu's trigger:
-Tab starts over from the top (the script returns focus to the trigger). `open`, `onOpenChange` and
-the `bind:` props need the component to run in the browser, in an island.
-
-The keyboard contract comes from a small script: a page that renders a `Menu` loads it once, with
-the dismissal and placement modules it shares with Popover and Combobox without
-the Lumiose runtime, and an island loads the same modules. It upgrades every menu on the page in place, and adds what the native popover lacks: focus on
-open and its return on close, the arrows, Home, End and typeahead, Escape one level at a time, Tab,
-submenus, checkbox and radio items, disabled items, `data-highlighted`, and the pointer behaviour
-above. It also takes over dismissal, with the model Menu shares with [Popover](popover.md) and
-[Combobox](combobox.md): the popup becomes a manual popover when the script opens it, and the
-script closes it on a click outside (main button only), on Escape, on a close request such as the
-Android back gesture, and when another popup opens outside it. Until it loads (or without JavaScript) the menu behaves as a
-native `popover="auto"` of buttons, which any click outside closes.
-
-Scripts and other frameworks can drive the menu's element too: its `open` property and its
-`openchange` and `checkedchange` events are in [How it works](how-it-works.md#lu-menu).
+`popovertarget` opens the menu. Escape and any outside click close it. Tab visits
+each item and links work. Escape inside a submenu leaves focus on the page, so Tab
+starts over from the top. Commands need JavaScript. Use `open`, `onOpenChange`,
+`bind:open`, `bind:checked` and `bind:value` in an island.
 
 > **Script:** 5.23 kB Brotli.
+> The [menu element](how-it-works.md#lu-menu) adds focus, keys, pointer handling,
+> selection and dismissal once per page without the Lumiose runtime, also in islands.
 
 > **Browser support:**
 >
@@ -269,12 +238,12 @@ Scripts and other frameworks can drive the menu's element too: its `open` proper
 
 ### Menu.Root
 
-| Prop           | Type                      | Default |                                                                                                                                              |
-| -------------- | ------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `open`         | `boolean`                 |         | Opens or closes the menu when it changes, in the browser. Server HTML always starts closed: a popover opens only from its trigger or script. |
-| `onOpenChange` | `(open: boolean) => void` |         | Called after the menu opens or closes, whatever did it: the trigger, a key, a click outside, an item that ran, `open`.                       |
-| `bind:open`    | `Signal<boolean>`         |         | Stands in for `open` and `onOpenChange`: the signal opens and closes the menu, and follows it.                                               |
-| `loopFocus`    | `boolean`                 | `true`  | Arrow keys wrap from the last item to the first and back; set `false` to stop at the ends.                                                   |
+| Prop           | Type                      | Default |                                                              |
+| -------------- | ------------------------- | ------- | ------------------------------------------------------------ |
+| `open`         | `boolean`                 |         | Controls the menu in the browser. Server HTML starts closed. |
+| `onOpenChange` | `(open: boolean) => void` |         | Runs after any open or close, including changes to `open`.   |
+| `bind:open`    | `Signal<boolean>`         |         | Combines `open` and `onOpenChange`.                          |
+| `loopFocus`    | `boolean`                 | `true`  | Wraps arrows at either end.                                  |
 
 Without `open`, `onOpenChange` or `bind:open` the menu keeps its own state. A menu opened from the
 server HTML before its island hydrated stays open, and `onOpenChange(true)` tells the signal.
@@ -286,25 +255,25 @@ server HTML before its island hydrated stays open, and `onOpenChange(true)` tell
 | ------------- | -------------------------------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------- |
 | `side`        | `"top" \| "bottom" \| "left" \| "right" \| "inline-start" \| "inline-end"` | `"bottom"`, `"inline-end"` in a submenu | The trigger's side the popup goes on. It flips when it does not fit. |
 | `align`       | `"start" \| "center" \| "end"`                                             | `"start"`                               | How the popup aligns with the trigger along that side.               |
-| `sideOffset`  | `number`                                                                   |                                         | The gap between the trigger and the popup, in CSS pixels.            |
-| `alignOffset` | `number`                                                                   |                                         | A shift along the side, away from the aligned edge, in CSS pixels.   |
+| `sideOffset`  | `number`                                                                   |                                         | Gap from the trigger in CSS pixels.                                  |
+| `alignOffset` | `number`                                                                   |                                         | Shift away from the aligned edge in CSS pixels.                      |
 
 ### Menu.Item
 
-| Prop           | Type                          | Default |                                                                                                             |
-| -------------- | ----------------------------- | ------- | ----------------------------------------------------------------------------------------------------------- |
-| `onClick`      | `(event: MouseEvent) => void` |         | Runs the command, on a click, Enter or Space. The menu has closed and focus is back on the trigger by then. |
-| `disabled`     | `boolean`                     | `false` | Unavailable (`aria-disabled`): the arrows and typeahead still reach it, but it does not run.                |
-| `label`        | `string`                      |         | The text typeahead matches, when the item's text content is not it.                                         |
-| `closeOnClick` | `boolean`                     | `true`  | Whether running the item closes the menu.                                                                   |
+| Prop           | Type                          | Default |                                                                                              |
+| -------------- | ----------------------------- | ------- | -------------------------------------------------------------------------------------------- |
+| `onClick`      | `(event: MouseEvent) => void` |         | Runs on click, Enter or Space after closing and restoring focus by default.                  |
+| `disabled`     | `boolean`                     | `false` | Unavailable (`aria-disabled`): the arrows and typeahead still reach it, but it does not run. |
+| `label`        | `string`                      |         | Overrides the item text for typeahead.                                                       |
+| `closeOnClick` | `boolean`                     | `true`  | Whether running the item closes the menu.                                                    |
 
 ### Menu.LinkItem
 
-| Prop           | Type      | Default |                                                                                                                                                                              |
-| -------------- | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `href`         | `string`  |         | Where the link goes. A Ctrl, Cmd or Shift click, or a link with `download`, leaves the menu open.                                                                            |
-| `label`        | `string`  |         | The text typeahead matches.                                                                                                                                                  |
-| `closeOnClick` | `boolean` | `true`  | Whether following the link closes the menu. Base UI keeps it open by default; here it closes, like the other items, since a layout's menu outlives a client-side navigation. |
+| Prop           | Type      | Default |                                                                                                   |
+| -------------- | --------- | ------- | ------------------------------------------------------------------------------------------------- |
+| `href`         | `string`  |         | Where the link goes. A Ctrl, Cmd or Shift click, or a link with `download`, leaves the menu open. |
+| `label`        | `string`  |         | Text for typeahead.                                                                               |
+| `closeOnClick` | `boolean` | `true`  | Closes on navigation because layout menus survive client navigation. Base UI defaults to open.    |
 
 ### Menu.CheckboxItem
 
@@ -313,19 +282,19 @@ server HTML before its island hydrated stays open, and `onOpenChange(true)` tell
 | `checked`         | `boolean`                    |         | Checks or unchecks the item when it changes. Pair it with `onCheckedChange`. |
 | `defaultChecked`  | `boolean`                    | `false` | Whether it starts checked when `checked` is left out.                        |
 | `onCheckedChange` | `(checked: boolean) => void` |         | Called after a click, Enter or Space checks or unchecks it.                  |
-| `bind:checked`    | `Signal<boolean>`            |         | Stands in for `checked` and `onCheckedChange`.                               |
+| `bind:checked`    | `Signal<boolean>`            |         | Combines `checked` and `onCheckedChange`.                                    |
 | `disabled`        | `boolean`                    | `false` | Unavailable: it can be highlighted, but it does not toggle.                  |
-| `label`           | `string`                     |         | The text typeahead matches.                                                  |
+| `label`           | `string`                     |         | Text for typeahead.                                                          |
 | `closeOnClick`    | `boolean`                    | `false` | Whether toggling it closes the menu.                                         |
 
 ### Menu.RadioGroup
 
-| Prop            | Type                      | Default |                                                                                        |
-| --------------- | ------------------------- | ------- | -------------------------------------------------------------------------------------- |
-| `value`         | `string`                  |         | Checks the radio item with this `value` when it changes. Pair it with `onValueChange`. |
-| `defaultValue`  | `string`                  |         | The radio item checked at first when `value` is left out.                              |
-| `onValueChange` | `(value: string) => void` |         | Called with the `value` of the radio item a click, Enter or Space checks.              |
-| `bind:value`    | `Signal<string>`          |         | Stands in for `value` and `onValueChange`.                                             |
+| Prop            | Type                      | Default |                                                           |
+| --------------- | ------------------------- | ------- | --------------------------------------------------------- |
+| `value`         | `string`                  |         | Checks the matching item. Pair with `onValueChange`.      |
+| `defaultValue`  | `string`                  |         | The radio item checked at first when `value` is left out. |
+| `onValueChange` | `(value: string) => void` |         | Reports the item checked by click, Enter or Space.        |
+| `bind:value`    | `Signal<string>`          |         | Combines `value` and `onValueChange`.                     |
 
 ### Menu.RadioItem
 
@@ -333,7 +302,7 @@ server HTML before its island hydrated stays open, and `onOpenChange(true)` tell
 | -------------- | --------- | ------- | ---------------------------------------------------------- |
 | `value`        | `string`  |         | Required: the value its group takes when it is checked.    |
 | `disabled`     | `boolean` | `false` | Unavailable: it can be highlighted, but it is not checked. |
-| `label`        | `string`  |         | The text typeahead matches.                                |
+| `label`        | `string`  |         | Text for typeahead.                                        |
 | `closeOnClick` | `boolean` | `false` | Whether checking it closes the menu.                       |
 
 ### Menu.SubmenuTrigger
@@ -345,24 +314,19 @@ server HTML before its island hydrated stays open, and `onOpenChange(true)` tell
 
 ### The other parts
 
-Each part takes the props of the element it renders (`class`, `style`, `aria-*`, `data-*`, event
-handlers, `ref`) and passes them through. Your props override the defaults (`type`, `tabindex`,
-`aria-labelledby`, `data-side`, `data-align`). A `Trigger`'s, `SubmenuTrigger`'s or
-`GroupLabel`'s `id` names it, and the popup or group points at it; the `Popup` keeps its own `id`,
-which the trigger points at (see [Ids](README.md#ids)); the roles, `popovertarget` and the anchor
-stay the parts' own. Your `style` is kept, after the anchor's.
+Native props pass through, including `class`, `style`, `aria-*`, `data-*`, events and `ref`.
+Override `type`, `tabindex`, `aria-labelledby`, `data-side` or `data-align`. Your styles
+follow the anchor. Parts keep their roles, anchor, `popovertarget` and [id links](README.md#ids)
+between triggers and popups and between labels and groups.
 
-- **`Trigger`**: `aria-expanded` is left to the browser in server HTML, where `popovertarget`
-  implies it, and set by the script once it runs. Disable it with the native `disabled`.
-- **`Group`** and **`RadioGroup`**: `aria-labelledby` points at their `GroupLabel` while one
-  renders; without one, give the group an `aria-label`.
-- **`Separator`**: a horizontal rule between items; `aria-orientation` passes through.
+- `Trigger` accepts `disabled`. The browser infers `aria-expanded` until the script sets it.
+- `Group` and `RadioGroup` use `aria-labelledby` while `GroupLabel` renders.
+  Otherwise provide `aria-label`.
+- `Separator` accepts `aria-orientation` and defaults to horizontal.
 
-**Differences from Base UI's Menu.** No `Portal`, `Positioner`, `Backdrop`, or `Arrow`: the top
-layer and anchor positioning replace them, and the placement props go on `Popup`. The menu is not
-modal: the page keeps scrolling (the popup follows its trigger), and a press outside closes the
-menu and reaches what it lands on. Items render buttons, so they run with Enter and Space without
-the script. There are no indicator parts: style `[aria-checked="true"]`. Submenus open on hover
-after 100 ms, which no prop changes, and the root trigger does not open on hover. No `modal`,
-`openOnHover`, `closeParentOnClick`, detached trigger `handle`/`payload`, `actionsRef`, or `render`
-props (`loopFocus` is supported on `Menu.Root` and `Menu.SubmenuRoot`).
+**Differences from Base UI's Menu.** The top layer and CSS anchors replace `Portal`,
+`Positioner`, `Backdrop` and `Arrow`. Set placement on `Popup`. Pages scroll under open
+menus, popups follow their triggers and outside presses reach the page. Native buttons
+respond to Enter and Space without script. Use `[aria-checked="true"]` for indicators.
+Only submenus open on hover and the 100 ms delay is fixed. No `modal`, `openOnHover`,
+`closeParentOnClick`, detached `handle` or `payload`, `actionsRef` or `render`.

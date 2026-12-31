@@ -1,6 +1,8 @@
 // Generated from packages/ui/docs/command.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Command, Dialog, VirtualList } from "@lumiose/ui";
+import { Command } from "../../../../packages/ui/themed/command.tsx";
+import { Dialog } from "../../../../packages/ui/themed/dialog.tsx";
+import { VirtualList } from "@lumiose/ui";
 import { signal } from "lumiose";
 
 const COMMANDS = Array.from({ length: 1_000 }, (_, i) => ({
@@ -18,12 +20,7 @@ export function VirtualCommandPalette() {
   };
   return (
     <div style={{ display: "grid", gap: "0.75rem", "max-inline-size": "22rem" }}>
-      <Command.Root
-        class="lu-command"
-        filter="none"
-        bind:value={query}
-        onSelect={(v) => last.set(v)}
-      >
+      <Command.Root filter="none" bind:value={query} onSelect={(v) => last.set(v)}>
         <Command.Input placeholder="Search 1,000 actions…" aria-label="Search actions" />
         <Command.List aria-label="Actions">
           <VirtualList items={filtered()} itemKey={(item) => item.id} size={32} initial={12}>
@@ -33,17 +30,14 @@ export function VirtualCommandPalette() {
         <Command.Empty>No actions match.</Command.Empty>
       </Command.Root>
       <Dialog.Root bind:open={open}>
-        <Dialog.Trigger class="lu-button" style={{ "justify-self": "start" }}>
-          Open in dialog
-        </Dialog.Trigger>
-        <Dialog.Popup class="lu-dialog">
+        <Dialog.Trigger style={{ "justify-self": "start" }}>Open in dialog</Dialog.Trigger>
+        <Dialog.Popup>
           <Dialog.Title
             style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden" }}
           >
             Search actions
           </Dialog.Title>
           <Command.Root
-            class="lu-command"
             filter="none"
             bind:value={query}
             onSelect={(v) => {

@@ -1,18 +1,19 @@
 // Generated from packages/ui/docs/menubar.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Menu, Menubar } from "@lumiose/ui";
+import { Menu } from "../../../../packages/ui/themed/menu.tsx";
+import { Menubar } from "../../../../packages/ui/themed/menubar.tsx";
 
 export function EditorMenus() {
   return (
-    <Menubar aria-label="Editor" class="lu-menubar">
+    <Menubar aria-label="Editor">
       <Menu.Root>
         <Menu.Trigger>File</Menu.Trigger>
-        <Menu.Popup class="lu-menu">
+        <Menu.Popup>
           <Menu.Item>New file</Menu.Item>
           <Menu.Item>Open…</Menu.Item>
           <Menu.SubmenuRoot>
             <Menu.SubmenuTrigger>Share</Menu.SubmenuTrigger>
-            <Menu.Popup class="lu-menu">
+            <Menu.Popup>
               <Menu.Item>Email</Menu.Item>
               <Menu.Item>Copy link</Menu.Item>
             </Menu.Popup>
@@ -21,14 +22,14 @@ export function EditorMenus() {
       </Menu.Root>
       <Menu.Root>
         <Menu.Trigger>Edit</Menu.Trigger>
-        <Menu.Popup class="lu-menu">
+        <Menu.Popup>
           <Menu.Item>Undo</Menu.Item>
           <Menu.Item>Redo</Menu.Item>
         </Menu.Popup>
       </Menu.Root>
       <Menu.Root>
         <Menu.Trigger>View</Menu.Trigger>
-        <Menu.Popup class="lu-menu">
+        <Menu.Popup>
           <Menu.RadioGroup defaultValue="100">
             <Menu.GroupLabel>Zoom</Menu.GroupLabel>
             <Menu.RadioItem value="75">75%</Menu.RadioItem>

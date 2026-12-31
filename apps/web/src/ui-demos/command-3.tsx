@@ -1,6 +1,7 @@
 // Generated from packages/ui/docs/command.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Command, Dialog } from "@lumiose/ui";
+import { Command } from "../../../../packages/ui/themed/command.tsx";
+import { Dialog } from "../../../../packages/ui/themed/dialog.tsx";
 import { onCleanup, signal } from "lumiose";
 
 export function CommandPalette() {
@@ -17,14 +18,14 @@ export function CommandPalette() {
   }
   return (
     <Dialog.Root bind:open={open}>
-      <Dialog.Trigger class="lu-button">Command palette (⌘K)</Dialog.Trigger>
-      <Dialog.Popup class="lu-dialog">
+      <Dialog.Trigger>Command palette (⌘K)</Dialog.Trigger>
+      <Dialog.Popup>
         <Dialog.Title
           style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden" }}
         >
           Command palette
         </Dialog.Title>
-        <Command.Root class="lu-command" onSelect={() => open.set(false)}>
+        <Command.Root onSelect={() => open.set(false)}>
           <Command.Input placeholder="Search commands…" aria-label="Search commands" autofocus />
           <Command.List aria-label="Commands">
             <Command.Group>

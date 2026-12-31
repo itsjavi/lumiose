@@ -1,26 +1,28 @@
 # Inline Autocomplete
 
-> Contextual popup suggestions while typing inline triggers such as `@mentions`, `/commands`, and `$variables` inside a native `<input>` or `<textarea>`. Works in server HTML with zero hydration and in async islands.
+> Inline Autocomplete suggests mentions, commands or variables at the text cursor. Choose a suggestion to replace just the word you’re typing.
 
 ## Examples
 
-A server-rendered composer with `@`, `/`, and `$` triggers and zero hydration:
+```sh
+npx lumiose ui add inline-autocomplete
+```
+
+Add the label with `npx lumiose ui add label`.
 
 ```tsx check
-import { InlineAutocomplete } from "@lumiose/ui";
+import { InlineAutocomplete } from "#/components/ui/inline-autocomplete.tsx";
+import { Label } from "#/components/ui/label.tsx";
 
 export function InlineMentionComposer() {
   return (
     <div style={{ "inline-size": "min(20rem, 100%)" }}>
-      <label for="inline-msg" class="lu-label">
-        Message
-      </label>
-      <InlineAutocomplete.Root triggers={["@", "/", "$"]} class="lu-inline-autocomplete">
+      <Label for="inline-msg">Message</Label>
+      <InlineAutocomplete.Root triggers={["@", "/", "$"]}>
         <InlineAutocomplete.Textarea
           id="inline-msg"
           rows={3}
           placeholder="Type @ to mention, / for commands, or $ for variables"
-          class="lu-textarea"
           style={{ "margin-block-start": "0.375rem" }}
         />
         <InlineAutocomplete.Popup>
@@ -49,10 +51,13 @@ export function InlineMentionComposer() {
 }
 ```
 
-Async filtering in an island with `filter="none"` and `preventDefault()` on action triggers:
+### Run a slash command
+
+Use `filter="none"` to filter in an island, including when loading matches asynchronously.
+For `/clear`, `preventDefault()` lets the action run without inserting its name.
 
 ```tsx check
-import { InlineAutocomplete } from "@lumiose/ui";
+import { InlineAutocomplete } from "#/components/ui/inline-autocomplete.tsx";
 import { signal } from "lumiose";
 
 const PEOPLE = [
@@ -67,13 +72,8 @@ export function AsyncInlineComposer() {
   const trigger = signal<string | null>(null);
   const lastAction = signal("none");
   const matches = () => {
-    const q = query().toLowerCase();
-    if (trigger() === "/") {
-      return [{ value: "/clear", label: "Clear draft" }].filter((i) =>
-        i.label.toLowerCase().includes(q),
-      );
-    }
-    return PEOPLE.filter((p) => p.label.toLowerCase().includes(q));
+    const items = trigger() === "/" ? [{ value: "/clear", label: "Clear draft" }] : PEOPLE;
+    return items.filter((item) => item.label.toLowerCase().includes(query().toLowerCase()));
   };
 
   return (
@@ -81,7 +81,6 @@ export function AsyncInlineComposer() {
       <InlineAutocomplete.Root
         triggers={["@", "/"]}
         filter="none"
-        class="lu-inline-autocomplete"
         onTriggerChange={(next) => trigger.set(next)}
         onQueryChange={(next) => query.set(next)}
         onItemSelect={(event) => {
@@ -96,7 +95,6 @@ export function AsyncInlineComposer() {
           aria-label="Prompt"
           placeholder="Type @ or /"
           bind:value={draft}
-          class="lu-input"
           style={{ "inline-size": "100%" }}
         />
         <InlineAutocomplete.Popup>
@@ -155,46 +153,34 @@ import { InlineAutocomplete } from "@lumiose/ui"; // or "@lumiose/ui/inline-auto
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
 The optional `@lumiose/ui/inline-autocomplete.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
 
-**With the default theme**, put `lu-inline-autocomplete` on `InlineAutocomplete.Root` and
-`lu-input` or `lu-textarea` on the control. The popup, items, group labels, separators, disabled
-dimming and inverted highlight come from the shared selectable-item contract used by
-[Menu](menu.md), [Combobox](combobox.md) and [Select](select.md), with no empty leading checkmark
-gutter.
+The `lu.core` rules place the top-layer popup at the measured caret. Style `class`,
+`[role="listbox"]`, `[role="option"]`, `[data-highlighted]`, `[aria-disabled="true"]`,
+`[data-side]` and `[data-align]`. Adjust `--lu-side-offset` and `--lu-align-offset` on the popup.
 
-**With your own CSS**, give `InlineAutocomplete.Root` a `class`, and style `[role="listbox"]`, `[role="option"]`,
-`[data-highlighted]`, `[aria-disabled="true"]`, `[data-side]` and `[data-align]`. Override
-`--lu-side-offset` and `--lu-align-offset` on the popup to tune the gap from the caret.
-
-`inline-autocomplete.css` (included in `styles.css`) keeps the popup in the top layer at the
-measured caret position in `@layer lu.core`.
+The [theme](themed-components.md#import-uicss) uses `lu-inline-autocomplete` on `Root`,
+`lu-input` on `Input` and `lu-textarea` on `Textarea`. [Shared item styles](themed-components.md#the-components)
+in `items.css` draw the popup, group labels and separators, dim disabled items and invert
+the highlight. Like Command, suggestions reserve no space for checkmarks.
 
 ## Keyboard and focus
 
-Focus stays in the text control. `Input` exposes a combobox with an expanded or collapsed
-listbox. `Textarea` keeps its native multiline textbox role and exposes list suggestions through
-`aria-autocomplete="list"`. Both controls point to the list with `aria-controls` and to the
-highlighted suggestion with `aria-activedescendant`. Screen readers can use that reference to
-announce the suggestion as you move through the list.
+Focus stays in the native text control. Screen readers can follow the highlighted
+suggestion through `aria-activedescendant`.
 
-- **While closed:** every key behaves as in a native `<input>` or `<textarea>` (`Enter` inserts a
-  newline in `Textarea` or submits in `Input`, `Tab` moves focus, arrows move the caret).
-- **While open:** `ArrowDown` and `ArrowUp` move the highlight across enabled items (wrapping),
-  `Enter` and `Tab` accept the highlighted item (replacing `<trigger><query>` and preserving undo
-  history), and `Escape` closes only the popup without clearing text or closing a parent dialog.
-- **Trigger boundaries:** triggers activate at the start of input, after whitespace, or after
+- With the popup closed, arrows move the caret, Tab moves focus and Enter adds
+  a newline in `Textarea` or submits in `Input`.
+- With it open, Up and Down wrap among enabled items. Enter or Tab replaces
+  `<trigger><query>` and preserves undo. Escape dismisses only the popup,
+  keeping the text and any parent dialog open.
+- Triggers activate at the start of input, after whitespace, or after
   opening punctuation (`(`, `[`, `{`, `'`, `"`, `` ` ``), never inside words like email addresses.
-- **IME safety:** keys during input-method composition are never intercepted.
+- During input method composition, the control leaves every key to the input method.
 
 ## Without JavaScript
 
-The `<input>` or `<textarea>` stays a normal native text control: typing, newlines, form
-submission, validation and refill work with no script. Trigger detection and popup suggestions
-require the client script.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-inline-autocomplete).
+Typing, newlines, submission, validation and refill work. Trigger detection and popup suggestions
+need the [element’s script](how-it-works.md#lu-inline-autocomplete), which runs without an island.
 
 > **Browser support:** Every browser with `<dialog>`/`popover` support (Chrome and Edge 114, Firefox 125, Safari 17)
 > for the top-layer popup. Caret anchoring uses an off-screen mirror element with `place()` in every
@@ -222,11 +208,11 @@ frameworks: [How it works](how-it-works.md#lu-inline-autocomplete).
 | `limit`           | `number`                                                   |              | Maximum number of visible matching items                                              |
 | `disabled`        | `boolean`                                                  | `false`      | Disables popup opening and selection                                                  |
 | `open`            | `boolean`                                                  |              | Opens or closes the popup in the browser. Pair with `onOpenChange`.                   |
-| `onOpenChange`    | `(open: boolean) => void`                                  |              | Called when the popup opens or closes (`openchange` event)                            |
-| `onTriggerChange` | `(trigger: string \| null) => void`                        |              | Called when the active trigger changes (`triggerchange` event)                        |
-| `onQueryChange`   | `(query: string, trigger: string \| null) => void`         |              | Called when the query after the active trigger changes (`querychange` event)          |
+| `onOpenChange`    | `(open: boolean) => void`                                  |              | Called when the popup opens or closes                                                 |
+| `onTriggerChange` | `(trigger: string \| null) => void`                        |              | Called when the active trigger changes                                                |
+| `onQueryChange`   | `(query: string, trigger: string \| null) => void`         |              | Called when the query after the active trigger changes                                |
 | `onItemSelect`    | `(event: CustomEvent<InlineAutocompleteItemSelectDetail>)` |              | Fired before insertion; call `event.preventDefault()` to handle action items yourself |
-| `bind:open`       | `Signal<boolean>`                                          |              | Stands in for `open` and `onOpenChange`                                               |
+| `bind:open`       | `Signal<boolean>`                                          |              | Combines `open` and `onOpenChange`                                                    |
 
 ### InlineAutocomplete.Input and Textarea
 

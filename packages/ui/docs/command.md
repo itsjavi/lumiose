@@ -1,13 +1,15 @@
 # Command
 
-> A modular, filterable command and action list with keyboard navigation, grouping, keywords, links, and shortcuts. It renders inline by default, supports a button-triggered top-layer popover (`Command.Trigger` and `Command.Popup` with `bind:open`), and composes directly inside [Dialog](dialog.md) for a modal command palette with no separate `Command.Dialog` wrapper.
+> Command lets people search actions and links and run them from the keyboard. Show the list inline, in a popover or in a modal command palette.
 
 ## Examples
 
-Inline command list with grouped actions, keywords, shortcuts, links, and live selection feedback:
+```sh
+npx lumiose ui add command
+```
 
 ```tsx check
-import { Command } from "@lumiose/ui";
+import { Command } from "#/components/ui/command.tsx";
 import { signal } from "lumiose";
 
 export function QuickCommands() {
@@ -15,7 +17,7 @@ export function QuickCommands() {
   const last = signal("None");
   return (
     <div style={{ display: "grid", gap: "0.75rem", "max-inline-size": "22rem" }}>
-      <Command.Root class="lu-command" bind:value={query} onSelect={(v) => last.set(v)}>
+      <Command.Root bind:value={query} onSelect={(v) => last.set(v)}>
         <Command.Input placeholder="Type a command…" aria-label="Search commands" />
         <Command.List aria-label="Commands">
           <Command.Group>
@@ -47,19 +49,19 @@ export function QuickCommands() {
 }
 ```
 
-### Button-triggered popover mode
+### Open commands from a button
 
-Pair `Command.Trigger` and `Command.Popup` on `Command.Root` for a floating command launcher:
+Pair `Command.Trigger` and `Command.Popup` for a floating list. `bind:open` tracks the popup.
 
 ```tsx check
-import { Command } from "@lumiose/ui";
+import { Command } from "#/components/ui/command.tsx";
 import { signal } from "lumiose";
 
 export function CommandPopover() {
   const open = signal(false);
   return (
-    <Command.Root class="lu-command" bind:open={open}>
-      <Command.Trigger class="lu-button">Actions…</Command.Trigger>
+    <Command.Root bind:open={open}>
+      <Command.Trigger>Actions…</Command.Trigger>
       <Command.Popup>
         <Command.Input placeholder="Jump to…" aria-label="Jump to action" />
         <Command.List aria-label="Actions">
@@ -73,12 +75,14 @@ export function CommandPopover() {
 }
 ```
 
-### Dialog palette mode (with `⌘K` / `Ctrl+K`)
+### Toggle a palette with ⌘K or Ctrl+K
 
-Compose `Command.Root` directly inside `Dialog.Popup` and wire global hotkeys in your island:
+Add [Dialog](dialog.md) with `npx lumiose ui add dialog`. Put `Command.Root` directly
+inside `Dialog.Popup` and register the shortcut in an island. There is no `Command.Dialog`.
 
 ```tsx check
-import { Command, Dialog } from "@lumiose/ui";
+import { Command } from "#/components/ui/command.tsx";
+import { Dialog } from "#/components/ui/dialog.tsx";
 import { onCleanup, signal } from "lumiose";
 
 export function CommandPalette() {
@@ -95,14 +99,14 @@ export function CommandPalette() {
   }
   return (
     <Dialog.Root bind:open={open}>
-      <Dialog.Trigger class="lu-button">Command palette (⌘K)</Dialog.Trigger>
-      <Dialog.Popup class="lu-dialog">
+      <Dialog.Trigger>Command palette (⌘K)</Dialog.Trigger>
+      <Dialog.Popup>
         <Dialog.Title
           style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden" }}
         >
           Command palette
         </Dialog.Title>
-        <Command.Root class="lu-command" onSelect={() => open.set(false)}>
+        <Command.Root onSelect={() => open.set(false)}>
           <Command.Input placeholder="Search commands…" aria-label="Search commands" autofocus />
           <Command.List aria-label="Commands">
             <Command.Group>
@@ -121,11 +125,13 @@ export function CommandPalette() {
 
 ### Virtualized list palette (inline and dialog)
 
-Compose `VirtualList` inside `Command.List` with `filter="none"` to search thousands of actions
-smoothly both inline and inside `Dialog.Popup`:
+Set `filter="none"` to search all 1,000 actions before `VirtualList` renders the visible rows.
+The inline list and dialog share a query.
 
 ```tsx check
-import { Command, Dialog, VirtualList } from "@lumiose/ui";
+import { Command } from "#/components/ui/command.tsx";
+import { Dialog } from "#/components/ui/dialog.tsx";
+import { VirtualList } from "@lumiose/ui";
 import { signal } from "lumiose";
 
 const COMMANDS = Array.from({ length: 1_000 }, (_, i) => ({
@@ -143,12 +149,7 @@ export function VirtualCommandPalette() {
   };
   return (
     <div style={{ display: "grid", gap: "0.75rem", "max-inline-size": "22rem" }}>
-      <Command.Root
-        class="lu-command"
-        filter="none"
-        bind:value={query}
-        onSelect={(v) => last.set(v)}
-      >
+      <Command.Root filter="none" bind:value={query} onSelect={(v) => last.set(v)}>
         <Command.Input placeholder="Search 1,000 actions…" aria-label="Search actions" />
         <Command.List aria-label="Actions">
           <VirtualList items={filtered()} itemKey={(item) => item.id} size={32} initial={12}>
@@ -158,17 +159,14 @@ export function VirtualCommandPalette() {
         <Command.Empty>No actions match.</Command.Empty>
       </Command.Root>
       <Dialog.Root bind:open={open}>
-        <Dialog.Trigger class="lu-button" style={{ "justify-self": "start" }}>
-          Open in dialog
-        </Dialog.Trigger>
-        <Dialog.Popup class="lu-dialog">
+        <Dialog.Trigger style={{ "justify-self": "start" }}>Open in dialog</Dialog.Trigger>
+        <Dialog.Popup>
           <Dialog.Title
             style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden" }}
           >
             Search actions
           </Dialog.Title>
           <Command.Root
-            class="lu-command"
             filter="none"
             bind:value={query}
             onSelect={(v) => {
@@ -198,11 +196,11 @@ export function VirtualCommandPalette() {
 
 ### Virtualized grid picker
 
-Compose `VirtualGrid` inside `Command.List` with `filter="none"` for a searchable 2D swatch or
-token picker with full grid ARIA and arrow-key navigation:
+Filter the swatches before passing them to `VirtualGrid`. Arrow keys move between cells.
 
 ```tsx check
-import { Command, VirtualGrid } from "@lumiose/ui";
+import { Command } from "#/components/ui/command.tsx";
+import { VirtualGrid } from "@lumiose/ui";
 import { signal } from "lumiose";
 
 const SHADES = Array.from({ length: 120 }, (_, i) => {
@@ -221,12 +219,7 @@ export function VirtualSwatchGrid() {
   };
   return (
     <div style={{ display: "grid", gap: "0.75rem", "max-inline-size": "20rem" }}>
-      <Command.Root
-        class="lu-command"
-        filter="none"
-        bind:value={query}
-        onSelect={(v) => chosen.set(v)}
-      >
+      <Command.Root filter="none" bind:value={query} onSelect={(v) => chosen.set(v)}>
         <Command.Input placeholder="Filter swatches…" aria-label="Filter swatches" />
         <Command.List aria-label="Grey swatches">
           <VirtualGrid items={filtered()} itemKey={(item) => item.id} columns={4} size={40} gap={4}>
@@ -251,8 +244,6 @@ export function VirtualSwatchGrid() {
 <Command.Root>
   <Command.Trigger /> {/* optional: popover mode */}
   <Command.Popup>
-    {" "}
-    {/* optional: popover mode */}
     <Command.Input />
     <Command.List>
       <Command.Group>
@@ -291,21 +282,18 @@ import { Command } from "@lumiose/ui"; // or "@lumiose/ui/command"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/command.css` entry places popover mode and keeps filtered items hidden.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/command.css` entry positions the popup and keeps filtered items hidden.
 
-**With the default theme**, add `class="lu-command"` on `Command.Root`. Items, group labels,
-separators, disabled dimming, inverted highlight, and the popup frame reuse the shared
-selectable-item contract from [Theming](theming.md) alongside `Menu`, `Select`, and `Combobox` (no
-leading checkmark gutter). Placed directly inside `.lu-dialog`, the command list drops its outer
-border so the dialog supplies the single frame.
+Style `class`, `[data-highlighted]` and `[aria-disabled="true"]` on items, `[aria-expanded]`
+on the trigger and `:popover-open`, `[data-side]` and `[data-align]` on the popup.
+Adjust `--lu-side-offset` and `--lu-align-offset`. Filtered items, groups, separators
+and `Empty` use `[hidden]`.
 
-**With your own CSS**, style parts through `class` and state attributes: `[data-highlighted]` and
-`[aria-disabled="true"]` on items, `[aria-expanded]` on `Trigger`, `:popover-open`, `[data-side]`,
-and `[data-align]` on `Popup`, and `[hidden]` on filtered items, groups, separators, and `Empty`.
-
-`@lumiose/ui/command.css` handles layout, popover anchor placement, and keeping `[hidden]` parts
-hidden.
+The [theme](themed-components.md#import-uicss) uses `lu-command` on `Root` and `lu-button`
+on `Trigger` (`variant="primary"` or `"destructive"`). [Shared item styles](themed-components.md#the-components)
+in `items.css` frame the popup, style group labels and separators, dim disabled items
+and invert the highlight without reserving checkmark space. Directly inside `.lu-dialog`,
+the inline list drops its border so the dialog supplies the frame.
 
 ## Keyboard and focus
 
@@ -320,23 +308,20 @@ hidden.
 | Escape                | Popover mode: closes popup and returns focus to `Trigger`. Inline/Dialog: clears non-empty query, else bubbles. |
 | Tab                   | Leaves the list without stopping on links. Closes the popup in popover mode.                                    |
 
-`Command.Trigger` opens a dialog. Inside it, or in inline mode, `Command.Input` controls the
-list. Its `aria-haspopup` matches the list role, `listbox` by default or `grid` with
-[Virtual Grid](virtual-grid.md). Focus stays in the input while `aria-activedescendant` tracks
-the highlighted option or grid cell. Leaving the inline input clears the highlight.
+The trigger opens a non-modal dialog. In every mode focus stays in the input while
+`aria-activedescendant` tracks the highlighted option or grid cell. Leaving the inline
+input clears the highlight.
 
 ## Without JavaScript
 
-In popover mode, `Command.Trigger` opens `Command.Popup` through native `popovertarget` and
-`popover="auto"`. Tab reaches each enabled `Command.LinkItem`. Enter or a click follows its link.
-Disabling the link or its `Command.Root` removes the `href`, so neither can navigate.
-Filtering, arrow navigation, custom `filter` predicates and `onSelect` need JavaScript.
-An inline [Virtual Grid](virtual-grid.md) or [Virtual List](virtual-list.md) shows the first
-window in a scrolling list capped at 20rem. It reserves the estimated height of the remaining
-rows. Set `initial` to change how many items the server renders.
+`popovertarget` and `popover="auto"` open the popup. Tab reaches each enabled link.
+Enter or a click follows them. Disabling a link or its `Root` removes `href`.
+The [command element](how-it-works.md#lu-command) adds filtering, arrow keys and selection.
+Custom `filter` functions and `onSelect` need an island.
 
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-command).
+Inline [Virtual Grid](virtual-grid.md) and [Virtual List](virtual-list.md) render the
+first `initial` items in a scrolling list capped at 20rem. Remaining rows reserve
+their estimated height.
 
 > **Browser support:** Inline and dialog modes work in every modern browser. Popover mode uses the Popover API and CSS
 > anchor positioning where available, with `@lumiose/ui`'s placement script fallback elsewhere.
@@ -357,7 +342,7 @@ frameworks: [How it works](how-it-works.md#lu-command).
 | `value`                             | `string`                                     |              | Controlled search query text. Pair with `onValueChange`.                                                             |
 | `defaultValue`                      | `string`                                     |              | Initial search query text when `value` is omitted.                                                                   |
 | `onValueChange`                     | `(value: string) => void`                    |              | Called as the query changes (typing, clearing with Escape).                                                          |
-| `bind:value`                        | `Signal<string>`                             |              | Stands in for `value` and `onValueChange`.                                                                           |
+| `bind:value`                        | `Signal<string>`                             |              | Combines `value` and `onValueChange`.                                                                                |
 | `open`, `onOpenChange`, `bind:open` | `boolean`, `(open: boolean) => void`         |              | Control and observe popover open state in `Trigger` + `Popup` mode.                                                  |
 | `filter`                            | `"contains" \| "startsWith" \| "none" \| fn` | `"contains"` | Built-in accent-insensitive matching, `"none"` for external search, or custom `(item, query) => boolean` in islands. |
 | `loopFocus`                         | `boolean`                                    | `true`       | Wraps Arrow navigation from the last item back to the first and vice versa.                                          |
@@ -379,4 +364,4 @@ Takes `PlacementProps` (`side`, `align`, `sideOffset`, `alignOffset`). Defaults 
 | `closeOnClick` | `boolean`                 | `true`  | Closes `Command.Popup` on activation in popover mode; modified link clicks always stay open. |
 | `onSelect`     | `(value: string) => void` |         | Called when this item is activated via Enter or click, with its `value`.                     |
 
-Calling `event.preventDefault()` on an `itemselect` event prevents closing the popover.
+See [How it works](how-it-works.md#lu-command) for cancelling dismissal on selection.

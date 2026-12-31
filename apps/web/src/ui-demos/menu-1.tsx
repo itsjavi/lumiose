@@ -1,18 +1,18 @@
 // Generated from packages/ui/docs/menu.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Menu } from "@lumiose/ui";
+import { Menu } from "../../../../packages/ui/themed/menu.tsx";
 
 export function ProjectMenu() {
   return (
     <Menu.Root>
-      <Menu.Trigger class="lu-button">Project</Menu.Trigger>
-      <Menu.Popup class="lu-menu">
+      <Menu.Trigger>Project</Menu.Trigger>
+      <Menu.Popup>
         <Menu.LinkItem href="/settings">Settings</Menu.LinkItem>
         <Menu.LinkItem href="/members">Members</Menu.LinkItem>
         <Menu.Separator />
         <Menu.SubmenuRoot>
           <Menu.SubmenuTrigger>Export</Menu.SubmenuTrigger>
-          <Menu.Popup class="lu-menu">
+          <Menu.Popup>
             <Menu.LinkItem href="/export.csv" download>
               CSV
             </Menu.LinkItem>

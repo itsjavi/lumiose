@@ -1,6 +1,6 @@
 // Generated from packages/ui/docs/context-menu.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { ContextMenu } from "@lumiose/ui";
+import { ContextMenu } from "../../../../packages/ui/themed/context-menu.tsx";
 
 export function FileActions() {
   return (
@@ -17,13 +17,13 @@ export function FileActions() {
       >
         Right-click report.pdf
       </ContextMenu.Trigger>
-      <ContextMenu.Popup class="lu-menu" aria-label="File actions">
+      <ContextMenu.Popup aria-label="File actions">
         <ContextMenu.Item>Rename</ContextMenu.Item>
         <ContextMenu.Item>Duplicate</ContextMenu.Item>
         <ContextMenu.Separator />
         <ContextMenu.SubmenuRoot>
           <ContextMenu.SubmenuTrigger>Move to</ContextMenu.SubmenuTrigger>
-          <ContextMenu.Popup class="lu-menu">
+          <ContextMenu.Popup>
             <ContextMenu.Item>Archive</ContextMenu.Item>
             <ContextMenu.Item>Trash</ContextMenu.Item>
           </ContextMenu.Popup>

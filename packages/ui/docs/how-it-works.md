@@ -200,6 +200,21 @@ invoker commands: a `<button commandfor="…" command="--toggle">` (or `"--clear
 element's `id` works anywhere on the page; where the browser lacks invoker commands, the element
 handles the clicks of those inside it.
 
+On upgrade, Combobox removes the hidden inputs, takes over submission and keeps
+any text typed before upgrade as the filter. Each selection change fires `change` once.
+The manual popover closes on a main-button press outside, Escape, Android’s back
+gesture, Tab or focus leaving the field.
+
+In both Combobox and Autocomplete, the input and trigger point to `List` with
+`aria-controls`. Their `aria-haspopup` matches its role (`listbox` or `grid` with
+[Virtual Grid](virtual-grid.md)). Filtering waits for committed text. Safari’s
+composition-ending Enter (key 229) cannot select an option. Browser autofill in an
+unfocused field or from a suggestion leaves the popup closed.
+
+With `free`, Autocomplete’s native input owns the name and submits its text.
+Choosing a suggestion fires `input` and `change` on that input. The element also
+handles inline completion.
+
 ### lu-command
 
 `CommandElement` and `CommandElementEventMap`.
@@ -217,12 +232,19 @@ Rendered by [`Command.Root`](command.md).
 | `itemselect` | event, on the item  | Bubbles, `detail.value`. `event.preventDefault()` keeps the popover open.            |
 | `openchange` | event               | `detail.open`, after the popover opens or closes.                                    |
 
+The input controls the list. Its `aria-haspopup` matches the list’s role, `listbox`
+by default or `grid` with [Virtual Grid](virtual-grid.md).
+
 ### lu-context-menu
 
 `ContextMenuElement` and `ContextMenuElementEventMap`.
 
 Rendered by [`ContextMenu.Root`](context-menu.md), an element with no box. It opens its menu on a
 right-click, a long press, Shift+F10 or the ContextMenu key; the menu is a `<lu-menu>`.
+
+The element moves a zero-size anchor to the pointer. CSS anchor positioning or the
+placement script positions and flips the popup. [Menu](#lu-menu) handles keys,
+items, submenus and dismissal.
 
 ### lu-date-field
 
@@ -293,6 +315,10 @@ Rendered by [`InlineAutocomplete.Root`](inline-autocomplete.md).
 | `querychange`                                                                              | event              | `detail.trigger` and `detail.query`, when the text after the trigger changes.                                           |
 | `itemselect`                                                                               | event, cancelable  | `detail.value`, `label`, `trigger`, `query` and `item`, before the text goes in. `event.preventDefault()` keeps it out. |
 
+Both controls point to the list with `aria-controls` and to the highlighted option with
+`aria-activedescendant`. The input exposes an expanded or collapsed combobox. The textarea
+keeps its multiline textbox role with `aria-autocomplete="list"`.
+
 ### lu-input-group
 
 `InputGroupElement` and `InputGroupElementEventMap`.
@@ -327,12 +353,26 @@ Rendered by [`Menu.Root`](menu.md) and `Menu.SubmenuRoot`, and inside
 | `openchange`    | event                       | `detail.open`, after the menu opens or closes, like `toggle`.                               |
 | `checkedchange` | event, on the item, bubbles | `detail.checked`, when a click, Enter or Space checks or unchecks a checkbox or radio item. |
 
+The script upgrades every menu in place. It handles submenus, disabled items, checkbox
+and radio state, `data-highlighted`, typeahead and focus return. As in Popover and Combobox,
+the script opens a manual popover. A main-button press outside, Escape, another popup
+opening outside or a close request such as Android’s back gesture dismisses it.
+
+Menu shares CSS anchor placement with Popover and Tooltip. A submenu tries the opposite
+side, the opposite alignment, then below and above its trigger. A popup that fits nowhere
+shrinks to the available space and scrolls to keep focus visible. Scrolling its trigger
+out of view hides it (`data-anchor-hidden` with script).
+
 ### lu-menubar
 
 `MenubarElement` and `MenubarElementEventMap`.
 
 Rendered by [`Menubar`](menubar.md): a `role="menubar"` that moves focus between its menus'
 triggers. No properties or events of its own.
+
+Each `Menu.Root` has `role="none"` and adds no box. On upgrade the bar becomes one
+tab stop. Arrow keys move between items and open menus, and hovering can switch menus.
+[Menu](#lu-menu) handles each popup’s keys, items, submenus and dismissal.
 
 ### lu-navigation-menu
 
@@ -345,6 +385,10 @@ box.
 | ------------- | -------- | ------------------------------------------------------------------------------------- |
 | `value`       | property | The `value` of the item whose content is open, or `null`; setting it opens or closes. |
 | `valuechange` | event    | `detail.value`, when the open item changes.                                           |
+
+The element handles clicks to pin a panel opened by hover. It updates `aria-expanded`
+and `data-activation-direction` and shares dismissal and fallback placement with Menu
+and Popover.
 
 ### lu-number-field
 

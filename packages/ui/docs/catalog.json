@@ -433,7 +433,7 @@
       "name": "Autocomplete",
       "aliases": ["autocomplete"],
       "topic": "ui/autocomplete",
-      "summary": "A text input with suggestions, for text that may be anything (a search, a tag, an address): the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Autocomplete. Unlike a Combobox, the text is the value: the input has the name and submits what is typed, and choosing a suggestion only fills it in. It runs on the Combobox's element (`<lu-combobox free>`) and parts, on server-rendered pages and in islands; `bind:value` keeps a signal in sync. Filtering, inline completion, groups, an empty state and a status.",
+      "summary": "Autocomplete suggests completions for free text such as a search query, tag or address. The form submits whatever you type, even if no suggestion matches.",
       "imports": [
         "import { Autocomplete } from \"@lumiose/ui\"; // or \"@lumiose/ui/autocomplete\""
       ],
@@ -708,12 +708,14 @@
         }
       ],
       "styling": [
-        "lu-combobox",
         "[aria-expanded]",
         ":popover-open",
         "[data-highlighted]",
         "[aria-disabled]",
-        "[hidden]"
+        "[hidden]",
+        "--lu-side-offset",
+        "--lu-align-offset",
+        "lu-combobox"
       ],
       "indexSummary": "Free text with suggestions.",
       "capabilities": {
@@ -1510,7 +1512,7 @@
       "name": "Combobox",
       "aliases": ["combobox"],
       "topic": "ui/combobox",
-      "summary": "A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. A script runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.",
+      "summary": "Combobox lets people search a list and choose one or more options. The input shows the label and the form submits the value.",
       "imports": ["import { Combobox } from \"@lumiose/ui\"; // or \"@lumiose/ui/combobox\""],
       "parts": [
         {
@@ -1773,15 +1775,16 @@
         }
       ],
       "styling": [
-        "lu-combobox",
-        "--lu-side-offset",
-        "--lu-",
+        ":disabled",
+        ":invalid",
+        ":user-invalid",
         "[aria-expanded=\"true\"]",
         "[aria-invalid=\"true\"]",
-        ":disabled",
         ":popover-open",
         "data-side",
         "data-align",
+        "--lu-side-offset",
+        "--lu-align-offset",
         "[data-highlighted]",
         "[aria-selected=\"true\"]",
         "[aria-disabled=\"true\"]",
@@ -1792,9 +1795,8 @@
         "[command=\"--toggle\"]",
         "[command=\"--clear\"]",
         "[hidden]",
-        ":invalid",
-        ":user-invalid",
-        "--lu-align-offset"
+        "lu-combobox",
+        "--lu-"
       ],
       "indexSummary": "A searchable picker.",
       "capabilities": {
@@ -1808,7 +1810,7 @@
       "name": "Command",
       "aliases": ["command"],
       "topic": "ui/command",
-      "summary": "A modular, filterable command and action list with keyboard navigation, grouping, keywords, links, and shortcuts. It renders inline by default, supports a button-triggered top-layer popover (`Command.Trigger` and `Command.Popup` with `bind:open`), and composes directly inside Dialog for a modal command palette with no separate `Command.Dialog` wrapper.",
+      "summary": "Command lets people search actions and links and run them from the keyboard. Show the list inline, in a popover or in a modal command palette.",
       "imports": ["import { Command } from \"@lumiose/ui\"; // or \"@lumiose/ui/command\""],
       "parts": [
         {
@@ -2098,14 +2100,18 @@
         }
       ],
       "styling": [
-        ".lu-dialog",
         "[data-highlighted]",
         "[aria-disabled=\"true\"]",
         "[aria-expanded]",
         ":popover-open",
         "[data-side]",
         "[data-align]",
-        "[hidden]"
+        "--lu-side-offset",
+        "--lu-align-offset",
+        "[hidden]",
+        "lu-command",
+        "lu-button",
+        ".lu-dialog"
       ],
       "indexSummary": "A command palette.",
       "capabilities": {
@@ -2119,7 +2125,7 @@
       "name": "ContextMenu",
       "aliases": ["Context Menu", "context-menu"],
       "topic": "ui/context-menu",
-      "summary": "A menu opened at the pointer by a right-click in its trigger area, a long press on a touch screen, or Shift+F10 and the ContextMenu key: Menu's popup and items, with Menu's keys, typeahead, submenus and dismissal. Its script opens it; without JavaScript the browser shows its own menu. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
+      "summary": "Context Menu offers actions for the item you right-click or long-press. With focus in the area, press Shift+F10 or the ContextMenu key.",
       "imports": [
         "import { ContextMenu } from \"@lumiose/ui\"; // or \"@lumiose/ui/context-menu\""
       ],
@@ -2447,14 +2453,14 @@
         }
       ],
       "styling": [
-        "lu-menu",
+        "--lu-context-x",
+        "--lu-context-y",
         ":popover-open",
+        "[data-side]",
         "[data-highlighted]",
         "[aria-checked]",
         "[aria-disabled]",
-        "[data-side]",
-        "--lu-context-x",
-        "--lu-context-y"
+        "lu-menu"
       ],
       "indexSummary": "A pointer menu.",
       "capabilities": {
@@ -2729,7 +2735,7 @@
       "name": "Drawer",
       "aliases": ["drawer"],
       "topic": "ui/drawer",
-      "summary": "A panel that slides in from an edge of the window and that a swipe toward that edge closes: a Dialog (a native modal `<dialog>` opened by an invoker command, so it works in server HTML with no JavaScript) against the edge its `swipeDirection` names. The swipe script extends Dialog, with the close buttons, Escape and a click on the backdrop as its alternatives. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
+      "summary": "Drawer slides a modal panel in from a window edge. Swipe it back toward that edge, press Escape or use the close button to dismiss it.",
       "imports": ["import { Drawer } from \"@lumiose/ui\"; // or \"@lumiose/ui/drawer\""],
       "parts": [
         {
@@ -2808,8 +2814,7 @@
         }
       ],
       "styling": [
-        "lu-drawer",
-        "--lu-radius",
+        "dialog[data-swipe-direction]",
         "[data-swipe-direction]",
         "dialog[open]",
         "::backdrop",
@@ -2818,7 +2823,9 @@
         "--lu-drawer-swipe-movement-y",
         "--lu-drawer-swipe-progress",
         "[data-swipe-dismiss]",
-        "dialog[data-swipe-direction]"
+        "lu-button",
+        "lu-drawer",
+        "--lu-radius"
       ],
       "indexSummary": "A sliding modal panel.",
       "capabilities": {
@@ -3550,7 +3557,7 @@
       "name": "InlineAutocomplete",
       "aliases": ["Inline Autocomplete", "inline-autocomplete"],
       "topic": "ui/inline-autocomplete",
-      "summary": "Contextual popup suggestions while typing inline triggers such as `@mentions`, `/commands`, and `$variables` inside a native `<input>` or `<textarea>`. Works in server HTML with zero hydration and in async islands.",
+      "summary": "Inline Autocomplete suggests mentions, commands or variables at the text cursor. Choose a suggestion to replace just the word you’re typing.",
       "imports": [
         "import { InlineAutocomplete } from \"@lumiose/ui\"; // or \"@lumiose/ui/inline-autocomplete\""
       ],
@@ -3891,9 +3898,6 @@
         }
       ],
       "styling": [
-        "lu-inline-autocomplete",
-        "lu-input",
-        "lu-textarea",
         "[role=\"listbox\"]",
         "[role=\"option\"]",
         "[data-highlighted]",
@@ -3901,7 +3905,10 @@
         "[data-side]",
         "[data-align]",
         "--lu-side-offset",
-        "--lu-align-offset"
+        "--lu-align-offset",
+        "lu-inline-autocomplete",
+        "lu-input",
+        "lu-textarea"
       ],
       "indexSummary": "Suggestions at the caret.",
       "capabilities": {
@@ -4239,7 +4246,7 @@
       "name": "Menu",
       "aliases": ["menu"],
       "topic": "ui/menu",
-      "summary": "A menu of commands, links, checkbox and radio items and submenus, opened by a button: the trigger's `popovertarget` opens it and CSS anchor positioning places it, so it works in server HTML with no JavaScript, and a script adds the APG Menu Button keyboard contract where JavaScript runs. `bind:open`, `bind:checked` and `bind:value` keep signals in sync in islands.",
+      "summary": "Menu opens a list of actions and links from a button. Group related commands in submenus or let people change settings with checkboxes and radio items.",
       "imports": ["import { Menu } from \"@lumiose/ui\"; // or \"@lumiose/ui/menu\""],
       "parts": [
         {
@@ -4563,14 +4570,13 @@
         }
       ],
       "styling": [
-        "lu-menu",
-        "lu-button",
-        "--lu-",
-        "--lu-side-offset",
         ":popover-open",
         "data-side",
         "data-align",
+        "data-anchor-hidden",
         "[aria-expanded=\"true\"]",
+        "--lu-side-offset",
+        "--lu-align-offset",
         "[data-highlighted]",
         ":focus-visible",
         "[aria-disabled=\"true\"]",
@@ -4578,8 +4584,9 @@
         "[role=\"separator\"]",
         "[role=\"group\"]",
         "[role=\"presentation\"]",
-        "--lu-align-offset",
-        "data-anchor-hidden"
+        "lu-menu",
+        "--lu-",
+        "lu-button"
       ],
       "indexSummary": "A menu of actions and links.",
       "capabilities": {
@@ -4593,7 +4600,7 @@
       "name": "Menubar",
       "aliases": ["menubar"],
       "topic": "ui/menubar",
-      "summary": "A bar of menus, such as an app's File, Edit and View, after Base UI's Menubar and the WAI-ARIA menubar pattern: `Menu.Root`s inside `<lu-menubar role=\"menubar\">`, whose triggers are the bar's items. Menu's popups, items, submenus and dismissal; the bar is one tab stop, the arrow keys move between its items and between open menus, and once a menu is open, hovering another item opens its menu instead. It shares Menu's script; without JavaScript each trigger opens its menu.",
+      "summary": "Menubar groups application menus such as File, Edit and View into one tab stop. Use the arrow keys to switch menus.",
       "imports": [
         "import { Menu, Menubar } from \"@lumiose/ui\"; // or \"@lumiose/ui/menu\" and \"@lumiose/ui/menubar\""
       ],
@@ -4624,11 +4631,11 @@
       ],
       "events": [],
       "styling": [
-        "lu-menubar",
-        "lu-menu",
         "[data-orientation]",
+        "[data-has-submenu-open]",
         "[aria-expanded=\"true\"]",
-        "[data-has-submenu-open]"
+        "lu-menubar",
+        "lu-menu"
       ],
       "indexSummary": "A bar of menus.",
       "capabilities": {
@@ -4746,7 +4753,7 @@
       "name": "NavigationMenu",
       "aliases": ["Navigation Menu", "navigation-menu"],
       "topic": "ui/navigation-menu",
-      "summary": "A site's navigation whose items open panels of links, after Base UI's NavigationMenu and the WAI-ARIA disclosure navigation pattern: a `<nav>` landmark around a list, each trigger opening its content through `popovertarget` (a native popover placed under it by CSS anchor positioning), so the links work and the panels open on a click, one at a time, in server HTML with no JavaScript. A script adds hover intent, the arrow keys, closing when focus leaves and the direction a panel comes in from. `bind:value` (or `value` and `onValueChange`) keeps the open item in a signal.",
+      "summary": "Navigation Menu groups site links into panels. Visitors can open one panel at a time by clicking, hovering or using the keyboard.",
       "imports": [
         "import { NavigationMenu } from \"@lumiose/ui\"; // or \"@lumiose/ui/navigation-menu\""
       ],
@@ -4895,13 +4902,15 @@
         }
       ],
       "styling": [
-        "lu-navigation-menu",
-        "--lu-accent",
         "[aria-expanded=\"true\"]",
         "[aria-current=\"page\"]",
+        "[data-active]",
         ":popover-open",
         "[data-side]",
-        "[data-activation-direction]"
+        "[data-align]",
+        "[data-activation-direction]",
+        "lu-navigation-menu",
+        "--lu-accent"
       ],
       "indexSummary": "Site navigation with panels.",
       "capabilities": {
@@ -5653,7 +5662,7 @@
       "name": "Popover",
       "aliases": ["popover"],
       "topic": "ui/popover",
-      "summary": "A popup anchored to its trigger: a native `popover` opened and closed by the trigger's `popovertarget`, placed with CSS anchor positioning, so it works in server HTML with no JavaScript. A script moves focus into it and back, dismisses it as Base UI does (not on a right-click), keeps `aria-expanded` current and places it in browsers with missing or partial anchor positioning. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands. A trigger can open it on hover (`openOnHover`), and a `modal` popover is a modal `<dialog>` that makes the page behind it inert.",
+      "summary": "Popover opens a panel next to a button and keeps the rest of the page usable. Set `modal` to keep interaction inside the panel.",
       "imports": ["import { Popover } from \"@lumiose/ui\"; // or \"@lumiose/ui/popover\""],
       "parts": [
         {
@@ -5779,18 +5788,19 @@
         }
       ],
       "styling": [
-        "lu-popover",
-        "--lu-",
         ":popover-open",
         "[open]",
+        "[aria-expanded]",
         "::backdrop",
+        "data-side",
+        "data-align",
         "[data-side]",
         "[data-align]",
-        "[aria-expanded]",
         "--lu-side-offset",
         "--lu-align-offset",
-        "data-side",
-        "data-align"
+        "lu-popover",
+        "--lu-",
+        "lu-button"
       ],
       "indexSummary": "An anchored popup.",
       "capabilities": {
@@ -5804,7 +5814,7 @@
       "name": "PreviewCard",
       "aliases": ["Preview Card", "preview-card"],
       "topic": "ui/preview-card",
-      "summary": "A card that previews a link's destination while the pointer or keyboard focus rests on the link, after Base UI's PreviewCard. The trigger is the link itself, which works as a link without JavaScript; the card is a manual popover placed with Popover's placement and opened with its hover timing by a script. It is hoverable, persistent and dismissible (WCAG 1.4.13). `bind:open` keeps a signal in sync.",
+      "summary": "Preview Card shows a link’s destination on hover or keyboard focus. Keep the same information on the linked page so everyone can reach it.",
       "imports": [
         "import { PreviewCard } from \"@lumiose/ui\"; // or \"@lumiose/ui/preview-card\""
       ],
@@ -5901,13 +5911,13 @@
         }
       ],
       "styling": [
-        "lu-preview-card",
         ":popover-open",
         "[data-side]",
         "[data-align]",
         "[data-popup-open]",
         "--lu-side-offset",
-        "--lu-align-offset"
+        "--lu-align-offset",
+        "lu-preview-card"
       ],
       "indexSummary": "A link preview.",
       "capabilities": {
@@ -6264,7 +6274,7 @@
       "name": "Select",
       "aliases": ["select"],
       "topic": "ui/select",
-      "summary": "A native `<select>` for picking one value from a list: it works with no JavaScript, submits with its form and keeps the platform's keyboard, typeahead and mobile pickers. Where the browser has customizable select (`appearance: base-select`, see Browser support), `Select.Trigger` and `Select.Value` shape the button, the picker is styleable and options may hold more than text; elsewhere it is the classic select. No script, but a tiny one for items with a `label`; `bind:value` keeps a signal in sync in islands.",
+      "summary": "Select lets people choose one value from a list. It keeps the browser’s keyboard shortcuts, typeahead and mobile picker and works without JavaScript.",
       "imports": ["import { Select } from \"@lumiose/ui\"; // or \"@lumiose/ui/select\""],
       "parts": [
         {
@@ -6367,8 +6377,6 @@
         }
       ],
       "styling": [
-        "lu-select",
-        "--lu-",
         ":open",
         ":focus-visible",
         ":disabled",
@@ -6380,7 +6388,9 @@
         "option:hover",
         "option:focus-visible",
         "option:disabled",
-        "option::checkmark"
+        "option::checkmark",
+        "lu-select",
+        "--lu-"
       ],
       "indexSummary": "A native single-choice picker.",
       "capabilities": {
@@ -7800,7 +7810,7 @@
       "name": "Tooltip",
       "aliases": ["tooltip"],
       "topic": "ui/tooltip",
-      "summary": "A short tip next to its trigger, on hover or keyboard focus: a native `popover=\"hint\"` with `role=\"tooltip\"`, placed with CSS anchor positioning. The trigger is described by the tip in server HTML, so screen readers announce it without hovering; a script opens and closes it as Base UI's tooltip does. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
+      "summary": "Tooltip describes a control on hover or keyboard focus. Screen readers can announce the tip even when it’s hidden.",
       "imports": ["import { Tooltip } from \"@lumiose/ui\"; // or \"@lumiose/ui/tooltip\""],
       "parts": [
         { "name": "Tooltip.Root", "renders": "No element. Holds the ids the parts share." },
@@ -7915,12 +7925,13 @@
         }
       ],
       "styling": [
-        "lu-tooltip",
         ":popover-open",
         "[data-side]",
         "[data-align]",
         "--lu-side-offset",
-        "--lu-align-offset"
+        "--lu-align-offset",
+        "lu-tooltip",
+        "lu-button"
       ],
       "indexSummary": "A trigger description.",
       "capabilities": {

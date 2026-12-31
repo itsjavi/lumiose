@@ -1,25 +1,25 @@
 # Drawer
 
-> A panel that slides in from an edge of the window and that a swipe toward that edge closes: a Dialog (a native modal `<dialog>` opened by an invoker command, so it works in server HTML with no JavaScript) against the edge its `swipeDirection` names. The swipe script extends Dialog, with the close buttons, Escape and a click on the backdrop as its alternatives. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
+> Drawer slides a modal panel in from a window edge. Swipe it back toward that edge, press Escape or use the close button to dismiss it.
 
 ## Examples
 
-A bottom sheet in a server-rendered page, with no island, styled by the default theme:
+```sh
+npx lumiose ui add drawer
+```
 
 ```tsx check
-import { Drawer } from "@lumiose/ui";
+import { Drawer } from "#/components/ui/drawer.tsx";
 
 export function FiltersSheet() {
   return (
     <Drawer.Root>
-      <Drawer.Trigger class="lu-button">Filters</Drawer.Trigger>
-      <Drawer.Popup class="lu-drawer">
+      <Drawer.Trigger>Filters</Drawer.Trigger>
+      <Drawer.Popup>
         <Drawer.Title>Filters</Drawer.Title>
         <Drawer.Description>Swipe down, or press Done, to close.</Drawer.Description>
         <footer role="none">
-          <Drawer.Close class="lu-button" data-variant="primary">
-            Done
-          </Drawer.Close>
+          <Drawer.Close variant="primary">Done</Drawer.Close>
         </footer>
       </Drawer.Popup>
     </Drawer.Root>
@@ -27,25 +27,28 @@ export function FiltersSheet() {
 }
 ```
 
-In an island, a side drawer bound to a signal: `bind:open={open}` is short for `open={open()}`
+### Open a side drawer from a button
+
+In an island, `bind:open={open}` is short for `open={open()}`
 plus `onOpenChange={(next) => open.set(next)}`, and the signal follows a swipe too.
 
 ```tsx check
-import { Drawer } from "@lumiose/ui";
+import { Drawer } from "#/components/ui/drawer.tsx";
+import { Button } from "#/components/ui/button.tsx";
 import { signal } from "lumiose";
 
 export function NavigationDrawer() {
   const open = signal(false);
   return (
     <>
-      <button type="button" class="lu-button" onClick={() => open.set(true)}>
+      <Button type="button" onClick={() => open.set(true)}>
         Menu
-      </button>
+      </Button>
       <Drawer.Root bind:open={open} swipeDirection="left">
-        <Drawer.Popup class="lu-drawer">
+        <Drawer.Popup>
           <Drawer.Title>Menu</Drawer.Title>
           <Drawer.Description>Swipe left to close.</Drawer.Description>
-          <Drawer.Close class="lu-button">Close</Drawer.Close>
+          <Drawer.Close>Close</Drawer.Close>
         </Drawer.Popup>
       </Drawer.Root>
       <p>{open() ? "The menu is open" : "The menu is closed"}</p>
@@ -89,20 +92,22 @@ import { Drawer } from "@lumiose/ui"; // or "@lumiose/ui/drawer"
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
 The optional `@lumiose/ui/drawer.css` entry puts the dialog against its edge and locks the page's scroll.
-For the optional default theme, see [Theming](theming.md).
 
-**With the default theme**, put `lu-drawer` on `Popup`: a surface against its edge (`--lu-radius`
-rounds its inner corners), with a handle on a bottom sheet, the title, the description and a `<footer role="none">` styled. It
-slides in and out from its edge, follows a swipe, and leaves from where the swipe let go; the
-backdrop fades with it.
+The `lu.core` rules stretch `dialog[data-swipe-direction]` along its edge and prevent
+text selection during a swipe. With classic scrollbars, the drawer ends at the gutter
+[Dialog reserves](how-it-works.md#native-dialogs) on overflowing pages to prevent shifts.
+On pages that fit, it spans the window. Firefox keeps the gutter without JavaScript.
 
-**With your own CSS**, style the drawer through `class`, `[data-swipe-direction]`, `dialog[open]`
-and `::backdrop`, and the swipe through the script's state, named as in Base UI:
+Style `class`, `[data-swipe-direction]`, `dialog[open]` and `::backdrop`. As in Base UI,
+`[data-swiping]` exposes `--lu-drawer-swipe-movement-x` and `--lu-drawer-swipe-movement-y`
+in pixels toward the edge. `--lu-drawer-swipe-progress` runs from 0 to 1 for the backdrop.
+`[data-swipe-dismiss]` holds the direction until the drawer exits.
 
-- `[data-swiping]` while a swipe runs, with `--lu-drawer-swipe-movement-x` or
-  `--lu-drawer-swipe-movement-y` (pixels, toward the edge) and `--lu-drawer-swipe-progress` (0 to 1,
-  for the backdrop);
-- `[data-swipe-dismiss]` (the direction) when a swipe closed it, until it has left.
+The [theme](themed-components.md#import-uicss) uses `lu-button` on `Trigger` and `Close`
+(`variant="primary"` or `"destructive"`). `lu-drawer` on `Popup` rounds the inner corners
+with `--lu-radius`, adds a bottom sheet handle and styles the title, description and
+`<footer role="none">`. The backdrop fades as the panel slides, following a swipe
+and continuing from the release point.
 
 ```css
 .drawer {
@@ -125,49 +130,27 @@ and `::backdrop`, and the swipe through the script's state, named as in Base UI:
 }
 ```
 
-`@lumiose/ui/drawer.css` holds Dialog's scroll lock and, in the `lu.core` layer, puts each
-`dialog[data-swipe-direction]` against its edge, across that edge's length, instead of the
-browser's centred box; a swiped drawer selects no text.
-
-With classic scrollbars (Windows, Linux), the scroll lock keeps the scrollbar's space on a page
-that overflows, so the page does not shift: a drawer across the window stops at that gutter, as
-the page does. On a page that fits the window there is no gutter, and the drawer spans it all
-([Dialog's scroll lock](dialog.md#headless); without JavaScript in Firefox, the gutter stays).
-
 ## Keyboard and focus
 
-| Key            | Does                                                                         |
-| -------------- | ---------------------------------------------------------------------------- |
-| Enter, Space   | On the trigger: opens the drawer.                                            |
-| Tab, Shift+Tab | Move between the focusable elements of the drawer; the page behind is inert. |
-| Escape         | Closes the drawer on top.                                                    |
-
-- **Focus** moves into the drawer on open and returns to the trigger on close, a swipe included, as
-  with [Dialog](dialog.md#keyboard-and-focus): on open, to the element with `autofocus`, or else the
-  first tab stop, or else the drawer. Base UI's Drawer focuses the drawer itself; give the drawer
-  `autofocus` (`<Drawer.Popup autofocus>`) for that, where the script runs. Opened by touch, it
-  focuses itself already.
-- **A swipe** is a dragging movement: the close buttons, Escape and a click on the backdrop close
-  the drawer without one (WCAG 2.5.7). Give a drawer a visible close button.
-- **The swipe** needs to travel 40% of the drawer's size toward its edge, or to be a quick flick;
-  shorter, the drawer springs back. It never starts on a button, link or field.
+- Enter or Space opens the drawer. Focus moves to `autofocus`, the first tab stop or
+  the drawer. Touch skips the tab stop. With the script, `<Drawer.Popup autofocus>`
+  focuses the drawer itself as in Base UI.
+- Tab and Shift+Tab stay inside. Escape closes the top drawer. Closing always returns
+  focus to the trigger, even after a swipe.
+- Swipe at least 40% of the drawer’s size or flick quickly toward its edge.
+  A shorter drag springs back. Offer a visible close button alongside Escape and
+  backdrop clicks so dragging is optional (WCAG 2.5.7).
 
 ## Without JavaScript, and the client script
 
-The trigger, the close buttons, Escape and the click outside are HTML features, as for Dialog: a
-drawer in a server-rendered page works before any script loads, and with none, against its edge.
-`open`, `onOpenChange` and `bind:open` need the component to run in an island.
-
-A page that renders a `Drawer` loads Dialog's script and its own (with the animation module it shares with Toast), without the Lumiose runtime; an island
-loads the same modules. The drawer's script handles the
-swipe, with the mouse and pen through pointer events and on touch screens through touch events,
-taking the gesture from scrolling only once it is a swipe.
-
-Not in this Drawer, next to Base UI's: snap points, a swipe area that opens the drawer from the
-edge, indented backgrounds, the virtual keyboard provider, detached triggers (`createHandle`), and
-non-modal drawers.
+As in [Dialog](dialog.md#without-javascript-and-the-client-script), the trigger,
+the close buttons, Escape and outside clicks work in server HTML. CSS places the panel at its edge.
+`open`, `onOpenChange` and `bind:open` need an island.
 
 > **Script:** 3.03 kB Brotli in total. Drawer adds 1.37 kB to Dialog.
+> Both load once without the Lumiose runtime, also in islands. Drawer shares animation code
+> with Toast and tracks pointer events for mouse and pen. Touch events take over from
+> scrolling only when a swipe starts.
 
 > **Browser support:**
 >
@@ -185,12 +168,12 @@ non-modal drawers.
 
 ### Drawer.Root
 
-| Prop             | Type                                  | Default  |                                                                                                                                                   |
-| ---------------- | ------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `open`           | `boolean`                             |          | Opens or closes the drawer when it changes, in the browser. Server HTML always starts closed: a modal dialog opens only from a trigger or script. |
-| `onOpenChange`   | `(open: boolean) => void`             |          | Called after the drawer opens or closes, whatever did it: the trigger, a close button, Escape, a click outside, a swipe or `open`.                |
-| `bind:open`      | `Signal<boolean>`                     |          | Stands in for `open` and `onOpenChange`.                                                                                                          |
-| `swipeDirection` | `"down" \| "up" \| "left" \| "right"` | `"down"` | The direction a swipe closes the drawer in, and the window's edge it sits against: `"down"` is a bottom sheet.                                    |
+| Prop             | Type                                  | Default  |                                                                                                                |
+| ---------------- | ------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------- |
+| `open`           | `boolean`                             |          | Controls the drawer in the browser. Server HTML starts closed.                                                 |
+| `onOpenChange`   | `(open: boolean) => void`             |          | Runs after any open or close, including changes to `open`.                                                     |
+| `bind:open`      | `Signal<boolean>`                     |          | Combines `open` and `onOpenChange`.                                                                            |
+| `swipeDirection` | `"down" \| "up" \| "left" \| "right"` | `"down"` | The direction a swipe closes the drawer in, and the window's edge it sits against: `"down"` is a bottom sheet. |
 
 ### The other parts
 
@@ -207,3 +190,7 @@ Close buttons pass their `value` to the dialog.
   links and fields. The toasts' region has it, so a toast's swipe never swipes a drawer it sits in.
 - A swipe starts only in the drawer's box: a drag that starts on the backdrop does nothing. A
   mouse or pen drag in `Content` selects its text and never swipes (a touch swipe still does).
+
+**Differences from Base UI's Drawer.** No snap points, swipe area to open from the edge,
+indented backgrounds, virtual keyboard provider, detached triggers (`createHandle`) or
+non-modal drawers.

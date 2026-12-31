@@ -1,6 +1,7 @@
 // Generated from packages/ui/docs/combobox.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Combobox, VirtualGrid } from "@lumiose/ui";
+import { Combobox } from "../../../../packages/ui/themed/combobox.tsx";
+import { VirtualGrid } from "@lumiose/ui";
 import { signal } from "lumiose";
 
 const TOKENS = Array.from({ length: 240 }, (_, i) => ({
@@ -19,7 +20,6 @@ export function VirtualTokenGridPicker() {
   return (
     <div style={{ display: "grid", gap: "0.5rem", "max-inline-size": "18rem" }}>
       <Combobox.Root
-        class="lu-combobox"
         bind:value={value}
         filter="none"
         itemToStringLabel={(id) => TOKEN_LABELS.get(id)}

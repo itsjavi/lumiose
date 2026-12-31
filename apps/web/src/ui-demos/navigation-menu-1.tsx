@@ -1,10 +1,10 @@
 // Generated from packages/ui/docs/navigation-menu.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { NavigationMenu } from "@lumiose/ui";
+import { NavigationMenu } from "../../../../packages/ui/themed/navigation-menu.tsx";
 
 export function MainNavigation() {
   return (
-    <NavigationMenu.Root aria-label="Main" class="lu-navigation-menu">
+    <NavigationMenu.Root aria-label="Main">
       <NavigationMenu.List>
         <NavigationMenu.Item>
           <NavigationMenu.Trigger>

@@ -1,6 +1,6 @@
 // Generated from packages/ui/docs/command.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Command } from "@lumiose/ui";
+import { Command } from "../../../../packages/ui/themed/command.tsx";
 import { signal } from "lumiose";
 
 export function QuickCommands() {
@@ -8,7 +8,7 @@ export function QuickCommands() {
   const last = signal("None");
   return (
     <div style={{ display: "grid", gap: "0.75rem", "max-inline-size": "22rem" }}>
-      <Command.Root class="lu-command" bind:value={query} onSelect={(v) => last.set(v)}>
+      <Command.Root bind:value={query} onSelect={(v) => last.set(v)}>
         <Command.Input placeholder="Type a command…" aria-label="Search commands" />
         <Command.List aria-label="Commands">
           <Command.Group>

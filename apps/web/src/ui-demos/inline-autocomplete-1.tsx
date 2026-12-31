@@ -1,19 +1,17 @@
 // Generated from packages/ui/docs/inline-autocomplete.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { InlineAutocomplete } from "@lumiose/ui";
+import { InlineAutocomplete } from "../../../../packages/ui/themed/inline-autocomplete.tsx";
+import { Label } from "../../../../packages/ui/themed/label.tsx";
 
 export function InlineMentionComposer() {
   return (
     <div style={{ "inline-size": "min(20rem, 100%)" }}>
-      <label for="inline-msg" class="lu-label">
-        Message
-      </label>
-      <InlineAutocomplete.Root triggers={["@", "/", "$"]} class="lu-inline-autocomplete">
+      <Label for="inline-msg">Message</Label>
+      <InlineAutocomplete.Root triggers={["@", "/", "$"]}>
         <InlineAutocomplete.Textarea
           id="inline-msg"
           rows={3}
           placeholder="Type @ to mention, / for commands, or $ for variables"
-          class="lu-textarea"
           style={{ "margin-block-start": "0.375rem" }}
         />
         <InlineAutocomplete.Popup>
