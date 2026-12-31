@@ -3,13 +3,13 @@ id: TASK-651
 title: >-
   Field: one id for Label, Control and Error, so a caller's id keeps the label
   connected
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-30T23:35:50Z'
-updated_date: '2026-12-31T00:49:14Z'
+updated_date: '2026-12-31T00:56:15Z'
 field_updated_at:
-  status: '2026-12-31T00:17:28.849Z'
-  content: '2026-12-31T00:49:14.757Z'
+  status: '2026-12-31T00:56:15.417Z'
+  content: '2026-12-31T00:56:15.417Z'
 labels:
   - ui
   - a11y
@@ -32,6 +32,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T00:27:36Z'
     checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-31T00:56:15Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -63,3 +66,9 @@ Verified both part orders, generated and supplied ids, live id changes, control 
 
 Review follow-up for TASK-651 and TASK-679: an empty target marker lets the Field script discover async and Suspense controls, including late arrivals. Native labels take over from the server naming fallback after linking. Documented no-script limits for conditional, wrapped and async parts, clarified adapter ids, and switched the reusable example to useId. Restored plain radio mount/reset validation and preserved AngleSlider labels. Chromium Field/Form/Input/Select checks passed in dev and production (133 passed, one skipped).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+On main: controls register their effective id (useInputId/controlLabel in packages/ui/src/field/context.ts); Field.Label, the message Field.Error and field.script.ts follow it. On the server, Field.Root re-renders only earlier Label/Error shells by identity when a later control changes the target (no HTML parsing or promises; children are compiler-memoized, checked by the reviewer). When a control has not registered yet (async component, Suspense), a marker hands the fix to the script, which also repairs dangling label for. Controls add aria-labelledby only while the label for is stale. Groups get a label without for. Cross-model review fixes: async/Suspense controls, plain radio validate on mount and reset, AngleSlider's own label, redundant aria-labelledby removed, README Ids section completed, docs example uses useId(). Without JavaScript, conditional or async label markup still needs the script for native label focus (field.md says so). Checked: 1,190 UI tests, Field/Form/Input/Select/Dialog e2e in dev and build, field-ids e2e with and without JavaScript, axe.
+<!-- SECTION:FINAL_SUMMARY:END -->
