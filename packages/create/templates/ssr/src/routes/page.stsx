@@ -22,6 +22,6 @@ export default function Home() {
 
 <style>
   .count {
-    color: #555;
+    color: var(--lu-muted-foreground, #555);
   }
 </style>

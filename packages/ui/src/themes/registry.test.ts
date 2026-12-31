@@ -1,18 +1,6 @@
 import { readFileSync } from "node:fs";
-import { Ajv } from "ajv";
 import { describe, expect, it } from "vitest";
-import { registrySnapshot } from "../../scripts/registry.ts";
-
-// Vendored from https://ui.shadcn.com/schema/{registry,registry-item}.json on 2026-12-31
-// (shadcn 4.24.1). Resolve the index's external $ref locally, including offline in CI.
-function schema(name: string) {
-  const path = new URL(`../../scripts/fixtures/shadcn/${name}.json`, import.meta.url);
-  // Ajv registers the draft-07 meta-schema under its original http URI.
-  return {
-    ...JSON.parse(readFileSync(path, "utf8")),
-    $schema: "http://json-schema.org/draft-07/schema#",
-  };
-}
+import { registrySnapshot, validateRegistry } from "../../scripts/registry.ts";
 
 describe("the release registry", () => {
   const result = registrySnapshot("1.2.3");
@@ -20,14 +8,8 @@ describe("the release registry", () => {
   const index = result["registry.json"];
 
   it("validates the index and every standalone item against shadcn's schemas", () => {
-    const ajv = new Ajv({ strict: false });
-    const item = "https://ui.shadcn.com/schema/registry-item.json";
-    ajv.addSchema(schema("registry-item"), item);
-    const validate = ajv.compile(schema("registry"));
-    expect(validate(index), ajv.errorsText(validate.errors)).toBe(true);
-    for (const { name } of index.items) {
-      expect(ajv.validate(item, snapshot[`${name}.json`]), ajv.errorsText()).toBe(true);
-    }
+    validateRegistry(result);
+    expect(() => validateRegistry({ ...result, "dialog.json": {} })).toThrow("dialog.json");
   });
 
   it("pins the release and inlines only the standalone files, targeting aliases.ui", () => {

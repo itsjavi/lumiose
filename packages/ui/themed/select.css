@@ -1,0 +1,165 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Select (TASK-358) ------------------------------------------------------------------------- */
+
+  /* A customizable select where the browser has it; elsewhere the closed control is styled. */
+  .lu-select,
+  .lu-select::picker(select) {
+    appearance: base-select;
+  }
+  .lu-select {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-inline-size: 10rem;
+    min-block-size: 2.25rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--lu-input);
+    border-radius: calc(var(--lu-radius) - 2px);
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+  .lu-select:focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: -1px;
+  }
+  .lu-select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* With a Select.Trigger, the button is the whole control: it takes the padding and the target.
+     Only where it is drawn: elsewhere select.css hides it and the select keeps its padding. */
+  @supports (appearance: base-select) {
+    .lu-select:has(> button) {
+      padding: 0;
+    }
+  }
+  /*
+   * The classic select (Firefox) has no `::picker-icon`, and no `::before` or `::after` either:
+   * its own arrow gives way to the same chevron as a background. Each arm of
+   * --lu-icon-chevron-down (0.875rem, 0.75rem from the end, 1.5/16 thick) is a diagonal line
+   * across a square tile, since a gradient can take the theme's colour and an SVG image cannot.
+   */
+  @supports not (appearance: base-select) {
+    .lu-select {
+      appearance: none;
+      padding-inline-end: 2.125rem;
+      background-image:
+        linear-gradient(
+          to top right,
+          transparent calc(50% - 0.041rem - 0.3px),
+          var(--lu-muted-foreground) calc(50% - 0.041rem + 0.3px),
+          var(--lu-muted-foreground) calc(50% + 0.041rem - 0.3px),
+          transparent calc(50% + 0.041rem + 0.3px)
+        ),
+        linear-gradient(
+          to bottom right,
+          transparent calc(50% - 0.041rem - 0.3px),
+          var(--lu-muted-foreground) calc(50% - 0.041rem + 0.3px),
+          var(--lu-muted-foreground) calc(50% + 0.041rem - 0.3px),
+          transparent calc(50% + 0.041rem + 0.3px)
+        );
+      background-repeat: no-repeat;
+      background-size: 0.3008rem 0.3008rem;
+      background-position:
+        right 1.1465rem center,
+        right 0.9277rem center;
+    }
+    .lu-select:dir(rtl) {
+      background-position:
+        left 0.9277rem center,
+        left 1.1465rem center;
+    }
+    /* Forced colours drop gradients: the browser's own arrow, in system colours, comes back. */
+    @media (forced-colors: active) {
+      .lu-select {
+        appearance: auto;
+        padding-inline-end: 0.75rem;
+        background-image: none;
+      }
+    }
+  }
+  .lu-select > :where(button) {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    min-block-size: calc(2.25rem - 2px);
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+  .lu-select::picker-icon {
+    content: "";
+    flex: none;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    margin-inline-start: auto;
+    background: currentColor;
+    color: var(--lu-muted-foreground);
+    mask: var(--lu-icon-chevron-down) center / contain no-repeat;
+  }
+  .lu-select:open::picker-icon {
+    rotate: 180deg;
+  }
+  .lu-select:has(> button)::picker-icon {
+    margin-inline-end: 0.75rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lu-select::picker-icon {
+      transition: rotate 150ms ease;
+    }
+  }
+  /* Standalone rules matching the shared popup and checkmark contract in items.css: `::picker(select)`
+     and `::checkmark` stay out of grouped selectors so browsers without them never drop the
+     `.lu-menu` / `.lu-combobox` rules. */
+  .lu-select::picker(select) {
+    box-sizing: border-box;
+    min-inline-size: anchor-size(inline);
+    max-block-size: min(20rem, 100dvh - 1rem);
+    /* The picker's border lies on the control's: one frame, and the options reach its edge. */
+    margin-block: -1px;
+    padding: 0;
+    border: 1px solid var(--lu-popover-foreground);
+    border-radius: calc(var(--lu-radius) - 2px);
+    background: var(--lu-popover);
+    color: var(--lu-popover-foreground);
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+  .lu-select :where(option)::checkmark {
+    content: "";
+    flex: none;
+    inline-size: var(--lu-item-mark-size);
+    block-size: var(--lu-item-mark-size);
+    background: currentColor;
+    mask: var(--lu-icon-check) center / contain no-repeat;
+  }
+
+  /* @section forced-colors */
+  @media (forced-colors: active) {
+    /* Customizable `<select>` pseudo-elements stay separate so browsers without them keep the
+       other masked-icon rules. */
+    .lu-select::picker-icon,
+    .lu-select :where(option)::checkmark {
+      forced-color-adjust: none;
+      background: currentColor;
+    }
+  }
+
+  /* @section highlight */
+  @media (forced-colors: active) {
+    .lu-select :where(option:is(:hover, :focus-visible):not(:disabled)) {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

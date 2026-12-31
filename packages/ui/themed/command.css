@@ -1,0 +1,136 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Command (TASK-634) ------------------------------------------------------------------------ */
+
+  /* Inline frame (default): one outer border around input, list, empty and status. Item geometry,
+     group labels, separators, disabled dimming, inverted highlight and popover frame live in the
+     shared items.css. */
+  .lu-command:not(:has(> [popover])) {
+    inline-size: min(24rem, 100%);
+    max-inline-size: 100%;
+    border: 1px solid var(--lu-popover-foreground);
+    border-radius: calc(var(--lu-radius) - 2px);
+    background: var(--lu-popover);
+    color: var(--lu-popover-foreground);
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+
+  /* @section popup */
+  /* Popover mode: floating panel anchored below Trigger with a 4px gap. */
+  .lu-command :where([popover]) {
+    --lu-side-offset: 0.25rem;
+    inline-size: min(24rem, 100vw - 1rem);
+  }
+  .lu-command :where(input[role="combobox"]) {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-block-end: 1px solid var(--lu-border);
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  .lu-command :where(input[role="combobox"])::placeholder {
+    color: var(--lu-muted-foreground);
+  }
+  .lu-command :where(input[role="combobox"]:focus-visible) {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: -2px;
+  }
+  .lu-command :where(input[role="combobox"]:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* When Command.Input sits inside an InputGroup, InputGroup owns the divider and focus frame. */
+  .lu-command > :where(.lu-input-group) {
+    border: 0;
+    border-block-end: 1px solid var(--lu-border);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .lu-command :where(.lu-input-group > input[role="combobox"]) {
+    min-block-size: 2.5rem;
+    border-block-end: 0;
+  }
+  .lu-command :where(.lu-input-group > input[role="combobox"]:focus-visible) {
+    outline: none;
+  }
+  .lu-command :where([role="listbox"], [role="grid"]) {
+    max-block-size: min(20rem, var(--lu-available-height, 100dvh - 5rem));
+    overflow-y: auto;
+  }
+  .lu-command :where([role="status"]) {
+    padding: 0.75rem;
+    color: var(--lu-muted-foreground);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+  .lu-command :where([role="status"]:empty) {
+    display: none;
+  }
+  .lu-command :where([data-shortcut]) {
+    margin-inline-start: auto;
+    color: var(--lu-muted-foreground);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+  .lu-command
+    :where(
+      :is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])
+        [data-shortcut]
+    ) {
+    color: inherit;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lu-command :where([popover]) {
+      transition:
+        opacity 100ms ease-out,
+        scale 100ms ease-out,
+        overlay 100ms allow-discrete,
+        display 100ms allow-discrete;
+    }
+    .lu-command :where([popover]:not(:popover-open)) {
+      opacity: 0;
+      scale: 0.96;
+    }
+    @starting-style {
+      .lu-command :where([popover]:popover-open) {
+        opacity: 0;
+        scale: 0.96;
+      }
+    }
+  }
+  @media (forced-colors: active) {
+    .lu-command
+      :where(
+        :is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])
+      ) {
+      forced-color-adjust: none;
+    }
+    .lu-command
+      :where(
+        :is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])
+          [data-shortcut]
+      ) {
+      color: HighlightText;
+    }
+  }
+
+  /* @section highlight */
+  @media (forced-colors: active) {
+    .lu-command
+      :where(
+        :is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])
+      ) {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

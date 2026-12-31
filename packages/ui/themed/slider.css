@@ -1,0 +1,98 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Slider (TASK-372) ------------------------------------------------------------------------- */
+
+  .lu-slider {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    inline-size: min(20rem, 100%);
+    font-size: 0.875rem;
+    --lu-bar: var(--lu-primary);
+    /* The thumbs' size: slider.css lines the track up with their centres. */
+    --lu-slider-thumb-size: 1.5rem;
+  }
+  .lu-slider > :where(label) {
+    font-weight: 500;
+  }
+  .lu-slider > :where(output) {
+    color: var(--lu-muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  /* The control: a 24px tall strip (the thumbs' target), the full width. */
+  .lu-slider > :where(div) {
+    grid-column: 1 / -1;
+    block-size: 1.5rem;
+  }
+  /* Center alignment: the thumbs overhang the control, inside the slider's box. */
+  .lu-slider[data-thumb-alignment="center"] > :where(div) {
+    margin-inline: calc(var(--lu-slider-thumb-size) / 2);
+  }
+  .lu-slider[data-orientation="vertical"] > :where(div) {
+    grid-column: auto;
+    inline-size: 1.5rem;
+    block-size: 10rem;
+  }
+  /* The track: --lu-input at its edge (3:1), the selected part in the primary colour. */
+  .lu-slider > div > :where(div) {
+    box-sizing: border-box;
+    block-size: 0.5rem;
+    border: 1px solid var(--lu-input);
+    border-radius: var(--lu-radius);
+    background: var(--lu-background);
+  }
+  .lu-slider[data-orientation="vertical"] > div > :where(div) {
+    inline-size: 0.5rem;
+    block-size: auto;
+  }
+  .lu-slider > div > div > :where(div) {
+    border-radius: inherit;
+    background: var(--lu-bar);
+  }
+  /* In the thumb's own writing mode: a vertical thumb's block size is its width. */
+  .lu-slider :where(input[type="range"]) {
+    block-size: var(--lu-slider-thumb-size);
+    cursor: pointer;
+  }
+  /* The thumb: a 24px square with a primary edge; focus adds a ring around it, 2px away. */
+  .lu-slider input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: var(--lu-slider-thumb-size);
+    block-size: var(--lu-slider-thumb-size);
+    border: 2px solid var(--lu-bar);
+    border-radius: var(--lu-radius);
+    background: var(--lu-background);
+  }
+  .lu-slider input[type="range"]::-moz-range-thumb {
+    box-sizing: border-box;
+    inline-size: var(--lu-slider-thumb-size);
+    block-size: var(--lu-slider-thumb-size);
+    border: 2px solid var(--lu-bar);
+    border-radius: var(--lu-radius);
+    background: var(--lu-background);
+  }
+  .lu-slider input[type="range"]:focus-visible {
+    outline: none;
+  }
+  .lu-slider input[type="range"]:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: 2px;
+  }
+  .lu-slider input[type="range"]:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: 2px;
+  }
+  .lu-slider input[type="range"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    .lu-slider > div > div > :where(div) {
+      background: Highlight;
+    }
+  }
+}

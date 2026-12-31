@@ -1,0 +1,16 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  .lu-accordion > details > summary > :is(h1, h2, h3, h4, h5, h6) {
+    margin: 0;
+    font: inherit;
+  }
+  .lu-accordion > details {
+    border-block-end: 1px solid var(--lu-border);
+  }
+
+  /* @section panel */
+  .lu-accordion > details > :not(summary) {
+    block-size: var(--lu-accordion-panel-height, auto);
+  }
+}

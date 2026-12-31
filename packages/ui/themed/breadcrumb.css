@@ -1,0 +1,106 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Breadcrumb (TASK-631) --------------------------------------------------------------------- */
+
+  .lu-breadcrumb {
+    font-size: 0.875rem;
+    line-height: 1.25;
+    color: var(--lu-muted-foreground);
+  }
+  .lu-breadcrumb :where(ol) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lu-breadcrumb :where(li) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-inline-size: 0;
+  }
+  /* At least 24×24px pointer targets (WCAG 2.5.8). */
+  .lu-breadcrumb :where(a) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 1.5rem;
+    min-block-size: 1.75rem;
+    padding: 0.125rem 0.25rem;
+    border-radius: calc(var(--lu-radius) - 4px);
+    color: var(--lu-muted-foreground);
+    text-decoration: none;
+  }
+  .lu-breadcrumb :where(a):hover {
+    color: var(--lu-foreground);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .lu-breadcrumb :where(a):focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: 2px;
+    color: var(--lu-foreground);
+  }
+  .lu-breadcrumb :where([aria-current="page"]) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 1.75rem;
+    padding: 0.125rem 0.25rem;
+    color: var(--lu-foreground);
+    font-weight: 500;
+  }
+  .lu-breadcrumb :where(li[aria-hidden="true"]) {
+    justify-content: center;
+    color: var(--lu-muted-foreground);
+    user-select: none;
+  }
+  .lu-breadcrumb :where(li[aria-hidden="true"]:empty)::before {
+    content: "";
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    background: currentColor;
+    mask: var(--lu-icon-chevron-right) center / contain no-repeat;
+  }
+  :where([dir="rtl"]) .lu-breadcrumb :where(li[aria-hidden="true"]:empty)::before,
+  .lu-breadcrumb[dir="rtl"] :where(li[aria-hidden="true"]:empty)::before {
+    scale: -1 1;
+  }
+  :where([dir="rtl"])
+    :where([dir="ltr"])
+    .lu-breadcrumb
+    :where(li[aria-hidden="true"]:empty)::before,
+  .lu-breadcrumb[dir="ltr"] :where(li[aria-hidden="true"]:empty)::before {
+    scale: none;
+  }
+  .lu-breadcrumb :where(span[aria-hidden="true"]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+  .lu-breadcrumb :where(li > span[aria-hidden="true"]) {
+    min-inline-size: 1.5rem;
+    min-block-size: 1.75rem;
+    color: var(--lu-muted-foreground);
+  }
+  .lu-breadcrumb :where(span[aria-hidden="true"]:empty)::before {
+    content: "";
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    background: currentColor;
+    mask: var(--lu-icon-ellipsis) center / contain no-repeat;
+  }
+
+  /* @section icons */
+  @media (forced-colors: active) {
+    .lu-breadcrumb :where(li[aria-hidden="true"]:empty)::before,
+    .lu-breadcrumb :where(span[aria-hidden="true"]:empty)::before {
+      forced-color-adjust: none;
+      background: currentColor;
+    }
+  }
+}

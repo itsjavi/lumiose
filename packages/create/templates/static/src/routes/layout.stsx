@@ -34,7 +34,7 @@ export default function Layout(props: LayoutProps<"/">) {
   }
   footer {
     margin-top: 3rem;
-    color: #666;
+    color: var(--lu-muted-foreground, #666);
   }
 </style>
 

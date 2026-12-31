@@ -1,0 +1,59 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Textarea (TASK-629) ----------------------------------------------------------------------- */
+
+  .lu-textarea {
+    box-sizing: border-box;
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 4.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--lu-input);
+    border-radius: calc(var(--lu-radius) - 2px);
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .lu-textarea[data-auto-resize] {
+    min-block-size: 2.5rem;
+    max-block-size: 18rem;
+  }
+  @supports (field-sizing: content) {
+    .lu-textarea[data-auto-resize] {
+      resize: none;
+    }
+  }
+  .lu-textarea::placeholder {
+    color: var(--lu-muted-foreground);
+  }
+  /* The focus ring is the field's own edge, 2px thick: drawn over the border, not around it. */
+  .lu-textarea:focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: -1px;
+  }
+  .lu-textarea:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* Invalid: an edge twice as thick (a 1px ring around the border), a shape and not a colour.
+     Focused, the ring adds a third pixel inside: still one solid frame. */
+  .lu-textarea[aria-invalid="true"] {
+    border-color: var(--lu-destructive);
+    box-shadow: 0 0 0 1px var(--lu-destructive);
+  }
+  @media (forced-colors: active) {
+    .lu-textarea[aria-invalid="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -1px;
+    }
+    .lu-textarea[aria-invalid="true"]:focus-visible {
+      outline: 2px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+}

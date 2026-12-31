@@ -1,6 +1,17 @@
 import { expectAccessible, openPopup } from "@lumiose/ui/testing";
 import { expect, test } from "@playwright/test";
 
+test("the scaffold uses the copied Button and Card", async ({ page }) => {
+  await page.goto("/");
+  const button = page.getByRole("button", { name: "How to add a component" });
+  await expect(page.locator(".lu-card")).toContainText("Themed components");
+  await expect(button).toHaveClass("lu-button");
+  await expect(button).toHaveAttribute("data-variant", "primary");
+  await expect(button).toHaveCSS("display", "inline-flex");
+  await button.click();
+  await expect(page.getByText("npx lumiose ui add dialog")).toBeVisible();
+});
+
 test("@lumiose/ui from a tarball renders, hydrates and loads its client script", async ({
   page,
   request,
@@ -36,7 +47,10 @@ test("@lumiose/ui from a tarball renders, hydrates and loads its client script",
   await expect(state).toHaveText("open: false");
   await page.getByRole("button", { name: "Edit profile" }).click();
   await expect(state).toHaveText("open: true");
-  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("dialog", { name: "Edit profile" })).toHaveClass("lu-dialog");
+  const save = page.getByRole("button", { name: "Save" });
+  await expect(save).toHaveAttribute("data-variant", "primary");
+  await save.click();
   await expect(state).toHaveText("open: false");
   expect(errors).toEqual([]);
 });

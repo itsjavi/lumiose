@@ -37,7 +37,7 @@ Options:
   --force                Write into a non-empty directory (same-name files are overwritten)
   --mcp                  Register the Lumiose MCP server for Claude Code (.mcp.json) and Codex
                          (.codex/config.toml), run with your package manager
-  --ui                   Add @lumiose/ui: accessible, unstyled components with the default theme,
+  --ui                   Add @lumiose/ui: themed Button and Card on the home page,
                          and their agent docs and skill
   --format <format>      human (default) or json: { command: "create", ok, ... } on stdout
   -h, --help             Show this help
@@ -162,7 +162,7 @@ export async function main(argv: string[], io: CreateIO = processIO()): Promise<
       `\nCreated ${result.name} in ${result.dir} (template: ${result.template.name}, mode: ${result.template.mode}).\n` +
         `Agent-ready: AGENTS.md, CLAUDE.md and the lumiose skill (.claude/skills/lumiose).\n` +
         (ui
-          ? "UI: @lumiose/ui with its default theme, and the lumiose-ui skill (.claude/skills/lumiose-ui).\n"
+          ? "UI: @lumiose/ui with Button and Card in src/components/ui, and the lumiose-ui skill (.claude/skills/lumiose-ui).\n"
           : "") +
         (values.mcp
           ? `MCP: .mcp.json (Claude Code) and .codex/config.toml (Codex) run the Lumiose MCP server.\n${mcpNote(pm)}\n`

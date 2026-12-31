@@ -1,0 +1,23 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  .lu-avatar {
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    overflow: hidden;
+    border-radius: var(--lu-radius);
+    background: var(--lu-muted);
+    color: var(--lu-muted-foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1;
+    vertical-align: middle;
+    user-select: none;
+  }
+  .lu-avatar > img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+}

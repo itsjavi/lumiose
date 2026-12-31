@@ -1,0 +1,33 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  .lu-input {
+    box-sizing: border-box;
+    min-block-size: 2.25rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--lu-input);
+    border-radius: calc(var(--lu-radius) - 2px);
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+    font: inherit;
+    font-size: 0.875rem;
+  }
+  .lu-input::placeholder {
+    color: var(--lu-muted-foreground);
+  }
+  /* The focus ring is the field's own edge, 2px thick: drawn over the border, not around it. */
+  .lu-input:focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: -1px;
+  }
+  .lu-input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* Invalid: an edge twice as thick (a 1px ring around the border), a shape and not a colour.
+     Focused, the ring adds a third pixel inside: still one solid frame. */
+  .lu-input[aria-invalid="true"] {
+    border-color: var(--lu-destructive);
+    box-shadow: 0 0 0 1px var(--lu-destructive);
+  }
+}

@@ -1,0 +1,128 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Toast (TASK-371) -------------------------------------------------------------------------- */
+
+  /*
+   * The viewport: a column at the window's bottom end, the newest toast nearest the corner. A toast:
+   * a popover surface with its title, description and buttons, the close button a 28px target. It
+   * slides in, fades out, follows a swipe and leaves in its direction. An error toast has a thick
+   * edge at its start, in --lu-destructive, besides its text.
+   */
+  .lu-toast-viewport {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+    inline-size: min(24rem, 100vw);
+    padding: 1rem;
+    border-radius: var(--lu-radius);
+  }
+  .lu-toast-viewport:focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: -2px;
+  }
+  .lu-toast {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.25rem 0.75rem;
+    padding: 0.875rem 0.75rem 0.875rem 1rem;
+    border: 1px solid var(--lu-popover-foreground);
+    border-radius: var(--lu-radius);
+    background: var(--lu-popover);
+    color: var(--lu-popover-foreground);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    translate: var(--lu-toast-swipe-movement-x, 0) var(--lu-toast-swipe-movement-y, 0);
+  }
+  .lu-toast > * {
+    grid-column: 1;
+  }
+  .lu-toast :where(h2) {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .lu-toast :where(p) {
+    margin: 0;
+    color: var(--lu-muted-foreground);
+  }
+  .lu-toast :where(.lu-button) {
+    justify-self: start;
+    margin-block-start: 0.5rem;
+  }
+  .lu-toast > [command="--close-toast"] {
+    grid-column: 2;
+    grid-row: 1;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    margin-block: -0.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--lu-radius) - 4px);
+    background: transparent;
+    color: var(--lu-muted-foreground);
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .lu-toast > [command="--close-toast"]:empty::before {
+    content: "";
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    background: currentColor;
+    mask: var(--lu-icon-x) center / contain no-repeat;
+  }
+  .lu-toast > [command="--close-toast"]:hover {
+    background: var(--lu-muted);
+    color: var(--lu-foreground);
+  }
+  .lu-toast > [command="--close-toast"]:focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: 0;
+  }
+  .lu-toast[data-type="error"] {
+    border-inline-start: 4px solid var(--lu-destructive);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lu-toast {
+      transition:
+        opacity 200ms ease-out,
+        translate 200ms ease-out;
+    }
+    .lu-toast[data-starting-style] {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+    .lu-toast[data-ending-style] {
+      opacity: 0;
+    }
+    .lu-toast[data-ending-style][data-swipe-direction="right"] {
+      translate: calc(100% + 1rem) 0;
+    }
+    .lu-toast[data-ending-style][data-swipe-direction="left"] {
+      translate: calc(-100% - 1rem) 0;
+    }
+    .lu-toast[data-ending-style][data-swipe-direction="down"] {
+      translate: 0 calc(100% + 1rem);
+    }
+    .lu-toast[data-ending-style][data-swipe-direction="up"] {
+      translate: 0 calc(-100% - 1rem);
+    }
+    .lu-toast[data-swiping] {
+      transition: none;
+    }
+  }
+
+  /* @section icons */
+  @media (forced-colors: active) {
+    .lu-toast > [command="--close-toast"]:empty::before {
+      forced-color-adjust: none;
+      background: currentColor;
+    }
+  }
+}

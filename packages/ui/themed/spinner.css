@@ -1,0 +1,76 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /*
+   * Inline loading spinner: scales with `em` by default so it fits inside buttons and fields,
+   * rotates smoothly under no-preference motion, switches to a static dotted/solid ring under
+   * reduced motion, and keeps a Highlight + CanvasText arc in forced colours.
+   */
+  .lu-spinner {
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+    color: inherit;
+  }
+  .lu-spinner[data-size="sm"] {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+  }
+  .lu-spinner[data-size="md"] {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+  .lu-spinner[data-size="lg"] {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+  }
+  .lu-spinner::before {
+    content: "";
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+    border-block-start-color: currentColor;
+    border-radius: 50%;
+  }
+  .lu-spinner[data-size="lg"]::before {
+    border-width: 2.5px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lu-spinner::before {
+      animation: lu-spin 750ms linear infinite;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lu-spinner::before {
+      border-style: dotted;
+      border-color: currentColor;
+      border-block-start-style: solid;
+    }
+  }
+  @keyframes lu-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  /* @section forced-colors */
+  @media (forced-colors: active) {
+    .lu-spinner::before {
+      forced-color-adjust: none;
+      border-color: transparent;
+      border-block-start-color: Highlight;
+      border-inline-end-color: CanvasText;
+    }
+  }
+
+  /* @section reduced-motion */
+  @media (forced-colors: active) and (prefers-reduced-motion: reduce) {
+    .lu-spinner::before {
+      border-style: dotted;
+      border-color: CanvasText;
+      border-block-start-style: solid;
+      border-block-start-color: Highlight;
+    }
+  }
+}

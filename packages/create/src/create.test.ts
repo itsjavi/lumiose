@@ -151,9 +151,10 @@ describe("create-lumiose CLI", () => {
     const dir = join(tmp, "asked-ui");
     const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
     expect(manifest.dependencies["@lumiose/ui"]).toBe(`^${uiPackage.version}`);
+    expect(manifest.imports).toEqual({ "#/*": "./src/*" });
     // The minimal template has no layout: its page imports the styles.
     expect(readFileSync(join(dir, "src/routes/page.stsx"), "utf8")).toMatch(
-      /^import "@lumiose\/ui\/styles.css";\nimport "@lumiose\/ui\/themes\/default.css";\n/,
+      /^import "@lumiose\/ui\/styles.css";\nimport "#\/components\/ui\/ui.css";\n/,
     );
     expect(existsSync(join(dir, ".claude/skills/lumiose-ui/SKILL.md"))).toBe(true);
 
@@ -307,13 +308,34 @@ describe.skipIf(!binding)("template static with @lumiose/ui (TASK-393)", () => {
     expect(result.files).toContain(".claude/skills/lumiose-ui/SKILL.md");
     const read = (file: string) => readFileSync(join(root, file), "utf8");
     expect(read("src/routes/layout.stsx")).toMatch(
-      /^import "@lumiose\/ui\/styles.css";\nimport "@lumiose\/ui\/themes\/default.css";\n/,
+      /^import "@lumiose\/ui\/styles.css";\nimport "#\/components\/ui\/ui.css";\n/,
     );
+    expect(read("src/routes/layout.stsx")).not.toContain("themes/default.css");
+    expect(JSON.parse(read("components.json"))).toMatchObject({
+      aliases: { ui: "#/components/ui" },
+      tailwind: { css: "src/components/ui/ui.css" },
+    });
+    for (const file of [
+      "button.tsx",
+      "button.css",
+      "card.tsx",
+      "card.css",
+      "tokens.css",
+      "ui.css",
+    ]) {
+      expect(result.files).toContain(`src/components/ui/${file}`);
+    }
+    expect(read("src/routes/page.stsx")).toContain("<Card.Root>");
+    expect(read("src/routes/page.stsx")).toContain('<Button variant="primary"');
     expect(read("AGENTS.md")).toContain("### UI components (`@lumiose/ui`)");
     expect(read("README.md")).toContain("node_modules/@lumiose/ui/docs");
 
     link(root);
     symlinkSync(join(packagesDir, "ui"), join(root, "node_modules/@lumiose/ui"), "dir");
+    const add = await run(lumioseBin, ["ui", "add", "button", "card", "--format", "json"], root);
+    expect(add.code, add.stderr).toBe(0);
+    const { files, setup } = JSON.parse(add.stdout);
+    expect([...files, ...setup].map((file) => file.action)).toEqual(Array(8).fill("unchanged"));
     const check = await run(lumioseBin, ["check", "--format", "json"], root);
     expect(JSON.parse(check.stdout), check.stderr).toMatchObject({ command: "check", ok: true });
     const fmt = await run(lumioseBin, ["fmt", "--check"], root);
@@ -326,6 +348,12 @@ describe.skipIf(!binding)("template static with @lumiose/ui (TASK-393)", () => {
       .map((file) => readFileSync(join(root, "dist/client/assets", file), "utf8"))
       .join("\n");
     expect(css).toContain("--lu-primary");
+    expect(css).toContain(".lu-card");
+    expect(css).toContain(".lu-button");
+    expect(css).not.toContain(".lu-dialog");
+    const html = read("dist/client/index.html");
+    expect(html).toContain('class="lu-card"');
+    expect(html).toContain('data-variant="primary"');
   });
 });
 

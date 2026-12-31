@@ -1,0 +1,12 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  .lu-radio::before {
+    border-radius: 50%;
+  }
+
+  /* @section checked */
+  .lu-radio:checked::before {
+    border: 0.3125rem solid var(--lu-primary);
+  }
+}

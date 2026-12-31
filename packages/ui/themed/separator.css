@@ -1,0 +1,19 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Separator (TASK-374) ----------------------------------------------------------- */
+
+  /* A decorative line in --lu-border: a separator groups content, it is not needed to read it. */
+  .lu-separator {
+    flex: none;
+    block-size: 1px;
+    margin: 0.75rem 0;
+    border: 0;
+    background: var(--lu-border);
+  }
+  .lu-separator[data-orientation="vertical"] {
+    inline-size: 1px;
+    block-size: auto;
+    margin: 0;
+  }
+}

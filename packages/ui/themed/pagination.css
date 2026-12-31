@@ -1,0 +1,142 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Pagination (TASK-631) --------------------------------------------------------------------- */
+
+  .lu-pagination {
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+  .lu-pagination :where(ul) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lu-pagination :where(li) {
+    display: inline-flex;
+    align-items: center;
+  }
+  .lu-pagination :where(a, button) {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+    padding: 0.375rem 0.625rem;
+    border: 1px solid transparent;
+    border-radius: calc(var(--lu-radius) - 2px);
+    background: transparent;
+    color: var(--lu-foreground);
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .lu-pagination :where([data-action="previous"], [data-action="next"]) {
+    padding-inline: 0.75rem;
+  }
+  .lu-pagination
+    :where(a, button):not([aria-current="page"], :disabled, [aria-disabled="true"]):hover {
+    border-color: var(--lu-border);
+    background: var(--lu-muted);
+  }
+  /* Current page: inverted fill, matching pressed toggles and primary actions. */
+  .lu-pagination :where(a, button)[aria-current="page"] {
+    border-color: var(--lu-primary);
+    background: var(--lu-primary);
+    color: var(--lu-primary-foreground);
+  }
+  .lu-pagination :where(a, button)[aria-current="page"]:hover {
+    background: color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground));
+  }
+  .lu-pagination :where(a, button):focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: 2px;
+  }
+  .lu-pagination :where(a, button):is(:disabled, [aria-disabled="true"]) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .lu-pagination :where([data-action="previous"]:not(:has(svg, img)))::before,
+  .lu-pagination :where([data-action="next"]:not(:has(svg, img)))::after {
+    content: "";
+    flex: none;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    background: currentColor;
+    mask: var(--lu-icon-chevron-right) center / contain no-repeat;
+  }
+  .lu-pagination :where([data-action="previous"]:not(:has(svg, img)))::before {
+    scale: -1 1;
+  }
+  :where([dir="rtl"]) .lu-pagination :where([data-action="previous"]:not(:has(svg, img)))::before,
+  .lu-pagination[dir="rtl"] :where([data-action="previous"]:not(:has(svg, img)))::before {
+    scale: none;
+  }
+  :where([dir="rtl"]) .lu-pagination :where([data-action="next"]:not(:has(svg, img)))::after,
+  .lu-pagination[dir="rtl"] :where([data-action="next"]:not(:has(svg, img)))::after {
+    scale: -1 1;
+  }
+  :where([dir="rtl"])
+    :where([dir="ltr"])
+    .lu-pagination
+    :where([data-action="previous"]:not(:has(svg, img)))::before,
+  .lu-pagination[dir="ltr"] :where([data-action="previous"]:not(:has(svg, img)))::before {
+    scale: -1 1;
+  }
+  :where([dir="rtl"])
+    :where([dir="ltr"])
+    .lu-pagination
+    :where([data-action="next"]:not(:has(svg, img)))::after,
+  .lu-pagination[dir="ltr"] :where([data-action="next"]:not(:has(svg, img)))::after {
+    scale: none;
+  }
+  .lu-pagination :where(span[aria-hidden="true"]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+    color: var(--lu-muted-foreground);
+    user-select: none;
+  }
+  .lu-pagination :where(span[aria-hidden="true"]:empty)::before {
+    content: "";
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    background: currentColor;
+    mask: var(--lu-icon-ellipsis) center / contain no-repeat;
+  }
+
+  /* @section icons */
+  @media (forced-colors: active) {
+    .lu-pagination :where([data-action="previous"]:not(:has(svg, img)))::before,
+    .lu-pagination :where([data-action="next"]:not(:has(svg, img)))::after,
+    .lu-pagination :where(span[aria-hidden="true"]:empty)::before {
+      forced-color-adjust: none;
+      background: currentColor;
+    }
+  }
+
+  /* @section forced-colors */
+  @media (forced-colors: active) {
+    .lu-pagination :where(a, button)[aria-current="page"] {
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+    .lu-pagination :where(a, button)[aria-current="page"]:focus-visible {
+      outline-color: CanvasText;
+    }
+    .lu-pagination :where(a, button):is(:disabled, [aria-disabled="true"]) {
+      opacity: 1;
+      color: GrayText;
+    }
+  }
+}

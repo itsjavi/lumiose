@@ -1,5 +1,5 @@
 // `lumiose ui add` and `lumiose ui list` (TASK-663, decision-106, doc-17 section 3): copy the
-// default theme's components (a `.tsx` and a `.css` file each, plus the shared `tokens.css`) from
+// default theme's components (a `.tsx` and a `.css` file each, plus the shared `tokens.css` and `items.css`) from
 // the installed @lumiose/ui into the app, where they are the app's code. The items come from the
 // package's `registry.json` (shadcn's registry format, file contents read next to it), offline and
 // matching the installed version, unless --registry supplies a snapshot URL. The first run writes
@@ -333,7 +333,9 @@ function rootLayout(root: string): string | undefined {
   return undefined;
 }
 
-function pascalCase(name: string): string {
+function componentExports(name: string): string {
+  if (name === "otp-field") return "OTPField";
+  if (name === "radio-group") return "Radio, RadioGroup";
   return name.replace(/(?:^|-)([a-z0-9])/g, (_match, char: string) => char.toUpperCase());
 }
 
@@ -371,6 +373,19 @@ function failed(options: UiAddOptions | UiListOptions, command: string, error: u
     );
   }
   return EXIT_FAILURE;
+}
+
+/** Resolve the requested components and their dependencies in stylesheet order, also for create-lumiose. */
+export function selectItems(source: ThemedItems, names: string[]): ThemedItem[] {
+  const byName = new Map(source.items.map((item) => [item.name, item]));
+  const needed = new Set<string>();
+  const visit = (name: string) => {
+    if (needed.has(name)) return;
+    needed.add(name);
+    for (const dependency of byName.get(name)?.dependencies ?? []) visit(dependency);
+  };
+  for (const name of names) visit(name);
+  return source.items.filter((item) => needed.has(item.name));
 }
 
 /** `lumiose ui add`: exit 0 when every file is written or unchanged, 1 when a named file was kept or a name is unknown, 2 when it cannot run. */
@@ -434,14 +449,7 @@ export async function uiAddCommand(options: UiAddOptions): Promise<number> {
 
   // The named items and what they need, in the registry's order.
   const named = new Set(names);
-  const needed = new Set<string>();
-  const visit = (name: string) => {
-    if (needed.has(name)) return;
-    needed.add(name);
-    for (const dependency of byName.get(name)?.dependencies ?? []) visit(dependency);
-  };
-  for (const name of names) visit(name);
-  const items = source.items.filter((item) => needed.has(item.name));
+  const items = selectItems(source, names);
   if (remote) {
     try {
       await Promise.all(items.map(remote.load));
@@ -450,9 +458,7 @@ export async function uiAddCommand(options: UiAddOptions): Promise<number> {
     }
   }
   const neededBy = (name: string) =>
-    items
-      .filter((item) => named.has(item.name) && item.dependencies.includes(name))
-      .map((item) => item.name);
+    items.filter((item) => item.dependencies.includes(name)).map((item) => item.name);
 
   const planned: (AddedFile & { content: string })[] = [];
   const seen = new Set<string>();
@@ -609,7 +615,7 @@ export async function uiAddCommand(options: UiAddOptions): Promise<number> {
     lines.push("", components.length === 1 ? "Use it:" : "Use them:");
     for (const item of components) {
       const tsx = item.files.find((file) => file.name.endsWith(".tsx"))!.name;
-      lines.push(`  import { ${pascalCase(item.name)} } from "${aliasOf(dir)}/${tsx}";`);
+      lines.push(`  import { ${componentExports(item.name)} } from "${aliasOf(dir)}/${tsx}";`);
     }
   }
   options.write(`${lines.join("\n")}\n`);

@@ -1,0 +1,154 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Progress and Meter (TASK-373) ------------------------------------------------------------- */
+
+  .lu-progress,
+  .lu-meter {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0.375rem 1rem;
+    inline-size: min(20rem, 100%);
+    font-size: 0.875rem;
+  }
+  .lu-progress > :where(label),
+  .lu-meter > :where(label) {
+    font-weight: 500;
+  }
+  .lu-progress > :where(span),
+  .lu-meter > :where(span) {
+    color: var(--lu-muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  /*
+   * The bar: its edge in --lu-input (so the full range shows), the value in the primary colour,
+   * 21:1 against the empty part.
+   */
+  .lu-progress > :where(progress),
+  .lu-meter > :where(meter) {
+    grid-column: 1 / -1;
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 0.625rem;
+    border: 1px solid var(--lu-input);
+    border-radius: var(--lu-radius);
+    background: var(--lu-background);
+    overflow: hidden;
+    --lu-bar: var(--lu-primary);
+  }
+  .lu-progress > progress::-webkit-progress-bar {
+    background: transparent;
+  }
+  .lu-progress > progress::-webkit-progress-value {
+    border-radius: inherit;
+    background: var(--lu-bar);
+  }
+  .lu-progress > progress::-moz-progress-bar {
+    border-radius: inherit;
+    background: var(--lu-bar);
+  }
+  /* Indeterminate: a segment that slides, still where motion is reduced. */
+  .lu-progress > progress:indeterminate {
+    background-image: linear-gradient(
+      to right,
+      transparent 0 35%,
+      var(--lu-bar) 35% 65%,
+      transparent 65%
+    );
+    background-size: 200% 100%;
+  }
+  .lu-progress > progress:indeterminate::-moz-progress-bar {
+    background: transparent;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lu-progress > progress:indeterminate {
+      animation: lu-progress-slide 1.4s linear infinite;
+    }
+    /*
+     * Right to left, the segment slides the other way (TASK-385). Not `:dir(rtl)`: Lightning CSS
+     * lowers it to a list of `:lang()`s, which misses a `dir` attribute.
+     */
+    :where([dir="rtl"]) .lu-progress > progress:indeterminate {
+      animation-direction: reverse;
+    }
+    :where([dir="rtl"]) :where([dir="ltr"]) .lu-progress > progress:indeterminate {
+      animation-direction: normal;
+    }
+  }
+  @keyframes lu-progress-slide {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+  /* Circular Progress (decision-92, TASK-643) */
+  .lu-progress-circle {
+    --lu-size: 4rem;
+    --lu-thickness: 0.25rem;
+    display: inline-grid;
+    justify-items: center;
+    gap: 0.5rem;
+    max-inline-size: 100%;
+    font-size: 0.875rem;
+  }
+  .lu-progress-circle > :where(label) {
+    font-weight: 500;
+  }
+  .lu-progress-circle > :where(span) {
+    color: var(--lu-muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .lu-progress-circle [data-circle] > :where(span) {
+    color: var(--lu-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .lu-progress-circle [data-circle-track] {
+    stroke: var(--lu-border);
+  }
+  .lu-progress-circle [data-circle-range] {
+    stroke: var(--lu-primary);
+  }
+
+  /* @section webkit */
+  @media (forced-colors: active) {
+    .lu-progress > progress::-webkit-progress-value {
+      background: Highlight;
+    }
+  }
+
+  /* @section moz */
+  @media (forced-colors: active) {
+    .lu-progress > progress::-moz-progress-bar {
+      background: Highlight;
+    }
+  }
+
+  /* @section forced-colors */
+  @media (forced-colors: active) {
+    /* The sliding segment is a gradient: kept, in system colours. */
+    .lu-progress > progress:indeterminate {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      background-color: Canvas;
+      background-image: linear-gradient(
+        to right,
+        transparent 0 35%,
+        Highlight 35% 65%,
+        transparent 65%
+      );
+    }
+    .lu-progress-circle [data-circle-track] {
+      stroke: GrayText;
+    }
+    .lu-progress-circle [data-circle-range] {
+      stroke: Highlight;
+    }
+  }
+}

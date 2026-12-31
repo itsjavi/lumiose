@@ -15,7 +15,8 @@ pnpm create lumiose my-app --template ssr
 | `spa`     | Pages and a persistent layout rendered in the browser       |
 
 Every project starts agent-ready: `AGENTS.md`, `CLAUDE.md` and the `lumiose` skill. Use `--ui`
-to add `@lumiose/ui`, its default theme and the `lumiose-ui` skill. `--mcp` also registers the
+to add `@lumiose/ui`, the `lumiose-ui` skill and a home page using Button and Card. Edit them in
+`src/components/ui/` and add more with `lumiose ui add`. `--mcp` also registers the
 Lumiose MCP server for Claude Code and Codex. `create-lumiose --help` lists every option
 (`--yes`, `--force`, `--mcp`, `--ui`, `--format json`).
 

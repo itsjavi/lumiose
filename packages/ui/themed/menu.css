@@ -1,0 +1,86 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Menu (TASK-357) --------------------------------------------------------------------------- */
+
+  .lu-menu {
+    min-inline-size: 8rem;
+    max-block-size: min(24rem, var(--lu-available-height, 100dvh - 1rem));
+    overflow-y: auto;
+    --lu-side-offset: 0.25rem;
+  }
+  /* A submenu's first item lines up with its trigger. */
+  .lu-menu[data-side^="inline-"],
+  .lu-menu[data-side="left"],
+  .lu-menu[data-side="right"] {
+    --lu-side-offset: 0.125rem;
+    --lu-align-offset: -1px;
+  }
+  .lu-menu :where([role="menuitemradio"][aria-checked="true"])::before {
+    background: currentColor;
+    mask: var(--lu-icon-dot) center / contain no-repeat;
+  }
+  .lu-menu :where([role="menuitem"][aria-haspopup="menu"])::after {
+    content: "";
+    flex: none;
+    inline-size: var(--lu-item-mark-size);
+    block-size: var(--lu-item-mark-size);
+    margin-inline-start: auto;
+    background: currentColor;
+    mask: var(--lu-icon-chevron-right) center / contain no-repeat;
+  }
+  /* Not `:dir(rtl)`: Lightning CSS lowers it to `:lang()`s, which miss a `dir` attribute. */
+  :where([dir="rtl"]) .lu-menu :where([role="menuitem"][aria-haspopup="menu"])::after {
+    scale: -1 1;
+  }
+  :where([dir="rtl"])
+    :where([dir="ltr"])
+    .lu-menu
+    :where([role="menuitem"][aria-haspopup="menu"])::after {
+    scale: none;
+  }
+
+  /* Fade and zoom in and out; `overlay` keeps the menu in the top layer while it fades (Chromium). */
+  @media (prefers-reduced-motion: no-preference) {
+    .lu-menu {
+      transition:
+        opacity 100ms ease-out,
+        scale 100ms ease-out,
+        overlay 100ms allow-discrete,
+        display 100ms allow-discrete;
+    }
+    .lu-menu:not(:popover-open) {
+      opacity: 0;
+      scale: 0.96;
+    }
+    @starting-style {
+      .lu-menu:popover-open {
+        opacity: 0;
+        scale: 0.96;
+      }
+    }
+  }
+
+  /* @section icons */
+  @media (forced-colors: active) {
+    .lu-menu :where([role="menuitemcheckbox"][aria-checked="true"])::before,
+    .lu-menu :where([role="menuitemradio"][aria-checked="true"])::before,
+    .lu-menu :where([role="menuitem"][aria-haspopup="menu"])::after {
+      forced-color-adjust: none;
+      background: currentColor;
+    }
+  }
+
+  /* @section highlight */
+  @media (forced-colors: active) {
+    .lu-menu
+      :where(
+        [role^="menuitem"]:is([data-highlighted], [aria-expanded="true"]):not(
+            [aria-disabled="true"]
+          )
+      ) {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

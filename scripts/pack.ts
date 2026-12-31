@@ -288,6 +288,7 @@ function smoke(packed: Packed[], out: string): void {
     const bin = join(app, "node_modules/@lumiose/cli/dist/bin.js");
     const playwright = join(app, "node_modules/@playwright/test/cli.js");
     const steps: [string, string[]][] = [
+      ["lumiose ui add --all", [bin, "ui", "add", "--all"]],
       ["lumiose check", [bin, "check"]],
       ["lumiose build", [bin, "build"]],
       ["playwright test (lumiose dev, lumiose preview)", [playwright, "test"]],
@@ -305,7 +306,7 @@ function smoke(packed: Packed[], out: string): void {
         throw new Error("lumiose build wrote no dist/server");
     }
     console.log(
-      `smoke: create-lumiose --template ssr --ui, lumiose check, lumiose build and the browser test in dev and build pass (${out})`,
+      `smoke: create-lumiose --template ssr --ui, lumiose ui add --all, lumiose check, lumiose build and the browser test in dev and build pass (${out})`,
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });

@@ -2,6 +2,7 @@
 // their contents and the new version into the site's snapshot. Preview the workspace without
 // a release with: node packages/ui/scripts/registry.ts > .local/registry.json
 import { readFileSync } from "node:fs";
+import { Ajv } from "ajv";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -63,7 +64,36 @@ export function registrySnapshot(version: string, dir = ui, baseUrl = registry) 
   };
 }
 
+// Vendored from https://ui.shadcn.com/schema/{registry,registry-item}.json on 2026-12-31
+// (shadcn 4.24.1). Resolve the index's external $ref locally, including offline in CI.
+function schema(name: string) {
+  const path = new URL(`./fixtures/shadcn/${name}.json`, import.meta.url);
+  // Ajv registers the draft-07 meta-schema under its original http URI.
+  return {
+    ...JSON.parse(readFileSync(path, "utf8")),
+    $schema: "http://json-schema.org/draft-07/schema#",
+  };
+}
+
+/** Validate the same offline schemas when previewing the workspace and in CI. */
+export function validateRegistry(
+  result: ReturnType<typeof registrySnapshot> & Record<string, unknown>,
+): void {
+  const ajv = new Ajv({ strict: false });
+  const item = "https://ui.shadcn.com/schema/registry-item.json";
+  ajv.addSchema(schema("registry-item"), item);
+  const validate = ajv.compile(schema("registry"));
+  const index = result["registry.json"];
+  if (!validate(index)) throw new Error(`registry.json: ${ajv.errorsText(validate.errors)}`);
+  for (const { name } of index.items) {
+    const file = `${name}.json`;
+    if (!ajv.validate(item, result[file])) throw new Error(`${file}: ${ajv.errorsText()}`);
+  }
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { version } = JSON.parse(readFileSync(join(ui, "package.json"), "utf8"));
-  console.log(JSON.stringify(registrySnapshot(version), null, 2));
+  const snapshot = registrySnapshot(version);
+  validateRegistry(snapshot);
+  console.log(JSON.stringify(snapshot, null, 2));
 }

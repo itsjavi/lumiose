@@ -13,7 +13,7 @@ import { agentsInit, type AgentFile, type PackageManager } from "@lumiose/cli/ag
 import cliPackage from "@lumiose/cli/package.json" with { type: "json" };
 import lumiosePackage from "lumiose/package.json" with { type: "json" };
 import { formatTsconfig } from "@lumiose/cli/tooling";
-import { uiVersion } from "./ui-version.ts";
+import { uiFiles, uiVersion } from "./ui-version.ts";
 
 export type TemplateName = "minimal" | "static" | "ssr" | "spa";
 
@@ -58,7 +58,7 @@ const VERSIONS = {
 };
 
 /** The stylesheets a project with @lumiose/ui imports in its root layout. */
-export const UI_STYLESHEETS = ["@lumiose/ui/styles.css", "@lumiose/ui/themes/default.css"];
+export const UI_STYLESHEETS = ["@lumiose/ui/styles.css", "#/components/ui/ui.css"];
 
 /** A problem with the target (not empty, invalid name): the CLI exits with 1. */
 export class ScaffoldError extends Error {
@@ -116,6 +116,9 @@ export async function scaffold(options: ScaffoldOptions): Promise<ScaffoldResult
   // layout, so its only page does.
   let uiEntry: string | undefined;
   if (options.ui) {
+    for (const [file, text] of Object.entries(uiFiles)) files.set(file, text);
+    const page = "src/routes/page.stsx";
+    files.set(page, themedHome(files.get(page)!));
     uiEntry = files.has("src/routes/layout.stsx")
       ? "src/routes/layout.stsx"
       : "src/routes/page.stsx";
@@ -145,6 +148,31 @@ export async function scaffold(options: ScaffoldOptions): Promise<ScaffoldResult
   };
 }
 
+/** All four home pages have one main element. Keep their examples and add a native popover. */
+function themedHome(page: string): string {
+  const imports = `import { Button } from "#/components/ui/button.tsx";
+import { Card } from "#/components/ui/card.tsx";
+`;
+  const card = `      <Card.Root>
+        <Card.Header>
+          <h2>Themed components</h2>
+          <Card.Description>
+            Edit this card and its button in <code>src/components/ui</code>.
+          </Card.Description>
+        </Card.Header>
+        <Card.Content>
+          <Button variant="primary" popovertarget="ui-help">
+            How to add a component
+          </Button>
+          <div id="ui-help" popover="auto">
+            Run <code>npx lumiose ui add dialog</code> in your project.
+          </div>
+        </Card.Content>
+      </Card.Root>
+`;
+  return imports + page.replace("    </main>", card + "    </main>");
+}
+
 /** `My App!` → `my-app`. */
 export function packageName(text: string): string {
   return (
@@ -169,6 +197,7 @@ function packageJson(name: string, template: Template, ui: boolean): string {
     version: "0.0.0",
     private: true,
     type: "module",
+    ...(ui ? { imports: { "#/*": "./src/*" } } : {}),
     scripts: {
       dev: "lumiose dev",
       build: "lumiose build",
@@ -245,8 +274,9 @@ ${
   uiEntry === undefined
     ? ""
     : `
-UI components come from \`@lumiose/ui\`: accessible and unstyled, with its default theme imported in
-\`${uiEntry}\`. Their docs are in \`node_modules/@lumiose/ui/docs\` (\`npx lumiose docs ui\`).
+The home page uses Button and Card from \`src/components/ui/\`. Edit the copies there. Run
+\`npx lumiose ui add dialog\` to add another component. The theme loads through \`ui.css\` in
+\`${uiEntry}\`. See \`node_modules/@lumiose/ui/docs\` (\`npx lumiose docs ui\`).
 `
 }`;
 }

@@ -8,7 +8,12 @@
       "type": "registry:ui",
       "title": "Tokens",
       "description": "The default theme's shared tokens: the palette, the page colours, the icons and the item geometry.",
-      "files": [{ "path": "themed/tokens.css", "type": "registry:ui" }]
+      "files": [
+        {
+          "path": "themed/tokens.css",
+          "type": "registry:ui"
+        }
+      ]
     },
     {
       "name": "button",
@@ -16,11 +21,837 @@
       "title": "Button",
       "description": "A native button with the default theme and a typed variant.",
       "dependencies": ["@lumiose/ui"],
-      "meta": { "lumiose": { "variants": { "Button": ["primary", "destructive"] } } },
+      "meta": {
+        "lumiose": {
+          "variants": {
+            "Button": ["primary", "destructive"]
+          }
+        }
+      },
       "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
       "files": [
-        { "path": "themed/button.tsx", "type": "registry:ui" },
-        { "path": "themed/button.css", "type": "registry:ui" }
+        {
+          "path": "themed/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/button.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A modal dialog with a backdrop and buttons to open and close it.",
+      "dependencies": ["@lumiose/ui"],
+      "meta": {
+        "lumiose": {
+          "variants": {
+            "Dialog.Trigger": ["primary", "destructive"],
+            "Dialog.Close": ["primary", "destructive"]
+          }
+        }
+      },
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "themed/dialog.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/dialog.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "A floating panel with buttons to open and close it.",
+      "dependencies": ["@lumiose/ui"],
+      "meta": {
+        "lumiose": {
+          "variants": {
+            "Popover.Trigger": ["primary", "destructive"],
+            "Popover.Close": ["primary", "destructive"]
+          }
+        }
+      },
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "themed/popover.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/popover.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A hint next to a button on hover or focus.",
+      "dependencies": ["@lumiose/ui"],
+      "meta": {
+        "lumiose": {
+          "variants": {
+            "Tooltip.Trigger": ["primary", "destructive"]
+          }
+        }
+      },
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/button.json",
+        "https://lumiose.dev/r/popover.json"
+      ],
+      "files": [
+        {
+          "path": "themed/tooltip.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/tooltip.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "A tab list with an indicator for the active panel.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/tabs.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/tabs.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "items",
+      "type": "registry:ui",
+      "title": "Items",
+      "description": "Shared popup, item, group and separator styles for menus and pickers.",
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/items.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "menu",
+      "type": "registry:ui",
+      "title": "Menu",
+      "description": "A button and a popup of commands, links and submenus.",
+      "dependencies": ["@lumiose/ui"],
+      "meta": {
+        "lumiose": {
+          "variants": {
+            "Menu.Trigger": ["primary", "destructive"]
+          }
+        }
+      },
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/button.json",
+        "https://lumiose.dev/r/items.json"
+      ],
+      "files": [
+        {
+          "path": "themed/menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/menu.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "A searchable picker for one or more options.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/items.json"
+      ],
+      "files": [
+        {
+          "path": "themed/combobox.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/combobox.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "autocomplete",
+      "type": "registry:ui",
+      "title": "Autocomplete",
+      "description": "A text field with suggestions.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/combobox.json"
+      ],
+      "files": [
+        {
+          "path": "themed/autocomplete.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/autocomplete.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "ContextMenu",
+      "description": "A menu at the pointer or focused element.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/menu.json"
+      ],
+      "files": [
+        {
+          "path": "themed/context-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/context-menu.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "A native select with a customizable picker.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/items.json"
+      ],
+      "files": [
+        {
+          "path": "themed/select.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/select.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "A label, control, description and validation messages.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/input.json"
+      ],
+      "files": [
+        {
+          "path": "themed/field.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/field.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "A single-line text field.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/input.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "fieldset",
+      "type": "registry:ui",
+      "title": "Fieldset",
+      "description": "A group of form controls with a legend.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/fieldset.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/fieldset.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A checkbox with checked and indeterminate marks.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/checkbox.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/checkbox.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "checkbox-group",
+      "type": "registry:ui",
+      "title": "CheckboxGroup",
+      "description": "A group of checkboxes with an optional parent checkbox.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/checkbox.json",
+        "https://lumiose.dev/r/fieldset.json"
+      ],
+      "files": [
+        {
+          "path": "themed/checkbox-group.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/checkbox-group.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "RadioGroup",
+      "description": "RadioGroup and Radio for a single choice.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/checkbox.json",
+        "https://lumiose.dev/r/fieldset.json"
+      ],
+      "files": [
+        {
+          "path": "themed/radio-group.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/radio-group.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "An on/off switch with a sliding thumb.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/checkbox.json"
+      ],
+      "files": [
+        {
+          "path": "themed/switch.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/switch.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "A disclosure with a rotating chevron.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/collapsible.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/collapsible.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "A stack of expandable panels.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/collapsible.json"
+      ],
+      "files": [
+        {
+          "path": "themed/accordion.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/accordion.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "Notifications with a viewport, action and close button.",
+      "dependencies": ["@lumiose/ui"],
+      "meta": {
+        "lumiose": {
+          "variants": {
+            "Toast.Action": ["primary", "destructive"]
+          }
+        }
+      },
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "themed/toast.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/toast.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toggle",
+      "type": "registry:ui",
+      "title": "Toggle",
+      "description": "A button that stays pressed.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/toggle.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/toggle.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "ToggleGroup",
+      "description": "A row or column of toggle buttons.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/toggle.json"
+      ],
+      "files": [
+        {
+          "path": "themed/toggle-group.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/toggle-group.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "A progress bar or circular indicator.",
+      "dependencies": ["@lumiose/ui"],
+      "meta": {
+        "lumiose": {
+          "variants": {
+            "Progress.Root": ["circle"]
+          }
+        }
+      },
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/progress.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/progress.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "meter",
+      "type": "registry:ui",
+      "title": "Meter",
+      "description": "A measurement within a known range.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/progress.json"
+      ],
+      "files": [
+        {
+          "path": "themed/meter.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/meter.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "One or more draggable values on a track.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/slider.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/slider.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "A panel that slides in from a screen edge.",
+      "dependencies": ["@lumiose/ui"],
+      "meta": {
+        "lumiose": {
+          "variants": {
+            "Drawer.Trigger": ["primary", "destructive"],
+            "Drawer.Close": ["primary", "destructive"]
+          }
+        }
+      },
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "themed/drawer.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/drawer.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "number-field",
+      "type": "registry:ui",
+      "title": "NumberField",
+      "description": "A numeric input with stepper buttons.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/number-field.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/number-field.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "A horizontal or vertical dividing line.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/separator.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/separator.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "An image with fallback content.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/avatar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/avatar.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "otp-field",
+      "type": "registry:ui",
+      "title": "OTPField",
+      "description": "A one-time code with a box per character.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/otp-field.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/otp-field.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "preview-card",
+      "type": "registry:ui",
+      "title": "PreviewCard",
+      "description": "A floating preview for a link.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/preview-card.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/preview-card.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toolbar",
+      "type": "registry:ui",
+      "title": "Toolbar",
+      "description": "A row or column of buttons, inputs and links.",
+      "dependencies": ["@lumiose/ui"],
+      "meta": {
+        "lumiose": {
+          "variants": {
+            "Toolbar.Button": ["primary", "destructive"]
+          }
+        }
+      },
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/button.json",
+        "https://lumiose.dev/r/input.json"
+      ],
+      "files": [
+        {
+          "path": "themed/toolbar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/toolbar.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "ScrollArea",
+      "description": "A scrollable region with custom scrollbars.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/scroll-area.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/scroll-area.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "menubar",
+      "type": "registry:ui",
+      "title": "Menubar",
+      "description": "A bar of menu triggers.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/menu.json"
+      ],
+      "files": [
+        {
+          "path": "themed/menubar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/menubar.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "navigation-menu",
+      "type": "registry:ui",
+      "title": "NavigationMenu",
+      "description": "Site navigation with links and floating panels.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/navigation-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/navigation-menu.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "An inline status or warning with a typed variant.",
+      "dependencies": ["@lumiose/ui"],
+      "meta": {
+        "lumiose": {
+          "variants": {
+            "Alert.Root": ["info", "success", "warning", "destructive"]
+          }
+        }
+      },
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/alert.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/alert.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A loading indicator with a choice of sizes.",
+      "dependencies": ["@lumiose/ui"],
+      "meta": {
+        "lumiose": {
+          "variants": {
+            "Spinner.size": ["sm", "md", "lg"]
+          }
+        }
+      },
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/spinner.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/spinner.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "A multiline text field.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/textarea.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/textarea.css",
+          "type": "registry:ui"
+        }
       ]
     },
     {
@@ -30,20 +861,38 @@
       "description": "A surface with a header, content and a footer.",
       "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
       "files": [
-        { "path": "themed/card.tsx", "type": "registry:ui" },
-        { "path": "themed/card.css", "type": "registry:ui" }
+        {
+          "path": "themed/card.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/card.css",
+          "type": "registry:ui"
+        }
       ]
     },
     {
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
-      "meta": { "lumiose": { "variants": { "Badge": ["secondary", "outline", "destructive"] } } },
+      "meta": {
+        "lumiose": {
+          "variants": {
+            "Badge": ["secondary", "outline", "destructive"]
+          }
+        }
+      },
       "description": "An inline status label with a typed variant.",
       "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
       "files": [
-        { "path": "themed/badge.tsx", "type": "registry:ui" },
-        { "path": "themed/badge.css", "type": "registry:ui" }
+        {
+          "path": "themed/badge.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/badge.css",
+          "type": "registry:ui"
+        }
       ]
     },
     {
@@ -53,8 +902,14 @@
       "description": "A key hint or a group of keys for a shortcut.",
       "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
       "files": [
-        { "path": "themed/kbd.tsx", "type": "registry:ui" },
-        { "path": "themed/kbd.css", "type": "registry:ui" }
+        {
+          "path": "themed/kbd.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/kbd.css",
+          "type": "registry:ui"
+        }
       ]
     },
     {
@@ -64,8 +919,14 @@
       "description": "A labelled row or column of joined buttons.",
       "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
       "files": [
-        { "path": "themed/button-group.tsx", "type": "registry:ui" },
-        { "path": "themed/button-group.css", "type": "registry:ui" }
+        {
+          "path": "themed/button-group.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/button-group.css",
+          "type": "registry:ui"
+        }
       ]
     },
     {
@@ -75,8 +936,14 @@
       "description": "A standalone form control label.",
       "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
       "files": [
-        { "path": "themed/label.tsx", "type": "registry:ui" },
-        { "path": "themed/label.css", "type": "registry:ui" }
+        {
+          "path": "themed/label.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/label.css",
+          "type": "registry:ui"
+        }
       ]
     },
     {
@@ -86,8 +953,14 @@
       "description": "A data table in a labelled, keyboard-scrollable region.",
       "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
       "files": [
-        { "path": "themed/table.tsx", "type": "registry:ui" },
-        { "path": "themed/table.css", "type": "registry:ui" }
+        {
+          "path": "themed/table.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/table.css",
+          "type": "registry:ui"
+        }
       ]
     },
     {
@@ -98,8 +971,311 @@
       "dependencies": ["@lumiose/ui"],
       "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
       "files": [
-        { "path": "themed/skeleton.tsx", "type": "registry:ui" },
-        { "path": "themed/skeleton.css", "type": "registry:ui" }
+        {
+          "path": "themed/skeleton.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/skeleton.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "InputGroup",
+      "description": "A single frame around an input and its addons.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/input-group.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/input-group.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "A trail of links to the current page.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/breadcrumb.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/breadcrumb.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Previous, next and numbered page links.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/pagination.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/pagination.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "splitter",
+      "type": "registry:ui",
+      "title": "Splitter",
+      "description": "Resizable panels with a draggable divider.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/splitter.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/splitter.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "file-upload",
+      "type": "registry:ui",
+      "title": "FileUpload",
+      "description": "A file picker, dropzone and list of selected files.",
+      "dependencies": ["@lumiose/ui"],
+      "meta": {
+        "lumiose": {
+          "variants": {
+            "FileUpload.Trigger": ["primary", "destructive"],
+            "FileUpload.Clear": ["primary", "destructive"]
+          }
+        }
+      },
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "themed/file-upload.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/file-upload.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "inline-autocomplete",
+      "type": "registry:ui",
+      "title": "InlineAutocomplete",
+      "description": "Suggestions at the caret in an input or textarea.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/items.json",
+        "https://lumiose.dev/r/input.json",
+        "https://lumiose.dev/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "themed/inline-autocomplete.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/inline-autocomplete.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "password-field",
+      "type": "registry:ui",
+      "title": "PasswordField",
+      "description": "A password input with a visibility toggle.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/password-field.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/password-field.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "date-field",
+      "type": "registry:ui",
+      "title": "DateField",
+      "description": "A date or time input with a picker button.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/date-field.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/date-field.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "command",
+      "type": "registry:ui",
+      "title": "Command",
+      "description": "A searchable command list, inline or in a popup.",
+      "dependencies": ["@lumiose/ui"],
+      "meta": {
+        "lumiose": {
+          "variants": {
+            "Command.Trigger": ["primary", "destructive"]
+          }
+        }
+      },
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/button.json",
+        "https://lumiose.dev/r/items.json"
+      ],
+      "files": [
+        {
+          "path": "themed/command.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/command.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "clipboard",
+      "type": "registry:ui",
+      "title": "Clipboard",
+      "description": "A copy button with status feedback.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/clipboard.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/clipboard.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "color-field",
+      "type": "registry:ui",
+      "title": "ColorField",
+      "description": "A native colour picker with a swatch.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/color-field.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/color-field.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "angle-slider",
+      "type": "registry:ui",
+      "title": "AngleSlider",
+      "description": "A circular dial with a numeric readout.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/angle-slider.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/angle-slider.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "editable",
+      "type": "registry:ui",
+      "title": "Editable",
+      "description": "Text that switches to an inline editor.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/editable.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/editable.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "steps",
+      "type": "registry:ui",
+      "title": "Steps",
+      "description": "A sequence of steps with progress and navigation controls.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/steps.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/steps.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "marquee",
+      "type": "registry:ui",
+      "title": "Marquee",
+      "description": "A scrolling strip of content with a pause button.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/marquee.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/marquee.css",
+          "type": "registry:ui"
+        }
       ]
     }
   ]

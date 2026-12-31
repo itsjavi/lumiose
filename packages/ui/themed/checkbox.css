@@ -1,0 +1,86 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Checkbox, Radio and Switch (TASK-366 to TASK-368) ----------------------------------------- */
+
+  /*
+   * A 24px target (WCAG 2.5.8) around an 18px box drawn by `::before`; the mark is a symbol and a
+   * shape, not only a colour (1.4.1). The box's border is --lu-input (3:1, 1.4.11).
+   */
+  .lu-checkbox,
+  .lu-radio {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin: 0;
+    vertical-align: middle;
+    cursor: pointer;
+  }
+  .lu-checkbox::before,
+  .lu-radio::before {
+    content: "";
+    grid-area: 1 / 1;
+    box-sizing: border-box;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border: 1px solid var(--lu-input);
+    border-radius: calc(var(--lu-radius) - 6px);
+    background: var(--lu-background);
+  }
+
+  /* @section mark */
+  .lu-checkbox:is(:checked, :indeterminate, [data-indeterminate])::before {
+    border-color: var(--lu-primary);
+    background: var(--lu-primary);
+  }
+  .lu-checkbox:is(:checked, :indeterminate, [data-indeterminate])::after {
+    content: "";
+    grid-area: 1 / 1;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    background: var(--lu-primary-foreground);
+  }
+  .lu-checkbox:checked::after {
+    mask: var(--lu-icon-check) center / contain no-repeat;
+  }
+  .lu-checkbox:is(:indeterminate, [data-indeterminate])::after {
+    mask: var(--lu-icon-minus) center / contain no-repeat;
+  }
+
+  /* @section states */
+  :is(.lu-checkbox, .lu-radio, .lu-switch):focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: 2px;
+  }
+  /* Around the 24px target: 3px of the page between the ring and the box, both in the text colour. */
+  :is(.lu-checkbox, .lu-radio):focus-visible {
+    outline-offset: 0;
+    border-radius: calc(var(--lu-radius) - 4px);
+  }
+  /* Disabled but focusable (a toolbar's, `aria-disabled`) looks disabled too: the server renders
+     it natively disabled until the script can cancel its toggle (decision-107). */
+  :is(.lu-checkbox, .lu-radio, .lu-switch):is(:disabled, [aria-disabled="true"]) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  :is(.lu-checkbox, .lu-radio)[aria-invalid="true"]::before,
+  .lu-switch[aria-invalid="true"] {
+    border-color: var(--lu-destructive);
+    box-shadow: 0 0 0 1px var(--lu-destructive);
+  }
+
+  /* @section forced-colors */
+  @media (forced-colors: active) {
+    .lu-checkbox:is(:checked, :indeterminate, [data-indeterminate])::before {
+      border-color: Highlight;
+      background: Highlight;
+    }
+    .lu-checkbox:is(:checked, :indeterminate, [data-indeterminate])::after {
+      forced-color-adjust: none;
+      background: HighlightText;
+    }
+  }
+}

@@ -1,0 +1,62 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Popover ----------------------------------------------------------------------------------- */
+
+  .lu-popover {
+    --lu-side-offset: 4px;
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: min(20rem, 100vw - 1rem);
+    padding: 1rem;
+    border: 1px solid var(--lu-popover-foreground);
+    border-radius: var(--lu-radius);
+    background: var(--lu-popover);
+    color: var(--lu-popover-foreground);
+  }
+  .lu-popover :where(h2) {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .lu-popover :where(p) {
+    margin: 0;
+    color: var(--lu-muted-foreground);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .lu-popover :where(footer) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
+    gap: 0.5rem;
+    margin-block-start: 1rem;
+  }
+
+  /* @section motion */
+  /* Fade in and out; `overlay` keeps them in the top layer while they fade out, in Chromium only. */
+  @media (prefers-reduced-motion: no-preference) {
+    .lu-popover,
+    .lu-tooltip {
+      transition:
+        opacity 120ms ease-out,
+        scale 120ms ease-out,
+        overlay 120ms allow-discrete,
+        display 120ms allow-discrete;
+    }
+    /* A modal popover is an open <dialog>, not an open popover (TASK-394). */
+    .lu-popover:not(:popover-open, [open]),
+    .lu-tooltip:not(:popover-open) {
+      opacity: 0;
+      scale: 0.96;
+    }
+    @starting-style {
+      .lu-popover:is(:popover-open, [open]),
+      .lu-tooltip:popover-open {
+        opacity: 0;
+        scale: 0.96;
+      }
+    }
+  }
+}

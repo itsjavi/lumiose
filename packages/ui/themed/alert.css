@@ -1,0 +1,84 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Alert (TASK-632) -------------------------------------------------------------- */
+
+  /*
+   * Persistent inline status banners: variants are differentiated by border weight/style and
+   * vector mark silhouette (circle i, check, triangle !, octagon !), never hue alone.
+   */
+  .lu-alert {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0.25rem 0.75rem;
+    inline-size: 100%;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--lu-input);
+    border-radius: var(--lu-radius);
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .lu-alert::before {
+    content: "";
+    grid-column: 1;
+    grid-row: 1;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-block-start: 0.1875rem;
+    background: currentColor;
+    mask: var(--lu-icon-info) center / contain no-repeat;
+  }
+  .lu-alert > * {
+    grid-column: 2;
+  }
+  .lu-alert :where([data-title]) {
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .lu-alert :where(p) {
+    margin: 0;
+    color: var(--lu-muted-foreground);
+  }
+  .lu-alert[data-variant="success"] {
+    border-inline-start: 4px solid var(--lu-foreground);
+  }
+  .lu-alert[data-variant="success"]::before {
+    mask: var(--lu-icon-check) center / contain no-repeat;
+  }
+  .lu-alert[data-variant="warning"] {
+    border-style: dashed;
+    border-inline-start: 4px solid var(--lu-foreground);
+  }
+  .lu-alert[data-variant="warning"]::before {
+    mask: var(--lu-icon-warning) center / contain no-repeat;
+  }
+  .lu-alert[role="alert"]:not([data-variant]) {
+    border-inline-start: 4px solid var(--lu-destructive);
+  }
+  .lu-alert[role="alert"]:not([data-variant])::before {
+    mask: var(--lu-icon-alert) center / contain no-repeat;
+  }
+  .lu-alert[data-variant="destructive"] {
+    border: 2px solid var(--lu-destructive);
+    border-inline-start-width: 6px;
+  }
+  .lu-alert[data-variant="destructive"]::before {
+    color: var(--lu-destructive);
+    mask: var(--lu-icon-alert) center / contain no-repeat;
+  }
+  .lu-alert[data-variant="destructive"] :where([data-title]) {
+    color: var(--lu-destructive);
+  }
+
+  @media (forced-colors: active) {
+    .lu-alert::before {
+      forced-color-adjust: none;
+      background: currentColor;
+    }
+  }
+}

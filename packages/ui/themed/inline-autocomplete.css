@@ -1,0 +1,58 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* InlineAutocomplete (TASK-636) ------------------------------------------------------------- */
+
+  /* Popup frame, item geometry, group labels, separators, disabled dimming and inverted highlight
+     all come from items.css (TASK-627). */
+  .lu-inline-autocomplete :where([popover]) {
+    --lu-side-offset: 0.25rem;
+    min-inline-size: 12rem;
+    max-inline-size: min(20rem, calc(100vw - 1rem));
+  }
+  .lu-inline-autocomplete :where([role="listbox"]) {
+    max-block-size: min(16rem, var(--lu-available-height, 100dvh - 1rem));
+    overflow-y: auto;
+  }
+  .lu-inline-autocomplete :where([popover] [role="status"]) {
+    padding: 0.5rem 0.75rem;
+    color: var(--lu-muted-foreground);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+  .lu-inline-autocomplete :where([popover] [role="status"]:empty) {
+    display: none;
+  }
+  @media (forced-colors: active) {
+    /* Prevent Chromium's forced-colors text backplate from painting Canvas behind HighlightText. */
+    .lu-inline-autocomplete :where([role="option"][data-highlighted]:not([aria-disabled="true"])) {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lu-inline-autocomplete :where([popover]) {
+      transition:
+        opacity 100ms ease-out,
+        overlay 100ms allow-discrete,
+        display 100ms allow-discrete;
+    }
+    .lu-inline-autocomplete :where([popover]:not(:popover-open)) {
+      opacity: 0;
+    }
+    @starting-style {
+      .lu-inline-autocomplete :where([popover]:popover-open) {
+        opacity: 0;
+      }
+    }
+  }
+
+  /* @section highlight */
+  @media (forced-colors: active) {
+    .lu-inline-autocomplete :where([role="option"][data-highlighted]:not([aria-disabled="true"])) {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

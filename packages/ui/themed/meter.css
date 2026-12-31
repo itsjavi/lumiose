@@ -1,0 +1,34 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  .lu-meter > meter::-webkit-meter-bar {
+    border: 0;
+    background: transparent;
+  }
+  .lu-meter > meter::-webkit-meter-optimum-value,
+  .lu-meter > meter::-webkit-meter-suboptimum-value,
+  .lu-meter > meter::-webkit-meter-even-less-good-value {
+    border-radius: inherit;
+    background: var(--lu-bar);
+  }
+  .lu-meter > meter::-moz-meter-bar {
+    border-radius: inherit;
+    background: var(--lu-bar);
+  }
+
+  /* @section webkit */
+  @media (forced-colors: active) {
+    .lu-meter > meter::-webkit-meter-optimum-value,
+    .lu-meter > meter::-webkit-meter-suboptimum-value,
+    .lu-meter > meter::-webkit-meter-even-less-good-value {
+      background: Highlight;
+    }
+  }
+
+  /* @section moz */
+  @media (forced-colors: active) {
+    .lu-meter > meter::-moz-meter-bar {
+      background: Highlight;
+    }
+  }
+}

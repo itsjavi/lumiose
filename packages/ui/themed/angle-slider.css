@@ -1,0 +1,240 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* AngleSlider (TASK-647) -------------------------------------------------------------------- */
+  /* Disabled reads the input too: a disabled fieldset disables it before the script sets
+     `data-disabled` (decision-107). */
+
+  .lu-angle-slider {
+    --lu-angle-slider-size: 5rem;
+    display: inline-grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-self: start;
+    align-items: baseline;
+    gap: 0.375rem 0.75rem;
+    min-inline-size: var(--lu-angle-slider-size);
+    max-inline-size: 100%;
+    color: var(--lu-foreground);
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+  .lu-angle-slider:not(:has(> label)) {
+    grid-template-columns: auto;
+  }
+  .lu-angle-slider > :where(label) {
+    font-weight: 500;
+    text-align: start;
+  }
+  .lu-angle-slider > :where(output[data-value]) {
+    justify-self: end;
+    min-inline-size: 4ch;
+    text-align: end;
+    color: var(--lu-muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .lu-angle-slider:not(:has(> label)) > :where(output[data-value]) {
+    justify-self: center;
+    text-align: center;
+  }
+  /*
+   * The number input is the readout and its editor, with and without JavaScript (decision-107):
+   * it takes the Value's place at the end of the label's row, so a Value beside it, which cannot
+   * follow typing without the script, is not drawn.
+   */
+  .lu-angle-slider:has(> input[data-input]) > :where(output[data-value]) {
+    display: none;
+  }
+  .lu-angle-slider > :where(input[data-input]) {
+    grid-row: 1;
+    grid-column: -2;
+    justify-self: end;
+    box-sizing: border-box;
+    inline-size: calc(5ch + 1.25rem);
+    min-block-size: 1.75rem;
+    margin: 0;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--lu-input);
+    border-radius: calc(var(--lu-radius) - 2px);
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    appearance: textfield;
+  }
+  .lu-angle-slider > :where(input[data-input])::-webkit-inner-spin-button,
+  .lu-angle-slider > :where(input[data-input])::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+  .lu-angle-slider:not(:has(> label)) > :where(input[data-input]) {
+    justify-self: center;
+    text-align: center;
+  }
+  .lu-angle-slider > :where(input[data-input]):focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: -1px;
+  }
+  .lu-angle-slider[data-invalid] > :where(input[data-input]),
+  .lu-angle-slider > :where(input[data-input][aria-invalid="true"]) {
+    border-color: var(--lu-destructive);
+    box-shadow: 0 0 0 1px var(--lu-destructive);
+  }
+  .lu-angle-slider > :where(input[data-input]):read-only {
+    border-style: dotted;
+    background: var(--lu-muted);
+  }
+  .lu-angle-slider > :where(input[data-input]):disabled {
+    border-style: dashed;
+    border-color: var(--lu-muted-foreground);
+    background: var(--lu-muted);
+    color: var(--lu-muted-foreground);
+    cursor: not-allowed;
+  }
+  .lu-angle-slider [data-control] {
+    grid-column: 1 / -1;
+    justify-self: center;
+    inline-size: var(--lu-angle-slider-size);
+    block-size: var(--lu-angle-slider-size);
+    border: 1px solid var(--lu-input);
+    border-radius: 50%;
+    background: var(--lu-background);
+    cursor: grab;
+  }
+  .lu-angle-slider:not(:defined) [data-control] {
+    cursor: default;
+  }
+  .lu-angle-slider:defined:not([data-disabled], [data-readonly]) [data-control]:hover {
+    background: var(--lu-muted);
+  }
+  .lu-angle-slider[data-dragging] [data-control] {
+    cursor: grabbing;
+  }
+  .lu-angle-slider [data-control]:has([role="slider"]:focus-visible) {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: 2px;
+  }
+  .lu-angle-slider [data-thumb] {
+    inline-size: 1.5rem;
+    block-size: calc(100% - 1.5rem);
+    min-block-size: 1.5rem;
+    outline: none;
+  }
+  .lu-angle-slider [data-thumb]::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    inline-size: 2px;
+    block-size: 50%;
+    translate: -50% 0;
+    border-radius: 1px;
+    background: var(--lu-primary);
+  }
+  .lu-angle-slider [data-thumb]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    border-radius: 50%;
+    background: var(--lu-primary);
+  }
+  .lu-angle-slider [data-marker] {
+    inline-size: 2px;
+    block-size: calc(100% - 0.375rem);
+  }
+  .lu-angle-slider [data-marker]::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 100%;
+    block-size: 0.375rem;
+    border-radius: 1px;
+    background: var(--lu-border);
+  }
+  .lu-angle-slider [data-marker][data-state="under-value"]::before {
+    background: var(--lu-muted-foreground);
+  }
+  .lu-angle-slider [data-marker][data-state="at-value"]::before {
+    block-size: 0.5rem;
+    background: var(--lu-primary);
+  }
+  .lu-angle-slider[data-invalid] [data-control] {
+    border-color: var(--lu-destructive);
+    box-shadow: 0 0 0 1px var(--lu-destructive);
+  }
+  .lu-angle-slider[data-readonly] [data-control] {
+    border-style: dotted;
+    background: var(--lu-muted);
+    cursor: default;
+  }
+  .lu-angle-slider:is([data-disabled], :has(> input[data-input]:disabled)) > :where(label) {
+    color: var(--lu-muted-foreground);
+    cursor: not-allowed;
+  }
+  .lu-angle-slider:is([data-disabled], :has(> input[data-input]:disabled)) [data-control] {
+    border-style: dashed;
+    border-color: var(--lu-muted-foreground);
+    background: var(--lu-muted);
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .lu-angle-slider:is([data-disabled], :has(> input[data-input]:disabled)) [data-value] {
+    color: var(--lu-muted-foreground);
+    cursor: not-allowed;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lu-angle-slider [data-control] {
+      transition: background-color 150ms ease;
+    }
+  }
+  @media (forced-colors: active) {
+    .lu-angle-slider [data-control] {
+      border-color: CanvasText;
+      background: Canvas;
+    }
+    .lu-angle-slider [data-control]:has([role="slider"]:focus-visible) {
+      outline-color: Highlight;
+    }
+    .lu-angle-slider [data-thumb]::before,
+    .lu-angle-slider [data-thumb]::after {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+    .lu-angle-slider [data-marker]::before {
+      forced-color-adjust: none;
+      background: GrayText;
+    }
+    .lu-angle-slider [data-marker][data-state="under-value"]::before {
+      background: CanvasText;
+    }
+    .lu-angle-slider [data-marker][data-state="at-value"]::before {
+      background: Highlight;
+    }
+    .lu-angle-slider[data-invalid] [data-control] {
+      border-width: 2px;
+      border-color: Highlight;
+    }
+    .lu-angle-slider[data-invalid] > :where(input[data-input]),
+    .lu-angle-slider > :where(input[data-input][aria-invalid="true"]) {
+      border-color: Highlight;
+      outline: 1px solid Highlight;
+    }
+    .lu-angle-slider[data-readonly] [data-control] {
+      border-style: dotted;
+      border-color: CanvasText;
+    }
+    .lu-angle-slider:is([data-disabled], :has(> input[data-input]:disabled)) [data-control] {
+      opacity: 1;
+      border-style: dashed;
+      border-color: GrayText;
+    }
+    .lu-angle-slider:is([data-disabled], :has(> input[data-input]:disabled)) [data-thumb]::before,
+    .lu-angle-slider:is([data-disabled], :has(> input[data-input]:disabled)) [data-thumb]::after {
+      background: GrayText;
+    }
+  }
+}

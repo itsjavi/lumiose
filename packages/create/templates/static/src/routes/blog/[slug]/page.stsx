@@ -22,6 +22,6 @@ export default function BlogPost() {
 
 <style>
   time {
-    color: #666;
+    color: var(--lu-muted-foreground, #666);
   }
 </style>

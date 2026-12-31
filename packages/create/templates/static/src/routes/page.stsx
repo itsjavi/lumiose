@@ -25,6 +25,6 @@ export default function Home() {
   }
   time {
     margin-left: 0.5rem;
-    color: #666;
+    color: var(--lu-muted-foreground, #666);
   }
 </style>

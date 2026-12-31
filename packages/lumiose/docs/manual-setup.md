@@ -130,10 +130,12 @@ The templates do the steps above, and add:
 - **The MCP server, with `--mcp`.** Both `create-lumiose` and `lumiose agents init` then register
   the [Lumiose MCP server](reference/mcp.md) for Claude Code (`.mcp.json`) and Codex
   (`.codex/config.toml`).
-- **The UI components, with `--ui`.** `create-lumiose` also offers `@lumiose/ui`, the accessible
-  and unstyled UI components, with a question or `--ui`: it adds the dependency, imports its
-  stylesheet and default theme in the root layout, and adds its agent files (a UI part in
-  `AGENTS.md` and the `lumiose-ui` skill). In a project that already depends on it,
-  `lumiose agents init` adds those agent files.
+- **The UI components, with `--ui`.** Accept the UI prompt or pass `--ui` to install
+  `@lumiose/ui` and use the themed Button and Card on the home page. The generator writes
+  `components.json`, sets up the `#/*` import and copies the components to `src/components/ui/`.
+  The root layout (the page in `minimal`) imports `@lumiose/ui/styles.css` followed by
+  `#/components/ui/ui.css`. [Add more components](reference/cli.md#lumiose-ui-add) with
+  `lumiose ui add`. The generator also adds a UI section in `AGENTS.md` and the `lumiose-ui`
+  skill. In an existing project with `@lumiose/ui`, `lumiose agents init` adds those agent files.
 
 Run `create-lumiose --help` for the options (`--yes`, `--force`, `--mcp`, `--ui`, `--format json`).

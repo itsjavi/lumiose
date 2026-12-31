@@ -1,0 +1,55 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Menubar (TASK-379) ------------------------------------------------------------------------ */
+
+  .lu-menubar {
+    display: inline-flex;
+    gap: 0.125rem;
+    padding: 0.25rem;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius);
+    background: var(--lu-background);
+  }
+  .lu-menubar > lu-menu > [role="menuitem"] {
+    min-block-size: 2rem;
+    padding: 0.25rem 0.75rem;
+    border: 0;
+    border-radius: calc(var(--lu-radius) - 4px);
+    background: transparent;
+    color: var(--lu-foreground);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: start;
+    cursor: pointer;
+  }
+  .lu-menubar > lu-menu > [role="menuitem"]:hover {
+    background: var(--lu-muted);
+  }
+  /* The open menu's trigger inverts, like a menu's highlighted item. */
+  .lu-menubar > lu-menu > [role="menuitem"][aria-expanded="true"] {
+    background: var(--lu-primary);
+    color: var(--lu-primary-foreground);
+  }
+  .lu-menubar > lu-menu > [role="menuitem"]:focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: -2px;
+  }
+  /* The open trigger's fill is its focus indicator: no ring on it. */
+  .lu-menubar > lu-menu > [role="menuitem"][aria-expanded="true"]:focus-visible {
+    outline: none;
+  }
+  .lu-menubar > lu-menu > [role="menuitem"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* @section highlight */
+  @media (forced-colors: active) {
+    .lu-menubar > lu-menu > [role="menuitem"][aria-expanded="true"] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

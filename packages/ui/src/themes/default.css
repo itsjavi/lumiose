@@ -491,10 +491,10 @@
 
   /*
    * One internal contract shared by list and menu primitives (Menu, Combobox, Autocomplete, Select,
-   * and future Command and InlineAutocomplete; decision-91). Public classes stay one-per-component;
+   * and Command and InlineAutocomplete; decision-91). Public classes stay one-per-component;
    * new list primitives join these grouped selectors instead of copying item, group, separator or
    * popup frame rules. Customizable `<select>` pseudo-elements (`::picker(select)`, `::checkmark`)
-   * stay in standalone rules below so browsers without them never discard these grouped rules.
+   * stay in select.css so browsers without them never discard these grouped rules.
    */
 
   /* Popup surface: no inner padding so highlighted items run edge-to-edge (one frame per control). */
@@ -1026,7 +1026,7 @@
       transition: rotate 150ms ease;
     }
   }
-  /* Standalone rules matching the shared popup and checkmark contract above: `::picker(select)`
+  /* Standalone rules matching the shared popup and checkmark contract in items.css: `::picker(select)`
      and `::checkmark` stay out of grouped selectors so browsers without them never drop the
      `.lu-menu` / `.lu-combobox` rules. */
   .lu-select::picker(select) {
@@ -1052,7 +1052,7 @@
     mask: var(--lu-icon-check) center / contain no-repeat;
   }
 
-  /* Field, Fieldset and Input (TASK-365) ------------------------------------------------------ */
+  /* Field (TASK-365) ------------------------------------------------------ */
 
   .lu-field {
     display: grid;
@@ -1074,6 +1074,7 @@
     font-size: 0.8125rem;
     font-weight: 500;
   }
+
   .lu-input {
     box-sizing: border-box;
     min-block-size: 2.25rem;
@@ -1103,6 +1104,7 @@
     border-color: var(--lu-destructive);
     box-shadow: 0 0 0 1px var(--lu-destructive);
   }
+
   .lu-fieldset {
     display: grid;
     gap: 0.75rem;
@@ -1152,9 +1154,11 @@
     border-radius: calc(var(--lu-radius) - 6px);
     background: var(--lu-background);
   }
+
   .lu-radio::before {
     border-radius: 50%;
   }
+
   .lu-checkbox:is(:checked, :indeterminate, [data-indeterminate])::before {
     border-color: var(--lu-primary);
     background: var(--lu-primary);
@@ -1172,9 +1176,11 @@
   .lu-checkbox:is(:indeterminate, [data-indeterminate])::after {
     mask: var(--lu-icon-minus) center / contain no-repeat;
   }
+
   .lu-radio:checked::before {
     border: 0.3125rem solid var(--lu-primary);
   }
+
   .lu-switch {
     appearance: none;
     display: inline-block;
@@ -1211,6 +1217,7 @@
     inset-inline-start: calc(100% - 1.5rem + 5px);
     background: var(--lu-primary-foreground);
   }
+
   :is(.lu-checkbox, .lu-radio, .lu-switch):focus-visible {
     outline: 2px solid var(--lu-ring);
     outline-offset: 2px;
@@ -1231,6 +1238,7 @@
     border-color: var(--lu-destructive);
     box-shadow: 0 0 0 1px var(--lu-destructive);
   }
+
   @media (prefers-reduced-motion: no-preference) {
     .lu-switch,
     .lu-switch::before {
@@ -1290,6 +1298,7 @@
   :is(.lu-collapsible, .lu-accordion > details) > summary[aria-disabled="true"] {
     color: color-mix(in srgb, var(--lu-muted-foreground) 55%, transparent);
   }
+
   .lu-accordion > details > summary > :is(h1, h2, h3, h4, h5, h6) {
     margin: 0;
     font: inherit;
@@ -1297,6 +1306,7 @@
   .lu-accordion > details {
     border-block-end: 1px solid var(--lu-border);
   }
+
   :is(.lu-collapsible, .lu-accordion > details) > :not(summary) {
     overflow: hidden;
     padding-inline: 0.25rem;
@@ -1316,9 +1326,11 @@
   .lu-collapsible > :not(summary) {
     block-size: var(--lu-collapsible-panel-height, auto);
   }
+
   .lu-accordion > details > :not(summary) {
     block-size: var(--lu-accordion-panel-height, auto);
   }
+
   :is(.lu-collapsible, .lu-accordion > details) > :is([data-starting-style], [data-ending-style]) {
     block-size: 0;
   }
@@ -1451,7 +1463,7 @@
     }
   }
 
-  /* Toggle and Toggle Group (TASK-369) -------------------------------------------------------- */
+  /* Toggle (TASK-369) -------------------------------------------------------- */
 
   .lu-toggle {
     display: inline-grid;
@@ -1489,6 +1501,7 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
+
   .lu-toggle-group {
     display: inline-flex;
     flex-wrap: wrap;
@@ -1612,6 +1625,7 @@
   .lu-progress-circle [data-circle-range] {
     stroke: var(--lu-primary);
   }
+
   .lu-meter > meter::-webkit-meter-bar {
     border: 0;
     background: transparent;
@@ -1991,7 +2005,7 @@
     cursor: ew-resize;
   }
 
-  /* Separator and Avatar (TASK-374) ----------------------------------------------------------- */
+  /* Separator (TASK-374) ----------------------------------------------------------- */
 
   /* A decorative line in --lu-border: a separator groups content, it is not needed to read it. */
   .lu-separator {
@@ -2006,6 +2020,7 @@
     block-size: auto;
     margin: 0;
   }
+
   .lu-avatar {
     place-items: center;
     inline-size: 2.5rem;
@@ -2495,8 +2510,8 @@
    * state indicators drawn with them vanish; system colours, which it keeps, draw them again. A
    * transparent border shows there: a border that must stay hidden is Canvas.
    */
+
   @media (forced-colors: active) {
-    /* Masked SVG icons paint `currentColor` as background: keep that fill in forced colours. */
     .lu-menu :where([role="menuitemcheckbox"][aria-checked="true"])::before,
     .lu-menu :where([role="menuitemradio"][aria-checked="true"])::before,
     .lu-menu :where([role="menuitem"][aria-haspopup="menu"])::after,
@@ -2513,13 +2528,19 @@
       forced-color-adjust: none;
       background: currentColor;
     }
+  }
+
+  @media (forced-colors: active) {
     /* Customizable `<select>` pseudo-elements stay separate so browsers without them keep the
-       masked-icon rule above. */
+       other masked-icon rules. */
     .lu-select::picker-icon,
     .lu-select :where(option)::checkmark {
       forced-color-adjust: none;
       background: currentColor;
     }
+  }
+
+  @media (forced-colors: active) {
     .lu-checkbox:is(:checked, :indeterminate, [data-indeterminate])::before {
       border-color: Highlight;
       background: Highlight;
@@ -2528,6 +2549,9 @@
       forced-color-adjust: none;
       background: HighlightText;
     }
+  }
+
+  @media (forced-colors: active) {
     .lu-switch::before {
       background: ButtonText;
     }
@@ -2538,6 +2562,9 @@
     .lu-switch:checked::before {
       background: HighlightText;
     }
+  }
+
+  @media (forced-colors: active) {
     .lu-toggle[aria-pressed="true"] {
       border-color: Highlight;
       background: Highlight;
@@ -2548,6 +2575,9 @@
     .lu-toggle[aria-pressed="true"]:focus-visible {
       outline-color: CanvasText;
     }
+  }
+
+  @media (forced-colors: active) {
     .lu-tabs [role="tab"] {
       border-block-end: 2px solid Canvas;
     }
@@ -2567,16 +2597,25 @@
     .lu-tabs:defined [role="tablist"]:has(> [data-indicator]) [role="tab"][aria-selected="true"] {
       border-color: Canvas;
     }
+  }
+
+  @media (forced-colors: active) {
     .lu-progress > progress::-webkit-progress-value,
     .lu-meter > meter::-webkit-meter-optimum-value,
     .lu-meter > meter::-webkit-meter-suboptimum-value,
     .lu-meter > meter::-webkit-meter-even-less-good-value {
       background: Highlight;
     }
+  }
+
+  @media (forced-colors: active) {
     .lu-progress > progress::-moz-progress-bar,
     .lu-meter > meter::-moz-meter-bar {
       background: Highlight;
     }
+  }
+
+  @media (forced-colors: active) {
     /* The sliding segment is a gradient: kept, in system colours. */
     .lu-progress > progress:indeterminate {
       forced-color-adjust: none;
@@ -2595,13 +2634,21 @@
     .lu-progress-circle [data-circle-range] {
       stroke: Highlight;
     }
+  }
+
+  @media (forced-colors: active) {
     .lu-slider > div > div > :where(div) {
       background: Highlight;
     }
+  }
+
+  @media (forced-colors: active) {
     .lu-scroll-area :where([data-thumb]) {
       background: CanvasText;
     }
-    /* The inverted items have no ring: their fill, the focus indicator, is drawn in Highlight. */
+  }
+
+  @media (forced-colors: active) {
     .lu-menu
       :where(
         [role^="menuitem"]:is([data-highlighted], [aria-expanded="true"]):not(
@@ -2619,6 +2666,9 @@
       background: Highlight;
       color: HighlightText;
     }
+  }
+
+  @media (forced-colors: active) {
     .lu-combobox :where([role="gridcell"][data-highlighted]:not([aria-disabled="true"])) {
       forced-color-adjust: none;
     }
@@ -2627,7 +2677,7 @@
     }
   }
 
-  /* Alert and Spinner (TASK-632) -------------------------------------------------------------- */
+  /* Alert (TASK-632) -------------------------------------------------------------- */
 
   /*
    * Persistent inline status banners: variants are differentiated by border weight/style and
@@ -2753,11 +2803,15 @@
       rotate: 360deg;
     }
   }
+
   @media (forced-colors: active) {
     .lu-alert::before {
       forced-color-adjust: none;
       background: currentColor;
     }
+  }
+
+  @media (forced-colors: active) {
     .lu-spinner::before {
       forced-color-adjust: none;
       border-color: transparent;
@@ -2765,6 +2819,7 @@
       border-inline-end-color: CanvasText;
     }
   }
+
   @media (forced-colors: active) and (prefers-reduced-motion: reduce) {
     .lu-spinner::before {
       border-style: dotted;
@@ -3722,6 +3777,9 @@
       forced-color-adjust: none;
       background: currentColor;
     }
+  }
+
+  @media (forced-colors: active) {
     .lu-pagination :where(a, button)[aria-current="page"] {
       border-color: Highlight;
       background: Highlight;
@@ -4109,7 +4167,7 @@
   /* InlineAutocomplete (TASK-636) ------------------------------------------------------------- */
 
   /* Popup frame, item geometry, group labels, separators, disabled dimming and inverted highlight
-     all come from the shared selectable-item contract above (TASK-627). */
+     all come from items.css (TASK-627). */
   .lu-inline-autocomplete :where([popover]) {
     --lu-side-offset: 0.25rem;
     min-inline-size: 12rem;
@@ -4441,7 +4499,7 @@
 
   /* Inline frame (default): one outer border around input, list, empty and status. Item geometry,
      group labels, separators, disabled dimming, inverted highlight and popover frame live in the
-     shared selectable-item section above. */
+     shared items.css. */
   .lu-command:not(:has(> [popover])) {
     inline-size: min(24rem, 100%);
     max-inline-size: 100%;
@@ -4452,6 +4510,7 @@
     font-size: 0.875rem;
     line-height: 1.25;
   }
+
   /* Composed inside Dialog.Popup: the dialog already supplies the single outer frame. */
   .lu-dialog:has(> .lu-command) {
     padding: 0;
@@ -4461,6 +4520,7 @@
     border: 0;
     border-radius: inherit;
   }
+
   /* Popover mode: floating panel anchored below Trigger with a 4px gap. */
   .lu-command :where([popover]) {
     --lu-side-offset: 0.25rem;
@@ -4822,6 +4882,7 @@
   .lu-color-field:is([data-disabled], :has(input:disabled)) [data-value] {
     opacity: 0.65;
   }
+
   /* Composed inside InputGroup.Addon beside a hex text Input: compact borderless swatch trigger. */
   .lu-input-group > :where([data-align="inline-start"]:has(lu-color-field)) {
     padding-inline: 0.25rem 0;
@@ -4849,6 +4910,7 @@
     inline-size: 1.25rem;
     block-size: 1.25rem;
   }
+
   @media (prefers-reduced-motion: no-preference) {
     .lu-color-field [data-trigger] {
       transition: background-color 150ms ease;

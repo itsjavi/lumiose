@@ -1265,7 +1265,10 @@ the form and inspect the request or the resulting URL.
 
 # Themed components
 
-> `lumiose ui add` copies themed components into your app, including Card, Badge, Kbd, KbdGroup, ButtonGroup, Label, Table and Skeleton. You own the files and can edit them.
+> `lumiose ui add` copies the default theme's components into your app, with their variants typed, plus Card, Badge, Kbd, KbdGroup, ButtonGroup, Label, Table and Skeleton. You own the files and can edit them.
+
+With `create-lumiose --ui`, the home page already uses Button and Card. The project has
+[the setup files](#setup-files) and imports `ui.css`. Add more components with the same command.
 
 ## Add components
 
@@ -1314,8 +1317,9 @@ import "#/components/ui/ui.css";
 
 ## Use them
 
-Import a component from `#/components/ui/`. Button wraps the headless Button and adds a typed
-`variant`. Card and the other patterns below render native elements directly.
+Import a component from `#/components/ui/`. A wrapper has the parts and props of the
+`@lumiose/ui` component it wraps, and adds a typed prop where the theme offers more than one look.
+Card, Kbd, ButtonGroup, Label, Table and Skeleton render native elements directly.
 
 ```tsx
 import { Button } from "#/components/ui/button.tsx";
@@ -1358,17 +1362,108 @@ Leave `variant` out for the plain look. A value the theme has no style for, such
 
 ## The components
 
-| Name           | Files                                  | Exports                                                                             | Props beyond the wrapped element's                                                                          |
-| -------------- | -------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `tokens`       | `tokens.css`                           | —                                                                                   | The palette, the page colours, the icons, the item geometry. Every other item needs it                      |
-| `button`       | `button.tsx`, `button.css`             | `Button`, `ButtonProps`, `ButtonVariant`                                            | `variant`: `"primary"`, `"destructive"`; the rest are [Button](button.md)'s props                           |
-| `card`         | `card.tsx`, `card.css`                 | `Card.Root`, `.Header`, `.Title` (an `<h3>`), `.Description`, `.Content`, `.Footer` | None. The header and the footer have `role="none"`, so they are not landmarks                               |
-| `badge`        | `badge.tsx`, `badge.css`               | `Badge`, `BadgeProps`, `BadgeVariant`                                               | `variant`: `"secondary"`, `"outline"`, `"destructive"`                                                      |
-| `kbd`          | `kbd.tsx`, `kbd.css`                   | `Kbd`, `KbdGroup`                                                                   | None                                                                                                        |
-| `button-group` | `button-group.tsx`, `button-group.css` | `ButtonGroup`                                                                       | Required name. `orientation` accepts `"horizontal"` or `"vertical"`                                         |
-| `label`        | `label.tsx`, `label.css`               | `Label`                                                                             | `disabled` dims the label                                                                                   |
-| `table`        | `table.tsx`, `table.css`               | `Table.Root`, `.Row`, `.Head`, `.Cell`                                              | Required name on Root. `selected` on Row. `align` on Head and Cell accepts `"start"`, `"center"` or `"end"` |
-| `skeleton`     | `skeleton.tsx`, `skeleton.css`         | `Skeleton.Root`, `.Item`                                                            | `shape="circle"` on Item. Omit for a rectangle                                                              |
+```sh
+npx lumiose ui add dialog
+```
+
+Each name gives you a `.tsx` and a `.css` file. For example, `dialog` adds `dialog.tsx` and
+`dialog.css`. It also adds `button` for the trigger and close buttons. The command includes shared
+files once. Every component needs `tokens.css` for the palette, page colours, icons and spacing.
+Menu, Combobox, Select, Command and InlineAutocomplete share `items.css` for popups and list items.
+
+| Name                  | Component             | Parts styled by the wrapper                                                                          |
+| --------------------- | --------------------- | ---------------------------------------------------------------------------------------------------- |
+| `accordion`           | `Accordion`           | Root                                                                                                 |
+| `alert`               | `Alert`               | Root                                                                                                 |
+| `angle-slider`        | `AngleSlider`         | Root                                                                                                 |
+| `autocomplete`        | `Autocomplete`        | Root                                                                                                 |
+| `avatar`              | `Avatar`              | Root                                                                                                 |
+| `badge`               | `Badge`               | Badge                                                                                                |
+| `breadcrumb`          | `Breadcrumb`          | Root                                                                                                 |
+| `button`              | `Button`              | Button                                                                                               |
+| `button-group`        | `ButtonGroup`         | ButtonGroup. It needs a name and takes `orientation`                                                 |
+| `card`                | `Card`                | Root, Header, Title (an `h3`), Description, Content and Footer. Header and Footer have `role="none"` |
+| `checkbox`            | `Checkbox`            | Root                                                                                                 |
+| `checkbox-group`      | `CheckboxGroup`       | CheckboxGroup                                                                                        |
+| `clipboard`           | `Clipboard`           | Root                                                                                                 |
+| `collapsible`         | `Collapsible`         | Root                                                                                                 |
+| `color-field`         | `ColorField`          | Root                                                                                                 |
+| `combobox`            | `Combobox`            | Root                                                                                                 |
+| `command`             | `Command`             | Root and Trigger                                                                                     |
+| `context-menu`        | `ContextMenu`         | Popup                                                                                                |
+| `date-field`          | `DateField`           | Root                                                                                                 |
+| `dialog`              | `Dialog`              | Popup, Trigger and Close                                                                             |
+| `drawer`              | `Drawer`              | Popup, Trigger and Close                                                                             |
+| `editable`            | `Editable`            | Root                                                                                                 |
+| `field`               | `Field`               | Root and Control                                                                                     |
+| `fieldset`            | `Fieldset`            | Root                                                                                                 |
+| `file-upload`         | `FileUpload`          | Root, Trigger and Clear                                                                              |
+| `inline-autocomplete` | `InlineAutocomplete`  | Root, Input and Textarea                                                                             |
+| `input`               | `Input`               | Input                                                                                                |
+| `input-group`         | `InputGroup`          | Root                                                                                                 |
+| `kbd`                 | `Kbd`, `KbdGroup`     | Kbd and KbdGroup                                                                                     |
+| `label`               | `Label`               | Label. `disabled` dims it                                                                            |
+| `marquee`             | `Marquee`             | Root                                                                                                 |
+| `menu`                | `Menu`                | Popup and Trigger outside a Menubar. Inside a Menubar the bar styles its triggers                    |
+| `menubar`             | `Menubar`             | Menubar                                                                                              |
+| `meter`               | `Meter`               | Root                                                                                                 |
+| `navigation-menu`     | `NavigationMenu`      | Root                                                                                                 |
+| `number-field`        | `NumberField`         | Root                                                                                                 |
+| `otp-field`           | `OTPField`            | Root                                                                                                 |
+| `pagination`          | `Pagination`          | Root                                                                                                 |
+| `password-field`      | `PasswordField`       | Root                                                                                                 |
+| `popover`             | `Popover`             | Popup, Trigger and Close                                                                             |
+| `preview-card`        | `PreviewCard`         | Popup                                                                                                |
+| `progress`            | `Progress`            | Root                                                                                                 |
+| `radio-group`         | `RadioGroup`, `Radio` | RadioGroup and Radio.Root                                                                            |
+| `scroll-area`         | `ScrollArea`          | Root                                                                                                 |
+| `select`              | `Select`              | Root                                                                                                 |
+| `separator`           | `Separator`           | Separator                                                                                            |
+| `skeleton`            | `Skeleton`            | Root and Item. `shape="circle"` on Item                                                              |
+| `slider`              | `Slider`              | Root                                                                                                 |
+| `spinner`             | `Spinner`             | Spinner                                                                                              |
+| `splitter`            | `Splitter`            | Root                                                                                                 |
+| `steps`               | `Steps`               | Root                                                                                                 |
+| `switch`              | `Switch`              | Root                                                                                                 |
+| `table`               | `Table`               | Root, Row, Head and Cell. Root needs a name                                                          |
+| `tabs`                | `Tabs`                | Root                                                                                                 |
+| `textarea`            | `Textarea`            | Textarea                                                                                             |
+| `toast`               | `Toast`               | Viewport, Root and Action                                                                            |
+| `toggle`              | `Toggle`              | Toggle                                                                                               |
+| `toggle-group`        | `ToggleGroup`         | ToggleGroup                                                                                          |
+| `toolbar`             | `Toolbar`             | Root, Button and Input                                                                               |
+| `tooltip`             | `Tooltip`             | Popup and Trigger                                                                                    |
+
+### Typed looks
+
+```tsx
+import { Dialog } from "#/components/ui/dialog.tsx";
+
+export function Confirm() {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger>Delete project</Dialog.Trigger>
+      <Dialog.Popup>
+        <Dialog.Title>Delete this project?</Dialog.Title>
+        <Dialog.Close>Cancel</Dialog.Close>
+        <Dialog.Close variant="destructive">Delete</Dialog.Close>
+      </Dialog.Popup>
+    </Dialog.Root>
+  );
+}
+```
+
+| Part          | Prop      | Values                                              | Exported type     |
+| ------------- | --------- | --------------------------------------------------- | ----------------- |
+| Button        | `variant` | `"primary"`, `"destructive"`                        | `ButtonVariant`   |
+| Badge         | `variant` | `"secondary"`, `"outline"`, `"destructive"`         | `BadgeVariant`    |
+| Alert.Root    | `variant` | `"info"`, `"success"`, `"warning"`, `"destructive"` | `AlertVariant`    |
+| Progress.Root | `variant` | `"circle"` with `Progress.Circle`                   | `ProgressVariant` |
+| Spinner       | `size`    | `"sm"`, `"md"`, `"lg"`                              | `SpinnerSize`     |
+
+The button parts of Dialog, Drawer, Popover, Tooltip, Menu, Command and FileUpload take
+`ButtonVariant`, as do `Toolbar.Button` and `Toast.Action`. The app imports this type from
+`#/components/ui/button.tsx`. Button and Badge also export `ButtonProps` and `BadgeProps`.
 
 ### Keyboard shortcuts
 

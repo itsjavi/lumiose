@@ -174,13 +174,47 @@ describe("lumiose ui add", () => {
     const { code, json } = await runJson(root, "ui", "add", "--all");
     expect(code).toBe(0);
     const files = registrySnapshot("1.2.3")["registry.json"].items.flatMap((item) =>
-      item.files.map((file) => file.path.replace("themed/", "")),
+      item.files.map(({ path }) => path.replace("themed/", "")),
     );
     expect(json.files.map((file: { file: string }) => file.file)).toEqual(
       [...files, "ui.css"].map((file) => `src/components/ui/${file}`),
     );
-    expect(read(root, "src/components/ui/ui.css").match(/^@import .+$/gm)).toEqual(
+    expect(uiFiles(root)).toEqual([...readdirSync(join(UI, "themed")), "ui.css"].toSorted());
+    const imports = read(root, "src/components/ui/ui.css").match(/^@import .+$/gm);
+    expect(imports).toEqual(
       files.filter((file) => file.endsWith(".css")).map((file) => `@import "./${file}";`),
+    );
+  });
+
+  it("adds transitive styles once and prints the actual component exports", async () => {
+    const root = project();
+    const { stdout, code } = await run(
+      root,
+      "ui",
+      "add",
+      "context-menu",
+      "otp-field",
+      "radio-group",
+    );
+    expect(code).toBe(0);
+    expect(stdout).toContain('import { OTPField } from "#/components/ui/otp-field.tsx";');
+    expect(stdout).toContain(
+      'import { Radio, RadioGroup } from "#/components/ui/radio-group.tsx";',
+    );
+    expect(stdout).toMatch(/items.css +needed by menu/);
+    const css = read(root, "src/components/ui/ui.css");
+    expect(css.match(/^@import .+$/gm)).toEqual(
+      [
+        "tokens",
+        "button",
+        "items",
+        "menu",
+        "context-menu",
+        "fieldset",
+        "checkbox",
+        "radio-group",
+        "otp-field",
+      ].map((name) => `@import "./${name}.css";`),
     );
   });
 
@@ -327,10 +361,17 @@ describe("lumiose ui list", () => {
       }),
     );
     expect(
-      json.items
-        .filter((item: { name: string }) => !["tokens", "button"].includes(item.name))
-        .every((item: { status: string }) => item.status === "missing"),
-    ).toBe(true);
+      json.items.map(({ name, status }: { name: string; status: string }) => [name, status]),
+    ).toEqual(
+      registrySnapshot("1.2.3")["registry.json"].items.map(({ name }) => [
+        name,
+        name === "tokens" ? "installed" : name === "button" ? "modified" : "missing",
+      ]),
+    );
+    expect(json.items[1]).toMatchObject({
+      files: ["button.tsx", "button.css"],
+      dependencies: ["tokens"],
+    });
     expect((await run(root, "ui", "list")).stdout).toMatch(/^ {2}card +missing +A surface/m);
   });
 });

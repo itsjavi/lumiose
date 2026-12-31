@@ -1,0 +1,12 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  .lu-toggle-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .lu-toggle-group[data-orientation="vertical"] {
+    flex-direction: column;
+  }
+}
