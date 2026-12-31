@@ -20,6 +20,7 @@ import {
 import { setCurrentOwner } from "../core/reactive.ts";
 import { LUM_AWAIT_VALUE, LUM_STREAM_TIMEOUT, LumioseError } from "../app/diagnostics.ts";
 import type { ServerEntry } from "../app/cache/server.ts";
+import type { LaterState } from "./attrs.ts";
 import { encodeData } from "./serialize.ts";
 import { escapeText, html, isThenable, join, SSRHtml, type Html } from "./node.ts";
 
@@ -88,7 +89,14 @@ export const PENDING = 0;
 export const READY = 1;
 export const FLUSHED = 2;
 export const FAILED = 3;
-export type UnitState = typeof PENDING | typeof READY | typeof FLUSHED | typeof FAILED;
+/** Selected for this flush, including all ready units of a response that stopped streaming. */
+export const PLACING = 4;
+export type UnitState =
+  | typeof PENDING
+  | typeof READY
+  | typeof FLUSHED
+  | typeof FAILED
+  | typeof PLACING;
 
 export interface HeadEntry {
   depth: number;
@@ -125,6 +133,8 @@ export interface RenderState {
   readonly onCaughtError: (error: unknown, info: CaughtErrorInfo) => void;
   /** Each streamed boundary's content, settling once it is ready or failed (instrumentation). */
   readonly onBoundary: ((settled: Promise<unknown>) => void) | undefined;
+  /** Instrumented boundaries waiting for attribute resolution, including those later inlined. */
+  observers?: Map<Unit, PromiseWithResolvers<string | undefined>>;
   /** `<ErrorBoundary>` fallbacks get a generic error with a digest (production, decision-29). */
   readonly sanitizeErrors: boolean;
   /** The request's root owner: disposed (aborting `getAbortSignal()`) when the render ends. */
@@ -155,6 +165,11 @@ export interface RenderState {
   hydrates: boolean;
   /** `renderToStream(root, { idPrefix })`: prepended to every `useId()` (./id.ts). */
   readonly idPrefix: string;
+  /**
+   * The deferred attributes written so far (./later.ts, ./attrs.ts), created by the first one: the
+   * render's placeholder prefix, each placeholder's attribute, and each value once read.
+   */
+  later: LaterState | undefined;
 }
 
 /** The `streamTimeout` timer of a render: both promises resolve once it expires. */

@@ -19,12 +19,14 @@ import {
   useId,
 } from "lumiose";
 import {
-  controlId,
+  currentControl,
+  inOutput,
   targetId,
   errorId,
   FieldContext,
   nextIndex,
   numbered,
+  onceRendered,
   FormContext,
   type FieldContextValue,
   type FieldValidityState,
@@ -397,13 +399,16 @@ function Root({
     });
   });
 
-  // Evaluate the children once under the provider. A wrapper can already have joined
-  // a label into its HTML, so pass any remaining correction to the standalone script.
-  let content: JSX.Element;
-  const serverTarget = () => {
-    content = linkParts(field, children);
-    return field.links?.size ? (field.control()?.() ?? "") : undefined;
-  };
+  // On the server, the parts' links are read once the field has rendered (TASK-690). A control
+  // that renders later than that (in a streamed `<Suspense>` boundary) leaves an empty marker:
+  // the page script finds it and fixes the Label's and Error's `for`.
+  const serverTarget = () =>
+    onceRendered(() => {
+      const linked =
+        field.serverLabels?.some((present) => present()) ||
+        field.serverMessages?.some((entry) => entry.present());
+      return linked && !currentControl(field) ? "" : undefined;
+    });
   return (
     <FieldContext value={field}>
       <lu-field
@@ -425,7 +430,7 @@ function Root({
         })}
         on:focusout={chained(rest["on:focusout"], (event: Event) => snapshot(event.target))}
       >
-        {isServer ? content : children}
+        {children}
       </lu-field>
     </FieldContext>
   );
@@ -442,33 +447,6 @@ function useFieldPart(part: string): FieldContextValue {
   return field;
 }
 
-// Server siblings are rendered into an array before the template joins them. If a later
-// control changed the target, refresh just the earlier label/output shells by identity.
-// Children are memoized by the compiler. No HTML parsing, promises or extra island boundaries.
-function LinkedPart({ field, render }: { field: FieldContextValue; render: () => JSX.Element }) {
-  const part = render();
-  if (isServer && !field.control()) (field.links ??= new Map()).set(part, render);
-  return part;
-}
-
-function linkParts(field: FieldContextValue, children: JSX.Element): JSX.Element {
-  const links = field.links;
-  // An async control may still be pending. Keep the marker so the script can discover it.
-  if (!field.control()) return children;
-  if (!links || targetId(field) === controlId(field)) {
-    field.links = undefined;
-    return children;
-  }
-  const link = (part: JSX.Element): JSX.Element => {
-    if (Array.isArray(part)) return part.map(link);
-    const render = links.get(part);
-    if (!render) return part;
-    links.delete(part);
-    return render();
-  };
-  return link(children);
-}
-
 function Label({ children, ...rest }: FieldLabelProps) {
   const field = useFieldPart("Label");
   // Counted as Description is, for the group controls it names (TASK-439).
@@ -480,36 +458,37 @@ function Label({ children, ...rest }: FieldLabelProps) {
   onCleanup(() => {
     if (counted) field.labels.update((n) => n - 1);
   });
-  if (isServer) register();
-  else onMount(register);
+  if (isServer) {
+    register();
+    (field.serverLabels ??= []).push(inOutput());
+  } else onMount(register);
+  // A later control's id, also through wrappers; `controlLabel` reads what was written.
+  const target = () =>
+    onceRendered(() => {
+      const id = targetId(field);
+      if (isServer) field.labelFor = id ?? "";
+      return id;
+    });
   return (
-    <LinkedPart
-      field={field}
-      render={() => (
-        <label {...rest} id={`${field.id}-label`} for={targetId(field)}>
-          {children}
-        </label>
-      )}
-    />
+    <label {...rest} id={`${field.id}-label`} for={target()}>
+      {children}
+    </label>
   );
 }
 
 function Description({ children, ...rest }: FieldDescriptionProps) {
   const field = useFieldPart("Description");
-  // The server counts it as it renders (a control after it sees it); the browser once mounted,
-  // so hydrating the control before it does not change under its feet.
-  let counted = false;
-  const register = () => {
-    counted = true;
-    field.descriptions.update((n) => n + 1);
-  };
-  onCleanup(() => {
-    if (counted) field.descriptions.update((n) => n - 1);
-  });
-  if (isServer) register();
-  else onMount(register);
+  const id = numbered(`${field.id}-description`, nextIndex(field, "description"));
+  if (isServer) {
+    (field.serverDescriptions ??= []).push({ id, present: inOutput() });
+  } else {
+    onMount(() => {
+      field.descriptions.update((n) => n + 1);
+      onCleanup(() => field.descriptions.update((n) => n - 1));
+    });
+  }
   return (
-    <p {...rest} id={numbered(`${field.id}-description`, nextIndex(field, "description"))}>
+    <p {...rest} id={id}>
       {children}
     </p>
   );
@@ -531,24 +510,26 @@ function ErrorPart({ match, children, ...rest }: FieldErrorProps) {
   }`;
   const index = nextIndex(field, kind);
   const id = () => numbered(kind, index);
+  if (isServer && message()) {
+    (field.serverMessages ??= []).push({
+      id: id(),
+      present: inOutput(),
+      defaultMessage: match === undefined,
+    });
+  }
   // An empty for is an empty list for a group. Its presence still identifies a message to the script.
   return (
-    <LinkedPart
-      field={field}
-      render={() => (
-        // Not a live region: the control's description says it, without re-announcing each keystroke
-        // (TASK-439, M31).
-        <output
-          aria-live="off"
-          {...rest}
-          id={id()}
-          for={message() ? (targetId(field) ?? "") : undefined}
-          hidden={!visible()}
-        >
-          {message() ? field.messages().join(" ") : children}
-        </output>
-      )}
-    />
+    // Not a live region: the control's description says it, without re-announcing each keystroke
+    // (TASK-439, M31).
+    <output
+      aria-live="off"
+      {...rest}
+      id={id()}
+      for={message() ? onceRendered(() => targetId(field) ?? "") : undefined}
+      hidden={!visible()}
+    >
+      {message() ? field.messages().join(" ") : children}
+    </output>
   );
 }
 

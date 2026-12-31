@@ -1,6 +1,6 @@
 # Field
 
-> A form field: a label, a description, a native control and its errors, wired with `for`, `aria-describedby` and `aria-invalid`, after Base UI's Field. Validation is the browser's constraint validation (`required`, `type`, `pattern`, `minlength`…); a 2.37 kB script shows it in the field's Error parts at the right time, instead of the browser's bubble, and focuses the first invalid field on submit. A Form's server errors render in the HTML, so they work without JavaScript. In an island, `validate` adds checks of your own, async ones included, and `Field.Validity` renders from the field's validity.
+> A form field: a label, a description, a native control and its errors, wired with `for`, `aria-describedby` and `aria-invalid`, after Base UI's Field. Validation is the browser's constraint validation (`required`, `type`, `pattern`, `minlength`…); a 2.45 kB script shows it in the field's Error parts at the right time, instead of the browser's bubble, and focuses the first invalid field on submit. A Form's server errors render in the HTML, so they work without JavaScript. In an island, `validate` adds checks of your own, async ones included, and `Field.Validity` renders from the field's validity.
 
 ```ts
 import { Field } from "@lumiose/ui"; // or "@lumiose/ui/field"
@@ -105,10 +105,10 @@ the unchecked state (or the server's error) once.
 and pass them through. Field generates their ids. `Field.Label` and a `Field.Error` without
 children point at the control's `id`, whether you set it or let Field generate it.
 
-> **Without JavaScript** use synchronous parts directly inside `Field.Root` for a custom
-> control `id`. An earlier label or error inside a wrapper or conditional, a label with async
-> children, or a control that loads asynchronously can leave `for` pointing at the generated
-> id until the script runs. The control still takes its accessible name from an earlier label.
+> **Without JavaScript** labels and descriptions can come before or after the control.
+> A control that streams in a later `<Suspense>` boundary than its label keeps the label's name,
+> but the label's `for` waits for the
+> [script](#without-javascript-and-the-fields-script).
 
 **Differences from Base UI's Field.** The control is native and so is validation: `validate`
 returns one message (not a list) and gets no other form values, and there is no `dirty`, `touched`,
@@ -202,8 +202,7 @@ export function HandleField() {
 ## Styling
 
 **With the default theme**, put `lu-field` on `Root` and `lu-input` on the control. The parts
-stack in document order with a small gap. Put each `Field.Description` between the label and
-the control so it works without JavaScript. The label is medium weight, descriptions are
+stack in document order with a small gap. The label is medium weight, descriptions are
 muted, errors use full-strength text in a medium weight, and an invalid control gets an edge
 twice as thick. To give errors and invalid controls a colour, set `--lu-destructive` to one
 that keeps 4.5:1 contrast on the page in light and dark.
@@ -267,15 +266,19 @@ Without JavaScript, Field cannot reveal a hidden panel. A required control insid
 can still block submission. Keep required controls visible or split the form into
 separate pages.
 
-**Without JavaScript, only descriptions before the control are linked.** Put every
-`Field.Description` before the control so the server can include its id in `aria-describedby`.
-The script links any later descriptions when it runs.
+The server links a control to each `Field.Description` with `aria-describedby`, even through
+wrappers and async components. The label and message point at the control's `id`. A `RadioGroup`
+or `CheckboxGroup` uses `aria-labelledby` to point at the label, before or after the group.
+
+If a description streams in a later `<Suspense>` boundary, the script adds it when it arrives.
+If a new control replaces the fallback, the script updates the label and message to use its
+`id`.
 
 For server errors, include a `Field.Error` without children or `match`. An invalid control's
 `aria-describedby` points at that message in the server HTML, even if the field only has
 errors with children or a `match`. The script updates the references to the errors it shows.
 
-A page that renders a `Field` loads a 2.37 kB (brotli) script once, without the Lumiose runtime; an
+A page that renders a `Field` loads a 2.45 kB (brotli) script once, without the Lumiose runtime; an
 island loads the same module. It connects each field to its controls.
 On a submit attempt (a submit button, Enter in a field, `requestSubmit()` or
 the form's `reportValidity()`; a silent `checkValidity()` changes nothing) it cancels the browser's

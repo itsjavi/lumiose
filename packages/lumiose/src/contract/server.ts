@@ -37,7 +37,10 @@ export interface ServerRuntime {
   insertText(value: unknown): unknown;
   /** A dynamic item of an array of renderables (fragments, component children; the client's `insertValue`): `insert()`, returned as markup the array renders as is. */
   insertValue(value: unknown): unknown;
-  /** One attribute: ` name="escaped"`, ` name` for true, "" for null/undefined/false. */
+  /**
+   * One attribute: ` name="escaped"`, ` name` for true, "" for null/undefined/false.
+   * For an internal deferred value the string is an opaque hole until its unit flushes.
+   */
   attr(name: string, value: unknown): string;
   /** ` class="…"` from string | array | object. */
   classAttr(value: unknown): string;

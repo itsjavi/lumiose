@@ -2,6 +2,15 @@ import { expect, test, type Page } from "@playwright/test";
 import { axe } from "./a11y.ts";
 import { composition, entries } from "./composition.ts";
 
+/** A label in a wrapper before a control with its own id, and a Description after it (TASK-690). */
+async function checkHandle(page: Page) {
+  const handle = page.locator("#handle");
+  await expect(handle).toHaveAccessibleName("Handle");
+  await expect(handle).toHaveAccessibleDescription("Shown on your profile.");
+  await page.getByText("Handle", { exact: true }).click();
+  await expect(handle).toBeFocused();
+}
+
 async function checkNames(page: Page) {
   for (const [selector, name] of [
     ["#plan", "Plan"],
@@ -28,6 +37,7 @@ test("upgrades the server field and hydrates both label orders", async ({ page }
   await page.goto("/form/ids");
   await expect(page.locator("section[data-ready]")).toBeVisible();
   await checkNames(page);
+  await checkHandle(page);
   await expect(page.locator("#team")).toHaveAccessibleName("Team Name");
   const country = page.locator("lu-field").filter({ has: page.locator("#country") });
   await expect(country.locator("label")).toHaveAttribute("for", "country");
@@ -49,12 +59,54 @@ test("upgrades the server field and hydrates both label orders", async ({ page }
   expect(errors).toEqual([]);
 });
 
+test("links parts delivered after the Field script initializes", async ({ page }) => {
+  // Pause the parser before the first real chunk. The async Field module can upgrade the
+  // shell while the browser waits, regardless of build speed or native partial update support.
+  const gate = Promise.withResolvers<void>();
+  await page.route("**/hold-field.js", async (route) => {
+    await gate.promise;
+    await route.fulfill({ contentType: "text/javascript", body: "" });
+  });
+  await page.route("**/form/ids", async (route) => {
+    const response = await route.fetch();
+    const html = await response.text();
+    await route.fulfill({
+      response,
+      body: html.replace(
+        '<template for="lb',
+        '<script src="/hold-field.js"></script><template for="lb',
+      ),
+    });
+  });
+  await page.goto("/form/ids", { waitUntil: "commit" });
+  const country = page.locator("lu-field").filter({ hasText: "Country" });
+  try {
+    await expect(country.locator("#pending-country")).toHaveAccessibleName("Country");
+    await page.evaluate(async () => {
+      await customElements.whenDefined("lu-field");
+    });
+    await expect(country.locator("label")).toHaveAttribute("for", "pending-country");
+    await expect(page.locator("#team")).not.toHaveAttribute("aria-describedby");
+  } finally {
+    gate.resolve();
+  }
+  await expect(page.locator("#team")).toHaveAccessibleDescription("Use the full team name.");
+  await expect(country.locator("label")).toHaveAttribute("for", "country");
+  await expect(country.locator("output")).toHaveAttribute("for", "country");
+  await country.locator("label").click();
+  await expect(page.locator("#country")).toBeFocused();
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("keeps the names and native label focus in the server HTML", async ({ page }) => {
     await page.goto("/form/ids");
     await checkNames(page);
-    await expect(page.locator("#team")).toHaveAccessibleName("Team");
+    await checkHandle(page);
+    // The wrapped label's for names the control in the server HTML, as the page's other label.
+    await expect(page.locator("#team")).toHaveAccessibleName("Team Name");
+    await page.getByText("Team", { exact: true }).click();
+    await expect(page.locator("#team")).toBeFocused();
     await page.getByRole("button", { name: "Invite" }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: "Cancel" }).focus();

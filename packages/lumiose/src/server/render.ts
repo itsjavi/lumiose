@@ -30,6 +30,7 @@ import {
   FAILED,
   FLUSHED,
   PENDING,
+  PLACING,
   READY,
   resolvesAll,
   resolveUnit,
@@ -40,6 +41,7 @@ import {
   type RenderState,
   type Unit,
 } from "./frame.ts";
+import { resolveLater } from "./attrs.ts";
 import { escapeAttr, jsonForScript, type Html } from "./node.ts";
 import type { RenderedShell, RenderToStreamOptions } from "./render-types.ts";
 import { createStateScope, currentStateScope, encodeStates, runInStateScope } from "./state.ts";
@@ -179,6 +181,7 @@ export function renderShell(root: () => unknown, options: ShellOptions = {}): Pr
     isClientState: options.isClientState,
     hydrates: false,
     idPrefix: options.idPrefix ?? "",
+    later: undefined,
   };
   const frame: Frame = {
     render,
@@ -206,6 +209,7 @@ export function renderShell(root: () => unknown, options: ShellOptions = {}): Pr
     Promise.resolve(body).then(
       (html) => {
         signal?.removeEventListener("abort", abort);
+        if (render.done) return;
         const failed = (error: unknown) => {
           // LUM4011: a scoped state the page sends holds a value that is not plain data.
           finish(render);
@@ -239,11 +243,13 @@ export async function renderToString(
   return (await renderToStream(root, { ...options, resolveAll: true })).body;
 }
 
-function completeShell(render: RenderState, html: string, signal?: AbortSignal): ShellParts {
+function completeShell(render: RenderState, body: string, signal?: AbortSignal): ShellParts {
+  // Deferred attributes read what the whole shell rendered (./later.ts).
+  const html = resolveLater(render, body);
   render.shellDone = true;
   const shell = render.shell;
   const assets = unitScripts(render, shell);
-  const head = headHtml(render) + unitStyles(render, shell);
+  const head = resolveLater(render, headHtml(render)) + unitStyles(render, shell);
   const records = statePayload(render, shell) + islandRecords(shell);
   if (render.pending === 0) {
     finish(render);
@@ -296,6 +302,10 @@ async function inlineBoundaries(
   } finally {
     signal?.removeEventListener("abort", abort!);
   }
+  signal?.throwIfAborted();
+  // All successful content now belongs to a single document. Resolve only after the last
+  // sibling rendered, retaining the fallback of any boundary whose attribute fails.
+  for (const { unit } of streamed) if (unit.state === READY) unit.state = PLACING;
   const out = inline(render, html);
   render.pending = 0;
   render.shell.waiting = [];
@@ -315,7 +325,7 @@ function inline(render: RenderState, html: string): string {
     if (end < 0) break;
     const unit = render.streamed![Number(html.slice(start + RANGE_START.length, open - 2))]?.unit;
     out += html.slice(at, start);
-    if (unit?.state === READY) {
+    if (unit?.state === PLACING && prepareBoundary(render, unit)) {
       foldUnit(render, unit);
       out += inline(render, unit.html);
     } else {
@@ -350,6 +360,11 @@ function finish(render: RenderState): void {
   if (render.done) return;
   render.done = true;
   render.timeout?.cancel();
+  // No further work on cancellation, including boundaries still waiting for a parent.
+  if (render.observers) {
+    for (const observer of render.observers.values()) observer.resolve(undefined);
+    render.observers.clear();
+  }
   try {
     disposeOwner(render.owner);
   } catch (error) {
@@ -455,7 +470,13 @@ export function addPreload(render: RenderState, unit: Unit, url: string): void {
 export function streamBoundary(render: RenderState, unit: Unit, html: Promise<string>): string {
   const id = (unit.id = render.nextBoundary++);
   render.pending++;
-  render.onBoundary?.(html);
+  if (render.onBoundary) {
+    const observer = Promise.withResolvers<string | undefined>();
+    (render.observers ??= new Map()).set(unit, observer);
+    // An instrumentation hook may ignore its argument.
+    observer.promise.catch(() => {});
+    render.onBoundary(observer.promise);
+  }
   const settled = html.then(
     (value) => {
       if (render.done) return;
@@ -468,15 +489,36 @@ export function streamBoundary(render: RenderState, unit: Unit, html: Promise<st
     },
     (error: unknown) => {
       if (render.done) return;
-      render.onError(boundaryError(error), true);
-      drop(render, unit);
+      failBoundary(render, unit, error);
     },
   );
   render.streamed?.push({ unit, settled });
   return `lb${id}`;
 }
 
+function failBoundary(render: RenderState, unit: Unit, error: unknown): void {
+  render.observers?.get(unit)?.reject(error);
+  render.observers?.delete(unit);
+  render.onError(boundaryError(error), true);
+  drop(render, unit);
+}
+
+/** Content alone is ready before we know whether the unit will stream or join the shell. */
+function prepareBoundary(render: RenderState, unit: Unit): boolean {
+  try {
+    unit.html = resolveLater(render, unit.html);
+  } catch (error) {
+    failBoundary(render, unit, error);
+    return false;
+  }
+  render.observers?.get(unit)?.resolve(unit.html);
+  render.observers?.delete(unit);
+  return true;
+}
+
 function flush(render: RenderState, unit: Unit): void {
+  unit.state = PLACING;
+  if (!prepareBoundary(render, unit)) return;
   let payload: string;
   try {
     payload = statePayload(render, unit);
@@ -514,6 +556,9 @@ function flushWaiting(render: RenderState, unit: Unit): void {
 
 /** A failed boundary keeps its fallback; boundaries inside it can never be placed. */
 function drop(render: RenderState, unit: Unit): void {
+  // A child dropped with its parent never resolves its own attributes.
+  render.observers?.get(unit)?.resolve(undefined);
+  render.observers?.delete(unit);
   unit.state = FAILED;
   render.pending--;
   const waiting = unit.waiting;

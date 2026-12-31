@@ -3173,7 +3173,7 @@
       "name": "Field",
       "aliases": ["field"],
       "topic": "ui/field",
-      "summary": "A form field: a label, a description, a native control and its errors, wired with `for`, `aria-describedby` and `aria-invalid`, after Base UI's Field. Validation is the browser's constraint validation (`required`, `type`, `pattern`, `minlength`…); a 2.37 kB script shows it in the field's Error parts at the right time, instead of the browser's bubble, and focuses the first invalid field on submit. A Form's server errors render in the HTML, so they work without JavaScript. In an island, `validate` adds checks of your own, async ones included, and `Field.Validity` renders from the field's validity.",
+      "summary": "A form field: a label, a description, a native control and its errors, wired with `for`, `aria-describedby` and `aria-invalid`, after Base UI's Field. Validation is the browser's constraint validation (`required`, `type`, `pattern`, `minlength`…); a 2.45 kB script shows it in the field's Error parts at the right time, instead of the browser's bubble, and focuses the first invalid field on submit. A Form's server errors render in the HTML, so they work without JavaScript. In an island, `validate` adds checks of your own, async ones included, and `Field.Validity` renders from the field's validity.",
       "imports": [
         "import { Field } from \"@lumiose/ui\"; // or \"@lumiose/ui/field\"",
         "import \"@lumiose/ui/field.css\"; // makes <lu-field> a block, keeps hidden errors hidden",

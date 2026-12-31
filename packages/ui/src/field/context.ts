@@ -10,6 +10,8 @@ import {
   useContext,
   type Signal,
 } from "lumiose";
+import { readContext } from "lumiose/internal/core/owner.ts";
+import { IN_OUTPUT, later, settle } from "lumiose/internal/server/later.ts";
 
 /** When a field shows its validation errors (Base UI's modes). */
 export type ValidationMode = "onSubmit" | "onBlur" | "onChange";
@@ -75,8 +77,14 @@ export interface FieldContextValue {
   id: string;
   /** The control's live id getter. A group registers a getter returning no id. */
   control: Signal<(() => string | undefined) | undefined>;
-  /** Server parts that can precede the control in the field's children. */
-  links?: Map<JSX.Element, () => JSX.Element>;
+  /** Server registrations retain the branch that rendered them. A failed branch leaves a gap
+   * in the numbered ids, so keep the ids themselves instead of reconstructing them from a count. */
+  serverControls?: { present: () => boolean; id: () => string | undefined }[];
+  serverDescriptions?: { present: () => boolean; id: string }[];
+  serverLabels?: (() => boolean)[];
+  serverMessages?: { present: () => boolean; id: string; defaultMessage: boolean }[];
+  /** On the server, the `for` the Label was written with, once written (`controlLabel`). */
+  labelFor?: string;
   name: () => string | undefined;
   disabled: () => boolean;
   /** Invalid from the server (the Form's errors) or the `invalid` prop. */
@@ -101,11 +109,24 @@ export const FieldContext = createContext<FieldContextValue>();
 /** The id of the field's control, which its Label points at. */
 export const controlId = (field: FieldContextValue) => `${field.id}-control`;
 
+const always = () => true;
+export const inOutput = () => readContext(IN_OUTPUT, always) as () => boolean;
+
+export const currentControl = (field: FieldContextValue) =>
+  isServer ? field.serverControls?.findLast((entry) => entry.present())?.id : field.control();
+
 /** Resolve the label and message target, including ids that change in an island. */
 export function targetId(field: FieldContextValue) {
-  const control = field.control();
+  const control = currentControl(field);
   return control ? control() : controlId(field);
 }
+
+/**
+ * `get()` for an attribute that depends on parts rendered after it (the control's id, the
+ * descriptions): on the server, read once the field's HTML has rendered (TASK-690), whatever the
+ * part order and wrappers; in the browser, at once, as a reactive attribute.
+ */
+export const onceRendered = <T>(get: () => T): T => (isServer ? later(get) : get());
 
 /** Register once per component, outside the reactive attribute bindings. */
 export function useFieldControl(
@@ -113,7 +134,7 @@ export function useFieldControl(
   id: () => string | undefined,
 ) {
   if (!field) return;
-  if (isServer) field.control.set(id);
+  if (isServer) (field.serverControls ??= []).push({ present: inOutput(), id });
   else {
     onMount(() => field.control.set(id));
     onCleanup(() => {
@@ -137,21 +158,33 @@ export function useInputId(
 export const errorId = (field: FieldContextValue) => `${field.id}-error`;
 
 /**
- * The ids that describe the field's control: its descriptions and, while it is invalid from the
- * server or the `invalid` prop, its error, merged with any `aria-describedby` the control already
- * has. The client script adds the errors it shows.
+ * The ids that describe the field's control: its descriptions, before or after it, and, while it
+ * is invalid from the server or the `invalid` prop, its error, merged with any `aria-describedby`
+ * the control already has. The client script adds the errors it shows.
  */
 export function describedBy(
   field: FieldContextValue | undefined,
   own?: string | number | boolean,
 ): string | number | boolean | undefined {
   if (!field) return own;
-  const fieldIds = [
-    ...Array.from({ length: field.descriptions() }, (_, i) =>
-      numbered(`${field.id}-description`, i),
-    ),
-    field.invalid() ? errorId(field) : "",
-  ].filter(Boolean);
+  return onceRendered(() =>
+    fieldDescribedBy(field, settle(own) as string | number | boolean | undefined),
+  );
+}
+
+function fieldDescribedBy(
+  field: FieldContextValue,
+  own: string | number | boolean | undefined,
+): string | number | boolean | undefined {
+  const fieldIds = isServer
+    ? (field.serverDescriptions?.filter((entry) => entry.present()).map((entry) => entry.id) ?? [])
+    : Array.from({ length: field.descriptions() }, (_, i) =>
+        numbered(`${field.id}-description`, i),
+      );
+  if (field.invalid()) {
+    const message = field.serverMessages?.find((entry) => entry.defaultMessage && entry.present());
+    fieldIds.push(message?.id ?? errorId(field));
+  }
   if (own === undefined || own === null || own === "") {
     return fieldIds.length > 0 ? fieldIds.join(" ") : undefined;
   }
@@ -165,7 +198,9 @@ export function describedBy(
  * a group has no single element for the Label's `for` (TASK-439). `undefined` without a Label.
  */
 export const labelledBy = (field: FieldContextValue | undefined) =>
-  field && field.labels() > 0 ? `${field.id}-label` : undefined;
+  field && (isServer ? field.serverLabels?.some((present) => present()) : field.labels() > 0)
+    ? `${field.id}-label`
+    : undefined;
 
 /** `id` for the first part of a kind, `id-2`, `id-3`… for the next ones. */
 export const numbered = (id: string, index: number) => (index === 0 ? id : `${id}-${index + 1}`);
@@ -215,7 +250,12 @@ export function useFieldProps(
   });
 }
 
-/** A label already serialized inside another element cannot change its server-side for. */
+/**
+ * The control's `aria-labelledby`: its own, or on the server the field's Label while that Label's
+ * `for` names another id. That happens when the Label was sent before a control with an id of its
+ * own rendered (a control in a streamed `<Suspense>` boundary); the page script then fixes the
+ * `for` and removes this.
+ */
 export function controlLabel(
   field: FieldContextValue | undefined,
   id: string,
@@ -224,7 +264,9 @@ export function controlLabel(
   return (
     own["aria-labelledby"] ??
     (isServer && field && !own["aria-label"] && id !== controlId(field)
-      ? labelledBy(field)
+      ? later(() =>
+          field.labelFor !== undefined && field.labelFor !== id ? labelledBy(field) : undefined,
+        )
       : undefined)
   );
 }

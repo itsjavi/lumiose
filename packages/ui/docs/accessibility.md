@@ -45,9 +45,6 @@ Open on 2026-12-31, found by reviews that the automated checks missed:
   with the arrow keys; a tap only collapses or restores it. WCAG 2.5.7 asks for a single-pointer
   alternative to dragging. The app provides it, for example buttons or a size menu that set
   `sizes`.
-- [Field](field.md): without JavaScript, put descriptions before the control and use direct,
-  synchronous labels and errors with a custom control id. Later descriptions and some `for`
-  links [need the script](field.md#without-javascript-and-the-fields-script).
 - [Marquee](marquee.md#keyboard-and-focus): a link in a copy of the loop looks like a link but
   takes no click, since the copies are inert. With `pauseOnInteraction={false}`, a focused link
   keeps moving and can leave the strip. With `pauseOnClick={false}` and no `Marquee.Toggle`,

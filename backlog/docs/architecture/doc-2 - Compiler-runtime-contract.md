@@ -1,12 +1,12 @@
 ---
+id: doc-2
+title: Compiler-runtime contract
+created_date: '2026-10-08T12:27:00Z'
+updated_date: '2026-12-31T16:38:45Z'
 labels:
   - architecture
   - contract
-id: doc-2
-title: Compiler-runtime contract
 type: specification
-created_date: '2026-10-08 12:27'
-updated_date: '2026-10-25 00:55'
 ---
 # Compiler-runtime contract
 
@@ -89,7 +89,7 @@ Imported only by code compiled with the `hot` option in `lumiose dev`; never par
 | `insert(v)` | Dynamic region. Inside islands it is wrapped as `<!--[-->…<!--]-->`; outside islands it is unwrapped |
 | `insertValue(v)` | `insert(v)` as an `SSRNode`, for a dynamic item of an array of renderables (the client's `insertValue`): an array escapes plain strings, so the block is returned as markup |
 | `insertText(v)` | `text()` for text values (including nullish and booleans), `insert()` for objects. A maybe-text child alone between nodes (the provable-text rule) is a client template text node written by `insertText`; a non-text value renders as an `insert()` block inside islands, which the client claims as a region whose marker is the text node |
-| `attr`, `classAttr`, `styleAttr`, `spreadAttrs`, `escape` | Attribute serialization. `styleAttr` follows the CSP mode (spec §7.4). `attr` and `spreadAttrs` take an optional `custom` argument, `true` on custom-element tags: object, array and function values are then left out of the HTML and set as properties when the island hydrates (TASK-337). With the class strategy (decision-85), `classAttr(value, scope)` and `spreadAttrs(props, custom, scope)` merge the `.name` tokens of `scope` (the element's own scope classes and, with class passthrough, the caller's `$$scope`) into the one `class` attribute; `spreadAttrs` also merges those of `props.$$scope`, and writes the attribute tokens there as attributes |
+| `attr`, `classAttr`, `styleAttr`, `spreadAttrs`, `escape` | Attribute serialization. For an internal `later(get)` value, `attr` (including through `spreadAttrs`) returns an opaque string hole. Concatenate it unchanged. The renderer reads the value once per render at first use, after the shell (including inlined boundaries) or streamed boundary has rendered, then applies normal attribute escaping and omission. A node with such a pending hole rejects JSON serialization. This requires no new compiler import or hydration marker (TASK-690). `styleAttr` follows the CSP mode (spec §7.4). `attr` and `spreadAttrs` take an optional `custom` argument, `true` on custom-element tags: object, array and function values are then left out of the HTML and set as properties when the island hydrates (TASK-337). With the class strategy (decision-85), `classAttr(value, scope)` and `spreadAttrs(props, custom, scope)` merge the `.name` tokens of `scope` (the element's own scope classes and, with class passthrough, the caller's `$$scope`) into the one `class` attribute; `spreadAttrs` also merges those of `props.$$scope`, and writes the attribute tokens there as attributes |
 | `rawText(value, tag, json?)` | The text of a `<script>` or `<style>` (`tag`), which HTML does not decode: written as it is, with `</script`, `</style` and (in a script) `<!--` neutralized as `<\/script`, `<\/style`, `<\!--`; with `json`, every `<` is `\u003c`, like `jsonForScript`. Nullish and booleans render nothing (Photon, TASK-472 L7) |
 | `nonceAttr()` | Under strict CSP, the ` nonce="…"` attribute with the current response's nonce for JSX-authored `<script>`/`<style>` (and native SVG `<style>`) without an explicit `nonce`; empty otherwise. Static `style="…"` strings render as nonce'd rules (decision-27) |
 | `list(source, render)` | Joins rows; inside islands, markers as on the client |

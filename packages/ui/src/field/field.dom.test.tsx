@@ -274,3 +274,24 @@ it.each([false, true])("repairs async targets on upgrade (streamed: %s)", async 
   expect(field.querySelector("output")!.getAttribute("for")).toBe("country");
   expect(field.querySelector("select")!.hasAttribute("aria-labelledby")).toBe(false);
 });
+
+it("follows a replacement control and a later description after upgrade", async () => {
+  document.body.innerHTML = `<lu-field id="f">
+    <label id="f-label" for="old">Name</label>
+    <!--?start name="lb0"--><input id="old"><!--?end-->
+    <div><!--?start name="lb1"--><!--?end--></div>
+    <output id="f-error" for="old" hidden></output>
+  </lu-field>`;
+  const field = document.querySelector("lu-field")!;
+  field.dispatchEvent(new CustomEvent("validitychange"));
+  const old = field.querySelector("input")!;
+  old.previousSibling!.remove();
+  old.nextSibling!.remove();
+  old.outerHTML = '<input id="new" aria-describedby="own">';
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(field.querySelector("label")!.htmlFor).toBe("new");
+  expect(field.querySelector("output")!.getAttribute("for")).toBe("new");
+  field.querySelector("div")!.innerHTML = '<p id="f-description">Hint</p>';
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(field.querySelector("input")!.getAttribute("aria-describedby")).toBe("own f-description");
+});

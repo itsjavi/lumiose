@@ -54,6 +54,11 @@ export function Details() {
   );
 }
 
+async function TeamHint() {
+  await Promise.resolve();
+  return <Field.Description>Use the full team name.</Field.Description>;
+}
+
 async function Country() {
   await Promise.resolve();
   return (
@@ -73,13 +78,23 @@ export default function FieldIds() {
           <Field.Label>Team</Field.Label>
         </div>
         <Field.Control id="team" class="lu-input" />
+        <Suspense fallback="Loading hint">
+          <TeamHint />
+        </Suspense>
       </Field.Root>
       <Field.Root class="lu-field">
         <Field.Label>Country</Field.Label>
-        <Suspense fallback="Loading">
+        <Suspense fallback={<Field.Control id="pending-country" />}>
           <Country />
         </Suspense>
         <Field.Error />
+      </Field.Root>
+      <Field.Root class="lu-field">
+        <div>
+          <Field.Label>Handle</Field.Label>
+        </div>
+        <Field.Control id="handle" class="lu-input" />
+        <Field.Description>Shown on your profile.</Field.Description>
       </Field.Root>
       <label for="team">Name</label>
       <Details client:load />

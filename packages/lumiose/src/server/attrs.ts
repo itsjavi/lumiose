@@ -1,8 +1,9 @@
 // Attribute serialization for compiled server code (contract doc-2 §3). Each helper returns a
 // string hole that starts with a space, or "" when nothing is rendered.
 
-import { currentFrame, resolveUnit } from "./frame.ts";
-import { escapeAttr } from "./node.ts";
+import { currentFrame, resolveUnit, type RenderState } from "./frame.ts";
+import { Later, settle, type LaterValues } from "./later.ts";
+import { escapeAttr, LATER_END, LATER_START } from "./node.ts";
 import { strictStyle } from "./strict-styles.ts";
 import { isScopeAttribute, isScopeClass } from "../dom/scope.ts";
 import { safeAttrValue } from "../dom/url.ts";
@@ -24,8 +25,10 @@ export const BOOLEANISH =
  * since the client sets them as properties when the island hydrates (TASK-337).
  */
 export function attr(name: string, value: unknown, custom?: boolean): string {
-  if (value == null || typeof value === "function" || (custom && typeof value === "object")) {
-    return "";
+  if (value == null || typeof value === "function") return "";
+  if (typeof value === "object") {
+    if (value instanceof Later) return deferAttr(name, value, custom);
+    if (custom) return "";
   }
   if (typeof value === "boolean") {
     if (BOOLEANISH.test(name)) return ` ${name}="${value}"`;
@@ -34,6 +37,86 @@ export function attr(name: string, value: unknown, custom?: boolean): string {
   // Unsafe URLs in URL attributes become a placeholder, as on the client (../dom/url.ts).
   const text = safeAttrValue(name, typeof value === "string" ? value : String(value));
   return ` ${name}="${escapeAttr(text)}"`;
+}
+
+// --- Deferred values (./later.ts) ---------------------------------------------------------------
+
+/** What `attr()` writes for a deferred value until `resolveLater` replaces it. */
+interface LaterAttr {
+  readonly name: string;
+  readonly value: Later;
+  readonly custom: boolean | undefined;
+  /** The attribute, once written. */
+  html?: string;
+  /** Or what writing it threw, thrown again for every copy. */
+  failed?: { error: unknown };
+}
+
+export interface LaterState {
+  readonly prefix: string;
+  readonly attrs: LaterAttr[];
+  readonly values: LaterValues;
+}
+
+/**
+ * A placeholder for a deferred attribute, which `resolveLater` replaces with the attribute (see
+ * `LATER_START` in ./node.ts). The prefix is random per render, so that no text the page renders
+ * can forge one. Outside a render the value is read at once.
+ */
+function deferAttr(name: string, value: Later, custom: boolean | undefined): string {
+  const render = currentFrame()?.render;
+  if (render === undefined) return attr(name, settle(value), custom);
+  const later: LaterState = (render.later ??= {
+    prefix: laterPrefix(),
+    attrs: [],
+    values: new Map(),
+  });
+  later.attrs.push({ name, value, custom });
+  return `${later.prefix}${later.attrs.length - 1}${LATER_END}`;
+}
+
+function laterPrefix(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  let out = LATER_START;
+  for (const byte of bytes) out += byte.toString(16).padStart(2, "0");
+  return `${out}:`;
+}
+
+/**
+ * `html` with the placeholders of its deferred attributes replaced, once the renderer places the
+ * HTML of their unit (the shell, a streamed boundary as it flushes, or a boundary inlined into
+ * the shell). Each deferred value is read once per render, and each attribute written once: HTML
+ * placed twice repeats it, and a value that threw throws again.
+ */
+export function resolveLater(render: RenderState, html: string): string {
+  const later = render.later;
+  if (later === undefined) return html;
+  const { prefix, attrs } = later;
+  let at = html.indexOf(prefix);
+  if (at < 0) return html;
+  let out = "";
+  let from = 0;
+  while (at >= 0) {
+    const start = at + prefix.length;
+    const end = html.indexOf(LATER_END, start);
+    if (end < 0) break;
+    const entry = attrs[Number(html.slice(start, end))];
+    out += html.slice(from, at) + (entry === undefined ? "" : written(later.values, entry));
+    from = end + LATER_END.length;
+    at = html.indexOf(prefix, from);
+  }
+  return out + html.slice(from);
+}
+
+function written(values: LaterValues, entry: LaterAttr): string {
+  if (entry.html !== undefined) return entry.html;
+  if (entry.failed !== undefined) throw entry.failed.error;
+  try {
+    return (entry.html = attr(entry.name, settle(entry.value, values), entry.custom));
+  } catch (error) {
+    entry.failed = { error };
+    throw error;
+  }
 }
 
 /**

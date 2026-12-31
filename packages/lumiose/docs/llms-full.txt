@@ -12429,6 +12429,10 @@ export function Toolbar() {
 }
 ```
 
+> **Server rendering.** Pass JSX as children or a named slot and keep preview data in a separate
+> prop. `JSON.stringify(children)` throws a `TypeError` if the markup still has attributes that
+> depend on parts rendering later.
+
 ## Suspense
 
 Shows `fallback` while **new** async content below it is pending: the first load, and async

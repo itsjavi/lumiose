@@ -79,7 +79,8 @@ describe("Field on the server", () => {
     const control = attrs(html, "input");
     expect(control).toMatchObject({
       "aria-invalid": "true",
-      "aria-describedby": `${root.id}-error`,
+      // The Description after the control is listed too (TASK-690).
+      "aria-describedby": `${root.id}-description ${root.id}-error`,
     });
     const error = attrs(html, "output", (a) => a.id === `${root.id}-error`);
     expect(error).not.toHaveProperty("hidden");
@@ -201,6 +202,19 @@ describe("Field around a Checkbox Group or Radio Group", () => {
       </Field.Root>
     ));
     expect(attrs(after, "label")).not.toHaveProperty("for");
+    expect(attrs(after, "fieldset")["aria-labelledby"]).toBe(attrs(after, "label").id);
+    const boxes = await renderToString(() => (
+      <Field.Root>
+        <CheckboxGroup>
+          <Checkbox.Root value="a" />
+        </CheckboxGroup>
+        <div>
+          <Field.Label>Options</Field.Label>
+        </div>
+      </Field.Root>
+    ));
+    expect(attrs(boxes, "fieldset")["aria-labelledby"]).toBe(attrs(boxes, "label").id);
+    expect(attrs(boxes, "label")).not.toHaveProperty("for");
     const legend = await renderToString(() => (
       <Field.Root name="size">
         <RadioGroup>

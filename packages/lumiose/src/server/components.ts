@@ -1,11 +1,15 @@
 // Server variants of the public boundary and head components (decision-19, spec §7.3, §8 Document).
 
-import { getOwner } from "../core/internal.ts";
+import { createOwner, getOwner, provideContext } from "../core/internal.ts";
 import { LUM_AFTER_SHELL, LumioseError } from "../app/diagnostics.ts";
 import { isHttpError, isRedirect } from "../app/server/control.ts";
+import { readContext } from "../core/owner.ts";
+import { IN_OUTPUT } from "./later.ts";
 import { spreadAttrs } from "./attrs.ts";
 import {
   content,
+  FLUSHED,
+  PLACING,
   renderFrame,
   resolvesAll,
   withFrame,
@@ -22,6 +26,21 @@ import { boundaryError, createUnit, foldUnit, streamBoundary } from "./render.ts
 const OPEN = "<!--[-->";
 const OPEN_FAILED = "<!--[!-->";
 const CLOSE = "<!--]-->";
+
+// Registrations made while rendering a branch count only if that branch reaches the output.
+// Capture the parent too, since an outer boundary may discard an entire nested boundary.
+const always = () => true;
+function branches(selected: () => boolean) {
+  const parent = readContext(IN_OUTPUT, always) as () => boolean;
+  const owner = getOwner();
+  if (owner) provideContext(IN_OUTPUT, () => selected() && parent());
+  // A distinct fallback scope keeps pending children on the original branch after a rejection.
+  return (frame: Frame | undefined, fallback: () => Html) =>
+    withFrame(frame, createOwner(owner), () => {
+      provideContext(IN_OUTPUT, () => !selected() && parent());
+      return fallback();
+    });
+}
 
 export interface SuspenseProps {
   fallback?: unknown;
@@ -47,6 +66,9 @@ export function Suspense(props: SuspenseProps): unknown {
     return html(range(typeof out === "string" ? out : withTimeout(render, out, true)));
   }
   const unit = createUnit(frame.unit);
+  const otherwise = branches(
+    () => unit.merged !== undefined || unit.state === PLACING || unit.state === FLUSHED,
+  );
   const inner: Frame = { ...frame, unit, streamed: true };
   let out: Html;
   try {
@@ -61,7 +83,15 @@ export function Suspense(props: SuspenseProps): unknown {
     return new SSRHtml(range(out) as string);
   }
   const name = streamBoundary(render, unit, withTimeout(render, out, true));
-  return html(range(wrap(`<?start name="${name}">`, content(props.fallback), "<?end>")));
+  return html(
+    range(
+      wrap(
+        `<?start name="${name}">`,
+        otherwise(frame, () => content(props.fallback)),
+        "<?end>",
+      ),
+    ),
+  );
 }
 
 export interface ErrorBoundaryProps {
@@ -106,7 +136,8 @@ function caught(error: unknown, frame: Frame): unknown {
 export function ErrorBoundary(props: ErrorBoundaryProps): unknown {
   // The fallback may render once the children reject: in a scope of its own (`useId()`).
   const frame = scope(currentFrame());
-  const owner = getOwner();
+  let failed = false;
+  const otherwise = branches(() => !failed);
   // Inside islands the boundary is a block (the client's ErrorBoundary range): `<!--[-->` around
   // the children, `<!--[!-->` around a fallback, so the client renders that boundary afresh.
   const island = frame?.island !== undefined;
@@ -116,7 +147,8 @@ export function ErrorBoundary(props: ErrorBoundaryProps): unknown {
       error = boundaryError(error);
     }
     if (frame !== undefined) error = caught(error, frame);
-    const out = withFrame(frame, owner, () => {
+    failed = true;
+    const out = otherwise(frame, () => {
       const value = props.fallback;
       return content(typeof value === "function" ? value(error, noop) : value);
     });

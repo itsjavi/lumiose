@@ -10,12 +10,33 @@
 
 import type { SSRNode } from "../contract/server.ts";
 
+/**
+ * Starts a deferred attribute's placeholder (./later.ts, ./attrs.ts), before the render's random
+ * prefix. It holds `"` and `<!`, which every serialization and escape the renderer applies changes
+ * (attribute values and JSON escape `"`, text and JSON scripts escape `<`, raw text `<!`): a copy
+ * of rendered HTML in an attribute, a text, a script or an island's props cannot be resolved
+ * there, out of an attribute position.
+ */
+export const LATER_START = '\uE000"<!';
+/** Ends a placeholder, after the prefix and the attribute's index. */
+export const LATER_END = "\uE001";
+const LATER = /\uE000"<![0-9a-f]{16}:\d+\uE001/;
+
 /** Already-escaped HTML (the contract's `SSRNode`). */
 export class SSRHtml implements SSRNode {
   readonly t: string;
 
   constructor(value: string) {
     this.t = value;
+  }
+
+  // JSON.stringify(children) can put this HTML in an attribute, script or island record.
+  // Never send a placeholder there, or force a read before the remaining siblings render.
+  toJSON(): { t: string } {
+    if (LATER.test(this.t)) {
+      throw new TypeError("Cannot serialize rendered HTML with pending deferred attributes.");
+    }
+    return { t: this.t };
   }
 }
 

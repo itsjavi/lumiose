@@ -184,19 +184,39 @@ function render(field: HTMLElement): void {
   }
 }
 
-/** An earlier wrapper or a pending control can leave the server's for unresolved. */
+/** A fallback can already have a control while more parts are still to come. */
+function streaming(field: HTMLElement): boolean {
+  // Native partial updates use processing instructions, the swap script uses comments.
+  const ranges = document.createTreeWalker(field, 192);
+  for (let node; (node = ranges.nextNode());) {
+    if (
+      (node as ProcessingInstruction).target === "start" ||
+      (node as Comment).data.startsWith("?start")
+    )
+      return true;
+  }
+  return false;
+}
+
+/** Repair a missing control or a fallback replaced with another id, even before upgrade. */
 function linkControl(field: HTMLElement): boolean {
   const hint = field.getAttribute("data-field-target");
   const label = document.getElementById(`${field.id}-label`) as HTMLLabelElement | null;
-  let target = hint ?? label?.htmlFor;
-  if (hint === "") {
+  let target =
+    hint ??
+    label?.htmlFor ??
+    errors(field)
+      .find((error) => error.hasAttribute("for"))
+      ?.getAttribute("for");
+  const missing = target && fieldOf(document.getElementById(target)) !== field;
+  if (hint === "" || missing) {
     // An async control can arrive after this script. A group has no single target.
     const first = controls(field)[0];
     if (!first) return false;
     const group = first.closest("fieldset[role=group], fieldset[role=radiogroup]");
     target = group && fieldOf(group) === field ? "" : focusTarget(first).id;
   }
-  if (hint !== null) {
+  if (hint !== null || missing) {
     if (target) label?.setAttribute("for", target);
     else label?.removeAttribute("for");
     for (const error of errors(field)) {
@@ -443,7 +463,7 @@ on("reset", (event) => {
 class FieldElement extends HTMLElement {
   #observer = new MutationObserver((records) => {
     if (records.some((record) => record.type === "childList")) {
-      if (linkControl(this)) this.#watch(false);
+      this.#watch();
     }
     // Disabled controls are barred from validation, including by an ancestor fieldset.
     if (
@@ -459,7 +479,7 @@ class FieldElement extends HTMLElement {
   /** Read the server state before the first edit, even one during mounting. */
   meet(): void {
     if (server.has(this)) return;
-    this.#watch(!linkControl(this));
+    this.#watch();
     server.set(
       this,
       errors(this).some((error) => !error.hidden && matchOf(this, error) !== "always"),
@@ -467,10 +487,10 @@ class FieldElement extends HTMLElement {
     render(this);
   }
 
-  #watch(pending: boolean): void {
+  #watch(): void {
     this.#observer.observe(this, {
       attributeFilter: ["disabled"],
-      childList: pending,
+      childList: !linkControl(this) || streaming(this),
       subtree: true,
     });
   }
@@ -478,7 +498,7 @@ class FieldElement extends HTMLElement {
   connectedCallback(): void {
     this.addEventListener("focusout", onFocusOut, true);
     this.addEventListener("validitychange", onValidityChange, true);
-    if (server.has(this)) this.#watch(!linkControl(this));
+    if (server.has(this)) this.#watch();
     for (let parent = this.parentElement; parent; parent = parent.parentElement) {
       if (parent.localName === "fieldset")
         this.#observer.observe(parent, { attributeFilter: ["disabled"] });

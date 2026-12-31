@@ -8,6 +8,7 @@ import checkboxScript from "../checkbox/checkbox.script.ts?client";
 import {
   describedBy,
   labelledBy,
+  onceRendered,
   useField,
   useFieldControl,
   useFormValues,
@@ -124,7 +125,8 @@ export function RadioGroup({
         disabled={rest.disabled || field?.disabled() || undefined}
         // In a field the Label names the group: its `for` has no single radio to point at.
         aria-labelledby={
-          rest["aria-labelledby"] ?? (rest["aria-label"] ? undefined : labelledBy(field))
+          rest["aria-labelledby"] ??
+          (rest["aria-label"] ? undefined : onceRendered(() => labelledBy(field)))
         }
         aria-describedby={describedBy(field, rest["aria-describedby"])}
         aria-invalid={rest["aria-invalid"] ?? (field?.invalid() ? "true" : undefined)}

@@ -8,6 +8,7 @@ import { CheckboxGroupContext } from "../checkbox/context.ts";
 import {
   describedBy,
   labelledBy,
+  onceRendered,
   useField,
   useFieldControl,
   useFormValues,
@@ -103,7 +104,8 @@ export function CheckboxGroup({
         role="group"
         disabled={rest.disabled || field?.disabled() || undefined}
         aria-labelledby={
-          rest["aria-labelledby"] ?? (rest["aria-label"] ? undefined : labelledBy(field))
+          rest["aria-labelledby"] ??
+          (rest["aria-label"] ? undefined : onceRendered(() => labelledBy(field)))
         }
         aria-describedby={describedBy(field, rest["aria-describedby"])}
         aria-invalid={rest["aria-invalid"] ?? (field?.invalid() ? "true" : undefined)}
