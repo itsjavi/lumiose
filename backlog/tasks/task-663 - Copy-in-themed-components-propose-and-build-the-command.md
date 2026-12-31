@@ -1,12 +1,13 @@
 ---
 id: TASK-663
 title: 'Copy-in themed components: propose and build the command'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-30T23:36:19Z'
-updated_date: '2026-12-31T00:20:28Z'
+updated_date: '2026-12-31T01:01:46Z'
 field_updated_at:
-  content: '2026-12-31T00:20:28.269Z'
+  status: '2026-12-31T00:46:52.739Z'
+  content: '2026-12-31T01:01:46.937Z'
 labels:
   - ui
   - dx
@@ -17,6 +18,7 @@ documentation:
   - doc-13
   - doc-14
   - doc-16
+  - doc-17
 decisions:
   - decision-93
   - decision-62
@@ -26,6 +28,9 @@ ordinal: 655000
 workflow_history:
   - at: '2026-12-30T23:36:21Z'
     status: To Do
+  - at: '2026-12-31T00:46:52Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -43,6 +48,24 @@ decision-93: primitives stay headless, and the opt-in default theme ships as the
 - [ ] #5 The UI docs, the examples and `create-lumiose --ui` use the themed components
 - [ ] #6 `npx shadcn add https://lumiose.dev/r/<component>.json` installs a themed component into a Lumiose app, from a registry that apps/web serves on lumiose.dev
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Study the theme CSS, the CLI, config, apps/web routes and the shadcn registry schema; spike shadcn add against a local item in .local/; write the proposal as one backlog doc; summarise it in the notes.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-31: Proposal written as doc-17 (backlog/docs/proposals). Nothing is built; it waits for the user's approval (AC 1). Summary:
+- A themed component is a .tsx + .css pair in packages/ui/themed/ (flat, the same as the app's src/components/ui/). It keeps the headless namespace and replaces only the parts that take a theme class or a variant (`export const Tabs = { ...Base, Root }`), with class={["lu-tabs", className]}. It imports ./tokens.css and its own CSS. Typed `variant`/`size`/`shape`/`orientation` render the existing data-* attributes. Button-like parts (Dialog.Trigger/Close, …) render as themed buttons.
+- themes/default.css is generated from themed/*.css, committed and checked (theme:check). The shared item rules are split per component (Q6).
+- One registry-item format (shadcn schema): the package ships registry/*.json for `lumiose ui add` (offline, version-matched); apps/web serves the same items at /r/<name>.json and /r/registry.json as prerendered endpoints.
+- `lumiose ui add` writes components.json (aliases `#/components/ui`) and package.json "imports": { "#/*": "./src/*" } the first time, never prompts, keeps files that differ (exit 1 for requested items), and has --all, --dir, --overwrite and --dry-run. `lumiose ui diff` comes later.
+- Spike (.local, shadcn 4.24.1, published @lumiose/ui 0.3.0 and lumiose 0.9.1): `shadcn init` needs Tailwind, so it cannot be used. With a hand-written components.json and either tsconfig paths or package.json `#/` imports, `shadcn add <url>` installed the wrapper, its CSS and tokens.css. The app passed `lumiose check` and built, with per-page theme CSS. shadcn removes the comment before the first import. Namespaced `@lumiose/<name>` and URL registryDependencies worked.
+- Open questions Q1 to Q11 are in doc-17 section 9.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
