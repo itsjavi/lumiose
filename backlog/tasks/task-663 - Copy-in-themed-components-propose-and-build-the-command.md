@@ -4,10 +4,10 @@ title: 'Copy-in themed components: propose and build the command'
 status: In Progress
 assignee: []
 created_date: '2026-12-30T23:36:19Z'
-updated_date: '2026-12-31T01:01:46Z'
+updated_date: '2026-12-31T11:43:17Z'
 field_updated_at:
   status: '2026-12-31T00:46:52.739Z'
-  content: '2026-12-31T01:01:46.937Z'
+  content: '2026-12-31T11:43:17.000Z'
 labels:
   - ui
   - dx
@@ -22,6 +22,7 @@ documentation:
 decisions:
   - decision-93
   - decision-62
+  - decision-106
 priority: high
 type: feature
 ordinal: 655000
@@ -31,6 +32,8 @@ workflow_history:
   - at: '2026-12-31T00:46:52Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-31T11:43:10Z'
+    checked: {ac: [1]}
 ---
 
 ## Description
@@ -41,7 +44,7 @@ decision-93: primitives stay headless, and the opt-in default theme ships as the
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A proposal for the command's name, the file layout, what it copies (wrappers, CSS) and how copied code takes theme fixes is approved on this task
+- [x] #1 A proposal for the command's name, the file layout, what it copies (wrappers, CSS) and how copied code takes theme fixes is approved on this task
 - [ ] #2 Themed wrappers exist for every component the default theme styles
 - [ ] #3 Themed components take a typed `variant`, and authors never write `data-variant`
 - [ ] #4 TASK-545 is answered by the approved design
@@ -65,6 +68,8 @@ Study the theme CSS, the CLI, config, apps/web routes and the shadcn registry sc
 - `lumiose ui add` writes components.json (aliases `#/components/ui`) and package.json "imports": { "#/*": "./src/*" } the first time, never prompts, keeps files that differ (exit 1 for requested items), and has --all, --dir, --overwrite and --dry-run. `lumiose ui diff` comes later.
 - Spike (.local, shadcn 4.24.1, published @lumiose/ui 0.3.0 and lumiose 0.9.1): `shadcn init` needs Tailwind, so it cannot be used. With a hand-written components.json and either tsconfig paths or package.json `#/` imports, `shadcn add <url>` installed the wrapper, its CSS and tokens.css. The app passed `lumiose check` and built, with per-page theme CSS. shadcn removes the comment before the first import. Namespaced `@lumiose/<name>` and URL registryDependencies worked.
 - Open questions Q1 to Q11 are in doc-17 section 9.
+
+AC #1: the proposal (doc-17) is approved with the changes in Q3: one app-level ui.css instead of per-wrapper CSS imports, a shared items.css, and registry snapshots per release. doc-17 still shows the per-wrapper imports; the implementation updates it.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -105,4 +110,26 @@ Asked 2026-12-31T00:20:26Z
 Answered 2026-12-31T00:20:27Z
 
 > User, 2026-12-31: yes, that is the goal. Lumiose serves its own registry on lumiose.dev (from apps/web), and `npx shadcn add https://lumiose.dev/r/{component}.json` installs a themed component, as `lumiose ui add` does.
+
+### Q3
+
+Asked 2026-12-31T11:43:07Z
+
+> doc-17's open questions (Q1 to Q11)
+
+Answered 2026-12-31T11:43:08Z
+
+> User, 2026-12-31, on doc-17's open questions:
+> 1. Wrapper shape: keep the headless namespace, replacing only the themed parts (`export const Tabs = { ...Base, Root }`).
+>    Theme CSS loading (follow-up to Q1): the copied wrappers import no CSS. `lumiose ui add` keeps one `src/components/ui/ui.css` that `@import`s `tokens.css` and each added component's CSS; the app imports it once in the root layout, after `@lumiose/ui/styles.css`. (The library never imports CSS; the themed files are app code once copied.)
+> 2. Setup remembered in `components.json` (`aliases.ui` holds the dir).
+> 3. Alias: `lumiose ui add` adds `"imports": { "#/*": "./src/*" }` to package.json; docs write `import { Dialog } from "#/components/ui/dialog.tsx";`.
+> 4. Variants: omitting `variant` gives the plain look (no `"default"` value); `size`, `shape`, `orientation`, `align`, `selected` named after the attribute they render; circular progress is `variant="circle"`.
+> 5. Standalone trigger and close parts render as themed buttons and take Button's typed `variant`.
+> 6. Shared item rules (Menu, Combobox, Select, Command, InlineAutocomplete): a second shared file, `items.css`, next to `tokens.css`.
+> 7. Registry versioning: a snapshot written at each @lumiose/ui release (the site serves the latest released items).
+> 8. Docs: the themed example first, then a Headless section.
+> 9. `create-lumiose --ui`: writes components.json and `#/*`, adds `button` and `card`, imports `ui.css` in the layout and uses them on the home page; no `themes/default.css` import.
+> 10. Pattern APIs as proposed in doc-17 section 6.
+> 11. Listing `@lumiose` in shadcn's public registry directory: later, after the lumiose.dev registry is live.
 <!-- SECTION:QUESTIONS:END -->
