@@ -22,6 +22,7 @@
 //   them, and they place it where anchor positioning is missing.
 //
 // It must not import `lumiose`: server-rendered pages load it without the runtime.
+import type { RevealEvent } from "../field/reveal.ts";
 
 const enabled = (tab: HTMLElement) => tab.getAttribute("aria-disabled") !== "true";
 
@@ -66,6 +67,7 @@ export class LuTabs extends HTMLElement {
   connectedCallback() {
     this.addEventListener("keydown", this.#onKeyDown);
     this.addEventListener("click", this.#onClick);
+    this.addEventListener("lu-field-reveal", this.#onReveal);
     this.addEventListener("focusin", this.#onFocusIn);
     // Server HTML may select a disabled tab or leave the tab stop elsewhere: fix it once the
     // element's content is parsed.
@@ -77,6 +79,7 @@ export class LuTabs extends HTMLElement {
   disconnectedCallback() {
     this.removeEventListener("keydown", this.#onKeyDown);
     this.removeEventListener("click", this.#onClick);
+    this.removeEventListener("lu-field-reveal", this.#onReveal);
     this.removeEventListener("focusin", this.#onFocusIn);
     this.#resize?.disconnect();
     this.#mutation?.disconnect();
@@ -212,6 +215,14 @@ export class LuTabs extends HTMLElement {
     const tab = (event.target as Element).closest?.<HTMLElement>("[role=tab]");
     return tab && tab.closest("lu-tabs") === this && this.tabs.includes(tab) ? tab : undefined;
   }
+
+  #onReveal = (event: RevealEvent) => {
+    const target = event.target as Node;
+    const tab = this.tabs.find((item) => this.#panelOf(item)?.contains(target));
+    if (tab && tab.getAttribute("aria-selected") !== "true") {
+      event.registerPanel?.(this, () => this.#select(tab, true));
+    }
+  };
 
   #onClick = (event: MouseEvent) => {
     const tab = this.#tabOf(event);

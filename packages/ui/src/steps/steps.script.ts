@@ -9,6 +9,7 @@
 // navigation across enabled triggers and links.
 //
 // It must not import `lumiose`: server-rendered pages load it without the runtime.
+import type { RevealEvent } from "../field/reveal.ts";
 import { stepsLabels } from "../locale/labels.ts";
 
 const TAG = "lu-steps";
@@ -96,6 +97,7 @@ export class StepsElement extends HTMLElement {
   static observedAttributes = ["step", "count", "linear", "orientation", "lang"];
 
   #step = 0;
+  #panelSteps = new WeakMap<HTMLElement, number>();
   #settled = false;
   #syncing = false;
   #observer: MutationObserver | null = null;
@@ -199,6 +201,7 @@ export class StepsElement extends HTMLElement {
 
   connectedCallback(): void {
     this.addEventListener("click", this.#onClick);
+    this.addEventListener("lu-field-reveal", this.#onReveal);
     this.addEventListener("keydown", this.#onKeyDown);
     if (this.childNodes.length > 0) {
       this.#settle();
@@ -219,6 +222,7 @@ export class StepsElement extends HTMLElement {
 
   disconnectedCallback(): void {
     this.removeEventListener("click", this.#onClick);
+    this.removeEventListener("lu-field-reveal", this.#onReveal);
     this.removeEventListener("keydown", this.#onKeyDown);
     this.#observer?.disconnect();
     this.#observer = null;
@@ -402,10 +406,12 @@ export class StepsElement extends HTMLElement {
         const state: StepsItemState =
           idx < current ? "complete" : idx === current ? "current" : "incomplete";
         applyStateAttrs(content, state);
+        this.#panelSteps.set(content, idx);
         content.hidden = idx !== current;
       }
 
       for (const done of this.#own<HTMLElement>("[data-completed-content]")) {
+        this.#panelSteps.set(done, total);
         done.hidden = !completed;
       }
 
@@ -434,6 +440,18 @@ export class StepsElement extends HTMLElement {
       this.#syncing = false;
     }
   }
+
+  #onReveal = (event: RevealEvent) => {
+    for (const node of event.composedPath()) {
+      if (node === this) break;
+      if (!(node instanceof HTMLElement)) continue;
+      const index = this.#panelSteps.get(node);
+      if (index === undefined) continue;
+      // Like next(), validation can move past a linear trigger to reach a required field.
+      if (index !== this.step) event.registerPanel?.(this, () => this.goTo(index));
+      return;
+    }
+  };
 
   #onClick = (event: MouseEvent): void => {
     if (event.defaultPrevented || event.button !== 0 || !(event.target instanceof Element)) return;

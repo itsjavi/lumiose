@@ -219,6 +219,11 @@ readers, and paints `attr(data-step)` on empty `Steps.Indicator` slots.
 - **Activation:** `Enter` or `Space` activates a focused `Steps.Trigger`; `Enter` follows a focused
   `Steps.Link`. Moving focus never activates a step automatically.
 
+On submit, [Field](field.md) moves to the step containing the first invalid control
+before focusing it. This updates `bind:step` and can move forward even with `linear`,
+so a required control in a later step can be reached. For a wizard that validates one
+step at a time or works without JavaScript, use a separate form for each step.
+
 ## Without JavaScript
 
 Before `<lu-steps>` upgrades (or with JavaScript disabled), the active `Steps.Content` panel is

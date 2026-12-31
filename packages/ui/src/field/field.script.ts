@@ -27,6 +27,7 @@
 //   descriptions.
 //
 // It must not import `lumiose`: server-rendered pages load it without the runtime.
+import { reveal } from "./reveal.ts";
 
 // A form's controls and descendants, read through the prototypes: a control named `elements` or
 // `querySelectorAll` shadows the form's own member (DOM clobbering, TASK-473 L9).
@@ -330,26 +331,28 @@ const firstInvalid = (form: HTMLFormElement) =>
     (element) => element.willValidate && !element.validity.valid,
   );
 
+function focusInvalid(control: Control): void {
+  const target = focusTarget(control);
+  reveal(target);
+  if (document.activeElement !== target) target.focus();
+}
+
 // `invalid` does not bubble: a capturing listener sees it.
 on("invalid", (event) => {
   const control = event.target as Control;
   const form = control.form;
   if (!form || attempt !== form) return;
   const field = fieldOf(control);
-  if (!field || errors(field).length === 0) {
-    // A later control without a field: no bubble while focus goes to the first, a field's.
-    const first = firstInvalid(form);
-    if (first && first !== control && handled(first)) event.preventDefault();
-    return;
+  if (field && errors(field).length) {
+    meet(field);
+    shown.add(field);
+    render(field);
   }
-  meet(field);
-  shown.add(field);
-  render(field);
-  if (!shows(field, control)) {
-    // No Error part for this problem: the browser's bubble shows it, unless an earlier control's
-    // field shows its own and takes focus.
+  if (!field || !shows(field, control)) {
+    // Let the browser focus and show its bubble, unless an earlier field takes focus.
     const first = firstInvalid(form);
-    if (first && first !== control && handled(first)) event.preventDefault();
+    if (first === control) reveal(focusTarget(control));
+    else if (first && handled(first)) event.preventDefault();
     return;
   }
   // The field shows the problem: no bubble from the browser.
@@ -359,9 +362,7 @@ on("invalid", (event) => {
   queueMicrotask(() => {
     focusing = false;
     const first = firstInvalid(form);
-    if (first && handled(first) && document.activeElement !== focusTarget(first)) {
-      focusTarget(first).focus();
-    }
+    if (first && handled(first)) focusInvalid(first);
   });
 });
 
@@ -375,7 +376,7 @@ function focusFirst(fields: Iterable<HTMLElement>): void {
     .toSorted((a, b) =>
       a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
     )[0];
-  if (first) focusTarget(first).focus();
+  if (first) focusInvalid(first);
 }
 
 on("focusout", (event) => {
@@ -500,7 +501,3 @@ function meetAll() {
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", meetAll, { once: true });
 } else queueMicrotask(meetAll);
-
-// A module, so it runs once per page whoever imports it.
-// oxlint-disable-next-line unicorn/require-module-specifiers
-export {};

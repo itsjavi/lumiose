@@ -16,6 +16,7 @@
 // the starting style. Closing keeps the content visible only as long as a stylesheet
 // transitions `::details-content`'s `content-visibility` (`allow-discrete`), as the theme does.
 // It must not import `lumiose`: server-rendered pages load it without the runtime.
+import type { RevealEvent } from "../field/reveal.ts";
 import { afterAnimations } from "../animation/animation.ts";
 
 /** The pending end of a panel's animation: a newer change replaces it. */
@@ -89,6 +90,15 @@ let watching = false;
 export function watchPanels(): void {
   if (watching) return;
   watching = true;
+  document.addEventListener("lu-field-reveal", (event: RevealEvent) => {
+    for (const details of event.composedPath()) {
+      if (!(details instanceof HTMLDetailsElement) || details.open) continue;
+      if (!panelOf(details)?.contains(event.target as Node)) continue;
+      event.registerPanel?.(details, () => {
+        details.open = true;
+      });
+    }
+  });
   new MutationObserver((records) => {
     for (const record of records) {
       const details = record.target;
