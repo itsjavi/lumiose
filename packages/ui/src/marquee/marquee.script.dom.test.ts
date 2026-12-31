@@ -695,8 +695,9 @@ describe("<lu-marquee>", () => {
     it("never seeks past the iteration, and leaves a running strip alone", async () => {
       const edge = await setup({ linkRect: rect(-30, 0, 100, 40), timing: { progress: 0.01 } });
       focus(edge.link);
-      // Would need progress < 0: stays at this iteration's start.
-      expect(edge.animations[0]!.currentTime).toBe(36000);
+      // Would need progress < 0: stays 1 ms after this iteration's start, which WebKit would
+      // otherwise round back to the previous iteration's end.
+      expect(edge.animations[0]!.currentTime).toBe(36001);
 
       const running = await setup({ linkRect: rect(-330, 0, 100, 40) });
       running.el.pauseOnInteraction = false;

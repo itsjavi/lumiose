@@ -830,8 +830,12 @@ export class MarqueeElement extends HTMLElement {
       timing.direction === "reverse" ||
       (timing.direction === "alternate" && iteration % 2 === 1) ||
       (timing.direction === "alternate-reverse" && iteration % 2 === 0);
-    // Stay inside this iteration: its end is the next one's start, the other end of the loop.
-    const local = Math.min((reverse ? 1 - nextProgress : nextProgress) * duration, duration - 1);
+    // Stay inside this iteration, 1 ms clear of both ends: its end is the next one's start, the
+    // other end of the loop, and WebKit rounds a time on its start back to the previous end.
+    const local = Math.min(
+      Math.max((reverse ? 1 - nextProgress : nextProgress) * duration, 1),
+      duration - 1,
+    );
     const delay = Number(timing.delay) || 0;
     const time = delay + iteration * duration + local;
     for (const animation of animations) animation.currentTime = time;
