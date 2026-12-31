@@ -18543,7 +18543,8 @@ that references `@AGENTS.md`, the `lumiose` skill (`.claude/skills/lumiose/SKILL
 `*.stsx linguist-language=TSX` line in `.gitattributes`, and a `tsconfig.json` that extends
 `.lumiose/tsconfig.generated.json` when the project has none (an existing one is left alone).
 When `package.json` depends on `@lumiose/ui`, the Lumiose section gets a UI part (its docs, the
-`ui_components` tool, composing parts, `bind:`, styling and the accessibility rules) and the
+`ui_components` tool, composing parts, the island boundary, the CSS import, the theme's classes
+and the accessibility rules) and the
 `lumiose-ui` skill (`.claude/skills/lumiose-ui/SKILL.md`) is written too; once the dependency is
 gone, the next run drops the UI part. Re-running it updates only those parts. The Markdown it
 writes is already formatted as oxfmt formats it, so running oxfmt over the project does not make
