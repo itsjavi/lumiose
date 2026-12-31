@@ -1,13 +1,13 @@
 ---
 id: TASK-654
 title: 'lumiose-ui skill and AGENTS section: cover the mistakes agents make'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-30T23:35:57Z'
-updated_date: '2026-12-31T00:30:35Z'
+updated_date: '2026-12-31T00:36:10Z'
 field_updated_at:
-  status: '2026-12-31T00:19:13.404Z'
-  content: '2026-12-31T00:30:35.384Z'
+  status: '2026-12-31T00:36:10.009Z'
+  content: '2026-12-31T00:36:10.009Z'
 labels:
   - ui
   - agents
@@ -31,6 +31,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T00:22:37Z'
     checked: {ac: [1, 2, 3, 4, 5]}
+  - at: '2026-12-31T00:36:10Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -73,3 +76,9 @@ Done in a367bb34 (packages/cli/src/agents/index.ts, tests in agents.test.ts, CLI
 
 Integrated on main (91235222). Stays In Progress until TASK-651 lands and README's Ids section matches the skill's id rule (AC #4).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+On main (91235222, plus a wording fix after TASK-651): the lumiose-ui skill's description triggers for forms, fields, inputs, sliders, toolbars, steps, pagination, virtual lists, the CSS setup, lu- classes and the "parts must be inside" error. It shows a failing and a working island-boundary pair (checked with a throwaway render test), covers the one-import CSS setup, theme classes via theming.md's table, the class-only patterns, Field and Form wiring and refill, points at each page's Without JavaScript section instead of a blanket claim, describes the MCP index and named calls (TASK-653), and its id rule matches README's Ids section after TASK-651. Skill 4,982 → 7,313 chars; AGENTS section unchanged in size. Checked: agents and create tests (36), docs tests, and pnpm check on main.
+<!-- SECTION:FINAL_SUMMARY:END -->
