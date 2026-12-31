@@ -10,7 +10,9 @@
   },
   "files": [
     "dist",
-    "docs"
+    "docs",
+    "themed",
+    "registry.json"
   ],
   "type": "module",
   "sideEffects": [
@@ -227,6 +229,8 @@
     "size": "node scripts/size.ts",
     "docs:gen": "node scripts/gen-llms.ts",
     "docs:check": "node scripts/gen-llms.ts --check",
+    "theme:gen": "node scripts/theme.ts",
+    "theme:check": "node scripts/theme.ts --check",
     "build": "node scripts/build.ts",
     "prepack": "pnpm run build"
   },

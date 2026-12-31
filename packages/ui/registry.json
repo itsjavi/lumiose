@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "lumiose",
+  "homepage": "https://lumiose.dev/ui/themed-components/",
+  "items": [
+    {
+      "name": "tokens",
+      "type": "registry:ui",
+      "title": "Tokens",
+      "description": "The default theme's shared tokens: the palette, the page colours, the icons and the item geometry.",
+      "files": [{ "path": "themed/tokens.css", "type": "registry:ui" }]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "A native button with the default theme and a typed variant.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        { "path": "themed/button.tsx", "type": "registry:ui" },
+        { "path": "themed/button.css", "type": "registry:ui" }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A surface with a header, content and a footer.",
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        { "path": "themed/card.tsx", "type": "registry:ui" },
+        { "path": "themed/card.css", "type": "registry:ui" }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "An inline status label with a typed variant.",
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        { "path": "themed/badge.tsx", "type": "registry:ui" },
+        { "path": "themed/badge.css", "type": "registry:ui" }
+      ]
+    }
+  ]
+}

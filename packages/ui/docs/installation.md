@@ -32,6 +32,10 @@ They sit in cascade layers, so your own CSS overrides them without specificity g
 ([Theming](theming.md#cascade-layers)). The default theme also paints the page in its colours, light
 or dark, so the app needs no page background of its own.
 
+For the theme's look without writing its classes, add [themed components](themed-components.md)
+instead: `lumiose ui add button card` copies them into `src/components/ui/`, and the layout
+imports their `ui.css` in place of `themes/default.css`.
+
 `lumiose check` warns with [LUM3022](https://lumiose.dev/docs/errors/LUM3022/) when a
 page renders UI components without structural CSS. The theme alone leaves popups and
 panels without their positioning and hiding rules.
@@ -78,5 +82,6 @@ props, keyboard contract and what works without JavaScript.
 ## Related
 
 - [UI components](README.md): the approach and the components.
+- [Themed components](themed-components.md): the default theme's components, copied into your app.
 - [Theming](theming.md): the default theme's classes and `--lu-` properties, and your own CSS.
 - [Getting started](https://lumiose.dev/docs/getting-started/): a new Lumiose app.

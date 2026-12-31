@@ -14,6 +14,7 @@ import { lintCommand } from "./lint/index.ts";
 import { EXIT_FAILURE, EXIT_OK, formatEnvelope, type OutputFormat } from "./output.ts";
 import { routesCommand, typegenCommand } from "./routes.ts";
 import { suggest } from "./suggest.ts";
+import { uiAddCommand, uiListCommand } from "./ui/index.ts";
 
 export { suggest } from "./suggest.ts";
 
@@ -33,6 +34,10 @@ const OPTIONS = {
   mcp: { type: "boolean" },
   port: { type: "string" },
   host: { type: "string" },
+  all: { type: "boolean" },
+  dir: { type: "string" },
+  overwrite: { type: "boolean" },
+  "dry-run": { type: "boolean" },
   help: { type: "boolean", short: "h" },
   version: { type: "boolean", short: "v" },
 } as const;
@@ -61,6 +66,20 @@ const OPTION_HELP: Record<OptionName, { flag: string; description: string }> = {
   },
   port: { flag: "--port <n>", description: "Port (dev: 5173 or the next free one; preview: 4173)" },
   host: { flag: "--host <addr>", description: "Listen on this address (0.0.0.0: all addresses)" },
+  all: { flag: "--all", description: "ui add: every themed component" },
+  dir: {
+    flag: "--dir <dir>",
+    description:
+      "ui: where the themed files go, below src/ (default: components.json, else src/components/ui)",
+  },
+  overwrite: {
+    flag: "--overwrite",
+    description: "ui add: replace the named components' files that differ from the package's copy",
+  },
+  "dry-run": {
+    flag: "--dry-run",
+    description: "ui add: print what would be written, write nothing",
+  },
   help: { flag: "-h, --help", description: "Show help" },
   version: { flag: "-v, --version", description: "Show the version" },
 };
@@ -257,6 +276,65 @@ const COMMANDS: readonly Command[] = [
         });
       }
       return agentsCommand({ root, format, mcp: values.mcp === true, ...out(io) });
+    },
+  },
+  {
+    name: "ui",
+    args: "<add|list> [names...]",
+    summary:
+      "Copy @lumiose/ui's themed components into the app (ui add button card), or list them (ui list)",
+    options: ["all", "dir", "overwrite", "dry-run"],
+    positionals: { min: 1, max: Infinity },
+    exitCodes:
+      "0 written, unchanged or listed, 1 a file of a named component was kept or a name is unknown, 2 misuse or the tool failed",
+    examples: [
+      "lumiose ui add button card",
+      "lumiose ui add --all --dry-run",
+      "lumiose ui add button --overwrite",
+      "lumiose ui add badge --dir src/ui",
+      "lumiose ui list --format json",
+    ],
+    run({ root, format, values, args, io }) {
+      const [subcommand, ...names] = args;
+      const ui = BY_NAME.get("ui");
+      const dir = values.dir === undefined ? {} : { dir: values.dir };
+      if (subcommand === "list") {
+        const extra = (["all", "overwrite", "dry-run"] as const).find((name) => values[name]);
+        if (extra !== undefined) {
+          throw new UsageError(`--${extra} does not apply to ui list (only to ui add).`, ui);
+        }
+        if (names.length > 0) throw new UsageError(`Unexpected argument "${names[0]}".`, ui);
+        return uiListCommand({ root, format, ...dir, ...out(io) });
+      }
+      if (subcommand !== "add") {
+        const suggestions = suggest(subcommand!, ["add", "list"]);
+        throw new UsageError(`Unknown ui subcommand "${subcommand}".`, ui, {
+          help:
+            suggestions.length > 0
+              ? `Did you mean "lumiose ui ${suggestions[0]}"?`
+              : 'The subcommands are "lumiose ui add" and "lumiose ui list".',
+          ...(suggestions.length > 0 ? { suggestions } : {}),
+        });
+      }
+      if (values.all && names.length > 0) {
+        throw new UsageError("Pass component names or --all, not both.", ui);
+      }
+      if (!values.all && names.length === 0) {
+        throw new UsageError(
+          "Missing the components to add: lumiose ui add <names...>, or --all.",
+          ui,
+        );
+      }
+      return uiAddCommand({
+        root,
+        format,
+        names,
+        all: values.all === true,
+        overwrite: values.overwrite === true,
+        dryRun: values["dry-run"] === true,
+        ...dir,
+        ...out(io),
+      });
     },
   },
 ];

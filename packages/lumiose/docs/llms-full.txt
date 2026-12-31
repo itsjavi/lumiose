@@ -18172,6 +18172,10 @@ is a usage error (exit 2).
 | `--mcp`                 | `boolean`       | `false`         | `agents init`. Also register `lumiose mcp` for Claude Code and Codex.                  |
 | `--port <n>`            | `number`        | —               | `dev`, `preview`. Port; `0` picks a free one. Each command has its own default.        |
 | `--host <addr>`         | `string`        | `localhost`     | `dev`, `preview`. Listen address (`0.0.0.0`: all addresses).                           |
+| `--all`                 | `boolean`       | `false`         | `ui add`. Every themed component.                                                      |
+| `--dir <dir>`           | `string`        | see `ui add`    | `ui add`, `ui list`. Where the themed components go, below `src/`.                     |
+| `--overwrite`           | `boolean`       | `false`         | `ui add`. Replace the named components' files that differ from the package's copy.     |
+| `--dry-run`             | `boolean`       | `false`         | `ui add`. Print what would be written, write nothing.                                  |
 
 ## lumiose dev
 
@@ -18585,6 +18589,75 @@ lumiose agents init --format json   # { files: [{ file, action: "created" | "upd
 | `--root <dir>`, `--cwd` | `string`        | `.`     | Project root.                                                                               |
 | `--format <format>`     | `human \| json` | `human` | Output format.                                                                              |
 | `-h, --help`            | `boolean`       | `false` | Usage, options, exit codes and examples.                                                    |
+
+## lumiose ui add
+
+Copies `@lumiose/ui`'s themed components into the app: each one's `.tsx` and `.css` file, the
+items they need (every one needs the shared `tokens.css`), and an `@import` for each component's
+CSS in `ui.css`, which the root layout imports once. It reads the items from the installed
+`@lumiose/ui` (its `registry.json` and `themed/` folder), so it works offline and the copies match
+that version; it stops with exit 2 when `@lumiose/ui` is not installed. The first run writes
+`components.json` (`aliases.ui`, in the format the shadcn CLI reads) and adds
+`"imports": { "#/*": "./src/*" }` to `package.json`; it stops with exit 2 if `#/*` maps elsewhere.
+It never prompts: a missing file is written, an identical one is left alone, and one that differs
+is kept and reported. A kept file of a named component exits 1; a kept file of an item they need,
+such as an edited `tokens.css`, is a note. After writing, it prints the import to add to the root
+layout (`src/routes/layout.*`) unless it is already there; it never edits the layout. It also
+notes a layout that still imports `@lumiose/ui/themes/default.css`. An unknown name exits 1 with
+the closest names. See [Themed components](https://lumiose.dev/ui/themed-components/).
+
+```sh
+lumiose ui add <names...> [options]
+lumiose ui add --all [options]
+```
+
+```sh
+lumiose ui add button card
+lumiose ui add --all --dry-run       # what would be written; nothing is
+lumiose ui add button --overwrite    # take the package's copy of an edited file
+lumiose ui add badge --dir src/ui    # another directory, remembered in components.json
+lumiose ui add card --format json    # { dryRun, version, dir, files, setup, layout }
+```
+
+With `--format json`, `files` lists each file as `{ file, item, action, requested }`, where
+`action` is `"created"`, `"overwritten"`, `"updated"` (ui.css), `"unchanged"` or `"kept"`, and
+`requested` is false for an item that a named one needs. `setup` holds the actions on
+`components.json` and `package.json`, and `layout` is
+`{ file, imported, import, importsDefaultTheme? }`. Unknown names give
+`unknown: [{ name, suggestions }]`.
+
+| Name                    | Type            | Default             | Description                                                                                                             |
+| ----------------------- | --------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `<names...>`            | `string[]`      | —                   | The components to add, such as `button` or `card`. Required, unless `--all`.                                            |
+| `--all`                 | `boolean`       | `false`             | Every themed component.                                                                                                 |
+| `--dir <dir>`           | `string`        | `src/components/ui` | Where the files go, below `src/`. Written to `components.json`; without it, `aliases.ui` there decides.                 |
+| `--overwrite`           | `boolean`       | `false`             | Replace the named components' files that differ from the package's copy. Files of the items they need stay as they are. |
+| `--dry-run`             | `boolean`       | `false`             | Print what would be written, write nothing.                                                                             |
+| `--root <dir>`, `--cwd` | `string`        | `.`                 | Project root.                                                                                                           |
+| `--format <format>`     | `human \| json` | `human`             | Output format.                                                                                                          |
+| `-h, --help`            | `boolean`       | `false`             | Usage, options, exit codes and examples.                                                                                |
+
+## lumiose ui list
+
+Lists the themed components of the installed `@lumiose/ui`, each with its state in the app:
+`installed` (every file matches the package's copy), `modified` (a file differs), `partial` (a file
+is missing) or `missing`.
+
+```sh
+lumiose ui list [options]
+```
+
+```sh
+lumiose ui list
+lumiose ui list --format json   # { version, dir, items: [{ name, title, description, files, dependencies, status }] }
+```
+
+| Name                    | Type            | Default             | Description                                            |
+| ----------------------- | --------------- | ------------------- | ------------------------------------------------------ |
+| `--dir <dir>`           | `string`        | `src/components/ui` | The directory to look in (default: `components.json`). |
+| `--root <dir>`, `--cwd` | `string`        | `.`                 | Project root.                                          |
+| `--format <format>`     | `human \| json` | `human`             | Output format.                                         |
+| `-h, --help`            | `boolean`       | `false`             | Usage, options, exit codes and examples.               |
 
 ## lumiose mcp
 

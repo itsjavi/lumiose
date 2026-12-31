@@ -8,8 +8,8 @@ table below lists them as they land.
 
 These pages ship in the package, in `node_modules/@lumiose/ui/docs`, so they match the installed
 version, and the Lumiose site renders them with a live demo of each example at
-[lumiose.dev/ui](https://lumiose.dev/ui/). Start with [Installation](installation.md)
-and [Theming](theming.md). For coding agents, `llms.txt` indexes them and `llms-full.txt` holds them all.
+[lumiose.dev/ui](https://lumiose.dev/ui/). Start with [Installation](installation.md),
+[Themed components](themed-components.md) and [Theming](theming.md). For coding agents, `llms.txt` indexes them and `llms-full.txt` holds them all.
 Run `lumiose docs ui` for the index or `lumiose docs dialog` for one page. With the MCP server,
 call `ui_components()` for export names, summaries and topics, then
 `ui_components({ name: "Dialog" })` for its imports, parts, props, events and styling hooks.
@@ -73,6 +73,12 @@ and how to style the parts yourself.
 started: black, white and greys, square corners, no shadows and one accent colour you can set,
 light and dark. Its classes (`lu-button`, `lu-dialog`, …) and its `--lu-`
 custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the-default-theme).
+
+### Themed components
+
+`lumiose ui add button card` copies the default theme's components into your app, as
+shadcn/ui does: each puts the theme's class on the right part and takes a typed `variant`, and the
+files are yours to edit ([Themed components](themed-components.md)).
 
 ## Components
 

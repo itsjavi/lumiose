@@ -2,13 +2,16 @@
 id: doc-17
 title: 'Proposal: copy-in themed components and the lumiose.dev registry'
 created_date: '2026-12-31T01:01:27Z'
+updated_date: '2026-12-31T13:24:40Z'
 labels:
   - proposal
   - ui
 ---
-Proposal for TASK-663 (and TASK-663.1, TASK-545). Nothing here is built. Everything that
-developers write or see is a proposal until the user approves it. Section 9 lists the questions
-that need an answer.
+Proposal for TASK-663 (and TASK-663.1, TASK-545), approved on 2026-12-31 with the changes in
+TASK-663 Q3, recorded as decision-106: the copied files import no CSS (one app-level `ui.css`
+does), the shared item rules go in `items.css`, and the registry serves a snapshot per release.
+This document follows decision-106 where they differed. Phase 1 (section 8) is built; section 9
+keeps the questions with their answers.
 
 Already decided: decision-93 and TASK-663 Q1 and Q2. The primitives stay headless.
 `lumiose ui add <names>` (and `--all`) copies themed wrappers into `src/components/ui/`, with
@@ -21,14 +24,18 @@ registry on lumiose.dev installs the same files with `npx shadcn add`.
 
 - **A themed component is a small `.tsx` file plus a `.css` file.** The `.tsx` file re-exports
   the headless namespace and replaces only the parts that take a theme class or a variant. It
-  imports its CSS, so a page links only the theme CSS of the components it uses.
+  imports no CSS: `src/components/ui/ui.css`, which `lumiose ui add` keeps, imports `tokens.css`,
+  `items.css` when needed and each added component's CSS, and the root layout imports it once
+  after `@lumiose/ui/styles.css`. The app ships the theme CSS of the components it added, and
+  decides where it loads.
 - **One source in the repo:** `packages/ui/themed/`, a flat folder that looks the same as the
   app's `src/components/ui/`. A script builds `themes/default.css` from it, and a check keeps
   them in sync.
-- **One item format, three readers.** Each component is a registry item in the shadcn
-  `registry-item` format. The package ships the items, and `lumiose ui add` reads them offline
-  from the installed `@lumiose/ui`, so the copy always matches the installed version. apps/web
-  serves the same items at `https://lumiose.dev/r/<name>.json` for the shadcn CLI.
+- **One item format, three readers.** Each component is an item in shadcn's registry format. The
+  package ships `registry.json` (the index, without contents) and `themed/`, and `lumiose ui add`
+  reads them offline from the installed `@lumiose/ui`, so the copy always matches the installed
+  version. apps/web serves the items, as snapshots written at each @lumiose/ui release, at
+  `https://lumiose.dev/r/<name>.json` for the shadcn CLI.
 - **The shadcn CLI works without Tailwind once a `components.json` exists.** The spike
   (section 5) ran `npx shadcn@4.24.1 add` against hand-written items in a scaffolded Lumiose
   app. It wrote the wrapper, its CSS and the tokens file, and the app built and type-checked.
@@ -46,8 +53,6 @@ parts and props as `@lumiose/ui`'s `Tabs`, and the class lands on the right part
 ```tsx
 // src/components/ui/tabs.tsx
 import { Tabs as Base, type TabsRootProps } from "@lumiose/ui/tabs";
-import "./tokens.css";
-import "./tabs.css";
 
 function Root({ class: className, ...rest }: TabsRootProps) {
   return <Base.Root {...rest} class={["lu-tabs", className]} />;
@@ -85,8 +90,10 @@ Rules every wrapper follows:
 - **`variant` is typed and renders `data-variant`.** When `variant` is omitted, no attribute is
   rendered. A typo is a type error: `variant="danger"` failed `lumiose check` in the spike with
   TS2322.
-- **It imports `./tokens.css`, then its own CSS.** Vite loads each CSS module once, so the tokens
-  ship once per page however many wrappers import them.
+- **It imports no CSS** (decision-106): the library never imports CSS, and the copies are app
+  code. `ui.css` imports `tokens.css`, `items.css` when an added component needs it, and each
+  added component's CSS, in default.css's order; the app imports `ui.css` once in the root
+  layout, after `@lumiose/ui/styles.css`.
 - **The files are `.tsx` + `.css`, not `.stsx`.** A `.stsx` style block is scoped. It would not
   reach the elements the primitive renders without `:deep()`, and the shadcn CLI knows `.tsx`.
 - **No `cn()` helper and no `lib/utils`.** Lumiose's `class` takes arrays and objects.
@@ -109,7 +116,7 @@ plain look.
 | ButtonGroup    | `orientation` | `"horizontal"` (the default), `"vertical"`          | `data-orientation`                      |
 | Progress.Root  | `variant`     | `"circle"`                                          | the `lu-progress-circle` class instead of `lu-progress` |
 | Table.Head, Table.Cell | `align` | `"start"` (the default), `"center"`, `"end"`     | `data-align`                            |
-| Table.Row      | `selected`    | `boolean`                                           | `data-state="selected"`                 |
+| Table.Row      | `selected`    | `boolean`                                           | `data-selected` (TASK-665)              |
 
 Primitives already type these, so the wrappers add nothing for them: NumberField `icons` and
 `buttons`, Toast `type` (`data-type`), and `orientation` on Toolbar, Slider, Splitter, Steps,
@@ -139,10 +146,8 @@ already styles stay as they are: Select, Combobox, Collapsible, Tabs, Menubar an
 **Button** (the spike's file, as installed by shadcn):
 
 ```tsx
-// src/components/ui/button.tsx
+// src/components/ui/button.tsx (packages/ui/themed/button.tsx has its doc comments)
 import { Button as Base, type ButtonProps as BaseProps } from "@lumiose/ui/button";
-import "./tokens.css";
-import "./button.css";
 
 export type ButtonVariant = "primary" | "destructive";
 
@@ -173,9 +178,6 @@ import {
   type DialogTriggerProps,
 } from "@lumiose/ui/dialog";
 import type { ButtonVariant } from "./button.tsx";
-import "./tokens.css";
-import "./button.css";
-import "./dialog.css";
 
 type Themed<Props> = Props & { variant?: ButtonVariant };
 
@@ -228,13 +230,17 @@ version needs none. Pattern components (Card, Table and the others) are in secti
 ```text
 packages/ui/
   themed/                 the copy-in layer: exactly what lands in src/components/ui/
-    tokens.css            :root palette, --lu-icon-*, --lu-item-* (shared)
+    tokens.css            :root palette, page colours, --lu-icon-*, --lu-item-* (shared)
+    items.css             the shared item rules of Menu, Combobox, Select, Command and
+                          InlineAutocomplete (phase 3)
     button.tsx  button.css
     dialog.tsx  dialog.css
     card.tsx    card.css
     …
-  src/themes/default.css  generated from themed/*.css; committed, checked
-  registry/               generated items (<name>.json, registry.json); shipped, not committed
+  registry.json           the item index (shadcn's registry.json format): names, files,
+                          registryDependencies; shipped, read by lumiose ui add
+  src/themes/default.rest.css   the rules not yet split into themed/, with a marker per file
+  src/themes/default.css  generated from themed/*.css and default.rest.css; committed, checked
 ```
 
 - **Flat, like the app.** Relative imports (`./tokens.css`, `./button.tsx`) work the same in the
@@ -246,38 +252,39 @@ packages/ui/
 
 ### Building `themes/default.css`
 
-`node scripts/theme.ts` (in packages/ui) writes `src/themes/default.css`: the header comment,
-`@layer lu.core, lu.theme;`, then `tokens.css` and every component's CSS, in a fixed order
-(today's section order). It drops each file's own layer statement. `pnpm --filter @lumiose/ui
-theme:check` fails when the file is stale, the same way `docs:check` works. The file stays
-committed, because the workspace exports `./src/themes/default.css` directly.
+`node scripts/theme.ts` (in packages/ui, `theme:gen`) writes `src/themes/default.css` from
+`src/themes/default.rest.css`: the header comment, `@layer lu.core, lu.theme;` and the rules not
+yet split. Each `/* @themed <name> */` line takes the rules inside `themed/<name>.css`'s
+`@layer lu.theme { … }` block; a `/* @themed <name> forced-colors */` line takes that file's
+`@media (forced-colors: active)` blocks, so they keep their place next to the other components'
+forced-colours rules. `theme:check` fails when the file is stale, and `theme.test.ts` checks the
+same in `pnpm test`, the way `docs:check` works. The file stays committed, because the workspace
+exports `./src/themes/default.css` directly. The test also compares a hash of the file's rules
+(selector, declarations and at-rules, in order) with the hash before the split: phase 1 changed
+no rule.
 
 Splitting today's file is mostly mechanical: 44 sections, about one per component. Three kinds
 of rules need a decision:
 
 - **The shared item contract (TASK-627)** groups selectors of Menu, Combobox, InlineAutocomplete,
-  Command and Select. Proposed: split it by class, so `menu.css` holds the `.lu-menu …` rules.
-  The shared geometry already lives in the `--lu-item-*` tokens in `tokens.css`. A test keeps
-  the five copies in step. Alternative: a second shared file, `items.css`. That would break
-  "one shared tokens file" (Q6).
+  Command and Select. It moves whole into a second shared file, `items.css` (Q6), which those
+  five items depend on.
 - **Forced colours** is one `@media (forced-colors: active)` block today. Each component's file
   gets its own block.
 - **Rules that name two components** (13 selectors, such as `.lu-dialog .lu-command` or
   `.lu-input-group .lu-button`) go in the file of the component that contains the other one.
   They do nothing until both are on the page.
 
-Today's default.css is 5,751 lines. The generated file keeps the same selectors, so apps that
-put classes on parts by hand see no change. Only the five copies of the item rules make it
-slightly larger.
+Today's default.css is about 5,800 lines. The generated file keeps the same selectors, so apps
+that put classes on parts by hand see no change.
 
 ### Docs, demos and the site
 
 - Docs examples import themed components as `import { Dialog } from
   "#/components/ui/dialog.tsx";` (Q3).
 - `apps/web/scripts/ui-demos.ts` already generates the demos from the docs. It rewrites
-  `#/components/ui/` to the relative path of `packages/ui/themed/`. Themed demos import their
-  own CSS. The /ui pages can stop importing `themes/default.css` once no example puts classes
-  on by hand.
+  `#/components/ui/` to the relative path of `packages/ui/themed/`. The /ui pages keep importing
+  `themes/default.css`, which has the same rules as the themed files.
 - The docs examples test (packages/cli) resolves `#/components/ui/*` to `packages/ui/themed/*`
   when it type-checks the `tsx check` blocks.
 
@@ -315,9 +322,10 @@ apply.
 
 ### What it does
 
-1. **Finds the items** in the installed `@lumiose/ui` (`node_modules/@lumiose/ui/registry/`).
-   It works offline, and the copy matches the version the app runs. If `@lumiose/ui` is not
-   installed, it stops and prints the install command; it never installs packages itself.
+1. **Finds the items** in the installed `@lumiose/ui` (`node_modules/@lumiose/ui/registry.json`,
+   with the files in `themed/`). It works offline, and the copy matches the version the app
+   runs. If `@lumiose/ui` is not installed, or ships no registry.json, it stops (exit 2) and says
+   what to install; it never installs packages itself.
 2. **Resolves dependencies:** each item's `registryDependencies` (`tokens` always, `button` for
    Dialog, `menu` for ContextMenu and Menubar, `checkbox` for CheckboxGroup). An unknown name is
    an error that suggests the closest name (suggest.ts).
@@ -326,34 +334,52 @@ apply.
    - An identical file is left alone.
    - A file that differs is kept and reported. If it belongs to an item you named, the command
      exits 1 and points to `--overwrite` or `lumiose ui diff`. If it belongs to a dependency,
-     it is a note: you have probably edited `tokens.css` on purpose.
+     it is a note: you have probably edited `tokens.css` on purpose. `--overwrite` replaces only
+     the named items' files.
 4. **Sets up the project the first time:** it writes `components.json` and adds
    `"imports": { "#/*": "./src/*" }` to package.json (Q2, Q3). If `#/*` already maps elsewhere,
    it stops with help.
-5. **Warns once** if the root layout still imports `@lumiose/ui/themes/default.css` (section 7).
+5. **Keeps `ui.css`**: a new one imports `tokens.css` and every themed CSS file in the folder; an
+   existing one gains an `@import` for each added item's CSS, in the registry's order, and keeps
+   the app's own lines.
+6. **Prints the layout line** (`import "#/components/ui/ui.css";`, after
+   `@lumiose/ui/styles.css`) unless the root layout (`src/routes/layout.*`) already imports
+   `ui.css`. It never edits the layout.
+7. **Notes** a root layout that still imports `@lumiose/ui/themes/default.css` (section 7).
 
 ```text
-$ lumiose ui add dialog
-Added to src/components/ui (@lumiose/ui 0.4.0):
-  dialog.tsx  dialog.css
-  button.tsx  button.css   needed by dialog
-  tokens.css               shared tokens
-Created components.json and package.json "imports": { "#/*": "./src/*" }.
+$ lumiose ui add button card
+Added to src/components/ui (@lumiose/ui 0.3.0):
+  created  tokens.css  needed by button, card
+  created  button.tsx
+  created  button.css
+  created  card.tsx
+  created  card.css
+  created  ui.css      imports their CSS
+Created components.json (aliases.ui: "#/components/ui") and added "imports": { "#/*": "./src/*" } to package.json.
 
-Use it:  import { Dialog } from "#/components/ui/dialog.tsx";
+Import the theme once in src/routes/layout.stsx, after "@lumiose/ui/styles.css":
+  import "#/components/ui/ui.css";
+
+Use them:
+  import { Button } from "#/components/ui/button.tsx";
+  import { Card } from "#/components/ui/card.tsx";
 ```
 
 ```text
 $ lumiose ui add button
-Kept src/components/ui/button.css: it differs from @lumiose/ui 0.4.0.
-  See the changes: lumiose ui diff button
-  Replace it:      lumiose ui add button --overwrite
+…
+Kept src/components/ui/button.css: it differs from @lumiose/ui 0.3.0's copy.
+  Replace it: lumiose ui add button --overwrite
 ```
 
-With `--format json`: `{ "command": "ui add", "ok": true, "dir": "src/components/ui",
-"version": "0.4.0", "written": [...], "unchanged": [...], "kept": [{ "file": ..., "item": ...,
-"requested": true }] }`. Exit codes: 0 written or unchanged, 1 a requested file was kept or a
-name is unknown, 2 misuse or the tool failed.
+With `--format json`: `{ "command": "ui add", "ok": true, "dryRun": false, "version": "0.3.0",
+"dir": "src/components/ui", "files": [{ "file", "item", "action", "requested" }], "setup":
+[{ "file", "action" }], "layout": { "file", "imported", "import", "importsDefaultTheme"? } }`,
+where `action` is `created`, `overwritten`, `updated` (ui.css), `unchanged` or `kept`; unknown
+names add `unknown: [{ name, suggestions }]`. Exit codes: 0 written or unchanged, 1 a requested
+file was kept or a name is unknown, 2 misuse or the tool failed. `lumiose ui diff` joins the
+"Replace it" hint in phase 4.
 
 ### How copied code takes theme fixes
 
@@ -411,7 +437,9 @@ three-way merge with the base taken from that version's tarball. Not proposed no
 One generator in packages/ui (`registryItems({ version, baseUrl })`) reads `themed/` and returns
 the items. Three readers use it:
 
-- The package's `prepack` writes `registry/*.json` into the tarball, for `lumiose ui add`.
+- `pnpm release:ui` writes the items, with their contents, into a committed snapshot that
+  apps/web serves (decision-106). The package itself ships `registry.json` and `themed/`, which
+  `lumiose ui add` reads.
 - apps/web serves the items as static endpoints:
   `src/routes/r/[item]/route.ts` exports `GET` and `staticPaths()`, and returns
   `{ params: { item: "button.json" } }` for each item. The prerender writes an endpoint to its
@@ -425,17 +453,12 @@ nothing needs longer caching.
 
 ### Versioning
 
-The site deploys from `main` on every push, while `@lumiose/ui` ships when it is released. The
-/ui docs already follow `main`. Options:
-
-1. **Follow `main`, like the docs** (recommended for now). Items pin
-   `@lumiose/ui@^<packages/ui version>` and record it in `meta`. `lumiose ui add` uses the
-   installed package, so it is always version-matched. Risk: between releases, `npx shadcn add`
-   can get a wrapper that uses an unreleased primitive prop.
-2. **Snapshot at release:** `pnpm release:ui` writes the items into a committed folder that the
-   site serves. They always match npm, but every release adds a large generated diff.
-3. **Versioned paths** next to the latest: `/r/0.4.0/<name>.json`. This needs option 2's
-   snapshots, kept for every release.
+Decided (Q7, decision-106): a snapshot written at each @lumiose/ui release. `pnpm release:ui`
+writes the items into a committed folder that the site serves, so the items on lumiose.dev always
+match the latest release on npm, while the /ui docs follow `main`. Items pin
+`@lumiose/ui@^<released version>` and record it in `meta`. `lumiose ui add` reads the installed
+package's items by default, so it is always version-matched. Rejected: following `main` (an item
+could use an unreleased prop) and versioned paths (`/r/0.4.0/…`).
 
 ## 5. shadcn CLI compatibility
 
@@ -588,7 +611,7 @@ function Cell({ align, ...rest }: JSX.IntrinsicElements["td"] & { align?: Align 
   return <td {...rest} data-align={align === "start" ? undefined : align} />;
 }
 function Row({ selected, ...rest }: JSX.IntrinsicElements["tr"] & { selected?: boolean }) {
-  return <tr {...rest} data-state={selected ? "selected" : undefined} />;
+  return <tr {...rest} data-selected={selected ? "" : undefined} />;
 }
 // Head (<th>, with align) likewise.
 
@@ -685,16 +708,17 @@ of the first version: the app edits its copy, or puts `lu-badge` on an `<a>`.
 
 - `@lumiose/ui/themes/default.css` stays, generated with the same selectors. Hand-applied
   classes and `data-variant` keep working, and nothing has to change.
-- **Moving over:** run `lumiose ui add` for the components the app uses, swap the imports from
-  `@lumiose/ui` to `#/components/ui/…`, delete the `class="lu-…"` and `data-variant` attributes,
-  then remove the `themes/default.css` import.
+- **Moving over:** run `lumiose ui add` for the components the app uses, import
+  `#/components/ui/ui.css` in the root layout, swap the imports from `@lumiose/ui` to
+  `#/components/ui/…`, delete the `class="lu-…"` and `data-variant` attributes, then remove the
+  `themes/default.css` import.
 - **Using both is safe, but wasteful.** The rules are the same and in the same layer, so nothing
   breaks. But an edit in a copy that *removes* a declaration has no visible effect while
-  default.css still applies it. `lumiose ui add` warns when the root layout still imports
+  default.css still applies it. `lumiose ui add` notes when the root layout still imports
   default.css. Later, `lumiose check` can warn too.
 - **Layer order.** Every copied CSS file starts with `@layer lu.core, lu.theme;`, as default.css
-  does. The copies are the app's own files, so the app still decides where `lu` goes among its
-  layers, which is the point of decision-96. In the spike, the layout's `styles.css` came first.
+  does. The copies are the app's own files, and the layout imports `ui.css` after `styles.css`,
+  so the app still decides where `lu` goes among its layers, which is the point of decision-96.
 
 ### The docs
 
@@ -727,13 +751,12 @@ of the first version: the app edits its copy, or puts `lu-badge` on an `<a>`.
 - **Copies drift.** That is the price of shadcn's model, which decision-93 chose. `ui diff` and
   the changelog make it visible.
 - **Two outputs from one source.** The generator and `theme:check` keep default.css honest.
-  Splitting the shared item rules makes them five copies, held together by a test.
 - **Changes in the shadcn CLI.** It already rewrites files (it drops leading comments). Pin a
   version in a test that runs `shadcn add` against a local registry. That test needs the network
   to install shadcn, so it fits a Playwright-style suite or a manual check, not `pnpm check`.
 - **Package size.** The tarball gains `themed/` (about the size of today's 192 KB default.css
-  source, plus the wrappers) and `registry/`, which holds the same content again as JSON.
-  `pack:check` budgets need updating.
+  source, plus the wrappers) and the small `registry.json`. The site's snapshot holds the same
+  content again as JSON, outside the package.
 - **Many small files.** About 60 items mean about 120 files. Each is small and is a file the app
   owns.
 - **The `#/` alias** is a new convention for Lumiose apps. It is standard (Node subpath
@@ -741,20 +764,29 @@ of the first version: the app edits its copy, or puts `lu-badge` on an `<a>`.
 
 ### Plan
 
-1. **Smallest useful slice.** Add `themed/` with `tokens`, `button`, `badge` and `card`, and
-   generate default.css from them plus the unsplit rest. Build `lumiose ui add` (offline, with
-   `components.json` and `#/` setup) and the wrapper tests. Write the "Themed components" page.
-   Result: `lumiose ui add button card` works in a fresh app.
-2. **The registry.** Add the generator, the `/r/` endpoints on apps/web, the schema test and the
-   pinned-shadcn check. Result: `npx shadcn add https://lumiose.dev/r/button.json` works
-   (TASK-663 AC 6).
+1. **Smallest useful slice (built).** `themed/` with `tokens`, `button`, `badge` and `card`;
+   default.css generated from them plus `default.rest.css`; `registry.json`; `lumiose ui add`
+   and `lumiose ui list` (offline, with `components.json`, `#/` and `ui.css`); the wrapper,
+   generator and CLI tests; the "Themed components" page and the CLI reference. A fresh app ran
+   `lumiose ui add button badge card`, `lumiose check` and `lumiose build`.
+2. **The registry.** A generator in packages/ui turns `registry.json` plus the `themed/` files
+   into full items (`files[].content`, `dependencies: ["@lumiose/ui@^x.y.z"]`, `meta`); the
+   release snapshot, the `/r/` endpoints on apps/web, the schema test and the pinned-shadcn
+   check. `lumiose ui add` keeps one loader seam (`parseRegistry`, which already accepts inline
+   contents), so `--registry <url>` reads `/r/registry.json` and `/r/<name>.json` through the
+   same code. Result: `npx shadcn add https://lumiose.dev/r/button.json` works (TASK-663 AC 6).
 3. **Every component.** Split the rest of default.css and write every wrapper and the pattern
    components (TASK-663.1). Move the docs examples, the demos and create-lumiose `--ui` to the
    themed components (AC 2 to 5).
 4. **Updates and agents.** Add `lumiose ui diff`, the skill and MCP changes, and the
    `lumiose check` warning about default.css.
 
-## 9. Open questions for the user
+## 9. Questions, answered
+
+All answered on 2026-12-31 (TASK-663 Q3, decision-106): Q1 (a); Q2 (a); Q3 (a); Q4 (a); Q5 (a);
+Q6 (b), a shared `items.css`; Q7 (b), a snapshot at each release; Q8 (a); Q9 (a), without a
+`themes/default.css` import; Q10 as written; Q11 later. Also: the copies import no CSS, and
+the app imports one `ui.css`. The questions as asked:
 
 **Q1. Wrapper shape.**
 (a) Keep the headless namespace and replace only the themed parts: `Tabs.Root`, `Dialog.Popup`.

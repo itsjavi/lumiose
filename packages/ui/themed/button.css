@@ -1,0 +1,66 @@
+/* The default theme's Button: .lu-button, and its data-variant looks. */
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Button ------------------------------------------------------------------------------------ */
+
+  .lu-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 2.25rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--lu-input);
+    border-radius: calc(var(--lu-radius) - 2px);
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+  .lu-button:hover {
+    background: var(--lu-muted);
+  }
+  .lu-button:active {
+    background: var(--lu-border);
+  }
+  .lu-button:focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: 2px;
+  }
+  .lu-button:disabled,
+  .lu-button[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* An `aria-disabled` button still takes focus: its ring keeps full contrast (WCAG 1.4.11). */
+  .lu-button[aria-disabled="true"]:focus-visible {
+    opacity: 1;
+  }
+  .lu-button[data-variant="primary"] {
+    border-color: transparent;
+    background: var(--lu-primary);
+    color: var(--lu-primary-foreground);
+  }
+  .lu-button[data-variant="destructive"] {
+    border-color: transparent;
+    background: var(--lu-destructive);
+    color: var(--lu-destructive-foreground);
+  }
+  /* Filled buttons step towards their text colour: 14.8:1 hovered, 8.5:1 pressed at the least. */
+  .lu-button[data-variant="primary"]:hover {
+    background: color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground));
+  }
+  .lu-button[data-variant="primary"]:active {
+    background: color-mix(in srgb, var(--lu-primary) 70%, var(--lu-primary-foreground));
+  }
+  .lu-button[data-variant="destructive"]:hover {
+    background: color-mix(in srgb, var(--lu-destructive) 85%, var(--lu-destructive-foreground));
+  }
+  .lu-button[data-variant="destructive"]:active {
+    background: color-mix(in srgb, var(--lu-destructive) 70%, var(--lu-destructive-foreground));
+  }
+}

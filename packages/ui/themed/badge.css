@@ -1,0 +1,92 @@
+/* The default theme's Badge: .lu-badge, and its data-variant looks. */
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Badge: four variants told apart by fill, surface and border weight, never hue alone. */
+  .lu-badge {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    max-inline-size: 100%;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--lu-primary);
+    border-radius: calc(var(--lu-radius) - 4px);
+    background: var(--lu-primary);
+    color: var(--lu-primary-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-decoration: none;
+    vertical-align: middle;
+  }
+  .lu-badge[data-variant="secondary"] {
+    border-color: var(--lu-border);
+    background: var(--lu-secondary);
+    color: var(--lu-secondary-foreground);
+  }
+  .lu-badge[data-variant="outline"] {
+    border-color: var(--lu-input);
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+  }
+  /* Destructive: a 4px start bar beside the text, like an error toast, never red alone. */
+  .lu-badge[data-variant="destructive"] {
+    border-color: var(--lu-destructive);
+    border-inline-start-width: 4px;
+    background: var(--lu-background);
+    color: var(--lu-destructive);
+    font-weight: 600;
+  }
+  :where(a, button).lu-badge {
+    min-block-size: 1.5rem;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  :where(a, button).lu-badge[data-variant="secondary"] {
+    border-color: var(--lu-input);
+  }
+  :where(a, button).lu-badge:hover {
+    background: color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground));
+  }
+  :where(a, button).lu-badge:is(
+      [data-variant="secondary"],
+      [data-variant="outline"],
+      [data-variant="destructive"]
+    ):hover {
+    background: var(--lu-muted);
+  }
+  :where(a, button).lu-badge:focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .lu-badge {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+    .lu-badge[data-variant="secondary"] {
+      border-style: dashed;
+      border-color: CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+    .lu-badge[data-variant="outline"] {
+      border-color: CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+    .lu-badge[data-variant="destructive"] {
+      border-color: CanvasText;
+      border-inline-start-color: Highlight;
+      background: Canvas;
+      color: CanvasText;
+    }
+    :where(a, button).lu-badge:focus-visible {
+      outline-color: CanvasText;
+    }
+  }
+}
