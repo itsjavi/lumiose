@@ -44,11 +44,15 @@ mod emit;
 mod limits;
 mod markdown;
 
-use html5ever::tendril::TendrilSink;
+use html5ever::tendril::{StrTendril, TendrilSink};
 use html5ever::tree_builder::TreeBuilderOpts;
 use html5ever::{ParseOpts, QualName, local_name, ns};
 
 use crate::dom::{Data, Handle, Sink};
+
+/// Chunk size fed to html5ever so deeply nested inputs abort quickly without parsing the whole
+/// file. At 2 KiB, at most ~680 tags are processed before the depth limit check runs.
+const CHUNK_BYTES: usize = 2048;
 
 /// The module of a content file.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -97,11 +101,13 @@ pub fn markdown(source: &str, name: &str) -> Component {
     if let Some(offset) = limits::quotes_too_deep(body) {
         return too_deep(source, name, true, frontmatter, body_start + offset);
     }
-    let (html, scripts) = markdown::to_html(body);
-    if limits::html_too_deep(&html).is_some() {
+    let (html, mut scripts) = markdown::to_html(body);
+    let Ok(nodes) = fragment(&html, false) else {
         return too_deep(source, name, true, frontmatter, body_start);
+    };
+    if scripts.is_empty() && dom::contains_script(&nodes) {
+        scripts.push(0);
     }
-    let nodes = fragment(&html);
     let headings = markdown::heading_ids(&nodes);
     let mut component = emit::module(emit::Input {
         nodes,
@@ -132,13 +138,14 @@ pub fn markdown(source: &str, name: &str) -> Component {
 
 /// The component module of an HTML file named `name` (`card.html`).
 pub fn html(source: &str, name: &str) -> Component {
-    if let Some(offset) = limits::html_too_deep(source) {
-        return too_deep(source, name, false, None, offset);
-    }
     let nodes = if is_document(source) {
         document(source)
     } else {
-        fragment(source)
+        fragment(source, true)
+    };
+    let nodes = match nodes {
+        Ok(nodes) => nodes,
+        Err(offset) => return too_deep(source, name, false, None, offset),
     };
     emit::module(emit::Input {
         nodes,
@@ -199,24 +206,134 @@ fn parse_options() -> ParseOpts {
     }
 }
 
+/// Returns the largest valid UTF-8 char boundary in `s` at most `start + max_bytes`.
+fn chunk_end(s: &str, start: usize, max_bytes: usize) -> usize {
+    let mut end = start.saturating_add(max_bytes).min(s.len());
+    while end > start && !s.is_char_boundary(end) {
+        end -= 1;
+    }
+    if end == start && start < s.len() {
+        end = start + s[start..].chars().next().map_or(0, char::len_utf8);
+    }
+    end
+}
+
+/// Feeds `html` to `make_parser` in small UTF-8 chunks, aborting as soon as the DOM nesting depth
+/// exceeds `max_depth`. When `find_offset` is true, replays the offending chunk tag-by-tag to
+/// return the exact byte offset of the tag that exceeded the limit.
+fn parse_with_limit<F>(
+    html: &str,
+    max_depth: usize,
+    find_offset: bool,
+    make_parser: F,
+) -> Result<Handle, usize>
+where
+    F: Fn(Sink) -> html5ever::Parser<Sink>,
+{
+    let mut parser = make_parser(Sink::new(max_depth));
+    let mut offset = 0;
+    while offset < html.len() {
+        let end = chunk_end(html, offset, CHUNK_BYTES);
+        parser.process(StrTendril::from_slice(&html[offset..end]));
+        if parser.tokenizer.sink.sink.too_deep() {
+            return Err(if find_offset {
+                exact_too_deep_offset(html, offset, end, max_depth, &make_parser)
+            } else {
+                offset
+            });
+        }
+        offset = end;
+    }
+    let (document, too_deep) = parser.finish();
+    if too_deep {
+        return Err(if find_offset {
+            let chunk_start = html.len().saturating_sub(CHUNK_BYTES);
+            let mut start = chunk_start;
+            while start < html.len() && !html.is_char_boundary(start) {
+                start += 1;
+            }
+            exact_too_deep_offset(html, start, html.len(), max_depth, &make_parser)
+        } else {
+            html.len()
+        });
+    }
+    Ok(document)
+}
+
+fn exact_too_deep_offset<F>(
+    html: &str,
+    chunk_start: usize,
+    chunk_end_pos: usize,
+    max_depth: usize,
+    make_parser: &F,
+) -> usize
+where
+    F: Fn(Sink) -> html5ever::Parser<Sink>,
+{
+    let mut parser = make_parser(Sink::new(max_depth));
+    let mut pos = 0;
+    while pos < chunk_start {
+        let next = chunk_end(html, pos, CHUNK_BYTES).min(chunk_start);
+        parser.process(StrTendril::from_slice(&html[pos..next]));
+        if parser.tokenizer.sink.sink.too_deep() {
+            return pos;
+        }
+        pos = next;
+    }
+    let mut last_tag_end = chunk_start;
+    let mut cursor = chunk_start;
+    let bytes = html.as_bytes();
+    while cursor < chunk_end_pos {
+        let next = bytes[cursor..chunk_end_pos]
+            .iter()
+            .position(|&b| b == b'>')
+            .map_or(chunk_end_pos, |rel| cursor + rel + 1);
+        let before = parser.tokenizer.sink.sink.elements_appended();
+        parser.process(StrTendril::from_slice(&html[cursor..next]));
+        if parser.tokenizer.sink.sink.too_deep() {
+            return html[cursor..next]
+                .find('<')
+                .map(|rel| cursor + rel)
+                .or_else(|| {
+                    html[last_tag_end..next]
+                        .find('<')
+                        .map(|rel| last_tag_end + rel)
+                })
+                .or_else(|| html[..next].rfind('<'))
+                .unwrap_or(last_tag_end);
+        }
+        if parser.tokenizer.sink.sink.elements_appended() != before {
+            last_tag_end = next;
+        }
+        cursor = next;
+    }
+    html[last_tag_end..chunk_end_pos]
+        .find('<')
+        .map_or(last_tag_end, |rel| last_tag_end + rel)
+}
+
 /// The top-level nodes of `html` parsed as the content of a `<template>`, which accepts any
 /// element (`<tr>`, `<li>`) at the top level.
-fn fragment(html: &str) -> Vec<Handle> {
-    let context = QualName::new(None, ns!(html), local_name!("template"));
-    let document =
-        html5ever::parse_fragment(Sink::default(), parse_options(), context, vec![], true)
-            .one(html);
+fn fragment(html: &str, find_offset: bool) -> Result<Vec<Handle>, usize> {
+    // Fragment mode wraps user content in one synthetic `<html>` element (depth 1).
+    let document = parse_with_limit(html, limits::MAX_NESTING + 1, find_offset, |sink| {
+        let context = QualName::new(None, ns!(html), local_name!("template"));
+        html5ever::parse_fragment(sink, parse_options(), context, vec![], true)
+    })?;
     // The fragment's nodes are the children of an `<html>` root.
     let root = first_element(&document);
-    root.map_or_else(Vec::new, |root| root.children.borrow().clone())
+    Ok(root.map_or_else(Vec::new, |root| root.children.borrow().clone()))
 }
 
 /// A full document's content: the `<style>` elements and client scripts of its `<head>`, then
 /// the children of its `<body>`.
-fn document(html: &str) -> Vec<Handle> {
-    let document = html5ever::parse_document(Sink::default(), parse_options()).one(html);
+fn document(html: &str) -> Result<Vec<Handle>, usize> {
+    // Document mode wraps user content in `<html>` (depth 1) and `<head>`/`<body>` (depth 2).
+    let document = parse_with_limit(html, limits::MAX_NESTING + 2, true, |sink| {
+        html5ever::parse_document(sink, parse_options())
+    })?;
     let Some(root) = first_element(&document) else {
-        return Vec::new();
+        return Ok(Vec::new());
     };
     let mut nodes = Vec::new();
     for part in root.children.borrow().iter() {
@@ -234,7 +351,7 @@ fn document(html: &str) -> Vec<Handle> {
             _ => {}
         }
     }
-    nodes
+    Ok(nodes)
 }
 
 fn first_element(node: &Handle) -> Option<Handle> {

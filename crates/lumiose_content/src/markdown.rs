@@ -69,8 +69,112 @@ pub(crate) fn to_html(body: &str) -> (String, Vec<usize>) {
     (html, scripts)
 }
 
+/// Advances past an HTML5 comment starting at `start` (`<!--`), handling abruptly closed
+/// (`<!-->`, `<!--->`) and `--!>` terminators (HTML5 §13.2.5.42–§13.2.5.50).
+fn skip_html_comment(bytes: &[u8], start: usize) -> usize {
+    let after = start + 4;
+    if bytes.get(after) == Some(&b'>') {
+        return after + 1;
+    }
+    if bytes.get(after..after + 2) == Some(b"->") {
+        return after + 2;
+    }
+    let mut j = after;
+    while j < bytes.len() {
+        if bytes[j..].starts_with(b"-->") {
+            return j + 3;
+        }
+        if bytes[j..].starts_with(b"--!>") {
+            return j + 4;
+        }
+        j += 1;
+    }
+    bytes.len()
+}
+
+/// Scans past a start tag's attributes from `pos` (just after the tag name) to its closing `>`
+/// following HTML5 §13.2.5.32–§13.2.5.39 attribute states.
+fn scan_start_tag_end(bytes: &[u8], mut i: usize) -> usize {
+    #[derive(Clone, Copy)]
+    enum State {
+        BeforeName,
+        Name,
+        AfterName,
+        BeforeValue,
+        Unquoted,
+        Quoted(u8),
+    }
+
+    let is_ws = |b: u8| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0x0c);
+    let mut state = State::BeforeName;
+
+    while i < bytes.len() {
+        let b = bytes[i];
+        match state {
+            State::BeforeName => match b {
+                b'>' => return i,
+                b'/' => {}
+                _ if is_ws(b) => {}
+                _ => state = State::Name,
+            },
+            State::Name => match b {
+                b'>' => return i,
+                b'=' => state = State::BeforeValue,
+                b'/' => state = State::BeforeName,
+                _ if is_ws(b) => state = State::AfterName,
+                _ => {}
+            },
+            State::AfterName => match b {
+                b'>' => return i,
+                b'=' => state = State::BeforeValue,
+                b'/' => state = State::BeforeName,
+                _ if is_ws(b) => {}
+                _ => state = State::Name,
+            },
+            State::BeforeValue => match b {
+                b'>' => return i,
+                b'"' | b'\'' => state = State::Quoted(b),
+                _ if is_ws(b) => {}
+                _ => state = State::Unquoted,
+            },
+            State::Unquoted => match b {
+                b'>' => return i,
+                _ if is_ws(b) => state = State::BeforeName,
+                _ => {}
+            },
+            State::Quoted(q) => {
+                if b == q {
+                    state = State::BeforeName;
+                }
+            }
+        }
+        i += 1;
+    }
+    bytes.len()
+}
+
+/// Finds the end of the matching closing tag `</name...>` for an HTML raw-text / RCDATA element.
+fn skip_raw_text_element(lower: &str, from: usize, name: &str) -> usize {
+    let close = format!("</{name}");
+    let mut pos = from;
+    while let Some(rel) = lower[pos..].find(&close) {
+        let end = pos + rel + close.len();
+        let next = lower.as_bytes().get(end).copied();
+        if matches!(
+            next,
+            None | Some(b' ' | b'\t' | b'\n' | b'\r' | 0x0c | b'/' | b'>')
+        ) {
+            return lower[end..]
+                .find('>')
+                .map_or(lower.len(), |gt| end + gt + 1);
+        }
+        pos = end;
+    }
+    lower.len()
+}
+
 /// The offsets of the `<script` start tags in raw HTML, outside comments, quoted attribute values,
-/// and script contents.
+/// HTML raw-text elements, and script contents.
 fn script_tags(html: &str) -> Vec<usize> {
     let lower = html.to_ascii_lowercase();
     let bytes = lower.as_bytes();
@@ -80,15 +184,13 @@ fn script_tags(html: &str) -> Vec<usize> {
         let start = at + found;
         let rest = &lower[start..];
         if rest.starts_with("<!--") {
-            at = rest.find("-->").map_or(lower.len(), |end| start + end + 3);
+            at = skip_html_comment(bytes, start);
         } else if rest.strip_prefix("<script").is_some_and(|after| {
             after.is_empty()
                 || after.starts_with(|c: char| c.is_ascii_whitespace() || c == '>' || c == '/')
         }) {
             tags.push(start);
-            at = rest
-                .find("</script")
-                .map_or(lower.len(), |end| start + end + 8);
+            at = skip_raw_text_element(&lower, start + 7, "script");
         } else if rest.as_bytes().get(1).is_some_and(u8::is_ascii_alphabetic) {
             // Advance past a start tag's `>` outside HTML5-quoted attribute values so `<!--` or
             // `<script` inside a quoted attribute value is ignored while stray quotes cannot
@@ -99,8 +201,15 @@ fn script_tags(html: &str) -> Vec<usize> {
             {
                 i += 1;
             }
-            let (gt, _) = crate::limits::scan_start_tag(bytes, i);
+            let name = &lower[start + 1..i];
+            let gt = scan_start_tag_end(bytes, i);
             at = (gt + 1).min(lower.len());
+            if matches!(
+                name,
+                "style" | "textarea" | "title" | "xmp" | "iframe" | "noembed" | "noframes"
+            ) {
+                at = skip_raw_text_element(&lower, at, name);
+            }
         } else {
             at = start + 1;
         }

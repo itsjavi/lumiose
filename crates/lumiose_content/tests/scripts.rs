@@ -69,7 +69,12 @@ fn reports_and_strips_scripts_after_comment_like_attributes_and_in_templates() {
         r#"<div ='><script>alert(1)</script></div>"#,
         r#"<div a="x"='><script>alert(1)</script></div>"#,
         r#"<div "><script>alert(1)</script></div>"#,
+        r#"<div=='> <script>alert(1)</script>"#,
         r#"</div'><script>alert(1)</script>"#,
+        r#"<!--><script>alert(1)</script>"#,
+        r#"<!---><script>alert(1)</script>"#,
+        r#"<!-- --!><script>alert(1)</script>"#,
+        r#"<style>/* <!-- */</style><script>alert(1)</script>"#,
         "<div>a <b's value</div>\n<script>alert(1)</script>",
     ] {
         let found = reported(source);
@@ -83,6 +88,8 @@ fn reports_and_strips_scripts_after_comment_like_attributes_and_in_templates() {
             component.source
         );
     }
-    // `<script` inside a quoted attribute value is not a script tag.
+    // `<script` inside a quoted attribute value or HTML raw-text element is not a script tag.
     assert!(reported(r#"<div title="<script>">ok</div>"#).is_empty());
+    assert!(reported(r#"<style>/* <script> */</style>"#).is_empty());
+    assert!(reported(r#"<!---!><script>alert(1)</script>-->"#).is_empty());
 }

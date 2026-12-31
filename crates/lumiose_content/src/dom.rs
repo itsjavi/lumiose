@@ -14,6 +14,7 @@ pub(crate) type Handle = Rc<Node>;
 pub(crate) struct Node {
     pub(crate) data: Data,
     parent: Cell<Option<Weak<Node>>>,
+    depth: Cell<usize>,
     pub(crate) children: RefCell<Vec<Handle>>,
 }
 
@@ -36,6 +37,7 @@ impl Node {
         Rc::new(Self {
             data,
             parent: Cell::new(None),
+            depth: Cell::new(0),
             children: RefCell::new(Vec::new()),
         })
     }
@@ -109,16 +111,108 @@ fn take_template_contents(data: &Data, nodes: &mut Vec<Handle>) {
     }
 }
 
-/// The tree builder's sink; `finish` returns the document node.
-pub(crate) struct Sink {
-    document: Handle,
+/// Whether any element in `nodes` (including inside `<template>` contents) is a `<script>`.
+pub(crate) fn contains_script(nodes: &[Handle]) -> bool {
+    let mut stack: Vec<Handle> = nodes.to_vec();
+    while let Some(node) = stack.pop() {
+        if let Data::Element { name, template, .. } = &node.data {
+            if &*name.local == "script" {
+                return true;
+            }
+            if let Some(contents) = template {
+                stack.extend(contents.children.borrow().iter().cloned());
+            }
+            stack.extend(node.children.borrow().iter().cloned());
+        }
+    }
+    false
 }
 
-impl Default for Sink {
-    fn default() -> Self {
+/// The tree builder's sink; `finish` returns `(document, too_deep)`.
+pub(crate) struct Sink {
+    document: Handle,
+    max_depth: usize,
+    too_deep: Cell<bool>,
+    elements_appended: Cell<usize>,
+}
+
+impl Sink {
+    pub(crate) fn new(max_depth: usize) -> Self {
         Self {
             document: Node::new(Data::Document),
+            max_depth,
+            too_deep: Cell::new(false),
+            elements_appended: Cell::new(0),
         }
+    }
+
+    pub(crate) fn too_deep(&self) -> bool {
+        self.too_deep.get()
+    }
+
+    pub(crate) fn elements_appended(&self) -> usize {
+        self.elements_appended.get()
+    }
+
+    /// Assigns `root_depth` to `root` and updates any existing descendants (including `<template>`
+    /// contents) iteratively, setting `self.too_deep` if any element exceeds `self.max_depth`.
+    fn assign_depth(&self, root: &Handle, root_depth: usize) -> bool {
+        if matches!(root.data, Data::Element { .. }) && root_depth > self.max_depth {
+            self.too_deep.set(true);
+            return false;
+        }
+        root.depth.set(root_depth);
+        let template_contents = match &root.data {
+            Data::Element {
+                template: Some(contents),
+                ..
+            } => {
+                contents.depth.set(root_depth);
+                Some(contents.clone())
+            }
+            _ => None,
+        };
+        let has_children = !root.children.borrow().is_empty()
+            || template_contents
+                .as_ref()
+                .is_some_and(|c| !c.children.borrow().is_empty());
+        if !has_children {
+            return true;
+        }
+        let mut stack: Vec<(Handle, usize)> = Vec::new();
+        if let Some(contents) = template_contents {
+            for child in contents.children.borrow().iter() {
+                let next = root_depth + usize::from(matches!(child.data, Data::Element { .. }));
+                stack.push((child.clone(), next));
+            }
+        }
+        for child in root.children.borrow().iter() {
+            let next = root_depth + usize::from(matches!(child.data, Data::Element { .. }));
+            stack.push((child.clone(), next));
+        }
+        while let Some((node, depth)) = stack.pop() {
+            if matches!(node.data, Data::Element { .. }) && depth > self.max_depth {
+                self.too_deep.set(true);
+                return false;
+            }
+            node.depth.set(depth);
+            if let Data::Element {
+                template: Some(contents),
+                ..
+            } = &node.data
+            {
+                contents.depth.set(depth);
+                for child in contents.children.borrow().iter() {
+                    let next = depth + usize::from(matches!(child.data, Data::Element { .. }));
+                    stack.push((child.clone(), next));
+                }
+            }
+            for child in node.children.borrow().iter() {
+                let next = depth + usize::from(matches!(child.data, Data::Element { .. }));
+                stack.push((child.clone(), next));
+            }
+        }
+        true
     }
 }
 
@@ -159,11 +253,11 @@ fn remove_from_parent(target: &Handle) {
 
 impl TreeSink for Sink {
     type Handle = Handle;
-    type Output = Handle;
+    type Output = (Handle, bool);
     type ElemName<'a> = ExpandedName<'a>;
 
-    fn finish(self) -> Handle {
-        self.document
+    fn finish(self) -> (Handle, bool) {
+        (self.document, self.too_deep.get())
     }
 
     // Authored files are parsed like a browser does; errors are not reported.
@@ -198,6 +292,9 @@ impl TreeSink for Sink {
     }
 
     fn append(&self, parent: &Handle, child: NodeOrText<Handle>) {
+        if self.too_deep.get() {
+            return;
+        }
         match child {
             NodeOrText::AppendText(text) => {
                 let last = parent.children.borrow().last().cloned();
@@ -205,7 +302,17 @@ impl TreeSink for Sink {
                     append(parent, Node::new(Data::Text(RefCell::new(text))));
                 }
             }
-            NodeOrText::AppendNode(node) => append(parent, node),
+            NodeOrText::AppendNode(node) => {
+                let is_element = matches!(node.data, Data::Element { .. });
+                let child_depth = parent.depth.get() + usize::from(is_element);
+                if is_element {
+                    self.elements_appended.set(self.elements_appended.get() + 1);
+                }
+                if !self.assign_depth(&node, child_depth) {
+                    return;
+                }
+                append(parent, node);
+            }
         }
     }
 
@@ -241,6 +348,9 @@ impl TreeSink for Sink {
     fn set_quirks_mode(&self, _mode: QuirksMode) {}
 
     fn append_before_sibling(&self, sibling: &Handle, child: NodeOrText<Handle>) {
+        if self.too_deep.get() {
+            return;
+        }
         let Some((parent, index)) = parent_and_index(sibling) else {
             return;
         };
@@ -255,7 +365,15 @@ impl TreeSink for Sink {
                 Node::new(Data::Text(RefCell::new(text)))
             }
             NodeOrText::AppendNode(node) => {
+                let is_element = matches!(node.data, Data::Element { .. });
+                let child_depth = parent.depth.get() + usize::from(is_element);
+                if is_element {
+                    self.elements_appended.set(self.elements_appended.get() + 1);
+                }
                 remove_from_parent(&node);
+                if !self.assign_depth(&node, child_depth) {
+                    return;
+                }
                 node
             }
         };
@@ -282,8 +400,22 @@ impl TreeSink for Sink {
     }
 
     fn reparent_children(&self, node: &Handle, new_parent: &Handle) {
+        if self.too_deep.get() {
+            return;
+        }
         let children = std::mem::take(&mut *node.children.borrow_mut());
+        let parent_link = new_parent.parent.take();
+        let check_depth = parent_link.is_some() || matches!(new_parent.data, Data::Document);
+        new_parent.parent.set(parent_link);
+        let base_depth = new_parent.depth.get();
         for child in &children {
+            if check_depth {
+                let child_depth =
+                    base_depth + usize::from(matches!(child.data, Data::Element { .. }));
+                if !self.assign_depth(child, child_depth) {
+                    return;
+                }
+            }
             child.parent.set(Some(Rc::downgrade(new_parent)));
         }
         new_parent.children.borrow_mut().extend(children);
