@@ -75,7 +75,12 @@ describe("Steps client script", () => {
     const contents = [...host.querySelectorAll<HTMLElement>("[data-content]")];
     const done = host.querySelector<HTMLElement>("[data-completed-content]")!;
 
-    expect(prev.disabled).toBe(true);
+    expect(prev.disabled).toBe(false);
+    expect(prev.getAttribute("aria-disabled")).toBe("true");
+    let clicks = 0;
+    prev.addEventListener("click", () => clicks++);
+    prev.click();
+    expect(clicks).toBe(0);
     expect(prev.getAttribute("aria-label")).toBe("Previous");
     expect(next.disabled).toBe(false);
     expect(next.getAttribute("aria-label")).toBe("Next");
@@ -107,7 +112,11 @@ describe("Steps client script", () => {
     expect(completedCount).toBe(1);
     expect(contents.every((c) => c.hidden)).toBe(true);
     expect(done.hidden).toBe(false);
-    expect(next.disabled).toBe(true);
+    expect(next.disabled).toBe(false);
+    expect(next.getAttribute("aria-disabled")).toBe("true");
+    next.addEventListener("click", () => clicks++);
+    next.click();
+    expect(clicks).toBe(0);
     expect(triggers[2]!.hasAttribute("aria-current")).toBe(false);
     expect(triggers[2]!.querySelector("[data-sr-status]")!.textContent).toBe(", Completed");
 

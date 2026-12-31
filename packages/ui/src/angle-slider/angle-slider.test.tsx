@@ -7,7 +7,14 @@ import { Field } from "../field/field.tsx";
 import { Form } from "../form/form.tsx";
 import { attrs } from "../test/html.ts";
 import { AngleSlider } from "./angle-slider.tsx";
-import { angleFromPoint, formatAngle, lastStep, markerState, normalizeAngle } from "./format.ts";
+import {
+  angleFromPoint,
+  formatAngle,
+  lastStep,
+  markerState,
+  moveAngle,
+  normalizeAngle,
+} from "./format.ts";
 
 describe("AngleSlider math and formatting", () => {
   it("normalizes angles modulo 360 cleanly without -0 or floating-point noise", () => {
@@ -26,12 +33,35 @@ describe("AngleSlider math and formatting", () => {
     expect(normalizeAngle(Number.NaN)).toBe(0);
   });
 
+  it("wraps on the step index and keeps normalized values on the same tick", () => {
+    expect(normalizeAngle(359, 11)).toBe(0);
+    expect(normalizeAngle(-11, 11)).toBe(352);
+    expect(normalizeAngle(-361, 11)).toBe(0);
+    expect(normalizeAngle(359, 2.75)).toBe(0);
+    expect(normalizeAngle(-0.2, 0.7)).toBe(359.8);
+    for (const step of [7, 11, 2.75, 0.7, 0.1, 0.025, 360, 400]) {
+      const last = lastStep(step);
+      expect(moveAngle(last, step, step)).toBe(0);
+      expect(moveAngle(0, -step, step)).toBe(last);
+      for (const degrees of [-721, -17, -1, 0, 1, 350, 359, 360, 725]) {
+        const value = normalizeAngle(degrees, step);
+        expect(value).toBeGreaterThanOrEqual(0);
+        expect(value).toBeLessThanOrEqual(last);
+        expect(value / step).toBeCloseTo(Math.round(value / step), 9);
+        expect(normalizeAngle(value, step)).toBe(value);
+      }
+    }
+  });
+
   it("computes the last step strictly below 360", () => {
     expect(lastStep(1)).toBe(359);
     expect(lastStep(15)).toBe(345);
     expect(lastStep(45)).toBe(315);
     expect(lastStep(0.5)).toBe(359.5);
     expect(lastStep(7)).toBe(357);
+    expect(lastStep(11)).toBe(352);
+    expect(lastStep(0.7)).toBe(359.8);
+    expect(lastStep(0.1)).toBe(359.9);
     expect(lastStep(360)).toBe(0);
   });
 
@@ -69,6 +99,32 @@ describe("AngleSlider math and formatting", () => {
 });
 
 describe("AngleSlider on the server", () => {
+  it.each([
+    [11, 359, 0, 352],
+    [0.7, -0.2, 359.8, 359.8],
+  ])(
+    "uses the same grid for the input and thumb with step %s",
+    async (step, initial, value, max) => {
+      const html = await renderToString(() => (
+        <AngleSlider.Root step={step} defaultValue={initial}>
+          <AngleSlider.Control>
+            <AngleSlider.Thumb />
+          </AngleSlider.Control>
+          <AngleSlider.Input />
+        </AngleSlider.Root>
+      ));
+      expect(attrs(html, "input")).toMatchObject({
+        value: String(value),
+        step: String(step),
+        max: String(max),
+      });
+      expect(attrs(html, "div", (a) => "data-thumb" in a)).toMatchObject({
+        "aria-valuenow": String(value),
+        "aria-valuemax": String(max),
+      });
+    },
+  );
+
   it("renders the dial, ARIA slider thumb, markers, value output, and native numeric input", async () => {
     const html = await renderToString(() => (
       <AngleSlider.Root

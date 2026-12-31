@@ -52,11 +52,6 @@ Open on 2026-12-31, found by reviews that the automated checks missed:
   takes no click, since the copies are inert. With `pauseOnInteraction={false}`, a focused link
   keeps moving and can leave the strip. With `pauseOnClick={false}` and no `Marquee.Toggle`,
   nothing stops the motion for good.
-- [Steps](steps.md#without-javascript): without JavaScript, a progress-only Steps has no current-step
-  marker or completed text. When Next becomes disabled on the last step, focus falls back to the
-  page.
-- [Slider](slider.md): with thumbs that cannot cross, each thumb reports the whole range instead of
-  the range it can reach.
 
 ## Related
 

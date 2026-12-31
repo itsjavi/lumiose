@@ -207,7 +207,7 @@
       "name": "AngleSlider",
       "aliases": ["Angle Slider", "angle-slider"],
       "topic": "ui/angle-slider",
-      "summary": "A rotary angle dial (`0`–`359` degrees, `0°` at 12 o'clock increasing clockwise, modulo-360 wrap-around). Without JavaScript, `AngleSlider.Control` stays hidden and `AngleSlider.Input` renders a visible native `<input type=\"number\" min=\"0\" max=\"359\">` so forms remain editable and submittable. Once `<lu-angle-slider>` upgrades, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the hidden native input in sync for form submission and reset.",
+      "summary": "A rotary angle dial (clockwise from `0°` at 12 o'clock, in steps of `1°` by default). Without JavaScript, `AngleSlider.Control` stays hidden and `AngleSlider.Input` renders a visible native `<input type=\"number\" min=\"0\">` so forms remain editable and submittable. Once `<lu-angle-slider>` upgrades, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the hidden native input in sync for form submission and reset.",
       "imports": [
         "import { AngleSlider } from \"@lumiose/ui\"; // or \"@lumiose/ui/angle-slider\"",
         "import \"@lumiose/ui/angle-slider.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -251,7 +251,7 @@
         },
         {
           "name": "AngleSlider.Input",
-          "renders": "`<input type=\"number\" min=\"0\" max=\"359\">` visible without JS; hidden and synced once upgraded for form submit/reset.",
+          "renders": "`<input type=\"number\" min=\"0\">` visible without JS; hidden and synced once upgraded for form submit/reset.",
           "elementProps": "HTMLInputElement"
         }
       ],

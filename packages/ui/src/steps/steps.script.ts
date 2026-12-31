@@ -200,6 +200,7 @@ export class StepsElement extends HTMLElement {
   }
 
   connectedCallback(): void {
+    this.addEventListener("click", this.#guardNavigation, true);
     this.addEventListener("click", this.#onClick);
     this.addEventListener("lu-field-reveal", this.#onReveal);
     this.addEventListener("keydown", this.#onKeyDown);
@@ -221,6 +222,7 @@ export class StepsElement extends HTMLElement {
   }
 
   disconnectedCallback(): void {
+    this.removeEventListener("click", this.#guardNavigation, true);
     this.removeEventListener("click", this.#onClick);
     this.removeEventListener("lu-field-reveal", this.#onReveal);
     this.removeEventListener("keydown", this.#onKeyDown);
@@ -331,6 +333,7 @@ export class StepsElement extends HTMLElement {
         const srText = state === "complete" ? `, ${labels.completed}` : null;
 
         if (control) {
+          setSrStatus(item, null);
           applyStateAttrs(control, state);
           if (state === "current") control.setAttribute("aria-current", "step");
           else control.removeAttribute("aria-current");
@@ -416,7 +419,8 @@ export class StepsElement extends HTMLElement {
       }
 
       for (const prevBtn of this.#own<HTMLButtonElement>("button[data-prev]")) {
-        prevBtn.disabled = prevBtn.hasAttribute("data-locked") || current <= 0;
+        if (current <= 0) prevBtn.setAttribute("aria-disabled", "true");
+        else prevBtn.removeAttribute("aria-disabled");
         if (
           !prevBtn.hasAttribute("data-custom-label") &&
           !prevBtn.hasAttribute("aria-labelledby") &&
@@ -427,7 +431,8 @@ export class StepsElement extends HTMLElement {
       }
 
       for (const nextBtn of this.#own<HTMLButtonElement>("button[data-next]")) {
-        nextBtn.disabled = nextBtn.hasAttribute("data-locked") || (total > 0 && current >= total);
+        if (completed) nextBtn.setAttribute("aria-disabled", "true");
+        else nextBtn.removeAttribute("aria-disabled");
         if (
           !nextBtn.hasAttribute("data-custom-label") &&
           !nextBtn.hasAttribute("aria-labelledby") &&
@@ -451,6 +456,16 @@ export class StepsElement extends HTMLElement {
       if (index !== this.step) event.registerPanel?.(this, () => this.goTo(index));
       return;
     }
+  };
+
+  // Keep the focused button in the tab order at either end. Capture before the
+  // caller's click handler or the default action of a submit/reset button can run.
+  #guardNavigation = (event: MouseEvent): void => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest("button[data-prev], button[data-next]");
+    if (button?.closest(TAG) !== this || button.getAttribute("aria-disabled") !== "true") return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
   };
 
   #onClick = (event: MouseEvent): void => {

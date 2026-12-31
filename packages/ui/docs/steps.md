@@ -219,6 +219,9 @@ readers, and paints `attr(data-step)` on empty `Steps.Indicator` slots.
 - **Activation:** `Enter` or `Space` activates a focused `Steps.Trigger`; `Enter` follows a focused
   `Steps.Link`. Moving focus never activates a step automatically.
 
+At the first step, Previous stays focusable with `aria-disabled="true"`. Next does the
+same when all steps are complete. Activating either button at its limit has no effect.
+
 On submit, [Field](field.md) moves to the step containing the first invalid control
 before focusing it. This updates `bind:step` and can move forward even with `linear`,
 so a required control in a later step can be reached. For a wizard that validates one
@@ -226,10 +229,12 @@ step at a time or works without JavaScript, use a separate form for each step.
 
 ## Without JavaScript
 
-Before `<lu-steps>` upgrades (or with JavaScript disabled), the active `Steps.Content` panel is
-visible, inactive panels and `Steps.CompletedContent` carry `hidden`, `Steps.Link` navigates
-normally as a native anchor, and all step numbers, checkmarks, titles, and separators render
-statically from server HTML.
+The server marks the current step and includes localized completion text for screen readers.
+Progress trackers show their numbers, checkmarks and titles. `Steps.Link` works as a native link.
+
+`Steps.Trigger` (including its contents), `Steps.PrevTrigger` and `Steps.NextTrigger` stay hidden
+until `<lu-steps>` upgrades. Only the active panel is visible, or `Steps.CompletedContent` when
+all steps are complete. Use `Steps.Link` for a wizard that works without JavaScript.
 
 ## Browser support
 

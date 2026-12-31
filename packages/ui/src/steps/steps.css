@@ -14,6 +14,8 @@
     max-inline-size: 100%;
     box-sizing: border-box;
   }
+  lu-steps:not(:defined) button:is([data-trigger][data-state], [data-prev], [data-next]),
+  lu-steps:not(:defined) [data-item]:has([data-trigger][data-state]) > [data-separator],
   lu-steps [hidden] {
     display: none !important;
   }

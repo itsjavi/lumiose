@@ -1,6 +1,6 @@
 # Angle Slider
 
-> A rotary angle dial (`0`–`359` degrees, `0°` at 12 o'clock increasing clockwise, modulo-360 wrap-around). Without JavaScript, `AngleSlider.Control` stays hidden and `AngleSlider.Input` renders a visible native `<input type="number" min="0" max="359">` so forms remain editable and submittable. Once `<lu-angle-slider>` upgrades, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the hidden native input in sync for form submission and reset.
+> A rotary angle dial (clockwise from `0°` at 12 o'clock, in steps of `1°` by default). Without JavaScript, `AngleSlider.Control` stays hidden and `AngleSlider.Input` renders a visible native `<input type="number" min="0">` so forms remain editable and submittable. Once `<lu-angle-slider>` upgrades, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the hidden native input in sync for form submission and reset.
 
 ```ts
 import { AngleSlider } from "@lumiose/ui"; // or "@lumiose/ui/angle-slider"
@@ -36,7 +36,7 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `Thumb`       | `<div role="slider" data-thumb="">` focusable indicator rotated by `--lu-angle`, with ARIA slider attributes and keys.    |
 | `MarkerGroup` | `<div aria-hidden="true" data-marker-group="">` decorative container for angle tick marks.                                |
 | `Marker`      | `<div data-marker="">` positioned via `--lu-marker-value` with live `data-state="at-value \| under-value \| over-value"`. |
-| `Input`       | `<input type="number" min="0" max="359">` visible without JS; hidden and synced once upgraded for form submit/reset.      |
+| `Input`       | `<input type="number" min="0">` visible without JS; hidden and synced once upgraded for form submit/reset.                |
 
 ## API
 
@@ -176,15 +176,15 @@ properties:
 
 ## Keyboard and focus
 
-| Key                                                 | Does                                                           |
-| --------------------------------------------------- | -------------------------------------------------------------- |
-| Tab                                                 | Focuses `AngleSlider.Thumb` (`role="slider"`).                 |
-| Arrow Right / Arrow Up                              | Increases by `step` clockwise, wrapping `359° -> 0°`.          |
-| Arrow Left / Arrow Down                             | Decreases by `step` counter-clockwise, wrapping `0° -> 359°`.  |
-| Page Up / Shift + Arrow Right / Shift + Arrow Up    | Increases by `largeStep` clockwise (wraps modulo 360).         |
-| Page Down / Shift + Arrow Left / Shift + Arrow Down | Decreases by `largeStep` counter-clockwise (wraps modulo 360). |
-| Home                                                | Jumps to `0°`.                                                 |
-| End                                                 | Jumps to the highest step below `360°` (`359°` at `step=1`).   |
+| Key                                                 | Does                                                                 |
+| --------------------------------------------------- | -------------------------------------------------------------------- |
+| Tab                                                 | Focuses `AngleSlider.Thumb` (`role="slider"`).                       |
+| Arrow Right / Arrow Up                              | Moves clockwise one step, wrapping to `0°`.                          |
+| Arrow Left / Arrow Down                             | Moves back one step, wrapping to the last step.                      |
+| Page Up / Shift + Arrow Right / Shift + Arrow Up    | Increases by `largeStep` clockwise (rounded to whole steps).         |
+| Page Down / Shift + Arrow Left / Shift + Arrow Down | Decreases by `largeStep` counter-clockwise (rounded to whole steps). |
+| Home                                                | Jumps to `0°`.                                                       |
+| End                                                 | Jumps to the highest step below `360°` (`359°` at `step=1`).         |
 
 Single-pointer clicks anywhere on `Control` jump directly to that angle without requiring a drag
 (WCAG 2.5.1, 2.5.7). Clicking `AngleSlider.Label` or a surrounding `Field.Label` focuses `Thumb`.
@@ -192,8 +192,13 @@ Single-pointer clicks anywhere on `Control` jump directly to that angle without 
 ## Without JavaScript
 
 Before `<lu-angle-slider>` is defined (or with JavaScript disabled), `[data-control]` stays hidden
-and `AngleSlider.Input` remains visible as a native `<input type="number" min="0" max="359">`, so
-users can type or step degrees, submit forms, and reset them with zero JavaScript.
+and `AngleSlider.Input` stays visible. Users can type or step through degrees, submit the form
+and reset it.
+
+The number input’s `max` and the dial’s End key use the largest multiple of `step` below `360°`.
+That’s `359°` by default, `345°` for `step={15}`, `352°` for `step={11}` and `359.5°` for
+`step={0.5}`. A value that rounds past the last step wraps to `0°`, so `defaultValue={359}`
+with `step={11}` starts at `0°` with or without JavaScript.
 
 ## Browser support
 

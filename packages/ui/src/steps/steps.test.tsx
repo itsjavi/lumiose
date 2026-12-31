@@ -10,6 +10,27 @@ import { attrs } from "../test/html.ts";
 import { Steps } from "./steps.tsx";
 
 describe("Steps on the server", () => {
+  it("puts the current marker and completion text on the item only for progress-only steps", async () => {
+    const html = await renderToString(() => (
+      <Steps.Root defaultStep={1} lang="es">
+        <Steps.List>
+          <Steps.Item>
+            <Steps.Title>Inicio</Steps.Title>
+          </Steps.Item>
+          <Steps.Item>
+            <Steps.Title>Pago</Steps.Title>
+          </Steps.Item>
+          <Steps.Item>
+            <Steps.Title>Fin</Steps.Title>
+          </Steps.Item>
+        </Steps.List>
+      </Steps.Root>
+    ));
+    expect(attrs(html, "li", (a) => "data-current" in a)["aria-current"]).toBe("step");
+    expect(html.match(/aria-current="step"/g)).toHaveLength(1);
+    expect(html.match(/<span data-sr-status="">, Completado<\/span>/g)).toHaveLength(1);
+  });
+
   it("renders semantic ordered list, auto-derived indices, states, aria-current, and panels", async () => {
     const html = await renderToString(() => (
       <Steps.Root defaultStep={1} class="lu-steps">
@@ -77,7 +98,8 @@ describe("Steps on the server", () => {
     expect(trigger2).not.toHaveProperty("disabled");
 
     // Completed step carries visually-hidden localized "Completed" status text.
-    expect(html).toContain('<span data-sr-status="">, Completed</span>');
+    expect(html.match(/aria-current="step"/g)).toHaveLength(1);
+    expect(html.match(/<span data-sr-status="">, Completed<\/span>/g)).toHaveLength(1);
 
     // Empty indicators carry 1-based data-step and stay truly empty so :empty::before works.
     expect(html).toMatch(/<span[^>]*data-indicator[^>]*data-step="1"[^>]*><\/span>/);
@@ -125,7 +147,8 @@ describe("Steps on the server", () => {
     expect(attrs(html, "div", (a) => a["data-index"] === "1")).toHaveProperty("hidden");
     expect(attrs(html, "div", (a) => "data-completed-content" in a)).not.toHaveProperty("hidden");
     const next = attrs(html, "button", (a) => "data-next" in a);
-    expect(next).toHaveProperty("disabled");
+    expect(next).toHaveProperty("aria-disabled", "true");
+    expect(next).not.toHaveProperty("disabled");
     // Text children keep visible accessible name (no redundant aria-label).
     expect(next).not.toHaveProperty("aria-label");
   });
@@ -176,7 +199,8 @@ describe("Steps on the server", () => {
     const link0 = attrs(html, "a", (a) => "data-complete" in a);
     expect(link0).toMatchObject({ href: "/step-1", "data-link": "" });
     expect(html).toContain(">A</span>");
-    expect(html).toContain('<span data-sr-status="">, Completado</span>');
+    expect(html.match(/aria-current="step"/g)).toHaveLength(1);
+    expect(html.match(/<span data-sr-status="">, Completado<\/span>/g)).toHaveLength(1);
 
     // Step 1 current link has aria-current="step" and href.
     const link1 = attrs(html, "a", (a) => "data-current" in a);
@@ -212,7 +236,7 @@ describe("Steps on the server", () => {
         <Steps.PrevTrigger />
       </Steps.Root>
     ));
-    expect(attrs(html, "button", (a) => "data-prev" in a)).toHaveProperty("disabled");
+    expect(attrs(html, "button", (a) => "data-prev" in a)).toHaveProperty("aria-disabled", "true");
 
     const outsideRoot: [string, () => JSX.Element][] = [
       ["List", () => <Steps.List />],

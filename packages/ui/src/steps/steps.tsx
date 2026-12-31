@@ -193,6 +193,7 @@ interface StepsContextValue {
 interface ItemContextValue {
   index: () => number;
   state: () => StepsItemState;
+  registerControl: () => void;
 }
 
 const StepsContext = createContext<StepsContextValue>();
@@ -339,9 +340,21 @@ function Item({ index, children, ...rest }: StepsItemProps) {
   const resolvedIndex = () => (index !== undefined ? index : allocated);
   const state = () => stateOf(resolvedIndex(), steps.step());
 
+  // A Trigger or Link carries the status itself. Resolve children once under ItemContext
+  // before emitting the opening <li> on the server, including controls inside wrappers.
+  const hasControl = signal(false);
+  let content: JSX.Element;
+  const current = () => {
+    if (isServer) content = children;
+    return !hasControl() && state() === "current" ? "step" : undefined;
+  };
   const itemContext: ItemContextValue = {
     index: resolvedIndex,
     state,
+    registerControl() {
+      hasControl.set(true);
+      onCleanup(() => hasControl.set(false));
+    },
   };
 
   return (
@@ -349,24 +362,36 @@ function Item({ index, children, ...rest }: StepsItemProps) {
       <li
         {...rest}
         data-item=""
+        aria-current={current()}
         data-index={resolvedIndex()}
         data-state={state()}
         data-complete={state() === "complete" ? "" : undefined}
         data-current={state() === "current" ? "" : undefined}
         data-incomplete={state() === "incomplete" ? "" : undefined}
       >
-        {children}
+        {isServer ? content : children}
+        {!hasControl() && <Status />}
       </li>
     </ItemContext>
+  );
+}
+
+function Status() {
+  const steps = useSteps("Item");
+  const item = useItem("Item");
+  return (
+    <span data-sr-status="" hidden={item.state() !== "complete" || undefined}>
+      {item.state() === "complete" ? `, ${stepsLabels(steps.lang()).completed}` : ""}
+    </span>
   );
 }
 
 function Trigger({ children, disabled, ...rest }: StepsTriggerProps) {
   const steps = useSteps("Trigger");
   const item = useItem("Trigger");
+  item.registerControl();
   const state = () => item.state();
   const blocked = () => disabled === true || (steps.linear() && item.index() > steps.step());
-  const srText = () => (state() === "complete" ? `, ${stepsLabels(steps.lang()).completed}` : "");
   return (
     <button
       type="button"
@@ -381,9 +406,7 @@ function Trigger({ children, disabled, ...rest }: StepsTriggerProps) {
       disabled={blocked() || undefined}
     >
       {children}
-      <span data-sr-status="" hidden={state() !== "complete" || undefined}>
-        {srText()}
-      </span>
+      <Status />
     </button>
   );
 }
@@ -391,9 +414,9 @@ function Trigger({ children, disabled, ...rest }: StepsTriggerProps) {
 function Link({ children, href, disabled, ...rest }: StepsLinkProps) {
   const steps = useSteps("Link");
   const item = useItem("Link");
+  item.registerControl();
   const state = () => item.state();
   const blocked = () => disabled === true || (steps.linear() && item.index() > steps.step());
-  const srText = () => (state() === "complete" ? `, ${stepsLabels(steps.lang()).completed}` : "");
   return (
     <a
       {...rest}
@@ -410,9 +433,7 @@ function Link({ children, href, disabled, ...rest }: StepsLinkProps) {
       aria-current={state() === "current" ? "step" : undefined}
     >
       {children}
-      <span data-sr-status="" hidden={state() !== "complete" || undefined}>
-        {srText()}
-      </span>
+      <Status />
     </a>
   );
 }
@@ -522,7 +543,8 @@ function PrevTrigger({ children, disabled, ...rest }: StepsPrevTriggerProps) {
       data-locked={disabled === true ? "" : undefined}
       data-custom-label={custom() ? "" : undefined}
       aria-label={rest["aria-label"] ?? label()}
-      disabled={disabled === true || steps.step() <= 0 || undefined}
+      disabled={disabled}
+      aria-disabled={steps.step() <= 0 ? "true" : undefined}
     >
       {children}
     </button>
@@ -546,7 +568,8 @@ function NextTrigger({ children, disabled, ...rest }: StepsNextTriggerProps) {
       data-locked={disabled === true ? "" : undefined}
       data-custom-label={custom() ? "" : undefined}
       aria-label={rest["aria-label"] ?? label()}
-      disabled={disabled === true || atEnd() || undefined}
+      disabled={disabled}
+      aria-disabled={atEnd() ? "true" : undefined}
     >
       {children}
     </button>

@@ -79,6 +79,10 @@ name, description and error.
   dragged value and focus, and the drag goes on with it. A native drag keeps its own thumb, so
   that thumb stays put and hands its value on. The keys stop at the other thumb, as with
   `"none"`, and `minStepsBetweenValues` applies to keys only.
+- **Reachable limits.** Once the slider upgrades, each thumb reports its keyboard limits through
+  `aria-valuemin` and `aria-valuemax`. With `"none"` and `"swap"`, the limits follow the neighbouring
+  thumbs. With `"push"`, they leave room for the minimum gap between all thumbs. The native
+  `min` and `max` still span the whole track.
 - **Blocked moves.** A move that changes no value, such as a thumb pushed against its neighbour
   with `"none"`, fires no `input` or `change`, so `onValueChange` and `onValueCommitted` do not
   run.

@@ -33,6 +33,18 @@ test.describe("without JavaScript", () => {
       "step",
     );
 
+    for (const part of ["trigger", "prev", "next"]) {
+      await expect(horizontal.locator(`button[data-${part}]`).first()).toBeHidden();
+    }
+    const progress = page.getByTestId("progress-steps");
+    await expect(progress.locator('li[aria-current="step"]')).toHaveText("Packed");
+    await expect(progress.locator("li[data-complete] > [data-sr-status]")).toHaveText(
+      ", Completed",
+    );
+    await expect(page.getByTestId("nested-steps").locator("[data-content]:visible")).toHaveText(
+      /Nested panel 2/,
+    );
+
     const links = page.getByTestId("link-steps");
     await expect(links.locator('[data-item][data-index="1"] [data-link]')).toHaveAttribute(
       "aria-current",
@@ -44,6 +56,26 @@ test.describe("without JavaScript", () => {
 });
 
 test.describe("Steps", () => {
+  test("keyboard focus stays on Next at completion and Back at the first step", async ({
+    page,
+  }) => {
+    await page.goto("/steps");
+    const wizard = page.getByTestId("horizontal-steps");
+    const next = wizard.getByRole("button", { name: "Next" });
+    const back = wizard.getByRole("button", { name: "Back" });
+    await next.focus();
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Enter");
+    await expect(wizard.locator("[data-completed-content]")).toBeVisible();
+    await expect(next).toBeDisabled();
+    await expect(next).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(back).toBeFocused();
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Space");
+    await expect(wizard.locator("[data-content]").first()).toBeVisible();
+    await expect(back).toBeDisabled();
+    await expect(back).toBeFocused();
+  });
+
   test("horizontal wizard: clicks, Prev/Next, CompletedContent, aria-current, SR status, and Indicator check icon", async ({
     page,
   }) => {

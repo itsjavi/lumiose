@@ -4,7 +4,6 @@
 const DEFAULT_STEP = 1;
 const DEFAULT_LARGE_STEP = 15;
 const FULL_CIRCLE = 360;
-const EPSILON = 1e-9;
 
 /** Returns a positive finite step, falling back to `1`. */
 export function normalizeStep(step: number | null | undefined): number {
@@ -31,34 +30,42 @@ function precisionOf(n: number): number {
 
 /** Rounds floating-point noise at the precision of `step` and eliminates `-0`. */
 function cleanFloat(value: number, step: number): number {
-  const digits = Math.min(10, precisionOf(step));
+  const digits = Math.min(100, precisionOf(step));
   const rounded = digits === 0 ? Math.round(value) : Number(value.toFixed(digits));
   return rounded === 0 ? 0 : rounded;
 }
 
-/**
- * Normalizes an angle in degrees modulo 360 into `[0, 360)`, snapped cleanly to `step` without
- * `-0` or floating-point noise (e.g. `360 -> 0`, `-1 -> 359`).
- */
+/** Number of grid points in [0, 360). A rounded last tick at 360 belongs to the next turn. */
+function stepCount(step: number): number {
+  const count = Math.ceil(FULL_CIRCLE / step);
+  return cleanFloat((count - 1) * step, step) >= FULL_CIRCLE ? count - 1 : count;
+}
+
+// Wrap the index before multiplying. With an 11° step the tick after 352° is 0°,
+// whereas wrapping 363° in degrees would leave the input off the grid at 3°.
+function angleAt(index: number, step: number): number {
+  const count = stepCount(step);
+  const wrapped = index % count;
+  return cleanFloat((wrapped < 0 ? wrapped + count : wrapped) * step, step);
+}
+
+/** Reduce absolute angles to one turn, then snap to a tick on the dial. */
 export function normalizeAngle(value: number, step = DEFAULT_STEP): number {
   if (!Number.isFinite(value)) return 0;
   const s = normalizeStep(step);
-  const mod = ((value % FULL_CIRCLE) + FULL_CIRCLE) % FULL_CIRCLE;
-  const snapped = cleanFloat(Math.round(mod / s) * s, s);
-  const wrapped = cleanFloat(((snapped % FULL_CIRCLE) + FULL_CIRCLE) % FULL_CIRCLE, s);
-  return wrapped >= FULL_CIRCLE - EPSILON || wrapped === 0 ? 0 : wrapped;
+  const degrees = value % FULL_CIRCLE;
+  return angleAt(Math.round((degrees < 0 ? degrees + FULL_CIRCLE : degrees) / s), s);
 }
 
-/**
- * The highest valid angle step strictly below `360` (used for `End` and `aria-valuemax`):
- * `359` for `step=1`, `345` for `step=15`, `359.5` for `step=0.5`, `0` when `step >= 360`.
- */
+/** Keyboard moves count ticks, even when the last gap back to zero is shorter than a step. */
+export function moveAngle(value: number, delta: number, step: number): number {
+  return angleAt(Math.round(value / step) + Math.round(delta / step), step);
+}
+
+/** The highest valid angle step strictly below 360, used for End and the native and ARIA maxima. */
 export function lastStep(step = DEFAULT_STEP): number {
   const s = normalizeStep(step);
-  if (s >= FULL_CIRCLE) return 0;
-  const count = Math.floor((FULL_CIRCLE - EPSILON) / s);
-  const result = cleanFloat(count * s, s);
-  return result >= FULL_CIRCLE ? 0 : result;
+  return cleanFloat((stepCount(s) - 1) * s, s);
 }
 
 /**

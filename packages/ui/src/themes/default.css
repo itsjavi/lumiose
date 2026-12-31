@@ -5551,10 +5551,10 @@
   .lu-steps :where(button[data-prev]:empty, button[data-next]:empty) {
     padding: 0;
   }
-  .lu-steps :where(button[data-prev]:hover:not(:disabled)) {
+  .lu-steps :where(button[data-prev]:hover:not(:disabled, [aria-disabled="true"])) {
     background: var(--lu-muted);
   }
-  .lu-steps :where(button[data-prev]:active:not(:disabled)) {
+  .lu-steps :where(button[data-prev]:active:not(:disabled, [aria-disabled="true"])) {
     background: var(--lu-border);
   }
   .lu-steps :where(button[data-next]) {
@@ -5562,18 +5562,20 @@
     background: var(--lu-primary);
     color: var(--lu-primary-foreground);
   }
-  .lu-steps :where(button[data-next]:hover:not(:disabled)) {
+  .lu-steps :where(button[data-next]:hover:not(:disabled, [aria-disabled="true"])) {
     background: color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground));
   }
-  .lu-steps :where(button[data-next]:active:not(:disabled)) {
+  .lu-steps :where(button[data-next]:active:not(:disabled, [aria-disabled="true"])) {
     background: color-mix(in srgb, var(--lu-primary) 72%, var(--lu-primary-foreground));
   }
   .lu-steps :where(button[data-prev], button[data-next]):focus-visible {
     outline: 2px solid var(--lu-ring);
     outline-offset: 2px;
   }
-  .lu-steps :where(button[data-prev], button[data-next]):disabled {
-    opacity: 0.5;
+  .lu-steps :where(button[data-prev], button[data-next]):is(:disabled, [aria-disabled="true"]) {
+    color: var(--lu-muted-foreground);
+    background: var(--lu-muted);
+    border-color: var(--lu-border);
     cursor: not-allowed;
   }
   .lu-steps :where(button[data-prev]:empty, button[data-next]:empty)::before {
@@ -5657,8 +5659,7 @@
     .lu-steps :where(button[data-next]:focus-visible) {
       outline-color: CanvasText;
     }
-    .lu-steps :where(button[data-prev], button[data-next]):disabled {
-      opacity: 1;
+    .lu-steps :where(button[data-prev], button[data-next]):is(:disabled, [aria-disabled="true"]) {
       border-style: dashed;
       border-color: GrayText;
       background: Canvas;

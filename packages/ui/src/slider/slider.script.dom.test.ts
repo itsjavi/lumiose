@@ -41,6 +41,46 @@ it("writes the selected range and the value text when it connects", async () => 
   expect(slider.value).toEqual([20, 70]);
 });
 
+const bounds = (i: number) => [
+  thumb(i).getAttribute("aria-valuemin"),
+  thumb(i).getAttribute("aria-valuemax"),
+];
+
+it("reports reachable limits as neighbours, gaps and collision mode change", async () => {
+  const slider = mount([20, 40, 70], 'min-steps-between-values="5"');
+  await settle();
+  expect([0, 1, 2].map(bounds)).toEqual([
+    ["0", "90"],
+    ["5", "95"],
+    ["10", "100"],
+  ]);
+  drag(0, 100);
+  expect(slider.value).toEqual([90, 95, 100]);
+  slider.value = [10, 30, 60];
+  slider.setAttribute("thumb-collision-behavior", "none");
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(bounds(1)).toEqual(["15", "55"]);
+  drag(1, 50);
+  expect(bounds(0)).toEqual(["0", "45"]);
+  expect(bounds(2)).toEqual(["55", "100"]);
+  slider.value = [20, 40, 70];
+  expect(bounds(1)).toEqual(["25", "65"]);
+  expect(thumb(1).min).toBe("0");
+  expect(thumb(1).max).toBe("100");
+});
+
+it("reserves the gap on the native step grid when max falls between ticks", async () => {
+  mount([1, 7], 'min-steps-between-values="1"');
+  for (const i of [0, 1]) {
+    thumb(i).min = "1";
+    thumb(i).max = "11";
+    thumb(i).step = "3";
+  }
+  await settle();
+  expect(bounds(0)).toEqual(["1", "7"]);
+  expect(bounds(1)).toEqual(["4", "10"]);
+});
+
 it("pushes the other thumb along, min-steps-between-values apart", () => {
   const slider = mount([20, 70], 'min-steps-between-values="5"');
   drag(0, 80);
@@ -69,6 +109,8 @@ it("swaps thumbs dragged past each other with swap, and stops them with the keys
   press();
   drag(0, 70);
   expect(slider.value).toEqual([60, 70]);
+  expect(bounds(0)).toEqual(["0", "70"]);
+  expect(bounds(1)).toEqual(["60", "100"]);
   // Its drag goes on: thumb 0 stays put, thumb 1 follows the pointer.
   drag(0, 80);
   expect(slider.value).toEqual([60, 80]);
@@ -130,15 +172,17 @@ it("sets the values without events, and formats aria-valuetext with format and l
 });
 
 it("follows the thumbs back after a form reset", async () => {
-  const slider = mount([20, 70]);
+  const slider = mount([20, 70], 'thumb-collision-behavior="none"');
   document.body.innerHTML = `<form>${document.body.innerHTML}</form>`;
   const form = document.querySelector("form")!;
   const moved = document.querySelector("lu-slider") as SliderElement;
   drag(0, 40);
   expect(moved.style.getPropertyValue("--lu-slider-start")).toBe("40%");
+  expect(bounds(1)).toEqual(["40", "100"]);
   form.reset();
   await new Promise((resolve) => setTimeout(resolve, 0));
   expect(moved.value).toEqual([20, 70]);
+  expect(bounds(1)).toEqual(["20", "100"]);
   expect(moved.style.getPropertyValue("--lu-slider-start")).toBe("20%");
   expect(document.querySelector("output")!.textContent).toBe("20 – 70");
   expect(slider.isConnected).toBe(false);
