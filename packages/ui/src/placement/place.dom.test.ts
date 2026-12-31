@@ -66,6 +66,19 @@ it("watches the trigger place() was given, when no anchor name can be read", () 
   expect(observed).toEqual([]);
 });
 
+it("combines the popup's and its ancestors' zoom when currentCSSZoom is missing", () => {
+  document.body.innerHTML = `<button id="t">Open</button>
+    <div style="zoom: 1.25"><div id="p" data-side="bottom" data-align="start"
+      style="zoom: 1.2; --lu-side-offset: 4px"></div></div>`;
+  const popup = document.getElementById("p")!;
+  Object.defineProperty(popup, "currentCSSZoom", { value: undefined });
+  const trigger = document.getElementById("t")!;
+  trigger.getBoundingClientRect = () => DOMRect.fromRect({ x: 90, y: 120, width: 60, height: 30 });
+  place(popup, trigger);
+  expect(popup.style.left).toBe("60px");
+  expect(popup.style.top).toBe("104px");
+});
+
 it.each([
   "position-try-fallbacks",
   "position-visibility",

@@ -92,6 +92,16 @@ function px(style: CSSStyleDeclaration, name: string): number {
   return length;
 }
 
+/** WebKit can apply CSS zoom without exposing currentCSSZoom. Each ancestor's zoom compounds. */
+function popupZoom(popup: HTMLElement): number {
+  if (popup.currentCSSZoom) return popup.currentCSSZoom;
+  let zoom = 1;
+  for (let node: Element | null = popup; node; node = node.parentElement) {
+    zoom *= Number(getComputedStyle(node).zoom) || 1;
+  }
+  return zoom;
+}
+
 /**
  * Sets the popup's position from its trigger's box, in viewport pixels. An open popover also
  * starts watching the trigger, which its `anchor-name` may not name where the browser lacks
@@ -113,7 +123,7 @@ export function place(popup: HTMLElement, trigger: Element) {
   // Rects and the viewport include CSS zoom. Insets, offsets and offsetWidth/Height
   // are in the popup's own CSS pixels, even when its trigger has a different zoom.
   const rect = trigger.getBoundingClientRect();
-  const zoom = popup.currentCSSZoom || 1;
+  const zoom = popupZoom(popup);
   const a = {
     left: rect.left / zoom,
     right: rect.right / zoom,
