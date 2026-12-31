@@ -4,10 +4,10 @@ title: 'lumiose-ui skill and AGENTS section: cover the mistakes agents make'
 status: In Progress
 assignee: []
 created_date: '2026-12-30T23:35:57Z'
-updated_date: '2026-12-31T00:22:37Z'
+updated_date: '2026-12-31T00:30:35Z'
 field_updated_at:
   status: '2026-12-31T00:19:13.404Z'
-  content: '2026-12-31T00:22:37.716Z'
+  content: '2026-12-31T00:30:35.384Z'
 labels:
   - ui
   - agents
@@ -70,4 +70,6 @@ Done in a367bb34 (packages/cli/src/agents/index.ts, tests in agents.test.ts, CLI
 - No-JS: no blanket claim; names a standalone Toggle, Pagination without href, Field validate, Form onSubmit and the virtual components, each checked against its page's Without JavaScript section.
 - MCP: describes ui_components' index call and by-name call (decision-101, TASK-653); the server still returns the full list until TASK-653 lands.
 - Tests: pnpm vitest run packages/cli/src/agents/ packages/create/src/create.test.ts (36 passed), packages/cli/src/docs/ (32 passed); lumiose docs:gen/docs:check.
+
+Integrated on main (91235222). Stays In Progress until TASK-651 lands and README's Ids section matches the skill's id rule (AC #4).
 <!-- SECTION:NOTES:END -->

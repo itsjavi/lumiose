@@ -1,13 +1,13 @@
 ---
 id: TASK-655
 title: 'UI docs: state a WCAG 2.2 AA target with a dated coverage matrix'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-30T23:35:59Z'
-updated_date: '2026-12-31T00:28:44Z'
+updated_date: '2026-12-31T00:30:34Z'
 field_updated_at:
-  status: '2026-12-31T00:22:44.130Z'
-  content: '2026-12-31T00:28:44.469Z'
+  status: '2026-12-31T00:30:34.493Z'
+  content: '2026-12-31T00:30:34.493Z'
 labels:
   - ui
   - a11y
@@ -32,6 +32,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T00:28:44Z'
     checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-31T00:30:34Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -68,3 +71,9 @@ Done in b65ab6f6.
 - Tests: agents, packages/cli/src/docs, apps/web/src/content (all passed); @lumiose/ui docs:gen + docs:check; lumiose docs:check; pnpm lint exit 0.
 - Not verified: the gap entries were taken from doc-13/doc-14 and their open tasks, not reproduced again. Forced-colours emulation coverage per engine was not checked (the page says engines without it skip). The Field caller-id entry must go when TASK-651 lands.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+On main: @lumiose/ui's docs say it targets WCAG 2.2 AA and how it is tested (README, the lumiose-ui skill; theming.md now claims only the contrast minimums its table backs; splitter.md no longer cites 2.5.7 for keyboard resizing). New page `packages/ui/docs/accessibility.md` (rendered at /ui/accessibility/) holds the dated status (2026-12-31), who owns which criteria, a coverage matrix (axe tags, keyboard, focus, contrast, forced colours, reduced motion, reflow, text spacing, target size, RTL, no-JS, browsers incl. Playwright Firefox/WebKit, screen readers not tested) and a Known gaps list linked to component pages, including Splitter's app-provided single-pointer alternative. Internal goals (DESIGN.md, packages/ui/README.md, apps/web/CONTRIBUTING.md) stay as goals. Checked: agents, create, docs and site content tests, docs checks, the page at 1280 and 320 px (backlog/assets/task-655-accessibility-page.png). Follow-up: remove each gap from the page as its task lands.
+<!-- SECTION:FINAL_SUMMARY:END -->

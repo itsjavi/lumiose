@@ -3,13 +3,13 @@ id: TASK-653
 title: >-
   MCP ui_components: generate the catalog from the TypeScript exports and return
   an index by default
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-30T23:35:55Z'
-updated_date: '2026-12-31T00:29:26Z'
+updated_date: '2026-12-31T00:30:33Z'
 field_updated_at:
-  status: '2026-12-31T00:18:17.681Z'
-  content: '2026-12-31T00:29:26.047Z'
+  status: '2026-12-31T00:30:33.605Z'
+  content: '2026-12-31T00:30:33.605Z'
 labels:
   - ui
   - agents
@@ -33,6 +33,10 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T00:28:04Z'
     checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-31T00:30:33Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [5]}
 ---
 
 ## Description
@@ -47,7 +51,7 @@ The catalog is parsed from the Markdown (packages/cli/src/docs/ui.ts:135-186) an
 - [x] #2 Without a name the tool returns each component's export name, one-line summary and docs topic
 - [x] #3 A name matches the export name, an alias or the page slug
 - [x] #4 A CI test fails when a catalog part or prop disagrees with the types
-- [ ] #5 The MCP server's instructions and the lumiose-ui skill describe the two calls
+- [x] #5 The MCP server's instructions and the lumiose-ui skill describe the two calls
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -65,3 +69,9 @@ Verified 57 entries, 290 parts and 642 own props. The packed UI archive includes
 
 Integrated on main (09032d2a, bae31a68, a08b1a7f), rebased over 8c0276f4; after the rebase docs:check passed for @lumiose/ui and lumiose, and the 36 catalog and MCP tests passed. Stays In Progress until TASK-654 adds the two-call description to the lumiose-ui skill (AC #5).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+On main: `packages/ui/scripts/gen-catalog.ts` builds `packages/ui/docs/catalog.json` from the TypeScript exports with TypeScript 7.1's `typescript/sync` checker (no new dependency): 57 components, 290 parts, 642 props. `docs:gen` writes it and `docs:check` fails when it is stale. A contract test fails when a page's API tables disagree with the types; it found and fixed drift in Radio Group, Toolbar, Avatar and Drawer. The CLI reads the installed catalog and falls back to the Markdown parser for older @lumiose/ui versions. `ui_components` without a name returns a 14.8 KB index; with an export name, alias or slug it returns the full entry, and a typo gets suggestions. The server instructions (this task) and the lumiose-ui skill (TASK-654) describe the two calls. Checked: 135 CLI tests, 1,128 UI tests, the docs checks of both packages, real MCP calls, and the packed tarball includes the catalog.
+<!-- SECTION:FINAL_SUMMARY:END -->
