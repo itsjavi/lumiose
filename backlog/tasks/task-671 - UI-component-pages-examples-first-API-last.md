@@ -1,15 +1,15 @@
 ---
 id: TASK-671
 title: 'UI component pages: examples first, API last'
-status: In Progress
+status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-30T23:36:41Z'
-updated_date: '2026-12-31T20:48:41Z'
+updated_date: '2026-12-31T21:22:26Z'
 field_updated_at:
-  status: '2026-12-31T20:11:41.396Z'
+  status: '2026-12-31T21:22:26.396Z'
   assignee: '2026-12-31T20:11:41.396Z'
-  content: '2026-12-31T20:48:41.855Z'
+  content: '2026-12-31T21:22:26.396Z'
 labels:
   - ui
   - docs
@@ -125,7 +125,6 @@ modified_files:
   - backlog/assets/task-671-field-mobile.png
   - backlog/assets/task-671-radio-group-light.png
   - backlog/assets/task-671-radio-group-mobile.png
-
   - apps/web/src/ui-demos/accordion-1.tsx
   - apps/web/src/ui-demos/accordion-2.tsx
   - apps/web/src/ui-demos/alert-1.tsx
@@ -179,6 +178,10 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T20:26:23Z'
     checked: {ac: [2, 3, 4, 5]}
+  - at: '2026-12-31T21:22:26Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1]}
 ---
 
 ## Description
@@ -189,7 +192,7 @@ decision-97 amends decision-64's section order. Today the first runnable example
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Every component page has a summary of at most three sentences, then its examples, then Anatomy, the other sections, and the full API and props at the end
+- [x] #1 Every component page has a summary of at most three sentences, then its examples, then Anatomy, the other sections, and the full API and props at the end
 - [x] #2 Script sizes and browser notes are callouts
 - [x] #3 Element internals link to the How it works page
 - [x] #4 The docs test checks the new order, and llms.txt summaries are one sentence
@@ -245,3 +248,9 @@ UI and web type checks passed, along with 1,382 UI tests, 222 CLI and web tests,
 Accordion [light](../assets/task-671-accordion-light.png), [390 px](../assets/task-671-accordion-mobile.png).
 Alert [light](../assets/task-671-alert-light.png), [390 px](../assets/task-671-alert-mobile.png).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+All 57 @lumiose/ui component pages follow decision-97's order: a summary of at most three sentences (the first is the llms.txt line), Examples with the themed example and its ui add line first (Form and the virtual views stay headless), Anatomy, Headless (primitive import, the one styles.css setup, styling hooks), Keyboard and focus, Without JavaScript, Related, and the API last. Script sizes and browser notes are generated callouts, element internals live on How it works, and apps/web/CONTRIBUTING.md describes the order. The docs test checks the order, summaries and themed examples on every page. Pages went from about 71,000 to 55,000 words. Checked: UI and web type checks, UI tests, apps/web and CLI tests, docs checks for ui, lumiose and stsx, the apps/web Playwright suite in Linux Chromium locally (254 passed; the focus-visibility test timed out only through the remote Docker browser and passes in CI's site job) and CI's site job on GitHub; screenshots in backlog/assets/task-671-*.png. Not checked: Firefox and WebKit on the site.
+<!-- SECTION:FINAL_SUMMARY:END -->
