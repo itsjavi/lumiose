@@ -50,7 +50,7 @@ type ElementProps = {
  */
 export interface AutocompleteRootProps extends Omit<
   ElementProps,
-  "children" | "onChange" | "onInput"
+  "id" | "children" | "onChange" | "onInput"
 > {
   /** Puts this text in the input when it changes. Pair it with `onValueChange`. */
   value?: string;

@@ -12,10 +12,17 @@ export default function SplitterPage() {
         <section aria-labelledby="horizontal-heading">
           <h2 id="horizontal-heading">Horizontal collapsible</h2>
           <Splitter.Root defaultSizes={[32, 68]} class="lu-splitter" style="block-size: 12rem;">
-            <Splitter.Panel id="h-sidebar" minSize={18} maxSize={55} collapsible>
+            <Splitter.Panel
+              id="h-sidebar"
+              role="group"
+              aria-label="sidebar"
+              minSize={18}
+              maxSize={55}
+              collapsible
+            >
               <p>Sidebar navigation</p>
             </Splitter.Panel>
-            <Splitter.ResizeTrigger aria-label="Resize sidebar" />
+            <Splitter.ResizeTrigger />
             <Splitter.Panel id="h-main" minSize={30}>
               <div class="panel-header">
                 <Splitter.CollapseTrigger panel="h-sidebar" aria-label="Toggle sidebar" />
@@ -34,10 +41,17 @@ export default function SplitterPage() {
             class="lu-splitter"
             style="block-size: 14rem;"
           >
-            <Splitter.Panel id="v-top" minSize={20} maxSize={80} collapsible>
-              <p>Editor pane</p>
+            <Splitter.Panel
+              id="v-top"
+              role="group"
+              aria-labelledby="editor-label"
+              minSize={20}
+              maxSize={80}
+              collapsible
+            >
+              <p id="editor-label">Editor pane</p>
             </Splitter.Panel>
-            <Splitter.ResizeTrigger aria-label="Resize editor" />
+            <Splitter.ResizeTrigger />
             <Splitter.Panel id="v-bottom" minSize={20}>
               <div class="panel-header">
                 <Splitter.CollapseTrigger panel="v-top" aria-label="Toggle editor" />

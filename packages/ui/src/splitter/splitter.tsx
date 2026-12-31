@@ -15,6 +15,7 @@ import {
   type Signal,
 } from "lumiose";
 import { chained } from "../batched.ts";
+import { splitterLabels } from "../locale/labels.ts";
 import { notInside } from "../not-inside.ts";
 import { withStyle } from "../placement/placement.ts";
 import { TOGGLE_PANEL_COMMAND } from "./command.ts";
@@ -147,6 +148,8 @@ export interface SplitterCollapseTriggerProps extends Omit<
 interface PanelRecord {
   id: string;
   index: number;
+  label: () => string;
+  labelledBy: () => string;
   minSize: number;
   maxSize: number;
   collapsible: boolean;
@@ -160,6 +163,7 @@ interface SplitterContextValue {
   parent: SplitterContextValue | undefined;
   host: () => SplitterElement | undefined;
   orientation: () => SplitterOrientation;
+  lang: () => string | undefined;
   disabled: () => boolean;
   sizes: () => readonly number[] | undefined;
   initialSizes: () => readonly number[] | undefined;
@@ -206,6 +210,7 @@ function Root({
     parent,
     host: element,
     orientation: () => orientation ?? "horizontal",
+    lang: () => rest.lang ?? parent?.lang(),
     disabled: () => disabled === true,
     sizes: () => sizes,
     initialSizes: () => initialSizes,
@@ -281,6 +286,8 @@ function Panel({
   splitter.registerPanel({
     id: panelId,
     index,
+    label: () => String(rest["aria-label"] ?? "").trim(),
+    labelledBy: () => String(rest["aria-labelledby"] ?? "").trim(),
     minSize: min,
     maxSize: max,
     collapsible: collapsible === true,
@@ -364,11 +371,29 @@ function ResizeTrigger({ disabled, children, ...rest }: SplitterResizeTriggerPro
     prev?.initialSize !== undefined
       ? Math.round(prev.initialSize)
       : Math.round(Math.min(maxVal, Math.max(minVal, 50)));
-  const ariaLabel = () => rest["aria-label"] ?? (rest["aria-labelledby"] ? undefined : "Resize");
+  const labels = () => splitterLabels(rest.lang ?? splitter.lang());
+  const custom = () => rest["aria-label"] !== undefined || rest["aria-labelledby"] !== undefined;
+  const panelRefs = () => !custom() && prev?.labelledBy();
+  const id = () => rest.id ?? (panelRefs() ? `${splitter.id}-resize-${prev!.index}` : undefined);
+  const join = (action: string, panel: string) =>
+    labels().panelFirst ? `${panel} ${action}` : `${action} ${panel}`;
+  const ariaLabel = () => {
+    if (custom()) return rest["aria-label"];
+    const { resize, panel } = labels();
+    if (!prev || panelRefs()) return resize;
+    return join(resize, prev.label() || `${panel} ${prev.index + 1}`);
+  };
+  // Reference the handle itself for the action and reuse the panel's label references.
+  // The browser resolves their text, including later changes, even without JavaScript.
+  const labelledBy = () => {
+    const refs = panelRefs();
+    return refs ? join(id()!, refs) : rest["aria-labelledby"];
+  };
 
   return (
     <div
       {...rest}
+      id={id()}
       role="separator"
       tabindex={isDisabled() ? undefined : (rest.tabindex ?? 0)}
       aria-orientation={ariaOrientation()}
@@ -377,6 +402,7 @@ function ResizeTrigger({ disabled, children, ...rest }: SplitterResizeTriggerPro
       aria-valuemin={Math.round(minVal)}
       aria-valuemax={Math.round(maxVal)}
       aria-label={ariaLabel()}
+      aria-labelledby={labelledBy()}
       aria-disabled={isDisabled() ? "true" : undefined}
     >
       {children}

@@ -71,7 +71,7 @@ export type PopoverTriggerProps = JSX.IntrinsicElements["button"] & {
   closeDelay?: number;
 };
 /** The popup: a `<div popover role="dialog">` (a modal `<dialog>`), placed next to the trigger. */
-export type PopoverPopupProps = JSX.IntrinsicElements["div"] & PlacementProps;
+export type PopoverPopupProps = Omit<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
 /** The `<h2>` that names the popover. */
 export type PopoverTitleProps = JSX.IntrinsicElements["h2"];
 /** The `<p>` that describes the popover. */

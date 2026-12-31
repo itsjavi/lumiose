@@ -76,7 +76,7 @@ export function FiltersSheet() {
       <Drawer.Popup class="lu-drawer">
         <Drawer.Title>Filters</Drawer.Title>
         <Drawer.Description>Swipe down, or press Done, to close.</Drawer.Description>
-        <footer>
+        <footer role="none">
           <Drawer.Close class="lu-button" data-variant="primary">
             Done
           </Drawer.Close>
@@ -117,7 +117,7 @@ export function NavigationDrawer() {
 ## Styling
 
 **With the default theme**, put `lu-drawer` on `Popup`: a surface against its edge (`--lu-radius`
-rounds its inner corners), with a handle on a bottom sheet, the title, the description and a `<footer>` styled. It
+rounds its inner corners), with a handle on a bottom sheet, the title, the description and a `<footer role="none">` styled. It
 slides in and out from its edge, follows a swipe, and leaves from where the swipe let go; the
 backdrop fades with it.
 

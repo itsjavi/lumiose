@@ -44,7 +44,7 @@ export interface DialogRootProps {
 /** A `<button>` that opens the dialog (`command="show-modal"`). */
 export type DialogTriggerProps = JSX.IntrinsicElements["button"];
 /** The `<dialog>`. `closedby` defaults to `"any"`, or `"closerequest"` for an alert dialog. */
-export type DialogPopupProps = JSX.IntrinsicElements["dialog"];
+export type DialogPopupProps = Omit<JSX.IntrinsicElements["dialog"], "id">;
 /** The `<h2>` that names the dialog. */
 export type DialogTitleProps = JSX.IntrinsicElements["h2"];
 /** The `<p>` that describes the dialog. */

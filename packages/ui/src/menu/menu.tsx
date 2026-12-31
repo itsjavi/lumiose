@@ -69,7 +69,7 @@ export type MenuTriggerProps = JSX.IntrinsicElements["button"];
  * The `<div role="menu" popover>` of items, placed next to its trigger by CSS anchor positioning
  * and labelled by the trigger.
  */
-export type MenuPopupProps = JSX.IntrinsicElements["div"] & {
+export type MenuPopupProps = Omit<JSX.IntrinsicElements["div"], "id"> & {
   /**
    * The trigger's side the popup goes on: `"bottom"` (default for a menu), `"top"`, `"left"`,
    * `"right"`, `"inline-start"` or `"inline-end"` (default for a submenu). It flips to the other

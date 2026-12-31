@@ -65,7 +65,7 @@ export type FieldErrorMatch = Exclude<keyof ValidityState, "valid">;
  * `Field.Root` renders `<lu-field>`, a block around the label, the control, the description and
  * the errors.
  */
-export type FieldRootProps = JSX.HTMLProps<HTMLElement> & {
+export type FieldRootProps = Omit<JSX.HTMLProps<HTMLElement>, "id"> & {
   /**
    * The control's `name` (unless it has its own), and the key of the field's server errors in the
    * Form's `errors`.
@@ -100,13 +100,13 @@ export type FieldRootProps = JSX.HTMLProps<HTMLElement> & {
 };
 
 /** The `<label>` of the field's control. */
-export type FieldLabelProps = JSX.IntrinsicElements["label"];
+export type FieldLabelProps = Omit<JSX.IntrinsicElements["label"], "id">;
 
 /** The field's `<input>`: `Input`, with every native prop. */
 export type FieldControlProps = InputProps;
 
 /** A `<p>` that describes the control; the control's `aria-describedby` names it. */
-export type FieldDescriptionProps = JSX.IntrinsicElements["p"];
+export type FieldDescriptionProps = Omit<JSX.IntrinsicElements["p"], "id">;
 
 /**
  * Renders what `children` returns for the field's validity, again whenever it changes: an edit, a
@@ -123,7 +123,7 @@ export type FieldValidityProps = {
  * message (`<output for>` the control): a server error, or the browser's (or `validate`'s) message
  * for the problem. With children it shows them.
  */
-export type FieldErrorProps = JSX.HTMLProps<HTMLElement> & {
+export type FieldErrorProps = Omit<JSX.HTMLProps<HTMLElement>, "id"> & {
   /**
    * When it shows: for any problem (left out), only for one `ValidityState` problem
    * (`"valueMissing"`, `"typeMismatch"`, …), or always (`true`).

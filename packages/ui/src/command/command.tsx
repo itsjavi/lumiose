@@ -67,7 +67,7 @@ type ElementProps = {
  * `Command.Trigger` and `Command.Popup` for popover mode, or place inside `Dialog.Popup` for a
  * modal command palette. `bind:value` syncs the search query; `bind:open` syncs popover state.
  */
-export interface CommandRootProps extends Omit<ElementProps, "children" | "onSelect"> {
+export interface CommandRootProps extends Omit<ElementProps, "id" | "children" | "onSelect"> {
   /** Controlled search query text. Pair with `onValueChange` (or use `bind:value`). */
   value?: string;
   /** Initial search query text when `value` is omitted. */
@@ -97,16 +97,16 @@ export interface CommandRootProps extends Omit<ElementProps, "children" | "onSel
 export type CommandTriggerProps = JSX.IntrinsicElements["button"];
 
 /** A `<div popover role="dialog">` anchored to `Command.Trigger` for popover mode. */
-export type CommandPopupProps = JSX.IntrinsicElements["div"] & PlacementProps;
+export type CommandPopupProps = Omit<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
 
 /** The `<input role="combobox">` that filters the command list and holds keyboard focus. */
 export type CommandInputProps = Omit<JSX.IntrinsicElements["input"], "type" | "value">;
 
 /** The `<div role="listbox">` container for groups, items, link items, and separators. */
-export type CommandListProps = JSX.IntrinsicElements["div"];
+export type CommandListProps = Omit<JSX.IntrinsicElements["div"], "id">;
 
 /** A `<div role="status">` shown automatically when no items match the current query. */
-export type CommandEmptyProps = JSX.IntrinsicElements["div"];
+export type CommandEmptyProps = Omit<JSX.IntrinsicElements["div"], "id">;
 
 /** A `<div role="status">` for loading or result-count announcements. */
 export type CommandStatusProps = JSX.IntrinsicElements["div"];

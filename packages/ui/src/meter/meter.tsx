@@ -43,7 +43,7 @@ export type MeterLabelProps = JSX.IntrinsicElements["label"];
  * and `optimum`. Styled with `appearance: none` and its `::-webkit-meter-*` and `::-moz-meter-bar`
  * pseudo-elements, or `--lu-value`.
  */
-export type MeterTrackProps = Omit<JSX.IntrinsicElements["meter"], "value" | "min" | "max">;
+export type MeterTrackProps = Omit<JSX.IntrinsicElements["meter"], "id" | "value" | "min" | "max">;
 
 /** A `<span>` with the formatted value. */
 export type MeterValueProps = Omit<JSX.IntrinsicElements["span"], "children"> & {

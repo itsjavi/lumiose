@@ -138,6 +138,7 @@ describe("Menu on the server", () => {
         <Menu.Trigger id="mine" popovertarget="elsewhere" style="color: red" data-x="1">
           Open
         </Menu.Trigger>
+        {/* @ts-expect-error: an untyped caller cannot override the generated id */}
         <Menu.Popup id="other" role="listbox" aria-label="Commands" style={{ color: "blue" }}>
           <Menu.Item role="option" data-y="2" closeOnClick={false}>
             One

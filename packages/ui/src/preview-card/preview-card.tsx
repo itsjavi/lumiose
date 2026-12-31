@@ -32,7 +32,7 @@ export type PreviewCardTriggerProps = JSX.IntrinsicElements["a"] & {
 };
 
 /** The card: a `<div popover="manual">` placed next to the link. */
-export type PreviewCardPopupProps = JSX.IntrinsicElements["div"] & PlacementProps;
+export type PreviewCardPopupProps = Omit<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
 
 interface PreviewCardContextValue {
   id: string;

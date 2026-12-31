@@ -194,3 +194,27 @@ const STEPS_BY_LANG: Readonly<
 export function stepsLabels(lang?: string): { completed: string; previous: string; next: string } {
   return lookup(STEPS_BY_LANG, lang);
 }
+
+interface SplitterLabels {
+  resize: string;
+  panel: string;
+  panelFirst?: boolean;
+}
+
+const SPLITTER_BY_LANG: Readonly<Record<string, SplitterLabels>> = {
+  en: { resize: "Resize", panel: "panel" },
+  es: { resize: "Cambiar tamaño de", panel: "panel" },
+  fr: { resize: "Redimensionner", panel: "panneau" },
+  de: { resize: "Größe ändern", panel: "Bereich", panelFirst: true },
+  it: { resize: "Ridimensiona", panel: "pannello" },
+  pt: { resize: "Redimensionar", panel: "painel" },
+  ja: { resize: "のサイズを変更", panel: "パネル", panelFirst: true },
+  ko: { resize: "크기 조절", panel: "패널", panelFirst: true },
+  zh: { resize: "调整大小", panel: "面板" },
+  ar: { resize: "تغيير حجم", panel: "اللوحة" },
+};
+
+/** The action and fallback panel name in a resize handle's accessible name. */
+export function splitterLabels(lang?: string): SplitterLabels {
+  return lookup(SPLITTER_BY_LANG, lang);
+}

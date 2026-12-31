@@ -43,7 +43,7 @@ export interface CollapsibleRootProps extends Omit<DetailsProps, "open" | "child
 /** The `<summary>` that opens and closes the panel: the first child of `Collapsible.Root`. */
 export type CollapsibleTriggerProps = JSX.IntrinsicElements["summary"];
 /** The `<div>` that the trigger shows and hides. */
-export type CollapsiblePanelProps = JSX.IntrinsicElements["div"];
+export type CollapsiblePanelProps = Omit<JSX.IntrinsicElements["div"], "id">;
 
 interface CollapsibleContextValue {
   triggerId: string;

@@ -135,7 +135,7 @@ export type SliderIndicatorProps = JSX.IntrinsicElements["div"];
 /** A thumb: a native `<input type="range">`, the next value of the slider in order. */
 export type SliderThumbProps = Omit<
   JSX.IntrinsicElements["input"],
-  symbol | "type" | "value" | "min" | "max" | "step" | "name" | "form"
+  "id" | symbol | "type" | "value" | "min" | "max" | "step" | "name" | "form"
 >;
 
 interface SliderContextValue {

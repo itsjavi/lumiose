@@ -143,7 +143,7 @@ an earlier part already points at it when the server renders the page.
 In a [Field](field.md), `Field.Label` and the message `Field.Error` point at the control's
 `id`. Set it on `Field.Control`, `Input`, `Textarea`, `Select.Root`, `Switch.Root` or
 `Checkbox.Root`, or leave it out for a generated id. Angle Slider, Color Field, Date Field,
-Editable, File Upload, Number Field, OTP Field and Password Field take the input's `id` on
+Clipboard, Editable, File Upload, Number Field, OTP Field and Password Field take the input's `id` on
 their `Root`. Inside a Field, Slider's first thumb and the inputs of Combobox and Autocomplete
 keep the id Field generates.
 
@@ -153,11 +153,15 @@ keep the id Field generates.
   Toast's `Root`; the
   `Label` of a Slider, Progress or Meter; and the elements that nothing points at (a Slider's
   `Root`, a Tabs or Accordion `Root`, a Toolbar, a Tooltip's trigger).
-- **It keeps its generated id**, because a part before it points at it: the popups of Dialog,
-  Drawer, Popover, Tooltip, Preview Card and Menu; Navigation Menu's `Content`; the panels of Tabs,
-  Accordion and Collapsible; Combobox's `Input`, `List` and `Popup`; a Slider's thumbs and the
-  tracks of Progress and Meter (their `Label` points at them). Combobox's and Field's `Root`
-  keep theirs too because their scripts find the parts by it.
+- **These parts generate their own id and omit `id` from their props.**
+  - The `Popup` of Dialog, Drawer, Popover, Tooltip, Preview Card, Menu and Context Menu,
+    and Navigation Menu's `Content`.
+  - The `Panel` of Tabs, Accordion and Collapsible, Slider's `Thumb` and the `Track` of
+    Progress and Meter.
+  - Field's `Root`, `Label`, `Description` and `Error`.
+  - The `Root`, `Popup` and `Empty` of Combobox, Autocomplete, Inline Autocomplete and Command.
+    Combobox and Autocomplete also generate ids for `Input`, `List` and `GroupLabel`,
+    Inline Autocomplete for `GroupLabel`, Command for `List` and Combobox for `Chips`.
 
 To reach a popup or a panel from elsewhere (a `commandfor`, a `#hash` link), point at a part that
 takes your `id`, such as a tab, or read the generated id from the rendered page.
@@ -204,6 +208,7 @@ language (TASK-456):
 | "Choose color"                                       | [Color Field](color-field.md)'s fallback input label      | `Field.Label` / `aria-label` (or `lang`)      |
 | "Edit", "Save", "Cancel"                             | [Editable](editable.md)'s action button labels            | `aria-label` / children (or `lang`)           |
 | "Completed", "Previous", "Next"                      | [Steps](steps.md)' completed status and nav button labels | `aria-label` / children (or `lang`)           |
+| "Resize Sidebar", "Resize panel 1"                   | [Splitter](splitter.md) resize handles                    | `aria-label` / `aria-labelledby` (or `lang`)  |
 | "Pause", "Play"                                      | [Marquee](marquee.md)`.Toggle`'s pause/play button labels | `pauseLabel` / `playLabel` (or `lang`)        |
 
 Validation messages are the browser's, in its language; a Field's `validate` and a form action's

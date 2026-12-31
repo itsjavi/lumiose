@@ -93,7 +93,7 @@ type ElementProps = {
  * `InlineAutocomplete.Root` renders `<lu-inline-autocomplete>` around the control and popup.
  * `bind:open={signal}` stands in for `open` and `onOpenChange`.
  */
-export interface InlineAutocompleteRootProps extends ElementProps {
+export interface InlineAutocompleteRootProps extends Omit<ElementProps, "id"> {
   /** Trigger strings that open the popup before the caret (e.g. `["@", "/", "$"]`). Default `["@"]`. */
   triggers?: readonly string[];
   /**
@@ -138,7 +138,8 @@ export type InlineAutocompleteTextareaProps = TextareaProps;
  * A `<div popover="manual">` around `List`, for an `Empty` state or `Status` alongside the
  * suggestions. Placed near the active caret.
  */
-export type InlineAutocompletePopupProps = JSX.IntrinsicElements["div"] & PlacementProps;
+export type InlineAutocompletePopupProps = Omit<JSX.IntrinsicElements["div"], "id"> &
+  PlacementProps;
 
 /**
  * A `<div role="listbox">` of inline suggestions. When rendered directly under `Root`, it is the
@@ -160,7 +161,7 @@ export type InlineAutocompleteGroupProps = JSX.IntrinsicElements["div"] & {
 };
 
 /** A `<div role="presentation">` that labels its `InlineAutocomplete.Group`. */
-export type InlineAutocompleteGroupLabelProps = JSX.IntrinsicElements["div"];
+export type InlineAutocompleteGroupLabelProps = Omit<JSX.IntrinsicElements["div"], "id">;
 
 /** A suggestion (`<div role="option">`): its `value` replaces `<trigger><query>` when chosen. */
 export type InlineAutocompleteItemProps = Omit<JSX.IntrinsicElements["div"], "value"> & {
@@ -175,7 +176,7 @@ export type InlineAutocompleteItemProps = Omit<JSX.IntrinsicElements["div"], "va
 };
 
 /** A `<div role="status">` shown when zero items match while the popup is open. */
-export type InlineAutocompleteEmptyProps = JSX.IntrinsicElements["div"];
+export type InlineAutocompleteEmptyProps = Omit<JSX.IntrinsicElements["div"], "id">;
 
 /** A `<div role="status">` for loading or result-count messages inside `Popup`. */
 export type InlineAutocompleteStatusProps = JSX.IntrinsicElements["div"];

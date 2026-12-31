@@ -50,7 +50,7 @@ export type TooltipTriggerProps = JSX.IntrinsicElements["button"] & {
  * The tip: a `<span popover role="tooltip">`, placed next to the trigger. A `<span>`, so it may sit
  * next to a trigger inside a paragraph.
  */
-export type TooltipPopupProps = JSX.IntrinsicElements["span"] & PlacementProps;
+export type TooltipPopupProps = Omit<JSX.IntrinsicElements["span"], "id"> & PlacementProps;
 
 interface TooltipContextValue {
   id: string;

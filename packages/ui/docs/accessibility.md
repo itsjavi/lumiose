@@ -41,7 +41,7 @@ What the end-to-end tests check, as of 2026-12-31. They run in the repository, a
 
 Open on 2026-12-31, found by reviews that the automated checks missed:
 
-- [Splitter](splitter.md#keyboard-and-focus): a panel takes an arbitrary size only by dragging or
+- [Splitter](splitter.md#resize-without-dragging): a panel takes an arbitrary size only by dragging or
   with the arrow keys; a tap only collapses or restores it. WCAG 2.5.7 asks for a single-pointer
   alternative to dragging. The app provides it, for example buttons or a size menu that set
   `sizes`.

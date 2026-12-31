@@ -78,7 +78,7 @@ export type NavigationMenuTriggerProps = JSX.IntrinsicElements["button"];
 export type NavigationMenuIconProps = JSX.IntrinsicElements["span"];
 
 /** The `<div popover="auto">` of an item's links, placed next to its trigger. */
-export type NavigationMenuContentProps = JSX.IntrinsicElements["div"] & PlacementProps;
+export type NavigationMenuContentProps = Omit<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
 
 /** An `<a>`: a link in the list or in a content. */
 export type NavigationMenuLinkProps = JSX.IntrinsicElements["a"] & {

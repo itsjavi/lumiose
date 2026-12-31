@@ -50,7 +50,7 @@ export type ProgressLabelProps = JSX.IntrinsicElements["label"];
  * The progress bar: a native `<progress>`, styled with `appearance: none` and its
  * `::-webkit-progress-value` and `::-moz-progress-bar` pseudo-elements, or `--lu-value`.
  */
-export type ProgressTrackProps = Omit<JSX.IntrinsicElements["progress"], "value" | "max">;
+export type ProgressTrackProps = Omit<JSX.IntrinsicElements["progress"], "id" | "value" | "max">;
 
 /**
  * The circular progress container (`<div data-circle="">`): holds the SVG ring parts, an optional

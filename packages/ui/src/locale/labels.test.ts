@@ -13,6 +13,7 @@ import {
   loadingLabel,
   marqueeLabels,
   passwordLabels,
+  splitterLabels,
   stepsLabels,
 } from "./labels.ts";
 
@@ -49,6 +50,7 @@ describe("locale label helpers", () => {
         cancel: "Cancel",
       });
       expect(marqueeLabels(fallback)).toEqual({ pause: "Pause", play: "Play" });
+      expect(splitterLabels(fallback)).toEqual({ resize: "Resize", panel: "panel" });
       expect(stepsLabels(fallback)).toEqual({
         completed: "Completed",
         previous: "Previous",
@@ -68,6 +70,7 @@ describe("locale label helpers", () => {
         dateFieldLabels(lang),
         editableLabels(lang),
         marqueeLabels(lang),
+        { resize: splitterLabels(lang).resize, panel: splitterLabels(lang).panel },
         stepsLabels(lang),
       ];
 
@@ -89,6 +92,7 @@ describe("locale label helpers", () => {
       expect(dateFieldLabels(lang)).not.toEqual(dateFieldLabels("en"));
       expect(editableLabels(lang)).not.toEqual(editableLabels("en"));
       expect(marqueeLabels(lang)).not.toEqual(marqueeLabels("en"));
+      expect(splitterLabels(lang)).not.toEqual(splitterLabels("en"));
       expect(stepsLabels(lang)).not.toEqual(stepsLabels("en"));
     },
   );
@@ -117,6 +121,7 @@ describe("locale label helpers", () => {
       expect(dateFieldLabels(input), `dateFieldLabels(${input})`).toEqual(dateFieldLabels(base));
       expect(editableLabels(input), `editableLabels(${input})`).toEqual(editableLabels(base));
       expect(marqueeLabels(input), `marqueeLabels(${input})`).toEqual(marqueeLabels(base));
+      expect(splitterLabels(input)).toEqual(splitterLabels(base));
       expect(stepsLabels(input), `stepsLabels(${input})`).toEqual(stepsLabels(base));
     }
   });

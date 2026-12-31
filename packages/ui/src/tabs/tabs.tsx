@@ -81,7 +81,7 @@ export type TabsTabProps = Omit<JSX.IntrinsicElements["button"], "value"> & {
 };
 
 /** A `<div role="tabpanel">`, shown while the tab of the same `value` is selected. */
-export type TabsPanelProps = JSX.IntrinsicElements["div"] & {
+export type TabsPanelProps = Omit<JSX.IntrinsicElements["div"], "id"> & {
   /** The value of the tab that shows the panel. */
   value: string;
 };

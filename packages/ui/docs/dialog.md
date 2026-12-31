@@ -93,7 +93,7 @@ export function DeleteProject() {
       <Dialog.Popup class="lu-dialog">
         <Dialog.Title>Delete project?</Dialog.Title>
         <Dialog.Description>This removes the project and its deployments.</Dialog.Description>
-        <footer>
+        <footer role="none">
           <Dialog.Close class="lu-button" value="cancel">
             Cancel
           </Dialog.Close>
@@ -130,7 +130,7 @@ export function EditProfile() {
         >
           <Dialog.Title>Edit profile</Dialog.Title>
           <Dialog.Description>Your name as others see it.</Dialog.Description>
-          <footer>
+          <footer role="none">
             <Dialog.Close class="lu-button" data-variant="primary" value="save">
               Save
             </Dialog.Close>
@@ -147,7 +147,7 @@ export function EditProfile() {
 
 **With the default theme**, put `lu-dialog` on `Popup` and `lu-button` on the buttons
 (`data-variant="primary"` or `"destructive"` for filled ones). `lu-dialog` also styles the backdrop,
-the title, the description and a `<footer>` for the buttons, and fades and zooms the dialog in and
+the title, the description and a `<footer role="none">` for the buttons, and fades and zooms the dialog in and
 out. Its colours come from the theme's `--lu-` properties ([UI components](README.md#the-default-theme)).
 
 **With your own CSS**, style the parts through `class` and the dialog's native state: `dialog[open]`,

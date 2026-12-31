@@ -75,7 +75,7 @@ let focusing = false;
 let attempt: HTMLFormElement | null = null;
 
 const fieldOf = (node: EventTarget | null) =>
-  node instanceof Element ? node.closest<HTMLElement>("lu-field") : null;
+  node instanceof Element ? node.closest<FieldElement>("lu-field") : null;
 
 function controls(field: HTMLElement): Control[] {
   return [...field.querySelectorAll<Control>(CONTROL)].filter(
@@ -211,30 +211,12 @@ function linkControl(field: HTMLElement): boolean {
   return true;
 }
 
-/** Takes a field over the first time the script meets it: its server errors and descriptions. */
-function meet(field: HTMLElement): void {
-  if (server.has(field)) return;
-  if (!linkControl(field)) {
-    const pending = new MutationObserver(() => {
-      if (!linkControl(field)) return;
-      pending.disconnect();
-      render(field);
-    });
-    pending.observe(field, { childList: true, subtree: true });
-  }
-  server.set(
-    field,
-    errors(field).some((error) => !error.hidden && matchOf(field, error) !== "always"),
-  );
-  render(field);
-}
-
 function on<K extends keyof DocumentEventMap>(
   type: K,
   listener: (event: DocumentEventMap[K]) => void,
   capture = true,
 ) {
-  document.addEventListener(type, listener, capture);
+  if (!customElements.get("lu-field")) document.addEventListener(type, listener, capture);
 }
 
 function attempting(form: HTMLFormElement | null | undefined): void {
@@ -344,7 +326,7 @@ on("invalid", (event) => {
   if (!form || attempt !== form) return;
   const field = fieldOf(control);
   if (field && errors(field).length) {
-    meet(field);
+    field.meet();
     shown.add(field);
     render(field);
   }
@@ -379,11 +361,11 @@ function focusFirst(fields: Iterable<HTMLElement>): void {
   if (first) focusInvalid(first);
 }
 
-on("focusout", (event) => {
+function onFocusOut(event: FocusEvent) {
   const control = event.target as Control;
   const field = fieldOf(control);
-  if (!field || !control.matches?.(CONTROL)) return;
-  meet(field);
+  if (!field || field !== event.currentTarget || !control.matches?.(CONTROL)) return;
+  field.meet();
   touched.add(control);
   const mode = field.getAttribute("validation-mode") ?? "onSubmit";
   if (mode === "onSubmit") return;
@@ -400,12 +382,12 @@ on("focusout", (event) => {
   if (bad.validity.valueMissing && !edited.has(control)) return;
   shown.add(field);
   render(field);
-});
+}
 
 function onEdit(event: Event) {
   const field = fieldOf(event.target);
   if (!field) return;
-  meet(field);
+  field.meet();
   edited.add(event.target as Element);
   // A new value: the server's verdict no longer applies.
   server.set(field, false);
@@ -424,30 +406,26 @@ function showServerErrors(field: HTMLElement, messages: string[]): void {
   }
 }
 
-// Not bubbling: a capturing listener sees it.
-document.addEventListener(
-  "validitychange",
-  (event) => {
-    const field = fieldOf(event.target);
-    if (!field) return;
-    meet(field);
-    const detail = (event as CustomEvent<{ errors?: string[] } | null>).detail;
-    if (event.target === field && detail?.errors) {
-      showServerErrors(field, detail.errors);
-      if (arrived.size === 0) {
-        queueMicrotask(() => {
-          focusFirst(arrived);
-          arrived.clear();
-        });
-      }
-      arrived.add(field);
+function onValidityChange(event: Event) {
+  const field = fieldOf(event.target);
+  if (!field || field !== event.currentTarget) return;
+  field.meet();
+  const detail = (event as CustomEvent<{ errors?: string[] } | null>).detail;
+  if (event.target === field && detail?.errors) {
+    showServerErrors(field, detail.errors);
+    if (arrived.size === 0) {
+      queueMicrotask(() => {
+        focusFirst(arrived);
+        arrived.clear();
+      });
     }
-    render(field);
-  },
-  true,
-);
+    arrived.add(field);
+  }
+  render(field);
+}
 
-// After the component's own listeners, which run a `validate` function first.
+// Bubble to the document so an island's own listeners run `validate` first, even when
+// the custom element upgrades before hydration attaches those listeners.
 on("input", onEdit, false);
 on("change", onEdit, false);
 on("reset", (event) => {
@@ -462,42 +440,73 @@ on("reset", (event) => {
   });
 });
 
-// A control that becomes disabled (its own attribute, a Field's, a fieldset's) is barred from
-// validation: a field whose controls are all disabled shows no error, the server's included
-// (TASK-446, L10).
-new MutationObserver((records) => {
-  const fields = new Set<HTMLElement>();
-  for (const { target } of records) {
-    const element = target as Element;
-    const own = fieldOf(element);
-    if (own) fields.add(own);
-    if (element.localName === "fieldset" || element.localName === "lu-field") {
-      for (const field of element.querySelectorAll<HTMLElement>("lu-field")) fields.add(field);
+class FieldElement extends HTMLElement {
+  #observer = new MutationObserver((records) => {
+    if (records.some((record) => record.type === "childList")) {
+      if (linkControl(this)) this.#watch(false);
     }
-  }
-  for (const field of fields) {
-    if (!server.has(field)) continue;
-    if (controls(field).every((control) => control.matches(":disabled"))) {
-      shown.delete(field);
-      server.set(field, false);
+    // Disabled controls are barred from validation, including by an ancestor fieldset.
+    if (
+      records.some((record) => record.attributeName === "disabled") &&
+      controls(this).every((control) => control.matches(":disabled"))
+    ) {
+      shown.delete(this);
+      server.set(this, false);
     }
-    render(field);
-  }
-}).observe(document.documentElement, {
-  attributes: true,
-  attributeFilter: ["disabled"],
-  subtree: true,
-});
+    render(this);
+  });
 
-function meetAll() {
-  const fields = [...document.querySelectorAll<HTMLElement>("lu-field")];
-  for (const field of fields) meet(field);
-  // A page rendered back with a form action's errors: focus goes to the first, unless something
-  // else (`autofocus`) has it.
+  /** Read the server state before the first edit, even one during mounting. */
+  meet(): void {
+    if (server.has(this)) return;
+    this.#watch(!linkControl(this));
+    server.set(
+      this,
+      errors(this).some((error) => !error.hidden && matchOf(this, error) !== "always"),
+    );
+    render(this);
+  }
+
+  #watch(pending: boolean): void {
+    this.#observer.observe(this, {
+      attributeFilter: ["disabled"],
+      childList: pending,
+      subtree: true,
+    });
+  }
+
+  connectedCallback(): void {
+    this.addEventListener("focusout", onFocusOut, true);
+    this.addEventListener("validitychange", onValidityChange, true);
+    if (server.has(this)) this.#watch(!linkControl(this));
+    for (let parent = this.parentElement; parent; parent = parent.parentElement) {
+      if (parent.localName === "fieldset")
+        this.#observer.observe(parent, { attributeFilter: ["disabled"] });
+    }
+    // Let synchronous children finish mounting before reading labels and server errors.
+    queueMicrotask(() => {
+      if (this.isConnected) this.meet();
+    });
+  }
+
+  disconnectedCallback(): void {
+    this.#observer.disconnect();
+    arrived.delete(this);
+    this.removeEventListener("focusout", onFocusOut, true);
+    this.removeEventListener("validitychange", onValidityChange, true);
+  }
+}
+
+function focusServerErrors() {
   if (document.activeElement === document.body || document.activeElement === null) {
+    const fields = [...document.querySelectorAll<HTMLElement>("lu-field")];
     focusFirst(fields.filter((field) => server.get(field) === true));
   }
 }
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", meetAll, { once: true });
-} else queueMicrotask(meetAll);
+
+if (!customElements.get("lu-field")) {
+  customElements.define("lu-field", FieldElement);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", focusServerErrors, { once: true });
+  } else queueMicrotask(focusServerErrors);
+}

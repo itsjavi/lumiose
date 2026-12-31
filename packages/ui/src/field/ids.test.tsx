@@ -57,6 +57,7 @@ const controls = [
   [
     "Combobox",
     (id?: string) => (
+      // @ts-expect-error: an untyped caller cannot override the generated id
       <Combobox.Root id={id}>
         <Combobox.Input />
       </Combobox.Root>

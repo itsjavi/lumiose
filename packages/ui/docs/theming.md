@@ -31,8 +31,8 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | Class                    | On                                             | Variants                                                                                                     |
 | ------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `lu-button`              | `Button`, any `<button>` part                  | `data-variant="primary"`, `data-variant="destructive"`                                                       |
-| `lu-dialog`              | `Dialog.Popup`                                 | Styles the backdrop, the title, the description and a `<footer>` inside                                      |
-| `lu-popover`             | `Popover.Popup`                                | Styles the title, the description and a `<footer>` inside                                                    |
+| `lu-dialog`              | `Dialog.Popup`                                 | Styles the backdrop, the title, the description and a `<footer role="none">` inside                          |
+| `lu-popover`             | `Popover.Popup`                                | Styles the title, the description and a `<footer role="none">` inside                                        |
 | `lu-tooltip`             | `Tooltip.Popup`                                |                                                                                                              |
 | `lu-tabs`                | `Tabs.Root`                                    | Styles the list, the tabs (the selected one underlined) and the panels                                       |
 | `lu-menu`                | every `Menu.Popup`                             | Styles the items, their checkbox and radio marks, separators and labels                                      |
@@ -301,7 +301,9 @@ same `lu.theme` layer. Use them directly on semantic elements with no component 
 ### Card
 
 Put `lu-card` on an `<article>`, `<section>` or `<div>` to get `--lu-card` surface styling with
-hairline dividers for `<header>`, body content and `<footer>`.
+hairline dividers for `<header>`, body content and `<footer role="none">`.
+Use `role="none"` on action rows in cards, dialogs, popovers and drawers so they keep the
+theme's footer layout without adding a page landmark. The buttons keep their roles and names.
 
 ```tsx check
 export function DeploymentCard() {
@@ -314,7 +316,7 @@ export function DeploymentCard() {
       <div>
         <p>All health checks are passing in three regions.</p>
       </div>
-      <footer>
+      <footer role="none">
         <button type="button" class="lu-button">
           Logs
         </button>

@@ -90,7 +90,7 @@ export type AccordionHeaderProps = JSX.IntrinsicElements["h3"];
 /** The `<summary>` that opens and closes the item: put it inside `Accordion.Header`. */
 export type AccordionTriggerProps = JSX.IntrinsicElements["summary"];
 /** The `<div role="region">` that the trigger shows and hides, labelled by the trigger. */
-export type AccordionPanelProps = JSX.IntrinsicElements["div"];
+export type AccordionPanelProps = Omit<JSX.IntrinsicElements["div"], "id">;
 
 interface ItemRecord {
   value: string;
