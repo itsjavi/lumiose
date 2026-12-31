@@ -34,6 +34,7 @@ describe("Autocomplete on the server", () => {
       id: `${root.id}-input`,
       role: "combobox",
       "aria-autocomplete": "list",
+      "aria-haspopup": "listbox",
       "aria-expanded": "false",
       "aria-controls": `${root.id}-list`,
       style: expect.stringContaining("anchor-name"),

@@ -54,9 +54,6 @@ Open on 2026-12-31, found by reviews that the automated checks missed:
   and a strip without `Marquee.Toggle` has no lasting way to stop the motion.
 - [Editable](editable.md): the focusable preview has no role, its label points at the hidden
   input, and nothing says it can be edited.
-- [Inline Autocomplete](inline-autocomplete.md): the multiline variant puts `role="combobox"` on a
-  `<textarea>`, which ARIA in HTML does not allow.
-- [Command](command.md): in the grid layout the input announces a listbox popup.
 - [Steps](steps.md#without-javascript): without JavaScript, a progress-only Steps has no current-step
   marker or completed text. When Next becomes disabled on the last step, focus falls back to the
   page.

@@ -2,7 +2,7 @@
 // VirtualList / VirtualGrid (decision-91, TASK-639). Keeps non-virtualized pickers at zero extra
 // runtime cost: client scripts never import this module or virtualizer.ts; they only read the
 // controller attached via `VIRTUAL_CONTROLLER` when `[data-virtual]` is present on the listbox.
-import { createContext, useContext } from "lumiose";
+import { createContext, isServer, signal, useContext } from "lumiose";
 
 /** Controller exposed on a virtualized `[role=listbox]` / `[role=grid]` element for client scripts. */
 export interface VirtualOptionController {
@@ -77,4 +77,26 @@ export function useVirtualOptionList(): VirtualOptionListContextValue | undefine
 
 export function useVirtualOptionItem(): VirtualOptionItemContextValue | undefined {
   return useContext(VirtualOptionItemContext);
+}
+
+/** The input and trigger can precede the List that registers the picker layout. */
+export function createPickerList() {
+  const virtual = signal<VirtualListRegistration | undefined>(undefined);
+  const role = () => (virtual()?.mode === "grid" ? "grid" : "listbox");
+
+  // Like Field's label, refresh earlier server siblings by identity after the children
+  // have rendered. In an island the same role binding follows registration directly.
+  let controls: Map<JSX.Element, () => JSX.Element> | undefined;
+  function control(render: () => JSX.Element) {
+    const part = render();
+    if (isServer && !virtual()) (controls ??= new Map()).set(part, render);
+    return part;
+  }
+  function content(part: JSX.Element): JSX.Element {
+    if (!controls || role() !== "grid") return part;
+    if (Array.isArray(part)) return part.map(content);
+    const render = controls.get(part);
+    return render ? render() : part;
+  }
+  return { virtual, role, control, content };
 }

@@ -34,6 +34,7 @@ describe("Command (SSR)", () => {
     expect(html).toContain('role="combobox"');
     expect(html).toContain('aria-autocomplete="list"');
     expect(html).toContain('aria-expanded="true"');
+    expect(html).toContain('aria-haspopup="listbox"');
     expect(html).toContain('value="fi"');
     expect(html).toContain('role="listbox"');
     expect(html).toContain('role="group"');
@@ -153,7 +154,9 @@ describe("Command (SSR)", () => {
     expect(commandHtml).toMatch(/role="?grid"?/);
     expect(commandHtml).toContain('aria-rowcount="3"');
     expect(commandHtml).toContain('aria-colcount="4"');
-    expect(commandHtml).toMatch(/role="?row"?/);
+    expect(commandHtml).toContain('aria-haspopup="grid"');
+    expect(commandHtml).toMatch(/<div[^>]*role="?row"?/);
+    expect(commandHtml).not.toMatch(/<li[^>]*role="?row"?/);
     expect(commandHtml).toMatch(/role="?gridcell"?/);
     expect(commandHtml).not.toMatch(/role="?listbox"?/);
 
@@ -161,6 +164,7 @@ describe("Command (SSR)", () => {
       <Combobox.Root filter="none">
         <Combobox.Label>Pick icon</Combobox.Label>
         <Combobox.Input />
+        <Combobox.Trigger aria-label="Toggle grid" />
         <Combobox.List>
           <VirtualGrid items={items} itemKey={(item) => item.id} columns={4} size={40} initial={8}>
             {(cell) => <Combobox.Item value={cell.item.id}>{cell.item.label}</Combobox.Item>}
@@ -169,6 +173,7 @@ describe("Command (SSR)", () => {
       </Combobox.Root>
     ));
     expect(comboboxHtml).toMatch(/role="?grid"?/);
+    expect(comboboxHtml.match(/aria-haspopup="grid"/g)).toHaveLength(2);
     expect(comboboxHtml).toContain('aria-rowcount="3"');
     expect(comboboxHtml).toContain('aria-colcount="4"');
     expect(comboboxHtml).not.toMatch(/role="?listbox"?/);

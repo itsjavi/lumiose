@@ -26,18 +26,18 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 </InlineAutocomplete.Root>
 ```
 
-| Part                            | Renders                                                                     |
-| ------------------------------- | --------------------------------------------------------------------------- |
-| `InlineAutocomplete.Root`       | `<lu-inline-autocomplete>`, holding triggers, filtering and caret placement |
-| `InlineAutocomplete.Input`      | Native `<input>` wired as `role="combobox"` with `Field` and `bind:value`   |
-| `InlineAutocomplete.Textarea`   | Native `<textarea>` wired as `role="combobox"` with `autoResize` support    |
-| `InlineAutocomplete.Popup`      | `<div popover="manual">` placed near the active trigger/caret               |
-| `InlineAutocomplete.List`       | `<div role="listbox">`, optionally scoped with `trigger`                    |
-| `InlineAutocomplete.Group`      | `<div role="group">`, optionally scoped with `trigger`                      |
-| `InlineAutocomplete.GroupLabel` | `<div role="presentation">` naming its group                                |
-| `InlineAutocomplete.Item`       | `<div role="option">` with `data-value`, `data-label` and `data-keywords`   |
-| `InlineAutocomplete.Empty`      | `<div role="status" hidden>` shown when zero items match                    |
-| `InlineAutocomplete.Status`     | `<div role="status">` for loading or result-count messages                  |
+| Part                            | Renders                                                                          |
+| ------------------------------- | -------------------------------------------------------------------------------- |
+| `InlineAutocomplete.Root`       | `<lu-inline-autocomplete>`, holding triggers, filtering and caret placement      |
+| `InlineAutocomplete.Input`      | Native `<input>` wired as `role="combobox"` with `Field` and `bind:value`        |
+| `InlineAutocomplete.Textarea`   | Native multiline `<textarea aria-autocomplete="list">` with `autoResize` support |
+| `InlineAutocomplete.Popup`      | `<div popover="manual">` placed near the active trigger/caret                    |
+| `InlineAutocomplete.List`       | `<div role="listbox">`, optionally scoped with `trigger`                         |
+| `InlineAutocomplete.Group`      | `<div role="group">`, optionally scoped with `trigger`                           |
+| `InlineAutocomplete.GroupLabel` | `<div role="presentation">` naming its group                                     |
+| `InlineAutocomplete.Item`       | `<div role="option">` with `data-value`, `data-label` and `data-keywords`        |
+| `InlineAutocomplete.Empty`      | `<div role="status" hidden>` shown when zero items match                         |
+| `InlineAutocomplete.Status`     | `<div role="status">` for loading or result-count messages                       |
 
 ## API
 
@@ -205,6 +205,12 @@ gutter.
 measured caret position in `@layer lu.core`.
 
 ## Keyboard and focus
+
+Focus stays in the text control. `Input` exposes a combobox with an expanded or collapsed
+listbox. `Textarea` keeps its native multiline textbox role and exposes list suggestions through
+`aria-autocomplete="list"`. Both controls point to the list with `aria-controls` and to the
+highlighted suggestion with `aria-activedescendant`. Screen readers can use that reference to
+announce the suggestion as you move through the list.
 
 - **While closed:** every key behaves as in a native `<input>` or `<textarea>` (`Enter` inserts a
   newline in `Textarea` or submits in `Input`, `Tab` moves focus, arrows move the caret).

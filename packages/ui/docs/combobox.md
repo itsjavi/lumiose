@@ -31,21 +31,21 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 </Combobox.Root>
 ```
 
-| Part         | Renders                                                                                                                                         |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Root`       | `<lu-combobox>`, a form control with no box (`display: contents`) that holds the value and runs the parts.                                      |
-| `Label`      | `<label for="…">` for the input; it also names the listbox.                                                                                     |
-| `Input`      | `<input type="text" role="combobox" aria-autocomplete="list" aria-expanded="…" aria-controls="…" autocomplete="off">`, the anchor of the popup. |
-| `Trigger`    | `<button type="button" tabindex="-1" command="--toggle" commandfor="…">`, which opens and closes the popup.                                     |
-| `Clear`      | `<button type="button" tabindex="-1" command="--clear" commandfor="…">`, hidden while there is nothing to clear.                                |
-| `Chips`      | `<div role="list">` of the selected values, with `multiple`; the script renders a `<span role="listitem">` for each, with a remove `<button>`.  |
-| `Popup`      | `<div popover="manual" data-side="…" data-align="…">` around the `List`, for an empty state or a status beside it. Optional.                    |
-| `List`       | `<div role="listbox">` of options; the popover itself (`popover="manual"`, `data-side`, `data-align`) when there is no `Popup`.                 |
-| `Item`       | `<div role="option" data-value="…" aria-selected="…">`.                                                                                         |
-| `Group`      | `<div role="group">` of options, named by its `GroupLabel`, hidden while none of its options matches.                                           |
-| `GroupLabel` | `<div role="presentation">`, which names its `Group`.                                                                                           |
-| `Empty`      | `<div role="status" hidden>`, shown instead of the options when none matches the text. Inside a `Popup`.                                        |
-| `Status`     | `<div role="status">` for a message whose changes are announced, such as "Searching…". Inside a `Popup`, or anywhere in the `Root`.             |
+| Part         | Renders                                                                                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Root`       | `<lu-combobox>`, a form control with no box (`display: contents`) that holds the value and runs the parts.                                                     |
+| `Label`      | `<label for="…">` for the input; it also names the listbox.                                                                                                    |
+| `Input`      | `<input type="text" role="combobox" aria-autocomplete="list" aria-expanded="…" aria-controls="…" autocomplete="off">`, the anchor of the popup.                |
+| `Trigger`    | `<button type="button" tabindex="-1" command="--toggle" commandfor="…">`, which opens and closes the popup.                                                    |
+| `Clear`      | `<button type="button" tabindex="-1" command="--clear" commandfor="…">`, hidden while there is nothing to clear.                                               |
+| `Chips`      | `<div role="list">` of the selected values, with `multiple`; the script renders a `<span role="listitem">` for each, with a remove `<button>`.                 |
+| `Popup`      | `<div popover="manual" data-side="…" data-align="…">` around the `List`, for an empty state or a status beside it. Optional.                                   |
+| `List`       | `<div role="listbox">` or `<div role="grid">` with `VirtualGrid`. The popover itself (`popover="manual"`, `data-side`, `data-align`) when there is no `Popup`. |
+| `Item`       | `<div role="option" data-value="…" aria-selected="…">` with `role="gridcell"` in a grid.                                                                       |
+| `Group`      | `<div role="group">` of options, named by its `GroupLabel`, hidden while none of its options matches.                                                          |
+| `GroupLabel` | `<div role="presentation">`, which names its `Group`.                                                                                                          |
+| `Empty`      | `<div role="status" hidden>`, shown instead of the options when none matches the text. Inside a `Popup`.                                                       |
+| `Status`     | `<div role="status">` for a message whose changes are announced, such as "Searching…". Inside a `Popup`, or anywhere in the `Root`.                            |
 
 Every part goes inside `Root`. Options and groups go inside the `List`; the `Empty` and `Status`
 parts go next to it in a `Popup`, never inside the listbox.
@@ -385,9 +385,11 @@ beside the input when it fits nowhere: the list scrolls, its highlight in view).
 
 ## Keyboard and focus
 
-The [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) with a listbox
-popup, list autocomplete and manual selection, with Base UI's behaviour where it leaves a choice.
-Focus stays in the input; the active option is `aria-activedescendant`.
+The [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) uses list
+autocomplete and manual selection here. The input and trigger point to the same `List` with
+`aria-controls`. Their `aria-haspopup` matches its role, `listbox` by default or `grid` with
+[Virtual Grid](virtual-grid.md). Focus stays in the input while `aria-activedescendant` tracks
+the highlighted option or grid cell.
 
 | Key                           | Does                                                                                                                                                                                                                                |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

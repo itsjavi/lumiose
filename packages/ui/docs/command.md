@@ -33,19 +33,19 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 </Command.Root>
 ```
 
-| Part                  | Renders                                                                              |
-| --------------------- | ------------------------------------------------------------------------------------ |
-| `Root`                | `<lu-command>`: owns filtering, keyboard navigation, and optional popover state      |
-| `Trigger`             | `<button popovertarget aria-haspopup="dialog">`: opens `Popup` in popover mode       |
-| `Popup`               | `<div popover role="dialog" aria-modal="false">`: anchored floating command surface  |
-| `Input`               | `<input role="combobox" aria-autocomplete="list">`: filter field that keeps focus    |
-| `List`                | `<div role="listbox">`: scrollable container for groups, items, links and separators |
-| `Group`, `GroupLabel` | `<div role="group">` labelled by its `<div role="presentation">`; auto-hides empty   |
-| `Item`                | `<div role="option" data-value>`: action item activated via Enter or click           |
-| `LinkItem`            | `<a role="option">`: navigation link item (`value` defaults to `href`)               |
-| `Separator`           | `<div role="presentation">`: decorative divider; collapses next to hidden groups     |
-| `Shortcut`            | `<span aria-hidden="true">`: trailing keyboard shortcut hint inside an item          |
-| `Empty`, `Status`     | `<div role="status">`: shown when nothing matches, or for async/result messages      |
+| Part                  | Renders                                                                             |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| `Root`                | `<lu-command>`: owns filtering, keyboard navigation, and optional popover state     |
+| `Trigger`             | `<button popovertarget aria-haspopup="dialog">`: opens `Popup` in popover mode      |
+| `Popup`               | `<div popover role="dialog" aria-modal="false">`: anchored floating command surface |
+| `Input`               | `<input role="combobox" aria-autocomplete="list">`: filter field that keeps focus   |
+| `List`                | `<div role="listbox">` or `<div role="grid">` with `VirtualGrid`                    |
+| `Group`, `GroupLabel` | `<div role="group">` labelled by its `<div role="presentation">`; auto-hides empty  |
+| `Item`                | `<div role="option" data-value>` or `role="gridcell"` in a grid                     |
+| `LinkItem`            | `<a role="option">` or `role="gridcell"` in a grid (`value` defaults to `href`)     |
+| `Separator`           | `<div role="presentation">`: decorative divider; collapses next to hidden groups    |
+| `Shortcut`            | `<span aria-hidden="true">`: trailing keyboard shortcut hint inside an item         |
+| `Empty`, `Status`     | `<div role="status">`: shown when nothing matches, or for async/result messages     |
 
 ## API
 
@@ -358,8 +358,10 @@ hidden.
 | Escape                | Popover mode: closes popup and returns focus to `Trigger`. Inline/Dialog: clears non-empty query, else bubbles. |
 | Tab                   | Leaves the list without stopping on links. Closes the popup in popover mode.                                    |
 
-Focus stays in `Command.Input` while `aria-activedescendant` tracks the highlighted option. In
-inline mode, leaving the input clears the highlight so focus is never falsely indicated.
+`Command.Trigger` opens a dialog. Inside it, or in inline mode, `Command.Input` controls the
+list. Its `aria-haspopup` matches the list role, `listbox` by default or `grid` with
+[Virtual Grid](virtual-grid.md). Focus stays in the input while `aria-activedescendant` tracks
+the highlighted option or grid cell. Leaving the inline input clears the highlight.
 
 ## Without JavaScript
 

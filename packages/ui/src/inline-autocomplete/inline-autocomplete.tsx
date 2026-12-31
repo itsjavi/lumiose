@@ -289,10 +289,7 @@ function TextareaPart(props: InlineAutocompleteTextareaProps) {
   return (
     <Textarea
       {...props}
-      role="combobox"
       aria-autocomplete="list"
-      aria-expanded="false"
-      aria-haspopup="listbox"
       aria-controls={`${ctx.id}-list`}
       data-inline-control=""
       disabled={props.disabled || ctx.disabled() || undefined}

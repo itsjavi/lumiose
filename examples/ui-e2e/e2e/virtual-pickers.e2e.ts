@@ -6,7 +6,7 @@ import { axe, clipped, SCHEMES, TEXT_SPACING } from "./a11y.ts";
 /** Waits for VirtualPickersIsland to hydrate and mount its virtualizers before interacting. */
 async function ready(page: Page) {
   await page.goto("/virtual-pickers");
-  await expect(page.locator("lu-command ul[data-mounted]")).toBeAttached();
+  await expect(page.locator("lu-command [role=grid] > [data-mounted]")).toBeAttached();
 }
 
 test.describe("virtualized pickers (TASK-639)", () => {
@@ -65,6 +65,8 @@ test.describe("virtualized pickers (TASK-639)", () => {
     await ready(page);
     const input = page.getByRole("combobox", { name: "Filter grid commands" });
     const grid = page.locator("lu-command [role='grid']");
+    await expect(input).toHaveAttribute("aria-haspopup", "grid");
+    await expect(input).toHaveAttribute("aria-controls", (await grid.getAttribute("id"))!);
     await expect(grid).toHaveAttribute("aria-rowcount", "50");
     await expect(grid).toHaveAttribute("aria-colcount", "4");
 
@@ -128,7 +130,7 @@ test.describe("virtualized pickers (TASK-639)", () => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto("/virtual-pickers");
       expect(await axe(page)).toEqual([]);
-      await expect(page.locator("lu-command ul[data-mounted]")).toBeAttached();
+      await expect(page.locator("lu-command [role=grid] > [data-mounted]")).toBeAttached();
       // Also check axe with the virtualized Combobox popup open.
       await page.getByRole("combobox", { name: "Virtualized option" }).focus();
       await page.keyboard.press("ArrowDown");

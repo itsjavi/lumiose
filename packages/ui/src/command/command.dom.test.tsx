@@ -306,6 +306,11 @@ describe("Command (DOM)", () => {
 
     const trigger = el.trigger!;
     const input = el.input!;
+    expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(trigger.getAttribute("aria-controls")).toBe(el.popup!.id);
+    expect(el.popup!.getAttribute("role")).toBe("dialog");
+    expect(input.getAttribute("aria-haspopup")).toBe("listbox");
+    expect(input.getAttribute("aria-controls")).toBe(el.list!.id);
     trigger.click();
     expect(el.open).toBe(true);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");

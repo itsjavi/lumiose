@@ -21,8 +21,12 @@ function mountFixture(opts?: {
   if (opts?.insertSpace === false) root.setAttribute("insert-space", "false");
 
   const control = document.createElement(opts?.textarea ? "textarea" : "input");
-  control.setAttribute("role", "combobox");
-  control.setAttribute("aria-expanded", "false");
+  if (!opts?.textarea) {
+    control.setAttribute("role", "combobox");
+    control.setAttribute("aria-expanded", "false");
+    control.setAttribute("aria-haspopup", "listbox");
+  }
+  control.setAttribute("aria-autocomplete", "list");
   control.setAttribute("aria-controls", "iac-list");
   control.setAttribute("data-inline-control", "");
 
@@ -142,7 +146,9 @@ describe("InlineAutocompleteElement", () => {
     // Type `@` -> opens People, hides Commands, highlights first option.
     typeText(control, "Hello @");
     expect(root.open).toBe(true);
-    expect(control.getAttribute("aria-expanded")).toBe("true");
+    expect(control.hasAttribute("aria-expanded")).toBe(false);
+    expect(control.hasAttribute("aria-haspopup")).toBe(false);
+    expect(control.getAttribute("aria-controls")).toBe("iac-list");
     expect(people.hidden).toBe(false);
     expect(commands.hidden).toBe(true);
     expect(control.getAttribute("aria-activedescendant")).toBe("opt-ada");
@@ -176,8 +182,20 @@ describe("InlineAutocompleteElement", () => {
     expect(control.value).toBe("Hello @grace ");
     expect(inputSpy).toHaveBeenCalled();
     expect(root.open).toBe(false);
-    expect(control.getAttribute("aria-expanded")).toBe("false");
+    expect(control.hasAttribute("aria-expanded")).toBe(false);
     expect(control.hasAttribute("aria-activedescendant")).toBe(false);
+  });
+
+  it("tracks the active option when the list is its own popover", () => {
+    const { control, popup, list } = mountFixture({ textarea: true });
+    popup.replaceChildren(...list.childNodes);
+    popup.id = "standalone";
+    popup.setAttribute("role", "listbox");
+    control.focus();
+    typeText(control, "@ad");
+    expect(control.getAttribute("aria-controls")).toBe(popup.id);
+    expect(control.getAttribute("aria-activedescendant")).toBe("opt-ada");
+    expect(control.hasAttribute("aria-expanded")).toBe(false);
   });
 
   it("avoids doubling whitespace and supports insertSpace=false", () => {

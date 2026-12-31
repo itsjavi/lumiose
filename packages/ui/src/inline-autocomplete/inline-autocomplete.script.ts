@@ -12,7 +12,7 @@
 import { composing, moved, openLayer } from "../layer/layer.ts";
 import { place } from "../placement/place.ts";
 
-const CONTROL = "[data-inline-control], input[role=combobox], textarea[role=combobox]";
+const CONTROL = "[data-inline-control], input[role=combobox]";
 const OPTION = "[role=option]";
 const BOUNDARY = /[\s([{'"`]/;
 
@@ -268,6 +268,8 @@ export class InlineAutocompleteElement extends HTMLElement {
 
   get #lists(): HTMLElement[] {
     const popup = this.#popup;
+    // A standalone List is its own popover, so it has no descendant listbox.
+    if (popup?.matches("[role=listbox]")) return [popup];
     const scope = popup ?? this;
     return [...scope.querySelectorAll<HTMLElement>("[role=listbox]")];
   }
@@ -389,7 +391,7 @@ export class InlineAutocompleteElement extends HTMLElement {
     for (const type of EVENTS) this.addEventListener(type, this);
     document.addEventListener("selectionchange", this.#onSelectionChange);
     this.#observer = new MutationObserver(() => {
-      if (!this.#open) return;
+      if (!this.#open) return this.#syncAria();
       this.#applyFilter();
       this.#position();
     });
@@ -717,7 +719,7 @@ export class InlineAutocompleteElement extends HTMLElement {
     if (!control) return;
     const activeList = this.#listbox;
     if (activeList?.id) control.setAttribute("aria-controls", activeList.id);
-    control.setAttribute("aria-expanded", String(this.#open));
+    if (control.localName === "input") control.setAttribute("aria-expanded", String(this.#open));
     if (!this.#open) control.removeAttribute("aria-activedescendant");
   }
 

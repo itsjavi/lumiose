@@ -28,6 +28,7 @@ import { register } from "../combobox/context.ts";
 import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 import {
+  createPickerList,
   useVirtualOptionItem,
   VIRTUAL_CONTROLLER,
   VirtualOptionListContext,
@@ -156,6 +157,7 @@ export type CommandShortcutProps = JSX.IntrinsicElements["span"];
 
 interface CommandContextValue {
   id: string;
+  list: ReturnType<typeof createPickerList>;
   inputId: string;
   listId: string;
   popupId: string;
@@ -195,6 +197,7 @@ function Root({
   const filterMode = () => (typeof filter === "function" ? "contains" : filter);
   const context: CommandContextValue = {
     id,
+    list: untrack(createPickerList),
     inputId: `${id}-input`,
     listId: `${id}-list`,
     popupId: `${id}-popup`,
@@ -244,7 +247,7 @@ function Root({
           onSelect?.(event.detail.value),
         )}
       >
-        {children}
+        {isServer ? context.list.content(children) : children}
       </lu-command>
     </CommandContext>
   );
@@ -283,7 +286,6 @@ function Popup({
   const command = useCommand();
   return (
     <div
-      role="dialog"
       aria-modal="false"
       aria-labelledby={
         rest["aria-label"] || rest["aria-labelledby"]
@@ -291,18 +293,19 @@ function Popup({
           : (command.customTriggerId ?? command.triggerId)
       }
       {...rest}
+      role="dialog"
       id={command.popupId}
       popover="auto"
       {...placement({ side, align, sideOffset, alignOffset, style }, command.id, "bottom", "start")}
     >
-      {children}
+      {isServer ? command.list.content(children) : children}
     </div>
   );
 }
 
 function Input(props: CommandInputProps) {
   const command = useCommand();
-  return (
+  return command.list.control(() => (
     <input
       autocomplete="off"
       spellcheck={false}
@@ -312,32 +315,32 @@ function Input(props: CommandInputProps) {
       value={untrack(() => command.initialQuery)}
       role="combobox"
       aria-autocomplete="list"
+      aria-haspopup={command.list.role()}
       aria-expanded="true"
       aria-controls={command.listId}
       disabled={command.disabled() || props.disabled}
     />
-  );
+  ));
 }
 
 function ListElement({
   command,
   listEl,
-  virtual,
   children,
   ...rest
 }: CommandListProps & {
   command: CommandContextValue;
   listEl: ReturnType<typeof ref<HTMLElement>>;
-  virtual: Signal<VirtualListRegistration | undefined>;
 }) {
   const content = isServer ? untrack(() => children) : undefined;
-  const isGrid = () => virtual()?.mode === "grid";
+  const { virtual, role } = untrack(() => command.list);
+  const isGrid = () => role() === "grid";
   return (
     <div
       {...rest}
       ref={listEl}
       id={command.listId}
-      role={isGrid() ? "grid" : "listbox"}
+      role={role()}
       data-virtual={virtual() ? "" : undefined}
       data-virtual-grid={isGrid() ? "" : undefined}
       aria-rowcount={isGrid() ? virtual()!.rows() : undefined}
@@ -351,7 +354,7 @@ function ListElement({
 function List(props: CommandListProps) {
   const command = useCommand();
   const listEl = ref<HTMLElement>();
-  const virtual = signal<VirtualListRegistration | undefined>(undefined);
+  const { virtual } = command.list;
   effect(() => {
     const el = listEl() as (HTMLElement & { [VIRTUAL_CONTROLLER]?: unknown }) | undefined;
     const reg = virtual();
@@ -370,7 +373,7 @@ function List(props: CommandListProps) {
   };
   return (
     <VirtualOptionListContext value={virtualCtx}>
-      <ListElement {...props} command={command} listEl={listEl} virtual={virtual} />
+      <ListElement {...props} command={command} listEl={listEl} />
     </VirtualOptionListContext>
   );
 }

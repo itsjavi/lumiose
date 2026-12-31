@@ -456,17 +456,17 @@
         },
         {
           "name": "Autocomplete.Popup",
-          "renders": "`<div popover>` around the `<div role=\"listbox\">`, or the listbox as the popup",
+          "renders": "Optional `<div popover>` around a `<div role=\"listbox\">` or `<div role=\"grid\">`",
           "elementProps": "HTMLDivElement"
         },
         {
           "name": "Autocomplete.List",
-          "renders": "`<div popover>` around the `<div role=\"listbox\">`, or the listbox as the popup",
+          "renders": "Optional `<div popover>` around a `<div role=\"listbox\">` or `<div role=\"grid\">`",
           "elementProps": "HTMLDivElement"
         },
         {
           "name": "Autocomplete.Item",
-          "renders": "`<div role=\"option\" data-value>`: a suggestion; its `value` is the text it fills in",
+          "renders": "`<div role=\"option\" data-value>` or `role=\"gridcell\"` in a grid",
           "elementProps": "HTMLDivElement"
         },
         {
@@ -1509,12 +1509,12 @@
         },
         {
           "name": "Combobox.List",
-          "renders": "`<div role=\"listbox\">` of options; the popover itself (`popover=\"manual\"`, `data-side`, `data-align`) when there is no `Popup`.",
+          "renders": "`<div role=\"listbox\">` or `<div role=\"grid\">` with `VirtualGrid`. The popover itself (`popover=\"manual\"`, `data-side`, `data-align`) when there is no `Popup`.",
           "elementProps": "HTMLDivElement"
         },
         {
           "name": "Combobox.Item",
-          "renders": "`<div role=\"option\" data-value=\"…\" aria-selected=\"…\">`.",
+          "renders": "`<div role=\"option\" data-value=\"…\" aria-selected=\"…\">` with `role=\"gridcell\"` in a grid.",
           "elementProps": "HTMLDivElement"
         },
         {
@@ -1791,7 +1791,7 @@
         },
         {
           "name": "Command.List",
-          "renders": "`<div role=\"listbox\">`: scrollable container for groups, items, links and separators",
+          "renders": "`<div role=\"listbox\">` or `<div role=\"grid\">` with `VirtualGrid`",
           "elementProps": "HTMLDivElement"
         },
         {
@@ -1816,12 +1816,12 @@
         },
         {
           "name": "Command.Item",
-          "renders": "`<div role=\"option\" data-value>`: action item activated via Enter or click",
+          "renders": "`<div role=\"option\" data-value>` or `role=\"gridcell\"` in a grid",
           "elementProps": "HTMLDivElement"
         },
         {
           "name": "Command.LinkItem",
-          "renders": "`<a role=\"option\">`: navigation link item (`value` defaults to `href`)",
+          "renders": "`<a role=\"option\">` or `role=\"gridcell\"` in a grid (`value` defaults to `href`)",
           "elementProps": "HTMLAnchorElement"
         },
         {
@@ -3497,7 +3497,7 @@
         },
         {
           "name": "InlineAutocomplete.Textarea",
-          "renders": "Native `<textarea>` wired as `role=\"combobox\"` with `autoResize` support",
+          "renders": "Native multiline `<textarea aria-autocomplete=\"list\">` with `autoResize` support",
           "elementProps": "HTMLTextAreaElement"
         },
         {

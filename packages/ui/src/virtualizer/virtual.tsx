@@ -370,8 +370,7 @@ export function VirtualGrid<T>({
         {grid.rows().map((row) => (
           <li
             key={`row-${row}`}
-            role="row"
-            aria-rowindex={row + 1}
+            role="none"
             data-row={row}
             style={
               grid.mounted()
@@ -382,42 +381,46 @@ export function VirtualGrid<T>({
                     right: "0",
                     height: measure ? undefined : px(grid.size(row)),
                     transform: `translateY(${px(grid.start(row))})`,
-                    display: "grid",
-                    "grid-template-columns": `repeat(${grid.columns()}, minmax(0, 1fr))`,
-                    "column-gap": px(columnGap ?? gap ?? 0),
                   }
-                : {
-                    display: "grid",
-                    "grid-template-columns": `repeat(${grid.columns()}, minmax(0, 1fr))`,
-                    "column-gap": px(columnGap ?? gap ?? 0),
-                  }
+                : undefined
             }
           >
-            {rowItems(row).map((item, col) => {
-              const index = () => row * grid.columns() + col;
-              return (
-                <div
-                  key={itemKey(item)}
-                  role="none"
-                  style={{
-                    "min-inline-size": "0",
-                    "block-size": "100%",
-                  }}
-                >
-                  <VirtualOptionItemContext
-                    value={{
-                      index,
-                      count: () => items.length,
-                      mode: "grid",
-                      rowIndex: () => row + 1,
-                      colIndex: () => col + 1,
+            <div
+              role="row"
+              aria-rowindex={row + 1}
+              style={{
+                display: "grid",
+                "block-size": "100%",
+                "grid-template-columns": `repeat(${grid.columns()}, minmax(0, 1fr))`,
+                "column-gap": px(columnGap ?? gap ?? 0),
+              }}
+            >
+              {rowItems(row).map((item, col) => {
+                const index = () => row * grid.columns() + col;
+                return (
+                  <div
+                    key={itemKey(item)}
+                    role="none"
+                    style={{
+                      "min-inline-size": "0",
+                      "block-size": "100%",
                     }}
                   >
-                    {untrack(() => children(rowOf(() => item, index)))}
-                  </VirtualOptionItemContext>
-                </div>
-              );
-            })}
+                    <VirtualOptionItemContext
+                      value={{
+                        index,
+                        count: () => items.length,
+                        mode: "grid",
+                        rowIndex: () => row + 1,
+                        colIndex: () => col + 1,
+                      }}
+                    >
+                      {untrack(() => children(rowOf(() => item, index)))}
+                    </VirtualOptionItemContext>
+                  </div>
+                );
+              })}
+            </div>
           </li>
         ))}
       </ul>

@@ -4,7 +4,8 @@
 // Root renders the same `<lu-combobox>` with `free` (combobox.script.ts), and the other parts are
 // Combobox's, reading this Root's context. The `value` prop drives the input's text when it
 // changes; the input's `input` events report back through `onValueChange`.
-import { effect, ref, signal, untrack, useId } from "lumiose";
+import { effect, isServer, ref, signal, untrack, useId } from "lumiose";
+import { createPickerList } from "../virtualizer/option-list-context.ts";
 import {
   Combobox,
   type ComboboxClearProps,
@@ -142,6 +143,7 @@ function Root({
   );
   const context: ComboboxContextValue = {
     id,
+    list: untrack(createPickerList),
     inputId: useInputId(field, undefined, id),
     selected: () => [],
     multiple: () => false,
@@ -208,7 +210,7 @@ function Root({
           (event: CustomEvent<ComboboxOpenChangeDetail>) => onOpenChange?.(event.detail.open),
         )}
       >
-        {children}
+        {isServer ? context.list.content(children) : children}
       </lu-combobox>
     </ComboboxContext>
   );
