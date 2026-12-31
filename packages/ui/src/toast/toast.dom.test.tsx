@@ -3,6 +3,7 @@
 // allowlisted `actionProps` to its action button (TASK-470).
 import { render } from "lumiose/dom";
 import { afterEach, expect, it } from "vitest";
+import type { LuToastViewport } from "./toast.script.ts";
 import { Toast } from "./toast.tsx";
 
 let dispose: (() => void) | undefined;
@@ -84,4 +85,66 @@ it("does not take transitionStatus from a toast object passed as options (Base U
   expect(closing.transitionStatus).toBe("ending");
   manager.add({ ...closing, id: "b" });
   expect(manager.toasts().find(({ id }) => id === "b")?.transitionStatus).toBeUndefined();
+});
+
+it("keeps a toast open when an on:close cancels, and closes it on a later close (TASK-652)", async () => {
+  await import("./toast.script.ts");
+  let veto = true;
+  const closes: boolean[] = [];
+  const container = document.body.appendChild(document.createElement("div"));
+  dispose = render(
+    () => (
+      <Toast.Viewport>
+        <Toast.Root
+          toast={{ title: "Saved", timeout: 0 }}
+          on:close={(event) => {
+            closes.push(veto);
+            if (veto) event.preventDefault();
+          }}
+        >
+          <Toast.Title />
+        </Toast.Root>
+      </Toast.Viewport>
+    ),
+    container,
+  );
+  const viewport = container.querySelector<LuToastViewport>("lu-toast-viewport")!;
+  const toast = viewport.querySelector<HTMLElement>("[role=status]")!;
+  viewport.close(toast);
+  expect(toast.hasAttribute("data-ending-style")).toBe(false);
+  veto = false;
+  viewport.close(toast);
+  expect(closes).toEqual([true, false]);
+  expect(toast.hasAttribute("data-ending-style")).toBe(true);
+  await later();
+  expect(toast.isConnected).toBe(false);
+});
+
+it("keeps a managed toast open when its on:close cancels (TASK-652)", async () => {
+  await import("./toast.script.ts");
+  const manager = Toast.createToastManager();
+  manager.add({ id: "kept", title: "Kept", timeout: 0 });
+  let veto = true;
+  const container = document.body.appendChild(document.createElement("div"));
+  dispose = render(
+    () => (
+      <Toast.Provider toastManager={manager}>
+        <Toast.Viewport>
+          {manager.toasts().map((toast) => (
+            <Toast.Root toast={toast} on:close={(event) => veto && event.preventDefault()}>
+              <Toast.Title />
+            </Toast.Root>
+          ))}
+        </Toast.Viewport>
+      </Toast.Provider>
+    ),
+    container,
+  );
+  const viewport = container.querySelector<LuToastViewport>("lu-toast-viewport")!;
+  const toast = viewport.querySelector<HTMLElement>("[role=status]")!;
+  viewport.close(toast);
+  expect(manager.toasts().map((each) => each.transitionStatus)).toEqual([undefined]);
+  veto = false;
+  viewport.close(toast);
+  expect(manager.toasts().map((each) => each.transitionStatus)).toEqual(["ending"]);
 });

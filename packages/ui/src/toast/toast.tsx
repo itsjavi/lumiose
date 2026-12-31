@@ -344,9 +344,13 @@ function Root({ toast, swipeDirection, children, ref: forwarded, ...rest }: Toas
         data-swipe-directions={(swipeDirection ?? ["down", "right"]).join(" ") || undefined}
         data-ending-style={ending() ? "" : undefined}
         on:close={chained(rest["on:close"], (event: Event) => {
-          // The script closes it: a managed toast leaves through its manager.
-          if (!owner) return;
+          // The script closes it: a managed toast leaves through its manager, unless a caller's
+          // `on:close` cancelled the close, which keeps it open (TASK-652).
+          if (!owner || event.defaultPrevented) return;
           event.preventDefault();
+          // Ending, before the event returns: the script tells the manager's close from a veto
+          // by it.
+          (event.currentTarget as HTMLElement).setAttribute("data-ending-style", "");
           owner.close(toast.id!);
         })}
       >

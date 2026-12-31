@@ -99,7 +99,9 @@ handlers, `ref`) and passes them through. Your props override the defaults (`rol
 
 - **`Viewport`**: rename the region with `aria-label`; keep the hotkey in it.
 - **`Root`**: the script fires a cancelable `close` event on it when a toast should close (a close
-  button, Escape, a swipe, its timer); a managed toast handles it through its manager.
+  button, Escape, a swipe, its timer); a managed toast handles it through its manager. An
+  `on:close` that calls `event.preventDefault()` keeps the toast open, with its timer stopped,
+  until the next close.
 - **`Close`**: name it, with text or `aria-label`.
 
 **Differences from Base UI's Toast.** Each toast is a live region (`role="status"` or

@@ -22,7 +22,8 @@
 // - Closing: a close button (`command="--close-toast"`), Escape in a toast, a swipe or its timer
 //   fires a cancelable `close` event on the toast. An island's toast handles it (its manager
 //   removes it after its exit animation); otherwise the script sets `data-ending-style`, waits
-//   for the toast's animations and removes it. When the focused toast goes, focus moves to the
+//   for the toast's animations and removes it. A listener that cancels it, leaving no
+//   `data-ending-style`, keeps the toast open until the next close. When the focused toast goes, focus moves to the
 //   next one, or back to where it was before it entered the viewport (F6, Tab or a click).
 // - Keyboard: F6 focuses the viewport; Escape there, or Shift+Tab from it, returns focus.
 // - Swipe: a pointer drag in one of the toast's `data-swipe-directions` (up, down, left, right)
@@ -149,6 +150,11 @@ export class LuToastViewport extends HTMLElement {
     if (toast.dispatchEvent(new Event("close", { cancelable: true }))) {
       toast.setAttribute("data-ending-style", "");
       void afterAnimations(toast).then(() => toast.remove());
+    } else if (!toast.hasAttribute("data-ending-style")) {
+      // A listener kept it open (a managed toast's manager ends it instead): a later close
+      // asks again (TASK-652), a swipe springs back, and its timer stays stopped.
+      this.#closing.delete(toast);
+      this.#reset(toast);
     }
     this.#layout();
   }

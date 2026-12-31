@@ -7322,7 +7322,7 @@
           "description": "The directions a swipe closes it in. Default `[\"down\", \"right\"]`; `[]` turns swiping off."
         }
       ],
-      "events": [],
+      "events": [{ "part": "Toast.Root", "name": "on:close" }],
       "styling": [
         "lu-toast-viewport",
         "lu-toast",
