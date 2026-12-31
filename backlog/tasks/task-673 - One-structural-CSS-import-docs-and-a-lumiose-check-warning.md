@@ -1,13 +1,13 @@
 ---
 id: TASK-673
 title: 'One structural CSS import: docs and a lumiose check warning'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-30T23:36:45Z'
-updated_date: '2026-12-31T20:26:24Z'
+updated_date: '2026-12-31T21:02:10Z'
 field_updated_at:
-  status: '2026-12-31T11:49:28.372Z'
-  content: '2026-12-31T20:26:24.530Z'
+  status: '2026-12-31T21:02:10.218Z'
+  content: '2026-12-31T21:02:10.218Z'
 labels:
   - ui
   - docs
@@ -32,6 +32,9 @@ workflow_history:
     checked: {ac: [2, 3]}
   - at: '2026-12-31T20:26:24Z'
     checked: {ac: [1]}
+  - at: '2026-12-31T21:02:10Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -64,6 +67,12 @@ Integrated on main: warning LUM3022 (approved text) appears once per affected pa
 
 TASK-671 phase A moved all 57 component pages to the one root-layout import of `@lumiose/ui/styles.css`. Per-component entries are optional. The template and stylesheet export checks and pnpm check passed. Left In Progress for integration.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Component pages and examples show the one @lumiose/ui/styles.css setup in their Headless sections, with per-component CSS entries as an option (TASK-671 phase A); lumiose check warns when structural CSS is missing; the skill and llms.txt follow the same setup. Checked by the docs tests (docs-imports, ui.test.ts) and pnpm check.
+<!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Questions & answers
 

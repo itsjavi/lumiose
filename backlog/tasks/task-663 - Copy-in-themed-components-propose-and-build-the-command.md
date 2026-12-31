@@ -4,10 +4,10 @@ title: 'Copy-in themed components: propose and build the command'
 status: In Progress
 assignee: []
 created_date: '2026-12-30T23:36:19Z'
-updated_date: '2026-12-31T20:08:03Z'
+updated_date: '2026-12-31T21:02:10Z'
 field_updated_at:
   status: '2026-12-31T00:46:52.739Z'
-  content: '2026-12-31T20:08:03.554Z'
+  content: '2026-12-31T21:02:10.909Z'
 labels:
   - ui
   - dx
@@ -38,6 +38,8 @@ workflow_history:
     checked: {ac: [4]}
   - at: '2026-12-31T20:04:13Z'
     checked: {ac: [2, 3]}
+  - at: '2026-12-31T21:02:10Z'
+    checked: {ac: [5]}
 ---
 
 ## Description
@@ -52,7 +54,7 @@ decision-93: primitives stay headless, and the opt-in default theme ships as the
 - [x] #2 Themed wrappers exist for every component the default theme styles
 - [x] #3 Themed components take a typed `variant`, and authors never write `data-variant`
 - [x] #4 TASK-545 is answered by the approved design
-- [ ] #5 The UI docs, the examples and `create-lumiose --ui` use the themed components
+- [x] #5 The UI docs, the examples and `create-lumiose --ui` use the themed components
 - [ ] #6 `npx shadcn add https://lumiose.dev/r/<component>.json` installs a themed component into a Lumiose app, from a registry that apps/web serves on lumiose.dev
 <!-- AC:END -->
 
@@ -107,6 +109,8 @@ Phase 3 (decision-106, AC 2 and 3):
 - AC 5 remains open for the docs and examples in TASK-671. AC 6 still needs the public registry snapshot.
 
 Phase 3 is on main as one commit: wrappers for all 55 themed component entries plus tokens and items (registry.json validates 62 entries), the default theme split into themed/*.css with the same 948 rules and rules hash, typed variant/size props, `lumiose ui add --all`, and `create-lumiose --ui` scaffolding Button and Card with `#/*`, components.json and ui.css. During integration the registry items for the pattern components were reordered to match the theme, and the guide merged the wrapper table with the pattern sections. Checked after the rebase: UI typecheck, 1,423 UI tests, apps/web, CLI and scripts tests (229), create-lumiose tests (27), docs:check for ui and lumiose, lumiose check. Not rerun after the rebase: the Playwright suites and the packed-starter smoke tests (the agent ran them before). AC #5 remains for TASK-671 (docs and examples; the starter part is done). AC #6 waits on a UI release and the lumiose.dev deployment.
+
+AC #5 is met: every component page leads with the themed example and its ui add line (TASK-671), the themed-components guide covers the wrappers and patterns, and create-lumiose --ui scaffolds Button and Card. AC #6 still waits on a UI release and the lumiose.dev deployment.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
