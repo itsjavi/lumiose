@@ -3052,7 +3052,7 @@
       "name": "Field",
       "aliases": ["field"],
       "topic": "ui/field",
-      "summary": "A form field: a label, a native control, a description and its errors, wired with `for`, `aria-describedby` and `aria-invalid`, after Base UI's Field. Validation is the browser's constraint validation (`required`, `type`, `pattern`, `minlength`…); a 1.7 kB script shows it in the field's Error parts at the right time, instead of the browser's bubble, and focuses the first invalid field on submit. A Form's server errors render in the HTML, so they work without JavaScript. In an island, `validate` adds checks of your own, async ones included, and `Field.Validity` renders from the field's validity.",
+      "summary": "A form field: a label, a description, a native control and its errors, wired with `for`, `aria-describedby` and `aria-invalid`, after Base UI's Field. Validation is the browser's constraint validation (`required`, `type`, `pattern`, `minlength`…); a 2.05 kB script shows it in the field's Error parts at the right time, instead of the browser's bubble, and focuses the first invalid field on submit. A Form's server errors render in the HTML, so they work without JavaScript. In an island, `validate` adds checks of your own, async ones included, and `Field.Validity` renders from the field's validity.",
       "imports": [
         "import { Field } from \"@lumiose/ui\"; // or \"@lumiose/ui/field\"",
         "import \"@lumiose/ui/field.css\"; // makes <lu-field> a block, keeps hidden errors hidden",
@@ -3066,12 +3066,12 @@
         },
         {
           "name": "Field.Label",
-          "renders": "`<label for=\"…\">`, pointing at the control.",
+          "renders": "`<label>` with `for` pointing at the control. A radio or checkbox group gets a label without `for`.",
           "elementProps": "HTMLLabelElement"
         },
         {
           "name": "Field.Control",
-          "renders": "`<input>`: [Input](input.md), with the field's `id`, `name`, `aria-describedby` and `aria-invalid`.",
+          "renders": "`<input>`: [Input](input.md), with its own or a generated `id`, plus the field's `name`, `aria-describedby` and `aria-invalid`.",
           "elementProps": "HTMLInputElement"
         },
         {
@@ -3836,7 +3836,7 @@
       "name": "Input",
       "aliases": ["input"],
       "topic": "ui/input",
-      "summary": "A native `<input>`, after Base UI's Input: every type, constraint and autofill the browser has, plus `onValueChange` and `bind:value`. Inside a Field (as `Field.Control`) it takes the field's id, name and ARIA references. No script, no CSS of its own.",
+      "summary": "A native `<input>`, after Base UI's Input: every type, constraint and autofill the browser has, plus `onValueChange` and `bind:value`. Inside a Field (as `Field.Control`) it takes the field's name and ARIA references and gets an id if you omit it. No script, no CSS of its own.",
       "imports": [
         "import { Input } from \"@lumiose/ui\"; // or \"@lumiose/ui/input\"",
         "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
