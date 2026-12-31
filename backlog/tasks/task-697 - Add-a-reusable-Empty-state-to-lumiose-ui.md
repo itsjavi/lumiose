@@ -4,9 +4,9 @@ title: Add a reusable Empty state to @lumiose/ui
 status: To Do
 assignee: []
 created_date: '2026-12-31T14:37:58Z'
-updated_date: '2026-12-31T14:50:28Z'
+updated_date: '2026-12-31T14:54:34Z'
 field_updated_at:
-  content: '2026-12-31T14:50:28.716Z'
+  content: '2026-12-31T14:54:34.294Z'
 labels:
   - ui
 dependencies: []
@@ -56,4 +56,14 @@ Answered 2026-12-31T14:50:25Z
 Asked 2026-12-31T14:50:28Z
 
 > Which JSX parts should Empty expose? Suggested shadcn-style composition with Lumiose names: Empty.Root contains Empty.Header (optional Empty.Media, Empty.Title, optional Empty.Description) and optional Empty.Content for actions. Alternatively, omit Header and put the other parts directly under Root.
+
+Answered 2026-12-31T14:54:32Z
+
+> Keep `Empty.Header` inside `Empty.Root`. The header groups optional `Empty.Media`, `Empty.Title` and optional `Empty.Description`. Optional `Empty.Content` follows the header for actions.
+
+### Q3
+
+Asked 2026-12-31T14:54:34Z
+
+> Should Empty.Media be plain by default with an optional `variant="icon"` for a small themed icon background, or should all media styling be left to the caller?
 <!-- SECTION:QUESTIONS:END -->

@@ -4,9 +4,9 @@ title: Add a standalone Listbox with multi-select to @lumiose/ui
 status: To Do
 assignee: []
 created_date: '2026-12-31T14:38:13Z'
-updated_date: '2026-12-31T14:50:30Z'
+updated_date: '2026-12-31T14:54:35Z'
 field_updated_at:
-  content: '2026-12-31T14:50:30.133Z'
+  content: '2026-12-31T14:54:35.773Z'
 labels:
   - ui
 dependencies: []
@@ -59,9 +59,29 @@ Asked 2026-12-31T14:50:29Z
 
 > Should Listbox use the Base UI parts Listbox.Root, Label, List, Item, ItemIndicator, Group and GroupLabel, or omit ItemIndicator and let the theme supply the selection mark as in Combobox?
 
+Answered 2026-12-31T14:54:32Z
+
+> Use `Listbox.Root`, `Listbox.Label`, `Listbox.List`, `Listbox.Item`, `Listbox.Group` and `Listbox.GroupLabel`. The theme draws the selection mark as in Combobox. Omit `Listbox.ItemIndicator`.
+
 ### Q3
 
 Asked 2026-12-31T14:50:30Z
 
 > Should Listbox.Root follow Combobox with single selection by default, a boolean multiple prop, string values (string[] for multiple), value, defaultValue, onValueChange and bind:value, or also support arbitrary typed item values with a way to serialize them for forms?
+
+Answered 2026-12-31T14:54:33Z
+
+> Follow Combobox. `Listbox.Root` defaults to single selection with a `string` value. The boolean `multiple` prop enables multiple selection with a `string[]` value. Support `value`, `defaultValue`, `onValueChange` and `bind:value` in both modes.
+
+### Q4
+
+Asked 2026-12-31T14:54:35Z
+
+> In single selection, should arrows and typeahead move focus only until Space, Enter or a click selects the item, or should the selection follow focus immediately?
+
+### Q5
+
+Asked 2026-12-31T14:54:35Z
+
+> In multiple selection, should click, tap, Space and Enter toggle one item at a time without modifiers? Should the first version also support selecting a contiguous range with Shift+click and Shift+Arrow?
 <!-- SECTION:QUESTIONS:END -->
