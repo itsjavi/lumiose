@@ -6,10 +6,10 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-31T13:30:40Z'
-updated_date: '2026-12-31T19:29:37Z'
+updated_date: '2026-12-31T19:37:07Z'
 field_updated_at:
   status: '2026-12-31T13:35:28.313Z'
-  content: '2026-12-31T19:29:37.100Z'
+  content: '2026-12-31T19:37:07.478Z'
 labels:
   - ui
   - a11y
@@ -135,6 +135,17 @@ Removed both parity exceptions. All 228 Chromium parity cases passed across dev 
 OTP Field at 390px [light without JS](../assets/task-695-otp-row-no-js-light.png) · [light upgraded](../assets/task-695-otp-row-js-light.png) · [dark without JS](../assets/task-695-otp-row-no-js-dark.png) · [dark upgraded](../assets/task-695-otp-row-js-dark.png) · [native editor and masked code](../assets/task-695-otp-row-edit.png). Combobox screenshots are on TASK-685.
 
 Combobox (TASK-685) and OTP Field are on main: Combobox renders its selection and hidden values on the server; OTP Field renders its slot row and separators, and without JavaScript focus reveals the native editor (validation, autofill hints, masking; hydration keeps an entered code). Both parity exceptions removed; /combobox, /otp-field and /otp-field/island record 0 layout shift in dev and build.
+
+Item 8, virtual collections (decision-107). VirtualList, VirtualGrid and VirtualTable render an estimated 900px first window, 400px in pickers. A 1024px width estimates the responsive cell count, capped at 256 items before whole-row rounding. CSS uses actual width, gaps and item count to reserve the remaining space. Existing initial and size props override the window and estimates. The headless primitive keeps initial 0. Its card example supplies a window. Keep measured rows in flow until the first observer delivery, then place them in that frame. Moving to estimates even briefly registered layout shifts before paint.
+
+Chromium dev and production, light and dark, JavaScript off and on. All six virtual routes recorded zero shift with no parity exceptions. The fixed grid stayed at 9,640px, both measured grids at 16,808px and Command at 370px. 88 virtual Playwright cases and 25 virtualizer unit and DOM tests passed, including focus recovery. Chromium and WebKit matched the expected height at ten exact column breakpoints. WebKit emitted the documented ResizeObserver notification while measuring cards.
+
+Production screenshots match byte for byte in each pair.
+- Fixed grid at 390px [without JS](../assets/task-695-virtual-cells-no-js.png) · [upgraded](../assets/task-695-virtual-cells-js.png)
+- Measured cards at 390px [without JS](../assets/task-695-virtual-cards-no-js.png) · [upgraded](../assets/task-695-virtual-cards-js.png)
+- Command [without JS](../assets/task-695-virtual-command-no-js.png) · [upgraded](../assets/task-695-virtual-command-js.png)
+
+Virtual components on main: VirtualList, VirtualGrid, VirtualTable and the virtual pickers server-render an initial window and reserve the estimated range by default (900 px initial viewport, 400 px for pickers, 1,024 px estimated grid width, at most 256 items before whole-row rounding; the existing initial/size/measure/column/gap props still override; no new public API). /virtual-pickers keeps 370 px and /virtualizer/components/cells 9,640 px through the upgrade with 0 layout shift; all six virtual routes pass parity with no accepted differences. Integrated without d86a2f4e (its offscreen virtual Combobox label overlapped TASK-685 on main). Checked after rebase: 1,325 UI tests, virtual-pickers, parity and Combobox e2e (157 passed).
 <!-- SECTION:NOTES:END -->
 
 ## Questions & answers

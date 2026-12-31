@@ -1,6 +1,6 @@
 # Virtual Table
 
-> A long table that renders only the rows near its scroller's viewport, in islands: a `<table>` with `aria-rowcount`, your head, and a body whose `<tr aria-rowindex>` rows sit between two spacer rows, by [createVirtualizer](virtualizer.md). The children function renders a row's cells once; a row kept under its key updates in place. The server renders the first `initial` rows and a spacer for the rest. 2.53 kB brotli with the virtualizer.
+> A long table that renders only the rows near its scroller's viewport, in islands: a `<table>` with `aria-rowcount`, your head, and a body whose `<tr aria-rowindex>` rows sit between two spacer rows, by [createVirtualizer](virtualizer.md). The children function renders a row's cells once; a row kept under its key updates in place. The server renders the first `initial` rows and a spacer for the rest. 2.66 kB brotli with the virtualizer.
 
 ```ts
 import { VirtualTable } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
@@ -34,22 +34,22 @@ import { VirtualTable } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
 
 ### VirtualTable
 
-| Prop          | Type                                   | Default |                                                                                                         |
-| ------------- | -------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------- |
-| `items`       | `readonly T[]`                         |         | The items.                                                                                              |
-| `itemKey`     | `(item: T) => string \| number`        |         | The item's identity: a row stays while its key does.                                                    |
-| `children`    | `(row: VirtualItem<T>) => JSX.Element` |         | A row's cells, rendered once per row; `row.item` and `row.index` are getters.                           |
-| `size`        | `number \| (row: number) => number`    |         | A row's height in px: fixed, or with `measure` the estimate. It must match the CSS's row height.        |
-| `measure`     | `boolean`                              | `false` | Measures the rendered rows: their heights replace `size`.                                               |
-| `scroller`    | `() => Element \| null \| undefined`   | window  | The element that scrolls, usually a `role="region"` box around the table.                               |
-| `head`        | `JSX.Element`                          |         | What comes before the body: `<caption>`, `<colgroup>`, `<thead>`. Give its rows `aria-rowindex` from 1. |
-| `headerRows`  | `number`                               | `1`     | How many rows `head` has: `aria-rowcount` is the items plus these, and the body's indexes follow.       |
-| `colSpan`     | `number`                               | `1`     | The columns a spacer row spans.                                                                         |
-| `empty`       | `JSX.Element`                          |         | A row shown in the body while there are no items.                                                       |
-| `overscan`    | `number`                               | `4`     | Rows rendered past each edge of the viewport.                                                           |
-| `initial`     | `number`                               | `0`     | The rows rendered before mount: the server's HTML.                                                      |
-| `rowProps`    | `(item: T, index: number) => tr props` |         | Attributes of each row: data attributes, a title.                                                       |
-| `virtualizer` | `(virtualizer: Virtualizer) => void`   |         | Receives the [virtualizer](virtualizer.md), for `scrollToIndex()`.                                      |
+| Prop          | Type                                   | Default   |                                                                                                         |
+| ------------- | -------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------- |
+| `items`       | `readonly T[]`                         |           | The items.                                                                                              |
+| `itemKey`     | `(item: T) => string \| number`        |           | The item's identity: a row stays while its key does.                                                    |
+| `children`    | `(row: VirtualItem<T>) => JSX.Element` |           | A row's cells, rendered once per row; `row.item` and `row.index` are getters.                           |
+| `size`        | `number \| (row: number) => number`    |           | A row's height in px: fixed, or with `measure` the estimate. Fixed rows get this height.                |
+| `measure`     | `boolean`                              | `false`   | Measures the rendered rows: their heights replace `size`.                                               |
+| `scroller`    | `() => Element \| null \| undefined`   | window    | The element that scrolls, usually a `role="region"` box around the table.                               |
+| `head`        | `JSX.Element`                          |           | What comes before the body: `<caption>`, `<colgroup>`, `<thead>`. Give its rows `aria-rowindex` from 1. |
+| `headerRows`  | `number`                               | `1`       | How many rows `head` has: `aria-rowcount` is the items plus these, and the body's indexes follow.       |
+| `colSpan`     | `number`                               | `1`       | The columns a spacer row spans.                                                                         |
+| `empty`       | `JSX.Element`                          |           | A row shown in the body while there are no items.                                                       |
+| `overscan`    | `number`                               | `4`       | Rows rendered past each edge of the viewport.                                                           |
+| `initial`     | `number`                               | Automatic | Rows to render before mount. Pass `0` to reserve the height with no items.                              |
+| `rowProps`    | `(item: T, index: number) => tr props` |           | Attributes of each row: data attributes, a title.                                                       |
+| `virtualizer` | `(virtualizer: Virtualizer) => void`   |           | Receives the [virtualizer](virtualizer.md), for `scrollToIndex()`.                                      |
 
 Every other `<table>` prop passes through: `class`, `aria-label`, `id`.
 
@@ -120,10 +120,10 @@ export function ReleaseTable() {
 
 ## Styling
 
-Unstyled. Rows stay in the table's flow, so the table lays out its columns as usual; set the rows'
-height in CSS to match `size` (`block-size` on the rows, or a custom property that `size` reads),
-and collapse the borders (`border-collapse: collapse`), or the default `border-spacing` puts 2px
-between rows that `size` does not count.
+Rows stay in the table's flow. Fixed rows get their height from `size`. If you supply a
+`style` through `rowProps`, match that height or use `measure` for rows of different heights.
+Collapse the borders (`border-collapse: collapse`) to remove the default 2px of `border-spacing`
+between rows.
 The spacer rows (`[data-spacer]`) have no padding or border. The rows are the component's `<tr>`s:
 reach them from the table's class with `:deep()`, as in `.releases :deep(tr[data-row])`. The cells
 you render are yours to style; a sticky `<thead>` works as in any scroller.
@@ -138,8 +138,9 @@ cannot sit between the spacers (decision-84).
 
 ## Without JavaScript
 
-The server renders the head, the first `initial` rows and a spacer for the rest, so the scroller has
-its full height. See [Virtualizer](virtualizer.md#server-rendering) for tables that must be complete
+The server renders the head, the first `initial` rows and a spacer for the rest. By default
+it fills an estimated 900px, up to 256 rows. The spacer uses `size` for each remaining row.
+With `measure`, the script replaces estimates with the rendered heights. See [Virtualizer](virtualizer.md#server-rendering) for tables that must be complete
 in the HTML.
 
 ## Browser support

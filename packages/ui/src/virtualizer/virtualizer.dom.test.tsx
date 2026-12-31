@@ -156,6 +156,18 @@ it("measures rows with one observer, and writes each callback's sizes at once", 
   stop();
 });
 
+it("keeps the estimate when a trimmed initial row reports zero after removal", () => {
+  const { v, root } = list({ initial: 30 });
+  const first = root.querySelector("[data-row]")!;
+  const observer = observers.find((o) => o.targets.has(first))!;
+  scrollTo(-2000);
+  expect(first.isConnected).toBe(false);
+  observer.fire([first], 0);
+  flush();
+  expect(v().size(0)).toBe(50);
+  expect(v().total()).toBe(5000);
+});
+
 it("reads the viewport of an element scroller", () => {
   let v!: Virtualizer;
   const scroller = document.createElement("div");

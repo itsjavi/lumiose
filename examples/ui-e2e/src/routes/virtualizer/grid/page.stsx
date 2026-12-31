@@ -2,7 +2,7 @@ import { Title } from "lumiose";
 import { VirtualizerGrid } from "../../../islands/VirtualizerGrid.tsx";
 
 // The virtualizer's grid (TASK-565): auto-fill columns from the container's width and rows of
-// different heights, measured as they render. Rendered in the browser only.
+// different heights, measured as they render.
 export default function VirtualizerGridPage() {
   return (
     <>
@@ -14,6 +14,21 @@ export default function VirtualizerGridPage() {
 }
 
 <style>
+  :global(.cards:not([data-mounted])) {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(192px, 1fr));
+    gap: 16px;
+  }
+  /* Reserve the rows after the first 35 cards at the 120px estimate, including the gaps. */
+  :global(.cards:not([data-mounted])::after) {
+    content: "";
+    grid-column: 1 / -1;
+    --columns: max(1, round(down, tan(atan2(100cqi + 16px, 208px)) + 0.000001, 1));
+    block-size: calc(
+      (round(up, 600 / var(--columns), 1) - round(up, 35 / var(--columns), 1)) * 136px - 16px
+    );
+  }
   :global(.card) {
     padding: 0.75rem;
     border: 1px solid var(--lu-border);

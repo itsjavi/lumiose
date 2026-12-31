@@ -87,7 +87,8 @@ it("VirtualList places keyed rows and keeps them, and their state, as their item
   expect(third.style.position).toBe("absolute");
   expect(third.style.transform).toBe("translateY(100px)");
   expect(third.style.height).toBe("50px");
-  expect(renders).toBe(11);
+  // The initial 900px window narrows to the measured viewport without rebuilding any row.
+  expect(renders).toBe(18);
 
   // State inside a row, then a refetch: new objects with the same ids keep every row.
   third.querySelector("button")!.click();
@@ -96,7 +97,7 @@ it("VirtualList places keyed rows and keeps them, and their state, as their item
   flush();
   expect(rows()[2]).toBe(third);
   expect(third.textContent).toBe("2. Person 2 (new): 1");
-  expect(renders).toBe(11);
+  expect(renders).toBe(18);
 
   // A record moved to another index keeps its row, which shows its new index and place.
   items.set([people(1, "!")[0]!, ...people(100, " (new)").slice(3)]);
@@ -146,6 +147,15 @@ it("VirtualGrid fits columns, places its cells, and measures a row as its talles
     </VirtualGrid>
   ));
   const cells = () => [...root.querySelectorAll("li")];
+  // Keep the CSS grid until the first sizes arrive, then place the same cells in that frame.
+  const grid = root.querySelector("ul")!;
+  expect(grid.hasAttribute("data-mounted")).toBe(false);
+  const initial = cells();
+  expect(initial[6]!.style.position).toBe("");
+  observerOf(initial[0]!)!.fire(initial, 120);
+  flush();
+  expect(grid.hasAttribute("data-mounted")).toBe(true);
+  expect(cells()[6]).toBe(initial[6]);
   // 600px fit 5 columns of 112px with 10px gaps; [-100, 400] holds rows 0 to 3.
   expect(cells()).toHaveLength(20);
   const seventh = cells()[6]!;

@@ -77,7 +77,7 @@ export interface Virtualizer {
   mounted: () => boolean;
   /** Items per row. */
   columns: () => number;
-  /** The container's width in px (0 until mounted). */
+  /** The container's width in px (0 until the browser reads it). */
   width: () => number;
   /** The width of an item in a grid: the container's width, less the column gaps, per column. */
   itemWidth: () => number;
@@ -253,11 +253,14 @@ export function createVirtualizer(options: VirtualizerOptions): Virtualizer {
   const scrollerOf = () => options.scroller?.() ?? undefined;
 
   const update = () => {
+    const first = !frame;
     frame = 0;
     if (!element) return;
     const box = element.getBoundingClientRect();
     const [top, height] = viewport(scrollerOf()) as [number, number];
     batch(() => {
+      // On the next viewport update, proceed even if the first rows have disappeared.
+      if (!first || !observed.size || !box.width) mounted.set(true);
       width.set(box.width);
       view.set([top - box.top, top - box.top + height]);
     });
@@ -281,10 +284,10 @@ export function createVirtualizer(options: VirtualizerOptions): Virtualizer {
       element?.addEventListener("focusin", onFocusIn);
       element?.addEventListener("focusout", onFocusOut);
     }
-    batch(() => {
-      update();
-      mounted.set(true);
-    });
+    // The row effects register their observers in this mount pass. Read the box after
+    // registration and keep measured rows in flow until their first delivery. Even a move
+    // to estimates corrected before paint would register as a layout shift.
+    onMount(update);
     return () => {
       resize.disconnect();
       observer?.disconnect();
@@ -304,6 +307,9 @@ export function createVirtualizer(options: VirtualizerOptions): Virtualizer {
       observer ??= new ResizeObserver((entries) => {
         const touched = new Set<number>();
         for (const { target, borderBoxSize } of entries) {
+          // A narrow viewport can trim the server window before the first delivery. Detached
+          // rows report zero, which would erase their estimates and collapse the scroll range.
+          if (!observed.has(target) || !target.isConnected) continue;
           observed.set(target, borderBoxSize[0]!.blockSize);
           touched.add(rowAt(target));
         }
@@ -317,7 +323,11 @@ export function createVirtualizer(options: VirtualizerOptions): Virtualizer {
             changed = true;
           }
         }
-        if (changed) version.set(version.peek() + 1);
+        if (changed)
+          batch(() => {
+            version.set(version.peek() + 1);
+            mounted.set(true);
+          });
       });
       observer.observe(el);
       observed.set(el, 0);

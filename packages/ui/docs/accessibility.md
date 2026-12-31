@@ -43,6 +43,14 @@ typed text. [OTP Field](otp-field.md) exposes one labelled input over the visual
 check focus, masking, native validation and submission, and the hint for SMS autofill. They
 don't test delivery of an SMS on a phone.
 
+### Virtual collections
+
+[Virtual List](virtual-list.md), [Virtual Grid](virtual-grid.md) and [Virtual Table](virtual-table.md)
+reserve the estimated scroll range and render the first window by default. Without JavaScript,
+only that window is available to keyboard and screen-reader users. Provide a link to a full or
+paginated view when every item must be reachable. Virtual pickers keep focus on the input
+while the script moves the highlight.
+
 ## Known gaps
 
 Open on 2026-12-31, found by reviews that the automated checks missed:

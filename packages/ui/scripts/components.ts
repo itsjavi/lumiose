@@ -580,7 +580,7 @@ export const components: Record<string, Entry> = {
   },
   "virtual-grid": {
     summary: "A windowed grid.",
-    withoutJavaScript: "Initial cells only (zero by default)",
+    withoutJavaScript: "Initial cells and estimated grid height",
     evidence: "first `initial` cells",
     withoutIsland: "No",
     bindings: [],
@@ -590,7 +590,7 @@ export const components: Record<string, Entry> = {
   },
   "virtual-list": {
     summary: "A windowed list.",
-    withoutJavaScript: "Initial rows only (zero by default)",
+    withoutJavaScript: "Initial rows and estimated list height",
     evidence: "first `initial` rows",
     withoutIsland: "No",
     bindings: [],
@@ -600,7 +600,7 @@ export const components: Record<string, Entry> = {
   },
   "virtual-table": {
     summary: "A windowed table.",
-    withoutJavaScript: "Header and initial rows only (zero by default)",
+    withoutJavaScript: "Header, initial rows and a spacer",
     evidence: "first `initial` rows",
     withoutIsland: "No",
     bindings: [],

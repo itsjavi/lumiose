@@ -77,21 +77,6 @@ const ACCEPTED = [
     paths: ["/scroll-area/island"],
     reason: "ScrollArea — stickToBottom scrolls to the latest message on mount.",
   },
-  {
-    name: "lu-command",
-    paths: ["/virtual-pickers"],
-    reason: "Virtual components — the grid fills the viewport after measurement.",
-  },
-  {
-    name: "cells",
-    paths: ["/virtualizer/components/cells"],
-    reason: "Virtual components — the first 48 cells give way to the full grid.",
-  },
-  {
-    name: "cards",
-    paths: ["/virtualizer/components/cards", "/virtualizer/grid"],
-    reason: "Virtual components — the browser measures the columns and lays out the cards.",
-  },
 ];
 
 /** All fixture pages except the index. Exercise both cases of the language route. */

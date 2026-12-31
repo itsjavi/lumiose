@@ -10,7 +10,7 @@ const CARDS = Array.from({ length: 600 }, (_, i) => ({
   ),
 }));
 
-/** A measured VirtualGrid (TASK-565): each row is as tall as its tallest card. Browser only. */
+/** A measured VirtualGrid (TASK-565): each row is as tall as its tallest card. */
 export function VirtualCards() {
   return (
     <VirtualGrid

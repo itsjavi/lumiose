@@ -54,7 +54,7 @@ export function VirtualPickersIsland() {
           />
           <Combobox.Trigger aria-label="Toggle options" />
           <Combobox.List>
-            <VirtualList items={comboItems()} itemKey={(item) => item.id} size={32} initial={12}>
+            <VirtualList items={comboItems()} itemKey={(item) => item.id} size={32}>
               {(row) => <Combobox.Item value={row.item.id}>{row.item.label}</Combobox.Item>}
             </VirtualList>
           </Combobox.List>
@@ -74,13 +74,7 @@ export function VirtualPickersIsland() {
           <Combobox.Label>Grid option</Combobox.Label>
           <Combobox.Input />
           <Combobox.List>
-            <VirtualGrid
-              items={gridItems()}
-              itemKey={(item) => item.id}
-              columns={4}
-              size={40}
-              initial={16}
-            >
+            <VirtualGrid items={gridItems()} itemKey={(item) => item.id} columns={4} size={40}>
               {(cell) => <Combobox.Item value={cell.item.id}>{cell.item.label}</Combobox.Item>}
             </VirtualGrid>
           </Combobox.List>
@@ -100,9 +94,8 @@ export function VirtualPickersIsland() {
                 items={cmdItems()}
                 itemKey={(item) => item.id}
                 columns={4}
-                size={40}
+                size={32}
                 measure
-                initial={16}
               >
                 {(cell) => (
                   <Command.Item
@@ -134,7 +127,7 @@ export function VirtualPickersIsland() {
           <Autocomplete.Label>Virtualized search</Autocomplete.Label>
           <Autocomplete.Input placeholder="Type to filter…" />
           <Autocomplete.List>
-            <VirtualList items={autoItems()} itemKey={(item) => item.id} size={32} initial={12}>
+            <VirtualList items={autoItems()} itemKey={(item) => item.id} size={32}>
               {(row) => <Autocomplete.Item value={row.item.id}>{row.item.label}</Autocomplete.Item>}
             </VirtualList>
           </Autocomplete.List>

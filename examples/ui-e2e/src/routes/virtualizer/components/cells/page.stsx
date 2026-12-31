@@ -22,12 +22,6 @@ export default function VirtualCellsPage() {
     padding: 0;
     list-style: none;
   }
-  /* The server's layout: the columns and gaps the island computes from minItemWidth and gap. */
-  :global(.cells:not([data-mounted])) {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-    gap: 8px;
-  }
   :global(.cell) {
     display: block;
     inline-size: 100%;

@@ -152,9 +152,9 @@ a long list and choose a different value without an island.
 | [Toggle Group](toggle-group.md#without-javascript-and-the-elements-script)     | Yes         | Initial states only                                     | Yes                               | `value`                                                                |
 | [Toolbar](toolbar.md#without-javascript-and-the-elements-script)               | Yes         | Tab to each item individually                           | Yes                               | —                                                                      |
 | [Tooltip](tooltip.md#without-javascript-and-the-client-script)                 | Yes         | Accessible description. No visible tip                  | Yes                               | `open`                                                                 |
-| [Virtual Grid](virtual-grid.md#without-javascript)                             | Yes         | Initial cells only (zero by default)                    | No                                | —                                                                      |
-| [Virtual List](virtual-list.md#without-javascript)                             | Yes         | Initial rows only (zero by default)                     | No                                | —                                                                      |
-| [Virtual Table](virtual-table.md#without-javascript)                           | Yes         | Header and initial rows only (zero by default)          | No                                | —                                                                      |
+| [Virtual Grid](virtual-grid.md#without-javascript)                             | Yes         | Initial cells and estimated grid height                 | No                                | —                                                                      |
+| [Virtual List](virtual-list.md#without-javascript)                             | Yes         | Initial rows and estimated list height                  | No                                | —                                                                      |
+| [Virtual Table](virtual-table.md#without-javascript)                           | Yes         | Header, initial rows and a spacer                       | No                                | —                                                                      |
 
 ## Differences from Base UI
 

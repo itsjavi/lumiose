@@ -78,9 +78,23 @@ test.describe("without JavaScript", () => {
     expect(await releases(page).evaluate((el) => el.scrollHeight)).toBe(32 * 2001);
   });
 
-  test("the server's cells sit in the page's CSS grid", async ({ page }) => {
+  test("the default grid fills the first view and reserves every row at the actual width", async ({
+    page,
+  }) => {
     await page.goto("/virtualizer/components/cells");
-    await expect(entries(page).locator("li")).toHaveCount(48);
+    await expect(entries(page).locator("li[data-row]")).toHaveCount(118);
+    // The shell subtracts 32px. At 960px exactly nine 96px columns and eight gaps fit.
+    for (const width of [1280, 960, 959, 390, 320]) {
+      await page.setViewportSize({ width, height: 720 });
+      const grid = await entries(page).boundingBox();
+      const columns = Math.max(2, Math.floor((grid!.width + 8) / 104));
+      expect(grid!.height).toBe(Math.ceil(1200 / columns) * 72 - 8);
+      await expect(
+        entries(page)
+          .getByRole("button")
+          .nth(columns * 8),
+      ).toBeInViewport();
+    }
     const [first, second] = await cellBoxes(page, 2);
     expect(second![1]).toBe(first![1]);
     expect(second![0]! - first![0]! - first![2]!).toBe(8);

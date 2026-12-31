@@ -10,6 +10,54 @@ const people = (count: number) =>
   Array.from({ length: count }, (_, i) => ({ id: `p${i}`, name: `Person ${i}` }));
 
 describe("the virtualizer's components on the server", () => {
+  it("fills a viewport by default and includes gaps and variable row estimates", async () => {
+    const items = people(1000);
+    const list = await renderToString(() => (
+      <VirtualList items={items} itemKey={(p) => p.id} size={40} gap={10}>
+        {(row) => row.item.name}
+      </VirtualList>
+    ));
+    expect([...list.matchAll(/<li\b/g)]).toHaveLength(18);
+    expect(list).toContain("row-gap:10px");
+    expect(list).toContain("padding-block-end:49100px");
+
+    const grid = await renderToString(() => (
+      <VirtualGrid
+        items={items}
+        itemKey={(p) => p.id}
+        size={(row) => (row % 2 ? 60 : 40)}
+        columns={4}
+      >
+        {(cell) => cell.item.name}
+      </VirtualGrid>
+    ));
+    expect([...grid.matchAll(/<li\b/g)]).toHaveLength(72);
+    expect(grid).toContain("repeat(4, minmax(0, 1fr))");
+    expect(grid).toContain("padding-block-end:11600px");
+
+    const table = await renderToString(() => (
+      <VirtualTable items={items} itemKey={(p) => p.id} size={30}>
+        {(row) => <td>{row.item.name}</td>}
+      </VirtualTable>
+    ));
+    expect([...table.matchAll(/data-row=/g)]).toHaveLength(30);
+    expect(table).toContain("height:29100px");
+  });
+
+  it("reserves the entire height with an explicit zero and bounds tiny estimates", async () => {
+    const items = people(1000);
+    const list = (initial?: number) =>
+      renderToString(() => (
+        <VirtualList items={items} itemKey={(p) => p.id} size={1} initial={initial}>
+          {(row) => row.item.name}
+        </VirtualList>
+      ));
+    const empty = await list(0);
+    expect(empty).not.toContain("<li");
+    expect(empty).toContain("padding-block-end:1000px");
+    expect([...(await list()).matchAll(/<li\b/g)]).toHaveLength(256);
+  });
+
   it("VirtualList renders its first items in flow, and reserves the rest of its height", async () => {
     const html = await renderToString(() => (
       <VirtualList
@@ -31,7 +79,7 @@ describe("the virtualizer's components on the server", () => {
     expect(attrs(html, "ul")).toEqual({
       class: "people",
       "aria-label": "People",
-      style: `padding-block-end:${97 * 40}px`,
+      style: expect.stringContaining(`padding-block-end:${97 * 40}px`),
     });
     expect([...html.matchAll(/<li\b/g)]).toHaveLength(3);
     expect(attrs(html, "li")).toEqual({
@@ -44,28 +92,58 @@ describe("the virtualizer's components on the server", () => {
     expect(html).toContain("<span>2: Person 2</span>");
   });
 
-  it("VirtualGrid renders its first items unplaced, in the page's style or CSS", async () => {
+  it("VirtualGrid lays out whole rows and sizes the tail from the container width", async () => {
     const html = await renderToString(() => (
       <VirtualGrid
-        style={{ display: "grid" }}
+        style={{ margin: "0" }}
         items={people(50)}
         itemKey={(person) => person.id}
         minItemWidth={96}
         minColumns={2}
+        gap={8}
+        columnGap={12}
         size={120}
         initial={5}
       >
         {(cell) => cell.item.name}
       </VirtualGrid>
     ));
-    expect(attrs(html, "ul")).toEqual({ style: "display:grid" });
+    const { style } = attrs(html, "ul");
+    expect(style).toContain("margin:0");
+    expect(style).toContain("repeat(auto-fill");
+    expect(style).toContain("column-gap:12px");
+    expect(style).toContain("row-gap:8px");
+    const tail = attrs(html, "li", (a) => "data-spacer" in a);
+    expect(tail["aria-hidden"]).toBe("true");
+    expect(tail.style).toContain("100cqi + 12px");
+    expect(tail.style).toContain("* 128px");
     // 5 items in rows of `minColumns` (2) make 3 rows: 6 items.
-    expect([...html.matchAll(/<li\b/g)]).toHaveLength(6);
+    expect([...html.matchAll(/aria-posinset=/g)]).toHaveLength(6);
     expect(attrs(html, "li", (a) => a["aria-posinset"] === "6")).toEqual({
       "data-row": "2",
       "aria-setsize": "50",
       "aria-posinset": "6",
+      style: "height:120px",
     });
+  });
+
+  it("sizes responsive rows in CSS when the estimate depends on the row", async () => {
+    const html = await renderToString(() => (
+      <VirtualGrid
+        items={people(100)}
+        itemKey={(p) => p.id}
+        minItemWidth={100}
+        size={(row) => (row % 2 ? 80 : 40)}
+        initial={4}
+      >
+        {(row) => row.item.name}
+      </VirtualGrid>
+    ));
+    expect(attrs(html, "ul").style).toContain(
+      "grid-auto-rows:minmax(40px, auto) minmax(80px, auto)",
+    );
+    expect(attrs(html, "li").style).toBe("height:100%");
+    expect(attrs(html, "li", (a) => "data-spacer" in a).style).toContain("* 60px");
   });
 
   it("VirtualTable renders its head, its first rows and a spacer for the rest", async () => {
@@ -92,6 +170,7 @@ describe("the virtualizer's components on the server", () => {
     expect(attrs(html, "tr", (a) => a["data-row"] === "1")).toEqual({
       "data-row": "1",
       "aria-rowindex": "3",
+      style: "height:20px",
     });
     expect(attrs(html, "tr", (a) => "data-spacer" in a)).toEqual({
       "aria-hidden": "true",

@@ -31,6 +31,10 @@
     min-block-size: 0;
     overflow-y: auto;
   }
+  lu-combobox [data-virtual] {
+    max-block-size: min(20rem, 100dvh);
+    overflow-y: auto;
+  }
   lu-combobox [data-virtual] > ul {
     margin: 0;
     padding: 0;

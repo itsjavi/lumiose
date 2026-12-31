@@ -8103,7 +8103,7 @@
       "name": "VirtualGrid",
       "aliases": ["Virtual Grid", "virtual-grid"],
       "topic": "ui/virtual-grid",
-      "summary": "A long grid that renders only the rows near the viewport, in islands: a `<ul>` of `<li>` cells placed in rows of as many columns as the width fits (`minItemWidth`, like CSS's `auto-fill`) or of `columns`, by createVirtualizer. Rows have a fixed height, or each is as tall as its tallest measured cell. The server renders the first `initial` cells in flow for your CSS grid to lay out, and the island takes those same keyed cells over. 3.14 kB brotli with the virtualizer.",
+      "summary": "A long grid that renders only the rows near the viewport, in islands: a `<ul>` of `<li>` cells placed in rows of as many columns as the width fits (`minItemWidth`, like CSS's `auto-fill`) or of `columns`, by createVirtualizer. Rows have a fixed height, or each is as tall as its tallest measured cell. The server lays out the first cells in a CSS grid and reserves the estimated height of all rows. 3.81 kB brotli with the virtualizer.",
       "imports": ["import { VirtualGrid } from \"@lumiose/ui\"; // or \"@lumiose/ui/virtualizer\""],
       "parts": [
         {
@@ -8169,8 +8169,7 @@
           "name": "initial",
           "type": "number",
           "required": false,
-          "default": "0",
-          "description": "How many items render before mount: the server's HTML. Default 0."
+          "description": "Items to render before mount. Defaults to an estimated viewport. Pass 0 for none."
         },
         {
           "part": "VirtualGrid",
@@ -8233,11 +8232,11 @@
         }
       ],
       "events": [],
-      "styling": [":not([data-mounted])", "data-mounted", ":deep()", "[data-row]"],
+      "styling": ["[data-spacer]", "li[data-row]", "data-mounted", ":deep()", "[data-row]"],
       "indexSummary": "A windowed grid.",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Initial cells only (zero by default)",
+        "withoutJavaScript": "Initial cells and estimated grid height",
         "withoutIsland": "No",
         "bindings": []
       }
@@ -8246,7 +8245,7 @@
       "name": "VirtualList",
       "aliases": ["Virtual List", "virtual-list"],
       "topic": "ui/virtual-list",
-      "summary": "A long list that renders only the rows near the viewport, in islands: a `<ul>` whose rows are `<li>`s placed by createVirtualizer, each keyed by `itemKey` and carrying `aria-posinset` and `aria-setsize`. The children function renders a row's content once; a row kept under its key keeps its DOM and state while its item updates in place. The server renders the first `initial` rows in flow. 2.78 kB brotli with the virtualizer.",
+      "summary": "A long list that renders only the rows near the viewport, in islands: a `<ul>` whose rows are `<li>`s placed by createVirtualizer, each keyed by `itemKey` and carrying `aria-posinset` and `aria-setsize`. The children function renders a row's content once; a row kept under its key keeps its DOM and state while its item updates in place. The server renders the first `initial` rows in flow. 2.95 kB brotli with the virtualizer.",
       "imports": ["import { VirtualList } from \"@lumiose/ui\"; // or \"@lumiose/ui/virtualizer\""],
       "parts": [
         {
@@ -8312,8 +8311,7 @@
           "name": "initial",
           "type": "number",
           "required": false,
-          "default": "0",
-          "description": "How many items render before mount: the server's HTML. Default 0."
+          "description": "Items to render before mount. Defaults to an estimated viewport. Pass 0 for none."
         },
         {
           "part": "VirtualList",
@@ -8350,7 +8348,7 @@
       "indexSummary": "A windowed list.",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Initial rows only (zero by default)",
+        "withoutJavaScript": "Initial rows and estimated list height",
         "withoutIsland": "No",
         "bindings": []
       }
@@ -8359,7 +8357,7 @@
       "name": "VirtualTable",
       "aliases": ["Virtual Table", "virtual-table"],
       "topic": "ui/virtual-table",
-      "summary": "A long table that renders only the rows near its scroller's viewport, in islands: a `<table>` with `aria-rowcount`, your head, and a body whose `<tr aria-rowindex>` rows sit between two spacer rows, by createVirtualizer. The children function renders a row's cells once; a row kept under its key updates in place. The server renders the first `initial` rows and a spacer for the rest. 2.53 kB brotli with the virtualizer.",
+      "summary": "A long table that renders only the rows near its scroller's viewport, in islands: a `<table>` with `aria-rowcount`, your head, and a body whose `<tr aria-rowindex>` rows sit between two spacer rows, by createVirtualizer. The children function renders a row's cells once; a row kept under its key updates in place. The server renders the first `initial` rows and a spacer for the rest. 2.66 kB brotli with the virtualizer.",
       "imports": [
         "import { VirtualTable } from \"@lumiose/ui\"; // or \"@lumiose/ui/virtualizer\""
       ],
@@ -8427,8 +8425,7 @@
           "name": "initial",
           "type": "number",
           "required": false,
-          "default": "0",
-          "description": "How many items render before mount: the server's HTML. Default 0."
+          "description": "Items to render before mount. Defaults to an estimated viewport. Pass 0 for none."
         },
         {
           "part": "VirtualTable",
@@ -8480,7 +8477,7 @@
       "indexSummary": "A windowed table.",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Header and initial rows only (zero by default)",
+        "withoutJavaScript": "Header, initial rows and a spacer",
         "withoutIsland": "No",
         "bindings": []
       }

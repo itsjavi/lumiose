@@ -27,14 +27,7 @@ export function VirtualSwatchGrid() {
       >
         <Command.Input placeholder="Filter swatches…" aria-label="Filter swatches" />
         <Command.List aria-label="Grey swatches">
-          <VirtualGrid
-            items={filtered()}
-            itemKey={(item) => item.id}
-            columns={4}
-            size={40}
-            gap={4}
-            initial={16}
-          >
+          <VirtualGrid items={filtered()} itemKey={(item) => item.id} columns={4} size={40} gap={4}>
             {(cell) => (
               <Command.Item value={cell.item.id} label={cell.item.label}>
                 {cell.item.label}

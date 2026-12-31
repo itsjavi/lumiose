@@ -1,6 +1,6 @@
 # Virtualizer
 
-> A headless virtualizer for long lists, tables and grids in islands: `createVirtualizer()` computes which rows are near the viewport and where they go, and your component renders, places and styles them. The window or an element scrolls; rows have a fixed or an estimated size, or are measured as they render (one ResizeObserver for all of them); grids fit their columns to the container's width. The server renders the first items, and the island takes those same keyed rows over. 1.66 kB brotli, no script and no CSS of its own. For a list, a grid of cells or a table, start with [Virtual List](virtual-list.md), [Virtual Grid](virtual-grid.md) or [Virtual Table](virtual-table.md), which run on it.
+> A headless virtualizer for long lists, tables and grids in islands: `createVirtualizer()` computes which rows are near the viewport and where they go, and your component renders, places and styles them. The window or an element scrolls; rows have a fixed or an estimated size, or are measured as they render (one ResizeObserver for all of them); grids fit their columns to the container's width. The server renders the first items, and the island takes those same keyed rows over. 1.71 kB brotli, no script and no CSS of its own. For a list, a grid of cells or a table, start with [Virtual List](virtual-list.md), [Virtual Grid](virtual-grid.md) or [Virtual Table](virtual-table.md), which run on it.
 
 ```ts
 import { createVirtualizer } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
@@ -13,7 +13,7 @@ component's body, give the element that holds the rows `ref={v.container}`, and 
 lists, keyed by the record's id:
 
 ```tsx
-const v = createVirtualizer({ count: () => items().length, size: 48 });
+const v = createVirtualizer({ count: () => items().length, size: 48, initial: 20 });
 
 <ul ref={v.container} style={{ position: "relative", height: `${v.total()}px` }}>
   {v.items().map((i) => (
@@ -68,7 +68,7 @@ that reads signals or props recomputes the window when they change.
 | `total()`                    | Every row and gap: the container's height.                                                                                                                                                                                                                                                                                                   |
 | `before()`, `after()`        | The px of the rows before and after the window, gaps included.                                                                                                                                                                                                                                                                               |
 | `columns()`                  | Items per row.                                                                                                                                                                                                                                                                                                                               |
-| `width()`, `itemWidth()`     | The container's width (0 until mounted), and an item's: the width less the column gaps, per column.                                                                                                                                                                                                                                          |
+| `width()`, `itemWidth()`     | The container's width (0 until the browser reads it), and an item's: the width less the column gaps, per column.                                                                                                                                                                                                                             |
 | `mounted()`                  | `false` on the server and while hydrating, then `true`: switch between the server's layout and the virtual one with it.                                                                                                                                                                                                                      |
 | `scrollToIndex(i, options?)` | Scrolls the scroller to show item `i`. `align`: `"auto"` (default: only as far as it takes), `"start"`, `"center"` or `"end"`; `behavior` as in `scrollTo`. It honours the scroller's `scroll-padding` (a sticky header), and checks the position again for a few frames while rows on the way are measured (not with `behavior: "smooth"`). |
 
@@ -107,7 +107,9 @@ export function People(props: { people: Person[] }) {
 }
 ```
 
-A grid of cards whose rows have different heights, as many columns of at least 12rem as fit:
+This two-column grid keeps measured rows in flow through the first measurement.
+For responsive columns, use [Virtual Grid](virtual-grid.md) or pass `columns: { minWidth: 192 }`
+and match the server layout with CSS `auto-fill`.
 
 ```tsx check
 import { createVirtualizer } from "@lumiose/ui";
@@ -117,7 +119,8 @@ type Card = { id: string; title: string; body: string };
 export function Cards(props: { cards: Card[] }) {
   const grid = createVirtualizer({
     count: () => props.cards.length,
-    columns: { minWidth: 192 },
+    columns: 2,
+    initial: 16,
     gap: 16,
     size: 120, // the estimate, until a row is measured
   });
@@ -128,7 +131,11 @@ export function Cards(props: { cards: Card[] }) {
       ref={grid.container}
       role="list"
       aria-label="Cards"
-      style={{ position: "relative", height: `${grid.total()}px` }}
+      style={
+        grid.mounted()
+          ? { position: "relative", height: `${grid.total()}px` }
+          : { display: "grid", gap: "16px", "padding-block-end": `${grid.after()}px` }
+      }
     >
       {grid.rows().map((row) => (
         <div
@@ -137,12 +144,12 @@ export function Cards(props: { cards: Card[] }) {
           data-row={row}
           attach={[grid.measure]}
           style={{
-            position: "absolute",
+            position: grid.mounted() ? "absolute" : undefined,
             inset: "0 0 auto",
             display: "grid",
             gap: "16px",
             "grid-template-columns": `repeat(${grid.columns()}, minmax(0, 1fr))`,
-            transform: `translateY(${grid.start(row)}px)`,
+            transform: grid.mounted() ? `translateY(${grid.start(row)}px)` : undefined,
           }}
         >
           {cardsOf(row).map((card, i) => (
@@ -245,12 +252,17 @@ ResizeObserver updates, and return that from `size`.
 
 ## Server rendering
 
-Before it mounts, on the server and while an island hydrates, the virtualizer reads nothing from
-the browser: `mounted()` is `false`, `width()` is 0, `{ minWidth }` columns are `min`, and it
-renders the first `initial` items (in whole rows). Both sides render the same HTML, so hydration
-matches. Once mounted it measures the container and the viewport, and renders the window instead:
-rows keyed by the same ids are kept, so the server's elements stay and only move. Options that
-change the pre-mount window (`count`, `initial`, `columns`) must not read the browser either.
+`VirtualList`, `VirtualGrid` and `VirtualTable` render an initial window and reserve the estimated
+height by default. The headless `createVirtualizer` leaves the layout to you. Set `initial`
+(default `0`) and reserve the space with `total()` or `after()`.
+
+On the server and during hydration, `mounted()` is false, `width()` is 0 and `{ minWidth }` uses
+`min` columns. The virtualizer renders the first `initial` items in whole rows. Keep `count`,
+`initial` and `columns` independent of browser state so both sides render the same HTML.
+
+The script reads the container width and viewport. When visible rows already have measurement
+observers, `mounted()` stays false through the first measurement. Keep those rows in flow
+until then. Placement uses their measured heights in that same frame and keeps the keyed rows.
 
 - **No layout jump.** The server's rows should take the place the virtual layout gives them. With
   rows in flow and a fixed size, it holds by itself: render `after()` as a padding before mount too.

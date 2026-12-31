@@ -1,4 +1,4 @@
-import { createVirtualizer } from "@lumiose/ui/virtualizer";
+import { createVirtualizer, type Virtualizer } from "@lumiose/ui/virtualizer";
 
 const GAP = 16;
 const WORDS = "light, signal, island, render, stream, keyed, window, measure".split(", ");
@@ -17,9 +17,12 @@ const CARDS = Array.from({ length: 600 }, (_, i) => ({
  * presentational: the cards are the list's items, with their place among all 600.
  */
 export function VirtualizerGrid() {
-  const grid = createVirtualizer({
+  // Group the server's cards at the shell's maximum width. CSS wraps them at the real width
+  // until the virtualizer measures it and takes over the row wrappers.
+  const grid: Virtualizer = createVirtualizer({
     count: CARDS.length,
-    columns: { minWidth: 192 },
+    columns: () => Math.max(1, Math.floor(((grid.width() || 1024) + GAP) / (192 + GAP))),
+    initial: 35,
     gap: GAP,
     size: 120,
     overscan: 2,
@@ -31,7 +34,8 @@ export function VirtualizerGrid() {
       role="list"
       aria-label="Cards"
       class="cards"
-      style={{ position: "relative", height: `${grid.total()}px` }}
+      data-mounted={grid.mounted() ? "" : undefined}
+      style={grid.mounted() ? { position: "relative", height: `${grid.total()}px` } : undefined}
     >
       {grid.rows().map((row) => (
         <div
@@ -40,14 +44,25 @@ export function VirtualizerGrid() {
           data-row={row}
           attach={[grid.measure]}
           class="card-row"
-          style={{
-            position: "absolute",
-            inset: "0 0 auto",
-            display: "grid",
-            gap: `${GAP}px`,
-            "grid-template-columns": `repeat(${grid.columns()}, minmax(0, 1fr))`,
-            transform: `translateY(${grid.start(row)}px)`,
-          }}
+          style={
+            grid.mounted()
+              ? {
+                  position: "absolute",
+                  inset: "0 0 auto",
+                  display: "grid",
+                  gap: `${GAP}px`,
+                  "grid-template-columns": `repeat(${grid.columns()}, minmax(0, 1fr))`,
+                  transform: `translateY(${grid.start(row)}px)`,
+                }
+              : grid.width()
+                ? {
+                    display: "grid",
+                    "grid-column": "1 / -1",
+                    gap: `${GAP}px`,
+                    "grid-template-columns": `repeat(${grid.columns()}, minmax(0, 1fr))`,
+                  }
+                : { display: "contents" }
+          }
         >
           {cards(row).map((card, i) => (
             <div

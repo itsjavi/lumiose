@@ -10,6 +10,24 @@ async function ready(page: Page) {
   await expect(page.locator("lu-command [role=grid] > [data-mounted]")).toBeAttached();
 }
 
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("the default picker windows reserve the scroll range and show the selected label", async ({
+    page,
+  }) => {
+    await page.goto("/virtual-pickers");
+    const list = page.locator("lu-combobox [role=listbox]").first();
+    await expect(list.locator("[role=option]")).toHaveCount(13);
+    await expect(page.getByRole("combobox", { name: "Virtualized option" })).toHaveValue(
+      "Option 9500",
+    );
+    const grid = page.getByRole("grid", { name: "Grid commands" });
+    await expect(grid.getByRole("row")).toHaveCount(13);
+    expect(await grid.evaluate((el) => el.clientHeight)).toBeLessThan(400);
+    expect(await grid.locator("ul").evaluate((el) => el.getBoundingClientRect().height)).toBe(1600);
+  });
+});
+
 test.describe("virtualized pickers (TASK-639)", () => {
   test("Combobox + VirtualList preserves offscreen selected label, pins active item, and reports full aria-setsize", async ({
     page,

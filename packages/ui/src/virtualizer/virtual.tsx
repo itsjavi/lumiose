@@ -51,7 +51,7 @@ export interface VirtualProps<T> {
   overscan?: number;
   /** The element that scrolls. Default: the window. */
   scroller?: () => Element | null | undefined;
-  /** How many items render before mount: the server's HTML. Default 0. */
+  /** Items to render before mount. Defaults to an estimated viewport. Pass 0 for none. */
   initial?: number;
   /** Receives the virtualizer, for `scrollToIndex()`. */
   virtualizer?: (virtualizer: Virtualizer) => void;
@@ -148,6 +148,49 @@ const px = (value: number) => `${value}px`;
 const styled = (style: unknown, own: Record<string, string | undefined>) =>
   style !== null && typeof style === "object" ? { ...style, ...own } : own;
 
+// The server and hydration must choose the same window without reading the browser. Estimate
+// a 1024 × 900 viewport, or a picker with room for 20rem and a few extra rows. Bound the work
+// for tiny estimates. The virtualizer rounds the result to whole rows and clamps to the count.
+function initialItems(v: Virtualizer, count: number, picker = false, columns = 1) {
+  const limit = Math.min(count, 256);
+  const height = picker ? 400 : 900;
+  let row = 0;
+  while (row * columns < limit && v.start(row) < height) row++;
+  return Math.min(limit, row * columns);
+}
+
+const flow = (v: Virtualizer, gap = 0) => ({
+  display: "grid",
+  "grid-template-columns": "minmax(0, 1fr)",
+  "row-gap": px(gap),
+  // Absolutely placed rows start at the edge, outside a ul's default indentation.
+  "padding-inline-start": "0",
+  "padding-block-end": px(v.after()),
+});
+
+// A responsive grid has no width on the server. Its last, full-width track reserves the
+// unrendered rows using the same column calculation as the virtualizer. tan(atan2(a, b))
+// divides two lengths even on browsers without typed division. The track already has a gap.
+function responsiveTail(
+  count: number,
+  shown: number,
+  minWidth: number,
+  minColumns: number,
+  columnGap: number,
+  gap: number,
+  pitch: number,
+) {
+  // At exact breakpoints the trigonometric round trip can give e.g. 8.999999999999998.
+  const fit = `tan(atan2(100cqi + ${px(columnGap)}, ${px(minWidth + columnGap)}))`;
+  const columns = `max(${minColumns}, round(down, ${fit} + 0.000001, 1))`;
+  const rows = (items: number) => `round(up, ${items} / ${columns}, 1)`;
+  return {
+    "grid-column": "1 / -1",
+    "margin-block-start": px(shown ? -gap : 0),
+    height: `calc((${rows(count)} - ${rows(shown)}) * ${px(pitch)} - ${px(shown ? 0 : gap)})`,
+  };
+}
+
 /** `VirtualList`'s props: a `<ul>`'s, and the shared ones. */
 export type VirtualListProps<T> = Without<JSX.IntrinsicElements["ul"], symbol | "children"> &
   VirtualProps<T> & {
@@ -187,13 +230,13 @@ export function VirtualList<T>({
   const optionList = useVirtualOptionList();
   const activeIndex = signal(-1);
   const resolvedScroller = () => scroller?.() ?? optionList?.scroller();
-  const list = createVirtualizer({
+  const list: Virtualizer = createVirtualizer({
     count: () => items.length,
     size: (row) => (typeof size === "function" ? size(row) : size),
     gap: () => gap ?? 0,
     overscan: () => overscan ?? 4,
     scroller: resolvedScroller,
-    initial: () => initial ?? 0,
+    initial: () => initial ?? initialItems(list, items.length, !!optionList),
     keepFocused: keepFocused ?? true,
     pinned: optionList ? activeIndex : undefined,
   });
@@ -234,9 +277,7 @@ export function VirtualList<T>({
       data-mounted={list.mounted() ? "" : undefined}
       style={styled(
         style,
-        list.mounted()
-          ? { position: "relative", height: px(list.total()) }
-          : { "padding-block-end": px(list.after()) },
+        list.mounted() ? { position: "relative", height: px(list.total()) } : flow(list, gap),
       )}
     >
       {shown().map((item, position) => {
@@ -303,9 +344,8 @@ export type VirtualGridProps<T> = Without<JSX.IntrinsicElements["ul"], symbol | 
   };
 
 /**
- * A `<ul>` whose items are placed in rows of columns, each an `<li>` as wide as a column. Before
- * mount the items are in flow: lay them out with its `style` or with CSS (`:not([data-mounted])`),
- * such as a grid with the same columns.
+ * A `<ul>` whose items are placed in rows of columns, each an `<li>` as wide as a column.
+ * A CSS grid lays out the first window before mount.
  *
  * @example
  * <VirtualGrid items={cards()} itemKey={(c) => c.id} minItemWidth={192} gap={16} size={160} measure>
@@ -335,7 +375,12 @@ export function VirtualGrid<T>({
   const optionList = useVirtualOptionList();
   const activeIndex = signal(-1);
   const resolvedScroller = () => scroller?.() ?? optionList?.scroller();
-  const grid = createVirtualizer({
+  const between = () => columnGap ?? gap ?? 0;
+  const estimatedColumns = () =>
+    minItemWidth === undefined
+      ? grid.columns()
+      : Math.max(1, minColumns ?? 1, Math.floor((1024 + between()) / (minItemWidth + between())));
+  const grid: Virtualizer = createVirtualizer({
     count: () => items.length,
     size: (row) => (typeof size === "function" ? size(row) : size),
     columns:
@@ -343,10 +388,10 @@ export function VirtualGrid<T>({
         ? () => columns ?? 1
         : { minWidth: () => minItemWidth ?? 0, min: minColumns },
     gap: () => gap ?? 0,
-    columnGap: () => columnGap ?? gap ?? 0,
+    columnGap: between,
     overscan: () => overscan ?? 4,
     scroller: resolvedScroller,
-    initial: () => initial ?? 0,
+    initial: () => initial ?? initialItems(grid, items.length, !!optionList, estimatedColumns()),
     keepFocused: keepFocused ?? true,
     pinned: optionList ? activeIndex : undefined,
   });
@@ -354,6 +399,52 @@ export function VirtualGrid<T>({
   const rowAt = (index: number) => Math.floor(index / grid.columns());
   const left = (index: number) =>
     px((index % grid.columns()) * (grid.itemWidth() + (columnGap ?? gap ?? 0)));
+  // Once the width is known, use the actual row groups in flow so even picker row
+  // wrappers have a measurable box before the first observer delivery.
+  const responsive = () => !grid.mounted() && minItemWidth !== undefined && !grid.width();
+  // Only CSS knows which responsive cells share a row before the width is read. Give
+  // those tracks their sizes in order instead of assigning a guessed row to each cell.
+  const variableTracks = () => responsive() && !measure && typeof size === "function";
+  const layout = () => {
+    if (grid.mounted()) return styled(style, { position: "relative", height: px(grid.total()) });
+    if (optionList && !responsive()) return styled(style, flow(grid, gap));
+    const min = grid.columns();
+    const base = { ...flow(grid, gap), "column-gap": px(between()), "align-items": "start" };
+    if (!responsive())
+      return styled(style, {
+        ...base,
+        "grid-template-columns": `repeat(${min}, minmax(0, 1fr))`,
+      });
+    const track = `min(${px(minItemWidth!)}, (100% - ${px((min - 1) * between())}) / ${min})`;
+    return styled(style, {
+      ...base,
+      "grid-template-columns": `repeat(auto-fill, minmax(${track}, 1fr))`,
+      "grid-auto-rows": variableTracks()
+        ? grid
+            .rows()
+            .map((row) => `minmax(${px(grid.size(row))}, auto)`)
+            .join(" ")
+        : undefined,
+      "container-type": "inline-size",
+      "padding-block-end": "0",
+    });
+  };
+  const spacer = () =>
+    responsive() && grid.items().length < items.length ? (
+      <li
+        aria-hidden="true"
+        data-spacer=""
+        style={responsiveTail(
+          items.length,
+          grid.items().length,
+          minItemWidth!,
+          grid.columns(),
+          between(),
+          gap ?? 0,
+          (grid.total() + (gap ?? 0)) / Math.ceil(items.length / grid.columns()),
+        )}
+      />
+    ) : null;
   if (optionList) {
     const controller: VirtualOptionController = {
       count: () => items.length,
@@ -393,9 +484,7 @@ export function VirtualGrid<T>({
         role="none"
         ref={containerRef(grid, () => grid.rows(), measure)}
         data-mounted={grid.mounted() ? "" : undefined}
-        style={
-          grid.mounted() ? styled(style, { position: "relative", height: px(grid.total()) }) : style
-        }
+        style={layout()}
       >
         {grid.rows().map((row) => (
           <li
@@ -412,14 +501,16 @@ export function VirtualGrid<T>({
                     height: measure ? undefined : px(grid.size(row)),
                     transform: `translateY(${px(grid.start(row))})`,
                   }
-                : undefined
+                : responsive()
+                  ? { display: "contents" }
+                  : { height: measure ? undefined : px(grid.size(row)) }
             }
           >
             <div
               role="row"
               aria-rowindex={row + 1}
               style={{
-                display: "grid",
+                display: responsive() ? "contents" : "grid",
                 "block-size": "100%",
                 "grid-template-columns": `repeat(${grid.columns()}, minmax(0, 1fr))`,
                 "column-gap": px(columnGap ?? gap ?? 0),
@@ -433,7 +524,8 @@ export function VirtualGrid<T>({
                     role="none"
                     style={{
                       "min-inline-size": "0",
-                      "block-size": "100%",
+                      "block-size":
+                        responsive() && !measure && !variableTracks() ? px(grid.size(row)) : "100%",
                     }}
                   >
                     <VirtualOptionItemContext
@@ -453,20 +545,13 @@ export function VirtualGrid<T>({
             </div>
           </li>
         ))}
+        {spacer()}
       </ul>
     );
   }
   const { shown, ref } = shownOf(grid, () => items, measure);
   return (
-    <ul
-      {...rest}
-      ref={ref()}
-      data-mounted={grid.mounted() ? "" : undefined}
-      // Before mount, the caller's style may lay out the server's cells (a CSS grid, say).
-      style={
-        grid.mounted() ? styled(style, { position: "relative", height: px(grid.total()) }) : style
-      }
-    >
+    <ul {...rest} ref={ref()} data-mounted={grid.mounted() ? "" : undefined} style={layout()}>
       {shown().map((item, position) => {
         const index = () => grid.items()[position]!;
         return (
@@ -488,13 +573,20 @@ export function VirtualGrid<T>({
                     height: measure ? undefined : px(grid.size(rowAt(index()))),
                     transform: `translateY(${px(grid.start(rowAt(index())))})`,
                   }
-                : undefined
+                : {
+                    height: measure
+                      ? undefined
+                      : variableTracks()
+                        ? "100%"
+                        : px(grid.size(rowAt(index()))),
+                  }
             }
           >
             {untrack(() => children(rowOf(() => item, index)))}
           </li>
         );
       })}
+      {spacer()}
     </ul>
   );
 }
@@ -542,12 +634,12 @@ export function VirtualTable<T>({
   rowProps,
   ...rest
 }: VirtualTableProps<T>) {
-  const table = createVirtualizer({
+  const table: Virtualizer = createVirtualizer({
     count: () => items.length,
     size: (row) => (typeof size === "function" ? size(row) : size),
     overscan: () => overscan ?? 4,
     scroller: () => scroller?.(),
-    initial: () => initial ?? 0,
+    initial: () => initial ?? initialItems(table, items.length),
   });
   virtualizer?.(table);
   const { shown, ref } = shownOf(table, () => items, measure);
@@ -569,6 +661,7 @@ export function VirtualTable<T>({
           return (
             <tr
               key={itemKey(item)}
+              style={measure ? undefined : { height: px(table.size(index())) }}
               {...rowProps?.(item, index())}
               data-row={index()}
               aria-rowindex={index() + header() + 1}

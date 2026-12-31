@@ -25,14 +25,7 @@ export function SearchableVirtualGrid() {
       >
         <Command.Input placeholder="Filter 1,200 cells…" aria-label="Filter cells" />
         <Command.List aria-label="Grid cells">
-          <VirtualGrid
-            items={filtered()}
-            itemKey={(item) => item.id}
-            columns={4}
-            size={40}
-            gap={4}
-            initial={16}
-          >
+          <VirtualGrid items={filtered()} itemKey={(item) => item.id} columns={4} size={40} gap={4}>
             {(cell) => (
               <Command.Item value={cell.item.id} label={cell.item.label}>
                 {cell.item.label}

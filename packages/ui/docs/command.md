@@ -307,14 +307,7 @@ export function VirtualSwatchGrid() {
       >
         <Command.Input placeholder="Filter swatches…" aria-label="Filter swatches" />
         <Command.List aria-label="Grey swatches">
-          <VirtualGrid
-            items={filtered()}
-            itemKey={(item) => item.id}
-            columns={4}
-            size={40}
-            gap={4}
-            initial={16}
-          >
+          <VirtualGrid items={filtered()} itemKey={(item) => item.id} columns={4} size={40} gap={4}>
             {(cell) => (
               <Command.Item value={cell.item.id} label={cell.item.label}>
                 {cell.item.label}
@@ -369,8 +362,9 @@ In popover mode, `Command.Trigger` opens `Command.Popup` through native `popover
 `popover="auto"`. Tab reaches each enabled `Command.LinkItem`. Enter or a click follows its link.
 Disabling the link or its `Command.Root` removes the `href`, so neither can navigate.
 Filtering, arrow navigation, custom `filter` predicates and `onSelect` need JavaScript.
-An inline [Virtual Grid](virtual-grid.md) shows only its initial cells until the script measures
-the grid. The list can grow taller when more rows appear.
+An inline [Virtual Grid](virtual-grid.md) or [Virtual List](virtual-list.md) shows the first
+window in a scrolling list capped at 20rem. It reserves the estimated height of the remaining
+rows. Set `initial` to change how many items the server renders.
 
 The element `Root` renders, its properties and its DOM events, for scripts and other
 frameworks: [How it works](how-it-works.md#lu-command).

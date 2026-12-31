@@ -332,6 +332,14 @@ typed text. [OTP Field](otp-field.md) exposes one labelled input over the visual
 check focus, masking, native validation and submission, and the hint for SMS autofill. They
 don't test delivery of an SMS on a phone.
 
+### Virtual collections
+
+[Virtual List](virtual-list.md), [Virtual Grid](virtual-grid.md) and [Virtual Table](virtual-table.md)
+reserve the estimated scroll range and render the first window by default. Without JavaScript,
+only that window is available to keyboard and screen-reader users. Provide a link to a full or
+paginated view when every item must be reachable. Virtual pickers keep focus on the input
+while the script moves the highlight.
+
 ## Known gaps
 
 Open on 2026-12-31, found by reviews that the automated checks missed:
@@ -890,9 +898,9 @@ a long list and choose a different value without an island.
 | [Toggle Group](toggle-group.md#without-javascript-and-the-elements-script)     | Yes         | Initial states only                                     | Yes                               | `value`                                                                |
 | [Toolbar](toolbar.md#without-javascript-and-the-elements-script)               | Yes         | Tab to each item individually                           | Yes                               | —                                                                      |
 | [Tooltip](tooltip.md#without-javascript-and-the-client-script)                 | Yes         | Accessible description. No visible tip                  | Yes                               | `open`                                                                 |
-| [Virtual Grid](virtual-grid.md#without-javascript)                             | Yes         | Initial cells only (zero by default)                    | No                                | —                                                                      |
-| [Virtual List](virtual-list.md#without-javascript)                             | Yes         | Initial rows only (zero by default)                     | No                                | —                                                                      |
-| [Virtual Table](virtual-table.md#without-javascript)                           | Yes         | Header and initial rows only (zero by default)          | No                                | —                                                                      |
+| [Virtual Grid](virtual-grid.md#without-javascript)                             | Yes         | Initial cells and estimated grid height                 | No                                | —                                                                      |
+| [Virtual List](virtual-list.md#without-javascript)                             | Yes         | Initial rows and estimated list height                  | No                                | —                                                                      |
+| [Virtual Table](virtual-table.md#without-javascript)                           | Yes         | Header, initial rows and a spacer                       | No                                | —                                                                      |
 
 ## Differences from Base UI
 
@@ -1967,7 +1975,7 @@ Each component's page has an example stylesheet to start from.
 
 # Virtualizer
 
-> A headless virtualizer for long lists, tables and grids in islands: `createVirtualizer()` computes which rows are near the viewport and where they go, and your component renders, places and styles them. The window or an element scrolls; rows have a fixed or an estimated size, or are measured as they render (one ResizeObserver for all of them); grids fit their columns to the container's width. The server renders the first items, and the island takes those same keyed rows over. 1.66 kB brotli, no script and no CSS of its own. For a list, a grid of cells or a table, start with [Virtual List](virtual-list.md), [Virtual Grid](virtual-grid.md) or [Virtual Table](virtual-table.md), which run on it.
+> A headless virtualizer for long lists, tables and grids in islands: `createVirtualizer()` computes which rows are near the viewport and where they go, and your component renders, places and styles them. The window or an element scrolls; rows have a fixed or an estimated size, or are measured as they render (one ResizeObserver for all of them); grids fit their columns to the container's width. The server renders the first items, and the island takes those same keyed rows over. 1.71 kB brotli, no script and no CSS of its own. For a list, a grid of cells or a table, start with [Virtual List](virtual-list.md), [Virtual Grid](virtual-grid.md) or [Virtual Table](virtual-table.md), which run on it.
 
 ```ts
 import { createVirtualizer } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
@@ -1980,7 +1988,7 @@ component's body, give the element that holds the rows `ref={v.container}`, and 
 lists, keyed by the record's id:
 
 ```tsx
-const v = createVirtualizer({ count: () => items().length, size: 48 });
+const v = createVirtualizer({ count: () => items().length, size: 48, initial: 20 });
 
 <ul ref={v.container} style={{ position: "relative", height: `${v.total()}px` }}>
   {v.items().map((i) => (
@@ -2035,7 +2043,7 @@ that reads signals or props recomputes the window when they change.
 | `total()`                    | Every row and gap: the container's height.                                                                                                                                                                                                                                                                                                   |
 | `before()`, `after()`        | The px of the rows before and after the window, gaps included.                                                                                                                                                                                                                                                                               |
 | `columns()`                  | Items per row.                                                                                                                                                                                                                                                                                                                               |
-| `width()`, `itemWidth()`     | The container's width (0 until mounted), and an item's: the width less the column gaps, per column.                                                                                                                                                                                                                                          |
+| `width()`, `itemWidth()`     | The container's width (0 until the browser reads it), and an item's: the width less the column gaps, per column.                                                                                                                                                                                                                             |
 | `mounted()`                  | `false` on the server and while hydrating, then `true`: switch between the server's layout and the virtual one with it.                                                                                                                                                                                                                      |
 | `scrollToIndex(i, options?)` | Scrolls the scroller to show item `i`. `align`: `"auto"` (default: only as far as it takes), `"start"`, `"center"` or `"end"`; `behavior` as in `scrollTo`. It honours the scroller's `scroll-padding` (a sticky header), and checks the position again for a few frames while rows on the way are measured (not with `behavior: "smooth"`). |
 
@@ -2074,7 +2082,9 @@ export function People(props: { people: Person[] }) {
 }
 ```
 
-A grid of cards whose rows have different heights, as many columns of at least 12rem as fit:
+This two-column grid keeps measured rows in flow through the first measurement.
+For responsive columns, use [Virtual Grid](virtual-grid.md) or pass `columns: { minWidth: 192 }`
+and match the server layout with CSS `auto-fill`.
 
 ```tsx check
 import { createVirtualizer } from "@lumiose/ui";
@@ -2084,7 +2094,8 @@ type Card = { id: string; title: string; body: string };
 export function Cards(props: { cards: Card[] }) {
   const grid = createVirtualizer({
     count: () => props.cards.length,
-    columns: { minWidth: 192 },
+    columns: 2,
+    initial: 16,
     gap: 16,
     size: 120, // the estimate, until a row is measured
   });
@@ -2095,7 +2106,11 @@ export function Cards(props: { cards: Card[] }) {
       ref={grid.container}
       role="list"
       aria-label="Cards"
-      style={{ position: "relative", height: `${grid.total()}px` }}
+      style={
+        grid.mounted()
+          ? { position: "relative", height: `${grid.total()}px` }
+          : { display: "grid", gap: "16px", "padding-block-end": `${grid.after()}px` }
+      }
     >
       {grid.rows().map((row) => (
         <div
@@ -2104,12 +2119,12 @@ export function Cards(props: { cards: Card[] }) {
           data-row={row}
           attach={[grid.measure]}
           style={{
-            position: "absolute",
+            position: grid.mounted() ? "absolute" : undefined,
             inset: "0 0 auto",
             display: "grid",
             gap: "16px",
             "grid-template-columns": `repeat(${grid.columns()}, minmax(0, 1fr))`,
-            transform: `translateY(${grid.start(row)}px)`,
+            transform: grid.mounted() ? `translateY(${grid.start(row)}px)` : undefined,
           }}
         >
           {cardsOf(row).map((card, i) => (
@@ -2212,12 +2227,17 @@ ResizeObserver updates, and return that from `size`.
 
 ## Server rendering
 
-Before it mounts, on the server and while an island hydrates, the virtualizer reads nothing from
-the browser: `mounted()` is `false`, `width()` is 0, `{ minWidth }` columns are `min`, and it
-renders the first `initial` items (in whole rows). Both sides render the same HTML, so hydration
-matches. Once mounted it measures the container and the viewport, and renders the window instead:
-rows keyed by the same ids are kept, so the server's elements stay and only move. Options that
-change the pre-mount window (`count`, `initial`, `columns`) must not read the browser either.
+`VirtualList`, `VirtualGrid` and `VirtualTable` render an initial window and reserve the estimated
+height by default. The headless `createVirtualizer` leaves the layout to you. Set `initial`
+(default `0`) and reserve the space with `total()` or `after()`.
+
+On the server and during hydration, `mounted()` is false, `width()` is 0 and `{ minWidth }` uses
+`min` columns. The virtualizer renders the first `initial` items in whole rows. Keep `count`,
+`initial` and `columns` independent of browser state so both sides render the same HTML.
+
+The script reads the container width and viewport. When visible rows already have measurement
+observers, `mounted()` stays false through the first measurement. Keep those rows in flow
+until then. Placement uses their measured heights in that same frame and keeps the keyed rows.
 
 - **No layout jump.** The server's rows should take the place the virtual layout gives them. With
   rows in flow and a fixed size, it holds by itself: render `after()` as a padding before mount too.
@@ -5229,14 +5249,7 @@ export function VirtualSwatchGrid() {
       >
         <Command.Input placeholder="Filter swatches…" aria-label="Filter swatches" />
         <Command.List aria-label="Grey swatches">
-          <VirtualGrid
-            items={filtered()}
-            itemKey={(item) => item.id}
-            columns={4}
-            size={40}
-            gap={4}
-            initial={16}
-          >
+          <VirtualGrid items={filtered()} itemKey={(item) => item.id} columns={4} size={40} gap={4}>
             {(cell) => (
               <Command.Item value={cell.item.id} label={cell.item.label}>
                 {cell.item.label}
@@ -5291,8 +5304,9 @@ In popover mode, `Command.Trigger` opens `Command.Popup` through native `popover
 `popover="auto"`. Tab reaches each enabled `Command.LinkItem`. Enter or a click follows its link.
 Disabling the link or its `Command.Root` removes the `href`, so neither can navigate.
 Filtering, arrow navigation, custom `filter` predicates and `onSelect` need JavaScript.
-An inline [Virtual Grid](virtual-grid.md) shows only its initial cells until the script measures
-the grid. The list can grow taller when more rows appear.
+An inline [Virtual Grid](virtual-grid.md) or [Virtual List](virtual-list.md) shows the first
+window in a scrolling list capped at 20rem. It reserves the estimated height of the remaining
+rows. Set `initial` to change how many items the server renders.
 
 The element `Root` renders, its properties and its DOM events, for scripts and other
 frameworks: [How it works](how-it-works.md#lu-command).
@@ -13294,7 +13308,7 @@ in browsers without CSS anchor positioning.
 
 # Virtual Grid
 
-> A long grid that renders only the rows near the viewport, in islands: a `<ul>` of `<li>` cells placed in rows of as many columns as the width fits (`minItemWidth`, like CSS's `auto-fill`) or of `columns`, by [createVirtualizer](virtualizer.md). Rows have a fixed height, or each is as tall as its tallest measured cell. The server renders the first `initial` cells in flow for your CSS grid to lay out, and the island takes those same keyed cells over. 3.14 kB brotli with the virtualizer.
+> A long grid that renders only the rows near the viewport, in islands: a `<ul>` of `<li>` cells placed in rows of as many columns as the width fits (`minItemWidth`, like CSS's `auto-fill`) or of `columns`, by [createVirtualizer](virtualizer.md). Rows have a fixed height, or each is as tall as its tallest measured cell. The server lays out the first cells in a CSS grid and reserves the estimated height of all rows. 3.81 kB brotli with the virtualizer.
 
 ```ts
 import { VirtualGrid } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
@@ -13317,32 +13331,30 @@ import { VirtualGrid } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
 
 ### VirtualGrid
 
-| Prop           | Type                                    | Default |                                                                                                                                       |
-| -------------- | --------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `items`        | `readonly T[]`                          |         | The items.                                                                                                                            |
-| `itemKey`      | `(item: T) => string \| number`         |         | The item's identity: a cell stays while its key does.                                                                                 |
-| `children`     | `(cell: VirtualItem<T>) => JSX.Element` |         | A cell's content, rendered once per cell; `cell.item` and `cell.index` are getters.                                                   |
-| `size`         | `number \| (row: number) => number`     |         | A row's height in px: fixed (each cell gets it), or with `measure` the estimate. A function may read the virtualizer's `itemWidth()`. |
-| `measure`      | `boolean`                               | `false` | Measures the cells: each row is as tall as its tallest.                                                                               |
-| `minItemWidth` | `number`                                |         | As many columns of at least this many px as the container's width fits.                                                               |
-| `minColumns`   | `number`                                | `1`     | The fewest columns with `minItemWidth`, before mount too.                                                                             |
-| `columns`      | `number`                                | `1`     | A fixed number of columns, without `minItemWidth`.                                                                                    |
-| `gap`          | `number`                                | `0`     | The px between rows.                                                                                                                  |
-| `columnGap`    | `number`                                | `gap`   | The px between columns.                                                                                                               |
-| `overscan`     | `number`                                | `4`     | Rows rendered past each edge of the viewport.                                                                                         |
-| `scroller`     | `() => Element \| null \| undefined`    | window  | The element that scrolls.                                                                                                             |
-| `initial`      | `number`                                | `0`     | The cells rendered before mount (in whole rows of `minColumns`): the server's HTML.                                                   |
-| `keepFocused`  | `boolean`                               | `true`  | Keeps the row of the focused cell rendered while the grid scrolls away from it.                                                       |
-| `itemProps`    | `(item: T, index: number) => li props`  |         | Attributes of each `<li>`. Not `style`, which places the cell.                                                                        |
-| `virtualizer`  | `(virtualizer: Virtualizer) => void`    |         | Receives the [virtualizer](virtualizer.md): `scrollToIndex()`, `itemWidth()`, `columns()`.                                            |
+| Prop           | Type                                    | Default   |                                                                                                                                       |
+| -------------- | --------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `items`        | `readonly T[]`                          |           | The items.                                                                                                                            |
+| `itemKey`      | `(item: T) => string \| number`         |           | The item's identity: a cell stays while its key does.                                                                                 |
+| `children`     | `(cell: VirtualItem<T>) => JSX.Element` |           | A cell's content, rendered once per cell; `cell.item` and `cell.index` are getters.                                                   |
+| `size`         | `number \| (row: number) => number`     |           | A row's height in px: fixed (each cell gets it), or with `measure` the estimate. A function may read the virtualizer's `itemWidth()`. |
+| `measure`      | `boolean`                               | `false`   | Measures the cells: each row is as tall as its tallest.                                                                               |
+| `minItemWidth` | `number`                                |           | As many columns of at least this many px as the container's width fits.                                                               |
+| `minColumns`   | `number`                                | `1`       | The fewest columns with `minItemWidth`, before mount too.                                                                             |
+| `columns`      | `number`                                | `1`       | A fixed number of columns, without `minItemWidth`.                                                                                    |
+| `gap`          | `number`                                | `0`       | The px between rows.                                                                                                                  |
+| `columnGap`    | `number`                                | `gap`     | The px between columns.                                                                                                               |
+| `overscan`     | `number`                                | `4`       | Rows rendered past each edge of the viewport.                                                                                         |
+| `scroller`     | `() => Element \| null \| undefined`    | window    | The element that scrolls.                                                                                                             |
+| `initial`      | `number`                                | Automatic | Cells to render before mount. Pass `0` to reserve the height with no items.                                                           |
+| `keepFocused`  | `boolean`                               | `true`    | Keeps the row of the focused cell rendered while the grid scrolls away from it.                                                       |
+| `itemProps`    | `(item: T, index: number) => li props`  |           | Attributes of each `<li>`. Not `style`, which places the cell.                                                                        |
+| `virtualizer`  | `(virtualizer: Virtualizer) => void`    |           | Receives the [virtualizer](virtualizer.md): `scrollToIndex()`, `itemWidth()`, `columns()`.                                            |
 
-Every other `<ul>` prop passes through. A `style` lays out the server's cells before mount (a
-CSS grid); once mounted, a `style` object stays under the grid's own position and height.
+Every other `<ul>` prop passes through. The grid applies its layout over your `style` object.
 
 ## Example
 
-1,200 entries in a scroll box. The server renders the first 48 in a CSS grid of the same columns
-(the `style`, kept until the grid mounts), and the island places the same cells:
+The server renders the first window of 1,200 entries in a scroll box.
 
 ```tsx check
 import { VirtualGrid } from "@lumiose/ui";
@@ -13365,16 +13377,12 @@ export function EntryGrid() {
           margin: "0",
           padding: "0",
           "list-style": "none",
-          display: "grid",
-          "grid-template-columns": "repeat(auto-fill, minmax(76px, 1fr))",
-          gap: "8px",
         }}
         items={ENTRIES}
         itemKey={(entry) => entry.id}
         minItemWidth={76}
         gap={8}
         size={56}
-        initial={48}
         scroller={() => box}
       >
         {(cell) => (
@@ -13389,16 +13397,6 @@ export function EntryGrid() {
       </VirtualGrid>
     </div>
   );
-}
-```
-
-The same server layout in CSS, for a grid whose columns change at breakpoints:
-
-```css
-.entries:not([data-mounted]) {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: 8px;
 }
 ```
 
@@ -13434,14 +13432,7 @@ export function SearchableVirtualGrid() {
       >
         <Command.Input placeholder="Filter 1,200 cells…" aria-label="Filter cells" />
         <Command.List aria-label="Grid cells">
-          <VirtualGrid
-            items={filtered()}
-            itemKey={(item) => item.id}
-            columns={4}
-            size={40}
-            gap={4}
-            initial={16}
-          >
+          <VirtualGrid items={filtered()} itemKey={(item) => item.id} columns={4} size={40} gap={4}>
             {(cell) => (
               <Command.Item value={cell.item.id} label={cell.item.label}>
                 {cell.item.label}
@@ -13459,14 +13450,14 @@ export function SearchableVirtualGrid() {
 
 ## Styling
 
-Unstyled. Before mount the cells are in flow: lay them out with a CSS grid, in the grid's `style`
-or under `:not([data-mounted])`, with the columns and gaps the grid computes (`repeat(auto-fill,
-minmax(<minItemWidth>px, 1fr))` and `gap`), and the cells take the same places once mounted.
+Before mount the grid uses CSS to lay out the cells with `columns` or `minItemWidth`,
+`minColumns`, `gap` and `columnGap`. The responsive grid reserves the remaining height with
+an `aria-hidden` spacer (`[data-spacer]`). Use `li[data-row]` to style only the cells.
 Mounted, the `<ul>` gets `data-mounted`, `position: relative` and its total height, and each `<li>`
 `position: absolute`, its column as `left`, the column's width, its row as a `translateY`, and with
 a fixed `size` the row's height. Give the content `block-size: 100%` to fill a fixed cell. The cells
 are the component's elements: reach them from the grid's class with `:deep()`
-(`.entries :deep(li)`); `[data-row]` is each cell's row. Inside `Combobox.List`,
+(`.entries :deep(li[data-row])`); `[data-row]` is each cell's row. Inside `Combobox.List`,
 `Autocomplete.List`, or `Command.List`, the picker list takes `role="grid"` with `aria-rowcount` and
 `aria-colcount`. The grid renders `<div role="row">` wrappers with `aria-rowindex`, sets
 `role="gridcell"` and `aria-colindex` on items, pins the active row, and supports 2D arrow and
@@ -13483,10 +13474,17 @@ cell, focus moves to the grid's list element without scrolling.
 
 ## Without JavaScript
 
-The server renders the first `initial` cells, which your CSS lays out. With the default
-`initial={0}`, the grid starts empty. When the script measures the columns, it sets the
-height for all rows, which can move content below the grid. See
-[Virtualizer](virtualizer.md#server-rendering) for grids that must be complete in the HTML.
+The server renders the first `initial` cells. By default it estimates a 1024px-wide,
+900px-tall viewport (400px tall in a picker), capped at 256 cells before rounding up to
+whole rows of `columns` or `minColumns`. Set `initial` to cover a larger viewport.
+
+CSS fits the columns to the actual width. The grid reserves the remaining height from the
+item count, `size` and gaps. With responsive columns and a size function it uses the average
+row estimate for the spacer. With `measure`, rows stay in flow until the script measures them.
+In a picker, the scrolling `List` is capped at 20rem or the available space. Override its
+`max-block-size` to change the viewport.
+
+See [Virtualizer](virtualizer.md#server-rendering) for grids that must be complete in the HTML.
 
 ## Browser support
 
@@ -13503,7 +13501,7 @@ right.
 
 # Virtual List
 
-> A long list that renders only the rows near the viewport, in islands: a `<ul>` whose rows are `<li>`s placed by [createVirtualizer](virtualizer.md), each keyed by `itemKey` and carrying `aria-posinset` and `aria-setsize`. The children function renders a row's content once; a row kept under its key keeps its DOM and state while its item updates in place. The server renders the first `initial` rows in flow. 2.78 kB brotli with the virtualizer.
+> A long list that renders only the rows near the viewport, in islands: a `<ul>` whose rows are `<li>`s placed by [createVirtualizer](virtualizer.md), each keyed by `itemKey` and carrying `aria-posinset` and `aria-setsize`. The children function renders a row's content once; a row kept under its key keeps its DOM and state while its item updates in place. The server renders the first `initial` rows in flow. 2.95 kB brotli with the virtualizer.
 
 ```ts
 import { VirtualList } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
@@ -13525,20 +13523,20 @@ import { VirtualList } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
 
 ### VirtualList
 
-| Prop          | Type                                   | Default |                                                                                                                |
-| ------------- | -------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- |
-| `items`       | `readonly T[]`                         |         | The items.                                                                                                     |
-| `itemKey`     | `(item: T) => string \| number`        |         | The item's identity, such as its record's id: a row stays while its key does.                                  |
-| `children`    | `(row: VirtualItem<T>) => JSX.Element` |         | A row's content, rendered once per row. `row.item` and `row.index` are getters: read them where they are used. |
-| `size`        | `number \| (row: number) => number`    |         | A row's height in px: fixed (the `<li>` gets it), or with `measure` the estimate.                              |
-| `measure`     | `boolean`                              | `false` | Measures the rendered rows (one ResizeObserver): their heights replace `size`.                                 |
-| `gap`         | `number`                               | `0`     | The px between rows.                                                                                           |
-| `overscan`    | `number`                               | `4`     | Rows rendered past each edge of the viewport.                                                                  |
-| `scroller`    | `() => Element \| null \| undefined`   | window  | The element that scrolls.                                                                                      |
-| `initial`     | `number`                               | `0`     | The rows rendered before mount: the server's HTML.                                                             |
-| `keepFocused` | `boolean`                              | `true`  | Keeps the row that holds focus rendered while the list scrolls away from it.                                   |
-| `itemProps`   | `(item: T, index: number) => li props` |         | Attributes of each `<li>`: data attributes, a title. Not `style`, which places the row.                        |
-| `virtualizer` | `(virtualizer: Virtualizer) => void`   |         | Receives the [virtualizer](virtualizer.md), for `scrollToIndex()` and `range()`.                               |
+| Prop          | Type                                   | Default   |                                                                                                                |
+| ------------- | -------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------- |
+| `items`       | `readonly T[]`                         |           | The items.                                                                                                     |
+| `itemKey`     | `(item: T) => string \| number`        |           | The item's identity, such as its record's id: a row stays while its key does.                                  |
+| `children`    | `(row: VirtualItem<T>) => JSX.Element` |           | A row's content, rendered once per row. `row.item` and `row.index` are getters: read them where they are used. |
+| `size`        | `number \| (row: number) => number`    |           | A row's height in px: fixed (the `<li>` gets it), or with `measure` the estimate.                              |
+| `measure`     | `boolean`                              | `false`   | Measures the rendered rows (one ResizeObserver): their heights replace `size`.                                 |
+| `gap`         | `number`                               | `0`       | The px between rows.                                                                                           |
+| `overscan`    | `number`                               | `4`       | Rows rendered past each edge of the viewport.                                                                  |
+| `scroller`    | `() => Element \| null \| undefined`   | window    | The element that scrolls.                                                                                      |
+| `initial`     | `number`                               | Automatic | Rows to render before mount. Pass `0` to reserve the height with no items.                                     |
+| `keepFocused` | `boolean`                              | `true`    | Keeps the row that holds focus rendered while the list scrolls away from it.                                   |
+| `itemProps`   | `(item: T, index: number) => li props` |           | Attributes of each `<li>`: data attributes, a title. Not `style`, which places the row.                        |
+| `virtualizer` | `(virtualizer: Virtualizer) => void`   |           | Receives the [virtualizer](virtualizer.md), for `scrollToIndex()` and `range()`.                               |
 
 Every other `<ul>` prop passes through: `class`, `aria-label`, `aria-labelledby`, `id`. A `style`
 object applies too, with the list's own properties (its padding, position and height) over it.
@@ -13627,7 +13625,12 @@ filtered dataset (use `filter="none"` / `mode="none"` for 10,000+ items).
 
 ## Without JavaScript
 
-The server renders the first `initial` rows, in flow, with the list's full height reserved. See
+The server renders the first `initial` rows in flow. By default it fills an estimated 900px
+(400px in a picker), up to 256 rows. It includes `gap` between rows and reserves the remaining
+height from `size`. With `measure`, the script uses the rendered heights as soon as it has them.
+
+A virtual picker limits its scrolling list to 20rem or the available space. Override
+`max-block-size` on the picker's `List` and set `initial` for a taller viewport. See
 [Virtualizer](virtualizer.md#server-rendering) for the takeover and for lists that must be
 complete in the HTML.
 
@@ -13645,7 +13648,7 @@ ResizeObserver (for `measure`): every supported browser.
 
 # Virtual Table
 
-> A long table that renders only the rows near its scroller's viewport, in islands: a `<table>` with `aria-rowcount`, your head, and a body whose `<tr aria-rowindex>` rows sit between two spacer rows, by [createVirtualizer](virtualizer.md). The children function renders a row's cells once; a row kept under its key updates in place. The server renders the first `initial` rows and a spacer for the rest. 2.53 kB brotli with the virtualizer.
+> A long table that renders only the rows near its scroller's viewport, in islands: a `<table>` with `aria-rowcount`, your head, and a body whose `<tr aria-rowindex>` rows sit between two spacer rows, by [createVirtualizer](virtualizer.md). The children function renders a row's cells once; a row kept under its key updates in place. The server renders the first `initial` rows and a spacer for the rest. 2.66 kB brotli with the virtualizer.
 
 ```ts
 import { VirtualTable } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
@@ -13679,22 +13682,22 @@ import { VirtualTable } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
 
 ### VirtualTable
 
-| Prop          | Type                                   | Default |                                                                                                         |
-| ------------- | -------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------- |
-| `items`       | `readonly T[]`                         |         | The items.                                                                                              |
-| `itemKey`     | `(item: T) => string \| number`        |         | The item's identity: a row stays while its key does.                                                    |
-| `children`    | `(row: VirtualItem<T>) => JSX.Element` |         | A row's cells, rendered once per row; `row.item` and `row.index` are getters.                           |
-| `size`        | `number \| (row: number) => number`    |         | A row's height in px: fixed, or with `measure` the estimate. It must match the CSS's row height.        |
-| `measure`     | `boolean`                              | `false` | Measures the rendered rows: their heights replace `size`.                                               |
-| `scroller`    | `() => Element \| null \| undefined`   | window  | The element that scrolls, usually a `role="region"` box around the table.                               |
-| `head`        | `JSX.Element`                          |         | What comes before the body: `<caption>`, `<colgroup>`, `<thead>`. Give its rows `aria-rowindex` from 1. |
-| `headerRows`  | `number`                               | `1`     | How many rows `head` has: `aria-rowcount` is the items plus these, and the body's indexes follow.       |
-| `colSpan`     | `number`                               | `1`     | The columns a spacer row spans.                                                                         |
-| `empty`       | `JSX.Element`                          |         | A row shown in the body while there are no items.                                                       |
-| `overscan`    | `number`                               | `4`     | Rows rendered past each edge of the viewport.                                                           |
-| `initial`     | `number`                               | `0`     | The rows rendered before mount: the server's HTML.                                                      |
-| `rowProps`    | `(item: T, index: number) => tr props` |         | Attributes of each row: data attributes, a title.                                                       |
-| `virtualizer` | `(virtualizer: Virtualizer) => void`   |         | Receives the [virtualizer](virtualizer.md), for `scrollToIndex()`.                                      |
+| Prop          | Type                                   | Default   |                                                                                                         |
+| ------------- | -------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------- |
+| `items`       | `readonly T[]`                         |           | The items.                                                                                              |
+| `itemKey`     | `(item: T) => string \| number`        |           | The item's identity: a row stays while its key does.                                                    |
+| `children`    | `(row: VirtualItem<T>) => JSX.Element` |           | A row's cells, rendered once per row; `row.item` and `row.index` are getters.                           |
+| `size`        | `number \| (row: number) => number`    |           | A row's height in px: fixed, or with `measure` the estimate. Fixed rows get this height.                |
+| `measure`     | `boolean`                              | `false`   | Measures the rendered rows: their heights replace `size`.                                               |
+| `scroller`    | `() => Element \| null \| undefined`   | window    | The element that scrolls, usually a `role="region"` box around the table.                               |
+| `head`        | `JSX.Element`                          |           | What comes before the body: `<caption>`, `<colgroup>`, `<thead>`. Give its rows `aria-rowindex` from 1. |
+| `headerRows`  | `number`                               | `1`       | How many rows `head` has: `aria-rowcount` is the items plus these, and the body's indexes follow.       |
+| `colSpan`     | `number`                               | `1`       | The columns a spacer row spans.                                                                         |
+| `empty`       | `JSX.Element`                          |           | A row shown in the body while there are no items.                                                       |
+| `overscan`    | `number`                               | `4`       | Rows rendered past each edge of the viewport.                                                           |
+| `initial`     | `number`                               | Automatic | Rows to render before mount. Pass `0` to reserve the height with no items.                              |
+| `rowProps`    | `(item: T, index: number) => tr props` |           | Attributes of each row: data attributes, a title.                                                       |
+| `virtualizer` | `(virtualizer: Virtualizer) => void`   |           | Receives the [virtualizer](virtualizer.md), for `scrollToIndex()`.                                      |
 
 Every other `<table>` prop passes through: `class`, `aria-label`, `id`.
 
@@ -13765,10 +13768,10 @@ export function ReleaseTable() {
 
 ## Styling
 
-Unstyled. Rows stay in the table's flow, so the table lays out its columns as usual; set the rows'
-height in CSS to match `size` (`block-size` on the rows, or a custom property that `size` reads),
-and collapse the borders (`border-collapse: collapse`), or the default `border-spacing` puts 2px
-between rows that `size` does not count.
+Rows stay in the table's flow. Fixed rows get their height from `size`. If you supply a
+`style` through `rowProps`, match that height or use `measure` for rows of different heights.
+Collapse the borders (`border-collapse: collapse`) to remove the default 2px of `border-spacing`
+between rows.
 The spacer rows (`[data-spacer]`) have no padding or border. The rows are the component's `<tr>`s:
 reach them from the table's class with `:deep()`, as in `.releases :deep(tr[data-row])`. The cells
 you render are yours to style; a sticky `<thead>` works as in any scroller.
@@ -13783,8 +13786,9 @@ cannot sit between the spacers (decision-84).
 
 ## Without JavaScript
 
-The server renders the head, the first `initial` rows and a spacer for the rest, so the scroller has
-its full height. See [Virtualizer](virtualizer.md#server-rendering) for tables that must be complete
+The server renders the head, the first `initial` rows and a spacer for the rest. By default
+it fills an estimated 900px, up to 256 rows. The spacer uses `size` for each remaining row.
+With `measure`, the script replaces estimates with the rendered heights. See [Virtualizer](virtualizer.md#server-rendering) for tables that must be complete
 in the HTML.
 
 ## Browser support

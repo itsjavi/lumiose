@@ -20,16 +20,12 @@ export function EntryGrid() {
           margin: "0",
           padding: "0",
           "list-style": "none",
-          display: "grid",
-          "grid-template-columns": "repeat(auto-fill, minmax(76px, 1fr))",
-          gap: "8px",
         }}
         items={ENTRIES}
         itemKey={(entry) => entry.id}
         minItemWidth={76}
         gap={8}
         size={56}
-        initial={48}
         scroller={() => box}
       >
         {(cell) => (
