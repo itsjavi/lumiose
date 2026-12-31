@@ -6,17 +6,18 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-30T23:37:00Z'
-updated_date: '2026-12-31T00:29:58Z'
+updated_date: '2026-12-31T00:36:27Z'
 field_updated_at:
   status: '2026-12-31T00:28:18.687Z'
-  content: '2026-12-31T00:29:58.326Z'
+  content: '2026-12-31T00:36:27.545Z'
 labels:
   - ui
   - a11y
   - forms
   - bug
 milestone: m-19
-dependencies: []
+dependencies:
+  - TASK-690
 documentation:
   - doc-13
   - doc-16
@@ -61,4 +62,6 @@ TASK-651 registered groups without a single control. Direct labels before or aft
 AC 1 remains open. The synchronous label approach can refresh an intact sibling element. It cannot reach an input that a compound control or wrapper already serialized into its own HTML. A promised hole makes an otherwise synchronous Suspense boundary flush its fallback, and editing arbitrary serialized HTML would bypass the normal attribute path. The server still links only earlier descriptions. The script links later ones. The page now shows the supported order in Anatomy, the email example, Styling and the no-JavaScript guidance. Regenerated the package references and the live Field demo.
 
 Verified the live docs example in Chromium with JavaScript disabled at 1280 and 390 pixels in light and dark respectively. The textbox had the accessible description “We never share it.”, clicking Email focused it and submitting it empty triggered native valueMissing. All 14 CLI docs, example and website demo tests passed. The package docs check passed.
+
+AC #1 waits on TASK-690 (deferred server attributes). The docs put Descriptions before the control and say later ones need JavaScript; AC #2 and #3 are met on main (f5218f30, 6c0009e9).
 <!-- SECTION:NOTES:END -->
