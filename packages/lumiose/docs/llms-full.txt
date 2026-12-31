@@ -21711,7 +21711,10 @@ LUM4002 on the prop:
 src/routes/page.stsx:2:36 - error LUM4002: Island prop `onSave` is not serializable: it is a function. Island props are sent to the browser as data.
 ```
 
-The same component without a directive is a server component and takes its props as declared.
+Without a `client:*` directive, the component takes its props as declared. If a callback expects
+a string and you give it a function that takes a number, `lumiose check` and the editor report
+the TypeScript parameter mismatch.
+
 Props typed `JSX.Element` (slots), `unknown` or `any` are not checked; values TypeScript cannot see through
 (a class instance without methods, a cycle) are still reported by the server when the page
 renders.

@@ -428,12 +428,16 @@ describe("language server (pull diagnostics)", () => {
     ]);
   });
 
-  it("reports non-serializable island props as LUM4002 on the prop (.stsx and .tsx)", async () => {
+  it("reports LUM4002 only on islands and preserves plain prop errors (.stsx and .tsx)", async () => {
     const islands = [
-      "export function Counter(props: { start?: number; onDone?: () => void }) {",
+      "interface CounterProps { start?: number; onDone?: (value: string) => void }",
+      "export function Counter(props: CounterProps) {",
       "  return <p>{props.start}</p>;",
       "}",
       "export const A = () => <Counter client:load start={1} onDone={() => {}} />;",
+      "export const B = () => <Counter onDone={(v: number) => v} />;",
+      "export const C = () => <Counter unknownProp />;",
+      "export const D = () => <Counter client:idle start={2} />;",
       "",
     ].join("\n");
     for (const path of ["src/Islands.stsx", "src/Islands.tsx"]) {
@@ -444,8 +448,14 @@ describe("language server (pull diagnostics)", () => {
       );
       expect(report.items.map(({ source, code, range }) => ({ source, code, range }))).toEqual([
         { source: "lumiose", code: "LUM4002", range: rangeOf(islands, "onDone={() =>", 0, 6) },
+        { source: "ts", code: 2322, range: rangeOf(islands, "onDone={(v:", 0, 6) },
+        { source: "ts", code: 2322, range: rangeOf(islands, "unknownProp") },
       ]);
       expect(report.items[0]!.message).toMatch(/^Island prop `onDone` is not serializable/);
+      expect(report.items[1]!.message).toContain("(value: string) => void");
+      expect(report.items[1]!.message).not.toContain("NotSerializable");
+      expect(report.items[2]!.message).toContain("Property 'unknownProp' does not exist");
+      expect(report.items[2]!.message).not.toContain("IslandProps");
     }
   });
 

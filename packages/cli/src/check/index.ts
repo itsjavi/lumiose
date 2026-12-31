@@ -186,6 +186,7 @@ export async function check(options: CheckOptions): Promise<CheckResult> {
     );
   }
 
+  const sitesByFile = new Map<string, Map<number, boolean>>();
   const tscDiagnostics = parseTscOutput(run.output);
   if (run.exitCode !== 0 && tscDiagnostics.length === 0) {
     throw new CheckFailure(`TypeScript exited with code ${run.exitCode} without diagnostics.`, {
@@ -243,9 +244,21 @@ export async function check(options: CheckOptions): Promise<CheckResult> {
     }
     const line = diagnostic.line!;
     const column = diagnostic.column!;
-    const island = islandPropProblem(diagnostic.message);
-    if (island) return islandDiagnostic(key, text, text.offsetAt({ line, column }), island);
-    const end = text.positionAt(text.tokenEnd(text.offsetAt({ line, column })));
+    const offset = text.offsetAt({ line, column });
+    let message = diagnostic.message;
+    const problem = islandPropProblem(message);
+    if (problem) {
+      const { islandSites, plainPropMessage } = await import("./island-sites.ts");
+      let sites = sitesByFile.get(key);
+      if (!sites) {
+        sites = islandSites(shadowed?.scan.masked ?? text.text);
+        sitesByFile.set(key, sites);
+      }
+      const island = sites.get(offset);
+      if (island) return islandDiagnostic(key, text, offset, problem);
+      if (island === false) message = plainPropMessage(message);
+    }
+    const end = text.positionAt(text.tokenEnd(offset));
     // A position past the known text (a source that changed or vanished) gets an empty range.
     const valid = end.line > line || (end.line === line && end.column >= column);
     return {
@@ -257,7 +270,7 @@ export async function check(options: CheckOptions): Promise<CheckResult> {
       column,
       endLine: valid ? end.line : line,
       endColumn: valid ? end.column : column,
-      message: diagnostic.message,
+      message,
     };
   }
 }
