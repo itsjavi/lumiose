@@ -194,9 +194,8 @@ export function StepperVariants() {
 the input centred between two 36px buttons that dim at the ends of the range, and the whole group's
 edge twice as thick while the input has focus. Set `icons="chevrons"` for up/down chevron icons
 instead of `−`/`+`, and `buttons="stacked-end"` or `buttons="stacked-start"` to stack `Increment`
-above `Decrement` on the inline-end or inline-start side while keeping the 36px control height to
-align with sibling inputs (note: each stacked button is 18px tall; arrow keys and typing remain
-available).
+above `Decrement` on the inline-end or inline-start side. A stacked field is 48px tall, so each
+button keeps a 24px target; it stands taller than the 36px inputs beside it.
 
 **With your own CSS**, style the parts through `class`, the input's `:focus-visible`, the buttons'
 `:disabled` and `[data-action="increment"]` / `[data-action="decrement"]`, the root's

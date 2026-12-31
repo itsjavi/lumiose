@@ -1823,8 +1823,10 @@
 
   /* Number Field (TASK-375) ------------------------------------------------------------------- */
 
+  /* Rows keep their height when a flex or grid row stretches the field (beside a taller stacked one). */
   .lu-number-field {
     display: grid;
+    align-content: start;
     gap: 0.375rem;
     justify-items: start;
     font-size: 0.875rem;
@@ -1913,15 +1915,17 @@
     mask: var(--lu-icon-chevron-down) center / contain no-repeat;
     rotate: 180deg;
   }
+  /* Stacked, the field is 48px tall so each button keeps a 24px target (WCAG 2.5.8). */
   .lu-number-field:is([data-buttons="stacked-end"], [data-buttons="stacked-start"])
     > div
     > :where(input) {
+    min-block-size: 3rem;
     text-align: start;
   }
   .lu-number-field:is([data-buttons="stacked-end"], [data-buttons="stacked-start"])
     :where(button[data-action]) {
     min-inline-size: 1.75rem;
-    min-block-size: 0;
+    min-block-size: 1.5rem;
     font-size: 0.75rem;
     line-height: 1;
   }
