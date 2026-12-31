@@ -49,10 +49,11 @@ modal: the page behind it is inert, and focus stays inside.
 ### The other parts
 
 Each part takes the props of the element it renders (`class`, `style`, `aria-*`, `data-*`, event
-handlers, `ref`) and passes them through, as Dialog's do ([Dialog: API](dialog.md#api)): `closedby`
-on `Popup` (`"closerequest"` keeps a click outside from closing it), `on:close` and the close
-buttons' `value`.
+handlers, `ref`) and passes them through, as Dialog's do ([Dialog: API](dialog.md#api)).
+Close buttons pass their `value` to the dialog.
 
+- **`Popup`** accepts `on:close` and `closedby`. Set `closedby="closerequest"` to keep a click
+  outside from closing it.
 - **`Content`**: a swipe that starts in content that can still scroll toward the drawer's edge
   scrolls it instead, until it reaches its end. When it scrolls, make it focusable for the
   keyboard: `tabindex={0}` with `role="region"` and an `aria-label`.

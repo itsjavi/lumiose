@@ -1,7 +1,7 @@
 // @lumiose/ui's docs (decision-64): they ship in the package (`node_modules/@lumiose/ui/docs`) and
 // match its own version, so `lumiose docs` and the MCP server read them from the project's install,
-// below the `ui/` topic prefix (`ui/README`, `ui/dialog`). Component pages follow one template, so
-// their parts, props, events and styling hooks are read from it for the MCP's `ui_components`.
+// below the `ui/` topic prefix (`ui/README`, `ui/dialog`). Newer versions also ship the catalog generated
+// from their TypeScript exports (decision-101).
 
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -34,13 +34,17 @@ export interface UiPart {
   name: string;
   /** What it renders, from the Anatomy table. */
   renders: string;
+  /** Element type whose native props the part accepts, e.g. HTMLButtonElement. */
+  elementProps?: string;
 }
 
 export interface UiProp {
   part: string;
   name: string;
   type: string;
-  default: string | undefined;
+  /** Missing from older versions with only Markdown docs. */
+  required?: boolean;
+  default?: string | undefined;
   description: string;
 }
 
@@ -48,15 +52,19 @@ export interface UiEvent {
   part: string;
   /** A callback prop (`onOpenChange`) or a native event (`on:close`). */
   name: string;
-  type: string | undefined;
-  description: string | undefined;
+  type?: string | undefined;
+  description?: string | undefined;
 }
 
-export interface UiComponent {
+export interface UiIndexEntry {
+  aliases: string[];
   name: string;
   /** The docs topic, `ui/dialog`. */
   topic: string;
   summary: string | undefined;
+}
+
+export interface UiComponent extends UiIndexEntry {
   /** The import lines of the page's first code block. */
   imports: string[];
   parts: UiPart[];
@@ -72,12 +80,17 @@ export interface UiCatalog {
   theme: { layers: string[]; properties: string[] };
 }
 
-/** Every component of the UI pages (topics with or without the `ui/` prefix), by name. */
+/** Page metadata for the generator, and a complete fallback for older installs. */
 export function uiCatalog(docs: readonly Doc[]): UiCatalog {
   const components = docs
     .filter(isComponentPage)
     .map(parseComponent)
     .toSorted((a, b) => a.name.localeCompare(b.name));
+  // A page may show a related export in its Anatomy table. Prefer that export's own page.
+  const names = new Set(components.map((component) => component.name));
+  for (const component of components) {
+    component.aliases = component.aliases.filter((alias) => !names.has(alias));
+  }
   // The index and the guides (Theming) name the layers and the theme's properties.
   const spans = docs
     .filter((doc) => !isComponentPage(doc))
@@ -133,8 +146,11 @@ const HOOK =
   /^(?:\.?lu-[\w-]+|data-[\w-]+(?:="[^"]*")?|--[\w-]+|::?[\w-]+(?:\(\S*\))?|\[[^\]\s]+\]|[a-z][\w-]*(?:\[[^\]\s]+\]|::?[\w-]+(?:\(\S*\))?)+)$/;
 
 function parseComponent(doc: Doc): UiComponent {
-  const name = doc.title;
-  const qualify = (part: string) => (part.includes(".") ? part : `${name}.${part}`);
+  const name = doc.title.replaceAll(" ", "");
+  const slug = doc.topic.replace(/^ui\//, "");
+  const aliases = unique([doc.title, slug]).filter((alias) => alias !== name);
+  const qualify = (part: string) =>
+    part === name || part.includes(".") ? part : `${name}.${part}`;
   const imports = (/^```ts\n([\s\S]*?)^```/m.exec(doc.content)?.[1] ?? "")
     .split("\n")
     .filter((line) => line.startsWith("import "));
@@ -143,43 +159,70 @@ function parseComponent(doc: Doc): UiComponent {
   for (const row of section(doc.content, "Anatomy").split("\n")) {
     if (!row.startsWith("|")) continue;
     const [part, renders] = cells(row);
-    if (part === undefined || !/^`[\w.]+`$/.test(part)) continue;
-    parts.push({ name: qualify(unquote(part)), renders: renders ?? "" });
+    for (const token of codeSpans(part ?? "")) {
+      if (token.includes(".")) {
+        const owner = token.split(".")[0]!;
+        if (owner !== name && !aliases.includes(owner)) aliases.push(owner);
+      }
+      parts.push({ name: qualify(token), renders: renders ?? "" });
+    }
   }
 
   const props: UiProp[] = [];
   const events: UiEvent[] = [];
-  let current = name;
+  let current = [name];
+  let columns: string[] = [];
   for (const line of section(doc.content, "API").split("\n")) {
-    const heading = /^### `?([\w.]+)`?\s*$/.exec(line);
+    if (line.startsWith("### ")) {
+      current = line
+        .slice(4)
+        .split(/, | and /)
+        .map((part) => qualify(unquote(part)));
+    }
+    if (line.startsWith("**Differences from ")) break;
     const bullet = /^- \*\*`([\w.]+)`\*\*/.exec(line);
-    if (heading) current = qualify(heading[1]!);
-    else if (bullet) current = qualify(bullet[1]!);
+    if (bullet) current = [qualify(bullet[1]!)];
     if (line.startsWith("|")) {
-      const [prop, type = "", fallback = "", description = ""] = cells(line);
-      if (prop === undefined || !/^`[^`]+`$/.test(prop)) continue;
-      const entry: UiProp = {
-        part: current,
-        name: unquote(prop),
-        type: unquote(type),
-        default: fallback === "" ? undefined : unquote(fallback),
-        description,
-      };
-      props.push(entry);
-      if (/^on[A-Z]/.test(entry.name)) {
-        events.push({ part: current, name: entry.name, type: entry.type, description });
+      const row = cells(line);
+      if (row[0] === "Prop") columns = row;
+      if (!columns.length) continue;
+      const on = codeSpans(row[columns.indexOf("On")] ?? "").map(qualify);
+      const type = row[columns.indexOf("Type")] ?? "";
+      const fallback = row[columns.indexOf("Default")];
+      const description = row.at(-1) ?? "";
+      for (const prop of codeSpans(row[0]!)) {
+        for (const part of on.length ? on : current) {
+          const entry = {
+            part,
+            name: prop,
+            type: type.replaceAll("`", ""),
+            default: fallback ? unquote(fallback) : undefined,
+            description,
+          };
+          props.push(entry);
+          if (/^on[A-Z]/.test(prop)) {
+            events.push({ part, name: prop, type: entry.type, description });
+          }
+        }
       }
+    } else {
+      columns = [];
     }
     for (const [, event] of line.matchAll(/`(on:[a-z]+)`/g)) {
-      if (!events.some((known) => known.part === current && known.name === event)) {
-        events.push({ part: current, name: event!, type: undefined, description: undefined });
+      const part = current[0]!;
+      if (
+        parts.some((candidate) => candidate.name === part) &&
+        !events.some((known) => known.part === part && known.name === event)
+      ) {
+        events.push({ part, name: event! });
       }
     }
   }
 
   return {
     name,
-    topic: doc.topic,
+    aliases,
+    topic: UI_PREFIX + slug,
     summary: doc.summary,
     imports,
     parts,

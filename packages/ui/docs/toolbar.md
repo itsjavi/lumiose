@@ -46,10 +46,10 @@ items `"-1"`. Name the toolbar with `aria-label` or `aria-labelledby`.
 
 ### Toolbar.Button, Toolbar.Input and Toolbar.Group
 
-| Prop                    | Type      | Default |                                                                    |
-| ----------------------- | --------- | ------- | ------------------------------------------------------------------ |
-| `disabled`              | `boolean` | `false` | Disables the item (a Group: its items).                            |
-| `focusableWhenDisabled` | `boolean` | `true`  | Button and Input: disabled, they stay focusable (`aria-disabled`). |
+| Prop                    | On                | Type      | Default |                                                  |
+| ----------------------- | ----------------- | --------- | ------- | ------------------------------------------------ |
+| `disabled`              | all               | `boolean` | `false` | Disables the item (a Group: its items).          |
+| `focusableWhenDisabled` | `Button`, `Input` | `boolean` | `true`  | Disabled items stay focusable (`aria-disabled`). |
 
 Every other native prop passes through. A `ToggleGroup` inside a toolbar keeps pressing its
 toggles but leaves the arrow keys and the tab stop to the toolbar; a Menu or Popover trigger inside

@@ -1,0 +1,150 @@
+// The compiler runs only at docs generation time. The CLI reads the catalog shipped by the
+// installed UI package, including when that version differs from the CLI's (decision-101).
+import { join } from "node:path";
+import {
+  API,
+  SymbolFlags,
+  TypeFormatFlags,
+  type Checker,
+  type Type,
+  type Symbol as TsSymbol,
+} from "typescript/sync";
+import type { Doc } from "../../cli/src/docs/index.ts";
+import { uiCatalog, type UiCatalog, type UiComponent, type UiProp } from "../../cli/src/docs/ui.ts";
+
+const ui = join(import.meta.dirname, "..");
+
+function propOf(checker: Checker, part: string, symbol: TsSymbol): UiProp {
+  const required = !(symbol.flags & SymbolFlags.Optional);
+  const tags = symbol.getJsDocTags(checker);
+  const deprecated = tags.find((tag) => tag.name === "deprecated");
+  const description = [
+    symbol.getDocumentationComment(checker),
+    deprecated && `Deprecated. ${deprecated.text ?? ""}`,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const tag = tags.find((tag) => tag.name === "default");
+  const fallback =
+    tag?.text ??
+    /\bDefault:? `([^`]+)`/.exec(description)?.[1] ??
+    /\bDefault: (.+?)(?:\.(?: |$)|$)/.exec(description)?.[1] ??
+    /\bDefault (\d+)\./.exec(description)?.[1];
+  // Strip optionality only at the top level, preserving null and callbacks returning undefined.
+  const value = checker.getTypeOfSymbol(symbol);
+  let type = checker.typeToString(value, undefined, TypeFormatFlags.NoTruncation);
+  if (!required && type.endsWith(" | undefined")) {
+    const present = value.getNonNullableType();
+    type = present.getCallSignatures().length
+      ? checker.typeToString(present, undefined, TypeFormatFlags.NoTruncation)
+      : type.slice(0, -" | undefined".length);
+  }
+  return { part, name: symbol.name, type, required, default: fallback, description };
+}
+
+/** A documented prop may also be a native attribute (including aria-*) or JSX's bind:x. */
+function accepts(checker: Checker, props: Type, name: string): boolean {
+  if (props.getProperty(name)) return true;
+  if (name.startsWith("bind:")) {
+    const key = name.slice(5);
+    return (
+      !!props.getProperty(key) &&
+      !!props.getProperty(`on${key[0]!.toUpperCase()}${key.slice(1)}Change`)
+    );
+  }
+  const key = checker.getStringLiteralType(name);
+  return props.getIndexInfos().some((info) => checker.isTypeAssignableTo(key, info.keyType));
+}
+
+function componentOf(
+  page: UiComponent,
+  parts: Map<string, Type>,
+  checker: Checker,
+  src: string,
+): UiComponent {
+  const component: UiComponent = {
+    ...page,
+    parts: [],
+    props: [],
+    events: page.events.filter((event) => event.name.startsWith("on:")),
+  };
+  for (const [name, props] of parts) {
+    // The ContextMenu table groups Menu's reused parts as `Item` … `SubmenuTrigger`.
+    const anatomy =
+      page.parts.find((part) => part.name === name) ??
+      (page.name === "ContextMenu" && page.parts.find((part) => part.name === "ContextMenu.Item"));
+    const renders = anatomy && anatomy.renders;
+    if (!renders) throw new Error(`${page.topic}: missing Anatomy for ${name}`);
+    const ref = props.getProperty("ref");
+    const element =
+      ref && checker.getTypeOfSymbol(ref).getNonNullableType().getAliasTypeArguments()[0];
+    component.parts.push({ name, renders, elementProps: element && checker.typeToString(element) });
+    for (const symbol of props.getProperties()) {
+      if (!symbol.declarations.some((decl) => decl.path.startsWith(src))) continue;
+      const prop = propOf(checker, name, symbol);
+      component.props.push(prop);
+      if (/^on[A-Z]/.test(prop.name)) {
+        component.events.push({
+          part: name,
+          name: prop.name,
+          type: prop.type,
+          description: prop.description,
+        });
+      }
+    }
+  }
+  for (const { part, name } of page.props) {
+    const props = parts.get(part);
+    if (!props || !accepts(checker, props, name)) {
+      throw new Error(`${page.topic}: API table lists unknown prop ${part}.${name}`);
+    }
+  }
+  return component;
+}
+
+export function generateUiCatalog(docs: readonly Doc[]): UiCatalog {
+  const pages = uiCatalog(docs);
+  const config = join(ui, "tsconfig.json");
+  const api = new API();
+  try {
+    const project = api.createSnapshot({ openProjects: [config] }).getConfiguredProject(config)!;
+    const { checker, program } = project;
+    const src = api.getCanonicalFileName(join(ui, "src/").replaceAll("\\", "/"));
+    const index = program.getSourceFile(join(ui, "src/index.ts"))!;
+    const exports = checker.getExportsOfModule(checker.getSymbolAtLocation(index)!);
+    const byPage = new Map<UiComponent, Map<string, Type>>();
+    for (const exported of exports) {
+      const { name } = exported;
+      if (!/^[A-Z]/.test(name)) continue;
+      const target =
+        exported.flags & SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
+      if (!(target.flags & SymbolFlags.Value)) continue;
+      const type = checker.getTypeOfSymbol(target);
+      const flat = type.getCallSignatures().length > 0;
+      for (const member of flat ? [target] : type.getProperties()) {
+        // Namespace objects also expose helpers such as Toast.createToastManager.
+        if (!flat && !/^[A-Z]/.test(member.name)) continue;
+        const signature = checker.getTypeOfSymbol(member).getCallSignatures()[0];
+        if (!signature) continue;
+        const page = pages.components.find(
+          (page) => page.name === name || page.aliases.includes(name),
+        );
+        if (!page) throw new Error(`No component page for ${name}`);
+        const parts = byPage.get(page) ?? new Map<string, Type>();
+        const part = flat ? name : `${name}.${member.name}`;
+        parts.set(part, checker.getTypeOfSymbol(signature.getParameters()[0]!));
+        byPage.set(page, parts);
+      }
+    }
+    const components = pages.components.map((page) => {
+      const parts = byPage.get(page);
+      if (!parts) throw new Error(`No component export for ${page.topic}`);
+      return componentOf(page, parts, checker, src);
+    });
+    return { components, theme: pages.theme };
+  } finally {
+    api.close();
+  }
+}
