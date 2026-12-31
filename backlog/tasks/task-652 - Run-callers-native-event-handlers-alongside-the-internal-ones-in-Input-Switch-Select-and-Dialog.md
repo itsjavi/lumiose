@@ -3,13 +3,13 @@ id: TASK-652
 title: >-
   Run callers' native event handlers alongside the internal ones in Input,
   Switch, Select and Dialog
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-30T23:35:52Z'
-updated_date: '2026-12-31T00:51:42Z'
+updated_date: '2026-12-31T00:52:21Z'
 field_updated_at:
-  status: '2026-12-31T00:20:40.834Z'
-  content: '2026-12-31T00:51:42.077Z'
+  status: '2026-12-31T00:52:21.341Z'
+  content: '2026-12-31T00:52:21.341Z'
 labels:
   - ui
   - dx
@@ -31,6 +31,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T00:29:42Z'
     checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-31T00:52:21Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -124,3 +127,9 @@ Review fixes (5f4ce708, 457ce339, 5d5de4d0, ad50fc50, 473afef6):
 Checks: @lumiose/ui 152 files / 1165 tests passed; typecheck clean; lint: no errors or new warnings; docs:gen + docs:check clean (catalog.json now lists Toast.Root on:close); e2e toggle, toast, toolbar, caller-handlers in dev and build: 99 passed, 3 skipped, 0 failed.
 Agreed, not done now: spread.ts leaves listeners on detached nodes that something else still holds (runtime behaviour from before this task); a caller that switches its onValueChange during the event changes the callback for that same event, since the part reads the prop when it calls it.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+On main: `chained(caller, own)` (packages/ui/src/batched.ts) runs a caller's handler first, then the part's, once each in one batch, with the element as `this`; if both throw you get an AggregateError (caller's then part's). Applied at 69 places in 38 components (inventory in the notes). Cross-model review fixes: a ToggleGroup press is all or nothing (a cancelled `pressedchange` changes nothing; onPressedChange fires after the press), a vetoed toast close can be asked again (managed toasts respect the veto too), and README scopes the one-batch order to native on:x props. Checked: 1,165 @lumiose/ui tests, caller-handlers DOM tests and a hydrated-island e2e (dev and build), the e2e specs of the 38 changed components (533 passed), toggle/toast/toolbar/caller-handlers e2e after the fixes (99 passed), typecheck, lint, docs:check. Follow-ups: TASK-691, TASK-692; spread.ts detached-node listeners noted in the task.
+<!-- SECTION:FINAL_SUMMARY:END -->
