@@ -65,7 +65,8 @@ test.describe("without JavaScript", () => {
     const bearing = page.getByRole("spinbutton", { name: "Bearing" });
     await expect(bearing).toHaveAttribute("max", "352");
     await expect(bearing).toHaveValue("0");
-    await expect(bearing).toHaveJSProperty("validationMessage", "");
+    // Firefox disables the page context that toHaveJSProperty needs when JavaScript is off.
+    await expect(bearing.and(page.locator("input:valid"))).toHaveCount(1);
     await input.fill("135");
     await page.getByRole("button", { name: "Apply" }).click();
     await expect(page).toHaveURL(/rotation=135/);
