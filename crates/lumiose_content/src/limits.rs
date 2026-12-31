@@ -18,6 +18,71 @@ const VOID: [&str; 16] = [
     "source", "track", "wbr", "basefont",
 ];
 
+/// HTML5 §13.2.6.5 start tags that immediately break out of foreign content (`<svg>`/`<math>`).
+const FOREIGN_BREAKOUT: &[&str] = &[
+    "b",
+    "big",
+    "blockquote",
+    "body",
+    "br",
+    "center",
+    "code",
+    "dd",
+    "div",
+    "dl",
+    "dt",
+    "em",
+    "embed",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "head",
+    "hr",
+    "i",
+    "img",
+    "li",
+    "listing",
+    "menu",
+    "meta",
+    "nobr",
+    "ol",
+    "p",
+    "pre",
+    "ruby",
+    "s",
+    "small",
+    "span",
+    "strong",
+    "strike",
+    "sub",
+    "sup",
+    "table",
+    "tt",
+    "u",
+    "ul",
+    "var",
+];
+
+/// HTML5 element scope boundaries across which an unmatched end tag cannot close an outer element.
+const SCOPE_BOUNDARY: &[&str] = &[
+    "template",
+    "table",
+    "applet",
+    "caption",
+    "marquee",
+    "object",
+    "td",
+    "th",
+    "foreignobject",
+    "desc",
+    "title",
+    "svg",
+    "math",
+];
+
 /// The offset of the first start tag of `html` nested deeper than [`MAX_NESTING`] elements, from
 /// a scan of its tags (comments and quoted attribute values skipped, HTML raw text elements
 /// skipped to their end tag, elements with optional end tags not counted, and open element names
@@ -75,26 +140,44 @@ pub(crate) fn html_too_deep(html: &str) -> Option<usize> {
         at = (i + 1).min(lower.len());
         let ns = stack.last().map_or(Ns::Html, |&(_, ns)| ns);
         if closing {
-            if let Some(pos) = stack.iter().rposition(|&(open, _)| open == name) {
-                stack.truncate(pos);
+            // Stop searching at HTML5 scope boundaries so e.g. `</div>` inside `<template>` or
+            // `<table>` cannot close an outer `<div>`.
+            for pos in (0..stack.len()).rev() {
+                let open = stack[pos].0;
+                if open == name {
+                    stack.truncate(pos);
+                    break;
+                }
+                if SCOPE_BOUNDARY.contains(&open) {
+                    break;
+                }
             }
             continue;
         }
         if ns == Ns::Foreign {
-            if self_closing {
+            if FOREIGN_BREAKOUT.contains(&name) {
+                while let Some(&(_, frame_ns)) = stack.last() {
+                    if frame_ns == Ns::Html {
+                        break;
+                    }
+                    stack.pop();
+                }
+            } else {
+                if self_closing {
+                    continue;
+                }
+                let child_ns =
+                    if matches!(name, "foreignobject" | "desc" | "title" | "annotation-xml") {
+                        Ns::Html
+                    } else {
+                        Ns::Foreign
+                    };
+                stack.push((name, child_ns));
+                if stack.len() > MAX_NESTING {
+                    return Some(start);
+                }
                 continue;
             }
-            let child_ns = if matches!(name, "foreignobject" | "desc" | "title" | "annotation-xml")
-            {
-                Ns::Html
-            } else {
-                Ns::Foreign
-            };
-            stack.push((name, child_ns));
-            if stack.len() > MAX_NESTING {
-                return Some(start);
-            }
-            continue;
         }
         if OPTIONAL_END.contains(&name) || VOID.contains(&name) {
             continue;
@@ -165,6 +248,9 @@ mod tests {
         assert_eq!(html_too_deep(&"<div/>".repeat(513)), Some(512 * 6));
         assert_eq!(html_too_deep(&"<div></span>".repeat(513)), Some(512 * 12));
         assert!(html_too_deep(&format!("<svg><style/>{}", "<div>".repeat(513))).is_some());
+        assert!(html_too_deep(&format!("<svg>{}", "<div/>".repeat(513))).is_some());
+        assert!(html_too_deep(&"<div><template></div>".repeat(513)).is_some());
+        assert!(html_too_deep(&"<div><table></div>".repeat(513)).is_some());
         assert_eq!(html_too_deep(&"<svg><g/></svg>".repeat(1000)), None);
         // Optional end tags, void and self-closing elements, comments and raw text do not nest.
         assert_eq!(html_too_deep(&"<li>a<p>b<br><img/>".repeat(10_000)), None);

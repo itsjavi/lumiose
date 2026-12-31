@@ -697,6 +697,14 @@ mod tests {
     }
 
     #[test]
+    fn deeply_nested_functional_selectors_do_not_overflow_stack() {
+        let n = 10_000;
+        let css = format!("{}.a{}", ":is(".repeat(n), ")".repeat(n));
+        let (text, _) = rewrite_with(&css, false, Some("[t]"));
+        assert!(text.ends_with("[t]"));
+    }
+
+    #[test]
     fn reports_selectors_without_matching_elements() {
         let inventory = ElementInventory {
             token: "t".into(),

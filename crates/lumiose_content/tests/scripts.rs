@@ -63,6 +63,10 @@ fn reports_and_strips_scripts_after_comment_like_attributes_and_in_templates() {
         r#"<div data-x="<!--"><script>alert(1)</script></div>"#,
         r#"<template data-x="<!--"><script>alert(1)</script></template>"#,
         r#"<template><script>alert(1)</script><p>ok</p></template>"#,
+        r#"<div a=x'><script>alert(1)</script></div>"#,
+        r#"<div "><script>alert(1)</script></div>"#,
+        r#"</div'><script>alert(1)</script>"#,
+        "<div>a <b's value</div>\n<script>alert(1)</script>",
     ] {
         let found = reported(source);
         assert_eq!(found.len(), 1, "{source}: {found:?}");

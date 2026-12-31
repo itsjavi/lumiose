@@ -89,26 +89,50 @@ fn script_tags(html: &str) -> Vec<usize> {
             at = rest
                 .find("</script")
                 .map_or(lower.len(), |end| start + end + 8);
-        } else if rest
-            .as_bytes()
-            .get(1)
-            .is_some_and(|b| b.is_ascii_alphabetic() || *b == b'/')
-        {
-            // Advance past this tag's `>` outside quoted attribute values so `<!--` or `<script`
-            // inside an attribute cannot hide or imitate a real `<script>` tag.
+        } else if rest.as_bytes().get(1).is_some_and(u8::is_ascii_alphabetic) {
+            // Advance past a start tag's `>` outside quoted attribute values (HTML5 §13.2.5.35:
+            // quotes only open a quoted value immediately after `=` plus optional whitespace) so
+            // `<!--` or `<script` in an attribute value is ignored while stray quotes in unquoted
+            // attributes, attribute names, or prose do not swallow a following `<script>`.
             let mut i = start + 2;
-            let mut quote = None;
+            while i < bytes.len()
+                && !matches!(bytes[i], b' ' | b'\t' | b'\n' | b'\r' | 0x0c | b'/' | b'>')
+            {
+                i += 1;
+            }
+            let mut after_eq = false;
+            let mut quote: Option<u8> = None;
             while i < bytes.len() {
-                match (quote, bytes[i]) {
-                    (None, b'"' | b'\'') => quote = Some(bytes[i]),
-                    (Some(q), b) if b == q => quote = None,
-                    (None, b'>') => {
+                let b = bytes[i];
+                if let Some(q) = quote {
+                    if b == q {
+                        quote = None;
+                    }
+                    i += 1;
+                    continue;
+                }
+                match b {
+                    b'>' => {
                         i += 1;
                         break;
                     }
-                    _ => {}
+                    b'=' => {
+                        after_eq = true;
+                        i += 1;
+                    }
+                    b' ' | b'\t' | b'\n' | b'\r' | 0x0c => {
+                        i += 1;
+                    }
+                    b'"' | b'\'' if after_eq => {
+                        quote = Some(b);
+                        after_eq = false;
+                        i += 1;
+                    }
+                    _ => {
+                        after_eq = false;
+                        i += 1;
+                    }
                 }
-                i += 1;
             }
             at = i;
         } else {

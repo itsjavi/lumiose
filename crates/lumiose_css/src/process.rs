@@ -397,15 +397,17 @@ fn hyphenated_ref(content: &str, site: &RefSite) -> CssDiagnostic {
 /// declaration, the rule or the `<style>` element, or swallow the CSS after it. `<` is refused
 /// even in strings, since an HTML parser ends `<style>` at `</style` wherever it is.
 fn unsafe_value(text: &str) -> Option<&'static str> {
+    // Reject `<` everywhere (including after `\`) since HTML `<style>` raw-text parsing ignores
+    // CSS escapes and ends on `</style` anywhere in the block.
+    if text.contains('<') {
+        return Some("contains `<`");
+    }
     let bytes = text.as_bytes();
     let mut quote: Option<u8> = None;
     let mut in_url = false;
     let mut i = 0;
     while i < bytes.len() {
         let b = bytes[i];
-        if b == b'<' {
-            return Some("contains `<`");
-        }
         if let Some(q) = quote {
             match b {
                 b'\\' => {
