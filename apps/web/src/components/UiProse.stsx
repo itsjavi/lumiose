@@ -1,14 +1,16 @@
 // The body of a /ui page (TASK-614): the Markdown blocks of a packages/ui/docs page in the
-// black-and-white look (decision-90), with each example's live demo above its code and the default
-// theme's palette. `top` names the demo the page already runs at its top: that example points
-// there instead, so no component renders twice (or its ids would).
+// black-and-white look (decision-90), with each example's live demo and its code behind a
+// Preview/Code switch (UiExample, TASK-672) and the default theme's palette. `top` names the demo
+// the page already runs at its top: that example shows its code and points there instead, so no
+// component renders twice (or its ids would).
 //
 // The Markdown's styles target only its own HTML (`.chunk`), so they never reach a demo.
 import { CodeBlock } from "@lumiose/site-kit";
 import { highlight } from "@lumiose/site-kit/highlight";
 import { color, font, label, layout, leading, space, text, weight } from "@lumiose/site-kit/tokens";
 import type { DocBlock } from "../content/docs.ts";
-import { UiPreview } from "./UiPreview.stsx";
+import { exampleName, type PageExample } from "../content/ui-gallery.ts";
+import { UiExample } from "./UiExample.stsx";
 
 export interface UiProseProps {
   blocks: readonly DocBlock[];
@@ -18,9 +20,13 @@ export interface UiProseProps {
   palette?: () => JSX.Element;
   /** The id of the demo that runs at the top of the page. */
   top?: string;
+  /** The page's examples, for their names. */
+  examples?: readonly PageExample[];
 }
 
 export function UiProse(props: UiProseProps) {
+  const name = (id: string, code: string) =>
+    props.examples?.find((example) => example.id === id)?.label ?? exampleName(code) ?? "Example";
   return (
     <div class="prose">
       {props.blocks.map((block) =>
@@ -28,27 +34,30 @@ export function UiProse(props: UiProseProps) {
           props.palette?.()
         ) : block.kind === "html" ? (
           <div class="chunk" innerHTML={block.html} />
-        ) : block.demo !== undefined ? (
+        ) : block.demo !== undefined && block.demo.id === props.top ? (
           <figure class="demo" id={`demo-${block.demo.id}`}>
-            {block.demo.id === props.top ? (
-              <figcaption class="note">
-                <a href="#live">Live at the top of the page</a>:{" "}
-                {block.demo.island ? "an island" : "server-rendered, no island"}
-              </figcaption>
-            ) : (
-              <>
-                <div class="live">
-                  <UiPreview id={block.demo.id}>{props.demo(block.demo.id)}</UiPreview>
-                </div>
-                <figcaption class="note">
-                  {block.demo.island
-                    ? "Live: an island, hydrated when it scrolls into view"
-                    : "Live: server-rendered, no island"}
-                </figcaption>
-              </>
-            )}
+            <figcaption class="note">
+              <a href="#live">Live at the top of the page</a>:{" "}
+              {block.demo.island ? "an island" : "server-rendered, no island"}
+            </figcaption>
             <CodeBlock code={block.code} lang={block.lang} title={block.title} highlight={highlight} />
           </figure>
+        ) : block.demo !== undefined ? (
+          <UiExample
+            id={`demo-${block.demo.id}`}
+            demo={block.demo.id}
+            name={name(block.demo.id, block.code)}
+            code={block.code}
+            lang={block.lang}
+            title={block.title}
+            caption={
+              block.demo.island
+                ? "Live: an island, hydrated when it scrolls into view"
+                : "Live: server-rendered, no island"
+            }
+          >
+            {props.demo(block.demo.id)}
+          </UiExample>
         ) : (
           <CodeBlock code={block.code} lang={block.lang} title={block.title} highlight={highlight} />
         ),
@@ -172,21 +181,12 @@ export function UiProse(props: UiProseProps) {
     overflow-wrap: anywhere;
   }
 
-  /* Live demos: the preview, a caption, then the example's code below it. */
+  /* The example that runs at the top: a pointer there above its code. */
   .demo {
     margin-block: $space.lg;
   }
   .demo :deep(.code) {
     margin-block: 0;
-  }
-  .live {
-    display: grid;
-    place-items: center;
-    min-block-size: 9rem;
-    padding: $space.xl $space.lg;
-    border: 1px solid $color.border;
-    border-block-end: 0;
-    background: var(--lu-background);
   }
   .note {
     padding: $space.xs $space.md;

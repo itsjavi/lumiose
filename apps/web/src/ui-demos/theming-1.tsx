@@ -10,7 +10,7 @@ export function DeploymentCard() {
       <div>
         <p>All health checks are passing in three regions.</p>
       </div>
-      <footer>
+      <footer role="none">
         <button type="button" class="lu-button">
           Logs
         </button>

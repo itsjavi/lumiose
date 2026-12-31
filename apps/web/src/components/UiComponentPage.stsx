@@ -1,15 +1,22 @@
-// A component page of the /ui section (TASK-614, decision-90): a large live preview first, then
+// A component page of the /ui section (TASK-614, decision-90): a large live example first, then
 // the component's usage beside the props of its first part, then the page as packages/ui/docs
 // writes it (content/ui-gallery.ts reads the three from the page's sections). It renders inside the
 // docs shell of the section's layout.
+//
+// Every live example has a Preview/Code switch (UiExample), and the "On this page" navigation
+// (OnThisPage) lists the examples first, then the sections, as decision-97 asks (TASK-672): from
+// $bp.xl a rail beside the article that stays in view, below it a disclosure after the head. Both
+// read the page's headings and demos in their order, so a page that moves its sections (TASK-671)
+// needs no change here.
 import { CodeBlock } from "@lumiose/site-kit";
 import { highlight } from "@lumiose/site-kit/highlight";
 import { bp, color, font, label, layout, space, text, weight } from "@lumiose/site-kit/tokens";
 import { adjacentDocs, type DocPage } from "../content/docs.ts";
-import { componentLayout } from "../content/ui-gallery.ts";
+import { componentLayout, pageExamples } from "../content/ui-gallery.ts";
+import { OnThisPage } from "../islands/OnThisPage.stsx";
 import { site } from "../lib/site.ts";
 import { PageMeta } from "./PageMeta.tsx";
-import { UiPreview } from "./UiPreview.stsx";
+import { UiExample } from "./UiExample.stsx";
 import { UiProse } from "./UiProse.stsx";
 
 export interface UiComponentPageProps {
@@ -23,7 +30,18 @@ export interface UiComponentPageProps {
 export function UiComponentPage(props: UiComponentPageProps) {
   const parts = () => componentLayout(props.page);
   const around = () => adjacentDocs(props.page);
-  const sections = () => props.page.headings.filter((heading) => heading.depth === 2);
+  const examples = () => pageExamples(props.page);
+  /** The example at the top runs there, under `#live`; the others in place. */
+  const exampleLinks = () =>
+    examples().map((example) => ({
+      id: example.id === parts().demo?.id ? "live" : `demo-${example.id}`,
+      label: example.label,
+    }));
+  const sections = () =>
+    props.page.headings
+      .filter((heading) => heading.depth === 2)
+      .map((heading) => ({ id: heading.id, label: heading.text }));
+  const top = () => examples().find((example) => example.id === parts().demo?.id);
 
   return (
     <article class="component">
@@ -35,64 +53,86 @@ export function UiComponentPage(props: UiComponentPageProps) {
         {props.page.summary !== "" && <p class="lead" innerHTML={props.page.summaryHtml} />}
       </header>
 
-      {parts().demo !== undefined && (
-        <figure class="stage hero" id="live">
-          <figcaption class="label">Preview · default theme</figcaption>
-          <UiPreview id={parts().demo!.id}>{props.demo(parts().demo!.id)}</UiPreview>
-        </figure>
-      )}
-
-      {(parts().usage !== undefined || parts().props !== undefined) && (
-        <div class={{ two: true, single: parts().usage === undefined || parts().props === undefined }}>
-          {parts().usage !== undefined && (
-            <CodeBlock class="usage" code={parts().usage!} lang="tsx" title="Usage" highlight={highlight} />
-          )}
-          {parts().props !== undefined && (
-            <section class="props" aria-labelledby="props-summary">
-              <h2 class="label" id="props-summary">
-                Props{parts().props!.part === "" ? "" : ` · ${parts().props!.part}`}
-              </h2>
-              <div class="rows" innerHTML={parts().props!.html} />
-              <p class="more">
-                <a href="#api">Every part and prop</a>
-              </p>
-            </section>
-          )}
+      {(exampleLinks().length > 0 || sections().length > 0) && (
+        <div class="rail">
+          <OnThisPage client:idle examples={exampleLinks()} sections={sections()} />
         </div>
       )}
 
-      {sections().length > 1 && (
-        <nav class="sections" aria-label="On this page">
-          <ol role="list">
-            {sections().map((heading) => (
-              <li>
-                <a href={`#${heading.id}`}>{heading.text}</a>
-              </li>
-            ))}
-          </ol>
+      <div class="body">
+        {parts().demo !== undefined && parts().demoCode !== undefined && (
+          <UiExample
+            hero
+            id="live"
+            demo={parts().demo!.id}
+            name={top()?.label ?? props.page.title}
+            code={parts().demoCode!.code}
+            lang={parts().demoCode!.lang}
+            title={parts().demoCode!.title}
+            caption={
+              <>
+                Live, with the default theme.{" "}
+                <a href={`#demo-${parts().demo!.id}`}>The example in context</a>
+              </>
+            }
+          >
+            {props.demo(parts().demo!.id)}
+          </UiExample>
+        )}
+
+        {(parts().usage !== undefined || parts().props !== undefined) && (
+          <div
+            class={{ two: true, single: parts().usage === undefined || parts().props === undefined }}
+          >
+            {parts().usage !== undefined && (
+              <CodeBlock
+                class="usage"
+                code={parts().usage!}
+                lang="tsx"
+                title="Usage"
+                highlight={highlight}
+              />
+            )}
+            {parts().props !== undefined && (
+              <section class="props" aria-labelledby="props-summary">
+                <h2 class="label" id="props-summary">
+                  Props{parts().props!.part === "" ? "" : ` · ${parts().props!.part}`}
+                </h2>
+                <div class="rows" innerHTML={parts().props!.html} />
+                <p class="more">
+                  <a href="#api">Every part and prop</a>
+                </p>
+              </section>
+            )}
+          </div>
+        )}
+
+        <UiProse
+          blocks={parts().blocks}
+          demo={props.demo}
+          top={parts().demo?.id}
+          examples={examples()}
+        />
+
+        <nav class="adjacent" aria-label="Previous and next pages">
+          {around().prev === undefined ? (
+            <span />
+          ) : (
+            <a rel="prev" href={around().prev!.url}>
+              <small>Previous</small>
+              {around().prev!.label}
+            </a>
+          )}
+          {around().next === undefined ? (
+            <span />
+          ) : (
+            <a rel="next" class="next" href={around().next!.url}>
+              <small>Next</small>
+              {around().next!.label}
+            </a>
+          )}
         </nav>
-      )}
-
-      <UiProse blocks={parts().blocks} demo={props.demo} top={parts().demo?.id} />
-
-      <nav class="adjacent" aria-label="Previous and next pages">
-        {around().prev === undefined ? (
-          <span />
-        ) : (
-          <a rel="prev" href={around().prev!.url}>
-            <small>Previous</small>
-            {around().prev!.label}
-          </a>
-        )}
-        {around().next === undefined ? (
-          <span />
-        ) : (
-          <a rel="next" class="next" href={around().next!.url}>
-            <small>Next</small>
-            {around().next!.label}
-          </a>
-        )}
-      </nav>
+      </div>
     </article>
   );
 }
@@ -139,37 +179,38 @@ export function UiComponentPage(props: UiComponentPageProps) {
     overflow-wrap: anywhere;
   }
 
-  /* The preview: the component on a dotted sheet, the first thing below the title. */
-  .stage {
-    position: relative;
-    display: grid;
-    place-items: center;
-    min-block-size: 18.75rem;
-    margin-block: $space.lg 0;
-    padding: $space.xxl $space.md $space.xl;
-    border: 1px solid $color.border;
-    background-color: var(--lu-background);
-    background-image: radial-gradient($color.border 1px, transparent 1px);
-    background-size: 1.25rem 1.25rem;
-  }
-  @media (width >= $bp.md) {
-    .stage {
-      padding-inline: $space.lg;
+  /* From $bp.xl the article has a rail on its right, the "On this page" navigation, which stays in
+     view (OnThisPage) while the head and the body scroll past. Below it, the navigation follows the
+     head. */
+  @media (width >= $bp.xl) {
+    .component {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 11rem;
+      grid-template-rows: auto 1fr;
+      column-gap: $space.xl;
+    }
+    .head,
+    .body {
+      grid-column: 1;
+    }
+    .rail {
+      grid-area: 1 / 2 / span 2;
     }
   }
-  .stage > .label {
-    position: absolute;
-    inset-block-start: $space.md;
-    inset-inline-start: $space.md;
+  /* The body's width, not the viewport's, decides whether the usage and the props fit side by
+     side: beside the rail they stack. */
+  .body {
+    min-inline-size: 0;
+    container-type: inline-size;
   }
 
-  /* Usage beside the props; one column on narrow screens. */
+  /* Usage beside the props; one column in a narrow body. */
   .two {
     display: grid;
     gap: $space.xl;
     margin-block-start: $space.xl;
   }
-  @media (width >= $bp.md) {
+  @container (width >= 46rem) {
     .two:not(.single) {
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     }
@@ -229,31 +270,6 @@ export function UiComponentPage(props: UiComponentPageProps) {
   .more a {
     display: inline-block;
     padding-block: $space.xxs;
-  }
-
-  /* The page's sections, as a row of links between the head and the reference. */
-  .sections {
-    margin-block: $space.xl 0;
-    padding-block: $space.sm;
-    border-block: 1px solid $color.border;
-  }
-  .sections ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: $space.xs $space.lg;
-  }
-  .sections a {
-    display: block;
-    padding-block: $space.xxs;
-    color: $color.muted;
-    font-family: $label.font;
-    font-size: $label.size;
-    letter-spacing: $label.tracking;
-    text-decoration: none;
-    text-transform: $label.transform;
-  }
-  .sections a:hover {
-    color: $color.text;
   }
 
   /* Two equal columns that a long label ("Autocomplete") cannot widen: it breaks instead, at 320 px

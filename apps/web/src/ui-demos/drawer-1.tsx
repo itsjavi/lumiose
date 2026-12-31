@@ -9,7 +9,7 @@ export function FiltersSheet() {
       <Drawer.Popup class="lu-drawer">
         <Drawer.Title>Filters</Drawer.Title>
         <Drawer.Description>Swipe down, or press Done, to close.</Drawer.Description>
-        <footer>
+        <footer role="none">
           <Drawer.Close class="lu-button" data-variant="primary">
             Done
           </Drawer.Close>

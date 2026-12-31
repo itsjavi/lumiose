@@ -31,21 +31,21 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 </Combobox.Root>
 ```
 
-| Part         | Renders                                                                                                                                         |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Root`       | `<lu-combobox>`, a form control with no box (`display: contents`) that holds the value and runs the parts.                                      |
-| `Label`      | `<label for="…">` for the input; it also names the listbox.                                                                                     |
-| `Input`      | `<input type="text" role="combobox" aria-autocomplete="list" aria-expanded="…" aria-controls="…" autocomplete="off">`, the anchor of the popup. |
-| `Trigger`    | `<button type="button" tabindex="-1" command="--toggle" commandfor="…">`, which opens and closes the popup.                                     |
-| `Clear`      | `<button type="button" tabindex="-1" command="--clear" commandfor="…">`, hidden while there is nothing to clear.                                |
-| `Chips`      | `<div role="list">` of the selected values, with `multiple`; the script renders a `<span role="listitem">` for each, with a remove `<button>`.  |
-| `Popup`      | `<div popover="manual" data-side="…" data-align="…">` around the `List`, for an empty state or a status beside it. Optional.                    |
-| `List`       | `<div role="listbox">` of options; the popover itself (`popover="manual"`, `data-side`, `data-align`) when there is no `Popup`.                 |
-| `Item`       | `<div role="option" data-value="…" aria-selected="…">`.                                                                                         |
-| `Group`      | `<div role="group">` of options, named by its `GroupLabel`, hidden while none of its options matches.                                           |
-| `GroupLabel` | `<div role="presentation">`, which names its `Group`.                                                                                           |
-| `Empty`      | `<div role="status" hidden>`, shown instead of the options when none matches the text. Inside a `Popup`.                                        |
-| `Status`     | `<div role="status">` for a message whose changes are announced, such as "Searching…". Inside a `Popup`, or anywhere in the `Root`.             |
+| Part         | Renders                                                                                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Root`       | `<lu-combobox>`, a form control with no box (`display: contents`) that holds the value and runs the parts.                                                     |
+| `Label`      | `<label for="…">` for the input; it also names the listbox.                                                                                                    |
+| `Input`      | `<input type="text" role="combobox" aria-autocomplete="list" aria-expanded="…" aria-controls="…" autocomplete="off">`, the anchor of the popup.                |
+| `Trigger`    | `<button type="button" tabindex="-1" command="--toggle" commandfor="…">`, which opens and closes the popup.                                                    |
+| `Clear`      | `<button type="button" tabindex="-1" command="--clear" commandfor="…">`, hidden while there is nothing to clear.                                               |
+| `Chips`      | `<div role="list">` of the selected values, with `multiple`; the script renders a `<span role="listitem">` for each, with a remove `<button>`.                 |
+| `Popup`      | `<div popover="manual" data-side="…" data-align="…">` around the `List`, for an empty state or a status beside it. Optional.                                   |
+| `List`       | `<div role="listbox">` or `<div role="grid">` with `VirtualGrid`. The popover itself (`popover="manual"`, `data-side`, `data-align`) when there is no `Popup`. |
+| `Item`       | `<div role="option" data-value="…" aria-selected="…">` with `role="gridcell"` in a grid.                                                                       |
+| `Group`      | `<div role="group">` of options, named by its `GroupLabel`, hidden while none of its options matches.                                                          |
+| `GroupLabel` | `<div role="presentation">`, which names its `Group`.                                                                                                          |
+| `Empty`      | `<div role="status" hidden>`, shown instead of the options when none matches the text. Inside a `Popup`.                                                       |
+| `Status`     | `<div role="status">` for a message whose changes are announced, such as "Searching…". Inside a `Popup`, or anywhere in the `Root`.                            |
 
 Every part goes inside `Root`. Options and groups go inside the `List`; the `Empty` and `Status`
 parts go next to it in a `Popup`, never inside the listbox.
@@ -54,22 +54,22 @@ parts go next to it in a `Popup`, never inside the listbox.
 
 ### Combobox.Root
 
-| Prop            | Type                                     | Default      |                                                                                                                                       |
-| --------------- | ---------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`         | `string`, `string[]` with `multiple`     |              | Selects the option with this value (these values) when it changes. `""` or `[]` selects nothing.                                      |
-| `defaultValue`  | `string`, `string[]` with `multiple`     |              | The selection at first, when `value` is left out.                                                                                     |
-| `onValueChange` | `(value) => void`                        |              | Called after the user chooses, removes or clears a value, with the new value. Typing never calls it.                                  |
-| `bind:value`    | `Signal<string>`, `Signal<string[]>`     |              | Stands in for `value` and `onValueChange`.                                                                                            |
-| `open`          | `boolean`                                |              | Opens or closes the popup when it changes, in the browser. Server HTML always starts closed.                                          |
-| `onOpenChange`  | `(open: boolean) => void`                |              | Called after the popup opens or closes, whatever did it.                                                                              |
-| `bind:open`     | `Signal<boolean>`                        |              | Stands in for `open` and `onOpenChange`.                                                                                              |
-| `multiple`      | `boolean`                                | `false`      | Several values: choosing an option toggles it and the popup stays open. `value` is then an array.                                     |
-| `name`          | `string`                                 |              | The name the value is submitted under (a single combobox submits `name=""` when empty; with `multiple`, each value is its own entry). |
-| `required`      | `boolean`                                | `false`      | The form needs a value: the browser reports an empty combobox at its input on submit, and the input has `aria-required`.              |
-| `disabled`      | `boolean`                                | `false`      | The input and the buttons are disabled. A disabled `<fieldset>` around it does the same.                                              |
-| `filter`        | `"contains" \| "startsWith" \| "none"`   | `"contains"` | How typing filters the options by their label, ignoring case and accents. `"none"` leaves filtering to you (async options).           |
-| `limit`         | `number`                                 |              | Shows at most this many matching options; a narrower query shows the rest.                                                            |
-| `getItemLabel`  | `(value: string) => string \| undefined` |              | Resolves a selected value's label when its option is not mounted (e.g. inside a `VirtualList` or `VirtualGrid`).                      |
+| Prop                | Type                                     | Default      |                                                                                                                                       |
+| ------------------- | ---------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`             | `string`, `string[]` with `multiple`     |              | Selects the option with this value (these values) when it changes. `""` or `[]` selects nothing.                                      |
+| `defaultValue`      | `string`, `string[]` with `multiple`     |              | The selection at first, when `value` is left out.                                                                                     |
+| `onValueChange`     | `(value) => void`                        |              | Called after the user chooses, removes or clears a value, with the new value. Typing never calls it.                                  |
+| `bind:value`        | `Signal<string>`, `Signal<string[]>`     |              | Stands in for `value` and `onValueChange`.                                                                                            |
+| `open`              | `boolean`                                |              | Opens or closes the popup when it changes, in the browser. Server HTML always starts closed.                                          |
+| `onOpenChange`      | `(open: boolean) => void`                |              | Called after the popup opens or closes, whatever did it.                                                                              |
+| `bind:open`         | `Signal<boolean>`                        |              | Stands in for `open` and `onOpenChange`.                                                                                              |
+| `multiple`          | `boolean`                                | `false`      | Several values: choosing an option toggles it and the popup stays open. `value` is then an array.                                     |
+| `name`              | `string`                                 |              | The name the value is submitted under (a single combobox submits `name=""` when empty; with `multiple`, each value is its own entry). |
+| `required`          | `boolean`                                | `false`      | The form needs a value: the browser reports an empty combobox at its input on submit, and the input has `aria-required`.              |
+| `disabled`          | `boolean`                                | `false`      | The input and the buttons are disabled. A disabled `<fieldset>` around it does the same.                                              |
+| `filter`            | `"contains" \| "startsWith" \| "none"`   | `"contains"` | How typing filters the options by their label, ignoring case and accents. `"none"` leaves filtering to you (async options).           |
+| `limit`             | `number`                                 |              | Shows at most this many matching options; a narrower query shows the rest.                                                            |
+| `itemToStringLabel` | `(value: string) => string \| undefined` |              | Resolves a selected value's label when its option is not mounted (e.g. inside a `VirtualList` or `VirtualGrid`).                      |
 
 Without `value`, `onValueChange` or `bind:value` the combobox keeps its own state. `Root` passes
 `class`, `style` and other element props to `<lu-combobox>`.
@@ -95,6 +95,9 @@ The placement props go on the part that is the popover: the `Popup` when there i
 `List`.
 
 ### Combobox.Chips
+
+The remove button uses the page's language by default. Set `lang` on `Root` or `Chips` to
+choose another language.
 
 | Prop          | Type     | Default    |                                                                      |
 | ------------- | -------- | ---------- | -------------------------------------------------------------------- |
@@ -129,8 +132,8 @@ rendered by the script from the selected options' labels rather than by your com
 server-rendered page needs no island for them. `Label` is a part of its own (Base UI uses
 `Field.Label`). Arrow keys skip disabled options, as in Zag. No `autoHighlight` (see
 [Autocomplete](autocomplete.md) for free-text `autoHighlight` and `inline`), controlled
-`inputValue`, `itemToStringLabel` (use `label` on `Item` or `getItemLabel` for virtualized lists),
-`actionsRef`, or `render` props.
+`inputValue`, `actionsRef`, or `render` props. Use `label` on `Item` for mounted options and
+`itemToStringLabel` for selected values outside the rendered list.
 
 ## Example
 
@@ -218,7 +221,7 @@ arrive while the user types; a chosen value keeps its label after its option is 
 
 ### Virtualized list (10,000 items)
 
-Compose `VirtualList` inside `Combobox.List` with `filter="none"` and `getItemLabel` so selected
+Compose `VirtualList` inside `Combobox.List` with `filter="none"` and `itemToStringLabel` so selected
 labels stay intact when scrolled out of view:
 
 ```tsx check
@@ -244,7 +247,7 @@ export function VirtualCityPicker() {
         class="lu-combobox"
         bind:value={value}
         filter="none"
-        getItemLabel={(id) => CITY_LABELS.get(id)}
+        itemToStringLabel={(id) => CITY_LABELS.get(id)}
       >
         <Combobox.Label>City (10,000 items)</Combobox.Label>
         <Combobox.Input
@@ -268,7 +271,7 @@ export function VirtualCityPicker() {
 
 ### Virtualized grid picker (searchable 2D grid)
 
-Compose `VirtualGrid` inside `Combobox.List` with `filter="none"` and `getItemLabel` for a
+Compose `VirtualGrid` inside `Combobox.List` with `filter="none"` and `itemToStringLabel` for a
 searchable multi-column picker with full grid ARIA (`role="grid"`, `role="gridcell"`, 2D arrow and
 `PageUp`/`PageDown` navigation):
 
@@ -295,7 +298,7 @@ export function VirtualTokenGridPicker() {
         class="lu-combobox"
         bind:value={value}
         filter="none"
-        getItemLabel={(id) => TOKEN_LABELS.get(id)}
+        itemToStringLabel={(id) => TOKEN_LABELS.get(id)}
       >
         <Combobox.Label>Token (virtualized grid)</Combobox.Label>
         <Combobox.Input
@@ -385,26 +388,30 @@ beside the input when it fits nowhere: the list scrolls, its highlight in view).
 
 ## Keyboard and focus
 
-The [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) with a listbox
-popup, list autocomplete and manual selection, with Base UI's behaviour where it leaves a choice.
-Focus stays in the input; the active option is `aria-activedescendant`.
+The [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) uses list
+autocomplete and manual selection here. The input and trigger point to the same `List` with
+`aria-controls`. Their `aria-haspopup` matches its role, `listbox` by default or `grid` with
+[Virtual Grid](virtual-grid.md). Focus stays in the input while `aria-activedescendant` tracks
+the highlighted option or grid cell.
 
-| Key                  | Does                                                                                                                                                                                                                                |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A character          | Edits the text, filters the options and opens the popup when something matches (or there is an `Empty`). Never commits.                                                                                                             |
-| Arrow Down, Arrow Up | Closed: opens the popup on the selected option, else the first (Arrow Up: the last). Open: the next or previous option, past the last back to the input, then around. Disabled options are skipped.                                 |
-| Page Down, Page Up   | With `VirtualList` or `VirtualGrid`, jumps by a page of rows.                                                                                                                                                                       |
-| Home, End            | With `VirtualList` or `VirtualGrid`, jumps to the first or last item.                                                                                                                                                               |
-| Alt+Arrow Down       | Opens the popup without highlighting an option.                                                                                                                                                                                     |
-| Alt+Arrow Up         | Closes the popup.                                                                                                                                                                                                                   |
-| Enter                | Chooses the highlighted option. With nothing highlighted, it does what Enter does in a form field.                                                                                                                                  |
-| Escape               | Open: closes the popup without choosing and puts the selection's label back. Closed: clears the text and the selection (a `change`), as Base UI's; closed and empty, it goes on to the page, so a dialog closes on the next Escape. |
-| Tab                  | Closes the popup without choosing and moves on.                                                                                                                                                                                     |
-| Backspace            | With `multiple`, in an empty input: removes the last value.                                                                                                                                                                         |
-| Arrow Left           | With `multiple`, at the start of the input: moves to the last chip (Arrow Right right to left).                                                                                                                                     |
-| Arrow Left, Right    | On a chip: the previous or next chip; past the last, back to the input.                                                                                                                                                             |
-| Backspace, Delete    | On a chip: removes its value; focus goes to the chip before it, else the one in its place, else the input.                                                                                                                          |
-| Home, End            | Move the text cursor, as in any text field.                                                                                                                                                                                         |
+| Key                           | Does                                                                                                                                                                                                                                |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A character                   | Edits the text, filters the options and opens the popup when something matches (or there is an `Empty`). Never commits.                                                                                                             |
+| Arrow Down, Arrow Up          | Closed: opens the popup on the selected option, else the first (Arrow Up: the last). Open: the next or previous option, past the last back to the input, then around. Disabled options are skipped.                                 |
+| Page Down, Page Up            | With `VirtualList` or `VirtualGrid`, jumps by a page of rows.                                                                                                                                                                       |
+| Home, End                     | With `VirtualList` or `VirtualGrid`, jumps to the first or last item.                                                                                                                                                               |
+| Alt+Arrow Down                | Opens the popup without highlighting an option.                                                                                                                                                                                     |
+| Alt+Arrow Up                  | Closes the popup.                                                                                                                                                                                                                   |
+| Enter                         | Chooses the highlighted option. With nothing highlighted, closes the popup and lets Enter behave normally in a form field.                                                                                                          |
+| Space                         | With the popup open and an empty input, chooses the highlighted option instead of typing a space.                                                                                                                                   |
+| Escape                        | Open: closes the popup without choosing and puts the selection's label back. Closed: clears the text and the selection (a `change`), as Base UI's; closed and empty, it goes on to the page, so a dialog closes on the next Escape. |
+| Tab                           | Closes the popup without choosing and moves on.                                                                                                                                                                                     |
+| Backspace                     | With `multiple`, in an empty input: removes the last value.                                                                                                                                                                         |
+| Arrow Left                    | With `multiple`, at the start of the input: moves to the last chip (Arrow Right right to left).                                                                                                                                     |
+| Arrow Left, Right             | On a chip: the previous or next chip; past the last, back to the input.                                                                                                                                                             |
+| Backspace, Delete             | On a chip: removes its value; focus goes to the chip before it, else the one in its place, else the input.                                                                                                                          |
+| Letters, arrows, Enter, Space | On a chip: moves focus to the input (opening/navigating the popup for Arrow Down/Up, Enter and Space, or typing the character).                                                                                                     |
+| Home, End                     | Move the text cursor, as in any text field.                                                                                                                                                                                         |
 
 - **Choosing** an option puts its label in the input and closes the popup, or, with `multiple`,
   toggles it, clears the text and keeps the popup open. It fires `change` once per change.

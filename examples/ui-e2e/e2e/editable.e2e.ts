@@ -1,4 +1,5 @@
-// Editable (TASK-648): no-JS fallback, click/dblclick/keyboard Enter activation, IME isComposing
+// Editable (TASK-648, TASK-660): one tab stop per action and the preview's role and name,
+// no-JS fallback, click/dblclick/keyboard Enter activation, IME isComposing
 // Enter guard, CancelTrigger click without blur-submit race, Escape inside <dialog> reverting
 // without closing the dialog + focus restoration, Editable.Textarea newline vs Cmd/Ctrl+Enter
 // commit, bind:value + bind:editing island sync, Form submit/reset, Field invalid/disabled/
@@ -51,26 +52,88 @@ test.describe("Editable", () => {
     await input.press("Enter");
     await expect(single).not.toHaveAttribute("data-editing", "");
     await expect(preview).toHaveText("Q1 Shipping Plan");
-    await expect(preview).toBeFocused();
+    // The Edit button is the field's one tab stop, so focus returns there (TASK-660).
+    await expect(single.locator('button[data-action="edit"]')).toBeFocused();
 
-    // Double-click mode: single click does not open, keyboard Enter does (WCAG 2.1.1), dblclick does.
+    // Double-click mode: single click does not open, the keyboard does (WCAG 2.1.1), dblclick does.
     const dbl = page.getByTestId("dblclick-editable");
     const dblPreview = dbl.locator("[data-preview]");
     const dblInput = dbl.locator("input[data-input]");
+    const dblEdit = dbl.getByRole("button", { name: "Edit Summary" });
 
     await dblPreview.click();
     await expect(dbl).not.toHaveAttribute("data-editing", "");
-    await dblPreview.focus();
+    await dblEdit.focus();
     await page.keyboard.press("Enter");
     await expect(dbl).toHaveAttribute("data-editing", "");
     await expect(dblInput).toBeFocused();
     await dblInput.press("Escape");
     await expect(dbl).not.toHaveAttribute("data-editing", "");
-    await expect(dblPreview).toBeFocused();
+    await expect(dblEdit).toBeFocused();
 
     await dblPreview.dblclick();
     await expect(dbl).toHaveAttribute("data-editing", "");
     await expect(dblInput).toBeFocused();
+  });
+
+  test("gives one tab stop per action: the Edit button, or a named preview button (TASK-660)", async ({
+    page,
+  }) => {
+    await page.goto("/editable");
+
+    // With an EditTrigger, the preview is plain text and the button carries the label.
+    const single = page.getByTestId("single-editable");
+    await expect(single).toMatchAriaSnapshot(`
+      - text: Document title Q4 Launch Plan
+      - button "Edit Document title"
+    `);
+    await expect(single.locator("[data-preview]")).not.toHaveAttribute("tabindex", /.*/);
+
+    // Without one, the preview is the button: named by the label and the value, described "Edit".
+    const own = page.getByTestId("preview-button-editable");
+    const ownPreview = own.getByRole("button", { name: "Meeting name Weekly sync" });
+    await expect(own).toMatchAriaSnapshot(`
+      - text: Meeting name
+      - button "Meeting name Weekly sync"
+    `);
+    await expect(ownPreview).toHaveAccessibleDescription("Edit");
+
+    // Read-only and disabled previews are text, with no button and no tab stop.
+    await expect(page.getByTestId("readonly-editable")).toMatchAriaSnapshot(`
+      - text: Fixed value
+      - button "Edit Read-only field" [disabled]
+    `);
+
+    // Tab order: one stop per field.
+    await single.getByRole("button", { name: "Edit Document title" }).focus();
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByTestId("multiline-editable").locator('button[data-action="edit"]'),
+    ).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByTestId("dblclick-editable").locator('button[data-action="edit"]'),
+    ).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(ownPreview).toBeFocused();
+
+    // Enter and Space start editing; Escape returns to the preview.
+    for (const key of ["Enter", " "]) {
+      await page.keyboard.press(key);
+      await expect(own).toHaveAttribute("data-editing", "");
+      await expect(own.locator("input[data-input]")).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(ownPreview).toBeFocused();
+    }
+
+    // The editing cue: keyboard focus and hover show the pencil, which is absent at rest.
+    const pencil = () =>
+      own.locator("[data-preview]").evaluate((el) => getComputedStyle(el, "::after").maskImage);
+    expect(await pencil()).not.toBe("none");
+    await page.locator("h1").click();
+    expect(await pencil()).toBe("none");
+    await own.locator("[data-preview]").hover();
+    expect(await pencil()).not.toBe("none");
   });
 
   test("ignores Enter while IME is composing (isComposing / keyCode 229)", async ({ page }) => {
@@ -119,7 +182,7 @@ test.describe("Editable", () => {
     await expect(single).not.toHaveAttribute("data-editing", "");
     await expect(preview).toHaveText("Q4 Launch Plan");
     await expect(input).toHaveValue("Q4 Launch Plan");
-    await expect(preview).toBeFocused();
+    await expect(single.locator('button[data-action="edit"]')).toBeFocused();
 
     // Also verify simulated macOS Safari/Firefox focusout (relatedTarget === null) after pointerdown.
     await preview.click();
@@ -163,11 +226,11 @@ test.describe("Editable", () => {
     await input.fill("Aborted rename");
     await page.keyboard.press("Escape");
 
-    // First Escape reverts Editable and keeps the dialog open, restoring focus to Preview.
+    // First Escape reverts Editable and keeps the dialog open, restoring focus to the Edit button.
     await expect(dialog).toBeVisible();
     await expect(editable).not.toHaveAttribute("data-editing", "");
     await expect(preview).toHaveText("Dialog item");
-    await expect(preview).toBeFocused();
+    await expect(editable.locator('button[data-action="edit"]')).toBeFocused();
 
     // Second Escape closes the dialog cleanly.
     await page.keyboard.press("Escape");
@@ -194,7 +257,7 @@ test.describe("Editable", () => {
     await textarea.press("Control+Enter");
     await expect(multi).not.toHaveAttribute("data-editing", "");
     await expect(preview).toContainText("Third line");
-    await expect(preview).toBeFocused();
+    await expect(multi.locator('button[data-action="edit"]')).toBeFocused();
   });
 
   test("syncs bind:value, bind:editing, commit, and revert inside an island", async ({ page }) => {

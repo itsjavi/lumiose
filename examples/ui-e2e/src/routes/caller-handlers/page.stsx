@@ -1,0 +1,12 @@
+import { Title } from "lumiose";
+import { CallerHandlers } from "../../islands/CallerHandlers.tsx";
+
+export default function CallerHandlersPage() {
+  return (
+    <>
+      <Title>Callers' handlers in an island</Title>
+      <h1>Callers' handlers in an island</h1>
+      <CallerHandlers client:load />
+    </>
+  );
+}

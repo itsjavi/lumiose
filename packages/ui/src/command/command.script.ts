@@ -80,7 +80,7 @@ const isModifiedLinkClick = (event: MouseEvent, item: HTMLElement): boolean =>
     (item.getAttribute("target") !== null && item.getAttribute("target") !== "_self"));
 
 export class CommandElement extends HTMLElement {
-  static observedAttributes = ["disabled", "filter", "loop"];
+  static observedAttributes = ["disabled", "filter", "data-loop-focus"];
 
   #release: (() => void) | undefined;
   #observer: MutationObserver | undefined;
@@ -153,14 +153,14 @@ export class CommandElement extends HTMLElement {
     this.toggleAttribute("disabled", on);
   }
 
-  /** Whether arrow navigation wraps from end to start; reflects the `loop` attribute. */
-  get loop(): boolean {
-    return this.getAttribute("loop") !== "false";
+  /** Whether arrow navigation wraps from end to start; reflects the `data-loop-focus` attribute. */
+  get loopFocus(): boolean {
+    return this.getAttribute("data-loop-focus") !== "false";
   }
 
-  set loop(on: boolean) {
-    if (on) this.removeAttribute("loop");
-    else this.setAttribute("loop", "false");
+  set loopFocus(on: boolean) {
+    if (on) this.removeAttribute("data-loop-focus");
+    else this.setAttribute("data-loop-focus", "false");
   }
 
   /** Custom filter predicate set from an island (`Command.Root`'s `filter` function prop). */
@@ -181,6 +181,7 @@ export class CommandElement extends HTMLElement {
     this.addEventListener("click", this, true);
     // `toggle` does not bubble: listen in capture phase on the host element.
     this.addEventListener("toggle", this, true);
+    this.#prepareLinks(this);
     this.#observer ??= new MutationObserver((records) => this.#onMutation(records));
     this.#observer.observe(this, { childList: true, subtree: true });
     queueMicrotask(() => {
@@ -460,7 +461,7 @@ export class CommandElement extends HTMLElement {
       const index = virtual.activeIndex();
       let next: number;
       if (index === -1) next = delta === 1 ? 0 : count - 1;
-      else if (this.loop) next = (index + step + count) % count;
+      else if (this.loopFocus) next = (index + step + count) % count;
       else next = Math.min(Math.max(index + step, 0), count - 1);
       this.#highlightVirtual(next);
       return;
@@ -473,7 +474,7 @@ export class CommandElement extends HTMLElement {
     const index = reachable.indexOf(this.#highlighted()!);
     let next: number;
     if (index === -1) next = delta === 1 ? 0 : reachable.length - 1;
-    else if (this.loop) next = (index + delta + reachable.length) % reachable.length;
+    else if (this.loopFocus) next = (index + delta + reachable.length) % reachable.length;
     else next = Math.min(Math.max(index + delta, 0), reachable.length - 1);
     this.#highlight(reachable[next]);
   }
@@ -739,7 +740,7 @@ export class CommandElement extends HTMLElement {
     });
     const allowed = item.dispatchEvent(selectEvent);
     if (!allowed) return;
-    if (this.open && item.dataset.closeOnSelect !== "false" && !isModifiedLinkClick(event, item)) {
+    if (this.open && item.dataset.closeOnClick !== "false" && !isModifiedLinkClick(event, item)) {
       this.#hide(true);
     }
   }
@@ -761,7 +762,27 @@ export class CommandElement extends HTMLElement {
     }
   }
 
+  // Native links stay in the tab order until the input owns keyboard navigation.
+  #prepareLinks(root: Element): void {
+    const links = "a[role=option], a[role=gridcell]";
+    if (
+      root instanceof HTMLAnchorElement &&
+      root.matches(ITEM) &&
+      root.closest("lu-command") === this
+    ) {
+      root.tabIndex = -1;
+    }
+    for (const link of root.querySelectorAll<HTMLAnchorElement>(links)) {
+      if (link.closest("lu-command") === this) link.tabIndex = -1;
+    }
+  }
+
   #onMutation(records: MutationRecord[]): void {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node instanceof Element) this.#prepareLinks(node);
+      }
+    }
     const list = this.list;
     if (!list || !records.some((r) => list.contains(r.target))) return;
     if (this.#syncing) return;

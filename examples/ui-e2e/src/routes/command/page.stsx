@@ -27,6 +27,9 @@ export default function CommandPage() {
               <Command.Group>
                 <Command.GroupLabel>Navigate</Command.GroupLabel>
                 <Command.LinkItem href="/dialog">Dialog fixture</Command.LinkItem>
+                <Command.LinkItem href="#no" disabled>
+                  Disabled link
+                </Command.LinkItem>
                 <Command.LinkItem href="/combobox">Combobox fixture</Command.LinkItem>
               </Command.Group>
             </Command.List>
@@ -34,14 +37,23 @@ export default function CommandPage() {
           </Command.Root>
         </section>
 
+        <Command.Root class="lu-command" disabled>
+          <Command.Input aria-label="Disabled search" placeholder="Unavailable" />
+          <Command.List aria-label="Disabled commands">
+            <Command.LinkItem href="#root">Disabled by root</Command.LinkItem>
+          </Command.List>
+        </Command.Root>
+
         <section aria-labelledby="popover-heading">
           <h2 id="popover-heading">Popover</h2>
-          <Command.Root class="lu-command" data-testid="popover-command">
+          <Command.Root class="lu-command" data-testid="popover-command" loopFocus={false}>
             <Command.Trigger class="lu-button">Actions…</Command.Trigger>
             <Command.Popup>
               <Command.Input placeholder="Jump to…" aria-label="Jump to action" />
               <Command.List aria-label="Popover actions">
-                <Command.Item value="copy">Copy link</Command.Item>
+                <Command.Item value="copy" closeOnClick={false}>
+                  Copy link
+                </Command.Item>
                 <Command.Item value="share">Share</Command.Item>
               </Command.List>
               <Command.Empty>No matches.</Command.Empty>

@@ -4,7 +4,10 @@
 //
 // - A click (the pointer, Enter, Space) on a toggle fires a cancelable, bubbling `pressedchange`
 //   (`detail.pressed`) on it and, unless it is cancelled, flips `aria-pressed`. One toggle is
-//   pressed at a time (pressing it again releases it), or any number with `multiple`.
+//   pressed at a time (pressing it again releases it), or any number with `multiple`. Pressing a
+//   toggle in a one-at-a-time group also asks the toggle it releases: every toggle the press
+//   changes is asked before any changes, and cancelling any one cancels the whole press
+//   (TASK-652).
 // - `value` (the pressed toggles' values) and a `valuechange` event after the user changes it.
 // - One tab stop, moved by the arrow keys along `data-orientation` (swapped right to left), Home
 //   and End, looping unless `data-loop-focus="false"`. Disabled toggles are native `disabled`
@@ -27,17 +30,15 @@ const pressed = (item: Element) => item.getAttribute("aria-pressed") === "true";
 /** Whether focus can move to `item`: not natively disabled, nor hidden. */
 const usable = (item: HTMLButtonElement) => !item.disabled && (item.checkVisibility?.() ?? true);
 
-/** Asks with a cancelable `pressedchange` whether `item` may become `next`, and sets it if so. */
-function press(item: HTMLElement, next: boolean): boolean {
-  const ok = item.dispatchEvent(
+/** Asks with a cancelable `pressedchange` whether `item` may become `next`. */
+function ask(item: HTMLElement, next: boolean): boolean {
+  return item.dispatchEvent(
     new CustomEvent<ToggleChangeDetail>("pressedchange", {
       bubbles: true,
       cancelable: true,
       detail: { pressed: next },
     }),
   );
-  if (ok) item.setAttribute("aria-pressed", String(next));
-  return ok;
 }
 
 export class ToggleGroupElement extends HTMLElement {
@@ -131,11 +132,15 @@ export class ToggleGroupElement extends HTMLElement {
     if (!item || item.disabled) return;
     const next = !pressed(item);
     const before = this.value;
-    if (!press(item, next)) return;
+    const changes: [HTMLButtonElement, boolean][] = [[item, next]];
     // One at a time: pressing an item releases the others.
     if (next && !this.multiple) {
-      for (const other of this.items) if (other !== item && pressed(other)) press(other, false);
+      for (const other of this.items)
+        if (other !== item && pressed(other)) changes.push([other, false]);
     }
+    // All or nothing: each toggle is asked first, and one that says no keeps every toggle as it was.
+    for (const [each, to] of changes) if (!ask(each, to)) return;
+    for (const [each, to] of changes) each.setAttribute("aria-pressed", String(to));
     this.#rove(item);
     const after = this.value;
     if (after.length !== before.length || after.some((value, i) => value !== before[i])) {

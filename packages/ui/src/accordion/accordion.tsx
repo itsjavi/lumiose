@@ -18,8 +18,9 @@ import {
 } from "lumiose";
 import defineAccordion from "./accordion.script.ts?client";
 import type { LuAccordion } from "./accordion.script.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -44,7 +45,7 @@ type ElementProps = {
  * `Accordion.Root` renders `<lu-accordion>`, with the element props it is given.
  * `bind:value={signal}` stands in for `value` and `onValueChange`.
  */
-export interface AccordionRootProps extends Omit<ElementProps, "children"> {
+export interface AccordionRootProps extends Without<ElementProps, "children"> {
   /**
    * The values of the open items: opens and closes them when it changes. Pair it with
    * `onValueChange` to keep a signal in sync; leave both out and the items keep their own state.
@@ -90,7 +91,7 @@ export type AccordionHeaderProps = JSX.IntrinsicElements["h3"];
 /** The `<summary>` that opens and closes the item: put it inside `Accordion.Header`. */
 export type AccordionTriggerProps = JSX.IntrinsicElements["summary"];
 /** The `<div role="region">` that the trigger shows and hides, labelled by the trigger. */
-export type AccordionPanelProps = JSX.IntrinsicElements["div"];
+export type AccordionPanelProps = Without<JSX.IntrinsicElements["div"], "id">;
 
 interface ItemRecord {
   value: string;
@@ -220,7 +221,7 @@ function Item({
         }}
         name={accordion.multiple ? undefined : accordion.id}
         open={shown}
-        on:toggle={batched((event: ToggleEvent) => {
+        on:toggle={chained(rest["on:toggle"], (event: ToggleEvent) => {
           const now = event.newState === "open";
           accordion.onToggle(key, now);
           if (now === shown) return;

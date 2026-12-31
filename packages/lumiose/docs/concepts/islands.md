@@ -189,5 +189,6 @@ Each in full: [Mistakes with islands](../reference/dom.md#mistakes-with-islands)
 - [LUM4007](../errors/LUM4007.md): non-serializable awaited value.
 - [LUM4010](../errors/LUM4010.md): island reads context provided by the page.
 - [LUM4011](../errors/LUM4011.md): non-serializable scoped state value.
+- [LUM4012](../errors/LUM4012.md): part passed into an island outside its Root.
 
 See also: [Rendering modes](rendering-modes.md), [Async components](async.md), [Sharing state](state.md) (state shared by islands).

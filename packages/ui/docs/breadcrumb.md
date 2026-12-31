@@ -49,6 +49,9 @@ while screen readers count only the real trail items.
 | `aria-label`      | `string` | `"Breadcrumb"` | Accessible name of the `<nav>` landmark; omitted when `aria-labelledby` is passed. |
 | `aria-labelledby` | `string` |                | ID of a visible heading that names the landmark instead of `aria-label`.           |
 
+The landmark name uses the page's language by default. Set `lang` on `Breadcrumb.Root` to
+choose another language.
+
 Every other `<nav>` prop (`class`, `style`, `id`, `data-*`) passes through.
 
 ### Breadcrumb.Page

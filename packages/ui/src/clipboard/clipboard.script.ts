@@ -24,9 +24,8 @@ export interface ClipboardStatusChangeDetail {
 }
 
 function resolveLabels(host: HTMLElement): { copy: string; copied: string; failed: string } {
-  const lang =
-    host.closest("[lang]")?.getAttribute("lang") ?? document.documentElement.lang ?? undefined;
-  return clipboardLabels(lang || undefined);
+  const lang = host.getAttribute("lang") ?? undefined;
+  return clipboardLabels(lang);
 }
 
 function readElementText(element: Element): string {

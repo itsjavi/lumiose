@@ -25,7 +25,7 @@ Put each radio in a `<label>` (or name it with `aria-label`).
 
 ## API
 
-### Radio GroupGroup
+### RadioGroup
 
 | Prop            | Type                      | Default         |                                                                                 |
 | --------------- | ------------------------- | --------------- | ------------------------------------------------------------------------------- |
@@ -41,7 +41,7 @@ Put each radio in a `<label>` (or name it with `aria-label`).
 Every other `<fieldset>` prop passes through. Inside a Field, the group takes the field's
 `aria-describedby` and `aria-invalid`, and its radios the field's name.
 
-### Radio Group.Root
+### Radio.Root
 
 | Prop       | Type      | Default |                                                         |
 | ---------- | --------- | ------- | ------------------------------------------------------- |

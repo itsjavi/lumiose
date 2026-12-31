@@ -5,14 +5,16 @@
 // while preserving focus and caret/selection range, updates `aria-pressed` and localized Show/Hide
 // labels, reverts to `type="password"` on form submit, and syncs `data-invalid`/`data-disabled`.
 // Honors Form's never-refill rule: it never reads `useFormValues`.
+import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
-import { batched } from "../batched.ts";
-import { controlId, describedBy, useField } from "../field/context.ts";
+import { chained } from "../batched.ts";
+import { controlLabel, useInputId, describedBy, useField } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { passwordLabels } from "../locale/labels.ts";
 import { notInside } from "../not-inside.ts";
 import type { PasswordFieldElement } from "./password-field.script.ts";
 import passwordFieldScript from "./password-field.script.ts?client";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -51,7 +53,7 @@ type BindableProps<Tag extends keyof JSX.IntrinsicElements, Omitted extends stri
  * `PasswordField.Root` renders `<lu-password-field>` around `PasswordField.Input` and
  * `PasswordField.Toggle`. `bind:visible={signal}` stands in for `visible` and `onVisibleChange`.
  */
-export interface PasswordFieldRootProps extends Omit<ElementProps, "children" | "id"> {
+export interface PasswordFieldRootProps extends Without<ElementProps, "children" | "id"> {
   /** Shows (`true`) or masks (`false`) the password when it changes. Pair with `onVisibleChange`. */
   visible?: boolean;
   /** Whether the password starts revealed when `visible` is left out. Default `false`. */
@@ -70,7 +72,10 @@ export interface PasswordFieldRootProps extends Omit<ElementProps, "children" | 
   disabled?: boolean;
   /** The password can be read and submitted, not edited (the toggle remains usable). */
   readOnly?: boolean;
-  /** BCP 47 language tag used for default localized Show/Hide toggle labels. */
+  /**
+   * BCP 47 language tag used for default localized Show/Hide toggle labels.
+   * Defaults to the page's language.
+   */
   lang?: string;
   /** The `PasswordField.Input` and `PasswordField.Toggle` parts. */
   children?: JSX.Element;
@@ -154,14 +159,18 @@ function Root({
   });
 
   const context: PasswordFieldContextValue = {
-    inputId: untrack(() => id ?? (field ? controlId(field) : `${generated}-input`)),
+    inputId: useInputId(
+      field,
+      untrack(() => id),
+      generated,
+    ),
     visible: () => visible ?? current(),
     name: () => name ?? field?.name(),
     form: () => form,
     required: () => required,
     disabled: () => disabled === true || field?.disabled() === true,
     readOnly: () => readOnly,
-    lang: () => lang,
+    lang: () => labelLanguage(lang),
     invalid: () => field?.invalid() === true,
     describedBy: (own) => describedBy(field, own),
   };
@@ -184,7 +193,7 @@ function Root({
         data-visible={context.visible() ? "" : undefined}
         data-disabled={context.disabled() ? "" : undefined}
         data-invalid={context.invalid() ? "" : undefined}
-        on:visiblechange={batched(report)}
+        on:visiblechange={chained(rest["on:visiblechange"], report)}
       >
         {children}
       </lu-password-field>
@@ -193,6 +202,7 @@ function Root({
 }
 
 function Input({ value, defaultValue, onValueChange, ...rest }: PasswordFieldInputProps) {
+  const owner = useField();
   const field = usePasswordField("Input");
   const input = ref<HTMLInputElement>();
   if (onValueChange) onFormReset(input, () => input()!.value, onValueChange);
@@ -213,10 +223,11 @@ function Input({ value, defaultValue, onValueChange, ...rest }: PasswordFieldInp
       required={field.required()}
       readonly={field.readOnly()}
       disabled={rest.disabled || field.disabled() || undefined}
+      aria-labelledby={controlLabel(owner, field.inputId, rest)}
       aria-describedby={field.describedBy(rest["aria-describedby"])}
       aria-invalid={rest["aria-invalid"] ?? (field.invalid() || undefined)}
       value={value !== undefined ? value : untrack(() => defaultValue)}
-      on:input={batched((event: Event) =>
+      on:input={chained(rest["on:input"], (event: Event) =>
         onValueChange?.((event.currentTarget as HTMLInputElement).value),
       )}
     />

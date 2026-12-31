@@ -6,15 +6,22 @@
 // `--lu-slider-end` and the value text current. The `value` prop drives the thumbs when it changes;
 // their `input` and `change` events report back through `onValueChange` and `onValueCommitted`.
 import { createContext, effect, onCleanup, ref, signal, untrack, useContext, useId } from "lumiose";
-import { controlId, describedBy, useField, useFormValues } from "../field/context.ts";
+import {
+  controlId,
+  useFieldControl,
+  describedBy,
+  useField,
+  useFormValues,
+} from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { withStyle } from "../placement/placement.ts";
 import { percent } from "../progress/value.ts";
 import { formatValues } from "./format.ts";
 import type { SliderElement } from "./slider.script.ts";
 import sliderScript from "./slider.script.ts?client";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -109,7 +116,7 @@ export interface SliderRootProps<V extends SliderValue = number> extends Omit<
 export type SliderLabelProps = JSX.IntrinsicElements["label"];
 
 /** An `<output>` with the values as text. */
-export type SliderValueProps = Omit<JSX.IntrinsicElements["output"], "children"> & {
+export type SliderValueProps = Without<JSX.IntrinsicElements["output"], "children"> & {
   /** Renders the values your way, from the formatted values and the numbers. */
   children?: (formattedValues: string[], values: number[]) => JSX.Element;
 };
@@ -129,7 +136,7 @@ export type SliderIndicatorProps = JSX.IntrinsicElements["div"];
 /** A thumb: a native `<input type="range">`, the next value of the slider in order. */
 export type SliderThumbProps = Omit<
   JSX.IntrinsicElements["input"],
-  symbol | "type" | "value" | "min" | "max" | "step" | "name" | "form"
+  "id" | symbol | "type" | "value" | "min" | "max" | "step" | "name" | "form"
 >;
 
 interface SliderContextValue {
@@ -211,6 +218,7 @@ function Root<V extends SliderValue = number>({
     const host = element();
     if (host?.isConnected) host.value = next;
   });
+  if (field) useFieldControl(field, () => controlId(field));
   const context: SliderContextValue = {
     id,
     labelId: `${id}-label`,
@@ -261,12 +269,12 @@ function Root<V extends SliderValue = number>({
         format={format ? JSON.stringify(format) : undefined}
         locale={locale}
         style={withStyle(style, untrack(range))}
-        on:input={batched(() => {
+        on:input={chained(rest["on:input"], () => {
           const next = current();
           values.set(asList(next, low()));
           onValueChange?.(next);
         })}
-        on:change={batched(() => onValueCommitted?.(current()))}
+        on:change={chained(rest["on:change"], () => onValueCommitted?.(current()))}
       >
         {children}
       </lu-slider>

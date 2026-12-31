@@ -31,8 +31,8 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | Class                    | On                                             | Variants                                                                                                     |
 | ------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `lu-button`              | `Button`, any `<button>` part                  | `data-variant="primary"`, `data-variant="destructive"`                                                       |
-| `lu-dialog`              | `Dialog.Popup`                                 | Styles the backdrop, the title, the description and a `<footer>` inside                                      |
-| `lu-popover`             | `Popover.Popup`                                | Styles the title, the description and a `<footer>` inside                                                    |
+| `lu-dialog`              | `Dialog.Popup`                                 | Styles the backdrop, the title, the description and a `<footer role="none">` inside                          |
+| `lu-popover`             | `Popover.Popup`                                | Styles the title, the description and a `<footer role="none">` inside                                        |
 | `lu-tooltip`             | `Tooltip.Popup`                                |                                                                                                              |
 | `lu-tabs`                | `Tabs.Root`                                    | Styles the list, the tabs (the selected one underlined) and the panels                                       |
 | `lu-menu`                | every `Menu.Popup`                             | Styles the items, their checkbox and radio marks, separators and labels                                      |
@@ -75,7 +75,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-kbd-group`           | `<span>`, `<kbd>`                              | A row of key hints (styles direct `<kbd>` children and separators)                                           |
 | `lu-button-group`        | `<div>` around buttons                         | Joined buttons with collapsed borders, focus stacking and `data-orientation="vertical"`                      |
 | `lu-label`               | `<label>`                                      | A standalone control label; dims when disabled (`data-disabled` or a `:disabled` child)                      |
-| `lu-table`               | scroll wrapper `<div>` or `<table>`            | Data table: header, rows, hover, caption, `data-align`, `data-state="selected"`, overflow                    |
+| `lu-table`               | scroll wrapper `<div>` or `<table>`            | Data table: header, rows, hover, caption, `data-align`, `data-selected`, overflow                            |
 | `lu-skeleton`            | `<div aria-hidden="true">`                     | Loading placeholder; `data-shape="circle"`, pulses only when motion is allowed                               |
 | `lu-breadcrumb`          | `Breadcrumb.Root`                              | A wrapping trail of links, current page in full weight, RTL-mirrored chevron separators                      |
 | `lu-pagination`          | `Pagination.Root`                              | A wrapping row of 36px page controls, inverted current page, RTL-mirrored prev/next icons                    |
@@ -116,6 +116,20 @@ that follow the system only). Redefine a property outside layers to change it:
   --lu-destructive: light-dark(#dc2626, #f87171);
   --lu-destructive-foreground: light-dark(#fff, #000);
   --lu-radius: 0.375rem;
+}
+```
+
+The theme also paints the page: `:root` gets `background: var(--lu-background)` and
+`color: var(--lu-foreground)`, so in dark mode every component sits on `--lu-background` rather
+than the browser's own dark canvas, and the [contrast](#contrast) below holds for text on the page.
+An app that paints the page itself sets `background` and `color` on `:root` (or `html`) outside
+layers, which wins over the theme. Paint `:root` rather than only `body`: the browser fills the
+area outside `body` (overscroll, or below a short page) from `:root` once it has a background.
+
+```css
+:root {
+  background: #fafafa;
+  color: #18181b;
 }
 ```
 
@@ -168,7 +182,7 @@ Passing your own children to `Combobox.Trigger`, `Combobox.Clear`, `NavigationMe
 
 ### Contrast
 
-The theme meets WCAG 2.2 AA in light and dark, in every state:
+The theme's colours meet WCAG 2.2 AA's contrast minimums in light and dark, in every state:
 
 | Pair                                                       | Light  | Dark   | Needs |
 | ---------------------------------------------------------- | ------ | ------ | ----- |
@@ -287,7 +301,9 @@ same `lu.theme` layer. Use them directly on semantic elements with no component 
 ### Card
 
 Put `lu-card` on an `<article>`, `<section>` or `<div>` to get `--lu-card` surface styling with
-hairline dividers for `<header>`, body content and `<footer>`.
+hairline dividers for `<header>`, body content and `<footer role="none">`.
+Use `role="none"` on action rows in cards, dialogs, popovers and drawers so they keep the
+theme's footer layout without adding a page landmark. The buttons keep their roles and names.
 
 ```tsx check
 export function DeploymentCard() {
@@ -300,7 +316,7 @@ export function DeploymentCard() {
       <div>
         <p>All health checks are passing in three regions.</p>
       </div>
-      <footer>
+      <footer role="none">
         <button type="button" class="lu-button">
           Logs
         </button>
@@ -441,7 +457,7 @@ export function StandaloneLabel() {
 ### Table
 
 Put `lu-table` on a focusable scroll wrapper around `<table>` (or directly on `<table>`) for header,
-row, caption, footer, hover and selected-row (`data-state="selected"`) styles with horizontal
+row, caption, footer, hover and selected-row (`data-selected`) styles with horizontal
 overflow at narrow viewports. Set `data-align="center"` or `data-align="end"` on cells for logical
 alignment and tabular numbers.
 
@@ -461,7 +477,7 @@ export function InvoiceTable() {
           </tr>
         </thead>
         <tbody>
-          <tr data-state="selected">
+          <tr data-selected>
             <th scope="row">INV-001</th>
             <td>
               <span class="lu-badge">Paid</span>

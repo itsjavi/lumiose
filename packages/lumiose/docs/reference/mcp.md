@@ -58,7 +58,7 @@ exist. stdout carries the protocol; console output of app code goes to stderr an
 | --------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `docs_search`   | `query`, `limit?` (10)                                | `{ query, results: [{ topic, title, summary, score, snippet }] }`, best first; every term must occur in a page.                                                                                                                                                              |
 | `docs_get`      | `topic`                                               | The page as Markdown. A topic is a path (`concepts/signals`), a bare name (`signals`), a code (`LUM2001`) or `""` for the index. An exported name (`fetchJSON`) returns its reference section.                                                                               |
-| `ui_components` | `name?`                                               | With `@lumiose/ui` installed, `{ available: true, docs, components: [{ name, topic, summary, imports, parts, props, events, styling }], theme: { layers, properties } }`, or `{ component, theme }` for one `name`; `{ available: false, help }` without it.                 |
+| `ui_components` | `name?`                                               | With `@lumiose/ui` installed, `{ available: true, docs, components: [{ name, aliases, topic, summary }] }` or, for one `name`, `{ available: true, component, theme }`. Without it, `{ available: false, help }`.                                                            |
 | `check`         | `files?`, `project?`                                  | `lumiose check` as `{ ok, summary, diagnostics, notes? }`. With `files`, only their diagnostics, and `projectSummary` for the whole project.                                                                                                                                 |
 | `routes`        | none                                                  | `lumiose routes --format json`: `{ routesDir, defaultMode, i18n?, routes: [{ pattern, file, kind, mode, ssr?, prerender?, layouts, middleware, params, locales?, localesFrom? }], diagnostics, summary }`.                                                                   |
 | `components`    | `file?`                                               | `{ files: [{ file, components, islands, fileScope, hasStyles, errors }] }` for one file, or for every `.stsx`/`.tsx` file under `src/`.                                                                                                                                      |
@@ -83,15 +83,18 @@ exist. stdout carries the protocol; console output of app code goes to stderr an
   running: later calls see file changes like `lumiose dev` does. Pages return their HTML; endpoints
   their response body. Render errors return the dev error page, and their details are in
   `dev_logs`.
-- **`@lumiose/ui`**: when the project has it installed, its docs (which ship in its package and
-  match its own version) join the docs tools as `ui/` topics: `docs_get("ui")` is its index and
-  `docs_get("ui/dialog")`, or `docs_get("dialog")`, a component's page. `ui_components` reads every
-  component page, which share one template: `parts` (`{ name, renders }` from the Anatomy table),
-  `props` (`{ part, name, type, default, description }` from the API tables), `events` (the callback
-  props, such as `onOpenChange`, and the native `on:` events the API names, such as `on:close`) and
-  `styling` (the classes, data attributes, state selectors and custom properties the Styling section
-  names, such as `lu-dialog`, `dialog[open]` and `--lu-nested-dialogs`). `theme` lists the cascade
-  layers (`lu.core`, `lu.theme`) and the default theme's `--lu-` custom properties.
+- **`@lumiose/ui`** ships docs that match its installed version. Call `ui_components()` for an
+  index of export names, aliases, one-line summaries and docs topics. Then call
+  `ui_components({ name: "RadioGroup" })` for one component. The name can also be an alias
+  (`Radio` or `Radio Group`) or the page slug (`radio-group`). Case doesn't matter.
+  The entry includes imports, parts and what they render, the element type for inherited props,
+  and each part's own props with their types, requiredness, descriptions and documented defaults.
+  The catalog takes parts, props and callback signatures from the TypeScript exports.
+  The pages supply native events such as `on:close` and styling hooks such as `lu-dialog`,
+  `dialog[open]` and `--lu-nested-dialogs`. The theme lists cascade layers (`lu.core`, `lu.theme`)
+  and the default theme's `--lu-` custom properties. Older versions without a catalog use the
+  Markdown tables, which may omit props or requiredness. Read the index with `docs_get("ui")`
+  or a page with `docs_get("ui/dialog")` or `docs_get("dialog")`.
 - **`dev_logs`** returns `available: false` with an explanation until `render` started the dev
   server: the logs of a `lumiose dev` started in a terminal are not visible to the MCP server. Pass
   the last `id` you saw as `since` to read only newer entries; `level` is the minimum (`info`,
@@ -118,7 +121,7 @@ exist. stdout carries the protocol; console output of app code goes to stderr an
 ## Workflow for agents
 
 1. Look the feature up: `docs_search`, then `docs_get` (the docs match the installed version). For
-   UI, `ui_components` lists the `@lumiose/ui` components to use instead of hand-written widgets.
+   UI, call `ui_components()` to find a component, then `ui_components({ name: "Dialog" })` for its API.
 2. Make the change.
 3. `check` and fix every error; `docs_get` with a diagnostic's `docs` topic explains it.
 4. `render` the affected routes to see the HTML; `dev_logs` with `level: "warn"` shows problems.

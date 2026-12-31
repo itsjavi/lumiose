@@ -23,6 +23,7 @@ test.describe("without JavaScript", () => {
   test("renders initial sizes and ARIA attributes", async ({ page }) => {
     await page.goto("/splitter");
     const sep = handle(page, "Resize sidebar");
+    await expect(handle(page, "Resize Editor pane")).toHaveAttribute("aria-controls", "v-top");
     await expect(sep).toHaveAttribute("aria-orientation", "vertical");
     await expect(sep).toHaveAttribute("aria-controls", "h-sidebar");
     await expect(sep).toHaveAttribute("aria-valuenow", "32");
@@ -76,7 +77,7 @@ test.describe("Splitter", () => {
     await page.mouse.up();
     expect(await valueNow(sep)).toBeGreaterThan(before);
 
-    const vSep = handle(page, "Resize editor");
+    const vSep = handle(page, "Resize Editor pane");
     const vBefore = await valueNow(vSep);
     const vBox = (await vSep.boundingBox())!;
     await page.mouse.move(vBox.x + vBox.width / 2, vBox.y + vBox.height / 2);

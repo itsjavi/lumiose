@@ -184,6 +184,22 @@ describe("focus", () => {
     expect(document.activeElement).toBe(get("t"));
   });
 
+  it("returns focus to a closed popover's trigger instead of a hidden opener inside it (#5971)", () => {
+    const { dialog } = page(`
+      <button id="pop-trigger" type="button" popovertarget="menu-pop">Menu</button>
+      <div id="menu-pop" popover="manual">
+        <button id="inner-open" type="button" command="show-modal" commandfor="d">Delete</button>
+      </div>
+      <dialog id="d"><button id="c" type="button">Cancel</button></dialog>`);
+    // Simulate opening the dialog from a button inside a popover that then closes.
+    get("inner-open").focus();
+    toggle(dialog(), "beforetoggle", "open");
+    get("inner-open").blur();
+    // menu-pop is closed (matches(":popover-open") is false), so inner-open is hidden.
+    toggle(dialog(), "toggle", "closed");
+    expect(document.activeElement).toBe(get("pop-trigger"));
+  });
+
   it("keeps focus where the browser put it", () => {
     const { dialog } = page(`${DIALOG}<button id="o">Opener</button><button id="p">Other</button>`);
     get("o").focus();

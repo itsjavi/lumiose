@@ -75,7 +75,12 @@ describe("Steps client script", () => {
     const contents = [...host.querySelectorAll<HTMLElement>("[data-content]")];
     const done = host.querySelector<HTMLElement>("[data-completed-content]")!;
 
-    expect(prev.disabled).toBe(true);
+    expect(prev.disabled).toBe(false);
+    expect(prev.getAttribute("aria-disabled")).toBe("true");
+    let clicks = 0;
+    prev.addEventListener("click", () => clicks++);
+    prev.click();
+    expect(clicks).toBe(0);
     expect(prev.getAttribute("aria-label")).toBe("Previous");
     expect(next.disabled).toBe(false);
     expect(next.getAttribute("aria-label")).toBe("Next");
@@ -89,12 +94,14 @@ describe("Steps client script", () => {
     expect(host.step).toBe(2);
     expect(changes).toEqual([2]);
     expect(completedCount).toBe(0);
-    expect(triggers[0]!.getAttribute("data-state")).toBe("complete");
+    expect(host.querySelector("[data-state]")).toBeNull();
+    expect(triggers[0]!.hasAttribute("data-complete")).toBe(true);
+    expect(triggers[0]!.hasAttribute("data-current")).toBe(false);
     expect(triggers[0]!.querySelector("[data-sr-status]")!.textContent).toBe(", Completed");
     expect(triggers[0]!.querySelector<HTMLElement>("[data-sr-status]")!.hidden).toBe(false);
     // User children inside Trigger are never clobbered.
     expect(triggers[0]!.querySelector("[data-title]")!.textContent).toBe("Account");
-    expect(triggers[1]!.getAttribute("data-state")).toBe("complete");
+    expect(triggers[1]!.hasAttribute("data-complete")).toBe(true);
     expect(triggers[2]!.getAttribute("aria-current")).toBe("step");
     expect(contents[2]!.hidden).toBe(false);
     expect(prev.disabled).toBe(false);
@@ -107,7 +114,11 @@ describe("Steps client script", () => {
     expect(completedCount).toBe(1);
     expect(contents.every((c) => c.hidden)).toBe(true);
     expect(done.hidden).toBe(false);
-    expect(next.disabled).toBe(true);
+    expect(next.disabled).toBe(false);
+    expect(next.getAttribute("aria-disabled")).toBe("true");
+    next.addEventListener("click", () => clicks++);
+    next.click();
+    expect(clicks).toBe(0);
     expect(triggers[2]!.hasAttribute("aria-current")).toBe(false);
     expect(triggers[2]!.querySelector("[data-sr-status]")!.textContent).toBe(", Completed");
 
@@ -292,7 +303,7 @@ describe("Steps client script", () => {
     host.list!.append(li);
     await Promise.resolve();
     expect(host.count).toBe(3);
-    expect(li.getAttribute("data-state")).toBe("incomplete");
+    expect(li.hasAttribute("data-incomplete")).toBe(true);
     expect(li.querySelector("[data-indicator]")!.getAttribute("data-step")).toBe("3");
   });
 });

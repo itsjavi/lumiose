@@ -14,6 +14,15 @@
     max-inline-size: 100%;
     box-sizing: border-box;
   }
+  lu-steps:not(:defined)
+    button:is(
+      [data-trigger]:is([data-complete], [data-current], [data-incomplete]),
+      [data-prev],
+      [data-next]
+    ),
+  lu-steps:not(:defined)
+    [data-item]:has([data-trigger]:is([data-complete], [data-current], [data-incomplete]))
+    > [data-separator],
   lu-steps [hidden] {
     display: none !important;
   }

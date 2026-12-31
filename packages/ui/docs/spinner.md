@@ -25,9 +25,9 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 ### Spinner
 
-| Prop    | Type     | Default     |                                                                                                                          |
-| ------- | -------- | ----------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `label` | `string` | `"Loading"` | Accessible status text; resolved from `lang` when set (`"es"` → `"Cargando"`, …). Pass `""` beside visible loading text. |
+| Prop    | Type     | Default     |                                                                                                                                                      |
+| ------- | -------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label` | `string` | `"Loading"` | Uses the page's language by default. Override it with `lang` (`"es"` → `"Cargando"`) or supply your own text. Pass `""` beside visible loading text. |
 
 Every other `<span>` prop passes through: `class`, `style`, `id`, `lang`, `aria-*`, `data-*`.
 

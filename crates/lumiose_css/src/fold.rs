@@ -212,7 +212,11 @@ impl Folded {
     }
 
     fn token(&self) -> TokenOrValue<'static> {
-        let int_value = |number: f32| (number.fract() == 0.0).then_some(number as i32);
+        let int_value = |number: f32| {
+            let as_int = number as i32;
+            (number.is_finite() && number.fract() == 0.0 && f64::from(as_int) == f64::from(number))
+                .then_some(as_int)
+        };
         match self {
             Self::Number(number) => TokenOrValue::Token(Token::Number {
                 has_sign: *number < 0.0,
@@ -227,6 +231,55 @@ impl Folded {
             Self::Length(length) => TokenOrValue::Length(length.clone()),
             Self::Angle(angle) => TokenOrValue::Angle(angle.clone()),
             Self::Time(time) => TokenOrValue::Time(time.clone()),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn large_folded_percentage_does_not_saturate_int_value() {
+        let folded = Folded::Percentage(30_000_000.0);
+        match folded.token() {
+            TokenOrValue::Token(Token::Percentage {
+                unit_value,
+                int_value,
+                ..
+            }) => {
+                assert_eq!(unit_value, 30_000_000.0);
+                assert_eq!(int_value, None);
+            }
+            other => panic!("expected Percentage token, got {other:?}"),
+        }
+        let exact = Folded::Percentage(0.5);
+        match exact.token() {
+            TokenOrValue::Token(Token::Percentage { int_value, .. }) => {
+                assert_eq!(int_value, Some(50));
+            }
+            other => panic!("expected Percentage token, got {other:?}"),
+        }
+        // `2^31` (`2_147_483_648.0_f32`) rounds `i32::MAX as f32` back to itself; must stay None.
+        match Folded::Number(2_147_483_648.0).token() {
+            TokenOrValue::Token(Token::Number { int_value, .. }) => assert_eq!(int_value, None),
+            other => panic!("expected Number token, got {other:?}"),
+        }
+        match Folded::Percentage(21_474_836.0).token() {
+            TokenOrValue::Token(Token::Percentage { int_value, .. }) => assert_eq!(int_value, None),
+            other => panic!("expected Percentage token, got {other:?}"),
+        }
+        match Folded::Number(2_147_483_520.0).token() {
+            TokenOrValue::Token(Token::Number { int_value, .. }) => {
+                assert_eq!(int_value, Some(2_147_483_520));
+            }
+            other => panic!("expected Number token, got {other:?}"),
+        }
+        match Folded::Number(i32::MIN as f32).token() {
+            TokenOrValue::Token(Token::Number { int_value, .. }) => {
+                assert_eq!(int_value, Some(i32::MIN));
+            }
+            other => panic!("expected Number token, got {other:?}"),
         }
     }
 }

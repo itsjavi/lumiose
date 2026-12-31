@@ -1,0 +1,36 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+export function entries(form: Locator) {
+  return form.evaluate((node: HTMLFormElement) => [...new FormData(node).entries()]);
+}
+
+// Each case gets fresh server HTML. In the third case the test drives a real signal change
+// and checks its effect on the widget before using the keyboard again.
+export function composition(
+  title: string,
+  path: string,
+  check: (page: Page, state: "server" | "upgraded" | "updated") => Promise<void>,
+) {
+  test.describe(title, () => {
+    for (const state of ["server", "upgraded", "updated"] as const) {
+      test.describe(state, () => {
+        test.use({ javaScriptEnabled: state !== "server" });
+        test(path, async ({ page }) => {
+          const errors: string[] = [];
+          page.on("pageerror", (error) => errors.push(error.message));
+          page.on("console", (message) => {
+            if (
+              message.text().includes("LUM4006") ||
+              (state !== "server" && message.type() === "error")
+            )
+              errors.push(message.text());
+          });
+          await page.goto(path);
+          if (state !== "server") await expect(page.locator("[data-ready]")).toBeAttached();
+          await check(page, state);
+          expect(errors).toEqual([]);
+        });
+      });
+    }
+  });
+}

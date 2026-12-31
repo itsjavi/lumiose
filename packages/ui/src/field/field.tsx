@@ -7,6 +7,7 @@
 // island) sets the control's custom validity; when it is async, the latest edit's verdict wins and
 // a `validitychange` event on the control asks the script to show it.
 import {
+  computed,
   effect,
   isServer,
   onCleanup,
@@ -19,6 +20,7 @@ import {
 } from "lumiose";
 import {
   controlId,
+  targetId,
   errorId,
   FieldContext,
   nextIndex,
@@ -31,8 +33,9 @@ import {
 import fieldScript from "./field.script.ts?client";
 import { listenToForm, reportValidity } from "../form/native.ts";
 import { Input, type InputProps } from "../input/input.tsx";
-import { batched } from "../batched.ts";
+import { batched, chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -63,7 +66,7 @@ export type FieldErrorMatch = Exclude<keyof ValidityState, "valid">;
  * `Field.Root` renders `<lu-field>`, a block around the label, the control, the description and
  * the errors.
  */
-export type FieldRootProps = JSX.HTMLProps<HTMLElement> & {
+export type FieldRootProps = Without<JSX.HTMLProps<HTMLElement>, "id"> & {
   /**
    * The control's `name` (unless it has its own), and the key of the field's server errors in the
    * Form's `errors`.
@@ -98,13 +101,13 @@ export type FieldRootProps = JSX.HTMLProps<HTMLElement> & {
 };
 
 /** The `<label>` of the field's control. */
-export type FieldLabelProps = JSX.IntrinsicElements["label"];
+export type FieldLabelProps = Without<JSX.IntrinsicElements["label"], "id">;
 
 /** The field's `<input>`: `Input`, with every native prop. */
 export type FieldControlProps = InputProps;
 
 /** A `<p>` that describes the control; the control's `aria-describedby` names it. */
-export type FieldDescriptionProps = JSX.IntrinsicElements["p"];
+export type FieldDescriptionProps = Without<JSX.IntrinsicElements["p"], "id">;
 
 /**
  * Renders what `children` returns for the field's validity, again whenever it changes: an edit, a
@@ -121,7 +124,7 @@ export type FieldValidityProps = {
  * message (`<output for>` the control): a server error, or the browser's (or `validate`'s) message
  * for the problem. With children it shows them.
  */
-export type FieldErrorProps = JSX.HTMLProps<HTMLElement> & {
+export type FieldErrorProps = Without<JSX.HTMLProps<HTMLElement>, "id"> & {
   /**
    * When it shows: for any problem (left out), only for one `ValidityState` problem
    * (`"valueMissing"`, `"typeMismatch"`, …), or always (`true`).
@@ -207,6 +210,7 @@ function Root({
     disabled: () => disabled === true,
     invalid: () => invalid === true || messages().length > 0,
     messages,
+    control: signal<(() => string | undefined) | undefined>(undefined),
     descriptions: signal(0),
     rendered: new Map(),
     labels: signal(0),
@@ -246,8 +250,9 @@ function Root({
     return target;
   };
   const primaryControl = (): HTMLInputElement | null => {
-    const byId = document.getElementById(controlId(field)) as HTMLInputElement | null;
-    if (byId) return byId;
+    const target = field.control()?.();
+    const byId = target ? (document.getElementById(target) as HTMLInputElement | null) : null;
+    if (byId && fieldOf(byId) === host()) return byId;
     const root = host();
     if (!root?.isConnected) return null;
     const radios = [...root.querySelectorAll<HTMLInputElement>("input[type=radio]")].filter(
@@ -361,9 +366,11 @@ function Root({
     event.stopImmediatePropagation();
     reportValidity(event.currentTarget as HTMLFormElement);
   });
+  // Registering a RadioGroup on mount can find the same native radio twice.
+  const mountedControl = computed(primaryControl);
   effect(() => {
     if (!validate) return;
-    const element = primaryControl();
+    const element = mountedControl();
     if (element) untrack(() => run(element, 0, true));
   });
   // A form action's errors for this field, each time they arrive: the script shows them again
@@ -402,6 +409,13 @@ function Root({
     });
   });
 
+  // Evaluate the children once under the provider. A wrapper can already have joined
+  // a label into its HTML, so pass any remaining correction to the standalone script.
+  let content: JSX.Element;
+  const serverTarget = () => {
+    content = linkParts(field, children);
+    return field.links?.size ? (field.control()?.() ?? "") : undefined;
+  };
   return (
     <FieldContext value={field}>
       <lu-field
@@ -411,18 +425,19 @@ function Root({
           rest.ref?.(element);
         }}
         id={id}
+        data-field-target={isServer ? serverTarget() : undefined}
         validation-mode={validationMode ?? form?.validationMode()}
-        on:input={batched((event: Event) => {
+        on:input={chained(rest["on:input"], (event: Event) => {
           run(event.target, validationDebounceTime);
           snapshot(event.target);
         })}
-        on:change={batched((event: Event) => {
+        on:change={chained(rest["on:change"], (event: Event) => {
           run(event.target);
           snapshot(event.target);
         })}
-        on:focusout={batched((event: Event) => snapshot(event.target))}
+        on:focusout={chained(rest["on:focusout"], (event: Event) => snapshot(event.target))}
       >
-        {children}
+        {isServer ? content : children}
       </lu-field>
     </FieldContext>
   );
@@ -439,6 +454,33 @@ function useFieldPart(part: string): FieldContextValue {
   return field;
 }
 
+// Server siblings are rendered into an array before the template joins them. If a later
+// control changed the target, refresh just the earlier label/output shells by identity.
+// Children are memoized by the compiler. No HTML parsing, promises or extra island boundaries.
+function LinkedPart({ field, render }: { field: FieldContextValue; render: () => JSX.Element }) {
+  const part = render();
+  if (isServer && !field.control()) (field.links ??= new Map()).set(part, render);
+  return part;
+}
+
+function linkParts(field: FieldContextValue, children: JSX.Element): JSX.Element {
+  const links = field.links;
+  // An async control may still be pending. Keep the marker so the script can discover it.
+  if (!field.control()) return children;
+  if (!links || targetId(field) === controlId(field)) {
+    field.links = undefined;
+    return children;
+  }
+  const link = (part: JSX.Element): JSX.Element => {
+    if (Array.isArray(part)) return part.map(link);
+    const render = links.get(part);
+    if (!render) return part;
+    links.delete(part);
+    return render();
+  };
+  return link(children);
+}
+
 function Label({ children, ...rest }: FieldLabelProps) {
   const field = useFieldPart("Label");
   // Counted as Description is, for the group controls it names (TASK-439).
@@ -453,9 +495,14 @@ function Label({ children, ...rest }: FieldLabelProps) {
   if (isServer) register();
   else onMount(register);
   return (
-    <label {...rest} id={`${field.id}-label`} for={controlId(field)}>
-      {children}
-    </label>
+    <LinkedPart
+      field={field}
+      render={() => (
+        <label {...rest} id={`${field.id}-label`} for={targetId(field)}>
+          {children}
+        </label>
+      )}
+    />
   );
 }
 
@@ -496,18 +543,24 @@ function ErrorPart({ match, children, ...rest }: FieldErrorProps) {
   }`;
   const index = nextIndex(field, kind);
   const id = () => numbered(kind, index);
+  // An empty for is an empty list for a group. Its presence still identifies a message to the script.
   return (
-    // Not a live region: the control's description says it, without re-announcing each keystroke
-    // (TASK-439, M31).
-    <output
-      aria-live="off"
-      {...rest}
-      id={id()}
-      for={message() ? controlId(field) : undefined}
-      hidden={!visible()}
-    >
-      {message() ? field.messages().join(" ") : children}
-    </output>
+    <LinkedPart
+      field={field}
+      render={() => (
+        // Not a live region: the control's description says it, without re-announcing each keystroke
+        // (TASK-439, M31).
+        <output
+          aria-live="off"
+          {...rest}
+          id={id()}
+          for={message() ? (targetId(field) ?? "") : undefined}
+          hidden={!visible()}
+        >
+          {message() ? field.messages().join(" ") : children}
+        </output>
+      )}
+    />
   );
 }
 
@@ -520,8 +573,8 @@ function ErrorPart({ match, children, ...rest }: FieldErrorProps) {
  * @example
  * <Field.Root name="email">
  *   <Field.Label>Email</Field.Label>
- *   <Field.Control type="email" required />
  *   <Field.Description>We never share it.</Field.Description>
+ *   <Field.Control type="email" required />
  *   <Field.Error />
  * </Field.Root>
  */

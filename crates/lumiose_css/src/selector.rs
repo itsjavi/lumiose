@@ -538,6 +538,12 @@ impl<'a> Parser<'a> {
         let mut depth = 0usize;
         while let Some(byte) = self.peek() {
             match byte {
+                b'/' if self.peek_at(1) == Some(b'*') => {
+                    self.pos = match self.css[self.pos + 2..self.end].find("*/") {
+                        Some(offset) => self.pos + 2 + offset + 2,
+                        None => self.end,
+                    };
+                }
                 b'"' | b'\'' => self.pos = skip_string(self.css, self.pos).min(self.end),
                 b'\\' => self.escape(),
                 b'(' | b'[' => {
@@ -702,6 +708,21 @@ mod tests {
         let css = format!("{}.a{}", ":is(".repeat(n), ")".repeat(n));
         let (text, _) = rewrite_with(&css, false, Some("[t]"));
         assert!(text.ends_with("[t]"));
+    }
+
+    #[test]
+    fn skips_comments_inside_brackets_and_parens() {
+        let (text, messages) = rewrite_with(".a:not(/* ) */ .b)", false, Some("[t]"));
+        assert_eq!(text, ".a:not(/* ) */ .b)[t]");
+        assert!(messages.is_empty(), "{messages:?}");
+
+        let (text, messages) = rewrite_with("a[title=/* ] */foo]", false, Some("[t]"));
+        assert_eq!(text, "a[title=/* ] */foo][t]");
+        assert!(messages.is_empty(), "{messages:?}");
+
+        let (text, messages) = rewrite_with(":global(/* ) */ .b)", false, Some("[t]"));
+        assert_eq!(text, "/* ) */ .b");
+        assert!(messages.is_empty(), "{messages:?}");
     }
 
     #[test]

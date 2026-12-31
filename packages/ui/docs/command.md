@@ -33,19 +33,19 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 </Command.Root>
 ```
 
-| Part                  | Renders                                                                              |
-| --------------------- | ------------------------------------------------------------------------------------ |
-| `Root`                | `<lu-command>`: owns filtering, keyboard navigation, and optional popover state      |
-| `Trigger`             | `<button popovertarget aria-haspopup="dialog">`: opens `Popup` in popover mode       |
-| `Popup`               | `<div popover role="dialog" aria-modal="false">`: anchored floating command surface  |
-| `Input`               | `<input role="combobox" aria-autocomplete="list">`: filter field that keeps focus    |
-| `List`                | `<div role="listbox">`: scrollable container for groups, items, links and separators |
-| `Group`, `GroupLabel` | `<div role="group">` labelled by its `<div role="presentation">`; auto-hides empty   |
-| `Item`                | `<div role="option" data-value>`: action item activated via Enter or click           |
-| `LinkItem`            | `<a role="option" tabindex="-1">`: navigation link item (`value` defaults to `href`) |
-| `Separator`           | `<div role="presentation">`: decorative divider; collapses next to hidden groups     |
-| `Shortcut`            | `<span aria-hidden="true">`: trailing keyboard shortcut hint inside an item          |
-| `Empty`, `Status`     | `<div role="status">`: shown when nothing matches, or for async/result messages      |
+| Part                  | Renders                                                                             |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| `Root`                | `<lu-command>`: owns filtering, keyboard navigation, and optional popover state     |
+| `Trigger`             | `<button popovertarget aria-haspopup="dialog">`: opens `Popup` in popover mode      |
+| `Popup`               | `<div popover role="dialog" aria-modal="false">`: anchored floating command surface |
+| `Input`               | `<input role="combobox" aria-autocomplete="list">`: filter field that keeps focus   |
+| `List`                | `<div role="listbox">` or `<div role="grid">` with `VirtualGrid`                    |
+| `Group`, `GroupLabel` | `<div role="group">` labelled by its `<div role="presentation">`; auto-hides empty  |
+| `Item`                | `<div role="option" data-value>` or `role="gridcell"` in a grid                     |
+| `LinkItem`            | `<a role="option">` or `role="gridcell"` in a grid (`value` defaults to `href`)     |
+| `Separator`           | `<div role="presentation">`: decorative divider; collapses next to hidden groups    |
+| `Shortcut`            | `<span aria-hidden="true">`: trailing keyboard shortcut hint inside an item         |
+| `Empty`, `Status`     | `<div role="status">`: shown when nothing matches, or for async/result messages     |
 
 ## API
 
@@ -59,7 +59,7 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `bind:value`                        | `Signal<string>`                             |              | Stands in for `value` and `onValueChange`.                                                                           |
 | `open`, `onOpenChange`, `bind:open` | `boolean`, `(open: boolean) => void`         |              | Control and observe popover open state in `Trigger` + `Popup` mode.                                                  |
 | `filter`                            | `"contains" \| "startsWith" \| "none" \| fn` | `"contains"` | Built-in accent-insensitive matching, `"none"` for external search, or custom `(item, query) => boolean` in islands. |
-| `loop`                              | `boolean`                                    | `true`       | Wraps Arrow navigation from the last item back to the first and vice versa.                                          |
+| `loopFocus`                         | `boolean`                                    | `true`       | Wraps Arrow navigation from the last item back to the first and vice versa.                                          |
 | `disabled`                          | `boolean`                                    | `false`      | Disables filtering, selection, and opening the popover.                                                              |
 | `onSelect`                          | `(value: string) => void`                    |              | Called when any enabled `Item` or `LinkItem` is activated, with its `value`.                                         |
 
@@ -69,14 +69,14 @@ Takes `PlacementProps` (`side`, `align`, `sideOffset`, `alignOffset`). Defaults 
 
 ### Command.Item and Command.LinkItem
 
-| Prop            | Type                      | Default |                                                                                              |
-| --------------- | ------------------------- | ------- | -------------------------------------------------------------------------------------------- |
-| `value`         | `string`                  |         | Required on `Item`; optional on `LinkItem` (defaults to `href`). Passed to `onSelect`.       |
-| `label`         | `string`                  |         | Text matched when filtering, if different from the visible text (`Shortcut` is ignored).     |
-| `keywords`      | `readonly string[]`       |         | Additional search terms matched alongside `label` and `value`.                               |
-| `disabled`      | `boolean`                 | `false` | Sets `aria-disabled="true"`; arrows skip it and clicks/Enter do not activate it.             |
-| `closeOnSelect` | `boolean`                 | `true`  | Closes `Command.Popup` on activation in popover mode; modified link clicks always stay open. |
-| `onSelect`      | `(value: string) => void` |         | Called when this item is activated via Enter or click, with its `value`.                     |
+| Prop           | Type                      | Default |                                                                                              |
+| -------------- | ------------------------- | ------- | -------------------------------------------------------------------------------------------- |
+| `value`        | `string`                  |         | Required on `Item`; optional on `LinkItem` (defaults to `href`). Passed to `onSelect`.       |
+| `label`        | `string`                  |         | Text matched when filtering, if different from the visible text (`Shortcut` is ignored).     |
+| `keywords`     | `readonly string[]`       |         | Additional search terms matched alongside `label` and `value`.                               |
+| `disabled`     | `boolean`                 | `false` | Sets `aria-disabled="true"`; arrows skip it and clicks/Enter do not activate it.             |
+| `closeOnClick` | `boolean`                 | `true`  | Closes `Command.Popup` on activation in popover mode; modified link clicks always stay open. |
+| `onSelect`     | `(value: string) => void` |         | Called when this item is activated via Enter or click, with its `value`.                     |
 
 Calling `event.preventDefault()` on an `itemselect` event prevents closing the popover.
 
@@ -350,23 +350,25 @@ hidden.
 | Key                   | Does                                                                                                            |
 | --------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Typing                | Filters items by `label`, `value`, and `keywords`, hides empty groups, and highlights the first enabled match.  |
-| Arrow Down / Arrow Up | Moves highlight across enabled visible items (wraps when `loop` is `true`).                                     |
+| Arrow Down / Arrow Up | Moves highlight across enabled visible items (wraps when `loopFocus` is `true`).                                |
 | Home / End            | Moves highlight to the first or last enabled visible item.                                                      |
 | Page Down / Page Up   | With `VirtualList` or `VirtualGrid`, jumps by a page of rows.                                                   |
 | Arrow Left / Right    | With `VirtualGrid` (when input is empty, caret is at the edge, or `Alt` is held), moves between columns.        |
 | Enter                 | Activates the highlighted item or link (clicks it and runs `onSelect`).                                         |
 | Escape                | Popover mode: closes popup and returns focus to `Trigger`. Inline/Dialog: clears non-empty query, else bubbles. |
-| Tab                   | Popover mode: closes popup and moves focus onward.                                                              |
+| Tab                   | Leaves the list without stopping on links. Closes the popup in popover mode.                                    |
 
-Focus stays in `Command.Input` while `aria-activedescendant` tracks the highlighted option. In
-inline mode, leaving the input clears the highlight so focus is never falsely indicated.
+`Command.Trigger` opens a dialog. Inside it, or in inline mode, `Command.Input` controls the
+list. Its `aria-haspopup` matches the list role, `listbox` by default or `grid` with
+[Virtual Grid](virtual-grid.md). Focus stays in the input while `aria-activedescendant` tracks
+the highlighted option or grid cell. Leaving the inline input clears the highlight.
 
 ## Without JavaScript
 
 In popover mode, `Command.Trigger` opens `Command.Popup` through native `popovertarget` and
-`popover="auto"`. In all modes, `Command.LinkItem` renders a real `<a href>` link that navigates
-without JavaScript. Filtering, keyboard highlight navigation, custom `filter` predicates, and
-`onSelect` run through `<lu-command>`'s client script.
+`popover="auto"`. Tab reaches each enabled `Command.LinkItem`. Enter or a click follows its link.
+Disabling the link or its `Command.Root` removes the `href`, so neither can navigate.
+Filtering, arrow navigation, custom `filter` predicates and `onSelect` need JavaScript.
 
 ## Browser support
 

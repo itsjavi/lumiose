@@ -1,0 +1,226 @@
+// Island (client:idle): the "On this page" navigation of a /ui component page (TASK-672,
+// decision-97): the page's live examples, then its sections. From $bp.xl it is a rail beside the
+// article that stays in view (the article's grid places it); below, a closed disclosure after the
+// page's head. Without JavaScript the links and the disclosure work as they are; the island marks
+// the example and the section being read (`aria-current="location"`), keeps the marked link in the
+// rail's view when the rail scrolls, and closes the disclosure when one of its links is followed.
+import { bp, color, label, layout, space, text, weight } from "@lumiose/site-kit/tokens";
+import { onMount, signal } from "lumiose";
+
+export interface OnThisPageLink {
+  /** The target's id, without `#`. */
+  id: string;
+  label: string;
+}
+
+/**
+ * How far below the viewport's top a target counts as reached: where an anchor stops (the page's
+ * scroll padding and a heading's scroll margin, about 152 px), and a line more.
+ */
+const REACHED = 176;
+
+export function OnThisPage(props: { examples: OnThisPageLink[]; sections: OnThisPageLink[] }) {
+  const example = signal<string | undefined>(undefined);
+  const section = signal<string | undefined>(undefined);
+  let root: HTMLElement | undefined;
+
+  onMount(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      // The last section whose heading has passed the reading line, and the example that the
+      // reading line crosses.
+      // At the end of the page the last headings cannot reach the line: the last one in view counts.
+      const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      const line = end ? innerHeight : REACHED;
+      let reached: string | undefined;
+      for (const link of props.sections) {
+        const heading = document.getElementById(link.id);
+        if (heading !== null && heading.getBoundingClientRect().top <= line) reached = link.id;
+      }
+      let reading: string | undefined;
+      for (const link of props.examples) {
+        const box = document.getElementById(link.id)?.getBoundingClientRect();
+        if (box !== undefined && box.top <= REACHED && box.bottom > REACHED) reading = link.id;
+      }
+      section.set(reached);
+      example.set(reading);
+      // The rail scrolls on its own when the list is taller than the viewport: keep the marked
+      // section in view, without smooth scrolling.
+      const list = root?.querySelector<HTMLElement>(".links");
+      const current = root?.querySelector<HTMLElement>('a[aria-current="location"]');
+      if (list != null && current != null && list.scrollHeight > list.clientHeight) {
+        const top = current.offsetTop - list.offsetTop;
+        if (top < list.scrollTop || top + current.offsetHeight > list.scrollTop + list.clientHeight) {
+          list.scrollTop = top - list.clientHeight / 3;
+        }
+      }
+    };
+    const onScroll = () => {
+      if (frame === 0) frame = requestAnimationFrame(update);
+    };
+    // A followed link closes the disclosure on a narrow screen; the rail's is always open.
+    const onClick = (event: MouseEvent) => {
+      if ((event.target as Element).closest?.("a") == null) return;
+      root?.querySelector("details")?.removeAttribute("open");
+    };
+    update();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll, { passive: true });
+    root?.addEventListener("click", onClick);
+    return () => {
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll);
+      root?.removeEventListener("click", onClick);
+      cancelAnimationFrame(frame);
+    };
+  });
+
+  // A group's heading names it (`aria-labelledby`), and is hidden on its own, so it is read once.
+  const links = (items: OnThisPageLink[], current: () => string | undefined) => (
+    <ol role="list">
+      {items.map((link) => (
+        <li>
+          <a
+            href={`#${link.id}`}
+            aria-current={current() === link.id ? "location" : undefined}
+          >
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
+
+  return (
+    <nav class="toc" aria-label="On this page" ref={(element) => (root = element)}>
+      <details>
+        <summary>On this page</summary>
+        <div class="links">
+          <p class="title" aria-hidden="true">
+            On this page
+          </p>
+          {props.examples.length > 0 && (
+            <div class="group">
+              <p class="heading" id="toc-examples" aria-hidden="true">
+                Examples
+              </p>
+              <div role="group" aria-labelledby="toc-examples">
+                {links(props.examples, example)}
+              </div>
+            </div>
+          )}
+          {props.sections.length > 0 && (
+            <div class="group">
+              <p class="heading" id="toc-sections" aria-hidden="true">
+                Sections
+              </p>
+              <div role="group" aria-labelledby="toc-sections">
+                {links(props.sections, section)}
+              </div>
+            </div>
+          )}
+        </div>
+      </details>
+    </nav>
+  );
+}
+
+<style>
+  .toc {
+    min-inline-size: 0;
+  }
+  summary,
+  .title,
+  .heading {
+    color: $color.muted;
+    font-family: $label.font;
+    font-size: $label.size;
+    font-weight: $weight.regular;
+    letter-spacing: $label.tracking;
+    line-height: 1.2;
+    text-transform: $label.transform;
+  }
+
+  /* Narrow screens: a closed disclosure between hairlines, its groups in columns when they fit. */
+  details {
+    border-block-end: 1px solid $color.border;
+  }
+  summary {
+    padding-block: $space.sm;
+    color: $color.text;
+    cursor: pointer;
+  }
+  .title {
+    display: none;
+  }
+  .links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: $space.md $space.lg;
+    padding-block-end: $space.md;
+  }
+  .heading {
+    margin-block-end: $space.xs;
+  }
+  /* Every link at least 24 px tall (WCAG 2.5.8). A rule in the track before the links marks the
+     one being read, with the text colour: not colour alone. */
+  ol {
+    border-inline-start: 1px solid $color.border;
+  }
+  a {
+    display: block;
+    margin-inline-start: -1px;
+    padding-block: 0.25rem;
+    padding-inline-start: $space.sm;
+    border-inline-start: 2px solid transparent;
+    color: $color.muted;
+    font-size: $text.sm;
+    line-height: 1.4;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  a:hover {
+    color: $color.text;
+  }
+  a[aria-current="location"] {
+    border-inline-start-color: $color.text;
+    color: $color.text;
+    font-weight: $weight.semibold;
+  }
+  a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* Wide screens: a rail that stays in view below the header and scrolls on its own when the page
+     has many sections. The disclosure is always open there, without its summary. */
+  @media (width >= $bp.xl) {
+    .toc {
+      position: sticky;
+      inset-block-start: calc($layout.header + $space.lg);
+    }
+    details {
+      border: 0;
+    }
+    summary {
+      display: none;
+    }
+    details::details-content {
+      content-visibility: visible;
+    }
+    .links {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: $space.lg;
+      max-block-size: calc(100dvh - $layout.header - $space.lg * 2);
+      padding-block-end: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+    .title {
+      display: block;
+      color: $color.text;
+    }
+  }
+</style>

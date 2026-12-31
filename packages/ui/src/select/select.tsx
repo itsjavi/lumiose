@@ -16,10 +16,11 @@
 // select.script.ts removes the attribute from a customizable select's items as it takes focus.
 import { createContext, effect, ref, signal, untrack, useContext, type Signal } from "lumiose";
 import selectScript from "./select.script.ts?client";
-import { fieldProps, useField, useFormValues } from "../field/context.ts";
+import { useFieldProps, useField, useFormValues } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -67,13 +68,13 @@ export interface SelectRootProps extends Omit<
  * else (an icon). It must be the select's first child. Browsers without customizable select show
  * their own control instead.
  */
-export type SelectTriggerProps = Omit<JSX.IntrinsicElements["button"], "type">;
+export type SelectTriggerProps = Without<JSX.IntrinsicElements["button"], "type">;
 
 /** `<selectedcontent>`: a copy of the selected option's content, inside the `Trigger`. */
-export type SelectValueProps = Omit<JSX.IntrinsicElements["selectedcontent"], "children">;
+export type SelectValueProps = Without<JSX.IntrinsicElements["selectedcontent"], "children">;
 
 /** An `<option>`. */
-export type SelectItemProps = Omit<JSX.IntrinsicElements["option"], "value" | "selected"> & {
+export type SelectItemProps = Without<JSX.IntrinsicElements["option"], "value" | "selected"> & {
   /** The value the select takes, and submits, when the option is selected. */
   value: string;
   /**
@@ -123,16 +124,17 @@ function Root({ value, defaultValue, onValueChange, children, ...rest }: SelectR
   if (onValueChange) onFormReset(select, () => select()!.value, onValueChange);
   // Inside a Field: the field's id, name and ARIA references (TASK-365).
   const field = useField();
+  const fieldProps = useFieldProps(field, rest);
   return (
     <SelectContext value={context}>
       <select
         {...rest}
-        {...fieldProps(field, rest)}
+        {...fieldProps()}
         ref={(element: HTMLSelectElement) => {
           select(element);
           rest.ref?.(element);
         }}
-        on:change={batched((event: Event) =>
+        on:change={chained(rest["on:change"], (event: Event) =>
           onValueChange?.((event.currentTarget as HTMLSelectElement).value),
         )}
       >

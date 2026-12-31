@@ -41,23 +41,22 @@ function uiSection(): string {
 
 This project uses \`@lumiose/ui\`: accessible, unstyled components on native elements (\`<dialog>\`,
 popovers, invoker commands), server-rendered without hydration. Use them instead of hand-rolling
-dialogs, drawers, menus, context menus, popovers, tabs, accordions or toasts, and follow the
+forms and fields, dialogs, menus, popovers, tabs, sliders, toasts or lists, and follow the
 \`lumiose-ui\` skill.
 
 - Its docs match the installed version: \`node_modules/@lumiose/ui/docs/llms.txt\` lists one page
-  per component (anatomy, API, example, styling, keyboard). \`npx lumiose docs ui\` and
-  \`npx lumiose docs dialog\` print them; the MCP server's \`ui_components\` tool lists every
-  component's parts, props, events and styling hooks.
+  per component. \`npx lumiose docs ui\` and \`npx lumiose docs ui/dialog\` print them; the MCP
+  server's \`ui_components\` tool returns an index, then one component's parts and props by name.
 - Compose the documented parts (\`Dialog.Root\` > \`Dialog.Trigger\`, \`Dialog.Popup\` >
-  \`Dialog.Title\`); each part takes the props of the element it renders (\`class\`, \`aria-*\`,
-  events). Keep state in a signal with \`bind:open={open}\`, or \`open\` plus \`onOpenChange\`.
-- Unstyled: \`@lumiose/ui/styles.css\` (layer \`lu.core\`) and the optional
-  \`@lumiose/ui/themes/default.css\` (layer \`lu.theme\`, \`--lu-\` custom properties). Style parts
-  through \`class\` and native or ARIA state (\`dialog[open]\`, \`[aria-expanded="true"]\`,
-  \`[data-highlighted]\`); unlayered CSS wins over both layers.
+  \`Dialog.Title\`); each part takes the props of the element it renders. A \`Root\` and its parts
+  render on the same side of an island boundary: never pass parts to an island as children.
+- What works without an island differs per component: read its page's "Without JavaScript".
+- CSS: \`import "@lumiose/ui/styles.css"\` once in the root layout (layer \`lu.core\`), plus the
+  optional \`@lumiose/ui/themes/default.css\` (layer \`lu.theme\`, \`--lu-\` custom properties)
+  whose \`lu-\` classes go on the parts \`ui/theming\` names. Unlayered CSS wins over both.
 - Keep them accessible: every dialog has a \`Dialog.Title\` (or an \`aria-label\` on its \`Popup\`),
-  icon-only triggers get an \`aria-label\`, focus stays visible, and the roles, ids and ARIA
-  wiring the parts set are left alone.
+  icon-only triggers get an \`aria-label\`, focus stays visible, and the roles and ARIA wiring the
+  parts set are left alone.
 `;
 }
 
@@ -205,7 +204,7 @@ Follow the Lumiose section of \`AGENTS.md\`. This skill is the workflow.
 export function uiSkillFile(): string {
   return `---
 name: lumiose-ui
-description: Build UI with @lumiose/ui in a Lumiose app (Dialog and the other accessible, unstyled components on native elements): composing parts, bind: and events, styling with classes, state selectors, the lu.core and lu.theme layers and --lu- variables, and the accessibility rules. Use for any dialog, drawer, popover, tooltip, menu, context menu, tabs, select, combobox, accordion, collapsible or toast, and when styling @lumiose/ui parts.
+description: Build UI with @lumiose/ui in a Lumiose app (accessible, unstyled components on native elements). Use for any form, field, input, checkbox, radio, switch, select, combobox, slider, dialog, drawer, popover, tooltip, menu, tabs, accordion, toolbar, steps, toast, pagination, virtual list or other @lumiose/ui component; for its CSS setup, default theme and lu- classes (card, badge, table, skeleton); and for errors like "Menu parts must be inside <Menu.Root>".
 ---
 
 # @lumiose/ui
@@ -215,28 +214,65 @@ Follow the UI part of the Lumiose section of \`AGENTS.md\`. This skill is the wo
 ## 1. Find the component
 
 - Index: \`node_modules/@lumiose/ui/docs/llms.txt\` (the docs of the installed version). Each
-  component page has the same sections: Anatomy, API, Example, Styling, Keyboard and focus,
-  Without JavaScript, Browser support, Related.
-- Or \`npx lumiose docs ui\` (the overview and the component list) and \`npx lumiose docs dialog\`.
-- Or, with the Lumiose MCP server, \`ui_components\` (every component's parts, props, events and
-  styling hooks) and \`docs_get("ui/dialog")\`.
+  component page has Anatomy, API, Example, Styling, Keyboard and focus, and Without JavaScript.
+- Or \`npx lumiose docs ui\` (the overview and the component list) and
+  \`npx lumiose docs ui/<page>\` (\`ui/dialog\`, \`ui/theming\`).
+- Or, with the Lumiose MCP server: \`ui_components\` without a name returns an index (export name,
+  aliases, summary, docs topic); call it again with a name (\`RadioGroup\`, an alias or the page
+  slug) for that component's parts, props, events and styling hooks. \`docs_get("ui/<page>")\`
+  reads a page.
 - Prefer a component over hand-written markup and scripts: it brings the keyboard contract, focus
   handling and ARIA wiring.
 
-## 2. Compose the parts
+## 2. Set up the CSS once
 
-- Import from \`@lumiose/ui\` or the component's entry (\`@lumiose/ui/dialog\`), and use the parts
-  in the nesting the Anatomy shows: \`Dialog.Root\` holds the state, \`Dialog.Trigger\` and
-  \`Dialog.Popup\` go inside it, \`Dialog.Title\`, \`Dialog.Description\` and \`Dialog.Close\` inside
-  the popup.
+In the root layout (\`src/routes/layout.stsx\`):
+
+\`\`\`ts
+import "@lumiose/ui/styles.css"; // what every component needs to work (layer lu.core)
+import "@lumiose/ui/themes/default.css"; // optional: the default theme (layer lu.theme)
+\`\`\`
+
+Don't add per-component CSS imports by guessing: not every component has one (there is no
+\`switch.css\`), and \`styles.css\` already holds them all.
+
+If \`lumiose check\` warns with \`LUM3022\`, check the root layout import. The theme alone
+leaves out the rules that position popups and hide panels.
+
+## 3. Compose the parts
+
+- Import from \`@lumiose/ui\` and nest the parts as the Anatomy shows: \`Dialog.Root\` >
+  \`Dialog.Trigger\`, \`Dialog.Popup\` > \`Dialog.Title\`, \`Dialog.Close\`.
 - Every part takes the props of the element it renders (\`class\`, \`style\`, \`aria-*\`, \`data-*\`,
-  events, \`ref\`) and passes them through. The ids and commands that connect the parts are
-  theirs: do not set \`id\`, \`command\` or \`commandfor\` on them.
-- In a server-rendered page the components work without an island: native elements, and a small
-  client script the page loads by itself. Controlled state (\`open\`, \`onOpenChange\`, \`bind:\`)
-  needs the component to run in the browser, inside an island (\`client:load\`).
+  events, \`ref\`) and passes them through.
+- The parts connect themselves with generated ids (\`for\`, \`aria-controls\`, \`commandfor\`).
+  Never set \`command\` or \`commandfor\` on them. Your \`id\` is kept only on the parts that the
+  README's Ids section lists (\`npx lumiose docs ui\`), such as a Field's control (its Label and
+  Error follow it), a tab or a dialog's Title. Popups and panels keep their
+  generated ids.
 
-## 3. State and events
+## 4. Islands
+
+- On a server page, many components work without an island: native elements, and a small script
+  the page loads by itself. Not all of them: each page's "Without JavaScript" section says what
+  needs an island, such as a Toggle outside a Toggle Group, Pagination without \`href\`, Field's
+  \`validate\`, Form's \`onSubmit\` and the virtual components. Controlled state (\`bind:\`,
+  \`open\` with \`onOpenChange\`) runs in an island too.
+- A \`Root\` and its parts render on the same side of an island boundary. Parts passed to an island
+  as children or a JSX prop render in the page, outside the \`Root\` the island renders, and throw
+  "Menu parts must be inside <Menu.Root>":
+
+\`\`\`tsx
+// Fails: ActionsMenu renders Menu.Root in the island; the items render in the page.
+<ActionsMenu client:load>
+  <Menu.Item>Rename</Menu.Item>
+</ActionsMenu>
+
+// Works: pass data, and render the Root and its parts inside the island.
+<ActionsMenu client:load items={["Rename", "Delete"]} />
+\`\`\`
+
+## 5. State and events
 
 - A component's state is a prop and a callback: \`open\` with \`onOpenChange\`, \`value\` with
   \`onValueChange\`, \`checked\` with \`onCheckedChange\`. Leave both out and the element keeps its
@@ -246,27 +282,40 @@ Follow the UI part of the Lumiose section of \`AGENTS.md\`. This skill is the wo
 - Native events of the rendered element use \`on:\` (\`on:close\` on \`Dialog.Popup\`); custom
   elements report changes with lowercase DOM events (\`openchange\`, \`change\`).
 
-## 4. Style
+## 6. Forms
 
-- The package is unstyled. \`@lumiose/ui/styles.css\` (or a component's own, such as
-  \`@lumiose/ui/dialog.css\`) holds only what the components need to work, in the \`lu.core\` layer.
-  Import it once, in the root layout.
-- \`@lumiose/ui/themes/default.css\` is the optional default theme, in the \`lu.theme\` layer: put
-  its classes on the parts (\`lu-button\`, \`lu-dialog\`, …, listed in each page's Styling section)
-  and change its colours and radius through its \`--lu-\` custom properties (shadcn/ui's names:
-  \`--lu-primary\`, \`--lu-background\`, \`--lu-radius\`, …). It follows light and dark.
-- Your own CSS is unlayered, so it wins over both layers without specificity tricks. If the app
-  orders its layers, put \`lu\` first: \`@layer lu, base, components;\`.
-- Style state through native and ARIA selectors, not extra classes: \`dialog[open]\`, \`:modal\`,
-  \`::backdrop\`, \`:popover-open\`, \`[aria-expanded="true"]\`, \`[aria-checked="true"]\`,
-  \`[aria-selected="true"]\`, and \`[data-highlighted]\` on the active item of a list.
-- Animate opening and closing with \`@starting-style\` and \`allow-discrete\` transitions of
-  \`display\` and \`overlay\`, inside \`@media (prefers-reduced-motion: no-preference)\`, as the
-  Styling sections show.
+- \`Field.Root name="email"\` holds \`Field.Label\`, the control (\`Field.Control\`, or a Checkbox,
+  Select, Radio Group, …), \`Field.Description\` and \`Field.Error\`, wired by the field. Its
+  \`name\` is the control's name and the key of its server errors.
+- Validation is the browser's: put \`required\`, \`type\` and \`pattern\` on the control, and give
+  each problem a message with \`<Field.Error match="valueMissing">\`.
+- After a failed form action, \`fail(400, { errors, values })\`, pass both to the \`Form\`
+  (\`errors={failed?.errors} values={failed?.values}\`): each field shows its error and the controls
+  are filled in again by name. Passwords, files, hidden inputs, OTP Fields and disabled controls
+  are never filled; never send a password back in \`values\`. Pages: \`ui/field\`, \`ui/form\`.
 
-## 5. Keep it accessible
+## 7. Style
 
-@lumiose/ui targets WCAG 2.2 AA when its components are used as documented. Keep it that way:
+- The default theme styles \`lu-\` classes that you put on the parts. Which part takes a class
+  differs per component (the Root for Tabs, Select and Field; the Popup for Dialog, Popover and
+  Menu; each \`Radio.Root\` and \`Toast.Root\`), and a class on the wrong part does nothing. Read
+  the class table in \`ui/theming\`, with its variants (\`data-variant="primary"\`).
+- Some patterns have no component, only a class on plain HTML: \`lu-card\`, \`lu-badge\`,
+  \`lu-kbd\`, \`lu-button-group\`, \`lu-label\`, \`lu-table\`, \`lu-skeleton\` (\`ui/theming\`,
+  Structural classes). Table and Skeleton need the ARIA shown there.
+- Change colours and radius through the \`--lu-\` custom properties (shadcn/ui's names:
+  \`--lu-primary\`, \`--lu-background\`, \`--lu-radius\`, …). Your own CSS is unlayered, so it wins
+  over both layers; if the app orders its layers, put \`lu\` first: \`@layer lu, base, components;\`.
+- Style state through native and ARIA selectors, not extra classes: \`dialog[open]\`,
+  \`:popover-open\`, \`[aria-expanded="true"]\`, \`[aria-selected="true"]\`, and
+  \`[data-highlighted]\` on the active item of a list. Each page's Styling section lists its hooks
+  and how to animate it.
+
+## 8. Keep it accessible
+
+@lumiose/ui targets WCAG 2.2 AA when its components are used as documented. It is tested with axe
+and the keyboard in Chromium, and in Playwright's Firefox and WebKit, not yet with screen readers;
+\`ui/accessibility\` lists what is tested and the known gaps. Your part:
 
 - A dialog needs a name: a \`Dialog.Title\`, or an \`aria-label\` on \`Dialog.Popup\`. Use
   \`role="alertdialog"\` on \`Dialog.Root\` for a confirmation that needs an answer.
@@ -279,11 +328,11 @@ Follow the UI part of the Lumiose section of \`AGENTS.md\`. This skill is the wo
 - Keep a visible focus style (\`:focus-visible\`) and, when changing theme colours, a contrast of
   4.5:1 for text and 3:1 for borders and focus rings.
 
-## 6. Verify
+## 9. Verify
 
 1. \`npx lumiose check --format json\`: the parts' props are typed; fix every error.
-2. Try it without JavaScript where the page is server-rendered: triggers and close buttons still
-   work, as the component's "Without JavaScript" section says.
+2. Try it without JavaScript where the page is server-rendered: it should behave as the
+   component's "Without JavaScript" section says.
 3. Use the keyboard: the keys in the component's "Keyboard and focus" table.
 `;
 }

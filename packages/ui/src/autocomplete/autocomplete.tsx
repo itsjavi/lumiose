@@ -4,7 +4,8 @@
 // Root renders the same `<lu-combobox>` with `free` (combobox.script.ts), and the other parts are
 // Combobox's, reading this Root's context. The `value` prop drives the input's text when it
 // changes; the input's `input` events report back through `onValueChange`.
-import { effect, ref, signal, untrack, useId } from "lumiose";
+import { effect, isServer, ref, signal, untrack, useId } from "lumiose";
+import { createPickerList } from "../virtualizer/option-list-context.ts";
 import {
   Combobox,
   type ComboboxClearProps,
@@ -22,9 +23,9 @@ import {
 import type { ComboboxElement, ComboboxOpenChangeDetail } from "../combobox/combobox.script.ts";
 import comboboxScript from "../combobox/combobox.script.ts?client";
 import { ComboboxContext, type ComboboxContextValue } from "../combobox/context.ts";
-import { controlId, useField, useFormValues } from "../field/context.ts";
+import { useInputId, useField, useFormValues } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 
 /**
  * How the suggestions complete the text, as in Base UI: `"list"` filters them by the text,
@@ -49,7 +50,7 @@ type ElementProps = {
  */
 export interface AutocompleteRootProps extends Omit<
   ElementProps,
-  "children" | "onChange" | "onInput"
+  "id" | "children" | "onChange" | "onInput"
 > {
   /** Puts this text in the input when it changes. Pair it with `onValueChange`. */
   value?: string;
@@ -142,7 +143,8 @@ function Root({
   );
   const context: ComboboxContextValue = {
     id,
-    inputId: field ? controlId(field) : `${id}-input`,
+    list: untrack(createPickerList),
+    inputId: useInputId(field, undefined, id),
     selected: () => [],
     multiple: () => false,
     disabled: () => disabled === true || field?.disabled() === true,
@@ -160,8 +162,13 @@ function Root({
   // The props drive the input and the popup when they change; the events report back.
   effect(() => {
     const next = value;
-    const input = host()?.input;
-    if (next !== undefined && input && input.value !== next) input.value = next;
+    const element = host();
+    if (next === undefined || !element) return;
+    if (element.isConnected && "value" in element) {
+      if (element.value !== next) element.value = next;
+    } else if (element.input && element.input.value !== next) {
+      element.input.value = next;
+    }
   });
   effect(() => {
     const element = host();
@@ -194,15 +201,16 @@ function Root({
         submit-on-item-click={submitOnItemClick}
         limit={limit}
         disabled={context.disabled()}
-        on:input={batched((event: Event) => {
+        on:input={chained(rest["on:input"], (event: Event) => {
           const input = host()?.input;
           if (input && event.target === input) onValueChange?.(input.value);
         })}
-        on:openchange={batched((event: CustomEvent<ComboboxOpenChangeDetail>) =>
-          onOpenChange?.(event.detail.open),
+        on:openchange={chained(
+          rest["on:openchange"],
+          (event: CustomEvent<ComboboxOpenChangeDetail>) => onOpenChange?.(event.detail.open),
         )}
       >
-        {children}
+        {isServer ? context.list.content(children) : children}
       </lu-combobox>
     </ComboboxContext>
   );

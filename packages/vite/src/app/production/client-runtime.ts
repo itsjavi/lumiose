@@ -103,7 +103,8 @@ export function clientRuntime(state: BuildState): Plugin {
     },
 
     transform: {
-      filter: { id: new RegExp(`^${escape(LUMIOSE_SRC)}.*\\.ts$`) },
+      // Workspace sources are TypeScript, published runtime files are JavaScript.
+      filter: { id: new RegExp(`^${escape(LUMIOSE_SRC)}.*\\.[jt]s$`) },
       async handler(code, id) {
         if (this.environment.name !== "client") return;
         if (isLoader(id)) {

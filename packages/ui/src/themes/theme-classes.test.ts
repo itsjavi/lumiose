@@ -52,7 +52,8 @@ describe("theme-only CSS classes (TASK-628)", () => {
     expect(section).toContain("font-variant-numeric: tabular-nums;");
     expect(section).toContain(":where(caption)");
     expect(section).toContain(":where(tbody tr:hover)");
-    expect(section).toContain('data-state="selected"');
+    expect(section).toContain("[data-selected]");
+    expect(section).not.toContain('data-state="selected"');
   });
 
   it("gates skeleton animation on prefers-reduced-motion: no-preference and covers forced-colors", () => {

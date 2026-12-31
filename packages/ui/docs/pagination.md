@@ -52,6 +52,9 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `aria-label`      | `string` | `"Pagination"` | Accessible name of the `<nav>` landmark; omitted when `aria-labelledby` is passed. |
 | `aria-labelledby` | `string` |                | ID of a visible heading that names the landmark instead of `aria-label`.           |
 
+The landmark and both controls use the page's language by default. Set `lang` on
+`Pagination.Root` to choose another language.
+
 ### Pagination.Link
 
 | Prop       | Type      | Default |                                                                                                                 |
@@ -65,8 +68,9 @@ through.
 
 ### Pagination.Previous and Pagination.Next
 
-Accept every `Pagination.Link` prop except `active`. Without children they render `"Previous"` and
-`"Next"`; pass children to localise or customise the label. Enabled anchor links automatically set
+Both accept every `Pagination.Link` prop except `active`. Empty controls use the translated
+labels (`"Previous"` and `"Next"` in English). Set `lang` on either control or pass children
+for your own wording. Enabled anchor links automatically set
 `rel="prev"` and `rel="next"` unless you pass your own `rel`.
 
 ### The other parts

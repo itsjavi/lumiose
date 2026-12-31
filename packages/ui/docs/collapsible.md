@@ -1,6 +1,6 @@
 # Collapsible
 
-> A panel that its trigger shows and hides: a native `<details>` whose `<summary>` is the trigger, so it works in server HTML with no JavaScript, keeps the browser's keyboard handling, and opens when find-in-page or a link lands inside it. A 0.9 kB script adds Base UI's animation hooks. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
+> A panel that its trigger shows and hides: a native `<details>` whose `<summary>` is the trigger, so it works in server HTML with no JavaScript, keeps the browser's keyboard handling, and opens when find-in-page or a link lands inside it. A 0.96 kB script adds Base UI's animation hooks. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
 
 ```ts
 import { Collapsible } from "@lumiose/ui"; // or "@lumiose/ui/collapsible"
@@ -134,6 +134,10 @@ A panel rendered open does not animate. `@lumiose/ui/collapsible.css` holds one 
 The trigger is a `<summary>`, so the browser handles its keys and its focus. A disabled trigger is
 out of the tab order.
 
+On submit, [Field](field.md) opens a closed panel that contains the first invalid
+control before focusing it. This updates `bind:open`. Without JavaScript, keep required
+controls visible so users can find the error.
+
 ## Without JavaScript, and the client script
 
 Opening and closing, the exclusive group of a `name`, and find-in-page are HTML features: a
@@ -141,7 +145,7 @@ Collapsible in a server-rendered page works before any script loads, and with no
 trigger ignores the pointer through CSS. `open`, `onOpenChange` and `bind:open` need the component
 to run in an island.
 
-A page that renders a `Collapsible` loads 0.9 kB (brotli) of modules once (its script, and the
+A page that renders a `Collapsible` loads 0.96 kB (brotli) of modules once (its script, and the
 panel and animation modules it shares with Accordion), without the Lumiose runtime; an island
 loads the same modules. It covers every Collapsible and [Accordion](accordion.md) panel on the
 page:

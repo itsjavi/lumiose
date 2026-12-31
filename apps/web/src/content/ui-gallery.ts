@@ -142,9 +142,81 @@ export function uiGallery(): GalleryCell[] {
     });
 }
 
+/** A live example of a page, for its "On this page" navigation. */
+export interface PageExample {
+  /** The demo's id (`dialog-1`). */
+  id: string;
+  /** The example's name: its `###` heading, or its component's name in words. */
+  label: string;
+}
+
+/**
+ * An example component's name in words: `DeleteProject` reads "Delete project", `OTPField` "OTP
+ * field". Undefined when the code exports no function or constant.
+ */
+export function exampleName(code: string): string | undefined {
+  const name = /^export (?:default )?(?:async )?(?:function\*?|const|let) ([A-Za-z_$][\w$]*)/m.exec(
+    code,
+  )?.[1];
+  if (name === undefined) return undefined;
+  const words = name
+    .replace(/[_$]+/g, " ")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .trim()
+    .split(/\s+/);
+  // Acronyms keep their capitals; the other words after the first are lower case.
+  return words
+    .map((word, index) =>
+      index === 0
+        ? word.charAt(0).toUpperCase() + word.slice(1)
+        : /^[A-Z0-9]{2,}$/.test(word)
+          ? word
+          : word.toLowerCase(),
+    )
+    .join(" ");
+}
+
+/**
+ * A page's live examples in page order, each named by the `###` heading it opens (the first demo
+ * after that heading), else by its component's name, else by its number.
+ */
+export function pageExamples(page: DocPage): PageExample[] {
+  const examples: PageExample[] = [];
+  /** The open `###` heading's text, until a demo or a `##` heading takes it. */
+  let heading: string | undefined;
+  for (const block of page.blocks) {
+    if (block.kind === "html") {
+      for (const [, h2, h3] of block.html.matchAll(LANDMARK)) {
+        if (h2 !== undefined) heading = undefined;
+        else if (h3 !== undefined) heading = plainText(h3);
+      }
+    } else if (block.kind === "code" && block.demo !== undefined) {
+      const label = heading ?? exampleName(block.code) ?? `Example ${examples.length + 1}`;
+      examples.push({ id: block.demo.id, label });
+      heading = undefined;
+    }
+  }
+  return examples;
+}
+
+/** The text of a heading's HTML, its entities decoded. */
+function plainText(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, "")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .trim();
+}
+
 export interface ComponentLayout {
   /** The demo at the top of the page. */
   demo?: UiDemoRef;
+  /** The code of the example whose demo runs at the top. */
+  demoCode?: { code: string; lang: string; title?: string };
   /** The import block and the Anatomy snippet, as one code sample. */
   usage?: string;
   /** The first table of the API section, as HTML, with the heading it sits under. */
@@ -196,8 +268,21 @@ export function componentLayout(page: DocPage): ComponentLayout {
     }
     blocks.push(block);
   }
+  const top = page.blocks.find(
+    (block): block is Extract<DocBlock, { kind: "code" }> =>
+      block.kind === "code" && block.demo !== undefined,
+  );
   return {
-    demo: firstDemo(page),
+    ...(top === undefined
+      ? {}
+      : {
+          demo: top.demo!,
+          demoCode: {
+            code: top.code,
+            lang: top.lang,
+            ...(top.title === undefined ? {} : { title: top.title }),
+          },
+        }),
     ...(usage.length > 0 ? { usage: usage.join("\n\n") } : {}),
     ...(props === undefined ? {} : { props }),
     blocks,

@@ -23,18 +23,20 @@ import type {
   ComboboxOpenChangeDetail,
 } from "./combobox.script.ts";
 import comboboxScript from "./combobox.script.ts?client";
-import { controlId, describedBy, labelledBy, useField, useFormValues } from "../field/context.ts";
+import { useInputId, describedBy, labelledBy, useField, useFormValues } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { anchorName, placement, withStyle, type PlacementProps } from "../placement/placement.ts";
 import { ComboboxContext, register, useCombobox, type ComboboxContextValue } from "./context.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 import {
+  createPickerList,
   useVirtualOptionItem,
   VIRTUAL_CONTROLLER,
   VirtualOptionListContext,
   type VirtualListRegistration,
 } from "../virtualizer/option-list-context.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -86,7 +88,7 @@ type ElementProps = {
  */
 export interface ComboboxRootProps<Multiple extends boolean | undefined = false> extends Omit<
   ElementProps,
-  "children" | "onChange"
+  "id" | "children" | "onChange"
 > {
   /**
    * Selects the option with this value (with `multiple`, these values) when it changes. Pair it
@@ -127,7 +129,7 @@ export interface ComboboxRootProps<Multiple extends boolean | undefined = false>
    * Resolves a selected value's display label when its option is not currently mounted (for
    * example, when scrolled out of a `VirtualList` or `VirtualGrid`).
    */
-  getItemLabel?: (value: string) => string | undefined;
+  itemToStringLabel?: (value: string) => string | undefined;
   /** The other parts: `Label`, `Input`, the buttons, `Chips`, and the `List` or `Popup`. */
   children?: JSX.Element;
 }
@@ -139,7 +141,7 @@ export type ComboboxLabelProps = JSX.IntrinsicElements["label"];
  * The `<input role="combobox">` the user types in. It shows the selected option's label, filters
  * the options and keeps focus while the arrows move through them.
  */
-export type ComboboxInputProps = Omit<JSX.IntrinsicElements["input"], "type" | "value">;
+export type ComboboxInputProps = Without<JSX.IntrinsicElements["input"], "id" | "type" | "value">;
 
 /**
  * A `<button>` that opens and closes the popup (`command="--toggle"`), out of the tab order: name
@@ -157,13 +159,13 @@ export type ComboboxClearProps = JSX.IntrinsicElements["button"];
  * A `<div popover>` around the `List`, for an empty state, a status or anything else beside the
  * options. Without it, the `List` is the popup. Placed next to the input.
  */
-export type ComboboxPopupProps = JSX.IntrinsicElements["div"] & PlacementProps;
+export type ComboboxPopupProps = Without<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
 
 /** The `<div role="listbox">` of options: the popup itself, unless it is inside a `Popup`. */
-export type ComboboxListProps = JSX.IntrinsicElements["div"] & PlacementProps;
+export type ComboboxListProps = Without<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
 
 /** A `<div role="option">`. */
-export type ComboboxItemProps = Omit<JSX.IntrinsicElements["div"], "value"> & {
+export type ComboboxItemProps = Without<JSX.IntrinsicElements["div"], "value"> & {
   /** The value the combobox takes, and submits, when the option is chosen. */
   value: string;
   /** The text the input shows and typing matches, when the option's text content is not it. */
@@ -176,13 +178,13 @@ export type ComboboxItemProps = Omit<JSX.IntrinsicElements["div"], "value"> & {
 export type ComboboxGroupProps = JSX.IntrinsicElements["div"];
 
 /** A `<div role="presentation">` that names its group. */
-export type ComboboxGroupLabelProps = JSX.IntrinsicElements["div"];
+export type ComboboxGroupLabelProps = Without<JSX.IntrinsicElements["div"], "id">;
 
 /**
  * A `<div role="status">` shown instead of the options when none matches the text; the popup stays
  * open to show it. Put it in a `Popup`, next to the `List`.
  */
-export type ComboboxEmptyProps = JSX.IntrinsicElements["div"];
+export type ComboboxEmptyProps = Without<JSX.IntrinsicElements["div"], "id">;
 
 /**
  * A `<div role="status">` whose text changes are announced, for a loading or result-count
@@ -194,8 +196,11 @@ export type ComboboxStatusProps = JSX.IntrinsicElements["div"];
  * The `<div role="list">` of selected values, with `multiple`: the script renders a chip for each
  * one, a `<span role="listitem">` with the label and a remove button.
  */
-export type ComboboxChipsProps = Omit<JSX.IntrinsicElements["div"], "children"> & {
-  /** The remove buttons' name, before the value's label. Default `"Remove"`. */
+export type ComboboxChipsProps = Without<JSX.IntrinsicElements["div"], "id" | "children"> & {
+  /**
+   * The remove buttons' name, before the value's label.
+   * Defaults to the page's language (`"Remove"` in English).
+   */
   removeLabel?: string;
 };
 
@@ -219,7 +224,7 @@ function Root<Multiple extends boolean | undefined = false>({
   disabled,
   filter,
   limit,
-  getItemLabel,
+  itemToStringLabel,
   children,
   ...rest
 }: ComboboxRootProps<Multiple>) {
@@ -241,7 +246,8 @@ function Root<Multiple extends boolean | undefined = false>({
   );
   const context: ComboboxContextValue = {
     id,
-    inputId: field ? controlId(field) : `${id}-input`,
+    list: untrack(createPickerList),
+    inputId: useInputId(field, undefined, id),
     selected,
     multiple: () => multiple === true,
     disabled: () => disabled === true || field?.disabled() === true,
@@ -266,7 +272,7 @@ function Root<Multiple extends boolean | undefined = false>({
   });
   effect(() => {
     const element = host();
-    if (element?.isConnected) element.getItemLabel = getItemLabel;
+    if (element?.isConnected) element.itemToStringLabel = itemToStringLabel;
   });
   // A form reset puts the selection back without a `change`: it is reported (TASK-435).
   onFormReset(
@@ -290,16 +296,17 @@ function Root<Multiple extends boolean | undefined = false>({
         multiple={multiple}
         filter={filter}
         limit={limit}
-        on:change={batched(() => {
+        on:change={chained(rest["on:change"], () => {
           const next = host()!.value;
           selected.set(list(next));
           onValueChange?.(next as ComboboxValue<Multiple>);
         })}
-        on:openchange={batched((event: CustomEvent<ComboboxOpenChangeDetail>) =>
-          onOpenChange?.(event.detail.open),
+        on:openchange={chained(
+          rest["on:openchange"],
+          (event: CustomEvent<ComboboxOpenChangeDetail>) => onOpenChange?.(event.detail.open),
         )}
       >
-        {children}
+        {isServer ? context.list.content(children) : children}
       </lu-combobox>
     </ComboboxContext>
   );
@@ -329,7 +336,7 @@ function Input({ style, ...rest }: ComboboxInputProps) {
     const text = combobox.text;
     return text ? { name: text.name(), required: text.required(), value: text.initial } : {};
   });
-  return (
+  return combobox.list.control(() => (
     <input
       autocomplete="off"
       spellcheck={false}
@@ -343,24 +350,25 @@ function Input({ style, ...rest }: ComboboxInputProps) {
       aria-autocomplete={combobox.text?.autocomplete ?? "list"}
       // The element holds `required`, but has no role: the input tells assistive technology.
       aria-required={combobox.required?.() ? "true" : undefined}
+      aria-haspopup={combobox.list.role()}
       aria-expanded="false"
       aria-controls={`${combobox.id}-list`}
       disabled={combobox.disabled() || rest.disabled}
       style={withStyle(style, { "anchor-name": anchorName(combobox.id) })}
     />
-  );
+  ));
 }
 
 function Trigger({ children, ...rest }: ComboboxTriggerProps) {
   const combobox = useCombobox();
-  return (
+  return combobox.list.control(() => (
     <button
       type="button"
       tabindex={-1}
       {...rest}
       disabled={combobox.disabled() || rest.disabled}
       // The popup it opens and closes, as the input says (TASK-454, L32).
-      aria-haspopup="listbox"
+      aria-haspopup={combobox.list.role()}
       aria-controls={`${combobox.id}-list`}
       aria-expanded="false"
       command="--toggle"
@@ -368,7 +376,7 @@ function Trigger({ children, ...rest }: ComboboxTriggerProps) {
     >
       {children}
     </button>
-  );
+  ));
 }
 
 function Clear({ children, ...rest }: ComboboxClearProps) {
@@ -425,7 +433,6 @@ function ListElement({
   combobox,
   field,
   listEl,
-  virtual,
   children,
   side,
   align,
@@ -437,7 +444,6 @@ function ListElement({
   combobox: ComboboxContextValue;
   field: ReturnType<typeof useField>;
   listEl: ReturnType<typeof ref<HTMLElement>>;
-  virtual: Signal<VirtualListRegistration | undefined>;
 }) {
   const content = isServer ? untrack(() => children) : undefined;
   // The listbox is the popover unless a Popup holds it. A function, so the placement and `style`
@@ -454,7 +460,8 @@ function ListElement({
             "start",
           ),
         };
-  const isGrid = () => virtual()?.mode === "grid";
+  const { virtual, role } = untrack(() => combobox.list);
+  const isGrid = () => role() === "grid";
   return (
     <div
       ref={listEl}
@@ -465,7 +472,7 @@ function ListElement({
       {...rest}
       {...popover()}
       id={`${combobox.id}-list`}
-      role={isGrid() ? "grid" : "listbox"}
+      role={role()}
       data-virtual={virtual() ? "" : undefined}
       data-virtual-grid={isGrid() ? "" : undefined}
       aria-rowcount={isGrid() ? virtual()!.rows() : undefined}
@@ -481,7 +488,7 @@ function List(props: ComboboxListProps) {
   const combobox = useCombobox();
   const field = useField();
   const listEl = ref<HTMLElement>();
-  const virtual = signal<VirtualListRegistration | undefined>(undefined);
+  const { virtual } = combobox.list;
   effect(() => {
     const el = listEl() as (HTMLElement & { [VIRTUAL_CONTROLLER]?: unknown }) | undefined;
     const reg = virtual();
@@ -500,7 +507,7 @@ function List(props: ComboboxListProps) {
   };
   return (
     <VirtualOptionListContext value={virtualCtx}>
-      <ListElement {...props} combobox={combobox} field={field} listEl={listEl} virtual={virtual} />
+      <ListElement {...props} combobox={combobox} field={field} listEl={listEl} />
     </VirtualOptionListContext>
   );
 }

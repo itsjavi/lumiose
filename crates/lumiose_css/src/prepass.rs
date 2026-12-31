@@ -155,6 +155,10 @@ pub(crate) fn scan(css: &str) -> Scan {
                 }
                 pos += 1;
             }
+            b';' if item.parens > 0 => {
+                item.begin(pos);
+                pos += 1;
+            }
             b';' | b'}' => {
                 let context = *stack.last().expect("the root context is never popped");
                 flush_statement(css, std::mem::take(&mut item), pos, context, &mut out);
@@ -522,6 +526,18 @@ mod tests {
                 ("content", true),
             ]
         );
+    }
+
+    #[test]
+    fn semicolons_inside_parens_do_not_split_declarations() {
+        let css = ".a { --x: (a; colr: red); color: blue }";
+        let scan = scan(css);
+        let names: Vec<&str> = scan
+            .declarations
+            .iter()
+            .map(|d| &css[d.name.clone()])
+            .collect();
+        assert_eq!(names, ["--x", "color"]);
     }
 
     #[test]

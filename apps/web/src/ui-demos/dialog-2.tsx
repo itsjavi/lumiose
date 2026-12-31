@@ -18,7 +18,7 @@ export function EditProfile() {
         >
           <Dialog.Title>Edit profile</Dialog.Title>
           <Dialog.Description>Your name as others see it.</Dialog.Description>
-          <footer>
+          <footer role="none">
             <Dialog.Close class="lu-button" data-variant="primary" value="save">
               Save
             </Dialog.Close>

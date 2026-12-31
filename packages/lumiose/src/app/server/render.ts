@@ -5,11 +5,13 @@
 // use the string renderer fixture.
 
 import type { Component } from "../../contract/client.ts";
-import { createComponent } from "../../server/index.ts";
-import { SSRHtml } from "../../server/node.ts";
+import { getOwner, provideContext } from "../../core/internal.ts";
+import { content, createComponent, currentFrame, withFrame } from "../../server/frame.ts";
+import { html as htmlNode, SSRHtml, wrap, type Html } from "../../server/node.ts";
 import { renderShell } from "../../server/render.ts";
 import type { DocumentProps, RouteParamValues } from "./context.ts";
-import { BODY_SLOT, HEAD_SLOT } from "./document.ts";
+import { getRequestScope } from "./scope.ts";
+import { BODY_SLOT, documentLanguage, HEAD_SLOT } from "./document.ts";
 
 /** What to render: layouts wrap the page, outermost first. */
 export interface PageTree {
@@ -148,6 +150,51 @@ export interface ServerRendererOptions {
 
 const rawHtml = (html: string) => new SSRHtml(html);
 
+// Internal context crosses the isolated owner of a server-rendered island. The browser
+// reads the same value from document.documentElement.lang (TASK-675).
+const DOCUMENT_LANGUAGE = Symbol.for("lumiose.documentLanguage");
+
+function pageRoot(tree: PageTree): () => unknown {
+  const locale = getRequestScope()?.i18n?.locale;
+  if (locale !== undefined || tree.document === undefined) {
+    const render = composePageTree(tree, createComponent, rawHtml);
+    if (locale === undefined) return render;
+    return () => {
+      // The handler sets this locale even when a custom document wrote a different lang.
+      provideContext(DOCUMENT_LANGUAGE, locale);
+      return render();
+    };
+  }
+
+  // Compiled templates evaluate their holes before joining the static HTML. Render the
+  // document once with its body slot, then insert the page under the owner and frame where
+  // the document read props.body, so document providers and async components still work.
+  const { document, ...page } = tree;
+  const render = composePageTree(page, createComponent);
+  return () => {
+    let body: ((lang: string | undefined) => Html) | undefined;
+    const shell = createComponent(document, {
+      head: rawHtml(HEAD_SLOT),
+      get body() {
+        const owner = getOwner();
+        const frame = currentFrame();
+        body = (lang) =>
+          withFrame(frame, owner, () => {
+            if (lang !== undefined) provideContext(DOCUMENT_LANGUAGE, lang);
+            return content(render());
+          });
+        return rawHtml(BODY_SLOT);
+      },
+    } as unknown as DocumentProps);
+    const fill = ({ t }: SSRHtml) => {
+      const at = t.indexOf(BODY_SLOT);
+      if (!body || at === -1) return new SSRHtml(t); // documentParts reports missing slots.
+      return htmlNode(wrap(t.slice(0, at), body(documentLanguage(t)), t.slice(at)));
+    };
+    return shell instanceof SSRHtml ? fill(shell) : shell.then(fill);
+  };
+}
+
 /** The default `PageRenderer`: lumiose/server's shell-first `renderToStream`. */
 export function createServerRenderer(options: ServerRendererOptions = {}): PageRenderer {
   return async (
@@ -165,23 +212,20 @@ export function createServerRenderer(options: ServerRendererOptions = {}): PageR
       sanitizeErrors,
     },
   ) => {
-    const { head, assets, html, records, stream } = await renderShell(
-      composePageTree(tree, createComponent, rawHtml),
-      {
-        ...options,
-        signal,
-        resolveAll,
-        onError,
-        ...(streaming === undefined ? {} : { streaming }),
-        ...(streamTimeout === undefined ? {} : { streamTimeout }),
-        ...(onCaughtError === undefined ? {} : { onCaughtError }),
-        ...(onBoundary === undefined ? {} : { onBoundary }),
-        ...(sanitizeErrors === true ? { sanitizeErrors } : {}),
-        ...(loaderUrl === undefined ? {} : { loaderUrl }),
-        ...(csp === undefined ? {} : { strictStyles: true }),
-        ...(csp?.nonce === undefined ? {} : { nonce: csp.nonce }),
-      },
-    );
+    const { head, assets, html, records, stream } = await renderShell(pageRoot(tree), {
+      ...options,
+      signal,
+      resolveAll,
+      onError,
+      ...(streaming === undefined ? {} : { streaming }),
+      ...(streamTimeout === undefined ? {} : { streamTimeout }),
+      ...(onCaughtError === undefined ? {} : { onCaughtError }),
+      ...(onBoundary === undefined ? {} : { onBoundary }),
+      ...(sanitizeErrors === true ? { sanitizeErrors } : {}),
+      ...(loaderUrl === undefined ? {} : { loaderUrl }),
+      ...(csp === undefined ? {} : { strictStyles: true }),
+      ...(csp?.nonce === undefined ? {} : { nonce: csp.nonce }),
+    });
     return {
       head,
       ...(assets === "" ? {} : { assets }),

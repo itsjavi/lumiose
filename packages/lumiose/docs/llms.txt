@@ -65,7 +65,7 @@ These docs match lumiose 0.9.1. Installed projects have them in `node_modules/lu
 
 ## UI
 
-- [UI components](https://lumiose.dev/ui/llms.txt): `@lumiose/ui`, accessible and unstyled primitives on native elements, server-rendered without hydration, with the optional default theme. Its docs ship in its own package and match its own version: `node_modules/@lumiose/ui/docs/llms.txt` indexes them, and in a project that depends on it `lumiose docs ui` and `lumiose docs dialog` print them and the MCP server's `ui_components` tool lists the components.
+- [UI components](https://lumiose.dev/ui/llms.txt): `@lumiose/ui`, accessible and unstyled primitives on native elements, server-rendered without hydration, with the optional default theme. Its docs ship in its own package and match its own version: `node_modules/@lumiose/ui/docs/llms.txt` indexes them, and in a project that depends on it `lumiose docs ui` and `lumiose docs dialog` print them. With the MCP server, call `ui_components()` for the index, then `ui_components({ name: "Dialog" })` for one component.
 
 ## Deploy
 
@@ -138,6 +138,7 @@ These docs match lumiose 0.9.1. Installed projects have them in `node_modules/lu
 - [LUM3019: Unit separated from a `$` reference](errors/LUM3019.md)
 - [LUM3020: Unknown CSS property](errors/LUM3020.md)
 - [LUM3021: Unsafe `$` constant value](errors/LUM3021.md)
+- [LUM3022: @lumiose/ui components without their structural CSS](errors/LUM3022.md)
 - [LUM4001: Island component is not exported](errors/LUM4001.md)
 - [LUM4002: Non-serializable island prop](errors/LUM4002.md)
 - [LUM4003: Server-only module in a client graph](errors/LUM4003.md)
@@ -148,6 +149,7 @@ These docs match lumiose 0.9.1. Installed projects have them in `node_modules/lu
 - [LUM4009: Unsafe URL blocked in a URL attribute](errors/LUM4009.md)
 - [LUM4010: Island reads context provided by the page](errors/LUM4010.md)
 - [LUM4011: Non-serializable scoped state value](errors/LUM4011.md)
+- [LUM4012: Part passed into an island outside its Root](errors/LUM4012.md)
 - [LUM5001: Request API used during prerender](errors/LUM5001.md)
 - [LUM5002: Invalid route file](errors/LUM5002.md)
 - [LUM5003: Duplicate route](errors/LUM5003.md)

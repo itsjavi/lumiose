@@ -1,0 +1,107 @@
+import { Tabs, Toolbar } from "@lumiose/ui";
+import { onMount, signal, Title } from "lumiose";
+
+export function Message() {
+  const recipient = signal("a@example.org");
+  const ready = signal(false);
+  onMount(() => ready.set(true));
+  return (
+    <form aria-label="Compose" data-ready={ready() ? "" : undefined}>
+      <Toolbar.Root aria-label="Message" class="lu-toolbar" loopFocus={false}>
+        <Toolbar.Button class="lu-button" onClick={() => recipient.set("b@example.org")}>
+          New
+        </Toolbar.Button>
+        <Toolbar.Input
+          type="email"
+          aria-label="Recipient"
+          name="recipient"
+          value={recipient()}
+          class="lu-input"
+        />
+        <Toolbar.Button class="lu-button">Send</Toolbar.Button>
+        <Toolbar.Input type="number" aria-label="Copies" value="1" class="lu-input" />
+        <Toolbar.Button class="lu-button">Print</Toolbar.Button>
+        <label>
+          <Toolbar.Input type="checkbox" class="lu-checkbox" name="keep" checked disabled />
+          Keep copy
+        </label>
+        <Toolbar.Button class="lu-button">Archive</Toolbar.Button>
+      </Toolbar.Root>
+    </form>
+  );
+}
+
+export default function ToolbarInputsPage() {
+  return (
+    <>
+      <Title>Toolbar inputs</Title>
+      <h1>Toolbar inputs</h1>
+      <p>
+        <button type="button" class="lu-button">
+          Before
+        </button>
+      </p>
+      <Message client:load />
+      <p>
+        <button type="button" class="lu-button">
+          After
+        </button>
+      </p>
+
+      <h2>Delivery</h2>
+      <form aria-label="Options">
+        <Toolbar.Root aria-label="Delivery" class="lu-toolbar">
+          <label>
+            <Toolbar.Input type="checkbox" name="receipt" class="lu-checkbox" checked disabled />
+            Receipt
+          </label>
+          <Toolbar.Group disabled aria-label="Priority">
+            <label>
+              <Toolbar.Input type="radio" name="priority" value="urgent" class="lu-radio" />
+              Urgent
+            </label>
+            <label>
+              <Toolbar.Input
+                type="checkbox"
+                name="notify"
+                class="lu-checkbox"
+                checked
+                focusableWhenDisabled={false}
+              />
+              Notify
+            </label>
+          </Toolbar.Group>
+          <label>
+            <Toolbar.Input type="checkbox" name="copy" class="lu-checkbox" />
+            Copy
+          </label>
+        </Toolbar.Root>
+      </form>
+
+      <h2>Mail</h2>
+      <Tabs.Root class="lu-tabs">
+        <Tabs.List aria-label="Mail">
+          <Tabs.Tab value="inbox">Inbox</Tabs.Tab>
+          <Tabs.Tab value="drafts">Drafts</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="inbox">Inbox</Tabs.Panel>
+        <Tabs.Panel value="drafts">
+          <Toolbar.Root aria-label="Drafts" class="lu-toolbar">
+            <Toolbar.Button hidden>Restore</Toolbar.Button>
+            <Toolbar.Button class="lu-button">Edit</Toolbar.Button>
+            <Toolbar.Button class="lu-button">Delete</Toolbar.Button>
+          </Toolbar.Root>
+        </Tabs.Panel>
+      </Tabs.Root>
+    </>
+  );
+}
+
+<style>
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding-inline: 0.25rem;
+  }
+</style>

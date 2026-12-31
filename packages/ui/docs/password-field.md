@@ -41,7 +41,7 @@ Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Roo
 | `required`        | `boolean`                    | `false` | Marks the password input required for native constraint validation.     |
 | `disabled`        | `boolean`                    | `false` | Disables the input and toggle button.                                   |
 | `readOnly`        | `boolean`                    | `false` | Keeps the value readable and toggleable while blocking edits.           |
-| `lang`            | `string`                     |         | BCP 47 language tag for default localized Show/Hide toggle labels.      |
+| `lang`            | `string`                     | page    | BCP 47 tag. Show and hide labels use the page's language by default.    |
 
 ### PasswordField.Input
 

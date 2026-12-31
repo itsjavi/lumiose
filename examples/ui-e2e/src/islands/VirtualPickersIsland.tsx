@@ -1,5 +1,5 @@
 import { Autocomplete, Combobox, Command, VirtualGrid, VirtualList } from "@lumiose/ui";
-import { signal } from "lumiose";
+import { onMount, signal } from "lumiose";
 
 interface Entry {
   id: string;
@@ -21,6 +21,9 @@ const filterList = (source: Entry[], query: string) => {
 };
 
 export function VirtualPickersIsland() {
+  const ready = signal(false);
+  onMount(() => ready.set(true));
+  const gridItems = signal(GRID_ITEMS);
   const selected = signal("item-9500");
   const comboQuery = signal("");
   const autoQuery = signal("");
@@ -29,7 +32,7 @@ export function VirtualPickersIsland() {
 
   const comboItems = () => filterList(ITEMS, comboQuery());
   const autoItems = () => filterList(ITEMS, autoQuery());
-  const cmdItems = () => filterList(GRID_ITEMS, cmdQuery());
+  const cmdItems = () => filterList(gridItems(), cmdQuery());
 
   return (
     <div style={{ display: "grid", gap: "1.5rem" }}>
@@ -39,7 +42,7 @@ export function VirtualPickersIsland() {
           class="lu-combobox"
           bind:value={selected}
           filter="none"
-          getItemLabel={(value) => BY_ID.get(value)}
+          itemToStringLabel={(value) => BY_ID.get(value)}
         >
           <Combobox.Label>Virtualized option</Combobox.Label>
           <Combobox.Input
@@ -59,44 +62,71 @@ export function VirtualPickersIsland() {
         <p data-testid="combo-value">selected={selected()}</p>
       </section>
 
-      <section aria-labelledby="vp-cmd">
-        <h2 id="vp-cmd">Command + VirtualGrid (4 columns)</h2>
-        <Command.Root
-          class="lu-command"
-          filter="none"
-          bind:value={cmdQuery}
-          onSelect={(value) => cmdLast.set(value)}
+      <form aria-label="Grid pickers" data-ready={ready() ? "" : undefined}>
+        <button
+          type="button"
+          class="lu-button"
+          onClick={() => gridItems.set(GRID_ITEMS.slice(100))}
         >
-          <Command.Input placeholder="Filter grid…" aria-label="Filter grid commands" />
-          <Command.List aria-label="Grid commands">
+          Last 100
+        </button>
+        <Combobox.Root class="lu-combobox" name="choice" filter="none">
+          <Combobox.Label>Grid option</Combobox.Label>
+          <Combobox.Input />
+          <Combobox.List>
             <VirtualGrid
-              items={cmdItems()}
+              items={gridItems()}
               itemKey={(item) => item.id}
               columns={4}
               size={40}
-              measure
               initial={16}
             >
-              {(cell) => (
-                <Command.Item
-                  value={cell.item.id}
-                  style={{
-                    "inline-size": "100%",
-                    "block-size": "100%",
-                    padding: "0.375rem",
-                    "justify-content": "center",
-                    "text-align": "center",
-                  }}
-                >
-                  {cell.item.label}
-                </Command.Item>
-              )}
+              {(cell) => <Combobox.Item value={cell.item.id}>{cell.item.label}</Combobox.Item>}
             </VirtualGrid>
-          </Command.List>
-          <Command.Empty>No matches.</Command.Empty>
-        </Command.Root>
-        <p data-testid="cmd-last">last={cmdLast()}</p>
-      </section>
+          </Combobox.List>
+        </Combobox.Root>
+
+        <section aria-labelledby="vp-cmd">
+          <h2 id="vp-cmd">Command + VirtualGrid (4 columns)</h2>
+          <Command.Root
+            class="lu-command"
+            filter="none"
+            bind:value={cmdQuery}
+            onSelect={(value) => cmdLast.set(value)}
+          >
+            <Command.Input placeholder="Filter grid…" aria-label="Filter grid commands" />
+            <Command.List aria-label="Grid commands">
+              <VirtualGrid
+                items={cmdItems()}
+                itemKey={(item) => item.id}
+                columns={4}
+                size={40}
+                measure
+                initial={16}
+              >
+                {(cell) => (
+                  <Command.Item
+                    value={cell.item.id}
+                    style={{
+                      "inline-size": "100%",
+                      "block-size": "100%",
+                      padding: "0.375rem",
+                      "justify-content": "center",
+                      "text-align": "center",
+                    }}
+                  >
+                    {cell.item.label}
+                  </Command.Item>
+                )}
+              </VirtualGrid>
+            </Command.List>
+            <Command.Empty>No matches.</Command.Empty>
+          </Command.Root>
+          <p data-testid="cmd-last">last={cmdLast()}</p>
+        </section>
+
+        <input type="hidden" name="command" value={cmdLast()} />
+      </form>
 
       <section aria-labelledby="vp-auto">
         <h2 id="vp-auto">Autocomplete + VirtualList (10,000)</h2>

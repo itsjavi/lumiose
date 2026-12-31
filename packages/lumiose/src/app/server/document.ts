@@ -122,6 +122,16 @@ const ATTRIBUTE = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>=`]+)
 const META_KEYS = ["charset", "name", "property", "http-equiv", "itemprop"];
 const HEAD_OPEN = /<head[\s>]/i;
 
+/** The custom document's language before the handler applies any locale override. */
+export function documentLanguage(html: string): string | undefined {
+  const attributes = HTML_OPEN.exec(html)?.[1];
+  if (attributes === undefined) return;
+  for (const [, name, double, single, bare] of attributes.matchAll(ATTRIBUTE)) {
+    if (name!.toLowerCase() === "lang") return double ?? single ?? bare;
+  }
+  return undefined;
+}
+
 /** The keyed `<title>` and `<meta>` tags of `html`. */
 function headTags(html: string): HeadTag[] {
   const tags: HeadTag[] = [];

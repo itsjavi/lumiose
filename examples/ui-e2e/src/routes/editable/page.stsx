@@ -76,6 +76,26 @@ export default function EditablePage() {
           </Editable.Root>
         </section>
 
+        <section aria-labelledby="preview-button-heading">
+          <h2 id="preview-button-heading">Without an edit button</h2>
+          <Editable.Root
+            defaultValue="Weekly sync"
+            class="lu-editable"
+            data-testid="preview-button-editable"
+            style={{ "inline-size": "18rem", "max-inline-size": "100%" }}
+          >
+            <Editable.Label>Meeting name</Editable.Label>
+            <Editable.Area>
+              <Editable.Preview />
+              <Editable.Input />
+            </Editable.Area>
+            <Editable.Control>
+              <Editable.SubmitTrigger />
+              <Editable.CancelTrigger />
+            </Editable.Control>
+          </Editable.Root>
+        </section>
+
         <section aria-labelledby="localized-heading">
           <h2 id="localized-heading">Localized</h2>
           <Editable.Root

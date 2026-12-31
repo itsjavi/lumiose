@@ -65,6 +65,21 @@ export default function AngleSliderPage() {
             </AngleSlider.Control>
             <AngleSlider.Input />
           </AngleSlider.Root>
+
+          <AngleSlider.Root
+            name="bearing"
+            defaultValue={359}
+            step={11}
+            class="lu-angle-slider"
+            data-testid="bearing-dial"
+          >
+            <AngleSlider.Label>Bearing</AngleSlider.Label>
+            <AngleSlider.Value />
+            <AngleSlider.Control>
+              <AngleSlider.Thumb />
+            </AngleSlider.Control>
+            <AngleSlider.Input />
+          </AngleSlider.Root>
         </section>
 
         <section aria-labelledby="states-heading">

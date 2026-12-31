@@ -7,15 +7,23 @@
 // keyboard activation and screen-reader semantics, and keeps exactly one tab stop. Without
 // JavaScript, the real `<input type="color">` stays visible (`opacity: 1`) and the decorative
 // swatch stays hidden.
-import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
-import { batched } from "../batched.ts";
-import { controlId, describedBy, useField, useFormValues } from "../field/context.ts";
+import { labelLanguage } from "../locale/language.ts";
+import { createContext, effect, isServer, ref, signal, untrack, useContext, useId } from "lumiose";
+import { chained } from "../batched.ts";
+import {
+  controlLabel,
+  useInputId,
+  describedBy,
+  useField,
+  useFormValues,
+} from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { colorFieldLabels } from "../locale/labels.ts";
 import { notInside } from "../not-inside.ts";
 import { withStyle } from "../placement/placement.ts";
 import type { ColorFieldElement } from "./color-field.script.ts";
 import colorFieldScript from "./color-field.script.ts?client";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -82,7 +90,7 @@ export interface ColorFieldRootProps extends Omit<
   colorspace?: ColorFieldColorspace;
   /**
    * BCP 47 language tag used for the fallback `aria-label` when no `Field.Label`, `aria-label`,
-   * or `aria-labelledby` is provided.
+   * or `aria-labelledby` is provided. Defaults to the page's language.
    */
   lang?: string;
   /** `ColorField.Trigger` and optional `ColorField.Value`. */
@@ -101,7 +109,7 @@ export type ColorFieldTriggerProps = JSX.IntrinsicElements["span"];
  * Decorative `<span aria-hidden="true" data-swatch="" />` painted with `var(--lu-color)` (and an
  * optional subtle checkerboard underneath when `alpha` is enabled).
  */
-export type ColorFieldSwatchProps = Omit<JSX.IntrinsicElements["span"], "children"> & {
+export type ColorFieldSwatchProps = Without<JSX.IntrinsicElements["span"], "children"> & {
   /** Swatch is decorative and accepts no children. */
   children?: never;
 };
@@ -111,7 +119,7 @@ export type ColorFieldSwatchProps = Omit<JSX.IntrinsicElements["span"], "childre
  * region: `<input type="color">` already announces its value). Kept updated by the client script
  * on server pages too.
  */
-export type ColorFieldValueProps = Omit<JSX.IntrinsicElements["output"], "children"> & {
+export type ColorFieldValueProps = Without<JSX.IntrinsicElements["output"], "children"> & {
   /** Renders the current color string your way. */
   children?: (value: string) => JSX.Element;
 };
@@ -195,7 +203,11 @@ function Root({
     },
   );
 
-  const inputId = untrack(() => id ?? (field ? controlId(field) : `${generated}-input`));
+  const inputId = useInputId(
+    field,
+    untrack(() => id),
+    generated,
+  );
   const datalistId = `${inputId}-presets`;
   const hasPresets = () => !list && presets !== undefined && presets.length > 0;
 
@@ -211,7 +223,7 @@ function Root({
     list: () => list ?? (hasPresets() ? datalistId : undefined),
     alpha: () => alpha === true,
     colorspace: () => colorspace,
-    lang: () => lang,
+    lang: () => labelLanguage(lang),
     invalid: () => field?.invalid() === true,
     rootAriaLabel: () => (typeof rest["aria-label"] === "string" ? rest["aria-label"] : undefined),
     rootAriaLabelledBy: () =>
@@ -235,14 +247,14 @@ function Root({
         data-disabled={context.disabled() ? "" : undefined}
         data-invalid={context.invalid() ? "" : undefined}
         data-alpha={context.alpha() ? "" : undefined}
-        on:input={batched((event: Event) => {
+        on:input={chained(rest["on:input"], (event: Event) => {
           const input = element()?.input;
           if (!input || event.target !== input) return;
           const next = input.value;
           current.set(next);
           onValueChange?.(next);
         })}
-        on:change={batched((event: Event) => {
+        on:change={chained(rest["on:change"], (event: Event) => {
           const input = element()?.input;
           if (!input || event.target !== input) return;
           const next = input.value;
@@ -265,14 +277,16 @@ function Root({
 
 function Trigger({ children, ...rest }: ColorFieldTriggerProps) {
   const cf = useColorField("Trigger");
+  const owner = useField();
   const explicitLabel = () =>
     typeof rest["aria-label"] === "string" ? rest["aria-label"] : cf.rootAriaLabel();
   const explicitLabelledBy = () =>
     typeof rest["aria-labelledby"] === "string" ? rest["aria-labelledby"] : cf.rootAriaLabelledBy();
   const useFallbackLabel = () =>
     explicitLabel() === undefined && explicitLabelledBy() === undefined && !cf.hasFieldLabel();
-  const resolvedAriaLabel = () =>
-    explicitLabel() ?? (useFallbackLabel() ? colorFieldLabels(cf.lang()).choose : undefined);
+  // A later native label takes precedence over title, but would lose to an aria-label.
+  const fallback = () => (useFallbackLabel() ? colorFieldLabels(cf.lang()).choose : undefined);
+  const titleFallback = isServer && owner !== undefined;
   const mergedDescribedBy = () => {
     const own = rest["aria-describedby"] ?? cf.rootAriaDescribedBy();
     return cf.describedBy(own);
@@ -304,11 +318,15 @@ function Trigger({ children, ...rest }: ColorFieldTriggerProps) {
         list={cf.list()}
         required={cf.required()}
         disabled={cf.disabled() || undefined}
-        aria-label={resolvedAriaLabel()}
-        aria-labelledby={explicitLabelledBy()}
+        title={titleFallback ? fallback() : undefined}
+        aria-label={explicitLabel() ?? (titleFallback ? undefined : fallback())}
+        aria-labelledby={controlLabel(owner, cf.inputId, {
+          "aria-label": explicitLabel(),
+          "aria-labelledby": explicitLabelledBy(),
+        })}
         aria-describedby={mergedDescribedBy()}
         aria-invalid={rest["aria-invalid"] ?? (cf.invalid() ? "true" : undefined)}
-        data-default-label={useFallbackLabel() ? "" : undefined}
+        data-default-label={useFallbackLabel() ? (titleFallback ? "title" : "") : undefined}
       />
       {children ?? <span aria-hidden="true" data-swatch="" />}
     </span>

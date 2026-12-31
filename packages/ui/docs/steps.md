@@ -33,13 +33,13 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | ------------------ | ------------------------------------------------------------------------------------------------------------ |
 | `Root`             | `<lu-steps>`, managing step state (`0..count`), `data-orientation`, `data-linear`, and `data-complete`.      |
 | `List`             | `<ol role="list" data-list>` preserving ordered-list semantics across browsers (never `role="tablist"`).     |
-| `Item`             | `<li data-item data-index="…">` carrying `data-state="complete" \| "current" \| "incomplete"`.               |
+| `Item`             | `<li data-item data-index="…">` with `data-complete`, `data-current`, or `data-incomplete`.                  |
 | `Trigger`          | `<button type="button" data-trigger>` with `aria-current="step"` and visually-hidden `"Completed"` status.   |
 | `Link`             | `<a data-link>` for multi-page routed steppers; navigates with zero JS and carries `aria-current="step"`.    |
 | `Indicator`        | `<span data-indicator aria-hidden="true">` showing the 1-based step number or `--lu-icon-check` when empty.  |
 | `Title`            | `<span data-title>` for the step's primary label.                                                            |
 | `Description`      | `<span data-description>` for a secondary step subtitle.                                                     |
-| `Separator`        | `<span data-separator aria-hidden="true">` connector line reflecting `data-state` and `data-complete`.       |
+| `Separator`        | `<span data-separator aria-hidden="true">` connector line reflecting its item’s state.                       |
 | `Content`          | `<div data-content>` visible when `step === index`, `hidden` otherwise (sibling of `List` or inside `Item`). |
 | `CompletedContent` | `<div data-completed-content>` visible when all steps are finished (`step === count`), `hidden` otherwise.   |
 | `PrevTrigger`      | `<button type="button" data-prev>` stepping back, disabled at step `0`, localized `"Previous"` when empty.   |
@@ -59,7 +59,7 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `onStepComplete` | `() => void`                 |                | Called when the active step reaches `count` (`stepcomplete` DOM event).                 |
 | `linear`         | `boolean`                    | `false`        | Blocks jumping forward past the current step; completed steps and Next/Prev still work. |
 | `orientation`    | `"horizontal" \| "vertical"` | `"horizontal"` | Layout and arrow-key navigation axis (`data-orientation`).                              |
-| `lang`           | `string`                     |                | BCP 47 language tag for localized `"Completed"`, `"Previous"`, and `"Next"` labels.     |
+| `lang`           | `string`                     | page           | BCP 47 tag. Completion and navigation labels use the page's language by default.        |
 
 ### Steps.Item and Steps.Content
 
@@ -197,8 +197,8 @@ export function VerticalDeploymentSteps() {
 **With your own CSS**, style `<lu-steps>` through its state attributes and part hooks:
 
 - `[data-orientation="horizontal" | "vertical"]`, `[data-linear]`, `[data-complete]`
-- `[data-state="complete" | "current" | "incomplete"]`, `[data-complete]`, `[data-current]`,
-  `[data-incomplete]` on `Item`, `Trigger`, `Link`, `Indicator`, and `Separator`
+- Exactly one of `[data-complete]`, `[data-current]`, and `[data-incomplete]` on `Item`, `Trigger`,
+  `Link`, `Indicator`, `Separator`, and `Content`
 - `[data-list]`, `[data-item]`, `[data-trigger]`, `[data-link]`, `[data-indicator]`,
   `[data-title]`, `[data-description]`, `[data-separator]`, `[data-content]`,
   `[data-completed-content]`, `[data-prev]`, `[data-next]`
@@ -219,12 +219,22 @@ readers, and paints `attr(data-step)` on empty `Steps.Indicator` slots.
 - **Activation:** `Enter` or `Space` activates a focused `Steps.Trigger`; `Enter` follows a focused
   `Steps.Link`. Moving focus never activates a step automatically.
 
+At the first step, Previous stays focusable with `aria-disabled="true"`. Next does the
+same when all steps are complete. Activating either button at its limit has no effect.
+
+On submit, [Field](field.md) moves to the step containing the first invalid control
+before focusing it. This updates `bind:step` and can move forward even with `linear`,
+so a required control in a later step can be reached. For a wizard that validates one
+step at a time or works without JavaScript, use a separate form for each step.
+
 ## Without JavaScript
 
-Before `<lu-steps>` upgrades (or with JavaScript disabled), the active `Steps.Content` panel is
-visible, inactive panels and `Steps.CompletedContent` carry `hidden`, `Steps.Link` navigates
-normally as a native anchor, and all step numbers, checkmarks, titles, and separators render
-statically from server HTML.
+The server marks the current step and includes localized completion text for screen readers.
+Progress trackers show their numbers, checkmarks and titles. `Steps.Link` works as a native link.
+
+`Steps.Trigger` (including its contents), `Steps.PrevTrigger` and `Steps.NextTrigger` stay hidden
+until `<lu-steps>` upgrades. Only the active panel is visible, or `Steps.CompletedContent` when
+all steps are complete. Use `Steps.Link` for a wizard that works without JavaScript.
 
 ## Browser support
 

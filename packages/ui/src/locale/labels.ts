@@ -3,9 +3,10 @@
 // resolve a BCP 47 language tag (`lang`) when present, falling back to English.
 
 function lookup<T>(table: Readonly<Record<string, T>>, lang?: string): T {
+  lang ??= globalThis.document?.documentElement.lang;
   if (!lang) return table["en"]!;
   const primary = lang.trim().toLowerCase().split(/[-_]/)[0] ?? "";
-  return table[primary] ?? table["en"]!;
+  return Object.hasOwn(table, primary) ? table[primary]! : table["en"]!;
 }
 
 /** Default English accessible label announced by `Spinner` when `label` is omitted. */
@@ -193,4 +194,147 @@ const STEPS_BY_LANG: Readonly<
  */
 export function stepsLabels(lang?: string): { completed: string; previous: string; next: string } {
   return lookup(STEPS_BY_LANG, lang);
+}
+
+interface SplitterLabels {
+  resize: string;
+  panel: string;
+  panelFirst?: boolean;
+}
+
+const SPLITTER_BY_LANG: Readonly<Record<string, SplitterLabels>> = {
+  en: { resize: "Resize", panel: "panel" },
+  es: { resize: "Cambiar tamaño de", panel: "panel" },
+  fr: { resize: "Redimensionner", panel: "panneau" },
+  de: { resize: "Größe ändern", panel: "Bereich", panelFirst: true },
+  it: { resize: "Ridimensiona", panel: "pannello" },
+  pt: { resize: "Redimensionar", panel: "painel" },
+  ja: { resize: "のサイズを変更", panel: "パネル", panelFirst: true },
+  ko: { resize: "크기 조절", panel: "패널", panelFirst: true },
+  zh: { resize: "调整大小", panel: "面板" },
+  ar: { resize: "تغيير حجم", panel: "اللوحة" },
+};
+
+/** The action and fallback panel name in a resize handle's accessible name. */
+export function splitterLabels(lang?: string): SplitterLabels {
+  return lookup(SPLITTER_BY_LANG, lang);
+}
+
+const NOTIFICATIONS_BY_LANG: Readonly<Record<string, string>> = {
+  en: "Notifications (F6)",
+  es: "Notificaciones (F6)",
+  fr: "Notifications (F6)",
+  de: "Benachrichtigungen (F6)",
+  it: "Notifiche (F6)",
+  pt: "Notificações (F6)",
+  ja: "通知 (F6)",
+  ko: "알림 (F6)",
+  zh: "通知 (F6)",
+  ar: "الإشعارات (F6)",
+};
+
+export function notificationsLabel(lang?: string): string {
+  return lookup(NOTIFICATIONS_BY_LANG, lang);
+}
+
+const REMOVE_BY_LANG: Readonly<Record<string, string>> = {
+  en: "Remove",
+  es: "Quitar",
+  fr: "Supprimer",
+  de: "Entfernen",
+  it: "Rimuovi",
+  pt: "Remover",
+  ja: "削除",
+  ko: "삭제",
+  zh: "移除",
+  ar: "إزالة",
+};
+
+export function removeLabel(lang?: string): string {
+  return lookup(REMOVE_BY_LANG, lang);
+}
+
+const BREADCRUMB_BY_LANG: Readonly<Record<string, string>> = {
+  en: "Breadcrumb",
+  es: "Ruta de navegación",
+  fr: "Fil d’Ariane",
+  de: "Brotkrumennavigation",
+  it: "Percorso di navigazione",
+  pt: "Trilha de navegação",
+  ja: "パンくずリスト",
+  ko: "이동 경로",
+  zh: "面包屑导航",
+  ar: "مسار التنقل",
+};
+
+export function breadcrumbLabel(lang?: string): string {
+  return lookup(BREADCRUMB_BY_LANG, lang);
+}
+
+const PAGINATION_BY_LANG: Readonly<Record<string, string>> = {
+  en: "Pagination",
+  es: "Paginación",
+  fr: "Pagination",
+  de: "Seitennavigation",
+  it: "Paginazione",
+  pt: "Paginação",
+  ja: "ページ送り",
+  ko: "페이지 탐색",
+  zh: "分页",
+  ar: "التنقل بين الصفحات",
+};
+
+export function paginationLabel(lang?: string): string {
+  return lookup(PAGINATION_BY_LANG, lang);
+}
+
+const JUMP_TO_BOTTOM_BY_LANG: Readonly<Record<string, string>> = {
+  en: "Jump to bottom",
+  es: "Ir al final",
+  fr: "Aller en bas",
+  de: "Zum Ende springen",
+  it: "Vai in fondo",
+  pt: "Ir para o fim",
+  ja: "一番下へ移動",
+  ko: "맨 아래로 이동",
+  zh: "跳到底部",
+  ar: "الانتقال إلى الأسفل",
+};
+
+export function jumpToBottomLabel(lang?: string): string {
+  return lookup(JUMP_TO_BOTTOM_BY_LANG, lang);
+}
+
+const TOGGLE_PANEL_BY_LANG: Readonly<Record<string, string>> = {
+  en: "Toggle panel",
+  es: "Mostrar u ocultar panel",
+  fr: "Afficher ou masquer le panneau",
+  de: "Bereich ein- oder ausblenden",
+  it: "Mostra o nascondi pannello",
+  pt: "Mostrar ou ocultar painel",
+  ja: "パネルの表示を切り替え",
+  ko: "패널 표시 전환",
+  zh: "切换面板",
+  ar: "إظهار اللوحة أو إخفاؤها",
+};
+
+export function togglePanelLabel(lang?: string): string {
+  return lookup(TOGGLE_PANEL_BY_LANG, lang);
+}
+
+const NUMBER_FIELD_BY_LANG: Readonly<Record<string, { increase: string; decrease: string }>> = {
+  en: { increase: "Increase", decrease: "Decrease" },
+  es: { increase: "Aumentar", decrease: "Disminuir" },
+  fr: { increase: "Augmenter", decrease: "Diminuer" },
+  de: { increase: "Erhöhen", decrease: "Verringern" },
+  it: { increase: "Aumenta", decrease: "Diminuisci" },
+  pt: { increase: "Aumentar", decrease: "Diminuir" },
+  ja: { increase: "増やす", decrease: "減らす" },
+  ko: { increase: "늘리기", decrease: "줄이기" },
+  zh: { increase: "增加", decrease: "减少" },
+  ar: { increase: "زيادة", decrease: "إنقاص" },
+};
+
+export function numberFieldLabels(lang?: string): { increase: string; decrease: string } {
+  return lookup(NUMBER_FIELD_BY_LANG, lang);
 }

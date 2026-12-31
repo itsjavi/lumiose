@@ -25,14 +25,16 @@ import type {
 import commandScript from "./command.script.ts?client";
 import { anchorName, placement, withStyle, type PlacementProps } from "../placement/placement.ts";
 import { register } from "../combobox/context.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 import {
+  createPickerList,
   useVirtualOptionItem,
   VIRTUAL_CONTROLLER,
   VirtualOptionListContext,
   type VirtualListRegistration,
 } from "../virtualizer/option-list-context.ts";
+import type { Without } from "../without.ts";
 
 export type { CommandFilterFn, CommandFilterItem, CommandFilterMode };
 
@@ -44,12 +46,11 @@ declare module "lumiose/jsx-runtime" {
     interface IntrinsicElements {
       /**
        * Command's element, rendered by `Command.Root`. Properties `value`, `open`, `disabled`,
-       * `loop`, `filterFn`; events `input`, `openchange`, `itemselect`.
+       * `loopFocus`, `filterFn`; events `input`, `openchange`, `itemselect`.
        */
       "lu-command": JSX.HTMLProps<CommandElement> & {
         disabled?: boolean;
         filter?: CommandFilterMode;
-        loop?: boolean | "false";
       };
     }
   }
@@ -66,7 +67,7 @@ type ElementProps = {
  * `Command.Trigger` and `Command.Popup` for popover mode, or place inside `Dialog.Popup` for a
  * modal command palette. `bind:value` syncs the search query; `bind:open` syncs popover state.
  */
-export interface CommandRootProps extends Omit<ElementProps, "children" | "onSelect"> {
+export interface CommandRootProps extends Without<ElementProps, "id" | "children" | "onSelect"> {
   /** Controlled search query text. Pair with `onValueChange` (or use `bind:value`). */
   value?: string;
   /** Initial search query text when `value` is omitted. */
@@ -83,7 +84,7 @@ export interface CommandRootProps extends Omit<ElementProps, "children" | "onSel
    */
   filter?: CommandFilter;
   /** Whether Arrow navigation wraps from the last item to the first and back. Default `true`. */
-  loop?: boolean;
+  loopFocus?: boolean;
   /** Disables interaction, filtering, and opening the popover. */
   disabled?: boolean;
   /** Called when any enabled item or link item is activated, with its `value`. */
@@ -96,16 +97,16 @@ export interface CommandRootProps extends Omit<ElementProps, "children" | "onSel
 export type CommandTriggerProps = JSX.IntrinsicElements["button"];
 
 /** A `<div popover role="dialog">` anchored to `Command.Trigger` for popover mode. */
-export type CommandPopupProps = JSX.IntrinsicElements["div"] & PlacementProps;
+export type CommandPopupProps = Without<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
 
 /** The `<input role="combobox">` that filters the command list and holds keyboard focus. */
-export type CommandInputProps = Omit<JSX.IntrinsicElements["input"], "type" | "value">;
+export type CommandInputProps = Without<JSX.IntrinsicElements["input"], "type" | "value">;
 
 /** The `<div role="listbox">` container for groups, items, link items, and separators. */
-export type CommandListProps = JSX.IntrinsicElements["div"];
+export type CommandListProps = Without<JSX.IntrinsicElements["div"], "id">;
 
 /** A `<div role="status">` shown automatically when no items match the current query. */
-export type CommandEmptyProps = JSX.IntrinsicElements["div"];
+export type CommandEmptyProps = Without<JSX.IntrinsicElements["div"], "id">;
 
 /** A `<div role="status">` for loading or result-count announcements. */
 export type CommandStatusProps = JSX.IntrinsicElements["div"];
@@ -117,7 +118,7 @@ export type CommandGroupProps = JSX.IntrinsicElements["div"];
 export type CommandGroupLabelProps = JSX.IntrinsicElements["div"];
 
 /** An interactive action item (`<div role="option">`). */
-export type CommandItemProps = Omit<JSX.IntrinsicElements["div"], "onSelect"> & {
+export type CommandItemProps = Without<JSX.IntrinsicElements["div"], "onSelect"> & {
   /** Unique identifier passed to `onSelect` and matched when filtering. */
   value: string;
   /** Display label used for filtering when the visible text differs. */
@@ -127,13 +128,13 @@ export type CommandItemProps = Omit<JSX.IntrinsicElements["div"], "onSelect"> & 
   /** Marks the item unavailable (`aria-disabled="true"`); arrows skip it. */
   disabled?: boolean;
   /** Closes `Command.Popup` when activated in popover mode. Default `true`. */
-  closeOnSelect?: boolean;
+  closeOnClick?: boolean;
   /** Called when this item is activated via click or Enter, with its `value`. */
   onSelect?: (value: string) => void;
 };
 
 /** A navigation link item (`<a role="option">`). Modified clicks keep the popover open. */
-export type CommandLinkItemProps = Omit<JSX.IntrinsicElements["a"], "onSelect"> & {
+export type CommandLinkItemProps = Without<JSX.IntrinsicElements["a"], "onSelect"> & {
   /** Optional identifier passed to `onSelect`; defaults to `href`. */
   value?: string;
   /** Display label used for filtering when the visible text differs. */
@@ -143,7 +144,7 @@ export type CommandLinkItemProps = Omit<JSX.IntrinsicElements["a"], "onSelect"> 
   /** Marks the link unavailable (`aria-disabled="true"`); arrows skip it. */
   disabled?: boolean;
   /** Closes `Command.Popup` when activated in popover mode. Default `true`. */
-  closeOnSelect?: boolean;
+  closeOnClick?: boolean;
   /** Called when this link is activated via click or Enter, with its `value`. */
   onSelect?: (value: string) => void;
 };
@@ -156,6 +157,7 @@ export type CommandShortcutProps = JSX.IntrinsicElements["span"];
 
 interface CommandContextValue {
   id: string;
+  list: ReturnType<typeof createPickerList>;
   inputId: string;
   listId: string;
   popupId: string;
@@ -183,7 +185,7 @@ function Root({
   open,
   onOpenChange,
   filter,
-  loop,
+  loopFocus,
   disabled,
   onSelect,
   children,
@@ -195,6 +197,7 @@ function Root({
   const filterMode = () => (typeof filter === "function" ? "contains" : filter);
   const context: CommandContextValue = {
     id,
+    list: untrack(createPickerList),
     inputId: `${id}-input`,
     listId: `${id}-list`,
     popupId: `${id}-popup`,
@@ -231,19 +234,20 @@ function Root({
         id={id}
         disabled={disabled}
         filter={filterMode()}
-        loop={loop === false ? "false" : undefined}
-        on:input={batched((event: Event) => {
+        data-loop-focus={loopFocus === false ? "false" : undefined}
+        on:input={chained(rest["on:input"], (event: Event) => {
           const input = host()?.input;
           if (input && event.target === input) onValueChange?.(input.value);
         })}
-        on:openchange={batched((event: CustomEvent<CommandOpenChangeDetail>) =>
-          onOpenChange?.(event.detail.open),
+        on:openchange={chained(
+          rest["on:openchange"],
+          (event: CustomEvent<CommandOpenChangeDetail>) => onOpenChange?.(event.detail.open),
         )}
-        on:itemselect={batched((event: CustomEvent<CommandSelectDetail>) =>
+        on:itemselect={chained(rest["on:itemselect"], (event: CustomEvent<CommandSelectDetail>) =>
           onSelect?.(event.detail.value),
         )}
       >
-        {children}
+        {isServer ? context.list.content(children) : children}
       </lu-command>
     </CommandContext>
   );
@@ -282,7 +286,6 @@ function Popup({
   const command = useCommand();
   return (
     <div
-      role="dialog"
       aria-modal="false"
       aria-labelledby={
         rest["aria-label"] || rest["aria-labelledby"]
@@ -290,18 +293,19 @@ function Popup({
           : (command.customTriggerId ?? command.triggerId)
       }
       {...rest}
+      role="dialog"
       id={command.popupId}
       popover="auto"
       {...placement({ side, align, sideOffset, alignOffset, style }, command.id, "bottom", "start")}
     >
-      {children}
+      {isServer ? command.list.content(children) : children}
     </div>
   );
 }
 
 function Input(props: CommandInputProps) {
   const command = useCommand();
-  return (
+  return command.list.control(() => (
     <input
       autocomplete="off"
       spellcheck={false}
@@ -311,32 +315,32 @@ function Input(props: CommandInputProps) {
       value={untrack(() => command.initialQuery)}
       role="combobox"
       aria-autocomplete="list"
+      aria-haspopup={command.list.role()}
       aria-expanded="true"
       aria-controls={command.listId}
       disabled={command.disabled() || props.disabled}
     />
-  );
+  ));
 }
 
 function ListElement({
   command,
   listEl,
-  virtual,
   children,
   ...rest
 }: CommandListProps & {
   command: CommandContextValue;
   listEl: ReturnType<typeof ref<HTMLElement>>;
-  virtual: Signal<VirtualListRegistration | undefined>;
 }) {
   const content = isServer ? untrack(() => children) : undefined;
-  const isGrid = () => virtual()?.mode === "grid";
+  const { virtual, role } = untrack(() => command.list);
+  const isGrid = () => role() === "grid";
   return (
     <div
       {...rest}
       ref={listEl}
       id={command.listId}
-      role={isGrid() ? "grid" : "listbox"}
+      role={role()}
       data-virtual={virtual() ? "" : undefined}
       data-virtual-grid={isGrid() ? "" : undefined}
       aria-rowcount={isGrid() ? virtual()!.rows() : undefined}
@@ -350,7 +354,7 @@ function ListElement({
 function List(props: CommandListProps) {
   const command = useCommand();
   const listEl = ref<HTMLElement>();
-  const virtual = signal<VirtualListRegistration | undefined>(undefined);
+  const { virtual } = command.list;
   effect(() => {
     const el = listEl() as (HTMLElement & { [VIRTUAL_CONTROLLER]?: unknown }) | undefined;
     const reg = virtual();
@@ -369,7 +373,7 @@ function List(props: CommandListProps) {
   };
   return (
     <VirtualOptionListContext value={virtualCtx}>
-      <ListElement {...props} command={command} listEl={listEl} virtual={virtual} />
+      <ListElement {...props} command={command} listEl={listEl} />
     </VirtualOptionListContext>
   );
 }
@@ -434,7 +438,7 @@ function Item({
   label,
   keywords,
   disabled,
-  closeOnSelect,
+  closeOnClick,
   onSelect,
   ...rest
 }: CommandItemProps) {
@@ -454,9 +458,9 @@ function Item({
       data-value={value}
       data-label={label}
       data-keywords={keywords?.length ? keywords.join("\n") : undefined}
-      data-close-on-select={closeOnSelect === false ? "false" : undefined}
+      data-close-on-click={closeOnClick === false ? "false" : undefined}
       aria-disabled={disabled || undefined}
-      on:itemselect={batched((event: CustomEvent<CommandSelectDetail>) =>
+      on:itemselect={chained(rest["on:itemselect"], (event: CustomEvent<CommandSelectDetail>) =>
         onSelect?.(event.detail.value),
       )}
     >
@@ -471,21 +475,21 @@ function LinkItem({
   label,
   keywords,
   disabled,
-  closeOnSelect,
+  closeOnClick,
   onSelect,
   href,
   ...rest
 }: CommandLinkItemProps) {
-  useCommand();
+  const command = useCommand();
+  const unavailable = () => command.disabled() || disabled;
   const itemId = useId();
   const virtualItem = useVirtualOptionItem();
   const isGrid = () => virtualItem?.mode === "grid";
   const resolved = () => value ?? href ?? "";
   return (
     <a
-      tabindex={-1}
       {...rest}
-      href={href}
+      href={unavailable() ? undefined : href}
       id={rest.id ?? itemId}
       role={isGrid() ? "gridcell" : "option"}
       data-index={virtualItem ? virtualItem.index() : undefined}
@@ -495,9 +499,9 @@ function LinkItem({
       data-value={resolved()}
       data-label={label}
       data-keywords={keywords?.length ? keywords.join("\n") : undefined}
-      data-close-on-select={closeOnSelect === false ? "false" : undefined}
-      aria-disabled={disabled || undefined}
-      on:itemselect={batched((event: CustomEvent<CommandSelectDetail>) =>
+      data-close-on-click={closeOnClick === false ? "false" : undefined}
+      aria-disabled={unavailable() || undefined}
+      on:itemselect={chained(rest["on:itemselect"], (event: CustomEvent<CommandSelectDetail>) =>
         onSelect?.(event.detail.value),
       )}
     >

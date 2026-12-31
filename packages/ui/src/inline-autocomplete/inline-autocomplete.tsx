@@ -29,8 +29,9 @@ import { Input, type InputProps } from "../input/input.tsx";
 import { Textarea, type TextareaProps } from "../textarea/textarea.tsx";
 import { labelledBy, useField } from "../field/context.ts";
 import { withStyle, type PlacementProps } from "../placement/placement.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 export type {
   InlineAutocompleteElement,
@@ -93,7 +94,7 @@ type ElementProps = {
  * `InlineAutocomplete.Root` renders `<lu-inline-autocomplete>` around the control and popup.
  * `bind:open={signal}` stands in for `open` and `onOpenChange`.
  */
-export interface InlineAutocompleteRootProps extends ElementProps {
+export interface InlineAutocompleteRootProps extends Without<ElementProps, "id"> {
   /** Trigger strings that open the popup before the caret (e.g. `["@", "/", "$"]`). Default `["@"]`. */
   triggers?: readonly string[];
   /**
@@ -138,7 +139,8 @@ export type InlineAutocompleteTextareaProps = TextareaProps;
  * A `<div popover="manual">` around `List`, for an `Empty` state or `Status` alongside the
  * suggestions. Placed near the active caret.
  */
-export type InlineAutocompletePopupProps = JSX.IntrinsicElements["div"] & PlacementProps;
+export type InlineAutocompletePopupProps = Without<JSX.IntrinsicElements["div"], "id"> &
+  PlacementProps;
 
 /**
  * A `<div role="listbox">` of inline suggestions. When rendered directly under `Root`, it is the
@@ -160,10 +162,10 @@ export type InlineAutocompleteGroupProps = JSX.IntrinsicElements["div"] & {
 };
 
 /** A `<div role="presentation">` that labels its `InlineAutocomplete.Group`. */
-export type InlineAutocompleteGroupLabelProps = JSX.IntrinsicElements["div"];
+export type InlineAutocompleteGroupLabelProps = Without<JSX.IntrinsicElements["div"], "id">;
 
 /** A suggestion (`<div role="option">`): its `value` replaces `<trigger><query>` when chosen. */
-export type InlineAutocompleteItemProps = Omit<JSX.IntrinsicElements["div"], "value"> & {
+export type InlineAutocompleteItemProps = Without<JSX.IntrinsicElements["div"], "value"> & {
   /** Text inserted in place of `<trigger><query>` when selected (e.g. `"@ada"` or `"/help"`). */
   value: string;
   /** Display/match label when the option's text content differs or includes icons. */
@@ -175,7 +177,7 @@ export type InlineAutocompleteItemProps = Omit<JSX.IntrinsicElements["div"], "va
 };
 
 /** A `<div role="status">` shown when zero items match while the popup is open. */
-export type InlineAutocompleteEmptyProps = JSX.IntrinsicElements["div"];
+export type InlineAutocompleteEmptyProps = Without<JSX.IntrinsicElements["div"], "id">;
 
 /** A `<div role="status">` for loading or result-count messages inside `Popup`. */
 export type InlineAutocompleteStatusProps = JSX.IntrinsicElements["div"];
@@ -241,17 +243,24 @@ function Root({
         keep-highlight={keepHighlight || undefined}
         limit={limit}
         disabled={context.disabled() || undefined}
-        on:openchange={batched((event: CustomEvent<InlineAutocompleteOpenChangeDetail>) =>
-          onOpenChange?.(event.detail.open),
+        on:openchange={chained(
+          rest["on:openchange"],
+          (event: CustomEvent<InlineAutocompleteOpenChangeDetail>) =>
+            onOpenChange?.(event.detail.open),
         )}
-        on:triggerchange={batched((event: CustomEvent<InlineAutocompleteTriggerChangeDetail>) =>
-          onTriggerChange?.(event.detail.trigger),
+        on:triggerchange={chained(
+          rest["on:triggerchange"],
+          (event: CustomEvent<InlineAutocompleteTriggerChangeDetail>) =>
+            onTriggerChange?.(event.detail.trigger),
         )}
-        on:querychange={batched((event: CustomEvent<InlineAutocompleteQueryChangeDetail>) =>
-          onQueryChange?.(event.detail.query, event.detail.trigger),
+        on:querychange={chained(
+          rest["on:querychange"],
+          (event: CustomEvent<InlineAutocompleteQueryChangeDetail>) =>
+            onQueryChange?.(event.detail.query, event.detail.trigger),
         )}
-        on:itemselect={batched((event: CustomEvent<InlineAutocompleteItemSelectDetail>) =>
-          onItemSelect?.(event),
+        on:itemselect={chained(
+          rest["on:itemselect"],
+          (event: CustomEvent<InlineAutocompleteItemSelectDetail>) => onItemSelect?.(event),
         )}
       >
         {children}
@@ -282,10 +291,7 @@ function TextareaPart(props: InlineAutocompleteTextareaProps) {
   return (
     <Textarea
       {...props}
-      role="combobox"
       aria-autocomplete="list"
-      aria-expanded="false"
-      aria-haspopup="listbox"
       aria-controls={`${ctx.id}-list`}
       data-inline-control=""
       disabled={props.disabled || ctx.disabled() || undefined}

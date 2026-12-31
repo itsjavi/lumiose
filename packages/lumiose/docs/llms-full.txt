@@ -92,7 +92,7 @@ mistakes** and **Related**.
 
 ## UI
 
-- [UI components](https://lumiose.dev/ui/llms.txt): `@lumiose/ui`, accessible and unstyled primitives on native elements, server-rendered without hydration, with the optional default theme. Its docs ship in its own package and match its own version: `node_modules/@lumiose/ui/docs/llms.txt` indexes them, and in a project that depends on it `lumiose docs ui` and `lumiose docs dialog` print them and the MCP server's `ui_components` tool lists the components.
+- [UI components](https://lumiose.dev/ui/llms.txt): `@lumiose/ui`, accessible and unstyled primitives on native elements, server-rendered without hydration, with the optional default theme. Its docs ship in its own package and match its own version: `node_modules/@lumiose/ui/docs/llms.txt` indexes them, and in a project that depends on it `lumiose docs ui` and `lumiose docs dialog` print them. With the MCP server, call `ui_components()` for the index, then `ui_components({ name: "Dialog" })` for one component.
 
 ## Deploy
 
@@ -457,14 +457,13 @@ The templates do the steps above, and add:
 - **The MCP server, with `--mcp`.** Both `create-lumiose` and `lumiose agents init` then register
   the [Lumiose MCP server](reference/mcp.md) for Claude Code (`.mcp.json`) and Codex
   (`.codex/config.toml`).
+- **The UI components, with `--ui`.** `create-lumiose` also offers `@lumiose/ui`, the accessible
+  and unstyled UI components, with a question or `--ui`: it adds the dependency, imports its
+  stylesheet and default theme in the root layout, and adds its agent files (a UI part in
+  `AGENTS.md` and the `lumiose-ui` skill). In a project that already depends on it,
+  `lumiose agents init` adds those agent files.
 
-Run `create-lumiose --help` for the options (`--yes`, `--force`, `--mcp`, `--format json`).
-
-> **Status:** `create-lumiose` will also offer `@lumiose/ui`, the accessible and unstyled UI
-> components, with a question and `--ui`, once that package is on npm: it adds the dependency,
-> imports its stylesheet and default theme in the root layout, and adds its agent files (a UI part
-> in `AGENTS.md` and the `lumiose-ui` skill). In a project that already depends on it,
-> `lumiose agents init` adds those agent files.
+Run `create-lumiose --help` for the options (`--yes`, `--force`, `--mcp`, `--ui`, `--format json`).
 
 <!-- source: stability.md -->
 
@@ -4172,6 +4171,7 @@ Each in full: [Mistakes with islands](../reference/dom.md#mistakes-with-islands)
 - [LUM4007](../errors/LUM4007.md): non-serializable awaited value.
 - [LUM4010](../errors/LUM4010.md): island reads context provided by the page.
 - [LUM4011](../errors/LUM4011.md): non-serializable scoped state value.
+- [LUM4012](../errors/LUM4012.md): part passed into an island outside its Root.
 
 See also: [Rendering modes](rendering-modes.md), [Async components](async.md), [Sharing state](state.md) (state shared by islands).
 
@@ -12369,6 +12369,18 @@ A file may export many components.
 
 Props are the single parameter, a plain interface; `children?: JSX.Element` for content.
 
+Give a quoted prop a local name when you destructure it. The other props stay in `rest`.
+
+```tsx check
+export function Search({
+  "aria-label": label = "Search",
+  "on:input": onInput,
+  ...rest
+}: JSX.IntrinsicElements["input"]) {
+  return <input {...rest} type="search" aria-label={label} on:input={onInput} />;
+}
+```
+
 The compiler keeps props reactive, even when you destructure them: `({ title, count = 0 })` is
 rewritten to reads of `props.title` and `props.count`, so a parent passing a signal value keeps
 the child up to date. `...rest` stays reactive too. Destructuring the props object at the top of
@@ -18283,6 +18295,10 @@ compiler diagnostics for `.stsx` and `.tsx` files (such as `LUM1006` for a `<sty
 like TypeScript resolves them (relative paths, tsconfig `paths`, package `exports`). Route
 diagnostics use the project's default mode from `lumiose({ mode })`.
 
+For `@lumiose/ui`, the check reports a part passed to an island outside its Root
+([LUM4012](../errors/LUM4012.md)) and warns when a page uses components without
+structural CSS ([LUM3022](../errors/LUM3022.md)).
+
 With `--format json`, the report is
 `{ command, ok, diagnostics: [...], summary: { errors, warnings, hints, files } }`.
 Each JSON diagnostic has `source` (`ts`, `lumiose`, `oxlint`, `stylelint`), `code`, `severity`,
@@ -18435,7 +18451,7 @@ lumiose fmt src/components --check
 
 Projects that run the tools themselves add Lumiose through plugins. The lint rules are thin
 adapters over the compiler: they report its `LUMxxxx` diagnostics (with help, the docs topic and
-fixes), so every tool agrees with `lumiose check`. Project-wide checks (`LUM4003`, `LUM3012`) and the
+fixes), so every tool agrees with `lumiose check`. Project-wide checks (`LUM4003`, `LUM3012`, `LUM3022`) and the
 style diagnostics of `$` constants imported from other modules need the whole project: run
 `lumiose check` for those.
 
@@ -18543,7 +18559,8 @@ that references `@AGENTS.md`, the `lumiose` skill (`.claude/skills/lumiose/SKILL
 `*.stsx linguist-language=TSX` line in `.gitattributes`, and a `tsconfig.json` that extends
 `.lumiose/tsconfig.generated.json` when the project has none (an existing one is left alone).
 When `package.json` depends on `@lumiose/ui`, the Lumiose section gets a UI part (its docs, the
-`ui_components` tool, composing parts, `bind:`, styling and the accessibility rules) and the
+`ui_components` tool, composing parts, the island boundary, the CSS import, the theme's classes
+and the accessibility rules) and the
 `lumiose-ui` skill (`.claude/skills/lumiose-ui/SKILL.md`) is written too; once the dependency is
 gone, the next run drops the UI part. Re-running it updates only those parts. The Markdown it
 writes is already formatted as oxfmt formats it, so running oxfmt over the project does not make
@@ -18572,8 +18589,10 @@ lumiose agents init --format json   # { files: [{ file, action: "created" | "upd
 ## lumiose mcp
 
 Starts the MCP server on stdio for coding agents: the tools `docs_search`, `docs_get`, `check`,
-`routes`, `components`, `compile`, `render`, `dev_logs` and `ui_components` (the `@lumiose/ui`
-components, when installed), and the docs and the route manifest as resources. It runs until the client disconnects. See [MCP server](mcp.md).
+`routes`, `components`, `compile`, `render`, `dev_logs` and `ui_components`, and the docs and the
+route manifest as resources. With `@lumiose/ui` installed, call `ui_components()` for the index,
+then `ui_components({ name: "Dialog" })` for one component. The server runs until the client
+disconnects. See [MCP server](mcp.md).
 
 ```sh
 lumiose mcp [options]
@@ -18652,7 +18671,7 @@ exist. stdout carries the protocol; console output of app code goes to stderr an
 | --------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `docs_search`   | `query`, `limit?` (10)                                | `{ query, results: [{ topic, title, summary, score, snippet }] }`, best first; every term must occur in a page.                                                                                                                                                              |
 | `docs_get`      | `topic`                                               | The page as Markdown. A topic is a path (`concepts/signals`), a bare name (`signals`), a code (`LUM2001`) or `""` for the index. An exported name (`fetchJSON`) returns its reference section.                                                                               |
-| `ui_components` | `name?`                                               | With `@lumiose/ui` installed, `{ available: true, docs, components: [{ name, topic, summary, imports, parts, props, events, styling }], theme: { layers, properties } }`, or `{ component, theme }` for one `name`; `{ available: false, help }` without it.                 |
+| `ui_components` | `name?`                                               | With `@lumiose/ui` installed, `{ available: true, docs, components: [{ name, aliases, topic, summary }] }` or, for one `name`, `{ available: true, component, theme }`. Without it, `{ available: false, help }`.                                                            |
 | `check`         | `files?`, `project?`                                  | `lumiose check` as `{ ok, summary, diagnostics, notes? }`. With `files`, only their diagnostics, and `projectSummary` for the whole project.                                                                                                                                 |
 | `routes`        | none                                                  | `lumiose routes --format json`: `{ routesDir, defaultMode, i18n?, routes: [{ pattern, file, kind, mode, ssr?, prerender?, layouts, middleware, params, locales?, localesFrom? }], diagnostics, summary }`.                                                                   |
 | `components`    | `file?`                                               | `{ files: [{ file, components, islands, fileScope, hasStyles, errors }] }` for one file, or for every `.stsx`/`.tsx` file under `src/`.                                                                                                                                      |
@@ -18677,15 +18696,18 @@ exist. stdout carries the protocol; console output of app code goes to stderr an
   running: later calls see file changes like `lumiose dev` does. Pages return their HTML; endpoints
   their response body. Render errors return the dev error page, and their details are in
   `dev_logs`.
-- **`@lumiose/ui`**: when the project has it installed, its docs (which ship in its package and
-  match its own version) join the docs tools as `ui/` topics: `docs_get("ui")` is its index and
-  `docs_get("ui/dialog")`, or `docs_get("dialog")`, a component's page. `ui_components` reads every
-  component page, which share one template: `parts` (`{ name, renders }` from the Anatomy table),
-  `props` (`{ part, name, type, default, description }` from the API tables), `events` (the callback
-  props, such as `onOpenChange`, and the native `on:` events the API names, such as `on:close`) and
-  `styling` (the classes, data attributes, state selectors and custom properties the Styling section
-  names, such as `lu-dialog`, `dialog[open]` and `--lu-nested-dialogs`). `theme` lists the cascade
-  layers (`lu.core`, `lu.theme`) and the default theme's `--lu-` custom properties.
+- **`@lumiose/ui`** ships docs that match its installed version. Call `ui_components()` for an
+  index of export names, aliases, one-line summaries and docs topics. Then call
+  `ui_components({ name: "RadioGroup" })` for one component. The name can also be an alias
+  (`Radio` or `Radio Group`) or the page slug (`radio-group`). Case doesn't matter.
+  The entry includes imports, parts and what they render, the element type for inherited props,
+  and each part's own props with their types, requiredness, descriptions and documented defaults.
+  The catalog takes parts, props and callback signatures from the TypeScript exports.
+  The pages supply native events such as `on:close` and styling hooks such as `lu-dialog`,
+  `dialog[open]` and `--lu-nested-dialogs`. The theme lists cascade layers (`lu.core`, `lu.theme`)
+  and the default theme's `--lu-` custom properties. Older versions without a catalog use the
+  Markdown tables, which may omit props or requiredness. Read the index with `docs_get("ui")`
+  or a page with `docs_get("ui/dialog")` or `docs_get("dialog")`.
 - **`dev_logs`** returns `available: false` with an explanation until `render` started the dev
   server: the logs of a `lumiose dev` started in a terminal are not visible to the MCP server. Pass
   the last `id` you saw as `since` to read only newer entries; `level` is the minimum (`info`,
@@ -18712,7 +18734,7 @@ exist. stdout carries the protocol; console output of app code goes to stderr an
 ## Workflow for agents
 
 1. Look the feature up: `docs_search`, then `docs_get` (the docs match the installed version). For
-   UI, `ui_components` lists the `@lumiose/ui` components to use instead of hand-written widgets.
+   UI, call `ui_components()` to find a component, then `ui_components({ name: "Dialog" })` for its API.
 2. Make the change.
 3. `check` and fix every error; `docs_get` with a diagnostic's `docs` topic explains it.
 4. `render` the affected routes to see the HTML; `dev_logs` with `level: "warn"` shows problems.
@@ -21597,6 +21619,70 @@ export function Badge() {
 - [LUM3008](LUM3008.md): a `$` reference that is not a constant
 - [Styles](../concepts/styles.md)
 
+<!-- source: errors/LUM3022.md -->
+
+<!-- Generated from crates/lumiose_compiler/src/diagnostics/registry.rs by packages/lumiose/scripts/gen-error-docs.ts. Edit the explanation below the end marker. -->
+
+# LUM3022: @lumiose/ui components without their structural CSS
+
+**Severity:** warning · **Category:** styles (3xxx)
+
+<!-- end of generated header -->
+
+> A page renders UI components without importing their structural CSS.
+
+**Reported by:** `lumiose check`, once per affected page. This warning leaves the exit code
+unchanged.
+
+## What it means
+
+The structural CSS positions popups and hides inactive panels. The optional theme supplies
+the look. Importing the theme alone leaves out the rules that make the components work.
+
+## Example
+
+This page uses a dialog. Without structural CSS in the page, its layouts or their imports,
+`lumiose check` reports LUM3022.
+
+```stsx
+// src/routes/page.stsx
+import { Dialog } from "@lumiose/ui";
+
+export default function Page() {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger>Help</Dialog.Trigger>
+      <Dialog.Popup>
+        <Dialog.Title>Help</Dialog.Title>
+        <Dialog.Close>Close</Dialog.Close>
+      </Dialog.Popup>
+    </Dialog.Root>
+  );
+}
+```
+
+## How to fix it
+
+Import the structural CSS once in the root layout. Keep any theme import after it.
+
+```stsx
+// src/routes/layout.stsx
+import "@lumiose/ui/styles.css";
+import type { LayoutProps } from "lumiose";
+
+export default function Layout(props: LayoutProps<"/">) {
+  return <main>{props.children}</main>;
+}
+```
+
+You can also choose individual entries such as `@lumiose/ui/dialog.css`. Any one entry
+clears this warning. Check that you included all the ones your components need.
+
+> **Scope:** The check follows static imports in the project from the page and its layouts,
+> including local CSS `@import` rules. It counts JSX using direct UI imports in those modules,
+> even in unused branches, and cannot see dynamic imports, external stylesheets or UI tags
+> imported through a local re-export.
+
 <!-- source: errors/LUM4001.md -->
 
 <!-- Generated from crates/lumiose_compiler/src/diagnostics/registry.rs by packages/lumiose/scripts/gen-error-docs.ts. Edit the explanation below the end marker. -->
@@ -21705,7 +21791,10 @@ LUM4002 on the prop:
 src/routes/page.stsx:2:36 - error LUM4002: Island prop `onSave` is not serializable: it is a function. Island props are sent to the browser as data.
 ```
 
-The same component without a directive is a server component and takes its props as declared.
+Without a `client:*` directive, the component takes its props as declared. If a callback expects
+a string and you give it a function that takes a number, `lumiose check` and the editor report
+the TypeScript parameter mismatch.
+
 Props typed `JSX.Element` (slots), `unknown` or `any` are not checked; values TypeScript cannot see through
 (a class instance without methods, a cycle) are still reported by the server when the page
 renders.
@@ -22203,6 +22292,81 @@ export const session = defineState(() => ({
 - [Sharing state](../concepts/state.md)
 - [Islands](../concepts/islands.md)
 - [LUM4002](LUM4002.md): non-serializable island prop
+
+<!-- source: errors/LUM4012.md -->
+
+<!-- Generated from crates/lumiose_compiler/src/diagnostics/registry.rs by packages/lumiose/scripts/gen-error-docs.ts. Edit the explanation below the end marker. -->
+
+# LUM4012: Part passed into an island outside its Root
+
+**Severity:** error · **Category:** islands and boundaries (4xxx)
+
+<!-- end of generated header -->
+
+> A page passes a UI part to an island as a child or JSX prop, outside its matching Root.
+
+**Reported by:** `lumiose check` and the language server, at the part.
+
+## What it means
+
+The page renders the JSX you pass to an [island](../concepts/islands.md).
+A part such as `Menu.Item` needs the context of a `Menu.Root` in that same render.
+The island starts its own context, so a Root inside it cannot supply the page's items.
+
+## Example
+
+The page renders `Menu.Item` before the island can put it inside `Menu.Popup`.
+The server throws `Menu parts must be inside <Menu.Root>`.
+
+```stsx
+import { Menu } from "@lumiose/ui";
+
+export function ActionsMenu(props: { children: JSX.Element }) {
+  return (
+    <Menu.Root>
+      <Menu.Trigger>Actions</Menu.Trigger>
+      <Menu.Popup>{props.children}</Menu.Popup>
+    </Menu.Root>
+  );
+}
+
+export default function Page() {
+  return (
+    <ActionsMenu client:load>
+      <Menu.Item>Rename</Menu.Item>
+    </ActionsMenu>
+  );
+}
+```
+
+## How to fix it
+
+Pass the items as data and render the Root and its parts inside the island.
+
+```stsx
+import { Menu } from "@lumiose/ui";
+
+export function ActionsMenu(props: { items: string[] }) {
+  return (
+    <Menu.Root>
+      <Menu.Trigger>Actions</Menu.Trigger>
+      <Menu.Popup>
+        {props.items.map((item) => (
+          <Menu.Item>{item}</Menu.Item>
+        ))}
+      </Menu.Popup>
+    </Menu.Root>
+  );
+}
+
+export default function Page() {
+  return <ActionsMenu client:load items={["Rename"]} />;
+}
+```
+
+> **Scope:** A matching Root around the island in the page also supplies context to the
+> page's items. The check looks for inline JSX and direct imports from `@lumiose/ui` or
+> its component entries, including renamed imports.
 
 <!-- source: errors/LUM5001.md -->
 
@@ -22851,38 +23015,40 @@ fix?, docs }`; `lumiose check --format json` prints them.
 
 ## Styles (3xxx)
 
-| Code                  | Severity | Title                                     |
-| --------------------- | -------- | ----------------------------------------- |
-| [LUM3005](LUM3005.md) | warning  | Unused scoped selector                    |
-| [LUM3008](LUM3008.md) | error    | Non-constant `$` reference                |
-| [LUM3009](LUM3009.md) | error    | Hyphenated `$` reference                  |
-| [LUM3010](LUM3010.md) | error    | Misplaced `<style>` block                 |
-| [LUM3011](LUM3011.md) | error    | `<style>` as the root or in an expression |
-| [LUM3012](LUM3012.md) | warning  | Custom property set but never read        |
-| [LUM3013](LUM3013.md) | error    | `$` reference before its declaration      |
-| [LUM3014](LUM3014.md) | error    | CSS syntax error                          |
-| [LUM3015](LUM3015.md) | warning  | Invalid CSS ignored                       |
-| [LUM3016](LUM3016.md) | error    | Invalid `:global()` or `:deep()` selector |
-| [LUM3017](LUM3017.md) | warning  | Invalid CSS value                         |
-| [LUM3018](LUM3018.md) | warning  | Unitless number from a `$` reference      |
-| [LUM3019](LUM3019.md) | warning  | Unit separated from a `$` reference       |
-| [LUM3020](LUM3020.md) | warning  | Unknown CSS property                      |
-| [LUM3021](LUM3021.md) | error    | Unsafe `$` constant value                 |
+| Code                  | Severity | Title                                               |
+| --------------------- | -------- | --------------------------------------------------- |
+| [LUM3005](LUM3005.md) | warning  | Unused scoped selector                              |
+| [LUM3008](LUM3008.md) | error    | Non-constant `$` reference                          |
+| [LUM3009](LUM3009.md) | error    | Hyphenated `$` reference                            |
+| [LUM3010](LUM3010.md) | error    | Misplaced `<style>` block                           |
+| [LUM3011](LUM3011.md) | error    | `<style>` as the root or in an expression           |
+| [LUM3012](LUM3012.md) | warning  | Custom property set but never read                  |
+| [LUM3013](LUM3013.md) | error    | `$` reference before its declaration                |
+| [LUM3014](LUM3014.md) | error    | CSS syntax error                                    |
+| [LUM3015](LUM3015.md) | warning  | Invalid CSS ignored                                 |
+| [LUM3016](LUM3016.md) | error    | Invalid `:global()` or `:deep()` selector           |
+| [LUM3017](LUM3017.md) | warning  | Invalid CSS value                                   |
+| [LUM3018](LUM3018.md) | warning  | Unitless number from a `$` reference                |
+| [LUM3019](LUM3019.md) | warning  | Unit separated from a `$` reference                 |
+| [LUM3020](LUM3020.md) | warning  | Unknown CSS property                                |
+| [LUM3021](LUM3021.md) | error    | Unsafe `$` constant value                           |
+| [LUM3022](LUM3022.md) | warning  | @lumiose/ui components without their structural CSS |
 
 ## Islands and boundaries (4xxx)
 
-| Code                  | Severity | Title                                     |
-| --------------------- | -------- | ----------------------------------------- |
-| [LUM4001](LUM4001.md) | error    | Island component is not exported          |
-| [LUM4002](LUM4002.md) | error    | Non-serializable island prop              |
-| [LUM4003](LUM4003.md) | error    | Server-only module in a client graph      |
-| [LUM4004](LUM4004.md) | warning  | Browser API at module scope               |
-| [LUM4006](LUM4006.md) | error    | Hydration mismatch                        |
-| [LUM4007](LUM4007.md) | error    | Non-serializable awaited value            |
-| [LUM4008](LUM4008.md) | warning  | Module-scope signal written during SSR    |
-| [LUM4009](LUM4009.md) | warning  | Unsafe URL blocked in a URL attribute     |
-| [LUM4010](LUM4010.md) | warning  | Island reads context provided by the page |
-| [LUM4011](LUM4011.md) | error    | Non-serializable scoped state value       |
+| Code                  | Severity | Title                                       |
+| --------------------- | -------- | ------------------------------------------- |
+| [LUM4001](LUM4001.md) | error    | Island component is not exported            |
+| [LUM4002](LUM4002.md) | error    | Non-serializable island prop                |
+| [LUM4003](LUM4003.md) | error    | Server-only module in a client graph        |
+| [LUM4004](LUM4004.md) | warning  | Browser API at module scope                 |
+| [LUM4006](LUM4006.md) | error    | Hydration mismatch                          |
+| [LUM4007](LUM4007.md) | error    | Non-serializable awaited value              |
+| [LUM4008](LUM4008.md) | warning  | Module-scope signal written during SSR      |
+| [LUM4009](LUM4009.md) | warning  | Unsafe URL blocked in a URL attribute       |
+| [LUM4010](LUM4010.md) | warning  | Island reads context provided by the page   |
+| [LUM4011](LUM4011.md) | error    | Non-serializable scoped state value         |
+| [LUM4012](LUM4012.md) | error    | Part passed into an island outside its Root |
 
 ## Routing and server (5xxx)
 

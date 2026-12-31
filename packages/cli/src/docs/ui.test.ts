@@ -17,10 +17,11 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
+import { generateUiCatalog } from "../../../ui/scripts/gen-catalog.ts";
 import { main } from "../main.ts";
 import { generateUiLlms } from "./generate.ts";
 import { DOCS_DIR, loadDocs, type Doc } from "./index.ts";
-import { isComponentPage, uiCatalog } from "./ui.ts";
+import { isComponentPage, type UiCatalog } from "./ui.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const UI_DIR = join(here, "../../../ui");
@@ -272,15 +273,65 @@ describe("@lumiose/ui docs contract", () => {
     ]);
   });
 
-  it("gives the MCP catalog the parts, props and styling hooks of every component page", () => {
-    const { components: catalog } = uiCatalog(docs);
+  const installed = JSON.parse(readFileSync(join(UI_DOCS, "catalog.json"), "utf8")) as UiCatalog;
+  it("ships the catalog generated from the exports and checks every API table against them", () => {
+    expect(installed).toEqual(generateUiCatalog(docs));
+  });
+
+  it("rejects an API table prop on the wrong part, including a grouped row", () => {
+    const stale = docs.map((doc) =>
+      doc.topic === "number-field"
+        ? { ...doc, content: doc.content.replace("`min`, `max`", "`min`, `unknownProp`") }
+        : doc,
+    );
+    expect(() => generateUiCatalog(stale)).toThrow("NumberField.Root.unknownProp");
+  });
+
+  it("gives the MCP catalog the parts and styling hooks of every component page", () => {
+    const catalog = installed.components;
     expect(catalog.length).toBe(docs.filter(isComponentPage).length);
     for (const component of catalog) {
       expect(component.parts.length, `${component.topic} parts`).toBeGreaterThan(0);
-      expect(component.props.length, `${component.topic} props`).toBeGreaterThan(0);
+      for (const prop of component.props) {
+        expect(prop.type).not.toBe("both");
+        expect(prop.description, `${prop.part}.${prop.name}`).toBeTruthy();
+        expect(prop.required).toBeTypeOf("boolean");
+      }
+      for (const event of component.events) {
+        expect(component.parts.map((part) => part.name)).toContain(event.part);
+      }
       expect(component.styling.length, `${component.topic} styling hooks`).toBeGreaterThan(0);
       expect(component.imports.length, `${component.topic} imports`).toBeGreaterThan(0);
     }
+  });
+
+  it("uses flat exports and the correct part signatures, including shared props", () => {
+    const parts = installed.components.flatMap((component) => component.parts);
+    const props = installed.components.flatMap((component) => component.props);
+    const names = (part: string) =>
+      props.filter((prop) => prop.part === part).map((prop) => prop.name);
+    expect(parts.map((part) => part.name)).toEqual(
+      expect.arrayContaining(["Button", "Form", "ColorField.Root"]),
+    );
+    expect(parts.map((part) => part.name)).not.toContain("Button.Button");
+    expect(parts.map((part) => part.name)).not.toContain("Form.Form");
+    expect(parts.find((part) => part.name === "Button")?.elementProps).toBe("HTMLButtonElement");
+    expect(names("Button")).not.toContain("type");
+    expect(props).toContainEqual(
+      expect.objectContaining({ part: "Tabs.Tab", name: "value", type: "string", required: true }),
+    );
+    expect(names("Tabs.List")).not.toContain("value");
+    expect(names("Combobox.Popup")).toEqual(
+      expect.arrayContaining(["side", "align", "sideOffset", "alignOffset"]),
+    );
+    expect(names("Combobox.Item")).not.toContain("side");
+    expect(names("Command.Item")).toContain("keywords");
+    expect(names("Command.Popup")).not.toContain("keywords");
+    expect(names("NumberField.Root")).toEqual(
+      expect.arrayContaining(["min", "max", "name", "form", "required", "disabled", "readOnly"]),
+    );
+    expect(names("Toolbar.Button")).toContain("focusableWhenDisabled");
+    expect(names("Toolbar.Root")).not.toContain("focusableWhenDisabled");
   });
 
   it("has current llms.txt and llms-full.txt", () => {

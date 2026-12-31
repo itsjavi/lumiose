@@ -1,12 +1,10 @@
 /*
  * The fixture's page layout. The components use @lumiose/ui's default theme
- * (`@lumiose/ui/themes/default.css`); only the field inside a dialog, which has no component yet,
- * is styled here.
+ * (`@lumiose/ui/themes/default.css`), which also paints the page; only the field inside a dialog,
+ * which has no component yet, is styled here.
  */
 body {
   margin: 0;
-  background: var(--lu-background);
-  color: var(--lu-foreground);
   font-family: system-ui, sans-serif;
 }
 

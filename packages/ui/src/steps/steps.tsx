@@ -6,6 +6,7 @@
 // `Steps.CompletedContent` + `Steps.PrevTrigger`/`Steps.NextTrigger`), multi-page routed steppers
 // (`Steps.Link`), progress-only trackers, `linear` enforcement, and both vertical sidebar and
 // vertical nested-item layouts.
+import { labelLanguage } from "../locale/language.ts";
 import {
   createContext,
   effect,
@@ -16,7 +17,7 @@ import {
   untrack,
   useContext,
 } from "lumiose";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { stepsLabels } from "../locale/labels.ts";
 import { notInside } from "../not-inside.ts";
 import type {
@@ -33,6 +34,7 @@ export type {
   StepsItemState,
   StepsOrientation,
 } from "./steps.script.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -66,7 +68,7 @@ type ElementProps = {
  * `Steps.Root` renders `<lu-steps>` around the step list, content panels, and optional navigation
  * triggers. `bind:step={signal}` stands in for `step` and `onStepChange`.
  */
-export interface StepsRootProps extends Omit<ElementProps, "children" | "lang"> {
+export interface StepsRootProps extends Without<ElementProps, "children" | "lang"> {
   /**
    * Controlled 0-based active step index (`0..count`, where `step === count` completes every step
    * and reveals `Steps.CompletedContent`). Pair with `onStepChange` (or use `bind:step`).
@@ -90,7 +92,10 @@ export interface StepsRootProps extends Omit<ElementProps, "children" | "lang"> 
   linear?: boolean;
   /** Layout and arrow-key direction: `"horizontal"` (default) or `"vertical"`. */
   orientation?: StepsOrientation;
-  /** BCP 47 language tag for localized `"Completed"`, `"Previous"`, and `"Next"` labels. */
+  /**
+   * BCP 47 language tag for localized `"Completed"`, `"Previous"`, and `"Next"` labels.
+   * Defaults to the page's language.
+   */
   lang?: string;
   /** The `Steps` parts (`List`, `Content`, `CompletedContent`, `PrevTrigger`, `NextTrigger`). */
   children?: JSX.Element;
@@ -103,8 +108,8 @@ export interface StepsRootProps extends Omit<ElementProps, "children" | "lang"> 
 export type StepsListProps = JSX.IntrinsicElements["ol"];
 
 /**
- * `Steps.Item` renders a `<li data-item="">` exposing `data-state="complete" | "current" |
- * "incomplete"` and boolean attributes `data-complete`, `data-current`, `data-incomplete`.
+ * `Steps.Item` renders a `<li data-item="">` with one of three flags,
+ * `data-complete`, `data-current`, or `data-incomplete`.
  */
 export type StepsItemProps = JSX.IntrinsicElements["li"] & {
   /** 0-based step index. Optional: auto-derived in render order (`0, 1, 2, …`) when omitted. */
@@ -143,7 +148,7 @@ export type StepsDescriptionProps = JSX.IntrinsicElements["span"];
 
 /**
  * `Steps.Separator` renders `<span data-separator="" aria-hidden="true">`, the connector line
- * between steps reflecting `data-state` and `data-complete`.
+ * between steps reflecting the state of its item.
  */
 export type StepsSeparatorProps = JSX.IntrinsicElements["span"];
 
@@ -193,6 +198,7 @@ interface StepsContextValue {
 interface ItemContextValue {
   index: () => number;
   state: () => StepsItemState;
+  registerControl: () => void;
 }
 
 const StepsContext = createContext<StepsContextValue>();
@@ -269,7 +275,7 @@ function Root({
     count: effectiveCount,
     linear: () => linear === true,
     orientation: () => orientation ?? "horizontal",
-    lang: () => lang,
+    lang: () => labelLanguage(lang),
     allocateItemIndex: () => nextItemIndex++,
     allocateContentIndex: () => nextContentIndex++,
     registerItem: (token) => {
@@ -295,7 +301,7 @@ function Root({
         data-orientation={context.orientation()}
         data-linear={context.linear() ? "" : undefined}
         data-complete={context.count() > 0 && context.step() >= context.count() ? "" : undefined}
-        on:stepchange={batched((event: Event) => {
+        on:stepchange={chained(rest["on:stepchange"], (event: Event) => {
           const detail = (event as CustomEvent<StepsChangeDetail>).detail;
           if (!detail) return;
           if (detail.step !== untrack(currentStep)) {
@@ -310,7 +316,7 @@ function Root({
             if (host?.isConnected && host.step !== clamped) host.step = clamped;
           }
         })}
-        on:stepcomplete={batched(() => {
+        on:stepcomplete={chained(rest["on:stepcomplete"], () => {
           onStepComplete?.();
         })}
       >
@@ -339,9 +345,21 @@ function Item({ index, children, ...rest }: StepsItemProps) {
   const resolvedIndex = () => (index !== undefined ? index : allocated);
   const state = () => stateOf(resolvedIndex(), steps.step());
 
+  // A Trigger or Link carries the status itself. Resolve children once under ItemContext
+  // before emitting the opening <li> on the server, including controls inside wrappers.
+  const hasControl = signal(false);
+  let content: JSX.Element;
+  const current = () => {
+    if (isServer) content = children;
+    return !hasControl() && state() === "current" ? "step" : undefined;
+  };
   const itemContext: ItemContextValue = {
     index: resolvedIndex,
     state,
+    registerControl() {
+      hasControl.set(true);
+      onCleanup(() => hasControl.set(false));
+    },
   };
 
   return (
@@ -349,30 +367,40 @@ function Item({ index, children, ...rest }: StepsItemProps) {
       <li
         {...rest}
         data-item=""
+        aria-current={current()}
         data-index={resolvedIndex()}
-        data-state={state()}
         data-complete={state() === "complete" ? "" : undefined}
         data-current={state() === "current" ? "" : undefined}
         data-incomplete={state() === "incomplete" ? "" : undefined}
       >
-        {children}
+        {isServer ? content : children}
+        {!hasControl() && <Status />}
       </li>
     </ItemContext>
+  );
+}
+
+function Status() {
+  const steps = useSteps("Item");
+  const item = useItem("Item");
+  return (
+    <span data-sr-status="" hidden={item.state() !== "complete" || undefined}>
+      {item.state() === "complete" ? `, ${stepsLabels(steps.lang()).completed}` : ""}
+    </span>
   );
 }
 
 function Trigger({ children, disabled, ...rest }: StepsTriggerProps) {
   const steps = useSteps("Trigger");
   const item = useItem("Trigger");
+  item.registerControl();
   const state = () => item.state();
   const blocked = () => disabled === true || (steps.linear() && item.index() > steps.step());
-  const srText = () => (state() === "complete" ? `, ${stepsLabels(steps.lang()).completed}` : "");
   return (
     <button
       type="button"
       {...rest}
       data-trigger=""
-      data-state={state()}
       data-complete={state() === "complete" ? "" : undefined}
       data-current={state() === "current" ? "" : undefined}
       data-incomplete={state() === "incomplete" ? "" : undefined}
@@ -381,9 +409,7 @@ function Trigger({ children, disabled, ...rest }: StepsTriggerProps) {
       disabled={blocked() || undefined}
     >
       {children}
-      <span data-sr-status="" hidden={state() !== "complete" || undefined}>
-        {srText()}
-      </span>
+      <Status />
     </button>
   );
 }
@@ -391,9 +417,9 @@ function Trigger({ children, disabled, ...rest }: StepsTriggerProps) {
 function Link({ children, href, disabled, ...rest }: StepsLinkProps) {
   const steps = useSteps("Link");
   const item = useItem("Link");
+  item.registerControl();
   const state = () => item.state();
   const blocked = () => disabled === true || (steps.linear() && item.index() > steps.step());
-  const srText = () => (state() === "complete" ? `, ${stepsLabels(steps.lang()).completed}` : "");
   return (
     <a
       {...rest}
@@ -402,7 +428,6 @@ function Link({ children, href, disabled, ...rest }: StepsLinkProps) {
       role={blocked() ? (rest.role ?? "link") : rest.role}
       aria-disabled={blocked() ? "true" : rest["aria-disabled"]}
       data-link=""
-      data-state={state()}
       data-complete={state() === "complete" ? "" : undefined}
       data-current={state() === "current" ? "" : undefined}
       data-incomplete={state() === "incomplete" ? "" : undefined}
@@ -410,9 +435,7 @@ function Link({ children, href, disabled, ...rest }: StepsLinkProps) {
       aria-current={state() === "current" ? "step" : undefined}
     >
       {children}
-      <span data-sr-status="" hidden={state() !== "complete" || undefined}>
-        {srText()}
-      </span>
+      <Status />
     </a>
   );
 }
@@ -426,7 +449,6 @@ function Indicator({ children, ...rest }: StepsIndicatorProps) {
       aria-hidden="true"
       data-indicator=""
       data-step={String(item.index() + 1)}
-      data-state={state()}
       data-complete={state() === "complete" ? "" : undefined}
       data-current={state() === "current" ? "" : undefined}
       data-incomplete={state() === "incomplete" ? "" : undefined}
@@ -464,7 +486,6 @@ function Separator({ children, ...rest }: StepsSeparatorProps) {
       aria-hidden="true"
       data-separator=""
       data-orientation={steps.orientation()}
-      data-state={state()}
       data-complete={state() === "complete" ? "" : undefined}
       data-current={state() === "current" ? "" : undefined}
       data-incomplete={state() === "incomplete" ? "" : undefined}
@@ -485,7 +506,6 @@ function Content({ index, children, ...rest }: StepsContentProps) {
       {...rest}
       data-content=""
       data-index={resolvedIndex()}
-      data-state={state()}
       data-complete={state() === "complete" ? "" : undefined}
       data-current={state() === "current" ? "" : undefined}
       data-incomplete={state() === "incomplete" ? "" : undefined}
@@ -522,7 +542,8 @@ function PrevTrigger({ children, disabled, ...rest }: StepsPrevTriggerProps) {
       data-locked={disabled === true ? "" : undefined}
       data-custom-label={custom() ? "" : undefined}
       aria-label={rest["aria-label"] ?? label()}
-      disabled={disabled === true || steps.step() <= 0 || undefined}
+      disabled={disabled}
+      aria-disabled={steps.step() <= 0 ? "true" : undefined}
     >
       {children}
     </button>
@@ -546,7 +567,8 @@ function NextTrigger({ children, disabled, ...rest }: StepsNextTriggerProps) {
       data-locked={disabled === true ? "" : undefined}
       data-custom-label={custom() ? "" : undefined}
       aria-label={rest["aria-label"] ?? label()}
-      disabled={disabled === true || atEnd() || undefined}
+      disabled={disabled}
+      aria-disabled={atEnd() ? "true" : undefined}
     >
       {children}
     </button>

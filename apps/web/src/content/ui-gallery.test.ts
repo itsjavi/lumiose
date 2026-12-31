@@ -5,9 +5,11 @@ import { describe, expect, it } from "vitest";
 import { findUiPage, uiPages } from "./docs.ts";
 import {
   componentLayout,
+  exampleName,
   firstDemo,
   galleryCategories,
   isComponentPage,
+  pageExamples,
   uiGallery,
 } from "./ui-gallery.ts";
 
@@ -88,5 +90,37 @@ describe("a component page's layout", () => {
         : [];
     });
     expect(missing).toEqual([]);
+  });
+});
+
+describe("a component page's examples (TASK-672)", () => {
+  it("names an example by its component, in words", () => {
+    expect(exampleName("export function DeleteProject() {}")).toBe("Delete project");
+    expect(exampleName('import x from "y";\n\nexport function OTPField() {}')).toBe("OTP field");
+    expect(exampleName("export const SignUpForm = () => null;")).toBe("Sign up form");
+    expect(exampleName("export function Basic2() {}")).toBe("Basic2");
+    expect(exampleName("const x = 1;")).toBeUndefined();
+  });
+
+  it("lists every live example of a page in order, with the top one's code", () => {
+    const page = findUiPage("dialog")!;
+    expect(pageExamples(page)).toEqual([
+      { id: "dialog-1", label: "Delete project" },
+      { id: "dialog-2", label: "Edit profile" },
+    ]);
+    const layout = componentLayout(page);
+    expect(layout.demoCode?.code).toContain("export function DeleteProject");
+    expect(layout.demoCode?.lang).toBe("tsx");
+  });
+
+  it("names each example of every component page, without repeating a name on a page", () => {
+    for (const { page } of uiGallery()) {
+      const examples = pageExamples(page);
+      expect(examples.length, page.path).toBeGreaterThan(0);
+      expect(examples[0]!.id, page.path).toBe(firstDemo(page)!.id);
+      const labels = examples.map((example) => example.label);
+      expect(new Set(labels).size, `${page.path}: ${labels.join(", ")}`).toBe(labels.length);
+      for (const label of labels) expect(label, page.path).not.toMatch(/^Example \d+$/);
+    }
   });
 });

@@ -5,12 +5,19 @@
 import { effect, ref, signal, untrack, useId } from "lumiose";
 import checkboxScript from "../checkbox/checkbox.script.ts?client";
 import { CheckboxGroupContext } from "../checkbox/context.ts";
-import { describedBy, labelledBy, useField, useFormValues } from "../field/context.ts";
+import {
+  describedBy,
+  labelledBy,
+  useField,
+  useFieldControl,
+  useFormValues,
+} from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
+import type { Without } from "../without.ts";
 
 /** The fieldset props CheckboxGroup passes through, without the brand of intrinsic elements' props. */
-type FieldsetProps = Omit<JSX.IntrinsicElements["fieldset"], symbol>;
+type FieldsetProps = Without<JSX.IntrinsicElements["fieldset"], symbol>;
 
 /**
  * `CheckboxGroup` renders a `<fieldset>`; name it with a `Fieldset.Legend` inside.
@@ -58,6 +65,7 @@ export function CheckboxGroup({
   checkboxScript();
   // In a field, the group takes the field's wiring, not each checkbox (TASK-439, M25).
   const field = useField();
+  useFieldControl(field, () => undefined);
   // A failed submission's values (a Form's `values`) replace the default (TASK-430).
   const sent = useFormValues(
     untrack(() => name ?? field?.name()),
@@ -99,7 +107,7 @@ export function CheckboxGroup({
         }
         aria-describedby={describedBy(field, rest["aria-describedby"])}
         aria-invalid={rest["aria-invalid"] ?? (field?.invalid() ? "true" : undefined)}
-        on:change={batched((event: Event) => {
+        on:change={chained(rest["on:change"], (event: Event) => {
           if (!(event.target as Element).matches("input[type=checkbox]")) return;
           // checkbox.script.ts ran first, for a parent's toggle.
           report(checked(event.currentTarget as HTMLFieldSetElement));

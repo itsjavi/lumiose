@@ -11,7 +11,8 @@ import {
 } from "../toggle/context.ts";
 import type { ToggleGroupElement } from "./toggle-group.script.ts";
 import toggleGroupScript from "./toggle-group.script.ts?client";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -39,7 +40,7 @@ type ElementProps = {
  * `ToggleGroup` renders `<lu-toggle-group role="group">`. Name it with `aria-label` or
  * `aria-labelledby`. `bind:value={signal}` stands in for `value` and `onValueChange`.
  */
-export interface ToggleGroupProps extends Omit<ElementProps, "children"> {
+export interface ToggleGroupProps extends Without<ElementProps, "children"> {
   /**
    * The pressed toggles. Pair it with `onValueChange`, which updates it: the toggles show `value`
    * again after each press, so one that `onValueChange` does not take is undone.
@@ -108,9 +109,19 @@ export function ToggleGroup({
         multiple={multiple}
         data-orientation={orientation ?? "horizontal"}
         data-loop-focus={loopFocus === false ? "false" : undefined}
-        on:valuechange={batched(() => {
+        on:valuechange={chained(rest["on:valuechange"], () => {
           const host = element()!;
           const next = host.value;
+          // The toggles the press changed hear it first, the one it pressed before the one it
+          // released, as the group's change is done; a press that a `pressedchange` listener
+          // cancelled fires no `valuechange` (TASK-652).
+          const before = values();
+          for (const on of [true, false]) {
+            for (const item of context.items()) {
+              const key = item.value ?? "";
+              if (next.includes(key) === on && before.includes(key) !== on) item.report(on);
+            }
+          }
           values.set(next);
           onValueChange?.(next);
           // Controlled: when the callback leaves `value` as it was, the toggles show it again, as

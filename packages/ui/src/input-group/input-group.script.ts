@@ -65,7 +65,7 @@ function primaryControls(group: HTMLElement): HTMLElement[] {
 export function onInputGroupMouseDown(event: MouseEvent): void {
   if (event.button !== 0 || !(event.target instanceof Element)) return;
   const group = groupOf(event.target);
-  if (!group || isInteractiveTarget(group, event.target)) return;
+  if (!group || group !== event.currentTarget || isInteractiveTarget(group, event.target)) return;
   const control = findControl(group);
   if (control && document.activeElement === control) event.preventDefault();
 }
@@ -74,7 +74,7 @@ export function onInputGroupMouseDown(event: MouseEvent): void {
 export function onInputGroupClick(event: MouseEvent): void {
   if (!(event.target instanceof Element)) return;
   const group = groupOf(event.target);
-  if (!group || isInteractiveTarget(group, event.target)) return;
+  if (!group || group !== event.currentTarget || isInteractiveTarget(group, event.target)) return;
   if (window.getSelection?.()?.toString()) return;
   const control = findControl(group);
   if (control && document.activeElement !== control) control.focus();
@@ -98,51 +98,45 @@ function syncGroupState(
   }
 }
 
-const INSTALLED = Symbol.for("lumiose.ui.input-group");
-const globalDoc = document as Document & { [INSTALLED]?: true };
-
-if (!globalDoc[INSTALLED]) {
-  Object.defineProperty(globalDoc, INSTALLED, { value: true });
-  document.addEventListener("mousedown", onInputGroupMouseDown);
-  document.addEventListener("click", onInputGroupClick);
-
-  const syncAll = () => {
-    for (const group of document.querySelectorAll<HTMLElement>(GROUP)) {
-      syncGroupState(group, "invalid", true);
-      syncGroupState(group, "disabled", true);
+class InputGroupElement extends HTMLElement {
+  #initial = true;
+  #observer = new MutationObserver((records) => {
+    let invalid = false;
+    let disabled = false;
+    for (const { target, attributeName } of records) {
+      if (!(target instanceof Element)) continue;
+      if (this.contains(target) && groupOf(target) !== this) continue;
+      if (attributeName === "aria-invalid") invalid = true;
+      if (attributeName === "disabled") disabled = true;
     }
-  };
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", syncAll, { once: true });
-  } else {
-    queueMicrotask(syncAll);
-  }
+    // Newly parsed children can add state. Preserve a Field's initial flags until a control changes.
+    syncGroupState(this, "invalid", !invalid);
+    syncGroupState(this, "disabled", !disabled);
+  });
 
-  if (typeof MutationObserver !== "undefined" && document.documentElement) {
-    new MutationObserver((records) => {
-      const invalidGroups = new Set<HTMLElement>();
-      const disabledGroups = new Set<HTMLElement>();
-      for (const { target, attributeName } of records) {
-        if (!(target instanceof Element)) continue;
-        if (attributeName === "aria-invalid") {
-          const group = groupOf(target);
-          if (group) invalidGroups.add(group);
-        } else if (attributeName === "disabled") {
-          const own = groupOf(target);
-          if (own) disabledGroups.add(own);
-          if (target.localName === "fieldset") {
-            for (const group of target.querySelectorAll<HTMLElement>(GROUP)) {
-              disabledGroups.add(group);
-            }
-          }
-        }
-      }
-      for (const group of invalidGroups) syncGroupState(group, "invalid");
-      for (const group of disabledGroups) syncGroupState(group, "disabled");
-    }).observe(document.documentElement, {
-      attributes: true,
+  connectedCallback(): void {
+    this.addEventListener("mousedown", onInputGroupMouseDown);
+    this.addEventListener("click", onInputGroupClick);
+    this.#observer.observe(this, {
       attributeFilter: ["aria-invalid", "disabled"],
+      childList: true,
       subtree: true,
     });
+    // A disabled fieldset affects the control without changing its own attributes.
+    for (let parent = this.parentElement; parent; parent = parent.parentElement) {
+      if (parent.localName === "fieldset")
+        this.#observer.observe(parent, { attributeFilter: ["disabled"] });
+    }
+    syncGroupState(this, "invalid", this.#initial);
+    syncGroupState(this, "disabled", this.#initial);
+    this.#initial = false;
+  }
+
+  disconnectedCallback(): void {
+    this.#observer.disconnect();
+    this.removeEventListener("mousedown", onInputGroupMouseDown);
+    this.removeEventListener("click", onInputGroupClick);
   }
 }
+
+if (!customElements.get(GROUP)) customElements.define(GROUP, InputGroupElement);

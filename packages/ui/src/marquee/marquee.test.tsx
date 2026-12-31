@@ -1,7 +1,7 @@
 // Server HTML of Marquee (TASK-649): default horizontal strip, logical side/orientation/reverse
 // attributes, spacing/loopCount CSS vars, defaultPaused state & Toggle accessible name without
 // aria-pressed, localized labels, custom labels/children, Edge aria-hidden, and outside-Root
-// errors.
+// errors. TASK-662: the focus-revealed Pause/Play button and the pause-on-click attribute.
 import { renderToString } from "lumiose";
 import { describe, expect, it } from "vitest";
 import { attrs } from "../test/html.ts";
@@ -131,6 +131,50 @@ describe("Marquee on the server", () => {
     const textBtn = attrs(withText, "button", (a) => "data-toggle" in a);
     expect(textBtn).not.toHaveProperty("aria-label");
     expect(withText).toContain(">Pause marquee</button>");
+  });
+
+  it("renders a focus-revealed Pause/Play button first unless pauseOnClick is false", async () => {
+    const html = await renderToString(() => (
+      <Marquee.Root>
+        <Marquee.Viewport>
+          <Marquee.Content>
+            <Marquee.Item>One</Marquee.Item>
+          </Marquee.Content>
+        </Marquee.Viewport>
+      </Marquee.Root>
+    ));
+    const root = attrs(html, "lu-marquee");
+    expect(root).not.toHaveProperty("pause-on-click");
+    expect(html).toMatch(/<lu-marquee[^>]*><button[^>]*data-focus-toggle/);
+    const button = attrs(html, "button", (a) => "data-focus-toggle" in a);
+    expect(button).toMatchObject({ type: "button", "aria-label": "Pause" });
+    expect(button).not.toHaveProperty("aria-pressed");
+    expect(button).not.toHaveProperty("data-toggle");
+
+    const localized = await renderToString(() => (
+      <Marquee.Root lang="es" defaultPaused>
+        <Marquee.Viewport>
+          <Marquee.Content>
+            <Marquee.Item>Uno</Marquee.Item>
+          </Marquee.Content>
+        </Marquee.Viewport>
+      </Marquee.Root>
+    ));
+    expect(attrs(localized, "button", (a) => "data-focus-toggle" in a)).toMatchObject({
+      "aria-label": "Reproducir",
+    });
+
+    const off = await renderToString(() => (
+      <Marquee.Root pauseOnClick={false}>
+        <Marquee.Viewport>
+          <Marquee.Content>
+            <Marquee.Item>One</Marquee.Item>
+          </Marquee.Content>
+        </Marquee.Viewport>
+      </Marquee.Root>
+    ));
+    expect(attrs(off, "lu-marquee")).toMatchObject({ "pause-on-click": "false" });
+    expect(off).not.toContain("data-focus-toggle");
   });
 
   it("throws when parts are rendered outside <Marquee.Root>", async () => {

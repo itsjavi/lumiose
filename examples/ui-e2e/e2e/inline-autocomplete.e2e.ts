@@ -4,9 +4,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { axe, clipped, focusFill, SCHEMES, smallTargets, TEXT_SPACING } from "./a11y.ts";
 
-const message = (page: Page) => page.getByRole("combobox", { name: "Message" });
+const message = (page: Page) => page.getByRole("textbox", { name: "Message" });
 const quick = (page: Page) => page.getByRole("combobox", { name: "Quick command" });
-const prompt = (page: Page) => page.getByRole("combobox", { name: "Prompt" });
+const prompt = (page: Page) => page.getByRole("textbox", { name: "Prompt" });
 
 const lumioseWarnings = (page: Page) => {
   const warnings: string[] = [];
@@ -41,13 +41,15 @@ test.describe("InlineAutocomplete SSR multi-trigger", () => {
 
     // Email address does not trigger `@`.
     await page.keyboard.type("ada@example.com ");
-    await expect(box).toHaveAttribute("aria-expanded", "false");
+    await expect(box).not.toHaveAttribute("aria-activedescendant");
 
     // `@` opens People group only, hides Commands and Variables.
     await page.keyboard.type("@");
     const list = page.getByRole("listbox").first();
     await expect(list).toBeVisible();
-    await expect(box).toHaveAttribute("aria-expanded", "true");
+    await expect(box).not.toHaveAttribute("aria-expanded");
+    await expect(box).not.toHaveAttribute("aria-haspopup");
+    await expect(box).toHaveAttribute("aria-controls", (await list.getAttribute("id"))!);
     await expect(page.getByRole("option", { name: "Ada Lovelace" })).toBeVisible();
     await expect(page.getByRole("option", { name: "Summarize thread" })).toBeHidden();
     await expect(page.getByRole("option", { name: "USER" })).toBeHidden();
@@ -56,13 +58,14 @@ test.describe("InlineAutocomplete SSR multi-trigger", () => {
     await page.keyboard.press("ArrowDown");
     const grace = page.getByRole("option", { name: "Grace Hopper" });
     await expect(grace).toHaveAttribute("data-highlighted", "");
+    await expect(box).toHaveAttribute("aria-activedescendant", (await grace.getAttribute("id"))!);
     expect(await focusFill(grace)).toBe("fill");
 
     // Enter replaces `@` with `@grace ` (trailing space) and closes.
     await page.keyboard.press("Enter");
     await expect(box).toHaveValue("First line\nada@example.com @grace ");
     await expect(list).toBeHidden();
-    await expect(box).toHaveAttribute("aria-expanded", "false");
+    await expect(box).not.toHaveAttribute("aria-activedescendant");
 
     // `/` opens Commands and Tab accepts.
     await page.keyboard.type("/sum");

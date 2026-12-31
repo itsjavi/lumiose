@@ -1,5 +1,6 @@
 // Lumiose diagnostics as LSP diagnostics, and filtering of TypeScript diagnostics on the shadow.
 
+import { islandSites, plainPropMessage } from "@lumiose/cli/internal/check/island-sites.ts";
 import type { Diagnostic as CompilerDiagnostic, StyleBlock } from "@lumiose/compiler";
 import {
   CodeActionKind,
@@ -100,12 +101,18 @@ export function filterBlockDiagnostics<T extends { range: Range }>(
 export function islandPropDiagnostics<T extends Diagnostic>(
   document: TextDocument,
   diagnostics: readonly T[],
+  masked?: string,
 ): T[] {
+  let sites: Map<number, boolean> | undefined;
   return diagnostics.map((diagnostic) => {
-    const problem =
-      typeof diagnostic.message === "string" ? islandPropProblem(diagnostic.message) : undefined;
+    if (typeof diagnostic.message !== "string") return diagnostic;
+    const problem = islandPropProblem(diagnostic.message);
     if (!problem) return diagnostic;
     const offset = document.offsetAt(diagnostic.range.start);
+    sites ??= islandSites(masked ?? document.getText());
+    const island = sites.get(offset);
+    if (island === undefined) return diagnostic;
+    if (!island) return { ...diagnostic, message: plainPropMessage(diagnostic.message) };
     const span =
       problem.prop === undefined
         ? undefined

@@ -1,14 +1,15 @@
 // Steps' client script (decision-62, decision-63, decision-92, TASK-650): upgrades `<lu-steps>`
 // to manage horizontal and vertical multi-step workflows (interactive client wizards, routed
 // multi-page links, and progress-only trackers). Auto-derives step `count` from `[data-item]`
-// elements when `count` is omitted, mirrors `data-state` (`complete` | `current` | `incomplete`)
-// and boolean state attributes across item parts, toggles `hidden` on sibling or nested
+// elements when `count` is omitted, mirrors boolean state attributes
+// across item parts, toggles `hidden` on sibling or nested
 // `[data-content]` panels and `[data-completed-content]`, enforces `linear` mode, manages
 // `aria-current="step"` and localized visually-hidden `"Completed"` status text without
 // clobbering user children, and adds orientation- and RTL-aware arrow/Home/End keyboard
 // navigation across enabled triggers and links.
 //
 // It must not import `lumiose`: server-rendered pages load it without the runtime.
+import type { RevealEvent } from "../field/reveal.ts";
 import { stepsLabels } from "../locale/labels.ts";
 
 const TAG = "lu-steps";
@@ -36,9 +37,8 @@ function parseOrientation(raw: string | null): StepsOrientation {
 }
 
 function resolveLabels(host: HTMLElement): { completed: string; previous: string; next: string } {
-  const lang =
-    host.closest("[lang]")?.getAttribute("lang") ?? document.documentElement.lang ?? undefined;
-  return stepsLabels(lang || undefined);
+  const lang = host.getAttribute("lang") ?? undefined;
+  return stepsLabels(lang);
 }
 
 function hasAccessibleText(node: Node): boolean {
@@ -68,7 +68,6 @@ function hasAccessibleText(node: Node): boolean {
 }
 
 function applyStateAttrs(el: Element, state: StepsItemState): void {
-  el.setAttribute("data-state", state);
   el.toggleAttribute("data-complete", state === "complete");
   el.toggleAttribute("data-current", state === "current");
   el.toggleAttribute("data-incomplete", state === "incomplete");
@@ -96,6 +95,7 @@ export class StepsElement extends HTMLElement {
   static observedAttributes = ["step", "count", "linear", "orientation", "lang"];
 
   #step = 0;
+  #panelSteps = new WeakMap<HTMLElement, number>();
   #settled = false;
   #syncing = false;
   #observer: MutationObserver | null = null;
@@ -198,7 +198,9 @@ export class StepsElement extends HTMLElement {
   }
 
   connectedCallback(): void {
+    this.addEventListener("click", this.#guardNavigation, true);
     this.addEventListener("click", this.#onClick);
+    this.addEventListener("lu-field-reveal", this.#onReveal);
     this.addEventListener("keydown", this.#onKeyDown);
     if (this.childNodes.length > 0) {
       this.#settle();
@@ -218,7 +220,9 @@ export class StepsElement extends HTMLElement {
   }
 
   disconnectedCallback(): void {
+    this.removeEventListener("click", this.#guardNavigation, true);
     this.removeEventListener("click", this.#onClick);
+    this.removeEventListener("lu-field-reveal", this.#onReveal);
     this.removeEventListener("keydown", this.#onKeyDown);
     this.#observer?.disconnect();
     this.#observer = null;
@@ -327,6 +331,7 @@ export class StepsElement extends HTMLElement {
         const srText = state === "complete" ? `, ${labels.completed}` : null;
 
         if (control) {
+          setSrStatus(item, null);
           applyStateAttrs(control, state);
           if (state === "current") control.setAttribute("aria-current", "step");
           else control.removeAttribute("aria-current");
@@ -402,15 +407,18 @@ export class StepsElement extends HTMLElement {
         const state: StepsItemState =
           idx < current ? "complete" : idx === current ? "current" : "incomplete";
         applyStateAttrs(content, state);
+        this.#panelSteps.set(content, idx);
         content.hidden = idx !== current;
       }
 
       for (const done of this.#own<HTMLElement>("[data-completed-content]")) {
+        this.#panelSteps.set(done, total);
         done.hidden = !completed;
       }
 
       for (const prevBtn of this.#own<HTMLButtonElement>("button[data-prev]")) {
-        prevBtn.disabled = prevBtn.hasAttribute("data-locked") || current <= 0;
+        if (current <= 0) prevBtn.setAttribute("aria-disabled", "true");
+        else prevBtn.removeAttribute("aria-disabled");
         if (
           !prevBtn.hasAttribute("data-custom-label") &&
           !prevBtn.hasAttribute("aria-labelledby") &&
@@ -421,7 +429,8 @@ export class StepsElement extends HTMLElement {
       }
 
       for (const nextBtn of this.#own<HTMLButtonElement>("button[data-next]")) {
-        nextBtn.disabled = nextBtn.hasAttribute("data-locked") || (total > 0 && current >= total);
+        if (completed) nextBtn.setAttribute("aria-disabled", "true");
+        else nextBtn.removeAttribute("aria-disabled");
         if (
           !nextBtn.hasAttribute("data-custom-label") &&
           !nextBtn.hasAttribute("aria-labelledby") &&
@@ -434,6 +443,28 @@ export class StepsElement extends HTMLElement {
       this.#syncing = false;
     }
   }
+
+  #onReveal = (event: RevealEvent) => {
+    for (const node of event.composedPath()) {
+      if (node === this) break;
+      if (!(node instanceof HTMLElement)) continue;
+      const index = this.#panelSteps.get(node);
+      if (index === undefined) continue;
+      // Like next(), validation can move past a linear trigger to reach a required field.
+      if (index !== this.step) event.registerPanel?.(this, () => this.goTo(index));
+      return;
+    }
+  };
+
+  // Keep the focused button in the tab order at either end. Capture before the
+  // caller's click handler or the default action of a submit/reset button can run.
+  #guardNavigation = (event: MouseEvent): void => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest("button[data-prev], button[data-next]");
+    if (button?.closest(TAG) !== this || button.getAttribute("aria-disabled") !== "true") return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
 
   #onClick = (event: MouseEvent): void => {
     if (event.defaultPrevented || event.button !== 0 || !(event.target instanceof Element)) return;

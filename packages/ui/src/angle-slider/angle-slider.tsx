@@ -7,14 +7,22 @@
 // `--lu-angle`, marker `data-state`, and `AngleSlider.Value` updates, while keeping the hidden
 // native `<input>` synced for native form submission and reset.
 import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
-import { batched } from "../batched.ts";
-import { controlId, describedBy, labelledBy, useField, useFormValues } from "../field/context.ts";
+import { chained } from "../batched.ts";
+import {
+  controlLabel,
+  useInputId,
+  describedBy,
+  labelledBy,
+  useField,
+  useFormValues,
+} from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { notInside } from "../not-inside.ts";
 import { withStyle } from "../placement/placement.ts";
 import type { AngleSliderElement } from "./angle-slider.script.ts";
 import angleSliderScript from "./angle-slider.script.ts?client";
 import { formatAngle, lastStep, markerState, normalizeAngle, normalizeStep } from "./format.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -116,7 +124,7 @@ export type AngleSliderMarkerProps = JSX.IntrinsicElements["div"] & {
  * An `<output aria-live="off" data-value="">` displaying the formatted angle (not a live region:
  * the `role="slider"` thumb announces its value). Kept live by the client script on server pages.
  */
-export type AngleSliderValueProps = Omit<JSX.IntrinsicElements["output"], "children"> & {
+export type AngleSliderValueProps = Without<JSX.IntrinsicElements["output"], "children"> & {
   /** Renders the angle your way, from the formatted text and the numeric degree value. */
   children?: (formattedValue: string, value: number) => JSX.Element;
 };
@@ -221,7 +229,11 @@ function Root({
     },
   );
 
-  const inputId = untrack(() => id ?? (field ? controlId(field) : `${generated}-input`));
+  const inputId = useInputId(
+    field,
+    untrack(() => id),
+    generated,
+  );
   const formatJson = () => (format ? JSON.stringify(format) : null);
 
   const context: AngleSliderContextValue = {
@@ -266,7 +278,7 @@ function Root({
         data-readonly={context.readOnly() ? "" : undefined}
         data-invalid={context.invalid() ? "" : undefined}
         style={withStyle(style, { "--lu-angle": `${displayValue()}deg` })}
-        on:input={batched((event: Event) => {
+        on:input={chained(rest["on:input"], (event: Event) => {
           const host = element();
           if (!host) return;
           if (event.target !== host && event.target !== host.input) return;
@@ -274,7 +286,7 @@ function Root({
           current.set(next);
           onValueChange?.(next);
         })}
-        on:change={batched((event: Event) => {
+        on:change={chained(rest["on:change"], (event: Event) => {
           const host = element();
           if (!host) return;
           if (event.target !== host && event.target !== host.input) return;
@@ -380,6 +392,7 @@ function Value({ children, ...rest }: AngleSliderValueProps) {
 
 function Input(props: AngleSliderInputProps) {
   const slider = useAngleSlider("Input");
+  const owner = useField();
   const hasExplicitLabel = () => slider.labels.count > 0 || slider.fieldLabelId() !== undefined;
   const resolvedAriaLabel = () =>
     typeof props["aria-label"] === "string"
@@ -392,7 +405,9 @@ function Input(props: AngleSliderInputProps) {
       ? props["aria-labelledby"]
       : !hasExplicitLabel()
         ? slider.rootAriaLabelledBy()
-        : undefined;
+        : slider.labels.count > 0
+          ? undefined
+          : controlLabel(owner, slider.inputId, props);
   const resolvedDescribedBy = () =>
     slider.describedBy(props["aria-describedby"] ?? slider.rootAriaDescribedBy());
 

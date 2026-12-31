@@ -6,9 +6,9 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-30T23:36:21Z'
-updated_date: '2026-12-30T23:39:01Z'
+updated_date: '2026-12-31T11:43:18Z'
 field_updated_at:
-  content: '2026-12-30T23:39:01.997Z'
+  content: '2026-12-31T11:43:18.776Z'
 labels:
   - ui
   - dx
@@ -21,6 +21,7 @@ documentation:
   - doc-16
 decisions:
   - decision-93
+  - decision-106
 parent_task_id: TASK-663
 priority: medium
 type: feature

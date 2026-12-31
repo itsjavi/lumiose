@@ -407,6 +407,7 @@ export function startServer(connection: Connection, options: ServerOptions = {})
           ? islandPropDiagnostics(
               snapshot.document,
               filterBlockDiagnostics(snapshot.document, snapshot.blocks, diagnostics),
+              snapshot.scan.masked,
             )
           : file
             ? islandPropDiagnostics(
@@ -841,6 +842,7 @@ export function startServer(connection: Connection, options: ServerOptions = {})
           await fromTypeScript(file.shadowUri),
         ),
       ),
+      snapshot.scan.masked,
     );
     const lumiose = [
       ...snapshot.scan.diagnostics,

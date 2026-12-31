@@ -24,6 +24,7 @@ export const compilerDiagnostics: LumioseDiagnosticProvider = async (file) => {
   return compileDiagnostics(file.text, file.path, {
     root: file.root,
     reported: file.scan.diagnostics,
+    masked: file.scan.masked,
     modules: file.modules,
     // Server-rendered pages read their own props as plain values (TASK-109).
     serverRoute: await isServerRoute(file.root, file.path),

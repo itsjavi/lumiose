@@ -33,11 +33,36 @@ One entry per weekly maintenance run, newest first. Read [Pins](#pins) before up
 | the rest of `packages/lumiose/src/core` and `dom` (reactive core, async runs, hydration)                                               | 2026-12-28              |
 | `packages/lumiose/src/app/router`, `app/cache`, `app/actions` in the browser                                                           | 2026-12-22 (second run) |
 | `packages/vite/src` beyond the dev server's file access and prerendering                                                               | not yet                 |
-| `crates/lumiose_css`, `lumiose_svg`, `lumiose_content`, codegen                                                                        | not yet                 |
+| `crates/lumiose_css`, `lumiose_svg`, `lumiose_content`                                                                                 | 2026-12-31              |
+| `crates/lumiose_compiler` codegen                                                                                                      | not yet                 |
 | `packages/cli/src/mcp`, `packages/create/src/scaffold.ts`, `packages/query`                                                            | 2026-12-22 (second run) |
 | `packages/cli` otherwise, `language-server`, `eslint-plugin`, `prettier-plugin`, `vscode`                                              | not yet                 |
 | `packages/ui`: every component against Base UI 1.10                                                                                    | 2026-12-26              |
 | `packages/stsx`                                                                                                                        | not yet                 |
+
+## 2026-12-31
+
+**Pull requests**
+
+- #25 benchmarks: `@solidjs/start` 2.2.6, `astro` 7.5.5, `@astrojs/node` 11.2.3, `svelte` 5.63.1, `isbot` 5.2.11, and `@types/node` 24.19.5 in `benchmarks/evals` (not executed). Left `svelte@5.64.0` because it has not cleared pnpm's `minimumReleaseAge` cooldown. Published benchmark results still need a quiet rerun on the reference machine.
+- #26 dependencies: Cargo `wasm-bindgen` 0.2.132 (plus CI workflows and `.github/CONTRIBUTING.md`); GitHub Actions `taiki-e/install-action` v2.91.14; npm `oxfmt` 0.85.0, `oxlint` 1.100.0, `@tanstack/query-core` 5.109.0, `@sentry/{browser,node,vite-plugin}` 11.30.0, `marked` 18.4.5, `tm-grammars` 1.34.7, `posthog-js` 1.467.18, and `isbot` 5.2.11. Left `posthog-js@1.468.x` and `tm-grammars@1.34.8` on cooldown.
+- #27 a11y-parity: ten fixes from #7 with unit regression tests and updated `combobox` / `toast` docs (Combobox `#6376` re-rendered highlight, `#5997` Space selection and chip key forwarding preserving nested Remove buttons, Autocomplete controlled `value`, Popover `#6016` clicked-trigger focus return and opener cleanup, Dialog `#5971` skip hidden openers on close, Drawer `#6450` nested swipe and `#6559` RTL scroll edges, Toast `#5972` / `#6352`, Tabs `#6526` scroll selected tab into view on load).
+- #28 fixes: eight bugs from the code review of `crates/lumiose_css`, `lumiose_svg`, and `lumiose_content` (selector comments in `Parser::block`, lossless `f64` integer comparison in `fold.rs`, `;` inside parentheses in `prepass.rs`, longest-first restore in `shield.rs`, leading whitespace inside `url( "#id" )` in `lumiose_svg`, UTF-8 char-boundary diagnostic spans, SVG/MathML `<style>` escape handling, percent-decoded delimiter validation in `assets.rs`), each with a regression test.
+- #29 security (draft): build-time hardening in `lumiose_css` (`LUM3021` value validation, quoted `url()` parenthesis counting, bounded `strip_nested`) and `lumiose_content` (open-element stack for `LUM1009`, Markdown attribute-quoted comment handling and `<template>` `<script>` stripping). Left as draft because five HTML5 tokenizer/tree-builder pre-scan edge cases in `lumiose_content` remain open.
+- the pull request with this file.
+
+**CI.** `main` was green across CI, UI browsers, Pages, Binaries, and nightly Fuzz runs. Three recent 2026-12-30 failures (`apps/web` NumberField 24px target and `ui-e2e` marquee/Firefox/WebKit) were already fixed on `main`.
+
+**Pins.** Reconciled every row in [Pins](#pins) against the repository manifests and upstream registries; all existing pins still apply.
+
+**CVE review.** 10 new advisories published since 2026-12-28 (`ws` 4, `vite-plus` 5, `bun` 1); none affect Lumiose. `examples/ssr-realtime` already pins `ws@8.23.4`, which fixes all four `ws` advisories. Node.js core and Deno had no new advisories.
+
+**Skipped, or next**
+
+- Packages waiting on pnpm's `minimumReleaseAge` cooldown: `posthog-js@1.468.x`, `tm-grammars@1.34.8`, `svelte@5.64.0`.
+- From #7, next: Drawer passive `touchmove`, Menu exit `inert` and shadow-root click, Scroll Area `#6390` / `#6485`, Tabs scaled dialog indicator, Placement `#6046`, Radio Group `#6193`, Combobox pointer open.
+- Lower-priority Rust code-review follow-ups not included in #28: CSS Nesting selectors inside `<style>` in `crates/lumiose_svg/src/prefix.rs`, fragment misclassification in `crates/lumiose_content/src/lib.rs` (`is_document`), and MathML `<style>` scanning in `crates/lumiose_compiler/src/scanner/jsx.rs`.
+- Code review next: `packages/vite/src`, `crates/lumiose_compiler` codegen, or `packages/stsx`.
 
 ## 2026-12-28
 

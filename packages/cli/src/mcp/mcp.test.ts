@@ -5,14 +5,14 @@ import { linkLumiose } from "@lumiose/vite/internal/test-links.ts";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { tsconfigTemplate } from "../check/index.ts";
-import { createLumioseMcpServer, type LumioseMcp } from "./index.ts";
+import { createLumioseMcpServer, type LumioseMcp, type UiComponentsResult } from "./index.ts";
 import { stripHtml } from "./dev.ts";
 import { propsOf } from "./source.ts";
 
@@ -152,7 +152,8 @@ describe("lumiose mcp", () => {
       "ui_components",
     ]);
     expect(client.getInstructions()).toContain("docs_search");
-    expect(client.getInstructions()).toContain("ui_components");
+    expect(client.getInstructions()).toContain("ui_components()");
+    expect(client.getInstructions()).toContain('ui_components({ name: "Dialog" })');
   });
 
   it("finds @lumiose/ui's pages and lists its components (decision-64)", async () => {
@@ -162,12 +163,26 @@ describe("lumiose mcp", () => {
     const search = await callJson("docs_search", { query: "alertdialog", limit: 3 });
     expect(search.results[0]).toMatchObject({ topic: "ui/dialog" });
 
-    const catalog = await callJson("ui_components");
-    expect(catalog).toMatchObject({ available: true });
-    expect(catalog.theme.layers).toEqual(["lu.core", "lu.theme"]);
-    expect(catalog.theme.properties).toContain("--lu-primary");
-    const dialog = catalog.components.find((c: { name: string }) => c.name === "Dialog");
-    expect(dialog).toMatchObject({ topic: "ui/dialog" });
+    const index = await call("ui_components");
+    expect(index.isError).toBe(false);
+    expect(Buffer.byteLength(index.text)).toBeLessThan(16_000);
+    const catalog = JSON.parse(index.text) as Extract<UiComponentsResult, { docs: string }>;
+    expect(catalog.available).toBe(true);
+    expect(catalog).not.toHaveProperty("theme");
+    expect(catalog.components.find((c) => c.name === "RadioGroup")).toEqual({
+      name: "RadioGroup",
+      aliases: ["Radio Group", "radio-group", "Radio"],
+      topic: "ui/radio-group",
+      summary: expect.stringMatching(/^A group of radios[^.]+\.$/),
+    });
+    const one = await callJson<Extract<UiComponentsResult, { component: unknown }>>(
+      "ui_components",
+      { name: "dialog" },
+    );
+    expect(one.theme.layers).toEqual(["lu.core", "lu.theme"]);
+    expect(one.theme.properties).toContain("--lu-primary");
+    const dialog = one.component;
+    expect(dialog).toMatchObject({ name: "Dialog", topic: "ui/dialog" });
     expect(dialog.imports[0]).toMatch(/^import \{ Dialog \} from "@lumiose\/ui";/);
     expect(dialog.parts.map((part: { name: string }) => part.name)).toEqual([
       "Dialog.Root",
@@ -181,24 +196,67 @@ describe("lumiose mcp", () => {
       expect.objectContaining({
         part: "Dialog.Root",
         name: "role",
-        type: '"dialog" | "alertdialog"',
+        type: '"alertdialog" | "dialog"',
+        default: '"dialog"',
+        required: false,
       }),
     );
     expect(dialog.events).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ part: "Dialog.Root", name: "onOpenChange" }),
+        expect.objectContaining({
+          part: "Dialog.Root",
+          name: "onOpenChange",
+          type: "(open: boolean) => void",
+        }),
         expect.objectContaining({ part: "Dialog.Popup", name: "on:close" }),
       ]),
     );
     expect(dialog.styling).toEqual(
       expect.arrayContaining(["lu-dialog", "dialog[open]", "::backdrop", "--lu-nested-dialogs"]),
     );
+  });
 
-    const one = await callJson("ui_components", { name: "dialog" });
-    expect(one.component.name).toBe("Dialog");
-    const unknown = await call("ui_components", { name: "Carousel" });
+  it.each([
+    ["RadioGroup", "RadioGroup"],
+    ["Radio", "RadioGroup"],
+    ["radio-group", "RadioGroup"],
+    ["Radio Group", "RadioGroup"],
+    ["OTPField", "OTPField"],
+    ["anglesLIDER", "AngleSlider"],
+    ["Checkbox", "Checkbox"],
+    ["Autocomplete", "Autocomplete"],
+  ])("looks up %s by export name, alias or slug", async (name, expected) => {
+    const { component } = await callJson("ui_components", { name });
+    expect(component.name).toBe(expected);
+    expect(component.parts.length).toBeGreaterThan(0);
+  });
+
+  it("suggests close names without returning the whole index", async () => {
+    const unknown = await call("ui_components", { name: "Dailog" });
     expect(unknown.isError).toBe(true);
-    expect(unknown.text).toContain("Dialog");
+    expect(unknown.text).toContain("Did you mean Dialog?");
+    expect(unknown.text).not.toContain("Accordion");
+    expect((await call("ui_components", { name: "Carousel" })).text).toContain("ui_components()");
+  });
+
+  it("reads Markdown in older UI installations without catalog.json", async () => {
+    const uiDocsDir = join(root, "legacy-docs");
+    await mkdir(uiDocsDir);
+    await copyFile(join(packageDir, "../ui/docs/tabs.md"), join(uiDocsDir, "tabs.md"));
+    const legacy = await createLumioseMcpServer({ root, uiDocsDir });
+    const reader = new Client({ name: "lumiose-test", version: "0.0.0" });
+    const [input, output] = InMemoryTransport.createLinkedPair();
+    await Promise.all([legacy.server.connect(output), reader.connect(input)]);
+    try {
+      const result = await reader.callTool({ name: "ui_components", arguments: { name: "Tabs" } });
+      const text = (result.content as { text: string }[])[0]!.text;
+      expect(JSON.parse(text).component.props).toContainEqual(
+        expect.objectContaining({ part: "Tabs.Tab", name: "value", type: "string" }),
+      );
+    } finally {
+      await reader.close();
+      await legacy.close();
+    }
   });
 
   it("says when @lumiose/ui is not installed", async () => {

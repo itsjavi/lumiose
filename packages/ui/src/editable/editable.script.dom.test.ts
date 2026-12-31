@@ -8,7 +8,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   EditableElement,
-  type EditableEditChangeDetail,
+  type EditableEditingChangeDetail,
   type EditableValueEventDetail,
 } from "./editable.script.ts";
 
@@ -29,7 +29,7 @@ describe("Editable client script", () => {
     const host = await mount(`
       <lu-editable placeholder="Untitled">
         <div data-area>
-          <span data-preview tabindex="0">Initial title</span>
+          <span data-preview>Initial title</span>
           <input type="text" data-input value="Initial title" placeholder="Untitled" />
         </div>
         <div data-control>
@@ -40,12 +40,15 @@ describe("Editable client script", () => {
       </lu-editable>
     `);
 
+    const obsolete = vi.fn();
+    host.addEventListener("editchange", obsolete);
+    host.addEventListener("valuecommit", obsolete);
     const editEvents: boolean[] = [];
     const commits: string[] = [];
-    host.addEventListener("editchange", (e) => {
-      editEvents.push((e as CustomEvent<EditableEditChangeDetail>).detail.editing);
+    host.addEventListener("editingchange", (e) => {
+      editEvents.push((e as CustomEvent<EditableEditingChangeDetail>).detail.editing);
     });
-    host.addEventListener("valuecommit", (e) => {
+    host.addEventListener("valuecommitted", (e) => {
       commits.push((e as CustomEvent<EditableValueEventDetail>).detail.value);
     });
 
@@ -64,24 +67,30 @@ describe("Editable client script", () => {
     expect(host.editing).toBe(false);
     expect(host.hasAttribute("data-editing")).toBe(false);
     expect(host.preview!.textContent).toBe("Updated title");
-    expect(host.preview!.hasAttribute("data-placeholder-shown")).toBe(false);
-    expect(document.activeElement).toBe(host.preview);
+    expect(host.preview!.hasAttribute("data-placeholder")).toBe(false);
+    // With an EditTrigger rendered, focus returns to it: it is the field's one tab stop.
+    expect(document.activeElement).toBe(host.editTrigger);
     expect(commits).toEqual(["Updated title"]);
     expect(editEvents).toEqual([true, false]);
+    expect(obsolete).not.toHaveBeenCalled();
   });
 
   it("supports activationMode='dblclick', 'focus', and 'none', while keyboard Enter/Space always works unless 'none'", async () => {
     const dblHost = await mount(`
       <lu-editable activation-mode="dblclick">
         <div data-area>
-          <span data-preview tabindex="0">Double click me</span>
+          <span data-preview>Double click me</span>
           <input type="text" data-input value="Double click me" />
         </div>
       </lu-editable>
     `);
-    // Single click does NOT enter edit mode in dblclick mode.
-    dblHost.preview!.click();
+    // A single pointer click does NOT enter edit mode in dblclick mode...
+    dblHost.preview!.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
     expect(dblHost.editing).toBe(false);
+    // ...but a screen reader activating the role="button" preview (a click with detail 0) does.
+    dblHost.preview!.click();
+    expect(dblHost.editing).toBe(true);
+    dblHost.revert(false);
 
     // Keyboard Enter on focused Preview DOES enter edit mode (WCAG 2.1.1).
     dblHost.preview!.focus();
@@ -100,7 +109,7 @@ describe("Editable client script", () => {
     const focusHost = await mount(`
       <lu-editable activation-mode="focus">
         <div data-area>
-          <span data-preview tabindex="0">Focus me</span>
+          <span data-preview>Focus me</span>
           <input type="text" data-input value="Focus me" />
         </div>
       </lu-editable>
@@ -139,14 +148,14 @@ describe("Editable client script", () => {
     const host = await mount(`
       <lu-editable>
         <div data-area>
-          <span data-preview tabindex="0">日本語</span>
+          <span data-preview>日本語</span>
           <input type="text" data-input value="日本語" />
         </div>
       </lu-editable>
     `);
     host.edit();
     const commits: string[] = [];
-    host.addEventListener("valuecommit", (e) => {
+    host.addEventListener("valuecommitted", (e) => {
       commits.push((e as CustomEvent<EditableValueEventDetail>).detail.value);
     });
 
@@ -185,7 +194,7 @@ describe("Editable client script", () => {
       <dialog open>
         <lu-editable>
           <div data-area>
-            <span data-preview tabindex="0">Original</span>
+            <span data-preview>Original</span>
             <input type="text" data-input value="Original" />
           </div>
         </lu-editable>
@@ -224,7 +233,7 @@ describe("Editable client script", () => {
     const host = await mount(`
       <lu-editable submit-mode="both">
         <div data-area>
-          <span data-preview tabindex="0">Keep me</span>
+          <span data-preview>Keep me</span>
           <input type="text" data-input value="Keep me" />
         </div>
         <div data-control>
@@ -237,7 +246,7 @@ describe("Editable client script", () => {
 
     const commits: string[] = [];
     const reverts: string[] = [];
-    host.addEventListener("valuecommit", (e) => {
+    host.addEventListener("valuecommitted", (e) => {
       commits.push((e as CustomEvent<EditableValueEventDetail>).detail.value);
     });
     host.addEventListener("valuerevert", (e) => {
@@ -276,14 +285,14 @@ describe("Editable client script", () => {
     const host = await mount(`
       <lu-editable>
         <div data-area>
-          <span data-preview tabindex="0">Line 1</span>
+          <span data-preview>Line 1</span>
           <textarea data-input>Line 1</textarea>
         </div>
       </lu-editable>
     `);
 
     const commits: string[] = [];
-    host.addEventListener("valuecommit", (e) => {
+    host.addEventListener("valuecommitted", (e) => {
       commits.push((e as CustomEvent<EditableValueEventDetail>).detail.value);
     });
 
@@ -330,7 +339,7 @@ describe("Editable client script", () => {
         <fieldset id="fs">
           <lu-editable lang="de" placeholder="Leer">
             <div data-area>
-              <span data-preview tabindex="0">Start</span>
+              <span data-preview>Start</span>
               <input type="text" data-input value="Start" placeholder="Leer" />
             </div>
             <div data-control>
@@ -378,7 +387,148 @@ describe("Editable client script", () => {
     fieldset.disabled = false;
     await Promise.resolve();
     expect(host.hasAttribute("data-disabled")).toBe(false);
-    expect(host.preview!.getAttribute("tabindex")).toBe("0");
+    // With an EditTrigger, the trigger is the tab stop and the preview stays out (TASK-660).
+    expect(host.preview!.hasAttribute("tabindex")).toBe(false);
     expect(host.editTrigger!.disabled).toBe(false);
+  });
+});
+
+// TASK-660: one tab stop per action, and a role, a name and an editing cue for the preview.
+const field = (attrs: string, trigger: boolean) => `
+  <lu-editable id="ed" ${attrs}>
+    <label data-label id="ed-label" for="ed-input">Document title</label>
+    <div data-area>
+      <span data-preview id="ed-preview">Q4 Launch Plan</span>
+      <input type="text" data-input id="ed-input" value="Q4 Launch Plan" />
+    </div>
+    ${trigger ? '<div data-control><button type="button" data-action="edit" id="ed-edit"></button></div>' : ""}
+    <span hidden data-hint id="ed-hint">Edit</span>
+  </lu-editable>
+`;
+const semantics = (el: Element) => ({
+  role: el.getAttribute("role"),
+  tabindex: el.getAttribute("tabindex"),
+  labelledby: el.getAttribute("aria-labelledby"),
+  describedby: el.getAttribute("aria-describedby"),
+});
+
+describe("Editable preview semantics", () => {
+  const none = { role: null, tabindex: null, labelledby: null, describedby: null };
+
+  it("with an EditTrigger, takes the preview out of the tab order and names the trigger after the label", async () => {
+    for (const mode of ["click", "dblclick", "focus", "none"]) {
+      const host = await mount(field(`activation-mode="${mode}"`, true));
+      expect(semantics(host.preview!), mode).toEqual(none);
+      expect(host.editTrigger!.getAttribute("aria-label")).toBe("Edit");
+      expect(host.editTrigger!.getAttribute("aria-labelledby")).toBe("ed-edit ed-label");
+    }
+  });
+
+  it("with an EditTrigger, a pointer still activates the preview in click and focus modes", async () => {
+    for (const mode of ["click", "focus"]) {
+      const host = await mount(field(`activation-mode="${mode}"`, true));
+      host.preview!.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+      expect(host.editing, mode).toBe(true);
+      host.commit(true);
+      expect(document.activeElement).toBe(host.editTrigger);
+    }
+  });
+
+  it("without an EditTrigger, makes an activatable preview a named, described button tab stop", async () => {
+    for (const mode of ["click", "dblclick", "focus"]) {
+      const host = await mount(field(`activation-mode="${mode}"`, false));
+      expect(semantics(host.preview!), mode).toEqual({
+        role: "button",
+        tabindex: "0",
+        labelledby: "ed-label ed-preview",
+        describedby: "ed-hint",
+      });
+    }
+    const host = await mount(field("", false));
+    for (const key of ["Enter", " "]) {
+      const press = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+      host.preview!.dispatchEvent(press);
+      expect(press.defaultPrevented).toBe(true);
+      expect(host.editing).toBe(true);
+      host.revert(true);
+      expect(document.activeElement).toBe(host.preview);
+    }
+  });
+
+  it("gives no button semantics or tab stop for activationMode='none', readOnly, or disabled", async () => {
+    expect(semantics((await mount(field('activation-mode="none"', false))).preview!)).toEqual(none);
+
+    const readOnly = await mount(field("", false));
+    readOnly.input!.readOnly = true;
+    readOnly.input!.setAttribute("readonly", "");
+    await Promise.resolve();
+    expect(semantics(readOnly.preview!)).toEqual(none);
+
+    const disabled = await mount(field("", false));
+    disabled.input!.setAttribute("disabled", "");
+    await Promise.resolve();
+    expect(semantics(disabled.preview!)).toEqual(none);
+    disabled.input!.removeAttribute("disabled");
+    await Promise.resolve();
+    expect(semantics(disabled.preview!).role).toBe("button");
+  });
+
+  it("follows activation-mode changes and an EditTrigger added later", async () => {
+    const host = await mount(field("", false));
+    host.activationMode = "none";
+    expect(semantics(host.preview!)).toEqual(none);
+    host.activationMode = "click";
+    expect(semantics(host.preview!).tabindex).toBe("0");
+
+    host.insertAdjacentHTML(
+      "beforeend",
+      '<div data-control><button type="button" data-action="edit"></button></div>',
+    );
+    await Promise.resolve();
+    expect(semantics(host.preview!)).toEqual(none);
+    const trigger = host.editTrigger!;
+    expect(trigger.id).not.toBe("");
+    expect(trigger.getAttribute("aria-labelledby")).toBe(`${trigger.id} ed-label`);
+  });
+
+  it("names the preview from a Field's labelledby and carries its description and error", async () => {
+    const host = await mount(`
+      <lu-editable>
+        <span id="f-label">Project name</span>
+        <div data-area>
+          <span data-preview id="f-preview">Lumiose</span>
+          <input type="text" data-input aria-labelledby="f-label" aria-describedby="f-description" value="Lumiose" />
+        </div>
+        <span hidden data-hint id="f-hint">Edit</span>
+      </lu-editable>
+    `);
+    expect(semantics(host.preview!)).toMatchObject({
+      labelledby: "f-label f-preview",
+      describedby: "f-hint f-description",
+    });
+    host.input!.setAttribute("aria-describedby", "f-description f-error");
+    await Promise.resolve();
+    expect(host.preview!.getAttribute("aria-describedby")).toBe("f-hint f-description f-error");
+  });
+
+  it("keeps a caller's tabindex and aria-label, and localizes the hint", async () => {
+    const host = await mount(`
+      <lu-editable lang="es">
+        <label data-label for="c-input">Título</label>
+        <div data-area>
+          <span data-preview tabindex="-1" aria-label="Título del documento">Plan</span>
+          <input type="text" data-input id="c-input" value="Plan" />
+        </div>
+        <span hidden data-hint>Edit</span>
+      </lu-editable>
+    `);
+    expect(host.preview!.getAttribute("tabindex")).toBe("-1");
+    expect(host.preview!.getAttribute("role")).toBe("button");
+    expect(host.preview!.hasAttribute("aria-labelledby")).toBe(false);
+    const hint = host.querySelector("[data-hint]")!;
+    expect(hint.textContent).toBe("Editar");
+    expect(host.preview!.getAttribute("aria-describedby")).toBe(hint.id);
+    // A label without an id gets one so the preview can point at it.
+    expect(host.querySelector("label")!.id).not.toBe("");
   });
 });

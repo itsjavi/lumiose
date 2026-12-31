@@ -82,6 +82,7 @@ registry! {
     DetachedUnit = "LUM3019", Warning, "Unit separated from a `$` reference";
     UnknownCssProperty = "LUM3020", Warning, "Unknown CSS property";
     UnsafeStyleRef = "LUM3021", Error, "Unsafe `$` constant value";
+    MissingUiStyles = "LUM3022", Warning, "@lumiose/ui components without their structural CSS";
     // 4xxx islands and boundaries
     NonExportedIsland = "LUM4001", Error, "Island component is not exported";
     NonSerializableIslandProp = "LUM4002", Error, "Non-serializable island prop";
@@ -93,6 +94,7 @@ registry! {
     UnsafeUrlBlocked = "LUM4009", Warning, "Unsafe URL blocked in a URL attribute";
     IslandPageContext = "LUM4010", Warning, "Island reads context provided by the page";
     NonSerializableStateValue = "LUM4011", Error, "Non-serializable scoped state value";
+    IslandPartOutsideRoot = "LUM4012", Error, "Part passed into an island outside its Root";
     // 5xxx routing and server
     RequestApiDuringPrerender = "LUM5001", Error, "Request API used during prerender";
     InvalidRouteFile = "LUM5002", Error, "Invalid route file";

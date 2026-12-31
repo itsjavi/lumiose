@@ -95,6 +95,7 @@ describe("Dialog on the server", () => {
         <Dialog.Trigger class="trigger" id="open-settings" commandfor="elsewhere" data-x="1">
           Settings
         </Dialog.Trigger>
+        {/* @ts-expect-error: an untyped caller cannot override the generated id */}
         <Dialog.Popup class="popup" closedby="none" id="mine" aria-describedby="elsewhere">
           <Dialog.Title class="title">Settings</Dialog.Title>
         </Dialog.Popup>

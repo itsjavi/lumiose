@@ -70,8 +70,11 @@ Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Roo
 
 `Group` takes `<div>` props. `Input` takes `<input>` props except the range's own (`type`, `value`,
 `min`, `max`, `step`, `name`, `required`, `readonly`, `id`: the Root's). `Increment` and
-`Decrement` take `<button>` props; give them an `aria-label` in the page's language. Inside a
-[Field](field.md), the input takes the field's id, name, description and error.
+`Decrement` take `<button>` props. Their labels use the page's language. Set `lang` on `Root`
+or either button to change the language, or supply an `aria-label` on the button.
+The `locale` prop controls number formatting separately. Inside a
+[Field](field.md), the input takes the field's name, description and error. The label points at
+the `id` you give `Root` or the one Field generates.
 
 **Native or formatted.** A native number input cannot show grouping, a currency or a percentage,
 and reads a typed number in the browser's own way, so a formatted field is a text field with the

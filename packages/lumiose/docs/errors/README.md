@@ -38,38 +38,40 @@ fix?, docs }`; `lumiose check --format json` prints them.
 
 ## Styles (3xxx)
 
-| Code                  | Severity | Title                                     |
-| --------------------- | -------- | ----------------------------------------- |
-| [LUM3005](LUM3005.md) | warning  | Unused scoped selector                    |
-| [LUM3008](LUM3008.md) | error    | Non-constant `$` reference                |
-| [LUM3009](LUM3009.md) | error    | Hyphenated `$` reference                  |
-| [LUM3010](LUM3010.md) | error    | Misplaced `<style>` block                 |
-| [LUM3011](LUM3011.md) | error    | `<style>` as the root or in an expression |
-| [LUM3012](LUM3012.md) | warning  | Custom property set but never read        |
-| [LUM3013](LUM3013.md) | error    | `$` reference before its declaration      |
-| [LUM3014](LUM3014.md) | error    | CSS syntax error                          |
-| [LUM3015](LUM3015.md) | warning  | Invalid CSS ignored                       |
-| [LUM3016](LUM3016.md) | error    | Invalid `:global()` or `:deep()` selector |
-| [LUM3017](LUM3017.md) | warning  | Invalid CSS value                         |
-| [LUM3018](LUM3018.md) | warning  | Unitless number from a `$` reference      |
-| [LUM3019](LUM3019.md) | warning  | Unit separated from a `$` reference       |
-| [LUM3020](LUM3020.md) | warning  | Unknown CSS property                      |
-| [LUM3021](LUM3021.md) | error    | Unsafe `$` constant value                 |
+| Code                  | Severity | Title                                               |
+| --------------------- | -------- | --------------------------------------------------- |
+| [LUM3005](LUM3005.md) | warning  | Unused scoped selector                              |
+| [LUM3008](LUM3008.md) | error    | Non-constant `$` reference                          |
+| [LUM3009](LUM3009.md) | error    | Hyphenated `$` reference                            |
+| [LUM3010](LUM3010.md) | error    | Misplaced `<style>` block                           |
+| [LUM3011](LUM3011.md) | error    | `<style>` as the root or in an expression           |
+| [LUM3012](LUM3012.md) | warning  | Custom property set but never read                  |
+| [LUM3013](LUM3013.md) | error    | `$` reference before its declaration                |
+| [LUM3014](LUM3014.md) | error    | CSS syntax error                                    |
+| [LUM3015](LUM3015.md) | warning  | Invalid CSS ignored                                 |
+| [LUM3016](LUM3016.md) | error    | Invalid `:global()` or `:deep()` selector           |
+| [LUM3017](LUM3017.md) | warning  | Invalid CSS value                                   |
+| [LUM3018](LUM3018.md) | warning  | Unitless number from a `$` reference                |
+| [LUM3019](LUM3019.md) | warning  | Unit separated from a `$` reference                 |
+| [LUM3020](LUM3020.md) | warning  | Unknown CSS property                                |
+| [LUM3021](LUM3021.md) | error    | Unsafe `$` constant value                           |
+| [LUM3022](LUM3022.md) | warning  | @lumiose/ui components without their structural CSS |
 
 ## Islands and boundaries (4xxx)
 
-| Code                  | Severity | Title                                     |
-| --------------------- | -------- | ----------------------------------------- |
-| [LUM4001](LUM4001.md) | error    | Island component is not exported          |
-| [LUM4002](LUM4002.md) | error    | Non-serializable island prop              |
-| [LUM4003](LUM4003.md) | error    | Server-only module in a client graph      |
-| [LUM4004](LUM4004.md) | warning  | Browser API at module scope               |
-| [LUM4006](LUM4006.md) | error    | Hydration mismatch                        |
-| [LUM4007](LUM4007.md) | error    | Non-serializable awaited value            |
-| [LUM4008](LUM4008.md) | warning  | Module-scope signal written during SSR    |
-| [LUM4009](LUM4009.md) | warning  | Unsafe URL blocked in a URL attribute     |
-| [LUM4010](LUM4010.md) | warning  | Island reads context provided by the page |
-| [LUM4011](LUM4011.md) | error    | Non-serializable scoped state value       |
+| Code                  | Severity | Title                                       |
+| --------------------- | -------- | ------------------------------------------- |
+| [LUM4001](LUM4001.md) | error    | Island component is not exported            |
+| [LUM4002](LUM4002.md) | error    | Non-serializable island prop                |
+| [LUM4003](LUM4003.md) | error    | Server-only module in a client graph        |
+| [LUM4004](LUM4004.md) | warning  | Browser API at module scope                 |
+| [LUM4006](LUM4006.md) | error    | Hydration mismatch                          |
+| [LUM4007](LUM4007.md) | error    | Non-serializable awaited value              |
+| [LUM4008](LUM4008.md) | warning  | Module-scope signal written during SSR      |
+| [LUM4009](LUM4009.md) | warning  | Unsafe URL blocked in a URL attribute       |
+| [LUM4010](LUM4010.md) | warning  | Island reads context provided by the page   |
+| [LUM4011](LUM4011.md) | error    | Non-serializable scoped state value         |
+| [LUM4012](LUM4012.md) | error    | Part passed into an island outside its Root |
 
 ## Routing and server (5xxx)
 

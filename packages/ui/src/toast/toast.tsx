@@ -11,12 +11,14 @@
 //   toast in place; a close runs its exit animation, then the manager removes it.
 //
 // Ported from Timeless's approach (https://timeless.build).
+import { notificationsLabel } from "../locale/labels.ts";
+import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
 import { afterAnimations } from "../animation/animation.ts";
 import toastScript from "./toast.script.ts?client";
 import { CLOSE_COMMAND } from "./command.ts";
 import type { LuToastViewport } from "./toast.script.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 
 declare module "lumiose/jsx-runtime" {
@@ -107,7 +109,7 @@ export interface ToastProviderProps {
 
 /**
  * The toasts' region: `<lu-toast-viewport role="region">`, in the top layer. Name it with
- * `aria-label` (default "Notifications (F6)").
+ * `aria-label` (defaults to the page's language, "Notifications (F6)" in English).
  */
 export type ToastViewportProps = JSX.HTMLProps<LuToastViewport>;
 
@@ -300,7 +302,7 @@ function Viewport({ children, ...rest }: ToastViewportProps) {
   return (
     <lu-toast-viewport
       role="region"
-      aria-label="Notifications (F6)"
+      aria-label={notificationsLabel(labelLanguage(rest.lang))}
       tabindex={-1}
       {...rest}
       data-limit={String(provider?.limit() ?? DEFAULT_LIMIT)}
@@ -343,10 +345,14 @@ function Root({ toast, swipeDirection, children, ref: forwarded, ...rest }: Toas
         data-timeout={String(toast.timeout ?? provider?.timeout() ?? DEFAULT_TIMEOUT)}
         data-swipe-directions={(swipeDirection ?? ["down", "right"]).join(" ") || undefined}
         data-ending-style={ending() ? "" : undefined}
-        on:close={batched((event: Event) => {
-          // The script closes it: a managed toast leaves through its manager.
-          if (!owner) return;
+        on:close={chained(rest["on:close"], (event: Event) => {
+          // The script closes it: a managed toast leaves through its manager, unless a caller's
+          // `on:close` cancelled the close, which keeps it open (TASK-652).
+          if (!owner || event.defaultPrevented) return;
           event.preventDefault();
+          // Ending, before the event returns: the script tells the manager's close from a veto
+          // by it.
+          (event.currentTarget as HTMLElement).setAttribute("data-ending-style", "");
           owner.close(toast.id!);
         })}
       >

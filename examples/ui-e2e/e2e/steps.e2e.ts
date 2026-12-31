@@ -1,6 +1,6 @@
 // Steps (TASK-650): no-JS fallback, horizontal interactive wizard (trigger clicks, Prev/Next,
 // CompletedContent at step === count, aria-current="step", visually-hidden localized Completed
-// status, data-state & Indicator check icon), linear mode, vertical sidebar AND vertical
+// status, state flags & Indicator check icon), linear mode, vertical sidebar AND vertical
 // nested-item layouts (ArrowDown/ArrowUp + panel visibility), Steps.Link routed stepper &
 // progress-only tracker (<ol role="list">, no role="tablist"), island bind:step / onStepChange /
 // onStepComplete sync, RTL arrow reversal & logical layout, localized lang="es", forced-colors,
@@ -33,6 +33,18 @@ test.describe("without JavaScript", () => {
       "step",
     );
 
+    for (const part of ["trigger", "prev", "next"]) {
+      await expect(horizontal.locator(`button[data-${part}]`).first()).toBeHidden();
+    }
+    const progress = page.getByTestId("progress-steps");
+    await expect(progress.locator('li[aria-current="step"]')).toHaveText("Packed");
+    await expect(progress.locator("li[data-complete] > [data-sr-status]")).toHaveText(
+      ", Completed",
+    );
+    await expect(page.getByTestId("nested-steps").locator("[data-content]:visible")).toHaveText(
+      /Nested panel 2/,
+    );
+
     const links = page.getByTestId("link-steps");
     await expect(links.locator('[data-item][data-index="1"] [data-link]')).toHaveAttribute(
       "aria-current",
@@ -44,6 +56,26 @@ test.describe("without JavaScript", () => {
 });
 
 test.describe("Steps", () => {
+  test("keyboard focus stays on Next at completion and Back at the first step", async ({
+    page,
+  }) => {
+    await page.goto("/steps");
+    const wizard = page.getByTestId("horizontal-steps");
+    const next = wizard.getByRole("button", { name: "Next" });
+    const back = wizard.getByRole("button", { name: "Back" });
+    await next.focus();
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Enter");
+    await expect(wizard.locator("[data-completed-content]")).toBeVisible();
+    await expect(next).toBeDisabled();
+    await expect(next).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(back).toBeFocused();
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Space");
+    await expect(wizard.locator("[data-content]").first()).toBeVisible();
+    await expect(back).toBeDisabled();
+    await expect(back).toBeFocused();
+  });
+
   test("horizontal wizard: clicks, Prev/Next, CompletedContent, aria-current, SR status, and Indicator check icon", async ({
     page,
   }) => {
@@ -64,7 +96,10 @@ test.describe("Steps", () => {
 
     // Advance via Next button
     await next.click();
-    await expect(triggers.nth(0)).toHaveAttribute("data-state", "complete");
+    await expect(scope.locator("[data-state]")).toHaveCount(0);
+    await expect(triggers.nth(0)).toHaveAttribute("data-complete", "");
+    await expect(triggers.nth(1)).toHaveAttribute("data-current", "");
+    await expect(triggers.nth(2)).toHaveAttribute("data-incomplete", "");
     await expect(triggers.nth(0).locator("[data-sr-status]")).toHaveText(", Completed");
     await expect(triggers.nth(0)).not.toHaveAttribute("aria-current");
     await expect(triggers.nth(1)).toHaveAttribute("aria-current", "step");
@@ -92,7 +127,7 @@ test.describe("Steps", () => {
     await expect(done).toBeVisible();
     await expect(scope.locator('[data-content][data-index="2"]')).toBeHidden();
     await expect(next).toBeDisabled();
-    await expect(triggers.nth(2)).toHaveAttribute("data-state", "complete");
+    await expect(triggers.nth(2)).toHaveAttribute("data-complete", "");
     await expect(triggers.nth(2).locator("[data-sr-status]")).toHaveText(", Completed");
 
     // Back returns to step 2 and hides CompletedContent.
@@ -194,8 +229,8 @@ test.describe("Steps", () => {
     await expect(progress.locator('ol[role="list"]')).toHaveCount(1);
     await expect(progress.locator('[role="tablist"]')).toHaveCount(0);
     await expect(progress.locator('[data-item][data-index="0"]')).toHaveAttribute(
-      "data-state",
-      "complete",
+      "data-complete",
+      "",
     );
     // Custom Indicator child ("A") is preserved untouched.
     await expect(progress.locator('[data-item][data-index="0"] [data-indicator]')).toHaveText("A");

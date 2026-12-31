@@ -3,17 +3,20 @@
 // inside `<button>` and `<label>`. Announces a localized default label ("Loading", or matched from
 // `lang`) via `role="status"` and a visually-hidden text node; pass `label="..."` to override or
 // `label=""` when visible loading text sits beside it. No script.
+import { labelLanguage } from "../locale/language.ts";
 import { loadingLabel } from "../locale/labels.ts";
+import type { Without } from "../without.ts";
 
 /**
  * A `<span>` loading indicator (`role="status"`), with every native `<span>` prop (`class`,
  * `style`, `id`, `lang`, `aria-*`, `data-*`, …).
  */
-export type SpinnerProps = Omit<JSX.IntrinsicElements["span"], "children"> & {
+export type SpinnerProps = Without<JSX.IntrinsicElements["span"], "children"> & {
   /**
    * Accessible text announced by assistive technology. Defaults to a localized loading label
-   * (`"Loading"` in English, or matched from `lang` when set). Pass `""` when visible loading text
-   * sits beside the spinner (for example inside a button) to mark the spinner decorative.
+   * in the page's language (`"Loading"` in English). Set `lang` to override it.
+   * Pass `""` to mark the spinner decorative when visible loading text sits beside it,
+   * for example inside a button.
    */
   label?: string;
   /** `Spinner` renders no children; pass accessible text through `label`. */
@@ -41,7 +44,7 @@ export function Spinner({ label, ...rest }: SpinnerProps) {
     if (rest["aria-label"] !== undefined || rest["aria-labelledby"] !== undefined) {
       return undefined;
     }
-    return loadingLabel(rest.lang);
+    return loadingLabel(labelLanguage(rest.lang));
   };
 
   return (

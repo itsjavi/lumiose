@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { signal } from "lumiose";
 import { render } from "lumiose/dom";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Command } from "./command.tsx";
@@ -65,6 +66,41 @@ function key(target: Element, name: string, init: KeyboardEventInit = {}) {
 }
 
 describe("Command (DOM)", () => {
+  it("keeps link focus on the input and restores the current destination when enabled", async () => {
+    const rootDisabled = signal(true);
+    const disabled = signal(false);
+    const href = signal("#first");
+    const el = setup(() => (
+      <Command.Root disabled={rootDisabled()}>
+        <Command.Input aria-label="Search" />
+        <Command.List>
+          <Command.LinkItem href={href()} disabled={disabled()} value="custom">
+            Docs
+          </Command.LinkItem>
+        </Command.List>
+      </Command.Root>
+    ));
+    await tick();
+    const link = el.querySelector("a")!;
+    expect(link.hasAttribute("href")).toBe(false);
+    expect(link.getAttribute("tabindex")).toBe("-1");
+    disabled.set(true);
+    rootDisabled.set(false);
+    href.set("#next");
+    await tick();
+    expect(link.hasAttribute("href")).toBe(false);
+    disabled.set(false);
+    await tick();
+    expect(link.getAttribute("href")).toBe("#next");
+    expect(link.hasAttribute("aria-disabled")).toBe(false);
+    el.input!.focus();
+    expect(el.input!.getAttribute("aria-activedescendant")).toBe(link.id);
+    expect(document.activeElement).toBe(el.input);
+    rootDisabled.set(true);
+    await tick();
+    expect(link.hasAttribute("href")).toBe(false);
+  });
+
   it("filters by label, value, and keywords, hides empty groups, collapses separators, and toggles Empty", async () => {
     const el = setup(() => (
       <Command.Root>
@@ -157,7 +193,7 @@ describe("Command (DOM)", () => {
     expect(el.querySelector<HTMLElement>('[data-value="beta"]')!.hidden).toBe(false);
   });
 
-  it("navigates with ArrowDown/Up/Home/End, skips disabled items, wraps with loop, and stops without loop", async () => {
+  it("navigates with ArrowDown/Up/Home/End, skips disabled items, wraps with loopFocus, and stops without loopFocus", async () => {
     const el = setup(() => (
       <Command.Root>
         <Command.Input aria-label="Search" />
@@ -184,7 +220,7 @@ describe("Command (DOM)", () => {
     key(input, "ArrowDown");
     expect(last.hasAttribute("data-highlighted")).toBe(true);
 
-    // Wraps to first when loop=true (default).
+    // Wraps to first when loopFocus=true (default).
     key(input, "ArrowDown");
     expect(first.hasAttribute("data-highlighted")).toBe(true);
 
@@ -195,7 +231,9 @@ describe("Command (DOM)", () => {
     expect(first.hasAttribute("data-highlighted")).toBe(true);
 
     // Disable looping: ArrowUp at first stays on first.
-    el.loop = false;
+    expect(el).not.toHaveProperty("loop");
+    el.loopFocus = false;
+    expect(el.getAttribute("data-loop-focus")).toBe("false");
     key(input, "ArrowUp");
     expect(first.hasAttribute("data-highlighted")).toBe(true);
 
@@ -259,7 +297,7 @@ describe("Command (DOM)", () => {
           <Command.Input aria-label="Search commands" />
           <Command.List>
             <Command.Item value="copy">Copy link</Command.Item>
-            <Command.Item value="stay" closeOnSelect={false}>
+            <Command.Item value="stay" closeOnClick={false}>
               Keep open
             </Command.Item>
           </Command.List>
@@ -270,13 +308,18 @@ describe("Command (DOM)", () => {
 
     const trigger = el.trigger!;
     const input = el.input!;
+    expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(trigger.getAttribute("aria-controls")).toBe(el.popup!.id);
+    expect(el.popup!.getAttribute("role")).toBe("dialog");
+    expect(input.getAttribute("aria-haspopup")).toBe("listbox");
+    expect(input.getAttribute("aria-controls")).toBe(el.list!.id);
     trigger.click();
     expect(el.open).toBe(true);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     expect(document.activeElement).toBe(input);
     expect(onOpenChange).toHaveBeenLastCalledWith(true);
 
-    // Selecting an item with closeOnSelect={false} keeps popup open.
+    // Selecting an item with closeOnClick={false} keeps popup open.
     el.querySelector<HTMLElement>('[data-value="stay"]')!.click();
     expect(onSelect).toHaveBeenLastCalledWith("stay");
     expect(el.open).toBe(true);

@@ -36,6 +36,7 @@ place.
 
 Every native `<img>` prop passes through: `src`, `srcset`, `sizes`, `alt`, `width`, `height`,
 `loading`, `decoding`, `fetchpriority`. A new `src` or `srcset` starts over at `"loading"`.
+The image dispatches `loadingstatuschange` (`event.detail.status`) for `on:loadingstatuschange`.
 
 ### Avatar.Fallback
 
@@ -47,8 +48,7 @@ Every native `<img>` prop passes through: `src`, `srcset`, `sizes`, `alt`, `widt
 
 `Root` and `Fallback` take the props of the element they render (`class`, `style`, `aria-*`,
 `data-*`, event handlers) and pass them through. The root element has a `status` property
-(`"loading"`, `"loaded"`, `"error"`, or `undefined` without an image), and the image dispatches
-`loadingstatuschange` (`event.detail.status`) for `on:loadingstatuschange`.
+(`"loading"`, `"loaded"`, `"error"`, or `undefined` without an image).
 
 **Differences from Base UI's Avatar.** The image is always in the page, as with Base UI's
 `keepMounted`: it starts loading with the server HTML, supports `loading="lazy"`, and shows without

@@ -4,6 +4,7 @@
 // PageUp/PageDown, Home, End, Enter), RTL axis handling, and collapse/expand toggling via
 // `CollapseTrigger` (`command="--toggle-panel"`). Without JavaScript, panels render at their
 // initial sizes (or split evenly) with complete ARIA attributes.
+import { labelLanguage } from "../locale/language.ts";
 import {
   createContext,
   effect,
@@ -14,7 +15,8 @@ import {
   useId,
   type Signal,
 } from "lumiose";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
+import { splitterLabels, togglePanelLabel } from "../locale/labels.ts";
 import { notInside } from "../not-inside.ts";
 import { withStyle } from "../placement/placement.ts";
 import { TOGGLE_PANEL_COMMAND } from "./command.ts";
@@ -147,6 +149,8 @@ export interface SplitterCollapseTriggerProps extends Omit<
 interface PanelRecord {
   id: string;
   index: number;
+  label: () => string;
+  labelledBy: () => string;
   minSize: number;
   maxSize: number;
   collapsible: boolean;
@@ -160,6 +164,7 @@ interface SplitterContextValue {
   parent: SplitterContextValue | undefined;
   host: () => SplitterElement | undefined;
   orientation: () => SplitterOrientation;
+  lang: () => string | undefined;
   disabled: () => boolean;
   sizes: () => readonly number[] | undefined;
   initialSizes: () => readonly number[] | undefined;
@@ -206,6 +211,7 @@ function Root({
     parent,
     host: element,
     orientation: () => orientation ?? "horizontal",
+    lang: () => rest.lang ?? parent?.lang(),
     disabled: () => disabled === true,
     sizes: () => sizes,
     initialSizes: () => initialSizes,
@@ -241,7 +247,7 @@ function Root({
         step={step}
         large-step={largeStep}
         disabled={disabled || undefined}
-        on:sizeschange={batched(() => {
+        on:sizeschange={chained(rest["on:sizeschange"], () => {
           const host = element();
           if (host) onSizesChange?.(host.sizes);
         })}
@@ -281,6 +287,8 @@ function Panel({
   splitter.registerPanel({
     id: panelId,
     index,
+    label: () => String(rest["aria-label"] ?? "").trim(),
+    labelledBy: () => String(rest["aria-labelledby"] ?? "").trim(),
     minSize: min,
     maxSize: max,
     collapsible: collapsible === true,
@@ -335,7 +343,7 @@ function Panel({
       data-collapsed={initialCollapsed ? "" : undefined}
       inert={shouldInert || undefined}
       style={panelStyle()}
-      on:collapsedchange={batched(() => {
+      on:collapsedchange={chained(rest["on:collapsedchange"], () => {
         const el = panelEl();
         if (!el) return;
         const now = el.hasAttribute("data-collapsed");
@@ -364,11 +372,29 @@ function ResizeTrigger({ disabled, children, ...rest }: SplitterResizeTriggerPro
     prev?.initialSize !== undefined
       ? Math.round(prev.initialSize)
       : Math.round(Math.min(maxVal, Math.max(minVal, 50)));
-  const ariaLabel = () => rest["aria-label"] ?? (rest["aria-labelledby"] ? undefined : "Resize");
+  const labels = () => splitterLabels(labelLanguage(rest.lang ?? splitter.lang()));
+  const custom = () => rest["aria-label"] !== undefined || rest["aria-labelledby"] !== undefined;
+  const panelRefs = () => !custom() && prev?.labelledBy();
+  const id = () => rest.id ?? (panelRefs() ? `${splitter.id}-resize-${prev!.index}` : undefined);
+  const join = (action: string, panel: string) =>
+    labels().panelFirst ? `${panel} ${action}` : `${action} ${panel}`;
+  const ariaLabel = () => {
+    if (custom()) return rest["aria-label"];
+    const { resize, panel } = labels();
+    if (!prev || panelRefs()) return resize;
+    return join(resize, prev.label() || `${panel} ${prev.index + 1}`);
+  };
+  // Reference the handle itself for the action and reuse the panel's label references.
+  // The browser resolves their text, including later changes, even without JavaScript.
+  const labelledBy = () => {
+    const refs = panelRefs();
+    return refs ? join(id()!, refs) : rest["aria-labelledby"];
+  };
 
   return (
     <div
       {...rest}
+      id={id()}
       role="separator"
       tabindex={isDisabled() ? undefined : (rest.tabindex ?? 0)}
       aria-orientation={ariaOrientation()}
@@ -377,6 +403,7 @@ function ResizeTrigger({ disabled, children, ...rest }: SplitterResizeTriggerPro
       aria-valuemin={Math.round(minVal)}
       aria-valuemax={Math.round(maxVal)}
       aria-label={ariaLabel()}
+      aria-labelledby={labelledBy()}
       aria-disabled={isDisabled() ? "true" : undefined}
     >
       {children}
@@ -401,7 +428,11 @@ function CollapseTrigger({ panel, children, ...rest }: SplitterCollapseTriggerPr
       commandfor={panel}
       aria-controls={panel}
       aria-expanded={collapsed() ? "false" : "true"}
-      aria-label={needsLabel() ? "Toggle panel" : rest["aria-label"]}
+      aria-label={
+        needsLabel()
+          ? togglePanelLabel(labelLanguage(rest.lang ?? splitter?.lang()))
+          : rest["aria-label"]
+      }
       data-collapsed={collapsed() ? "" : undefined}
     >
       {children}

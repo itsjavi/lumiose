@@ -44,9 +44,11 @@ show `value` again, so a press shows only once `onValueChange` has updated `valu
 that leaves `value` as it was keeps the toggles as they were: an `onValueChange` that ignores an
 empty array keeps one toggle pressed. Setting `value` to the toggles already pressed does nothing.
 
-Each toggle's `value` is its identity in the group; its `onPressedChange` still fires. A
-`pressedchange` event (`detail.pressed`) bubbles from a toggle before it changes, and
-`event.preventDefault()` cancels the change.
+Each toggle's `value` is its identity in the group; its `onPressedChange` still fires, once the
+press is done and before `onValueChange`. A `pressedchange` event (`detail.pressed`) bubbles from
+each toggle a press changes before any of them changes, and `event.preventDefault()` cancels the
+whole press: in a one-at-a-time group, a no from the toggle it would release keeps both as they
+were.
 
 **Differences from Base UI's ToggleGroup.** No `render`. Focus follows `tabindex` on the toggles
 (roving), as Base UI does; disabled toggles are natively `disabled`, so focus skips them.

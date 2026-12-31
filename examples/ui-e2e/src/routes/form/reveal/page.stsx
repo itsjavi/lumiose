@@ -1,0 +1,123 @@
+import { Accordion, Collapsible, Field, Steps, Tabs } from "@lumiose/ui";
+import { onMount, signal, Title } from "lumiose";
+
+function Email() {
+  return (
+    <Field.Root name="email" class="lu-field">
+      <Field.Label>Email</Field.Label>
+      <Field.Control type="email" required class="lu-input" />
+      <Field.Error match="valueMissing">Enter your email.</Field.Error>
+    </Field.Root>
+  );
+}
+
+export function Preferences() {
+  const tab = signal("profile");
+  const items = signal<string[]>([]);
+  const open = signal(false);
+  const step = signal(0);
+  const ready = signal(false);
+  onMount(() => ready.set(true));
+  return (
+    <section data-ready={ready() ? "" : undefined}>
+      <form id="tabs">
+        <Tabs.Root class="lu-tabs" bind:value={tab}>
+          <Tabs.List aria-label="Account">
+            <Tabs.Tab value="profile">Profile</Tabs.Tab>
+            <Tabs.Tab value="contact">Contact</Tabs.Tab>
+          </Tabs.List>
+          <Tabs.Panel value="profile">Account details</Tabs.Panel>
+          <Tabs.Panel value="contact">
+            <Email />
+          </Tabs.Panel>
+        </Tabs.Root>
+        <button type="submit" class="lu-button">
+          Save
+        </button>
+        <output>{tab()}</output>
+      </form>
+      <form id="accordion">
+        <Accordion.Root class="lu-accordion" bind:value={items}>
+          <Accordion.Item value="notifications">
+            <Accordion.Header>
+              <Accordion.Trigger>Notifications</Accordion.Trigger>
+            </Accordion.Header>
+            <Accordion.Panel>
+              <Email />
+            </Accordion.Panel>
+          </Accordion.Item>
+        </Accordion.Root>
+        <button type="submit" class="lu-button">
+          Save
+        </button>
+        <output>{items().join(",")}</output>
+      </form>
+      <form id="collapsible">
+        <Collapsible.Root class="lu-collapsible" bind:open={open}>
+          <Collapsible.Trigger>Newsletter</Collapsible.Trigger>
+          <Collapsible.Panel>
+            <Email />
+          </Collapsible.Panel>
+        </Collapsible.Root>
+        <button type="submit" class="lu-button">
+          Save
+        </button>
+        <output>{String(open())}</output>
+      </form>
+      <form id="steps">
+        <Steps.Root class="lu-steps" bind:step={step} linear>
+          <Steps.List aria-label="Registration">
+            <Steps.Item>
+              <Steps.Trigger>Profile</Steps.Trigger>
+            </Steps.Item>
+            <Steps.Item>
+              <Steps.Trigger>Confirmation</Steps.Trigger>
+            </Steps.Item>
+          </Steps.List>
+          <Steps.Content>Check your profile</Steps.Content>
+          <Steps.Content>
+            <Email />
+          </Steps.Content>
+        </Steps.Root>
+        <button type="submit" class="lu-button">
+          Save
+        </button>
+        <output>{step()}</output>
+      </form>
+    </section>
+  );
+}
+
+export default function RevealPage() {
+  return (
+    <>
+      <Title>Validation in hidden panels</Title>
+      <h1>Validation in hidden panels</h1>
+      <Preferences client:load />
+      <form id="nested">
+        <Collapsible.Root class="lu-collapsible">
+          <Collapsible.Trigger>Delivery</Collapsible.Trigger>
+          <Collapsible.Panel>
+            <Tabs.Root defaultValue="summary" class="lu-tabs">
+              <Tabs.List aria-label="Shipping">
+                <Tabs.Tab value="summary">Summary</Tabs.Tab>
+                <Tabs.Tab value="address">Address</Tabs.Tab>
+                <Tabs.Tab value="contact">Contact</Tabs.Tab>
+              </Tabs.List>
+              <Tabs.Panel value="summary">Shipping details</Tabs.Panel>
+              <Tabs.Panel value="address">
+                <Email />
+              </Tabs.Panel>
+              <Tabs.Panel value="contact">
+                <input required aria-label="Name" />
+              </Tabs.Panel>
+            </Tabs.Root>
+          </Collapsible.Panel>
+        </Collapsible.Root>
+        <button type="submit" class="lu-button">
+          Save
+        </button>
+      </form>
+    </>
+  );
+}
