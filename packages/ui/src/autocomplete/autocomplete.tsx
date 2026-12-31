@@ -160,8 +160,13 @@ function Root({
   // The props drive the input and the popup when they change; the events report back.
   effect(() => {
     const next = value;
-    const input = host()?.input;
-    if (next !== undefined && input && input.value !== next) input.value = next;
+    const element = host();
+    if (next === undefined || !element) return;
+    if (element.isConnected && "value" in element) {
+      if (element.value !== next) element.value = next;
+    } else if (element.input && element.input.value !== next) {
+      element.input.value = next;
+    }
   });
   effect(() => {
     const element = host();

@@ -78,6 +78,8 @@ export class LuToastViewport extends HTMLElement {
   #focused = false;
   #previous: HTMLElement | null = null;
   #focusedToast: HTMLElement | null = null;
+  /** Whether `#focusedToast` held keyboard (`:focus-visible`) focus; survives `focusout(null)` on removal. */
+  #focusedByKeyboard = false;
   #swipe: Swipe | undefined;
   #observer: MutationObserver | undefined;
   /** Where the viewport belongs while a modal dialog holds it. */
@@ -151,10 +153,14 @@ export class LuToastViewport extends HTMLElement {
     this.#layout();
   }
 
-  /** Focuses the viewport (F6), to come back to the focused element after. */
+  /** Focuses the viewport (F6), or returns focus to the previous element if already inside. */
   focusFromHotkey(): void {
     const active = document.activeElement;
-    if (!this.contains(active)) this.#previous = active instanceof HTMLElement ? active : null;
+    if (this.contains(active)) {
+      if (this.#previous?.isConnected) this.#previous.focus({ preventScroll: true });
+      return;
+    }
+    this.#previous = active instanceof HTMLElement ? active : null;
     this.focus();
   }
 
@@ -242,11 +248,15 @@ export class LuToastViewport extends HTMLElement {
   #removed(toast: HTMLElement) {
     this.#stop(toast);
     if (this.#focusedToast !== toast) return;
+    const keyboard = this.#focusedByKeyboard;
     this.#focusedToast = null;
-    const next = this.toasts.find((each) => !each.hidden && !this.#closing.has(each));
+    this.#focusedByKeyboard = false;
+    const next = keyboard
+      ? this.toasts.find((each) => !each.hidden && !this.#closing.has(each))
+      : undefined;
     const target = next?.querySelector<HTMLElement>(CONTROLS) ?? this.#previous;
     if (target?.isConnected) target.focus({ preventScroll: true });
-    else if (this.active) this.focus({ preventScroll: true });
+    else if (keyboard && this.active) this.focus({ preventScroll: true });
     // Removing the focused element fires no `focusout` in every browser.
     const active = document.activeElement;
     this.#focused = this.contains(active) && active!.matches(":focus-visible");
@@ -331,8 +341,10 @@ export class LuToastViewport extends HTMLElement {
     // Where focus came from, to return to when the toasts it went to are gone.
     const from = event.relatedTarget;
     if (from instanceof HTMLElement && !this.contains(from)) this.#previous = from;
-    this.#focused = (event.target as Element).matches(":focus-visible");
+    const visible = (event.target as Element).matches(":focus-visible");
+    this.#focused = visible;
     this.#focusedToast = this.#toastOf(event.target) ?? null;
+    this.#focusedByKeyboard = visible;
     this.syncTimers();
   };
 
@@ -340,7 +352,10 @@ export class LuToastViewport extends HTMLElement {
     if (this.contains(event.relatedTarget as Node | null)) return;
     this.#focused = false;
     // A toast that leaves takes focus with it: `#removed` moves focus on, so keep track of it.
-    if (event.relatedTarget !== null) this.#focusedToast = null;
+    if (event.relatedTarget !== null) {
+      this.#focusedToast = null;
+      this.#focusedByKeyboard = false;
+    }
     this.syncTimers();
   };
 

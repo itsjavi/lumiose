@@ -193,3 +193,150 @@ it("caps matching options to the limit attribute", async () => {
   const narrowed = [...cb.querySelectorAll<HTMLElement>("[role=option]")].filter((o) => !o.hidden);
   expect(narrowed.map((o) => o.dataset.value)).toEqual(["c"]);
 });
+
+it("restores data-highlighted when a highlighted option is re-rendered and clears stale activedescendant (#6376)", async () => {
+  const cb = mount();
+  await Promise.resolve();
+  const input = cb.querySelector<HTMLInputElement>("input[role=combobox]")!;
+  const listbox = cb.querySelector<HTMLElement>("[role=listbox]")!;
+  input.focus();
+  input.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }),
+  );
+  expect(input.getAttribute("aria-activedescendant")).toBe("opt-apple");
+  expect(document.getElementById("opt-apple")!.hasAttribute("data-highlighted")).toBe(true);
+
+  // Replace option nodes in place with new DOM elements carrying the same id.
+  listbox.innerHTML = `
+    <div role="option" id="opt-apple" data-value="apple" aria-selected="true">Apple</div>
+    <div role="option" id="opt-banana" data-value="banana" aria-selected="false">Banana</div>`;
+  await Promise.resolve();
+  expect(input.getAttribute("aria-activedescendant")).toBe("opt-apple");
+  expect(document.getElementById("opt-apple")!.hasAttribute("data-highlighted")).toBe(true);
+
+  // Remove the highlighted option completely: aria-activedescendant must not stay dangling.
+  listbox.innerHTML = `<div role="option" id="opt-banana" data-value="banana">Banana</div>`;
+  await Promise.resolve();
+  expect(input.getAttribute("aria-activedescendant")).toBeNull();
+});
+
+it("chooses the highlighted option on Space when the input is empty and the popup is open (#5997)", async () => {
+  const cb = mount();
+  await Promise.resolve();
+  const input = cb.querySelector<HTMLInputElement>("input[role=combobox]")!;
+  cb.value = "";
+  input.value = "";
+  input.focus();
+  input.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }),
+  );
+  expect(cb.open).toBe(true);
+  expect(input.getAttribute("aria-activedescendant")).toBe("opt-apple");
+
+  const space = new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true });
+  input.dispatchEvent(space);
+  expect(space.defaultPrevented).toBe(true);
+  expect(cb.value).toBe("apple");
+  expect(cb.open).toBe(false);
+});
+
+it("forwards ArrowDown, Enter, Space, and printable letters from a focused chip to the input", async () => {
+  const cb = mount("", true);
+  await Promise.resolve();
+  const input = cb.querySelector<HTMLInputElement>("input[role=combobox]")!;
+  const chip = cb.querySelector<HTMLElement>("[role=listitem]")!;
+  // Ensure chip is in the `#part("chips")` container (`id="cb-chips"`).
+  cb.querySelector<HTMLElement>("[data-part=chips]")!.id = "cb-chips";
+
+  // Printable letter focuses the input without preventing default so the browser types it.
+  chip.focus();
+  const letter = new KeyboardEvent("keydown", { key: "b", bubbles: true, cancelable: true });
+  chip.dispatchEvent(letter);
+  expect(document.activeElement).toBe(input);
+  expect(letter.defaultPrevented).toBe(false);
+
+  // ArrowDown focuses the input and opens the popup.
+  chip.focus();
+  const down = new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true });
+  chip.dispatchEvent(down);
+  expect(document.activeElement).toBe(input);
+  expect(down.defaultPrevented).toBe(true);
+  expect(cb.open).toBe(true);
+
+  // Close, then Enter from chip focuses input and opens popup.
+  cb.open = false;
+  chip.focus();
+  const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+  chip.dispatchEvent(enter);
+  expect(document.activeElement).toBe(input);
+  expect(enter.defaultPrevented).toBe(true);
+  expect(cb.open).toBe(true);
+
+  // Close, then Space from chip focuses input and opens popup.
+  cb.open = false;
+  chip.focus();
+  const space = new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true });
+  chip.dispatchEvent(space);
+  expect(document.activeElement).toBe(input);
+  expect(space.defaultPrevented).toBe(true);
+  expect(cb.open).toBe(true);
+
+  // Enter and Space on the chip's nested Remove button must not be intercepted.
+  cb.open = false;
+  const removeBtn = chip.querySelector<HTMLButtonElement>("button")!;
+  removeBtn.focus();
+  const btnEnter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+  removeBtn.dispatchEvent(btnEnter);
+  expect(btnEnter.defaultPrevented).toBe(false);
+  expect(cb.open).toBe(false);
+  const btnSpace = new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true });
+  removeBtn.dispatchEvent(btnSpace);
+  expect(btnSpace.defaultPrevented).toBe(false);
+  expect(cb.open).toBe(false);
+});
+
+it("syncs typed text, filter, Clear button, and Escape when free-mode value is set programmatically", async () => {
+  document.body.innerHTML = `<form><lu-combobox id="ac" name="query" free inline>
+    <input role="combobox" name="query" aria-controls="ac-list" aria-expanded="false" value="">
+    <button type="button" command="--clear" commandfor="ac">Clear</button>
+    <div role="listbox" id="ac-list" popover="manual">
+      <div role="option" id="ac-a" data-value="Apple">Apple</div>
+      <div role="option" id="ac-b" data-value="Banana">Banana</div>
+    </div>
+  </lu-combobox></form>`;
+  const ac = document.getElementById("ac") as ComboboxElement;
+  const popup = document.getElementById("ac-list")!;
+  let shown = false;
+  popup.showPopover = () => {
+    shown = true;
+  };
+  popup.hidePopover = () => {
+    shown = false;
+  };
+  const origMatches = popup.matches.bind(popup);
+  popup.matches = ((selector: string) =>
+    selector === ":popover-open" ? shown : origMatches(selector)) as HTMLElement["matches"];
+  const input = ac.querySelector<HTMLInputElement>("input[role=combobox]")!;
+  const clear = ac.querySelector<HTMLButtonElement>("button[command='--clear']")!;
+  await Promise.resolve();
+  expect(clear.hidden).toBe(true);
+
+  ac.value = "Ban";
+  expect(ac.value).toBe("Ban");
+  expect(input.value).toBe("Ban");
+  expect(clear.hidden).toBe(false);
+  expect(document.getElementById("ac-a")!.hidden).toBe(true);
+  expect(document.getElementById("ac-b")!.hidden).toBe(false);
+
+  // Open via ArrowDown (inline fills "Banana"), then Escape must restore "Ban", not "".
+  input.focus();
+  input.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }),
+  );
+  expect(ac.open).toBe(true);
+  input.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+  );
+  expect(ac.open).toBe(false);
+  expect(input.value).toBe("Ban");
+});

@@ -222,14 +222,26 @@ export class ComboboxElement extends HTMLElement {
   }
 
   /**
-   * The selected option's value, `""` when none is; with `multiple`, the selected values. Setting
-   * it selects those options without a `change` event.
+   * The selected option's value, `""` when none is; with `multiple`, the selected values; with
+   * `free`, the input's text. Setting it updates the value without a `change` event.
    */
   get value(): string | string[] {
+    if (this.#free) return this.input?.value ?? "";
     return this.multiple ? [...this.#values] : (this.#values[0] ?? "");
   }
 
   set value(next: string | readonly string[] | null | undefined) {
+    if (this.#free) {
+      const text = next == null ? "" : Array.isArray(next) ? (next[0] ?? "") : String(next);
+      const input = this.input;
+      this.#typed = text;
+      if (input && input.value !== text) input.value = text;
+      this.#filter(text);
+      this.#highlight(undefined);
+      this.#showClear();
+      if (this.open && !this.#showable()) this.#close(false);
+      return;
+    }
     const values = next == null ? [] : typeof next === "string" ? (next ? [next] : []) : [...next];
     this.#set(this.multiple ? values : values.slice(0, 1), false);
   }
@@ -760,7 +772,12 @@ export class ComboboxElement extends HTMLElement {
 
   #highlight(option: HTMLElement | undefined, align: "nearest" | "center" = "nearest"): void {
     const current = this.#highlighted();
-    if (current === option) return;
+    if (current === option) {
+      if (option && !option.hasAttribute("data-highlighted")) {
+        option.setAttribute("data-highlighted", "");
+      }
+      return;
+    }
     current?.removeAttribute("data-highlighted");
     const input = this.input;
     if (!option) {
@@ -966,6 +983,11 @@ export class ComboboxElement extends HTMLElement {
     this.#filter(search);
     const highlighted = this.#highlighted();
     if (highlighted && (!highlighted.isConnected || highlighted.hidden)) this.#highlight(undefined);
+    else if (highlighted && !highlighted.hasAttribute("data-highlighted")) {
+      highlighted.setAttribute("data-highlighted", "");
+    } else if (!highlighted && input?.hasAttribute("aria-activedescendant")) {
+      input.removeAttribute("aria-activedescendant");
+    }
     if (this.open && !this.#showable()) this.#close(false);
     else if (
       !this.open &&
@@ -1008,9 +1030,73 @@ export class ComboboxElement extends HTMLElement {
       this.#remove(chip.dataset.value!);
       const rest = chips();
       (rest[at - 1] ?? rest[at] ?? this.input)?.focus();
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      if (this.#disabled() || this.#readOnly()) return false;
+      this.input?.focus();
+      const down = event.key === "ArrowDown";
+      if (!this.open) this.#show(true, down ? "first" : "last");
+      else this.#stepOption(down);
+    } else if (event.key === "Enter" || event.key === " ") {
+      if (this.#disabled() || this.#readOnly() || (event.target as Element).closest("button")) {
+        return false;
+      }
+      this.input?.focus();
+      if (!this.open) {
+        this.#show(true);
+      } else {
+        const option = this.#highlighted();
+        if (option) {
+          this.#choose(option);
+          if (this.hasAttribute("submit-on-item-click") && !disabled(option)) {
+            if (this.input?.form) submit(this.input.form);
+          }
+        } else if (event.key === "Enter") {
+          this.#close();
+        }
+      }
+    } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      // Printable key: move focus to the input without preventing default so the character types there.
+      this.input?.focus();
+      return true;
     } else return false;
     event.preventDefault();
     return true;
+  }
+
+  /** Moves the highlight one step down or up in the open popup (virtualized or DOM). */
+  #stepOption(down: boolean): void {
+    const virtual = this.#virtual();
+    if (virtual) {
+      const count = virtual.count();
+      if (count === 0) return;
+      const cols = Math.max(1, virtual.columns());
+      const current = virtual.activeIndex();
+      const next =
+        current === -1
+          ? down
+            ? 0
+            : count - 1
+          : down
+            ? current + cols < count
+              ? current + cols
+              : 0
+            : current - cols >= 0
+              ? current - cols
+              : count - 1;
+      this.#pointed = false;
+      this.#highlightVirtual(next);
+      if (this.#free && this.hasAttribute("inline")) {
+        this.#inline(virtual.elementAt(next) ?? undefined);
+      }
+      return;
+    }
+    // From the last option the highlight goes back to the input, then around, as in Base UI.
+    const reachable = this.#reachable();
+    const index = reachable.indexOf(this.#highlighted()!);
+    const next = index === -1 ? (down ? 0 : reachable.length - 1) : index + (down ? 1 : -1);
+    this.#pointed = false;
+    this.#highlight(reachable[next]);
+    if (this.#free && this.hasAttribute("inline")) this.#inline(reachable[next]);
   }
 
   #onKeyDown(event: KeyboardEvent): void {
@@ -1034,38 +1120,7 @@ export class ComboboxElement extends HTMLElement {
           this.#show(true, down ? "first" : "last");
           return;
         }
-        const virtual = this.#virtual();
-        if (virtual) {
-          const count = virtual.count();
-          if (count === 0) return;
-          const cols = Math.max(1, virtual.columns());
-          const current = virtual.activeIndex();
-          const next =
-            current === -1
-              ? down
-                ? 0
-                : count - 1
-              : down
-                ? current + cols < count
-                  ? current + cols
-                  : 0
-                : current - cols >= 0
-                  ? current - cols
-                  : count - 1;
-          this.#pointed = false;
-          this.#highlightVirtual(next);
-          if (this.#free && this.hasAttribute("inline")) {
-            this.#inline(virtual.elementAt(next) ?? undefined);
-          }
-          return;
-        }
-        // From the last option the highlight goes back to the input, then around, as in Base UI.
-        const reachable = this.#reachable();
-        const index = reachable.indexOf(this.#highlighted()!);
-        const next = index === -1 ? (down ? 0 : reachable.length - 1) : index + (down ? 1 : -1);
-        this.#pointed = false;
-        this.#highlight(reachable[next]);
-        if (this.#free && this.hasAttribute("inline")) this.#inline(reachable[next]);
+        this.#stepOption(down);
         return;
       }
       case "Home":
@@ -1106,6 +1161,17 @@ export class ComboboxElement extends HTMLElement {
           }
         } else if (open) {
           this.#close();
+        }
+        return;
+      }
+      case " ": {
+        const option = this.#highlighted();
+        if (!this.#free && open && input.value === "" && option) {
+          event.preventDefault();
+          this.#choose(option);
+          if (this.hasAttribute("submit-on-item-click") && !disabled(option)) {
+            if (input.form) submit(input.form);
+          }
         }
         return;
       }

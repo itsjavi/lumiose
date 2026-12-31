@@ -51,6 +51,23 @@ const isDialog = (node: unknown): node is HTMLDialogElement => node instanceof H
 const recent = (event: Event) => press !== undefined && event.timeStamp - press.timeStamp < 1000;
 const primary = (event: PointerEvent) => event.button === 0 && event.isPrimary;
 
+function isPopoverOpen(element: Element): boolean {
+  try {
+    return element.matches(":popover-open");
+  } catch {
+    return false;
+  }
+}
+
+function isVisible(element: HTMLElement | undefined): element is HTMLElement {
+  if (!element?.isConnected) return false;
+  if (!(element.checkVisibility?.() ?? true)) return false;
+  if (element.closest("[hidden]")) return false;
+  const popover = element.closest("[popover]");
+  if (popover && !isPopoverOpen(popover)) return false;
+  return true;
+}
+
 /** Runs before a dialog opens, while the page can still be measured unlocked. */
 function lockScroll() {
   if (unlock) return;
@@ -255,12 +272,24 @@ on("toggle", (event) => {
   const active = document.activeElement;
   if (dialog.open || (active && active !== document.body && !dialog.contains(active))) return;
   // A trigger found by comparing ids, not by a selector built from one: a quote in the id must
-  // not end the selector's string (TASK-473, L8).
-  const trigger = opener?.isConnected
-    ? opener
-    : [...document.querySelectorAll<HTMLElement>('[command="show-modal"][commandfor]')].find(
-        (each) => dialog.id !== "" && each.getAttribute("commandfor") === dialog.id,
-      );
+  // not end the selector's string (TASK-473, L8). Skip hidden openers (e.g. a button inside a
+  // popover that closed when the dialog opened, Base UI #5971).
+  let trigger: HTMLElement | undefined = isVisible(opener) ? opener : undefined;
+  if (!trigger && opener) {
+    const popover = opener.closest<HTMLElement>("[popover]");
+    if (popover && popover.id !== "" && !isPopoverOpen(popover)) {
+      trigger = [
+        ...document.querySelectorAll<HTMLElement>(
+          "[popovertarget]:not([popovertargetaction=hide])",
+        ),
+      ].find((each) => each.getAttribute("popovertarget") === popover.id && isVisible(each));
+    }
+  }
+  trigger ??= [
+    ...document.querySelectorAll<HTMLElement>('[command="show-modal"][commandfor]'),
+  ].find(
+    (each) => dialog.id !== "" && each.getAttribute("commandfor") === dialog.id && isVisible(each),
+  );
   trigger?.focus({ preventScroll: true });
 });
 
