@@ -9,6 +9,7 @@
 // keyboard-focused link staying in view at several loop positions, reversed, vertical and in RTL.
 import { expect, test, type Page } from "@playwright/test";
 import { axe, clipped, SCHEMES, smallTargets, TEXT_SPACING } from "./a11y.ts";
+import { composition, entries } from "./composition.ts";
 
 const rtl = (page: Page) => page.evaluate(() => (document.documentElement.dir = "rtl"));
 
@@ -577,5 +578,35 @@ test.describe("WCAG 2.2 AA with the default theme", () => {
       .first()
       .evaluate((el) => getComputedStyle(el).display);
     expect(edgeDisplay).toBe("none");
+  });
+});
+
+test.describe("interactive headlines", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  composition("focus and click links in a moving strip", "/marquee/island", async (page, state) => {
+    const form = page.getByRole("form", { name: "Headlines" });
+    const local = form.getByRole("checkbox", { name: "Local news" });
+    const marquee = page.getByTestId("island-marquee");
+    await local.focus();
+    if (state === "updated") await page.keyboard.press("Space");
+    const prefix = state === "updated" ? "Local " : "";
+    const values = state === "updated" ? [["local", "on"]] : [];
+    expect(await entries(form)).toEqual(values);
+    if (state !== "server") {
+      await expect(marquee.locator("[data-clone]").first()).toBeAttached();
+      await seek(page, "island-marquee", 0.8);
+    }
+    for (const name of ["Alpha", "Gamma"]) {
+      await page.keyboard.press("Tab");
+      await expect(marquee.getByRole("link", { name: prefix + name })).toBeFocused();
+      await expect
+        .poll(() => focusedInView(page))
+        .toEqual({ name: prefix + name, inside: true, hit: true });
+    }
+    await marquee.getByRole("link", { name: prefix + "Gamma" }).click();
+    await expect(page).toHaveURL(state === "updated" ? /#local-gamma$/ : /#gamma$/);
+    await expect(marquee).not.toHaveAttribute("data-user-paused", "");
+    expect(await entries(form)).toEqual(values);
   });
 });

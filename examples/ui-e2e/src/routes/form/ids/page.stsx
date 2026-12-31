@@ -2,10 +2,28 @@ import { ColorField, DateField, Dialog, Field, Select } from "@lumiose/ui";
 import { onMount, signal, Suspense, Title } from "lumiose";
 
 export function Details() {
+  const work = signal(false);
   const ready = signal(false);
   onMount(() => ready.set(true));
   return (
     <section data-ready={ready() ? "" : undefined}>
+      <button type="button" class="lu-button" onClick={() => work.set(true)}>
+        Use work address
+      </button>
+      <Dialog.Root>
+        <Dialog.Trigger class="lu-button">Invite</Dialog.Trigger>
+        <Dialog.Popup class="lu-dialog">
+          <Dialog.Title>Invite a colleague</Dialog.Title>
+          <form method="dialog">
+            <Field.Root name="email" class="lu-field" validationMode="onChange">
+              <Field.Label>{work() ? "Work email" : "Email"}</Field.Label>
+              <Field.Control id="invite-email" class="lu-input" type="email" required />
+              <Field.Error />
+            </Field.Root>
+          </form>
+          <Dialog.Close class="lu-button">Cancel</Dialog.Close>
+        </Dialog.Popup>
+      </Dialog.Root>
       <Field.Root class="lu-field">
         <Field.Label>Plan</Field.Label>
         <Select.Root id="plan" class="lu-select">
@@ -50,18 +68,6 @@ export default function FieldIds() {
     <>
       <Title>Field labels</Title>
       <h1>Field labels</h1>
-      <Dialog.Root>
-        <Dialog.Trigger class="lu-button">Invite</Dialog.Trigger>
-        <Dialog.Popup class="lu-dialog">
-          <Dialog.Title>Invite a colleague</Dialog.Title>
-          <Field.Root name="email" class="lu-field" validationMode="onChange">
-            <Field.Label>Email</Field.Label>
-            <Field.Control id="invite-email" class="lu-input" type="email" required />
-            <Field.Error />
-          </Field.Root>
-          <Dialog.Close class="lu-button">Cancel</Dialog.Close>
-        </Dialog.Popup>
-      </Dialog.Root>
       <Field.Root class="lu-field">
         <div>
           <Field.Label>Team</Field.Label>

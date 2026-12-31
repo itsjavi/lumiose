@@ -1,5 +1,35 @@
 import { Tabs, Toolbar } from "@lumiose/ui";
-import { Title } from "lumiose";
+import { onMount, signal, Title } from "lumiose";
+
+export function Message() {
+  const recipient = signal("a@example.org");
+  const ready = signal(false);
+  onMount(() => ready.set(true));
+  return (
+    <form aria-label="Compose" data-ready={ready() ? "" : undefined}>
+      <Toolbar.Root aria-label="Message" class="lu-toolbar" loopFocus={false}>
+        <Toolbar.Button class="lu-button" onClick={() => recipient.set("b@example.org")}>
+          New
+        </Toolbar.Button>
+        <Toolbar.Input
+          type="email"
+          aria-label="Recipient"
+          name="recipient"
+          value={recipient()}
+          class="lu-input"
+        />
+        <Toolbar.Button class="lu-button">Send</Toolbar.Button>
+        <Toolbar.Input type="number" aria-label="Copies" value="1" class="lu-input" />
+        <Toolbar.Button class="lu-button">Print</Toolbar.Button>
+        <label>
+          <Toolbar.Input type="checkbox" class="lu-checkbox" name="keep" checked disabled />
+          Keep copy
+        </label>
+        <Toolbar.Button class="lu-button">Archive</Toolbar.Button>
+      </Toolbar.Root>
+    </form>
+  );
+}
 
 export default function ToolbarInputsPage() {
   return (
@@ -11,13 +41,7 @@ export default function ToolbarInputsPage() {
           Before
         </button>
       </p>
-      <Toolbar.Root aria-label="Message" class="lu-toolbar" loopFocus={false}>
-        <Toolbar.Button class="lu-button">New</Toolbar.Button>
-        <Toolbar.Input type="email" aria-label="Recipient" value="a@example.org" class="lu-input" />
-        <Toolbar.Button class="lu-button">Send</Toolbar.Button>
-        <Toolbar.Input type="number" aria-label="Copies" value="1" class="lu-input" />
-        <Toolbar.Button class="lu-button">Print</Toolbar.Button>
-      </Toolbar.Root>
+      <Message client:load />
       <p>
         <button type="button" class="lu-button">
           After

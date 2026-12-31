@@ -4,6 +4,7 @@
 // disabled items that stay focusable and do nothing, the sync with signals in an island, and WCAG
 // 2.2 AA with the default theme (doc-9 sections 1, 5, 13 and 17; APG toolbar).
 import { expect, test, type Page } from "@playwright/test";
+import { composition, entries } from "./composition.ts";
 import {
   axe,
   clipped,
@@ -150,7 +151,7 @@ test.describe("Toolbar inputs", () => {
     }
     await expect(page.getByLabel("Notify")).toHaveAttribute("disabled", "");
     await page.keyboard.press("ArrowRight");
-    await expect(page.getByLabel("Copy")).toBeFocused();
+    await expect(page.getByLabel("Copy", { exact: true })).toBeFocused();
     await page.keyboard.press("Space");
     expect(await values()).toEqual([
       ["receipt", "on"],
@@ -409,4 +410,98 @@ test.describe("WCAG 2.2 AA with the default theme (doc-9 section 17)", () => {
       );
     }
   });
+});
+
+composition(
+  "commands around email and a disabled checkbox",
+  "/toolbar/inputs",
+  async (page, state) => {
+    const form = page.getByRole("form", { name: "Compose" });
+    const bar = form.getByRole("toolbar", { name: "Message" });
+    const email = bar.getByRole("textbox", { name: "Recipient" });
+    const copy = bar.getByRole("checkbox", { name: "Keep copy" });
+    const recipient = state === "updated" ? "b@example.org" : "a@example.org";
+    if (state === "updated") await button(page, "New").press("Enter");
+    await expect(email).toHaveValue(recipient);
+    await button(page, "Before").press("Tab");
+    await expect(button(page, "New")).toBeFocused();
+    const next = state === "server" ? "Tab" : "ArrowRight";
+    for (const item of [
+      email,
+      button(page, "Send"),
+      page.getByRole("spinbutton", { name: "Copies" }),
+      button(page, "Print"),
+    ]) {
+      await page.keyboard.press(next);
+      await expect(item).toBeFocused();
+    }
+    await expect(copy).toBeChecked();
+    const values = [["recipient", recipient]];
+    if (state === "server") {
+      await expect(copy).toHaveAttribute("disabled", "");
+    } else {
+      // The upgraded, focusable aria-disabled checkbox submits its original value.
+      values.push(["keep", "on"]);
+      await page.keyboard.press(next);
+      await expect(copy).toBeFocused();
+      expect(await entries(form)).toEqual(values);
+      await page.keyboard.press("Space");
+      await expect(copy).toBeChecked();
+    }
+    await page.keyboard.press(next);
+    await expect(button(page, "Archive")).toBeFocused();
+    expect(await entries(form)).toEqual(values);
+  },
+);
+
+composition("orders menu and help popover control tabs", "/toolbar/orders", async (page, state) => {
+  const form = page.getByRole("form", { name: "Orders" });
+  const bar = form.getByRole("toolbar", { name: "Orders" });
+  const filter = bar.getByRole("searchbox", { name: "Filter" });
+  const view = button(page, "View");
+  const help = button(page, "Help");
+  const status = async (value: string) => {
+    await expect(page.getByRole("tab", { name: value, selected: true })).toBeVisible();
+    await expect(page.getByRole("tabpanel", { name: value })).toHaveText(
+      value === "All" ? "12 orders" : "3 orders",
+    );
+    expect(await entries(form)).toEqual([
+      ["filter", "42"],
+      ["status", value.toLowerCase()],
+    ]);
+  };
+  await filter.fill("42");
+  await status("All");
+  if (state === "updated") {
+    await page.getByRole("tab", { name: "All" }).press("ArrowRight");
+    await expect(page.getByRole("tab", { name: "Open" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await status("Open");
+  }
+  const next = state === "server" ? "Tab" : "ArrowRight";
+  await filter.press("End");
+  await page.keyboard.press(next);
+  await expect(view).toBeFocused();
+  await page.keyboard.press("Enter");
+  const menu = page.getByRole("menu", { name: "View" });
+  const action = state === "updated" ? "Show all" : "Show open";
+  if (state === "server") await page.keyboard.press("Tab");
+  await expect(menu.getByRole("menuitem", { name: action })).toBeFocused();
+  await page.keyboard.press(state === "server" ? "Escape" : "Enter");
+  await expect(menu).toBeHidden();
+  await expect(view).toBeFocused();
+  await status(state === "upgraded" ? "Open" : "All");
+
+  await page.keyboard.press(next);
+  await expect(help).toBeFocused();
+  await page.keyboard.press("Enter");
+  const popup = page.getByRole("dialog", { name: "Filters" });
+  if (state === "server") await page.keyboard.press("Tab");
+  await expect(
+    popup.getByRole("button", { name: state === "upgraded" ? "Show all" : "Show open" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(popup).toBeHidden();
+  await expect(help).toBeFocused();
+  await status(state === "updated" ? "Open" : "All");
 });

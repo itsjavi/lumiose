@@ -1,0 +1,52 @@
+import { Menu, Popover, Tabs, Toolbar } from "@lumiose/ui";
+import { onMount, signal, Title } from "lumiose";
+
+export function Orders() {
+  const tab = signal("all");
+  const toggle = () => tab.set(tab() === "all" ? "open" : "all");
+  const action = () => (tab() === "all" ? "Show open" : "Show all");
+  const ready = signal(false);
+  onMount(() => ready.set(true));
+  return (
+    <form aria-label="Orders" data-ready={ready() ? "" : undefined}>
+      <Toolbar.Root class="lu-toolbar" aria-label="Orders">
+        <Toolbar.Input type="search" name="filter" aria-label="Filter" class="lu-input" />
+        <Menu.Root>
+          <Menu.Trigger class="lu-button">View</Menu.Trigger>
+          <Menu.Popup class="lu-menu">
+            <Menu.Item onClick={toggle}>{action()}</Menu.Item>
+          </Menu.Popup>
+        </Menu.Root>
+        <Popover.Root>
+          <Popover.Trigger class="lu-button">Help</Popover.Trigger>
+          <Popover.Popup class="lu-popover">
+            <Popover.Title>Filters</Popover.Title>
+            <Popover.Description>Search by order number.</Popover.Description>
+            <Popover.Close class="lu-button" onClick={toggle}>
+              {action()}
+            </Popover.Close>
+          </Popover.Popup>
+        </Popover.Root>
+      </Toolbar.Root>
+      <Tabs.Root class="lu-tabs" bind:value={tab}>
+        <Tabs.List aria-label="Status">
+          <Tabs.Tab value="all">All</Tabs.Tab>
+          <Tabs.Tab value="open">Open</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="all">12 orders</Tabs.Panel>
+        <Tabs.Panel value="open">3 orders</Tabs.Panel>
+      </Tabs.Root>
+      <input type="hidden" name="status" value={tab()} />
+    </form>
+  );
+}
+
+export default function OrdersPage() {
+  return (
+    <>
+      <Title>Orders toolbar</Title>
+      <h1>Orders toolbar</h1>
+      <Orders client:load />
+    </>
+  );
+}

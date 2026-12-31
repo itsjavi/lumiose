@@ -1,15 +1,31 @@
 import { Marquee } from "@lumiose/ui";
-import { signal } from "lumiose";
+import { onMount, signal } from "lumiose";
 
 export function MarqueeSignals() {
+  const ready = signal(false);
+  onMount(() => ready.set(true));
+  const local = signal(false);
   const paused = signal(false);
   const pausedChanges = signal(0);
   const loopCompletions = signal(0);
 
   return (
     <div style={{ display: "grid", gap: "1.25rem", "max-inline-size": "24rem" }}>
-      <section style={{ display: "grid", gap: "0.75rem" }}>
+      <form
+        aria-label="Headlines"
+        data-ready={ready() ? "" : undefined}
+        style={{ display: "grid", gap: "0.75rem" }}
+      >
         <h2>Bound pause state</h2>
+        <label>
+          <input
+            type="checkbox"
+            class="lu-checkbox"
+            name="local"
+            on:change={() => local.set(!local())}
+          />
+          Local news
+        </label>
         <Marquee.Root
           bind:paused={paused}
           speed={50}
@@ -23,9 +39,9 @@ export function MarqueeSignals() {
           <Marquee.Viewport>
             <Marquee.Content>
               <Marquee.Item>
-                <span class="lu-badge" data-variant="outline">
-                  Alpha
-                </span>
+                <a class="lu-button" href={local() ? "#local-alpha" : "#alpha"}>
+                  {local() ? "Local Alpha" : "Alpha"}
+                </a>
               </Marquee.Item>
               <Marquee.Item>
                 <span class="lu-badge" data-variant="outline">
@@ -33,9 +49,9 @@ export function MarqueeSignals() {
                 </span>
               </Marquee.Item>
               <Marquee.Item>
-                <span class="lu-badge" data-variant="outline">
-                  Gamma
-                </span>
+                <a class="lu-button" href={local() ? "#local-gamma" : "#gamma"}>
+                  {local() ? "Local Gamma" : "Gamma"}
+                </a>
               </Marquee.Item>
             </Marquee.Content>
           </Marquee.Viewport>
@@ -49,7 +65,7 @@ export function MarqueeSignals() {
         </div>
         <p data-testid="island-paused">paused: {String(paused())}</p>
         <p data-testid="island-changes">changes: {pausedChanges()}</p>
-      </section>
+      </form>
 
       <section style={{ display: "grid", gap: "0.75rem" }}>
         <h2>Finite loop callback</h2>

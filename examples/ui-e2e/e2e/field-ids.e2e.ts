@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { axe } from "./a11y.ts";
+import { composition, entries } from "./composition.ts";
 
 async function checkNames(page: Page) {
   for (const [selector, name] of [
@@ -60,4 +61,23 @@ test.describe("without JavaScript", () => {
     await dialog.locator("label").click();
     await expect(dialog.getByRole("textbox", { name: "Email" })).toBeFocused();
   });
+});
+
+composition("a caller id in a dialog", "/form/ids", async (page, state) => {
+  if (state === "updated")
+    await page.getByRole("button", { name: "Use work address" }).press("Enter");
+  const trigger = page.getByRole("button", { name: "Invite" });
+  await trigger.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Invite a colleague" });
+  const email = dialog.getByRole("textbox", {
+    name: state === "updated" ? "Work email" : "Email",
+    exact: true,
+  });
+  await expect(email).toBeFocused();
+  await expect(email).toHaveId("invite-email");
+  await expect(dialog.locator("label")).toHaveAttribute("for", "invite-email");
+  await email.fill("ada@example.org");
+  expect(await entries(dialog.locator("form"))).toEqual([["email", "ada@example.org"]]);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
 });

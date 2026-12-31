@@ -2,6 +2,7 @@
 // Autocomplete + VirtualList, getItemLabel, active-item pinning, ARIA counts, and WCAG 2.2 AA axe.
 import { expect, test, type Page } from "@playwright/test";
 import { axe, clipped, SCHEMES, TEXT_SPACING } from "./a11y.ts";
+import { composition, entries } from "./composition.ts";
 
 /** Waits for VirtualPickersIsland to hydrate and mount its virtualizers before interacting. */
 async function ready(page: Page) {
@@ -139,3 +140,61 @@ test.describe("virtualized pickers (TASK-639)", () => {
     });
   }
 });
+
+for (const kind of ["Combobox", "Command"]) {
+  composition(`${kind} grid roles and active cell`, "/virtual-pickers", async (page, state) => {
+    const form = page.getByRole("form", { name: "Grid pickers" });
+    const combo = kind === "Combobox";
+    const host = form.locator(combo ? "lu-combobox" : "lu-command");
+    const input = host.getByRole("combobox", {
+      name: combo ? "Grid option" : "Filter grid commands",
+    });
+    const grid = host.getByRole("grid", { includeHidden: true });
+    const start = state === "updated" ? 100 : 0;
+    if (state !== "server") await expect(grid.locator(":scope > [data-mounted]")).toBeAttached();
+    if (state === "updated") await form.getByRole("button", { name: "Last 100" }).press("Enter");
+    await expect(input).toHaveAttribute("aria-haspopup", "grid");
+    await expect(input).toHaveAttribute("aria-controls", (await grid.getAttribute("id"))!);
+    await expect(grid).toHaveAttribute("aria-rowcount", state === "updated" ? "25" : "50");
+    await expect(grid).toHaveAttribute("aria-colcount", "4");
+    const first = grid.getByRole("row", { includeHidden: true }).first();
+    const cells = first.getByRole("gridcell", { includeHidden: true });
+    await expect(cells).toHaveCount(4);
+    await expect(cells.first()).toHaveText(`Option ${start}`);
+    await input.focus();
+    if (state === "server") {
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowRight");
+      await expect(input).toBeFocused();
+      await expect(input).not.toHaveAttribute("aria-activedescendant");
+      if (combo) await expect(grid).toBeHidden();
+      else await expect(grid).toHaveAccessibleName("Grid commands");
+      expect(await entries(form)).toEqual([["command", "none"]]);
+      return;
+    }
+    if (combo) await page.keyboard.press("ArrowDown");
+    await expect(grid).toHaveAccessibleName(combo ? "Grid option" : "Grid commands");
+    for (const [key, offset] of [
+      ["ArrowRight", 1],
+      ["ArrowDown", 5],
+    ] as const) {
+      await page.keyboard.press(key);
+      const active = grid.getByRole("gridcell", { name: `Option ${start + offset}`, exact: true });
+      await expect(active).toHaveAttribute("data-highlighted", "");
+      await expect(active).toHaveAttribute("aria-colindex", "2");
+      await expect(input).toHaveAttribute(
+        "aria-activedescendant",
+        (await active.getAttribute("id"))!,
+      );
+      await expect(input).toBeFocused();
+    }
+    await page.keyboard.press("Enter");
+    const id = `item-${start + 5}`;
+    if (combo) await expect(input).toHaveValue(`Option ${start + 5}`);
+    else await expect(page.getByTestId("cmd-last")).toHaveText(`last=${id}`);
+    expect(await entries(form)).toEqual([
+      ["choice", combo ? id : ""],
+      ["command", combo ? "none" : id],
+    ]);
+  });
+}

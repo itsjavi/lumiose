@@ -2,6 +2,7 @@
 // keyboard navigation, RTL, forced-colors, 320px reflow, and WCAG 2.2 AA axe checks.
 import { expect, test } from "@playwright/test";
 import { axe, clipped, focusFill, SCHEMES, TEXT_SPACING } from "./a11y.ts";
+import { composition, entries } from "./composition.ts";
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
@@ -161,4 +162,52 @@ test.describe("WCAG 2.2 AA with the default theme", () => {
     const bg = (loc: typeof item) => loc.evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(await bg(item)).not.toBe(await bg(other));
   });
+});
+
+composition("disabled links in a dialog palette", "/command/island", async (page, state) => {
+  const trigger = page.getByRole("button", { name: "Open palette" });
+  const dialog = page.getByRole("dialog", { name: "Command palette" });
+  const input = dialog.getByRole("combobox", { name: "Palette search" });
+  await trigger.press("Enter");
+  await expect(input).toBeFocused();
+  if (state === "updated") {
+    // Autofocus runs before the native toggle event updates bind:open.
+    await expect(page.getByTestId("dialog-trigger")).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(trigger).toBeFocused();
+    await expect(page.getByTestId("command-status")).toContainText("last=profile");
+    await page.keyboard.press("Enter");
+    await expect(input).toBeFocused();
+  }
+  const link = dialog.getByRole("option", {
+    name: state === "updated" ? "Private profile" : "Private settings",
+  });
+  await expect(link).toHaveAttribute("aria-disabled", "true");
+  await expect(link).not.toHaveAttribute("href");
+  await link.click({ force: true });
+  await expect(page).toHaveURL(/\/command\/island$/);
+  await input.focus();
+  if (state === "server") {
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("option", { name: "Docs" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+  } else {
+    await page.keyboard.press("ArrowDown");
+    const profile = dialog.getByRole("option", { name: "Profile", exact: true });
+    await expect(profile).toHaveAttribute("data-highlighted", "");
+    await expect(input).toHaveAttribute(
+      "aria-activedescendant",
+      (await profile.getAttribute("id"))!,
+    );
+  }
+  await expect(input).toBeFocused();
+  await page.keyboard.type("set");
+  expect(await entries(dialog.locator("form"))).toEqual([["query", "set"]]);
+  await page.keyboard.press("Escape");
+  if (state !== "server") {
+    await expect(input).toHaveValue("");
+    await page.keyboard.press("Escape");
+  }
+  await expect(trigger).toBeFocused();
 });
