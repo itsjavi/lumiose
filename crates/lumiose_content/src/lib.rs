@@ -95,11 +95,11 @@ pub fn markdown(source: &str, name: &str) -> Component {
     // `body` is the end of `source`.
     let body_start = source.len() - body.len();
     if let Some(offset) = limits::quotes_too_deep(body) {
-        return too_deep(name, true, frontmatter, body_start + offset);
+        return too_deep(source, name, true, frontmatter, body_start + offset);
     }
     let (html, scripts) = markdown::to_html(body);
     if limits::html_too_deep(&html).is_some() {
-        return too_deep(name, true, frontmatter, body_start);
+        return too_deep(source, name, true, frontmatter, body_start);
     }
     let nodes = fragment(&html);
     let headings = markdown::heading_ids(&nodes);
@@ -111,16 +111,20 @@ pub fn markdown(source: &str, name: &str) -> Component {
     });
     component.diagnostics = scripts
         .into_iter()
-        .map(|offset| Diagnostic {
-            code: SCRIPT_IN_MARKDOWN,
-            message: "`<script>` is not supported in Markdown".to_owned(),
-            span: body_start + offset..body_start + offset + "<script".len(),
-            help: Some(
-                "Markdown is content only. Move the script to an `.html` file and import that \
-                 instead, or render this content from a component that loads the script \
-                 (an island or a `.stsx` module)."
-                    .to_owned(),
-            ),
+        .map(|offset| {
+            let start = (body_start + offset).min(source.len());
+            let end = char_boundary_end(source, start, "<script".len());
+            Diagnostic {
+                code: SCRIPT_IN_MARKDOWN,
+                message: "`<script>` is not supported in Markdown".to_owned(),
+                span: start..end,
+                help: Some(
+                    "Markdown is content only. Move the script to an `.html` file and import that \
+                     instead, or render this content from a component that loads the script \
+                     (an island or a `.stsx` module)."
+                        .to_owned(),
+                ),
+            }
         })
         .collect();
     component
@@ -129,7 +133,7 @@ pub fn markdown(source: &str, name: &str) -> Component {
 /// The component module of an HTML file named `name` (`card.html`).
 pub fn html(source: &str, name: &str) -> Component {
     if let Some(offset) = limits::html_too_deep(source) {
-        return too_deep(name, false, None, offset);
+        return too_deep(source, name, false, None, offset);
     }
     let nodes = if is_document(source) {
         document(source)
@@ -146,25 +150,43 @@ pub fn html(source: &str, name: &str) -> Component {
 
 /// An empty component and the `LUM1009` error at `offset`: the file nests deeper than
 /// [`limits::MAX_NESTING`] and is not parsed.
-fn too_deep(name: &str, markdown: bool, frontmatter: Option<&str>, offset: usize) -> Component {
+fn too_deep(
+    source: &str,
+    name: &str,
+    markdown: bool,
+    frontmatter: Option<&str>,
+    offset: usize,
+) -> Component {
     let mut component = emit::module(emit::Input {
         nodes: Vec::new(),
         name,
         markdown: markdown.then(Vec::new),
         frontmatter: frontmatter.map(str::to_owned),
     });
+    let start = offset.min(source.len());
+    let end = char_boundary_end(source, start, 1);
     component.diagnostics.push(Diagnostic {
         code: NESTED_TOO_DEEP,
         message: format!(
             "the content is nested deeper than {} levels",
             limits::MAX_NESTING
         ),
-        span: offset..offset + 1,
+        span: start..end,
         help: Some(
             "Close the elements or block quotes you open; no document nests this deep.".to_owned(),
         ),
     });
     component
+}
+
+/// Returns the smallest valid UTF-8 char boundary in `source` at or after `start + min_bytes`,
+/// clamped to `source.len()`.
+fn char_boundary_end(source: &str, start: usize, min_bytes: usize) -> usize {
+    let mut end = start.saturating_add(min_bytes).min(source.len());
+    while end < source.len() && !source.is_char_boundary(end) {
+        end += 1;
+    }
+    end
 }
 
 fn parse_options() -> ParseOpts {
@@ -259,5 +281,21 @@ mod tests {
         assert!(is_document("<p>x</p><body class=a>"));
         assert!(!is_document("<p>x</p>"));
         assert!(!is_document("<header>x</header><bodyx>"));
+    }
+
+    #[test]
+    fn diagnostic_spans_land_on_utf8_char_boundaries() {
+        let deep = format!("---\na: 1\n---\né{}", "<div>".repeat(513));
+        let comp = markdown(&deep, "a.md");
+        assert_eq!(comp.diagnostics.len(), 1);
+        assert_eq!(comp.diagnostics[0].code, NESTED_TOO_DEEP);
+        let _ = &deep[comp.diagnostics[0].span.clone()];
+
+        let script = "é<!--é<script>x</script>";
+        let comp = markdown(script, "a.md");
+        assert!(!comp.diagnostics.is_empty());
+        for diag in &comp.diagnostics {
+            let _ = &script[diag.span.clone()];
+        }
     }
 }

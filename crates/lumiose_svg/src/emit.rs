@@ -400,4 +400,13 @@ mod tests {
         }
         assert!(source.contains("<path d=\"M0 0\" />"), "{source}");
     }
+
+    #[test]
+    fn prefixes_quoted_url_with_leading_whitespace() {
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg"><style>.a { fill: url( "#g" ); }</style><defs><linearGradient id="g"/></defs><rect class="a" fill='url( "#g" )'/></svg>"##;
+        let source = component(svg, "lp").unwrap();
+        assert!(source.contains(r##"id="lp__g""##), "{source}");
+        assert!(source.contains(r##"url( \"#lp__g\" )"##), "{source}");
+        assert!(source.contains(r##"url( "#lp__g" )"##), "{source}");
+    }
 }

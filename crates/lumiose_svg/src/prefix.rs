@@ -299,6 +299,7 @@ impl<'a> Prefixer<'a> {
     fn url_function(&self, css: &str, parser: &mut Parser, start: usize, out: &mut Vec<Edit>) {
         let mut target = None;
         let _ = parser.parse_nested_block(|parser| -> Result<(), ParseError<()>> {
+            parser.skip_whitespace();
             let at = parser.position().byte_index();
             if let Ok(Token::QuotedString(url)) = parser.next() {
                 let url = url.to_string();

@@ -239,14 +239,14 @@ impl Emitter {
             html.then_some(local),
             &attrs,
         );
-        if name.ns == ns!(svg) && local == "style" {
-            // Native SVG CSS: raw text, which the `.stsx` scanner keeps verbatim. In a page an
-            // inline SVG's `<style>` is read as markup, not raw text, so `<` and `&` become CSS
-            // escapes (`\3c `, `\26 `), as in `lumiose_svg`: the same in strings and identifiers,
-            // but they cannot open a tag or an entity (TASK-474).
+        if (name.ns == ns!(svg) || name.ns == ns!(mathml)) && local == "style" {
+            // Native SVG / MathML `<style>` is parsed as foreign-content markup in HTML, not raw
+            // text, so `<` and `&` become CSS escapes (`\3c `, `\26 `), matching
+            // `lumiose_svg::emit::style_text`: `\<` and `\&` are replaced as one escape unit so
+            // they do not become `\\3c ` (TASK-499).
             let mut css = String::new();
             node.text_content(&mut css);
-            let css = css.replace('<', "\\3c ").replace('&', "\\26 ");
+            let css = escape_foreign_style(&css);
             let _ = writeln!(self.jsx, ">{css}</style>");
             return;
         }
@@ -445,6 +445,30 @@ fn escape(out: &mut String, text: &str, attribute: bool) {
     }
 }
 
+/// CSS text for a `<style>` inside an inline `<svg>` or `<math>`, which an HTML parser reads as
+/// markup rather than raw text: `<` and `&` become CSS escapes (`\3c `, `\26 `), treating `\<` and
+/// `\&` as one escape unit so they do not become `\\3c ` (matching `lumiose_svg::emit::style_text`).
+fn escape_foreign_style(css: &str) -> String {
+    let escape = |ch| if ch == '<' { "\\3c " } else { "\\26 " };
+    let mut out = String::with_capacity(css.len());
+    let mut chars = css.chars();
+    while let Some(ch) = chars.next() {
+        match ch {
+            '\\' => match chars.next() {
+                Some(next @ ('<' | '&')) => out.push_str(escape(next)),
+                Some(next) => {
+                    out.push('\\');
+                    out.push(next);
+                }
+                None => out.push('\\'),
+            },
+            '<' | '&' => out.push_str(escape(ch)),
+            ch => out.push(ch),
+        }
+    }
+    out
+}
+
 /// A double-quoted JavaScript string literal.
 pub(crate) fn js_string(text: &str) -> String {
     let mut out = String::with_capacity(text.len() + 2);
@@ -501,5 +525,27 @@ mod tests {
         ] {
             assert!(!is_javascript(Some(kind)), "{kind}");
         }
+    }
+
+    #[test]
+    fn foreign_style_escaping_preserves_backslash_escapes_and_handles_mathml() {
+        assert_eq!(
+            escape_foreign_style(r#".a{content:"\<\&"}"#),
+            r#".a{content:"\3c \26 "}"#
+        );
+        assert_eq!(
+            escape_foreign_style(r#".a{content:"\\<"}"#),
+            r#".a{content:"\\\3c "}"#
+        );
+        let comp = crate::html(
+            "<math><style>&lt;/style&gt;<b>x</b></style></math>",
+            "a.html",
+        );
+        assert!(
+            comp.source.contains("<style>\\3c /style>"),
+            "{}",
+            comp.source
+        );
+        assert!(!comp.source.contains(r#"{"</style>"}"#), "{}", comp.source);
     }
 }
