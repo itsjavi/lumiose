@@ -19,6 +19,8 @@
 //
 // It must not import `lumiose`: server-rendered pages load it without the runtime.
 
+import { removeLabel as defaultRemoveLabel } from "../locale/labels.ts";
+
 /** Why a file failed client-side validation. */
 export type FileUploadRejectionCode = "file-invalid-type" | "file-too-large" | "too-many-files";
 
@@ -242,7 +244,10 @@ export class FileUploadElement extends HTMLElement {
   }
 
   get #removeLabel(): string {
-    return this.getAttribute("data-remove-label") || "Remove";
+    return (
+      this.getAttribute("data-remove-label") ??
+      defaultRemoveLabel(this.getAttribute("lang") ?? undefined)
+    );
   }
 
   #own<E extends HTMLElement>(selector: string): E[] {

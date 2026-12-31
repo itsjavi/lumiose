@@ -11,6 +11,8 @@
 //   toast in place; a close runs its exit animation, then the manager removes it.
 //
 // Ported from Timeless's approach (https://timeless.build).
+import { notificationsLabel } from "../locale/labels.ts";
+import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
 import { afterAnimations } from "../animation/animation.ts";
 import toastScript from "./toast.script.ts?client";
@@ -107,7 +109,7 @@ export interface ToastProviderProps {
 
 /**
  * The toasts' region: `<lu-toast-viewport role="region">`, in the top layer. Name it with
- * `aria-label` (default "Notifications (F6)").
+ * `aria-label` (defaults to the page's language, "Notifications (F6)" in English).
  */
 export type ToastViewportProps = JSX.HTMLProps<LuToastViewport>;
 
@@ -300,7 +302,7 @@ function Viewport({ children, ...rest }: ToastViewportProps) {
   return (
     <lu-toast-viewport
       role="region"
-      aria-label="Notifications (F6)"
+      aria-label={notificationsLabel(labelLanguage(rest.lang))}
       tabindex={-1}
       {...rest}
       data-limit={String(provider?.limit() ?? DEFAULT_LIMIT)}

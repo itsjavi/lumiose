@@ -9,6 +9,8 @@
 // submits the number: a native number input cannot show grouping, a currency or a percentage.
 // The `value` prop drives the element when it changes; the input's `input` and `change` events
 // report back through `onValueChange` and `onValueCommitted`.
+import { numberFieldLabels } from "../locale/labels.ts";
+import { labelLanguage } from "../locale/language.ts";
 import {
   createContext,
   effect,
@@ -158,11 +160,11 @@ export type NumberFieldInputProps = Omit<
 
 /**
  * A `<button>` that steps the number up, out of the tab order (the arrow keys do it): a press
- * steps once, holding it repeats. Named "Increase" unless you give it an `aria-label`.
+ * steps once, holding it repeats. The default name uses the page's language ("Increase" in English).
  */
 export type NumberFieldIncrementProps = JSX.IntrinsicElements["button"];
 
-/** A `<button>` that steps the number down, like `Increment`. Named "Decrease" by default. */
+/** A `<button>` that steps the number down, like `Increment`. The default label is "Decrease" in English. */
 export type NumberFieldDecrementProps = JSX.IntrinsicElements["button"];
 
 /** A `<span>` that steps the number as the pointer drags across it, often around the label. */
@@ -181,6 +183,7 @@ interface NumberFieldContextValue {
   step: () => number | undefined;
   format: () => Intl.NumberFormatOptions | undefined;
   locale: () => string | undefined;
+  lang: () => string | undefined;
   name: () => string | undefined;
   form: () => string | undefined;
   required: () => boolean | undefined;
@@ -265,6 +268,7 @@ function Root({
     step: () => step,
     format: () => format,
     locale: () => locale,
+    lang: () => rest.lang,
     name: () => name ?? field?.name(),
     form: () => form,
     required: () => required,
@@ -400,7 +404,7 @@ function Increment({ children, ...rest }: NumberFieldIncrementProps) {
     <button
       type="button"
       tabindex={-1}
-      aria-label="Increase"
+      aria-label={numberFieldLabels(labelLanguage(rest.lang ?? field.lang())).increase}
       {...rest}
       data-action="increment"
       aria-controls={field.inputId}
@@ -417,7 +421,7 @@ function Decrement({ children, ...rest }: NumberFieldDecrementProps) {
     <button
       type="button"
       tabindex={-1}
-      aria-label="Decrease"
+      aria-label={numberFieldLabels(labelLanguage(rest.lang ?? field.lang())).decrease}
       {...rest}
       data-action="decrement"
       aria-controls={field.inputId}

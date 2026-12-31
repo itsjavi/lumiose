@@ -62,8 +62,9 @@ Each part passes the props of its element through. Give the `Viewport` an `aria-
 `aria-hidden` pointer conveniences, since the viewport itself scrolls from the keyboard.
 
 `ScrollArea.JumpToBottom` renders a button wired to the root with `command="--scroll-to-bottom"`
-and `commandfor`. Leave it empty for the default theme's arrow icon (`aria-label="Jump to bottom"`),
-or pass text or your own icon. An external button can also invoke the same command by setting
+and `commandfor`. Leave it empty for the default theme's arrow icon, or pass text or your own icon.
+The default label uses the page's language (`"Jump to bottom"` in English). Set `lang` on
+`Root` or the button to override it. An external button can also invoke the same command by setting
 `command="--scroll-to-bottom"` and `commandfor` to the root's `id`, or call
 `scrollArea.scrollToBottom({ behavior })` directly on `<lu-scroll-area>`.
 

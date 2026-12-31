@@ -4,6 +4,8 @@
 // (file-upload.script.ts) adds drag-and-drop (`data-dragging`), client-side `accept` /
 // `maxFileSize` / `maxFiles` validation, `DataTransfer` syncing back to the native input on drops,
 // removals and Clear, auto-list rendering on server pages, and Field integration.
+import { removeLabel as defaultRemoveLabel } from "../locale/labels.ts";
+import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, ref, untrack, useContext, useId } from "lumiose";
 import { controlLabel, useInputId, describedBy, useField } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
@@ -87,7 +89,10 @@ export interface FileUploadRootProps extends Without<ElementProps, "children" | 
   disabled?: boolean;
   /** Hints mobile browsers to capture media directly (`"user"` or `"environment"`). */
   capture?: "user" | "environment" | boolean;
-  /** Accessible label prefix for remove buttons (before the file name). Default `"Remove"`. */
+  /**
+   * Accessible label prefix for remove buttons (before the file name).
+   * Defaults to the page's language (`"Remove"` in English).
+   */
   removeLabel?: string;
   /** The parts: `Dropzone`, `Trigger`, `Input`, `List`, `Clear`. */
   children?: JSX.Element;
@@ -245,7 +250,7 @@ function Root({
     required: () => required,
     disabled: isDisabled,
     capture: () => capture,
-    removeLabel: () => removeLabel ?? "Remove",
+    removeLabel: () => removeLabel ?? defaultRemoveLabel(labelLanguage(rest.lang)),
     initialEmpty: untrack(() => !files || files.length === 0),
   };
 

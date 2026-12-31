@@ -5,6 +5,7 @@
 // while preserving focus and caret/selection range, updates `aria-pressed` and localized Show/Hide
 // labels, reverts to `type="password"` on form submit, and syncs `data-invalid`/`data-disabled`.
 // Honors Form's never-refill rule: it never reads `useFormValues`.
+import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
 import { chained } from "../batched.ts";
 import { controlLabel, useInputId, describedBy, useField } from "../field/context.ts";
@@ -71,7 +72,10 @@ export interface PasswordFieldRootProps extends Without<ElementProps, "children"
   disabled?: boolean;
   /** The password can be read and submitted, not edited (the toggle remains usable). */
   readOnly?: boolean;
-  /** BCP 47 language tag used for default localized Show/Hide toggle labels. */
+  /**
+   * BCP 47 language tag used for default localized Show/Hide toggle labels.
+   * Defaults to the page's language.
+   */
   lang?: string;
   /** The `PasswordField.Input` and `PasswordField.Toggle` parts. */
   children?: JSX.Element;
@@ -166,7 +170,7 @@ function Root({
     required: () => required,
     disabled: () => disabled === true || field?.disabled() === true,
     readOnly: () => readOnly,
-    lang: () => lang,
+    lang: () => labelLanguage(lang),
     invalid: () => field?.invalid() === true,
     describedBy: (own) => describedBy(field, own),
   };

@@ -90,9 +90,8 @@ function idOf(element: Element): string {
 }
 
 function resolveLabels(host: HTMLElement): { edit: string; save: string; cancel: string } {
-  const lang =
-    host.closest("[lang]")?.getAttribute("lang") ?? document.documentElement.lang ?? undefined;
-  return editableLabels(lang || undefined);
+  const lang = host.getAttribute("lang") ?? undefined;
+  return editableLabels(lang);
 }
 
 function hasAccessibleText(node: Node): boolean {

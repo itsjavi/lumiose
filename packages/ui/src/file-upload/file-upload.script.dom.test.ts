@@ -40,6 +40,28 @@ async function mount(html: string): Promise<FileUploadElement> {
 }
 
 describe("<lu-file-upload>", () => {
+  it("names removal buttons in the document language unless overridden", async () => {
+    document.documentElement.lang = "es";
+    try {
+      for (const [attrs, label] of [
+        ["", "Quitar"],
+        ['lang="fr"', "Supprimer"],
+        ['lang="fr" data-remove-label="Delete"', "Delete"],
+      ]) {
+        const el = await mount(`<lu-file-upload ${attrs}>
+          <input type="file" />
+          <ul data-list data-auto-list></ul>
+        </lu-file-upload>`);
+        el.files = [makeFile("note.txt", 1)];
+        expect(el.querySelector("[data-item-remove]")?.getAttribute("aria-label")).toBe(
+          `${label} note.txt`,
+        );
+      }
+    } finally {
+      document.documentElement.removeAttribute("lang");
+    }
+  });
+
   it("toggles data-dragging without flickering across child elements", async () => {
     const el = await mount(`
       <lu-file-upload>

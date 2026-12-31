@@ -6,6 +6,7 @@
 // Enter / Cmd+Enter / Ctrl+Enter commit, Escape dialog isolation + focus restoration,
 // pointerdown-guarded Cancel/Submit blur handling, `autoResize`, Field/Form wiring, and localized
 // button labels.
+import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, isServer, ref, signal, untrack, useContext, useId } from "lumiose";
 import { chained } from "../batched.ts";
 import {
@@ -116,7 +117,10 @@ export interface EditableRootProps extends Without<ElementProps, "children" | "i
   form?: string;
   /** The input/textarea `id`, for `<label for>` and `Editable.Label`. Default: generated, or the Field's. */
   id?: string;
-  /** BCP 47 language tag used for default localized Edit, Save, and Cancel button labels. */
+  /**
+   * BCP 47 language tag used for default localized Edit, Save, and Cancel button labels.
+   * Defaults to the page's language.
+   */
   lang?: string;
   /** The `Editable` parts (`Label`, `Area`, `Preview`, `Input` or `Textarea`, `Control`, triggers). */
   children?: JSX.Element;
@@ -303,7 +307,7 @@ function Root({
     required: () => required,
     name: () => name ?? field?.name(),
     form: () => form,
-    lang: () => lang,
+    lang: () => labelLanguage(lang),
     invalid: () => field?.invalid() === true,
     describedBy: (own) => describedBy(field, own),
     registerInput: (element) => {
@@ -357,7 +361,7 @@ function Root({
         {children}
         {/* Describes a `role="button"` Preview as editable (TASK-660); the script localizes it. */}
         <span hidden data-hint="" id={`${generated}-hint`}>
-          {editableLabels(lang).edit}
+          {editableLabels(context.lang()).edit}
         </span>
       </lu-editable>
     </EditableContext>

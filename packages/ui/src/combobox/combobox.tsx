@@ -197,7 +197,10 @@ export type ComboboxStatusProps = JSX.IntrinsicElements["div"];
  * one, a `<span role="listitem">` with the label and a remove button.
  */
 export type ComboboxChipsProps = Without<JSX.IntrinsicElements["div"], "id" | "children"> & {
-  /** The remove buttons' name, before the value's label. Default `"Remove"`. */
+  /**
+   * The remove buttons' name, before the value's label.
+   * Defaults to the page's language (`"Remove"` in English).
+   */
   removeLabel?: string;
 };
 

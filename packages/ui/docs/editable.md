@@ -66,7 +66,7 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `name`             | `string`                                     |           | Form field name. Overrides an enclosing `Field.Root`.                                                  |
 | `form`             | `string`                                     |           | Associates the control with a `<form>` by `id`.                                                        |
 | `id`               | `string`                                     |           | `id` for `Input`/`Textarea` and `Editable.Label`'s `for`. Overrides an enclosing `Field.Root`.         |
-| `lang`             | `string`                                     |           | BCP 47 language tag for localized default `"Edit"`, `"Save"`, and `"Cancel"` button labels.            |
+| `lang`             | `string`                                     | page      | BCP 47 tag. Edit, Save and Cancel labels use the page's language by default.                           |
 
 ### Editable.Input and Editable.Textarea
 

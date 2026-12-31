@@ -53,7 +53,7 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `pauseOnClick`       | `boolean`                               | `true`    | A click or tap on the strip, outside links and other controls, pauses or resumes it until the next one. Without `Marquee.Toggle`, also renders a Pause/Play button that shows when it has keyboard focus. |
 | `loopCount`          | `number`                                | `0`       | Finite number of iterations before stopping (`0` loops indefinitely). A new count runs again.                                                                                                             |
 | `onLoopComplete`     | `() => void`                            |           | Called when a finite `loopCount` completes (`loopcomplete` DOM event).                                                                                                                                    |
-| `lang`               | `string`                                |           | BCP 47 language tag for localized default `"Pause"` / `"Play"` toggle labels.                                                                                                                             |
+| `lang`               | `string`                                | page      | BCP 47 tag. Pause and play labels use the page's language by default.                                                                                                                                     |
 
 ### Marquee.Edge
 

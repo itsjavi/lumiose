@@ -37,9 +37,8 @@ function parseOrientation(raw: string | null): StepsOrientation {
 }
 
 function resolveLabels(host: HTMLElement): { completed: string; previous: string; next: string } {
-  const lang =
-    host.closest("[lang]")?.getAttribute("lang") ?? document.documentElement.lang ?? undefined;
-  return stepsLabels(lang || undefined);
+  const lang = host.getAttribute("lang") ?? undefined;
+  return stepsLabels(lang);
 }
 
 function hasAccessibleText(node: Node): boolean {

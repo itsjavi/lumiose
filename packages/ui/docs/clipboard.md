@@ -35,17 +35,17 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 ### Clipboard.Root
 
-| Prop             | Type                                                      | Default |                                                                            |
-| ---------------- | --------------------------------------------------------- | ------- | -------------------------------------------------------------------------- |
-| `value`          | `string`                                                  |         | Sets the copyable text when it changes. Pair with `onValueChange`.         |
-| `defaultValue`   | `string`                                                  | `""`    | Initial copyable text when `value` is left out.                            |
-| `onValueChange`  | `(value: string) => void`                                 |         | Called whenever the copyable value changes.                                |
-| `bind:value`     | `Signal<string>`                                          |         | Stands in for `value` and `onValueChange`.                                 |
-| `target`         | `string`                                                  |         | Element `id` to copy from (`input`/`textarea` `.value`, else text).        |
-| `timeout`        | `number`                                                  | `2000`  | Milliseconds that `data-copied` or `data-failed` stays active.             |
-| `onStatusChange` | `(details: { copied: boolean; failed: boolean }) => void` |         | Called when feedback changes (`statuschange` DOM event).                   |
-| `lang`           | `string`                                                  |         | BCP 47 language tag for localized default copy, copied, and failed labels. |
-| `id`             | `string`                                                  |         | `id` for `Clipboard.Input` and `Clipboard.Label`'s `for`.                  |
+| Prop             | Type                                                      | Default |                                                                        |
+| ---------------- | --------------------------------------------------------- | ------- | ---------------------------------------------------------------------- |
+| `value`          | `string`                                                  |         | Sets the copyable text when it changes. Pair with `onValueChange`.     |
+| `defaultValue`   | `string`                                                  | `""`    | Initial copyable text when `value` is left out.                        |
+| `onValueChange`  | `(value: string) => void`                                 |         | Called whenever the copyable value changes.                            |
+| `bind:value`     | `Signal<string>`                                          |         | Stands in for `value` and `onValueChange`.                             |
+| `target`         | `string`                                                  |         | Element `id` to copy from (`input`/`textarea` `.value`, else text).    |
+| `timeout`        | `number`                                                  | `2000`  | Milliseconds that `data-copied` or `data-failed` stays active.         |
+| `onStatusChange` | `(details: { copied: boolean; failed: boolean }) => void` |         | Called when feedback changes (`statuschange` DOM event).               |
+| `lang`           | `string`                                                  | page    | BCP 47 tag. Copy and status labels use the page's language by default. |
+| `id`             | `string`                                                  |         | `id` for `Clipboard.Input` and `Clipboard.Label`'s `for`.              |
 
 ### Clipboard.Input
 

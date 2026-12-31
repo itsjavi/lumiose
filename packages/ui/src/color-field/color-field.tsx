@@ -7,6 +7,7 @@
 // keyboard activation and screen-reader semantics, and keeps exactly one tab stop. Without
 // JavaScript, the real `<input type="color">` stays visible (`opacity: 1`) and the decorative
 // swatch stays hidden.
+import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, isServer, ref, signal, untrack, useContext, useId } from "lumiose";
 import { chained } from "../batched.ts";
 import {
@@ -89,7 +90,7 @@ export interface ColorFieldRootProps extends Omit<
   colorspace?: ColorFieldColorspace;
   /**
    * BCP 47 language tag used for the fallback `aria-label` when no `Field.Label`, `aria-label`,
-   * or `aria-labelledby` is provided.
+   * or `aria-labelledby` is provided. Defaults to the page's language.
    */
   lang?: string;
   /** `ColorField.Trigger` and optional `ColorField.Value`. */
@@ -222,7 +223,7 @@ function Root({
     list: () => list ?? (hasPresets() ? datalistId : undefined),
     alpha: () => alpha === true,
     colorspace: () => colorspace,
-    lang: () => lang,
+    lang: () => labelLanguage(lang),
     invalid: () => field?.invalid() === true,
     rootAriaLabel: () => (typeof rest["aria-label"] === "string" ? rest["aria-label"] : undefined),
     rootAriaLabelledBy: () =>

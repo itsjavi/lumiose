@@ -196,9 +196,8 @@ export class ColorFieldElement extends HTMLElement {
     if (hasExplicitLabel) {
       input.removeAttribute("aria-label");
     } else {
-      const lang =
-        this.closest("[lang]")?.getAttribute("lang") ?? document.documentElement.lang ?? undefined;
-      input.setAttribute("aria-label", colorFieldLabels(lang || undefined).choose);
+      const lang = this.getAttribute("lang") ?? undefined;
+      input.setAttribute("aria-label", colorFieldLabels(lang).choose);
     }
   }
 

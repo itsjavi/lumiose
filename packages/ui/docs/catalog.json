@@ -1124,7 +1124,7 @@
           "name": "lang",
           "type": "string",
           "required": false,
-          "description": "BCP 47 language tag used for default localized copy, copied, and copy-failed labels."
+          "description": "BCP 47 language tag used for default localized copy, copied, and copy-failed labels. Defaults to the page's language."
         },
         {
           "part": "Clipboard.Root",
@@ -1409,7 +1409,7 @@
           "name": "lang",
           "type": "string",
           "required": false,
-          "description": "BCP 47 language tag used for the fallback `aria-label` when no `Field.Label`, `aria-label`, or `aria-labelledby` is provided."
+          "description": "BCP 47 language tag used for the fallback `aria-label` when no `Field.Label`, `aria-label`, or `aria-labelledby` is provided. Defaults to the page's language."
         },
         {
           "part": "ColorField.Root",
@@ -1635,8 +1635,7 @@
           "name": "removeLabel",
           "type": "string",
           "required": false,
-          "default": "\"Remove\"",
-          "description": "The remove buttons' name, before the value's label. Default `\"Remove\"`."
+          "description": "The remove buttons' name, before the value's label. Defaults to the page's language (`\"Remove\"` in English)."
         },
         {
           "part": "Combobox.Popup",
@@ -2515,7 +2514,7 @@
           "name": "lang",
           "type": "string",
           "required": false,
-          "description": "BCP 47 language tag used for the default localized picker trigger label."
+          "description": "BCP 47 language tag used for the default localized picker trigger label. Defaults to the page's language."
         },
         {
           "part": "DateField.Root",
@@ -2974,7 +2973,7 @@
           "name": "lang",
           "type": "string",
           "required": false,
-          "description": "BCP 47 language tag used for default localized Edit, Save, and Cancel button labels."
+          "description": "BCP 47 language tag used for default localized Edit, Save, and Cancel button labels. Defaults to the page's language."
         },
         {
           "part": "Editable.Root",
@@ -3373,8 +3372,7 @@
           "name": "removeLabel",
           "type": "string",
           "required": false,
-          "default": "\"Remove\"",
-          "description": "Accessible label prefix for remove buttons (before the file name). Default `\"Remove\"`."
+          "description": "Accessible label prefix for remove buttons (before the file name). Defaults to the page's language (`\"Remove\"` in English)."
         },
         {
           "part": "FileUpload.Root",
@@ -4068,7 +4066,7 @@
           "name": "lang",
           "type": "string",
           "required": false,
-          "description": "BCP 47 language tag used for default localized Pause/Play toggle labels."
+          "description": "BCP 47 language tag used for default localized Pause/Play toggle labels. Defaults to the page's language."
         },
         {
           "part": "Marquee.Root",
@@ -5446,7 +5444,7 @@
           "name": "lang",
           "type": "string",
           "required": false,
-          "description": "BCP 47 language tag used for default localized Show/Hide toggle labels."
+          "description": "BCP 47 language tag used for default localized Show/Hide toggle labels. Defaults to the page's language."
         },
         {
           "part": "PasswordField.Root",
@@ -6506,7 +6504,7 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Accessible text announced by assistive technology. Defaults to a localized loading label (`\"Loading\"` in English, or matched from `lang` when set). Pass `\"\"` when visible loading text sits beside the spinner (for example inside a button) to mark the spinner decorative."
+          "description": "Accessible text announced by assistive technology. Defaults to a localized loading label in the page's language (`\"Loading\"` in English). Set `lang` to override it. Pass `\"\"` to mark the spinner decorative when visible loading text sits beside it, for example inside a button."
         },
         {
           "part": "Spinner",
@@ -6872,7 +6870,7 @@
           "name": "lang",
           "type": "string",
           "required": false,
-          "description": "BCP 47 language tag for localized `\"Completed\"`, `\"Previous\"`, and `\"Next\"` labels."
+          "description": "BCP 47 language tag for localized `\"Completed\"`, `\"Previous\"`, and `\"Next\"` labels. Defaults to the page's language."
         },
         {
           "part": "Steps.Root",

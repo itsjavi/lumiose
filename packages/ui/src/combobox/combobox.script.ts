@@ -43,6 +43,7 @@
 // the current search, and opens the popup when results arrive while the user types (async
 // options). It must not import `lumiose`: server-rendered pages load it without the runtime.
 
+import { removeLabel } from "../locale/labels.ts";
 import { moved, openLayer } from "../layer/layer.ts";
 import { anchoring, place } from "../placement/place.ts";
 import type { VirtualOptionController } from "../virtualizer/option-list-context.ts";
@@ -576,7 +577,9 @@ export class ComboboxElement extends HTMLElement {
     ) {
       return;
     }
-    const remove = list.dataset.removeLabel ?? "Remove";
+    const remove =
+      list.dataset.removeLabel ??
+      removeLabel(list.getAttribute("lang") ?? this.getAttribute("lang") ?? undefined);
     list.replaceChildren(
       ...this.#values.map((value) => {
         const label = this.#labels.get(value) ?? this.#itemToStringLabel?.(value) ?? value;

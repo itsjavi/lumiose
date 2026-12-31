@@ -16,9 +16,8 @@ function resolveLabels(
   show: string;
   hide: string;
 } {
-  const lang =
-    host.closest("[lang]")?.getAttribute("lang") ?? document.documentElement.lang ?? undefined;
-  const fallback = passwordLabels(lang || undefined);
+  const lang = host.getAttribute("lang") ?? undefined;
+  const fallback = passwordLabels(lang);
   return {
     show: toggle?.getAttribute("data-show-label") ?? fallback.show,
     hide: toggle?.getAttribute("data-hide-label") ?? fallback.hide,

@@ -6,6 +6,7 @@
 // finite `loopCount` completion, `prefers-reduced-motion: reduce` fallback, and WCAG 2.2.2
 // Pause/Play toggle control. TASK-662 (decision-99): `pauseOnClick` pauses on a click or tap, and
 // without `Marquee.Toggle` Root renders a Pause/Play button that shows only while it has focus.
+import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, ref, signal, untrack, useContext } from "lumiose";
 import { chained } from "../batched.ts";
 import { marqueeLabels } from "../locale/labels.ts";
@@ -101,7 +102,10 @@ export interface MarqueeRootProps extends Without<ElementProps, "children" | "la
   loopCount?: number;
   /** Called when a finite `loopCount` finishes (`loopcomplete` DOM event). */
   onLoopComplete?: () => void;
-  /** BCP 47 language tag used for default localized Pause/Play toggle labels. */
+  /**
+   * BCP 47 language tag used for default localized Pause/Play toggle labels.
+   * Defaults to the page's language.
+   */
   lang?: string;
   /** The `Marquee` parts (`Viewport`, `Content`, `Item`, `Edge`, `Toggle`). */
   children?: JSX.Element;
@@ -201,7 +205,7 @@ function Root({
     side: resolvedSide,
     orientation: resolvedOrientation,
     paused: isPaused,
-    lang: () => lang,
+    lang: () => labelLanguage(lang),
   };
 
   const loops = () =>
@@ -257,7 +261,9 @@ function Root({
           <button
             type="button"
             data-focus-toggle=""
-            aria-label={isPaused() ? marqueeLabels(lang).play : marqueeLabels(lang).pause}
+            aria-label={
+              isPaused() ? marqueeLabels(context.lang()).play : marqueeLabels(context.lang()).pause
+            }
           />
         )}
         {children}

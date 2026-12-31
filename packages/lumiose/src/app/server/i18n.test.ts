@@ -2,6 +2,9 @@
 // missing translations, detection, `<html lang>`, hreflang and canonical links, `alternates()`
 // and the request-aware `href()`.
 import { describe, expect, it, vi } from "vitest";
+import { readContext } from "../../core/owner.ts";
+import { insert, ssr } from "../../server/index.ts";
+import { createServerRenderer } from "./render.ts";
 import { alternates, href, locale } from "../i18n/server.ts";
 import { resolveI18n, type I18nOptions } from "../i18n/config.ts";
 import { createRouteManifest } from "../routes/manifest.ts";
@@ -113,6 +116,37 @@ describe("locale prefixes", () => {
 });
 
 describe("custom documents", () => {
+  it("provides the final document language during concurrent page renders", async () => {
+    const { fetch } = i18nApp(
+      {
+        "src/document.tsx": [
+          "",
+          {
+            default: (props: Props) =>
+              ssr(
+                ["<html lang=de><head>", "</head><body>", "</body></html>"],
+                insert(props.head),
+                insert(props.body),
+              ),
+          },
+        ],
+        "src/routes/page.stsx": [
+          'export const locales = "all";',
+          {
+            default: () => readContext(Symbol.for("lumiose.documentLanguage"), "missing"),
+          },
+        ],
+      },
+      I18N,
+      { render: createServerRenderer() },
+    );
+
+    const pages = await Promise.all(
+      ["/es", "/fr", "/"].map(async (path) => text(await fetch(path))),
+    );
+    expect(pages.map((page) => page.match(/<body>(.*?)<\/body>/)?.[1])).toEqual(["es", "fr", "en"]);
+  });
+
   it("get the request's locale as the lang of <html>, set or added", async () => {
     for (const [tag, expected] of [
       ['<html lang="en" data-x="1">', '<html lang="es" data-x="1">'],

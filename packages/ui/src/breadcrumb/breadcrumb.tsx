@@ -6,9 +6,12 @@
 // Ellipsis is a `<span role="presentation" aria-hidden="true">` for collapsed trails. Zero client
 // JavaScript and no core CSS of its own.
 
+import { breadcrumbLabel } from "../locale/labels.ts";
+import { labelLanguage } from "../locale/language.ts";
+
 /**
- * `Breadcrumb.Root` renders a `<nav>` landmark with `aria-label="Breadcrumb"` by default (omitted
- * when `aria-labelledby` is provided).
+ * `Breadcrumb.Root` renders a `<nav>` landmark named in the page's language ("Breadcrumb" in
+ * English). Set `lang` to override it, or supply `aria-label` or `aria-labelledby` for a custom name.
  */
 export type BreadcrumbRootProps = JSX.IntrinsicElements["nav"];
 
@@ -45,7 +48,10 @@ function Root({ children, ...rest }: BreadcrumbRootProps) {
   return (
     <nav
       {...rest}
-      aria-label={rest["aria-label"] ?? (rest["aria-labelledby"] ? undefined : "Breadcrumb")}
+      aria-label={
+        rest["aria-label"] ??
+        (rest["aria-labelledby"] ? undefined : breadcrumbLabel(labelLanguage(rest.lang)))
+      }
     >
       {children}
     </nav>

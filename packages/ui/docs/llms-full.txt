@@ -202,26 +202,52 @@ logical properties.
 
 ## Localisation
 
-Labels and messages come from your markup, with English defaults to override for another
-language (TASK-456):
+Built-in labels use the page's `<html lang>` on the server and in islands. Set `lang` on
+one component to override the page, or supply your own text to override the translation.
 
-| Default                                              | Where                                                     | Override                                      |
-| ---------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------- |
-| "Notifications (F6)"                                 | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`              |
-| "Remove"                                             | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips`             |
-| "Increase", "Decrease"                               | [Number Field](number-field.md)'s step buttons            | `aria-label` on each button                   |
-| "Loading"                                            | [Spinner](spinner.md), the default status label           | `label` (or `lang`) on `Spinner`              |
-| "Breadcrumb"                                         | [Breadcrumb](breadcrumb.md)`.Root`, the landmark's name   | `aria-label` on `Breadcrumb.Root`             |
-| "Pagination"                                         | [Pagination](pagination.md)`.Root`, the landmark's name   | `aria-label` on `Pagination.Root`             |
-| "Previous", "Next"                                   | [Pagination](pagination.md)`.Previous` and `.Next` labels | Children on `Pagination.Previous` / `.Next`   |
-| "Show password", "Hide password"                     | [Password Field](password-field.md)'s toggle button label | `showLabel`/`hideLabel` (or `lang`)           |
-| "Choose date", "Choose date and time", "Choose time" | [Date Field](date-field.md)'s picker trigger label        | `aria-label` (or `lang`)                      |
-| "Copy", "Copied", "Copy failed"                      | [Clipboard](clipboard.md)'s trigger and status labels     | `aria-label` / `Clipboard.Status` (or `lang`) |
-| "Choose color"                                       | [Color Field](color-field.md)'s fallback input label      | `Field.Label` / `aria-label` (or `lang`)      |
-| "Edit", "Save", "Cancel"                             | [Editable](editable.md)'s action button labels            | `aria-label` / children (or `lang`)           |
-| "Completed", "Previous", "Next"                      | [Steps](steps.md)' completed status and nav button labels | `aria-label` / children (or `lang`)           |
-| "Resize Sidebar", "Resize panel 1"                   | [Splitter](splitter.md) resize handles                    | `aria-label` / `aria-labelledby` (or `lang`)  |
-| "Pause", "Play"                                      | [Marquee](marquee.md)`.Toggle`'s pause/play button labels | `pauseLabel` / `playLabel` (or `lang`)        |
+```tsx check
+import { Spinner } from "@lumiose/ui";
+
+export function Loading() {
+  return (
+    <>
+      <Spinner />
+      <Spinner lang="fr" />
+      <Spinner label="Buscando…" />
+    </>
+  );
+}
+```
+
+On a page with `<html lang="es">`, the three status labels are "Cargando", "Chargement"
+and "Buscando…". Lumiose sets the document language from the route locale when you configure
+`i18n`. Otherwise it uses the `lang` in `src/document.stsx`. The default document uses English.
+
+The first part of the language tag selects the translation, so `es-MX` uses `es`.
+The supported languages are `en`, `es`, `fr`, `de`, `it`, `pt`, `ja`, `ko`, `zh` and `ar`.
+Missing and unsupported languages fall back to English. For components with multiple parts,
+set `lang` on `Root`, or on `Toast.Viewport` for the notifications region.
+
+| English default                                      | Where                                                     | Override                                    |
+| ---------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
+| "Notifications (F6)"                                 | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`            |
+| "Remove"                                             | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips`           |
+| "Remove"                                             | [File Upload](file-upload.md) before each file name       | `removeLabel` on `FileUpload.Root`          |
+| "Jump to bottom"                                     | [Scroll Area](scroll-area.md)`.JumpToBottom`              | `aria-label` or children                    |
+| "Toggle panel"                                       | [Splitter](splitter.md)`.CollapseTrigger`                 | `aria-label`, `aria-labelledby` or children |
+| "Increase", "Decrease"                               | [Number Field](number-field.md)'s step buttons            | `aria-label` on each button                 |
+| "Loading"                                            | [Spinner](spinner.md), the default status label           | `label` on `Spinner`                        |
+| "Breadcrumb"                                         | [Breadcrumb](breadcrumb.md)`.Root`, the landmark's name   | `aria-label` on `Breadcrumb.Root`           |
+| "Pagination"                                         | [Pagination](pagination.md)`.Root`, the landmark's name   | `aria-label` on `Pagination.Root`           |
+| "Previous", "Next"                                   | [Pagination](pagination.md)`.Previous` and `.Next` labels | Children on `Pagination.Previous` / `.Next` |
+| "Show password", "Hide password"                     | [Password Field](password-field.md)'s toggle button label | `showLabel`/`hideLabel`                     |
+| "Choose date", "Choose date and time", "Choose time" | [Date Field](date-field.md)'s picker trigger label        | `aria-label`                                |
+| "Copy", "Copied", "Copy failed"                      | [Clipboard](clipboard.md)'s trigger and status labels     | `aria-label` / `Clipboard.Status`           |
+| "Choose color"                                       | [Color Field](color-field.md)'s fallback input label      | `Field.Label` / `aria-label`                |
+| "Edit", "Save", "Cancel"                             | [Editable](editable.md)'s action button labels            | `aria-label` / children                     |
+| "Completed", "Previous", "Next"                      | [Steps](steps.md)' completed status and nav button labels | `aria-label` / children                     |
+| "Resize Sidebar", "Resize panel 1"                   | [Splitter](splitter.md) resize handles                    | `aria-label` / `aria-labelledby`            |
+| "Pause", "Play"                                      | [Marquee](marquee.md)`.Toggle`'s pause/play button labels | `pauseLabel` / `playLabel`                  |
 
 Validation messages are the browser's, in its language; a Field's `validate` and a form action's
 errors are yours.
@@ -2296,6 +2322,9 @@ while screen readers count only the real trail items.
 | `aria-label`      | `string` | `"Breadcrumb"` | Accessible name of the `<nav>` landmark; omitted when `aria-labelledby` is passed. |
 | `aria-labelledby` | `string` |                | ID of a visible heading that names the landmark instead of `aria-label`.           |
 
+The landmark name uses the page's language by default. Set `lang` on `Breadcrumb.Root` to
+choose another language.
+
 Every other `<nav>` prop (`class`, `style`, `id`, `data-*`) passes through.
 
 ### Breadcrumb.Page
@@ -2818,17 +2847,17 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 ### Clipboard.Root
 
-| Prop             | Type                                                      | Default |                                                                            |
-| ---------------- | --------------------------------------------------------- | ------- | -------------------------------------------------------------------------- |
-| `value`          | `string`                                                  |         | Sets the copyable text when it changes. Pair with `onValueChange`.         |
-| `defaultValue`   | `string`                                                  | `""`    | Initial copyable text when `value` is left out.                            |
-| `onValueChange`  | `(value: string) => void`                                 |         | Called whenever the copyable value changes.                                |
-| `bind:value`     | `Signal<string>`                                          |         | Stands in for `value` and `onValueChange`.                                 |
-| `target`         | `string`                                                  |         | Element `id` to copy from (`input`/`textarea` `.value`, else text).        |
-| `timeout`        | `number`                                                  | `2000`  | Milliseconds that `data-copied` or `data-failed` stays active.             |
-| `onStatusChange` | `(details: { copied: boolean; failed: boolean }) => void` |         | Called when feedback changes (`statuschange` DOM event).                   |
-| `lang`           | `string`                                                  |         | BCP 47 language tag for localized default copy, copied, and failed labels. |
-| `id`             | `string`                                                  |         | `id` for `Clipboard.Input` and `Clipboard.Label`'s `for`.                  |
+| Prop             | Type                                                      | Default |                                                                        |
+| ---------------- | --------------------------------------------------------- | ------- | ---------------------------------------------------------------------- |
+| `value`          | `string`                                                  |         | Sets the copyable text when it changes. Pair with `onValueChange`.     |
+| `defaultValue`   | `string`                                                  | `""`    | Initial copyable text when `value` is left out.                        |
+| `onValueChange`  | `(value: string) => void`                                 |         | Called whenever the copyable value changes.                            |
+| `bind:value`     | `Signal<string>`                                          |         | Stands in for `value` and `onValueChange`.                             |
+| `target`         | `string`                                                  |         | Element `id` to copy from (`input`/`textarea` `.value`, else text).    |
+| `timeout`        | `number`                                                  | `2000`  | Milliseconds that `data-copied` or `data-failed` stays active.         |
+| `onStatusChange` | `(details: { copied: boolean; failed: boolean }) => void` |         | Called when feedback changes (`statuschange` DOM event).               |
+| `lang`           | `string`                                                  | page    | BCP 47 tag. Copy and status labels use the page's language by default. |
+| `id`             | `string`                                                  |         | `id` for `Clipboard.Input` and `Clipboard.Label`'s `for`.              |
 
 ### Clipboard.Input
 
@@ -3213,7 +3242,7 @@ falls back to a localized `"Choose color"` label from `lang`. Inside a Field, th
 | `presets`          | `readonly string[]`              |             | Renders a `<datalist id="${id}-presets">` linked via `list` (when no `list`). |
 | `alpha`            | `boolean`                        | `false`     | Forward-compatible WHATWG `<input type="color" alpha>` attribute.             |
 | `colorspace`       | `"limited-srgb" \| "display-p3"` |             | Forward-compatible WHATWG `<input type="color" colorspace="…">` attribute.    |
-| `lang`             | `string`                         |             | BCP 47 language tag for the fallback `"Choose color"` `aria-label`.           |
+| `lang`             | `string`                         | page        | BCP 47 tag. The "Choose color" label uses the page's language by default.     |
 
 ### ColorField.Trigger
 
@@ -3522,6 +3551,9 @@ The placement props go on the part that is the popover: the `Popup` when there i
 `List`.
 
 ### Combobox.Chips
+
+The remove button uses the page's language by default. Set `lang` on `Root` or `Chips` to
+choose another language.
 
 | Prop          | Type     | Default    |                                                                      |
 | ------------- | -------- | ---------- | -------------------------------------------------------------------- |
@@ -4561,7 +4593,7 @@ Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Roo
 | `min`      | `string`                                                    |          | Earliest allowed value in the input type's native ISO format.            |
 | `max`      | `string`                                                    |          | Latest allowed value in the input type's native ISO format.              |
 | `step`     | `number \| string`                                          |          | Native step interval (seconds, days, or `"any"`).                        |
-| `lang`     | `string`                                                    |          | BCP 47 language tag for default localized picker trigger labels.         |
+| `lang`     | `string`                                                    | page     | BCP 47 tag. Picker button labels use the page's language by default.     |
 
 ### DateField.Input
 
@@ -5269,7 +5301,7 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `name`             | `string`                                     |           | Form field name. Overrides an enclosing `Field.Root`.                                                  |
 | `form`             | `string`                                     |           | Associates the control with a `<form>` by `id`.                                                        |
 | `id`               | `string`                                     |           | `id` for `Input`/`Textarea` and `Editable.Label`'s `for`. Overrides an enclosing `Field.Root`.         |
-| `lang`             | `string`                                     |           | BCP 47 language tag for localized default `"Edit"`, `"Save"`, and `"Cancel"` button labels.            |
+| `lang`             | `string`                                     | page      | BCP 47 tag. Edit, Save and Cancel labels use the page's language by default.                           |
 
 ### Editable.Input and Editable.Textarea
 
@@ -5910,6 +5942,9 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `disabled`      | `boolean`                                     | `false`    | Disables the input, dropzone, trigger, clear, and remove buttons.             |
 | `capture`       | `"user" \| "environment" \| boolean`          |            | Mobile camera/microphone capture hint passed to `<input type="file">`.        |
 | `removeLabel`   | `string`                                      | `"Remove"` | Accessible label prefix before each file name on `ItemRemove`.                |
+
+The remove buttons use the page's language by default. Override it with `lang` on `Root`,
+or set `removeLabel` for your own wording.
 
 ### The other parts
 
@@ -6742,7 +6777,7 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `pauseOnClick`       | `boolean`                               | `true`    | A click or tap on the strip, outside links and other controls, pauses or resumes it until the next one. Without `Marquee.Toggle`, also renders a Pause/Play button that shows when it has keyboard focus. |
 | `loopCount`          | `number`                                | `0`       | Finite number of iterations before stopping (`0` loops indefinitely). A new count runs again.                                                                                                             |
 | `onLoopComplete`     | `() => void`                            |           | Called when a finite `loopCount` completes (`loopcomplete` DOM event).                                                                                                                                    |
-| `lang`               | `string`                                |           | BCP 47 language tag for localized default `"Pause"` / `"Play"` toggle labels.                                                                                                                             |
+| `lang`               | `string`                                | page      | BCP 47 tag. Pause and play labels use the page's language by default.                                                                                                                                     |
 
 ### Marquee.Edge
 
@@ -7959,7 +7994,9 @@ Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Roo
 
 `Group` takes `<div>` props. `Input` takes `<input>` props except the range's own (`type`, `value`,
 `min`, `max`, `step`, `name`, `required`, `readonly`, `id`: the Root's). `Increment` and
-`Decrement` take `<button>` props; give them an `aria-label` in the page's language. Inside a
+`Decrement` take `<button>` props. Their labels use the page's language. Set `lang` on `Root`
+or either button to change the language, or supply an `aria-label` on the button.
+The `locale` prop controls number formatting separately. Inside a
 [Field](field.md), the input takes the field's name, description and error. The label points at
 the `id` you give `Root` or the one Field generates.
 
@@ -8361,6 +8398,9 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `aria-label`      | `string` | `"Pagination"` | Accessible name of the `<nav>` landmark; omitted when `aria-labelledby` is passed. |
 | `aria-labelledby` | `string` |                | ID of a visible heading that names the landmark instead of `aria-label`.           |
 
+The landmark and both controls use the page's language by default. Set `lang` on
+`Pagination.Root` to choose another language.
+
 ### Pagination.Link
 
 | Prop       | Type      | Default |                                                                                                                 |
@@ -8374,8 +8414,9 @@ through.
 
 ### Pagination.Previous and Pagination.Next
 
-Accept every `Pagination.Link` prop except `active`. Without children they render `"Previous"` and
-`"Next"`; pass children to localise or customise the label. Enabled anchor links automatically set
+Both accept every `Pagination.Link` prop except `active`. Empty controls use the translated
+labels (`"Previous"` and `"Next"` in English). Set `lang` on either control or pass children
+for your own wording. Enabled anchor links automatically set
 `rel="prev"` and `rel="next"` unless you pass your own `rel`.
 
 ### The other parts
@@ -8573,7 +8614,7 @@ Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Roo
 | `required`        | `boolean`                    | `false` | Marks the password input required for native constraint validation.     |
 | `disabled`        | `boolean`                    | `false` | Disables the input and toggle button.                                   |
 | `readOnly`        | `boolean`                    | `false` | Keeps the value readable and toggleable while blocking edits.           |
-| `lang`            | `string`                     |         | BCP 47 language tag for default localized Show/Hide toggle labels.      |
+| `lang`            | `string`                     | page    | BCP 47 tag. Show and hide labels use the page's language by default.    |
 
 ### PasswordField.Input
 
@@ -9507,8 +9548,9 @@ Each part passes the props of its element through. Give the `Viewport` an `aria-
 `aria-hidden` pointer conveniences, since the viewport itself scrolls from the keyboard.
 
 `ScrollArea.JumpToBottom` renders a button wired to the root with `command="--scroll-to-bottom"`
-and `commandfor`. Leave it empty for the default theme's arrow icon (`aria-label="Jump to bottom"`),
-or pass text or your own icon. An external button can also invoke the same command by setting
+and `commandfor`. Leave it empty for the default theme's arrow icon, or pass text or your own icon.
+The default label uses the page's language (`"Jump to bottom"` in English). Set `lang` on
+`Root` or the button to override it. An external button can also invoke the same command by setting
 `command="--scroll-to-bottom"` and `commandfor` to the root's `id`, or call
 `scrollArea.scrollToBottom({ behavior })` directly on `<lu-scroll-area>`.
 
@@ -10286,9 +10328,9 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 ### Spinner
 
-| Prop    | Type     | Default     |                                                                                                                          |
-| ------- | -------- | ----------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `label` | `string` | `"Loading"` | Accessible status text; resolved from `lang` when set (`"es"` → `"Cargando"`, …). Pass `""` beside visible loading text. |
+| Prop    | Type     | Default     |                                                                                                                                                      |
+| ------- | -------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label` | `string` | `"Loading"` | Uses the page's language by default. Override it with `lang` (`"es"` → `"Cargando"`) or supply your own text. Pass `""` beside visible loading text. |
 
 Every other `<span>` prop passes through: `class`, `style`, `id`, `lang`, `aria-*`, `data-*`.
 
@@ -10468,8 +10510,9 @@ Every other prop passes through to `<lu-splitter>`: `id`, `class`, `style`, `dir
 
 `ResizeTrigger` takes `<div>` props except `role`. Its default name uses the preceding panel's
 `aria-labelledby` or `aria-label` (for example, “Resize Sidebar”). An unnamed panel gets its
-position instead (“Resize panel 1”). Set `lang` on `Root` or the handle to translate the action,
-or set `aria-label` or `aria-labelledby` on the handle to supply the whole name.
+position instead (“Resize panel 1”). The action and fallback name use the page's language.
+Override it with `lang` on `Root` or the handle, or set `aria-label` or `aria-labelledby` on
+the handle to supply the whole name.
 
 The handle's `aria-orientation` is perpendicular to `Root`'s `orientation`. It is `"vertical"`
 for side-by-side panels and `"horizontal"` for stacked panels.
@@ -10483,7 +10526,8 @@ for side-by-side panels and `"horizontal"` for stacked panels.
 
 `CollapseTrigger` takes `<button>` props except `type`. It can be placed inside the target panel,
 inside another panel, inside `Splitter.Root`, or elsewhere on the page. When `children` and
-`aria-label`/`aria-labelledby` are omitted, it defaults `aria-label` to `"Toggle panel"`.
+`aria-label`/`aria-labelledby` are omitted, the label uses the page's language (`"Toggle panel"` in
+English). Set `lang` on `Root` or the button to override it.
 
 ### Events
 
@@ -10664,7 +10708,7 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `onStepComplete` | `() => void`                 |                | Called when the active step reaches `count` (`stepcomplete` DOM event).                 |
 | `linear`         | `boolean`                    | `false`        | Blocks jumping forward past the current step; completed steps and Next/Prev still work. |
 | `orientation`    | `"horizontal" \| "vertical"` | `"horizontal"` | Layout and arrow-key navigation axis (`data-orientation`).                              |
-| `lang`           | `string`                     |                | BCP 47 language tag for localized `"Completed"`, `"Previous"`, and `"Next"` labels.     |
+| `lang`           | `string`                     | page           | BCP 47 tag. Completion and navigation labels use the page's language by default.        |
 
 ### Steps.Item and Steps.Content
 
@@ -11458,7 +11502,8 @@ handlers, `ref`) and passes them through. Your props override the defaults (`rol
 `type`). A `Root`'s `id` names the toast's element, and its `Close` points at it (see
 [Ids](README.md#ids)); `command` and `commandfor` stay the parts' own, since they connect them.
 
-- **`Viewport`**: rename the region with `aria-label`; keep the hotkey in it.
+- **`Viewport`** uses the page's language for the region name. Override it with `lang`
+  or supply an `aria-label` that includes the F6 hotkey.
 - **`Root`**: the script fires a cancelable `close` event on it when a toast should close (a close
   button, Escape, a swipe, its timer); a managed toast handles it through its manager. An
   `on:close` that calls `event.preventDefault()` keeps the toast open, with its timer stopped,

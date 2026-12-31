@@ -6,6 +6,7 @@
 // `Steps.CompletedContent` + `Steps.PrevTrigger`/`Steps.NextTrigger`), multi-page routed steppers
 // (`Steps.Link`), progress-only trackers, `linear` enforcement, and both vertical sidebar and
 // vertical nested-item layouts.
+import { labelLanguage } from "../locale/language.ts";
 import {
   createContext,
   effect,
@@ -91,7 +92,10 @@ export interface StepsRootProps extends Without<ElementProps, "children" | "lang
   linear?: boolean;
   /** Layout and arrow-key direction: `"horizontal"` (default) or `"vertical"`. */
   orientation?: StepsOrientation;
-  /** BCP 47 language tag for localized `"Completed"`, `"Previous"`, and `"Next"` labels. */
+  /**
+   * BCP 47 language tag for localized `"Completed"`, `"Previous"`, and `"Next"` labels.
+   * Defaults to the page's language.
+   */
   lang?: string;
   /** The `Steps` parts (`List`, `Content`, `CompletedContent`, `PrevTrigger`, `NextTrigger`). */
   children?: JSX.Element;
@@ -271,7 +275,7 @@ function Root({
     count: effectiveCount,
     linear: () => linear === true,
     orientation: () => orientation ?? "horizontal",
-    lang: () => lang,
+    lang: () => labelLanguage(lang),
     allocateItemIndex: () => nextItemIndex++,
     allocateContentIndex: () => nextContentIndex++,
     registerItem: (token) => {

@@ -97,7 +97,8 @@ handlers, `ref`) and passes them through. Your props override the defaults (`rol
 `type`). A `Root`'s `id` names the toast's element, and its `Close` points at it (see
 [Ids](README.md#ids)); `command` and `commandfor` stay the parts' own, since they connect them.
 
-- **`Viewport`**: rename the region with `aria-label`; keep the hotkey in it.
+- **`Viewport`** uses the page's language for the region name. Override it with `lang`
+  or supply an `aria-label` that includes the F6 hotkey.
 - **`Root`**: the script fires a cancelable `close` event on it when a toast should close (a close
   button, Escape, a swipe, its timer); a managed toast handles it through its manager. An
   `on:close` that calls `event.preventDefault()` keeps the toast open, with its timer stopped,

@@ -63,6 +63,9 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `capture`       | `"user" \| "environment" \| boolean`          |            | Mobile camera/microphone capture hint passed to `<input type="file">`.        |
 | `removeLabel`   | `string`                                      | `"Remove"` | Accessible label prefix before each file name on `ItemRemove`.                |
 
+The remove buttons use the page's language by default. Override it with `lang` on `Root`,
+or set `removeLabel` for your own wording.
+
 ### The other parts
 
 `Dropzone` takes `<div>` props. `Trigger`, `Clear`, and `ItemRemove` take `<button>` props. `Input`

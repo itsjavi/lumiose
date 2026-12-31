@@ -5,6 +5,7 @@
 // (clipboard.script.ts, decision-63) manages `data-copied` / `data-failed` feedback for `timeout`
 // ms without disabling the trigger, emits `statuschange`, and announces localized status text in
 // an external `role="status"` live region.
+import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
 import { chained } from "../batched.ts";
 import { clipboardLabels } from "../locale/labels.ts";
@@ -59,7 +60,10 @@ export interface ClipboardRootProps extends Without<ElementProps, "children" | "
   timeout?: number;
   /** Called when copy feedback changes between idle, copied, and failed. */
   onStatusChange?: (details: ClipboardStatusChangeDetail) => void;
-  /** BCP 47 language tag used for default localized copy, copied, and copy-failed labels. */
+  /**
+   * BCP 47 language tag used for default localized copy, copied, and copy-failed labels.
+   * Defaults to the page's language.
+   */
   lang?: string;
   /** The `Clipboard.Input`'s id, for `<label for>` and `Clipboard.Label`. Default: generated. */
   id?: string;
@@ -164,7 +168,7 @@ function Root({
       onValueChange?.(next);
     },
     target: () => target,
-    lang: () => lang,
+    lang: () => labelLanguage(lang),
   };
 
   return (

@@ -50,7 +50,7 @@ falls back to a localized `"Choose color"` label from `lang`. Inside a Field, th
 | `presets`          | `readonly string[]`              |             | Renders a `<datalist id="${id}-presets">` linked via `list` (when no `list`). |
 | `alpha`            | `boolean`                        | `false`     | Forward-compatible WHATWG `<input type="color" alpha>` attribute.             |
 | `colorspace`       | `"limited-srgb" \| "display-p3"` |             | Forward-compatible WHATWG `<input type="color" colorspace="…">` attribute.    |
-| `lang`             | `string`                         |             | BCP 47 language tag for the fallback `"Choose color"` `aria-label`.           |
+| `lang`             | `string`                         | page        | BCP 47 tag. The "Choose color" label uses the page's language by default.     |
 
 ### ColorField.Trigger
 

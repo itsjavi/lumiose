@@ -4,6 +4,7 @@
 // PageUp/PageDown, Home, End, Enter), RTL axis handling, and collapse/expand toggling via
 // `CollapseTrigger` (`command="--toggle-panel"`). Without JavaScript, panels render at their
 // initial sizes (or split evenly) with complete ARIA attributes.
+import { labelLanguage } from "../locale/language.ts";
 import {
   createContext,
   effect,
@@ -15,7 +16,7 @@ import {
   type Signal,
 } from "lumiose";
 import { chained } from "../batched.ts";
-import { splitterLabels } from "../locale/labels.ts";
+import { splitterLabels, togglePanelLabel } from "../locale/labels.ts";
 import { notInside } from "../not-inside.ts";
 import { withStyle } from "../placement/placement.ts";
 import { TOGGLE_PANEL_COMMAND } from "./command.ts";
@@ -371,7 +372,7 @@ function ResizeTrigger({ disabled, children, ...rest }: SplitterResizeTriggerPro
     prev?.initialSize !== undefined
       ? Math.round(prev.initialSize)
       : Math.round(Math.min(maxVal, Math.max(minVal, 50)));
-  const labels = () => splitterLabels(rest.lang ?? splitter.lang());
+  const labels = () => splitterLabels(labelLanguage(rest.lang ?? splitter.lang()));
   const custom = () => rest["aria-label"] !== undefined || rest["aria-labelledby"] !== undefined;
   const panelRefs = () => !custom() && prev?.labelledBy();
   const id = () => rest.id ?? (panelRefs() ? `${splitter.id}-resize-${prev!.index}` : undefined);
@@ -427,7 +428,11 @@ function CollapseTrigger({ panel, children, ...rest }: SplitterCollapseTriggerPr
       commandfor={panel}
       aria-controls={panel}
       aria-expanded={collapsed() ? "false" : "true"}
-      aria-label={needsLabel() ? "Toggle panel" : rest["aria-label"]}
+      aria-label={
+        needsLabel()
+          ? togglePanelLabel(labelLanguage(rest.lang ?? splitter?.lang()))
+          : rest["aria-label"]
+      }
       data-collapsed={collapsed() ? "" : undefined}
     >
       {children}

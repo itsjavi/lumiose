@@ -5,6 +5,7 @@
 // (date-field.script.ts, decision-63) focuses the input and calls `input.showPicker()` inside a
 // `try/catch`, and keeps `data-type`, `data-disabled`, `data-readonly`, `data-invalid`, and
 // localized trigger labels synced dynamically.
+import { labelLanguage } from "../locale/language.ts";
 import { createContext, ref, untrack, useContext, useId } from "lumiose";
 import { chained } from "../batched.ts";
 import {
@@ -71,7 +72,10 @@ export interface DateFieldRootProps extends Omit<
   max?: string;
   /** Granularity interval for the native input (seconds for `time`/`datetime-local`, days for `date`, or `"any"`). */
   step?: number | string;
-  /** BCP 47 language tag used for the default localized picker trigger label. */
+  /**
+   * BCP 47 language tag used for the default localized picker trigger label.
+   * Defaults to the page's language.
+   */
   lang?: string;
   /** The `DateField.Input` and `DateField.Trigger` parts. */
   children?: JSX.Element;
@@ -170,7 +174,7 @@ function Root({
     min: () => min,
     max: () => max,
     step: () => step,
-    lang: () => lang,
+    lang: () => labelLanguage(lang),
     invalid: () => field?.invalid() === true,
     describedBy: (own) => describedBy(field, own),
   };

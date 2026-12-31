@@ -94,9 +94,8 @@ function parseLoopCount(raw: string | null): number {
 }
 
 function resolveLabels(host: HTMLElement): { pause: string; play: string } {
-  const lang =
-    host.closest("[lang]")?.getAttribute("lang") ?? document.documentElement.lang ?? undefined;
-  return marqueeLabels(lang || undefined);
+  const lang = host.getAttribute("lang") ?? undefined;
+  return marqueeLabels(lang);
 }
 
 function hasAccessibleText(node: Node): boolean {

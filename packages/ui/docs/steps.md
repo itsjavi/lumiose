@@ -59,7 +59,7 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `onStepComplete` | `() => void`                 |                | Called when the active step reaches `count` (`stepcomplete` DOM event).                 |
 | `linear`         | `boolean`                    | `false`        | Blocks jumping forward past the current step; completed steps and Next/Prev still work. |
 | `orientation`    | `"horizontal" \| "vertical"` | `"horizontal"` | Layout and arrow-key navigation axis (`data-orientation`).                              |
-| `lang`           | `string`                     |                | BCP 47 language tag for localized `"Completed"`, `"Previous"`, and `"Next"` labels.     |
+| `lang`           | `string`                     | page           | BCP 47 tag. Completion and navigation labels use the page's language by default.        |
 
 ### Steps.Item and Steps.Content
 

@@ -96,6 +96,9 @@ The placement props go on the part that is the popover: the `Popup` when there i
 
 ### Combobox.Chips
 
+The remove button uses the page's language by default. Set `lang` on `Root` or `Chips` to
+choose another language.
+
 | Prop          | Type     | Default    |                                                                      |
 | ------------- | -------- | ---------- | -------------------------------------------------------------------- |
 | `removeLabel` | `string` | `"Remove"` | The remove buttons' name, before the value's label: "Remove Berlin". |

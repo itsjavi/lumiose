@@ -6,15 +6,22 @@ import {
   DEFAULT_HIDE_PASSWORD_LABEL,
   DEFAULT_LOADING_LABEL,
   DEFAULT_SHOW_PASSWORD_LABEL,
+  breadcrumbLabel,
   clipboardLabels,
   colorFieldLabels,
   dateFieldLabels,
   editableLabels,
+  jumpToBottomLabel,
   loadingLabel,
   marqueeLabels,
+  notificationsLabel,
+  numberFieldLabels,
+  paginationLabel,
   passwordLabels,
+  removeLabel,
   splitterLabels,
   stepsLabels,
+  togglePanelLabel,
 } from "./labels.ts";
 
 const SUPPORTED_LOCALES = ["en", "es", "fr", "de", "it", "pt", "ja", "ko", "zh", "ar"] as const;
@@ -30,7 +37,14 @@ describe("locale label helpers", () => {
   });
 
   it("returns exact English defaults when lang is omitted, empty, or unknown", () => {
-    for (const fallback of [undefined, "", "   ", "xx", "tlh-Latn", "nl-NL"]) {
+    for (const fallback of [undefined, "", "   ", "xx", "tlh-Latn", "nl-NL", "constructor"]) {
+      expect(breadcrumbLabel(fallback)).toBe("Breadcrumb");
+      expect(paginationLabel(fallback)).toBe("Pagination");
+      expect(notificationsLabel(fallback)).toBe("Notifications (F6)");
+      expect(removeLabel(fallback)).toBe("Remove");
+      expect(numberFieldLabels(fallback)).toEqual({ increase: "Increase", decrease: "Decrease" });
+      expect(jumpToBottomLabel(fallback)).toBe("Jump to bottom");
+      expect(togglePanelLabel(fallback)).toBe("Toggle panel");
       expect(loadingLabel(fallback)).toBe("Loading");
       expect(passwordLabels(fallback)).toEqual({ show: "Show password", hide: "Hide password" });
       expect(clipboardLabels(fallback)).toEqual({
@@ -63,7 +77,16 @@ describe("locale label helpers", () => {
     "provides non-empty translations for %s across every helper",
     (lang) => {
       const entries: Record<string, string>[] = [
-        { loading: loadingLabel(lang) },
+        {
+          loading: loadingLabel(lang),
+          breadcrumb: breadcrumbLabel(lang),
+          pagination: paginationLabel(lang),
+          notifications: notificationsLabel(lang),
+          remove: removeLabel(lang),
+          jump: jumpToBottomLabel(lang),
+          toggle: togglePanelLabel(lang),
+        },
+        numberFieldLabels(lang),
         passwordLabels(lang),
         clipboardLabels(lang),
         colorFieldLabels(lang),
@@ -85,6 +108,16 @@ describe("locale label helpers", () => {
   it.each(NON_ENGLISH_LOCALES)(
     "returns distinct localized strings (not English fallback) for %s",
     (lang) => {
+      // French shares "Pagination" and "Notifications (F6)" with English.
+      if (lang !== "fr") {
+        expect(notificationsLabel(lang)).not.toBe(notificationsLabel("en"));
+        expect(paginationLabel(lang)).not.toBe(paginationLabel("en"));
+      }
+      expect(breadcrumbLabel(lang)).not.toBe(breadcrumbLabel("en"));
+      expect(removeLabel(lang)).not.toBe(removeLabel("en"));
+      expect(jumpToBottomLabel(lang)).not.toBe(jumpToBottomLabel("en"));
+      expect(togglePanelLabel(lang)).not.toBe(togglePanelLabel("en"));
+      expect(numberFieldLabels(lang)).not.toEqual(numberFieldLabels("en"));
       expect(loadingLabel(lang)).not.toBe(loadingLabel("en"));
       expect(passwordLabels(lang)).not.toEqual(passwordLabels("en"));
       expect(clipboardLabels(lang)).not.toEqual(clipboardLabels("en"));

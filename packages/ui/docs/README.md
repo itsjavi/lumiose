@@ -190,26 +190,52 @@ logical properties.
 
 ## Localisation
 
-Labels and messages come from your markup, with English defaults to override for another
-language (TASK-456):
+Built-in labels use the page's `<html lang>` on the server and in islands. Set `lang` on
+one component to override the page, or supply your own text to override the translation.
 
-| Default                                              | Where                                                     | Override                                      |
-| ---------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------- |
-| "Notifications (F6)"                                 | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`              |
-| "Remove"                                             | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips`             |
-| "Increase", "Decrease"                               | [Number Field](number-field.md)'s step buttons            | `aria-label` on each button                   |
-| "Loading"                                            | [Spinner](spinner.md), the default status label           | `label` (or `lang`) on `Spinner`              |
-| "Breadcrumb"                                         | [Breadcrumb](breadcrumb.md)`.Root`, the landmark's name   | `aria-label` on `Breadcrumb.Root`             |
-| "Pagination"                                         | [Pagination](pagination.md)`.Root`, the landmark's name   | `aria-label` on `Pagination.Root`             |
-| "Previous", "Next"                                   | [Pagination](pagination.md)`.Previous` and `.Next` labels | Children on `Pagination.Previous` / `.Next`   |
-| "Show password", "Hide password"                     | [Password Field](password-field.md)'s toggle button label | `showLabel`/`hideLabel` (or `lang`)           |
-| "Choose date", "Choose date and time", "Choose time" | [Date Field](date-field.md)'s picker trigger label        | `aria-label` (or `lang`)                      |
-| "Copy", "Copied", "Copy failed"                      | [Clipboard](clipboard.md)'s trigger and status labels     | `aria-label` / `Clipboard.Status` (or `lang`) |
-| "Choose color"                                       | [Color Field](color-field.md)'s fallback input label      | `Field.Label` / `aria-label` (or `lang`)      |
-| "Edit", "Save", "Cancel"                             | [Editable](editable.md)'s action button labels            | `aria-label` / children (or `lang`)           |
-| "Completed", "Previous", "Next"                      | [Steps](steps.md)' completed status and nav button labels | `aria-label` / children (or `lang`)           |
-| "Resize Sidebar", "Resize panel 1"                   | [Splitter](splitter.md) resize handles                    | `aria-label` / `aria-labelledby` (or `lang`)  |
-| "Pause", "Play"                                      | [Marquee](marquee.md)`.Toggle`'s pause/play button labels | `pauseLabel` / `playLabel` (or `lang`)        |
+```tsx check
+import { Spinner } from "@lumiose/ui";
+
+export function Loading() {
+  return (
+    <>
+      <Spinner />
+      <Spinner lang="fr" />
+      <Spinner label="Buscando…" />
+    </>
+  );
+}
+```
+
+On a page with `<html lang="es">`, the three status labels are "Cargando", "Chargement"
+and "Buscando…". Lumiose sets the document language from the route locale when you configure
+`i18n`. Otherwise it uses the `lang` in `src/document.stsx`. The default document uses English.
+
+The first part of the language tag selects the translation, so `es-MX` uses `es`.
+The supported languages are `en`, `es`, `fr`, `de`, `it`, `pt`, `ja`, `ko`, `zh` and `ar`.
+Missing and unsupported languages fall back to English. For components with multiple parts,
+set `lang` on `Root`, or on `Toast.Viewport` for the notifications region.
+
+| English default                                      | Where                                                     | Override                                    |
+| ---------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
+| "Notifications (F6)"                                 | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`            |
+| "Remove"                                             | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips`           |
+| "Remove"                                             | [File Upload](file-upload.md) before each file name       | `removeLabel` on `FileUpload.Root`          |
+| "Jump to bottom"                                     | [Scroll Area](scroll-area.md)`.JumpToBottom`              | `aria-label` or children                    |
+| "Toggle panel"                                       | [Splitter](splitter.md)`.CollapseTrigger`                 | `aria-label`, `aria-labelledby` or children |
+| "Increase", "Decrease"                               | [Number Field](number-field.md)'s step buttons            | `aria-label` on each button                 |
+| "Loading"                                            | [Spinner](spinner.md), the default status label           | `label` on `Spinner`                        |
+| "Breadcrumb"                                         | [Breadcrumb](breadcrumb.md)`.Root`, the landmark's name   | `aria-label` on `Breadcrumb.Root`           |
+| "Pagination"                                         | [Pagination](pagination.md)`.Root`, the landmark's name   | `aria-label` on `Pagination.Root`           |
+| "Previous", "Next"                                   | [Pagination](pagination.md)`.Previous` and `.Next` labels | Children on `Pagination.Previous` / `.Next` |
+| "Show password", "Hide password"                     | [Password Field](password-field.md)'s toggle button label | `showLabel`/`hideLabel`                     |
+| "Choose date", "Choose date and time", "Choose time" | [Date Field](date-field.md)'s picker trigger label        | `aria-label`                                |
+| "Copy", "Copied", "Copy failed"                      | [Clipboard](clipboard.md)'s trigger and status labels     | `aria-label` / `Clipboard.Status`           |
+| "Choose color"                                       | [Color Field](color-field.md)'s fallback input label      | `Field.Label` / `aria-label`                |
+| "Edit", "Save", "Cancel"                             | [Editable](editable.md)'s action button labels            | `aria-label` / children                     |
+| "Completed", "Previous", "Next"                      | [Steps](steps.md)' completed status and nav button labels | `aria-label` / children                     |
+| "Resize Sidebar", "Resize panel 1"                   | [Splitter](splitter.md) resize handles                    | `aria-label` / `aria-labelledby`            |
+| "Pause", "Play"                                      | [Marquee](marquee.md)`.Toggle`'s pause/play button labels | `pauseLabel` / `playLabel`                  |
 
 Validation messages are the browser's, in its language; a Field's `validate` and a form action's
 errors are yours.
