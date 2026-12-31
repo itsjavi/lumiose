@@ -10,7 +10,12 @@ import {
   type Symbol as TsSymbol,
 } from "typescript/sync";
 import type { Doc } from "../../cli/src/docs/index.ts";
-import { uiCatalog, type UiCatalog, type UiComponent, type UiProp } from "../../cli/src/docs/ui.ts";
+import {
+  uiMarkdownCatalog,
+  type UiCatalog,
+  type UiComponent,
+  type UiProp,
+} from "../../cli/src/docs/ui.ts";
 
 const ui = join(import.meta.dirname, "..");
 
@@ -26,9 +31,9 @@ function propOf(checker: Checker, part: string, symbol: TsSymbol): UiProp {
     .join(" ")
     .replace(/\s+/g, " ")
     .trim();
-  const tag = tags.find((tag) => tag.name === "default");
+  const defaultTag = tags.find((tag) => tag.name === "default");
   const fallback =
-    tag?.text ??
+    defaultTag?.text ??
     /\bDefault:? `([^`]+)`/.exec(description)?.[1] ??
     /\bDefault: (.+?)(?:\.(?: |$)|$)/.exec(description)?.[1] ??
     /\bDefault (\d+)\./.exec(description)?.[1];
@@ -72,10 +77,11 @@ function componentOf(
   };
   for (const [name, props] of parts) {
     // The ContextMenu table groups Menu's reused parts as `Item` … `SubmenuTrigger`.
-    const anatomy =
-      page.parts.find((part) => part.name === name) ??
-      (page.name === "ContextMenu" && page.parts.find((part) => part.name === "ContextMenu.Item"));
-    const renders = anatomy && anatomy.renders;
+    const renders =
+      page.parts.find((part) => part.name === name)?.renders ??
+      (page.name === "ContextMenu"
+        ? page.parts.find((part) => part.name === "ContextMenu.Item")?.renders
+        : undefined);
     if (!renders) throw new Error(`${page.topic}: missing Anatomy for ${name}`);
     const ref = props.getProperty("ref");
     const element =
@@ -105,7 +111,7 @@ function componentOf(
 }
 
 export function generateUiCatalog(docs: readonly Doc[]): UiCatalog {
-  const pages = uiCatalog(docs);
+  const pages = uiMarkdownCatalog(docs);
   const config = join(ui, "tsconfig.json");
   const api = new API();
   try {
@@ -121,6 +127,9 @@ export function generateUiCatalog(docs: readonly Doc[]): UiCatalog {
       const target =
         exported.flags & SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
       if (!(target.flags & SymbolFlags.Value)) continue;
+      const page = pages.components.find(
+        (candidate) => candidate.name === name || candidate.aliases.includes(name),
+      );
       const type = checker.getTypeOfSymbol(target);
       const flat = type.getCallSignatures().length > 0;
       for (const member of flat ? [target] : type.getProperties()) {
@@ -128,9 +137,6 @@ export function generateUiCatalog(docs: readonly Doc[]): UiCatalog {
         if (!flat && !/^[A-Z]/.test(member.name)) continue;
         const signature = checker.getTypeOfSymbol(member).getCallSignatures()[0];
         if (!signature) continue;
-        const page = pages.components.find(
-          (page) => page.name === name || page.aliases.includes(name),
-        );
         if (!page) throw new Error(`No component page for ${name}`);
         const parts = byPage.get(page) ?? new Map<string, Type>();
         const part = flat ? name : `${name}.${member.name}`;

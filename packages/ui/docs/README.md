@@ -9,10 +9,12 @@ table below lists them as they land.
 These pages ship in the package, in `node_modules/@lumiose/ui/docs`, so they match the installed
 version, and the Lumiose site renders them with a live demo of each example at
 [lumiose.dev/ui](https://lumiose.dev/ui/). Start with [Installation](installation.md)
-and [Theming](theming.md). For coding agents, `llms.txt` indexes them and `llms-full.txt` holds them all;
-`lumiose docs ui` and `lumiose docs dialog` print them; the MCP server's `ui_components` tool lists
-every component's parts, props, events and styling hooks; and `lumiose agents init` adds a UI
-section to `AGENTS.md` and the `lumiose-ui` skill. Every component page has the same sections:
+and [Theming](theming.md). For coding agents, `llms.txt` indexes them and `llms-full.txt` holds them all.
+Run `lumiose docs ui` for the index or `lumiose docs dialog` for one page. With the MCP server,
+call `ui_components()` for export names, summaries and topics, then
+`ui_components({ name: "Dialog" })` for its imports, parts, props, events and styling hooks.
+Run `lumiose agents init` to add a UI section to `AGENTS.md` and the `lumiose-ui` skill.
+Every component page has the same sections:
 Anatomy, API, Example, Styling, Keyboard and focus, Without JavaScript, Browser support and Related.
 
 ## Approach

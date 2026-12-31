@@ -450,8 +450,10 @@ lumiose agents init --format json   # { files: [{ file, action: "created" | "upd
 ## lumiose mcp
 
 Starts the MCP server on stdio for coding agents: the tools `docs_search`, `docs_get`, `check`,
-`routes`, `components`, `compile`, `render`, `dev_logs` and `ui_components` (the `@lumiose/ui`
-components, when installed), and the docs and the route manifest as resources. It runs until the client disconnects. See [MCP server](mcp.md).
+`routes`, `components`, `compile`, `render`, `dev_logs` and `ui_components`, and the docs and the
+route manifest as resources. With `@lumiose/ui` installed, call `ui_components()` for the index,
+then `ui_components({ name: "Dialog" })` for one component. The server runs until the client
+disconnects. See [MCP server](mcp.md).
 
 ```sh
 lumiose mcp [options]

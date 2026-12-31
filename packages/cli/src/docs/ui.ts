@@ -3,7 +3,7 @@
 // below the `ui/` topic prefix (`ui/README`, `ui/dialog`). Newer versions also ship the catalog generated
 // from their TypeScript exports (decision-101).
 
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Doc } from "./index.ts";
 
@@ -80,8 +80,15 @@ export interface UiCatalog {
   theme: { layers: string[]; properties: string[] };
 }
 
+/** Read only the installed catalog when available. Older packages ship just the pages. */
+export function uiCatalog(dir: string, fallback: () => readonly Doc[]): UiCatalog {
+  const path = join(dir, "catalog.json");
+  if (existsSync(path)) return JSON.parse(readFileSync(path, "utf8")) as UiCatalog;
+  return uiMarkdownCatalog(fallback());
+}
+
 /** Page metadata for the generator, and a complete fallback for older installs. */
-export function uiCatalog(docs: readonly Doc[]): UiCatalog {
+export function uiMarkdownCatalog(docs: readonly Doc[]): UiCatalog {
   const components = docs
     .filter(isComponentPage)
     .map(parseComponent)

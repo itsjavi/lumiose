@@ -275,8 +275,9 @@ export function generateUiLlms(docs: readonly Doc[]): Map<string, string> {
     "",
     "These docs ship in `@lumiose/ui` and match the installed version: `node_modules/@lumiose/ui/docs`.",
     "In a project that depends on it, `lumiose docs ui` prints the index and `lumiose docs dialog` a",
-    "component's page; the Lumiose MCP server's `ui_components` tool lists every component's parts,",
-    "props, events and styling hooks. The Lumiose docs: `node_modules/lumiose/docs/llms.txt`.",
+    "component's page. With the Lumiose MCP server, call `ui_components()` for the index, then",
+    '`ui_components({ name: "Dialog" })` for its parts, props, events and styling hooks.',
+    "Find the Lumiose docs in `node_modules/lumiose/docs/llms.txt`.",
   ];
   const index = [
     ...intro,
