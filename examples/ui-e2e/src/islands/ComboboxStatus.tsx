@@ -1,5 +1,5 @@
 import { Combobox } from "@lumiose/ui";
-import { signal } from "lumiose";
+import { onMount, signal } from "lumiose";
 
 const COUNTRIES = ["Austria", "Belgium", "Denmark", "France", "Germany", "Portugal", "Spain"];
 
@@ -8,6 +8,9 @@ const COUNTRIES = ["Austria", "Belgium", "Denmark", "France", "Germany", "Portug
  * M22): while the search runs there is no option, and the popup shows the Status.
  */
 export function ComboboxStatus() {
+  const ready = signal(false);
+  onMount(() => ready.set(true));
+  const countries = signal<string[]>([]);
   const results = signal<string[]>([]);
   const searching = signal(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -22,8 +25,16 @@ export function ComboboxStatus() {
     }, 600);
   };
   return (
-    <Combobox.Root name="country" filter="none" class="lu-combobox">
+    <Combobox.Root
+      multiple
+      name="country"
+      filter="none"
+      bind:value={countries}
+      class="lu-combobox"
+      data-ready={ready() ? "" : undefined}
+    >
       <Combobox.Label>Country</Combobox.Label>
+      <Combobox.Chips />
       <Combobox.Input
         onInput={(event) => search((event.currentTarget as HTMLInputElement).value)}
       />

@@ -57,7 +57,7 @@ function searchTags(text: string): Promise<string[]> {
 }
 
 export function TagPicker() {
-  const tags = signal<string[]>(["ui"]);
+  const tags = signal<string[]>([]);
   const results = signal<string[]>([]);
   const searching = signal(false);
   const search = async (text: string) => {
@@ -337,6 +337,9 @@ reserve space while hidden.
 The form submits each selected value once through a named hidden input. Typing leaves the selection
 unchanged. Opening, filtering, changing values and enforcing `required` need JavaScript.
 Use [Select](select.md) for a choice people can change without it.
+
+With JavaScript, going back to the form restores the last selection. Reset returns to the
+selection the server rendered.
 
 > **Script:** 9.46 kB Brotli.
 > The [element](how-it-works.md#lu-combobox) upgrades in place once per page without

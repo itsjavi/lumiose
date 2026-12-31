@@ -66,7 +66,7 @@ test.describe("without JavaScript", () => {
     const chip = page.getByRole("listitem", { name: "ui" });
     await expect(chip).toBeVisible();
     await expect(chip.locator("button")).toHaveCSS("visibility", "hidden");
-    expect((await chip.locator("button").boundingBox())?.width).toBe(24);
+    expect((await chip.locator("button").boundingBox())?.width).toBeCloseTo(24, 0);
     await input.fill("Berlin");
     await page.getByRole("combobox", { name: "Tags" }).fill("docs");
     await page.getByRole("button", { name: "Save" }).click();

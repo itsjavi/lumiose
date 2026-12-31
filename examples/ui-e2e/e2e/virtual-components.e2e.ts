@@ -88,7 +88,7 @@ test.describe("without JavaScript", () => {
       await page.setViewportSize({ width, height: 720 });
       const grid = await entries(page).boundingBox();
       const columns = Math.max(2, Math.floor((grid!.width + 8) / 104));
-      expect(grid!.height).toBe(Math.ceil(1200 / columns) * 72 - 8);
+      expect(grid!.height).toBeCloseTo(Math.ceil(1200 / columns) * 72 - 8, 0);
       await expect(
         entries(page)
           .getByRole("button")

@@ -96,6 +96,31 @@ test("M22: a Status in the Popup shows while the async options load", async ({ p
   await expect(page.getByRole("option", { name: "France" })).toBeVisible();
 });
 
+test("an empty multiple selection hydrates in place before the first search (TASK-699)", async ({
+  page,
+}) => {
+  const warnings: string[] = [];
+  page.on("console", (message) => {
+    if (message.text().includes("LUM4006")) warnings.push(message.text());
+  });
+  // Keep the original input to catch a client rerender even in production, without warnings.
+  const gate = Promise.withResolvers<void>();
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() === "script") await gate.promise;
+    await route.continue();
+  });
+  await page.goto("/combobox/status", { waitUntil: "commit" });
+  const input = page.getByRole("combobox", { name: "Country" });
+  const serverInput = await input.elementHandle().finally(gate.resolve);
+  await expect(page.locator("lu-combobox[data-ready]")).toBeAttached();
+  expect(warnings).toEqual([]);
+  expect(await serverInput.evaluate((el) => el.isConnected)).toBe(true);
+  await expect(page.getByRole("listitem")).toHaveCount(0);
+  await input.fill("fra");
+  await page.getByRole("option", { name: "France" }).click();
+  await expect(page.getByRole("listitem")).toHaveText(/^France/);
+});
+
 test.describe("M24: before the script runs", () => {
   test("without JavaScript, the Trigger and Clear buttons stay hidden", async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });

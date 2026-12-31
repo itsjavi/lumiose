@@ -289,10 +289,13 @@ function Root<Multiple extends boolean | undefined = false>({
 
   // These also carry the reset order and any off-screen selections to the script. It removes
   // only these inputs before taking over submission through ElementInternals.
+  // WebKit matches the form for history restoration before upgrade. Keep these temporary
+  // names out of that match so the browser restores the custom elements' values.
   const fallback = isServer
     ? initial.map((key) => (
         <input
           type="hidden"
+          autocomplete="off"
           data-selection=""
           name={name ?? field?.name()}
           value={key}
@@ -646,8 +649,9 @@ function Status({ children, ...rest }: ComboboxStatusProps) {
 
 function Chips({ removeLabel, ...rest }: ComboboxChipsProps) {
   const combobox = useCombobox();
-  // In an island the script owns the list's contents, including during hydration.
-  if (isServer) {
+  // The script replaces server chips before hydration. With no selection it leaves the list
+  // alone, so render the same empty div as the client, without a map's hydration markers.
+  if (isServer && combobox.selection) {
     return (
       <div {...rest} id={`${combobox.id}-chips`} role="list" data-remove-label={removeLabel}>
         {combobox.selected().map((key) => (

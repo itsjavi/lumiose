@@ -13,7 +13,7 @@ function searchTags(text: string): Promise<string[]> {
 }
 
 export function TagPicker() {
-  const tags = signal<string[]>(["ui"]);
+  const tags = signal<string[]>([]);
   const results = signal<string[]>([]);
   const searching = signal(false);
   const search = async (text: string) => {

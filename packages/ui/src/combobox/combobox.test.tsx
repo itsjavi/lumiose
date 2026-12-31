@@ -1,7 +1,7 @@
 // Server HTML of Combobox (TASK-358): the markup carries the roles, the ARIA wiring the script finds
 // the parts by, the selection and the anchor, since a server-rendered page runs only the client
 // script. Behaviour in a browser (keyboard, focus, forms, axe) is checked by examples/ui-e2e.
-import { renderToString } from "lumiose";
+import { island, renderToString } from "lumiose/server";
 import { describe, expect, it } from "vitest";
 import { attrs } from "../test/html.ts";
 import { Field } from "../field/field.tsx";
@@ -24,6 +24,15 @@ function City(props: { value?: string; defaultValue?: string }) {
         </Combobox.Group>
         <Combobox.Item value="new york">New York</Combobox.Item>
       </Combobox.List>
+    </Combobox.Root>
+  );
+}
+
+function EmptyPicker() {
+  return (
+    <Combobox.Root multiple value={[]}>
+      <Combobox.Chips />
+      <Combobox.Input />
     </Combobox.Root>
   );
 }
@@ -88,6 +97,7 @@ describe("Combobox on the server", () => {
     expect(attrs(html, "input", (a) => a.type === "hidden")).toMatchObject({
       name: "city",
       value: "muc",
+      autocomplete: "off",
     });
     expect(await renderToString(() => <City />)).not.toContain("data-selection");
   });
@@ -113,6 +123,11 @@ describe("Combobox on the server", () => {
     ));
     expect(calls).toBe(1);
     expect(attrs(html, "input").value).toBe("A &amp; &quot;B&quot; < C");
+  });
+
+  it("leaves an island's empty chip list free of hydration markers (TASK-699)", async () => {
+    const html = await renderToString(() => island("/picker#EmptyPicker", EmptyPicker, {}, "load"));
+    expect(html).toMatch(/<div[^>]*role="list"[^>]*><\/div>/);
   });
 
   it("renders chips and disabled Field entries in selection order, including unmounted values", async () => {

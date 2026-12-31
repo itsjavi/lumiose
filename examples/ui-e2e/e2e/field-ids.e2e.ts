@@ -60,8 +60,7 @@ test("upgrades the server field and hydrates both label orders", async ({ page }
 });
 
 test("links parts delivered after the Field script initializes", async ({ page }) => {
-  // Pause the parser before the first real chunk. The async Field module can upgrade the
-  // shell while the browser waits, regardless of build speed or native partial update support.
+  // Pause the parser before the first real chunk, including with native partial updates.
   const gate = Promise.withResolvers<void>();
   await page.route("**/hold-field.js", async (route) => {
     await gate.promise;
@@ -82,9 +81,14 @@ test("links parts delivered after the Field script initializes", async ({ page }
   const country = page.locator("lu-field").filter({ hasText: "Country" });
   try {
     await expect(country.locator("#pending-country")).toHaveAccessibleName("Country");
-    await page.evaluate(async () => {
-      await customElements.whenDefined("lu-field");
-    });
+    // WebKit fetches the async module but defers execution behind the blocking script.
+    // Import the page's own module now so the fallback upgrades before we release the parser.
+    await page
+      .locator('script[src*="/field.script"]')
+      .evaluate(async (script: HTMLScriptElement) => {
+        await import(script.src);
+        await customElements.whenDefined("lu-field");
+      });
     await expect(country.locator("label")).toHaveAttribute("for", "pending-country");
     await expect(page.locator("#team")).not.toHaveAttribute("aria-describedby");
   } finally {
