@@ -78,11 +78,19 @@ test.describe("virtualized pickers (TASK-639)", () => {
     await page.keyboard.press("Enter");
     await expect(page.getByTestId("cmd-last")).toContainText("last=item-4");
 
+    // Change the data without focusing the button. DOM focus belongs to the input.
+    await page.getByText("Last 100").dispatchEvent("click");
+    await expect(grid).toHaveAttribute("aria-rowcount", "25");
+    await expect(input).toBeFocused();
+    await input.press("End");
+    await expect(input).toBeFocused();
+
     // Live filtering updates grid row count.
     await input.fill("99");
     await expect
       .poll(async () => Number((await grid.getAttribute("aria-rowcount")) ?? 999))
-      .toBeLessThan(50);
+      .toBeLessThan(25);
+    await expect(input).toBeFocused();
   });
 
   test("reflows at 320 CSS pixels with text spacing", async ({ page }) => {

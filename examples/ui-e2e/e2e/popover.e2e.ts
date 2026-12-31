@@ -292,6 +292,46 @@ test.describe("placement", () => {
     }
   });
 
+  test("partial anchor positioning flips a zoomed RTL popup at the viewport edge", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const supports = CSS.supports.bind(CSS);
+      CSS.supports = ((...args: [string, string?]) =>
+        !args[0].includes("position-try") &&
+        supports(...(args as [string]))) as typeof CSS.supports;
+    });
+    await page.setViewportSize({ width: 720, height: 500 });
+    await page.goto("/popover");
+    // Simulate the missing CSS feature too. The other anchor declarations still apply.
+    await page.addStyleTag({
+      content: "[popover][data-side] { position-try-fallbacks: none !important; }",
+    });
+    const trigger = page.getByRole("button", { name: "Notifications" });
+    await trigger.evaluate((el) => {
+      document.documentElement.dir = "rtl";
+      document.documentElement.style.zoom = "1.25";
+      Object.assign(el.style, {
+        position: "fixed",
+        bottom: "8px",
+        left: "10px",
+        transform: "translateX(12px)",
+      });
+    });
+    await trigger.click();
+    const tip = popup(page, "Notifications");
+    await expect(tip).toBeVisible();
+    await expect
+      .poll(async () => {
+        const a = (await trigger.boundingBox())!;
+        const b = (await tip.boundingBox())!;
+        return (
+          b.x >= -1 && b.x + b.width <= 721 && b.y >= 0 && Math.abs(a.y - b.y - b.height - 5) <= 1
+        );
+      })
+      .toBe(true);
+  });
+
   test("it flips to the other side when there is no room", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 500 });
     await page.goto("/popover");

@@ -1,6 +1,6 @@
 # Virtual List
 
-> A long list that renders only the rows near the viewport, in islands: a `<ul>` whose rows are `<li>`s placed by [createVirtualizer](virtualizer.md), each keyed by `itemKey` and carrying `aria-posinset` and `aria-setsize`. The children function renders a row's content once; a row kept under its key keeps its DOM and state while its item updates in place. The server renders the first `initial` rows in flow. 2.60 kB brotli with the virtualizer.
+> A long list that renders only the rows near the viewport, in islands: a `<ul>` whose rows are `<li>`s placed by [createVirtualizer](virtualizer.md), each keyed by `itemKey` and carrying `aria-posinset` and `aria-setsize`. The children function renders a row's content once; a row kept under its key keeps its DOM and state while its item updates in place. The server renders the first `initial` rows in flow. 2.78 kB brotli with the virtualizer.
 
 ```ts
 import { VirtualList } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
@@ -111,10 +111,12 @@ reaches them with `:deep()`, as in `.people :deep(li)`. The content you render i
 
 ## Keyboard and focus
 
-The rows are in DOM order, so Tab moves through them, and the browser scrolls the next one into
-view. A focused row stays rendered while the list scrolls away from it (`keepFocused`, on by default for placed rows, decision-84), so focus
-never falls back to the page. Rows are keyed by the record: a row's focus, typed text or toggled
-state stays with its record when items are added, removed, reordered or fetched again. Inside
+Tab follows the rows in DOM order. By default, `keepFocused` keeps the focused row rendered
+when you scroll past it. Focus and local state stay with a keyed row while it remains rendered.
+If deletion, filtering or a change of window removes the focused row, focus moves to the list
+without scrolling. In a picker, focus stays in the input.
+
+Inside
 `Combobox.List`, `Autocomplete.List`, or `Command.List`, the list registers itself automatically
 for `scrollToIndex`, `PageUp`/`PageDown`/`Home`/`End`, active-item pinning (so
 `aria-activedescendant` stays mounted), and `aria-setsize`/`aria-posinset` reflecting the full

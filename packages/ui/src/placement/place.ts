@@ -14,7 +14,23 @@
 // CSP a browser without anchor positioning cannot read either name (TASK-475).
 // It must not import `lumiose`: server-rendered pages load it without the runtime.
 
-export const anchoring = typeof CSS !== "undefined" && CSS.supports("anchor-name: --a");
+// The stylesheet starts at anchor-name, but a browser can parse that and still lack
+// the alignment, named fallbacks or sizing needed near a viewport edge (TASK-686).
+const anchorStyles = typeof CSS !== "undefined" && CSS.supports("anchor-name: --a");
+export const anchoring =
+  anchorStyles &&
+  typeof CSSPositionTryRule !== "undefined" &&
+  [
+    "position-anchor: --a",
+    "top: anchor(bottom)",
+    "inset-inline-start: anchor(self-start)",
+    "inset-inline-end: anchor(self-end)",
+    "justify-self: anchor-center",
+    "align-self: anchor-center",
+    "position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --lu-fit-below",
+    "position-visibility: anchors-visible",
+    "min-inline-size: anchor-size(inline)",
+  ].every((declaration) => CSS.supports(declaration));
 
 /**
  * Whether the browser's anchor positioning misplaces a popup on a scrolled page when its anchor
@@ -94,12 +110,24 @@ export function place(popup: HTMLElement, trigger: Element) {
   if (side === "inline-start") side = rtl ? "right" : "left";
   if (side === "inline-end") side = rtl ? "left" : "right";
 
-  const a = trigger.getBoundingClientRect();
+  // Rects and the viewport include CSS zoom. Insets, offsets and offsetWidth/Height
+  // are in the popup's own CSS pixels, even when its trigger has a different zoom.
+  const rect = trigger.getBoundingClientRect();
+  const zoom = popup.currentCSSZoom || 1;
+  const a = {
+    left: rect.left / zoom,
+    right: rect.right / zoom,
+    top: rect.top / zoom,
+    bottom: rect.bottom / zoom,
+    width: rect.width / zoom,
+    height: rect.height / zoom,
+  };
   // Measured at its full height: the room it is given below comes from where it goes.
   popup.style.removeProperty("--lu-available-height");
   const { offsetWidth: w } = popup;
   let h = popup.offsetHeight;
-  const { innerWidth: vw, innerHeight: vh } = window;
+  const vw = window.innerWidth / zoom;
+  const vh = window.innerHeight / zoom;
   const below = vh - a.bottom - gap;
   const above = a.top - gap;
   // Flip to the opposite side when the popup does not fit and fits there, or has more room.
@@ -142,10 +170,10 @@ export function place(popup: HTMLElement, trigger: Element) {
     y = Math.min(Math.max(y, 0), vh - h);
   }
   Object.assign(popup.style, { inset: "auto", margin: "0", left: `${x}px`, top: `${y}px` });
-  // Where anchor positioning runs but misplaces (`misanchored`), its alignments and fallbacks
-  // would move the popup again.
-  if (anchoring) {
-    Object.assign(popup.style, { justifySelf: "normal", alignSelf: "normal" });
+  // Partial support and misanchored fixed triggers still match placement.css. Avoid
+  // applying its alignment, offsets and flips a second time.
+  if (anchorStyles) {
+    Object.assign(popup.style, { justifySelf: "normal", alignSelf: "normal", translate: "none" });
     popup.style.setProperty("position-try-fallbacks", "none");
   }
 }

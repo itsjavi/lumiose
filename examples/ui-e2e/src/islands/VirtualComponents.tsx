@@ -1,3 +1,4 @@
+import { editableRows } from "./virtual-rows.ts";
 import { VirtualList, VirtualTable, type Virtualizer } from "@lumiose/ui/virtualizer";
 import { signal } from "lumiose";
 
@@ -34,7 +35,8 @@ function Star(props: { name: string }) {
 export function VirtualComponents() {
   let scroller: HTMLDivElement | undefined;
   let list: Virtualizer | undefined;
-  const people = signal(PEOPLE);
+  const { items: people, edit } = editableRows(PEOPLE);
+  const releases = editableRows(RELEASES);
   const renamed = signal(0);
   return (
     <>
@@ -48,7 +50,8 @@ export function VirtualComponents() {
           tabindex={0}
         >
           <VirtualTable
-            items={RELEASES}
+            items={releases.items()}
+            onKeyDown={releases.edit}
             itemKey={(release) => release.id}
             size={32}
             scroller={() => scroller}
@@ -66,7 +69,7 @@ export function VirtualComponents() {
           >
             {(row) => (
               <>
-                <td>{row.item.version}</td>
+                <td tabindex={-1}>{row.item.version}</td>
                 <td>{row.item.downloads}</td>
               </>
             )}
@@ -98,6 +101,7 @@ export function VirtualComponents() {
           class="people"
           aria-labelledby="people-heading"
           items={people()}
+          onKeyDown={edit}
           itemKey={(person) => person.id}
           size={40}
           initial={20}

@@ -1,6 +1,6 @@
 # Popover
 
-> A popup anchored to its trigger: a native `popover` opened and closed by the trigger's `popovertarget`, placed with CSS anchor positioning, so it works in server HTML with no JavaScript. A 3.75 kB script moves focus into it and back, dismisses it as Base UI does (not on a right-click), keeps `aria-expanded` current and places it in browsers without anchor positioning. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands. A trigger can open it on hover (`openOnHover`), and a `modal` popover is a modal `<dialog>` that makes the page behind it inert.
+> A popup anchored to its trigger: a native `popover` opened and closed by the trigger's `popovertarget`, placed with CSS anchor positioning, so it works in server HTML with no JavaScript. A 3.93 kB script moves focus into it and back, dismisses it as Base UI does (not on a right-click), keeps `aria-expanded` current and places it in browsers with missing or partial anchor positioning. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands. A trigger can open it on hover (`openOnHover`), and a `modal` popover is a modal `<dialog>` that makes the page behind it inert.
 
 ```ts
 import { Popover } from "@lumiose/ui"; // or "@lumiose/ui/popover"
@@ -244,7 +244,7 @@ scripts.
 `open`, `onOpenChange` and `bind:open` need the component to run in an island.
 
 A page that renders a `Popover` loads its script once, with the dismissal and placement modules it
-shares with Menu, Combobox and Tooltip: 3.75 kB (brotli) without the Lumiose runtime. A trigger
+shares with Menu, Combobox and Tooltip: 3.93 kB (brotli) without the Lumiose runtime. A trigger
 with `openOnHover` adds 0.96 kB, the hover timing it shares with
 [Preview Card](preview-card.md); a page without one goes without it. An island loads the same
 modules. The scripts cover every Popover on the page:
@@ -256,7 +256,7 @@ modules. The scripts cover every Popover on the page:
   requests (the Android back gesture), and when another popover opens outside it. Until the
   script loads, the browser's light dismiss closes it on any press outside;
 - `aria-expanded` on the triggers;
-- the placement in browsers without CSS anchor positioning, which it keeps current on scroll and
+- placement in browsers with missing or partial CSS anchor positioning, updated on scroll and
   resize;
 - opening on hover: the delays, the grace and the safe triangle to cross the gap to the popup,
   and keeping it open after a click on the trigger;

@@ -66,6 +66,19 @@ it("watches the trigger place() was given, when no anchor name can be read", () 
   expect(observed).toEqual([]);
 });
 
+it.each([
+  "position-try-fallbacks",
+  "position-visibility",
+  "anchor-size",
+  "anchor-center",
+  "self-start",
+])("uses scripted placement when anchor-name works but %s does not", async (missing) => {
+  vi.resetModules();
+  vi.stubGlobal("CSSPositionTryRule", class {});
+  vi.stubGlobal("CSS", { supports: (query: string) => !query.includes(missing) });
+  expect((await import("./place.ts")).anchoring).toBe(false);
+});
+
 // Safari 27.0 places a popup anchored in a fixed box (a submenu's trigger in its menu's popover) a
 // page scroll away. happy-dom has no anchor positioning: the probe's measurements are mocked, as
 // WebKit and Chromium report them; examples/ui-e2e checks a submenu on a scrolled page for real.
@@ -74,6 +87,7 @@ it("watches the trigger place() was given, when no anchor name can be read", () 
 async function load(off: number) {
   vi.resetModules();
   vi.stubGlobal("CSS", { supports: () => true });
+  vi.stubGlobal("CSSPositionTryRule", class {});
   const probed = vi.fn();
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
     this: HTMLElement,

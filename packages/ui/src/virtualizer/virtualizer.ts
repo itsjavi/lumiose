@@ -147,7 +147,8 @@ export function createVirtualizer(options: VirtualizerOptions): Virtualizer {
   const width = signal(0);
   /** The scroller's viewport, from the container's top: `[top, bottom]`. */
   const view = signal([0, 0]);
-  const focused = signal(-1);
+  // Read the current row when the window moves. A sort can move the same control to a new index.
+  const focused = signal<Node | null>(null);
 
   const count = () => Math.max(0, read(options.count));
   const gap = () => read(options.gap ?? 0);
@@ -215,7 +216,8 @@ export function createVirtualizer(options: VirtualizerOptions): Virtualizer {
       const totalRows = layout().rows;
       const perRow = columns();
       const extra = new Set<number>();
-      const kept = options.keepFocused ? focused() : -1;
+      const control = options.keepFocused ? focused() : null;
+      const kept = control && element?.contains(control) ? rowOf(control) : -1;
       if (kept >= 0 && kept < totalRows) extra.add(kept);
       const pinnedItem = options.pinned === undefined ? -1 : read(options.pinned);
       if (pinnedItem >= 0) {
@@ -263,9 +265,9 @@ export function createVirtualizer(options: VirtualizerOptions): Virtualizer {
   const schedule = () => {
     frame ||= requestAnimationFrame(update);
   };
-  const onFocusIn = (event: FocusEvent) => focused.set(rowOf(event.target));
+  const onFocusIn = (event: FocusEvent) => focused.set(event.target as Node);
   const onFocusOut = (event: FocusEvent) => {
-    if (!element?.contains(event.relatedTarget as Node | null)) focused.set(-1);
+    if (!element?.contains(event.relatedTarget as Node | null)) focused.set(null);
   };
 
   onMount(() => {

@@ -1,6 +1,6 @@
 # Virtual Grid
 
-> A long grid that renders only the rows near the viewport, in islands: a `<ul>` of `<li>` cells placed in rows of as many columns as the width fits (`minItemWidth`, like CSS's `auto-fill`) or of `columns`, by [createVirtualizer](virtualizer.md). Rows have a fixed height, or each is as tall as its tallest measured cell. The server renders the first `initial` cells in flow for your CSS grid to lay out, and the island takes those same keyed cells over. 2.95 kB brotli with the virtualizer.
+> A long grid that renders only the rows near the viewport, in islands: a `<ul>` of `<li>` cells placed in rows of as many columns as the width fits (`minItemWidth`, like CSS's `auto-fill`) or of `columns`, by [createVirtualizer](virtualizer.md). Rows have a fixed height, or each is as tall as its tallest measured cell. The server renders the first `initial` cells in flow for your CSS grid to lay out, and the island takes those same keyed cells over. 3.14 kB brotli with the virtualizer.
 
 ```ts
 import { VirtualGrid } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
@@ -181,10 +181,11 @@ are the component's elements: reach them from the grid's class with `:deep()`
 ## Keyboard and focus
 
 In a picker, focus stays in the input. Arrow keys move the highlight between grid cells.
-In a standalone grid, cells are in DOM order, row by row, so Tab moves through focusable
-content and the window follows. The row of
-the focused cell stays rendered while the grid scrolls away (`keepFocused`, on by default, decision-84). Cells are keyed by
-the record, so focus and state stay with their record through a filter, a sort or a refetch.
+
+In a standalone grid, Tab follows the cells in row order. By default, `keepFocused` keeps the
+focused cell's row rendered when you scroll past it. Focus and local state stay with a keyed
+cell while it remains rendered. If deletion, filtering or a change of window removes the focused
+cell, focus moves to the grid's list element without scrolling.
 
 ## Without JavaScript
 

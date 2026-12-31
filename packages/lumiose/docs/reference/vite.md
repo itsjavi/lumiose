@@ -715,9 +715,10 @@ not. The plugin treats their modules like the app's own, whether the package is 
 - **Scanned with the project.** Builds find their island call sites, stylesheets and
   [client scripts](dom.md#client-scripts) (`?client`) before the server graph
   exists, so their islands get chunks and their pages load their scripts. An installed package is
-  scanned whole, `dist/` included, but not the packages in its own `node_modules`; a linked one
-  without its build output (`dist/`, `build/`) and nested projects (a folder with a
-  `package.json`, `tsconfig.json` or `vite.config.*`). A build builds only the client scripts of
+  scanned whole, including `dist/` and excluding its own `node_modules`. For a linked package,
+  the scan includes a top-level `dist/` or `build/` when a runtime entry in `exports` points
+  there (or `module` or `main` if there is no `exports`). It skips nested projects, identified by
+  `package.json`, `tsconfig.json` or `vite.config.*`. A build includes only the client scripts of
   the package modules the app's modules can run: it follows their imports by name, through
   re-exports, so `import { Tabs } from "@lumiose/ui"` builds the script of Tabs and not those of the
   other components. A module that runs builds all its scripts, whichever export the app uses. A

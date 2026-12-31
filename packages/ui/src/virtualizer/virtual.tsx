@@ -61,8 +61,38 @@ export interface VirtualProps<T> {
  * The window's items, in order: a new array when the window or the items change, which the keyed
  * rows reconcile against (an array of indexes would keep rows by position).
  */
-const shownOf = <T,>(virtualizer: Virtualizer, items: () => readonly T[]) =>
-  computed(() => virtualizer.items().map((index) => items()[index]!));
+const shownOf = <T,>(virtualizer: Virtualizer, items: () => readonly T[], measure?: boolean) => {
+  let box: HTMLElement | undefined;
+  const shown = computed(() => {
+    // Capture focus before keyed reconciliation. Even moving a surviving row with insertBefore
+    // can blur its controls. Wait for the DOM to settle and respect any explicit focus transfer.
+    const active = box?.ownerDocument.activeElement;
+    if (box && active && active !== box && box.contains(active) && active instanceof HTMLElement) {
+      const container = box;
+      queueMicrotask(() => {
+        const doc = container.ownerDocument;
+        if (!container.isConnected || doc.activeElement !== doc.body) return;
+        const target = container.tagName === "TBODY" ? container.closest("table")! : container;
+        if (container.contains(active)) {
+          active.focus({ preventScroll: true });
+        } else {
+          if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+          target.focus({ preventScroll: true });
+        }
+      });
+    }
+    return virtualizer.items().map((index) => items()[index]!);
+  });
+  // Register measurement at the JSX ref, after the keyed rows have their render effect.
+  const ref = () => {
+    const register = containerRef(virtualizer, shown, measure);
+    return (element: HTMLElement) => {
+      box = element;
+      register(element);
+    };
+  };
+  return { shown, ref };
+};
 
 /**
  * The getters a row's children function reads. The item goes through a computed, which tracks the
@@ -168,7 +198,7 @@ export function VirtualList<T>({
     pinned: optionList ? activeIndex : undefined,
   });
   virtualizer?.(list);
-  const shown = shownOf(list, () => items);
+  const { shown, ref } = shownOf(list, () => items, measure);
   if (optionList) {
     const controller: VirtualOptionController = {
       count: () => items.length,
@@ -200,7 +230,7 @@ export function VirtualList<T>({
     <ul
       {...rest}
       role={optionList ? "none" : rest.role}
-      ref={containerRef(list, shown, measure)}
+      ref={ref()}
       data-mounted={list.mounted() ? "" : undefined}
       style={styled(
         style,
@@ -321,7 +351,6 @@ export function VirtualGrid<T>({
     pinned: optionList ? activeIndex : undefined,
   });
   virtualizer?.(grid);
-  const shown = shownOf(grid, () => items);
   const rowAt = (index: number) => Math.floor(index / grid.columns());
   const left = (index: number) =>
     px((index % grid.columns()) * (grid.itemWidth() + (columnGap ?? gap ?? 0)));
@@ -427,10 +456,11 @@ export function VirtualGrid<T>({
       </ul>
     );
   }
+  const { shown, ref } = shownOf(grid, () => items, measure);
   return (
     <ul
       {...rest}
-      ref={containerRef(grid, shown, measure)}
+      ref={ref()}
       data-mounted={grid.mounted() ? "" : undefined}
       // Before mount, the caller's style may lay out the server's cells (a CSS grid, say).
       style={
@@ -520,12 +550,12 @@ export function VirtualTable<T>({
     initial: () => initial ?? 0,
   });
   virtualizer?.(table);
-  const shown = shownOf(table, () => items);
+  const { shown, ref } = shownOf(table, () => items, measure);
   const header = () => headerRows ?? 1;
   return (
     <table {...rest} aria-rowcount={items.length + header()}>
       {head}
-      <tbody ref={containerRef(table, shown, measure)}>
+      <tbody ref={ref()}>
         {table.before() > 0 ? (
           <tr aria-hidden="true" data-spacer="">
             <td

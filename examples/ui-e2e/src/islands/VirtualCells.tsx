@@ -1,3 +1,4 @@
+import { editableRows } from "./virtual-rows.ts";
 import { VirtualGrid } from "@lumiose/ui/virtualizer";
 
 const ENTRIES = Array.from({ length: 1200 }, (_, i) => ({ id: `e${i + 1}`, label: `#${i + 1}` }));
@@ -8,11 +9,13 @@ const ENTRIES = Array.from({ length: 1200 }, (_, i) => ({ id: `e${i + 1}`, label
  * places the same cells. Each cell is a button: the focused one stays rendered.
  */
 export function VirtualCells() {
+  const { items, edit } = editableRows(ENTRIES);
   return (
     <VirtualGrid
       class="cells"
       aria-label="Entries"
-      items={ENTRIES}
+      items={items()}
+      onKeyDown={edit}
       itemKey={(entry) => entry.id}
       minItemWidth={96}
       minColumns={2}

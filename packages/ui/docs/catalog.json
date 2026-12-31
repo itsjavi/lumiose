@@ -443,7 +443,7 @@
       "name": "Autocomplete",
       "aliases": ["autocomplete"],
       "topic": "ui/autocomplete",
-      "summary": "A text input with suggestions, for text that may be anything (a search, a tag, an address): the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Autocomplete. Unlike a Combobox, the text is the value: the input has the name and submits what is typed, and choosing a suggestion only fills it in. It runs on the Combobox's element (`<lu-combobox free>`, 9.12 kB) and parts, on server-rendered pages and in islands; `bind:value` keeps a signal in sync. Filtering, inline completion, groups, an empty state and a status.",
+      "summary": "A text input with suggestions, for text that may be anything (a search, a tag, an address): the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Autocomplete. Unlike a Combobox, the text is the value: the input has the name and submits what is typed, and choosing a suggestion only fills it in. It runs on the Combobox's element (`<lu-combobox free>`, 9.30 kB) and parts, on server-rendered pages and in islands; `bind:value` keeps a signal in sync. Filtering, inline completion, groups, an empty state and a status.",
       "imports": [
         "import { Autocomplete } from \"@lumiose/ui\"; // or \"@lumiose/ui/autocomplete\"",
         "import \"@lumiose/ui/autocomplete.css\"; // Combobox's CSS: places the popup, hides filtered options",
@@ -1549,7 +1549,7 @@
       "name": "Combobox",
       "aliases": ["combobox"],
       "topic": "ui/combobox",
-      "summary": "A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. `<lu-combobox>`, a 9.12 kB form-associated light-DOM element, runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.",
+      "summary": "A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. `<lu-combobox>`, a 9.30 kB form-associated light-DOM element, runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.",
       "imports": [
         "import { Combobox } from \"@lumiose/ui\"; // or \"@lumiose/ui/combobox\"",
         "import \"@lumiose/ui/combobox.css\"; // places the popup and keeps filtered options hidden",
@@ -2167,7 +2167,7 @@
       "name": "ContextMenu",
       "aliases": ["Context Menu", "context-menu"],
       "topic": "ui/context-menu",
-      "summary": "A menu opened at the pointer by a right-click in its trigger area, a long press on a touch screen, or Shift+F10 and the ContextMenu key: Menu's popup and items, with Menu's keys, typeahead, submenus and dismissal. Its script adds 0.92 kB to Menu's (5.93 kB together) to open it; without JavaScript the browser shows its own menu. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
+      "summary": "A menu opened at the pointer by a right-click in its trigger area, a long press on a touch screen, or Shift+F10 and the ContextMenu key: Menu's popup and items, with Menu's keys, typeahead, submenus and dismissal. Its script adds 0.92 kB to Menu's (6.11 kB together) to open it; without JavaScript the browser shows its own menu. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
       "imports": [
         "import { ContextMenu } from \"@lumiose/ui\"; // or \"@lumiose/ui/context-menu\"",
         "import \"@lumiose/ui/context-menu.css\"; // Menu's layout, and no iOS callout over the area",
@@ -4327,7 +4327,7 @@
       "name": "Menu",
       "aliases": ["menu"],
       "topic": "ui/menu",
-      "summary": "A menu of commands, links, checkbox and radio items and submenus, opened by a button: the trigger's `popovertarget` opens it and CSS anchor positioning places it, so it works in server HTML with no JavaScript, and a 5.01 kB script adds the APG Menu Button keyboard contract where JavaScript runs. `bind:open`, `bind:checked` and `bind:value` keep signals in sync in islands.",
+      "summary": "A menu of commands, links, checkbox and radio items and submenus, opened by a button: the trigger's `popovertarget` opens it and CSS anchor positioning places it, so it works in server HTML with no JavaScript, and a 5.19 kB script adds the APG Menu Button keyboard contract where JavaScript runs. `bind:open`, `bind:checked` and `bind:value` keep signals in sync in islands.",
       "imports": [
         "import { Menu } from \"@lumiose/ui\"; // or \"@lumiose/ui/menu\"",
         "import \"@lumiose/ui/menu.css\"; // places the popup next to its trigger and stacks the items",
@@ -4685,7 +4685,7 @@
       "name": "Menubar",
       "aliases": ["menubar"],
       "topic": "ui/menubar",
-      "summary": "A bar of menus, such as an app's File, Edit and View, after Base UI's Menubar and the WAI-ARIA menubar pattern: `Menu.Root`s inside `<lu-menubar role=\"menubar\">`, whose triggers are the bar's items. Menu's popups, items, submenus and dismissal; the bar is one tab stop, the arrow keys move between its items and between open menus, and once a menu is open, hovering another item opens its menu instead. Its script adds 1.12 kB to Menu's (6.13 kB together); without JavaScript each trigger opens its menu.",
+      "summary": "A bar of menus, such as an app's File, Edit and View, after Base UI's Menubar and the WAI-ARIA menubar pattern: `Menu.Root`s inside `<lu-menubar role=\"menubar\">`, whose triggers are the bar's items. Menu's popups, items, submenus and dismissal; the bar is one tab stop, the arrow keys move between its items and between open menus, and once a menu is open, hovering another item opens its menu instead. Its script adds 1.12 kB to Menu's (6.31 kB together); without JavaScript each trigger opens its menu.",
       "imports": [
         "import { Menu, Menubar } from \"@lumiose/ui\"; // or \"@lumiose/ui/menu\" and \"@lumiose/ui/menubar\"",
         "import \"@lumiose/ui/menubar.css\"; // Menu's layout, and the bar's row (or column)",
@@ -4843,7 +4843,7 @@
       "name": "NavigationMenu",
       "aliases": ["Navigation Menu", "navigation-menu"],
       "topic": "ui/navigation-menu",
-      "summary": "A site's navigation whose items open panels of links, after Base UI's NavigationMenu and the WAI-ARIA disclosure navigation pattern: a `<nav>` landmark around a list, each trigger opening its content through `popovertarget` (a native popover placed under it by CSS anchor positioning), so the links work and the panels open on a click, one at a time, in server HTML with no JavaScript. A 4.53 kB script adds hover intent, the arrow keys, closing when focus leaves and the direction a panel comes in from. `bind:value` (or `value` and `onValueChange`) keeps the open item in a signal.",
+      "summary": "A site's navigation whose items open panels of links, after Base UI's NavigationMenu and the WAI-ARIA disclosure navigation pattern: a `<nav>` landmark around a list, each trigger opening its content through `popovertarget` (a native popover placed under it by CSS anchor positioning), so the links work and the panels open on a click, one at a time, in server HTML with no JavaScript. A 4.71 kB script adds hover intent, the arrow keys, closing when focus leaves and the direction a panel comes in from. `bind:value` (or `value` and `onValueChange`) keeps the open item in a signal.",
       "imports": [
         "import { NavigationMenu } from \"@lumiose/ui\"; // or \"@lumiose/ui/navigation-menu\"",
         "import \"@lumiose/ui/navigation-menu.css\"; // places each content next to its trigger",
@@ -5763,7 +5763,7 @@
       "name": "Popover",
       "aliases": ["popover"],
       "topic": "ui/popover",
-      "summary": "A popup anchored to its trigger: a native `popover` opened and closed by the trigger's `popovertarget`, placed with CSS anchor positioning, so it works in server HTML with no JavaScript. A 3.75 kB script moves focus into it and back, dismisses it as Base UI does (not on a right-click), keeps `aria-expanded` current and places it in browsers without anchor positioning. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands. A trigger can open it on hover (`openOnHover`), and a `modal` popover is a modal `<dialog>` that makes the page behind it inert.",
+      "summary": "A popup anchored to its trigger: a native `popover` opened and closed by the trigger's `popovertarget`, placed with CSS anchor positioning, so it works in server HTML with no JavaScript. A 3.93 kB script moves focus into it and back, dismisses it as Base UI does (not on a right-click), keeps `aria-expanded` current and places it in browsers with missing or partial anchor positioning. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands. A trigger can open it on hover (`openOnHover`), and a `modal` popover is a modal `<dialog>` that makes the page behind it inert.",
       "imports": [
         "import { Popover } from \"@lumiose/ui\"; // or \"@lumiose/ui/popover\"",
         "import \"@lumiose/ui/popover.css\"; // places the popup next to its trigger",
@@ -5918,7 +5918,7 @@
       "name": "PreviewCard",
       "aliases": ["Preview Card", "preview-card"],
       "topic": "ui/preview-card",
-      "summary": "A card that previews a link's destination while the pointer or keyboard focus rests on the link, after Base UI's PreviewCard. The trigger is the link itself, which works as a link without JavaScript; the card is a manual popover placed with Popover's placement and opened with its hover timing by a 3.89 kB script. It is hoverable, persistent and dismissible (WCAG 1.4.13). `bind:open` keeps a signal in sync.",
+      "summary": "A card that previews a link's destination while the pointer or keyboard focus rests on the link, after Base UI's PreviewCard. The trigger is the link itself, which works as a link without JavaScript; the card is a manual popover placed with Popover's placement and opened with its hover timing by a 4.07 kB script. It is hoverable, persistent and dismissible (WCAG 1.4.13). `bind:open` keeps a signal in sync.",
       "imports": [
         "import { PreviewCard } from \"@lumiose/ui\"; // or \"@lumiose/ui/preview-card\"",
         "import \"@lumiose/ui/preview-card.css\"; // places the card next to its link",
@@ -7966,7 +7966,7 @@
       "name": "Tooltip",
       "aliases": ["tooltip"],
       "topic": "ui/tooltip",
-      "summary": "A short tip next to its trigger, on hover or keyboard focus: a native `popover=\"hint\"` with `role=\"tooltip\"`, placed with CSS anchor positioning. The trigger is described by the tip in server HTML, so screen readers announce it without hovering; a 2.64 kB script opens and closes it as Base UI's tooltip does. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
+      "summary": "A short tip next to its trigger, on hover or keyboard focus: a native `popover=\"hint\"` with `role=\"tooltip\"`, placed with CSS anchor positioning. The trigger is described by the tip in server HTML, so screen readers announce it without hovering; a 2.82 kB script opens and closes it as Base UI's tooltip does. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
       "imports": [
         "import { Tooltip } from \"@lumiose/ui\"; // or \"@lumiose/ui/tooltip\"",
         "import \"@lumiose/ui/tooltip.css\"; // places the tip next to its trigger",
@@ -8104,7 +8104,7 @@
       "name": "VirtualGrid",
       "aliases": ["Virtual Grid", "virtual-grid"],
       "topic": "ui/virtual-grid",
-      "summary": "A long grid that renders only the rows near the viewport, in islands: a `<ul>` of `<li>` cells placed in rows of as many columns as the width fits (`minItemWidth`, like CSS's `auto-fill`) or of `columns`, by createVirtualizer. Rows have a fixed height, or each is as tall as its tallest measured cell. The server renders the first `initial` cells in flow for your CSS grid to lay out, and the island takes those same keyed cells over. 2.95 kB brotli with the virtualizer.",
+      "summary": "A long grid that renders only the rows near the viewport, in islands: a `<ul>` of `<li>` cells placed in rows of as many columns as the width fits (`minItemWidth`, like CSS's `auto-fill`) or of `columns`, by createVirtualizer. Rows have a fixed height, or each is as tall as its tallest measured cell. The server renders the first `initial` cells in flow for your CSS grid to lay out, and the island takes those same keyed cells over. 3.14 kB brotli with the virtualizer.",
       "imports": ["import { VirtualGrid } from \"@lumiose/ui\"; // or \"@lumiose/ui/virtualizer\""],
       "parts": [
         {
@@ -8247,7 +8247,7 @@
       "name": "VirtualList",
       "aliases": ["Virtual List", "virtual-list"],
       "topic": "ui/virtual-list",
-      "summary": "A long list that renders only the rows near the viewport, in islands: a `<ul>` whose rows are `<li>`s placed by createVirtualizer, each keyed by `itemKey` and carrying `aria-posinset` and `aria-setsize`. The children function renders a row's content once; a row kept under its key keeps its DOM and state while its item updates in place. The server renders the first `initial` rows in flow. 2.60 kB brotli with the virtualizer.",
+      "summary": "A long list that renders only the rows near the viewport, in islands: a `<ul>` whose rows are `<li>`s placed by createVirtualizer, each keyed by `itemKey` and carrying `aria-posinset` and `aria-setsize`. The children function renders a row's content once; a row kept under its key keeps its DOM and state while its item updates in place. The server renders the first `initial` rows in flow. 2.78 kB brotli with the virtualizer.",
       "imports": ["import { VirtualList } from \"@lumiose/ui\"; // or \"@lumiose/ui/virtualizer\""],
       "parts": [
         {
@@ -8360,7 +8360,7 @@
       "name": "VirtualTable",
       "aliases": ["Virtual Table", "virtual-table"],
       "topic": "ui/virtual-table",
-      "summary": "A long table that renders only the rows near its scroller's viewport, in islands: a `<table>` with `aria-rowcount`, your head, and a body whose `<tr aria-rowindex>` rows sit between two spacer rows, by createVirtualizer. The children function renders a row's cells once; a row kept under its key updates in place. The server renders the first `initial` rows and a spacer for the rest. 2.35 kB brotli with the virtualizer.",
+      "summary": "A long table that renders only the rows near its scroller's viewport, in islands: a `<table>` with `aria-rowcount`, your head, and a body whose `<tr aria-rowindex>` rows sit between two spacer rows, by createVirtualizer. The children function renders a row's cells once; a row kept under its key updates in place. The server renders the first `initial` rows and a spacer for the rest. 2.53 kB brotli with the virtualizer.",
       "imports": [
         "import { VirtualTable } from \"@lumiose/ui\"; // or \"@lumiose/ui/virtualizer\""
       ],

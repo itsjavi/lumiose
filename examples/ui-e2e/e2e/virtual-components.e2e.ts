@@ -169,6 +169,41 @@ test("the grid keeps the focused cell rendered while the window scrolls away", a
   expect(await entries(page).locator("li").count()).toBeLessThan(300);
 });
 
+for (const kind of ["list", "grid", "table"]) {
+  test(`the ${kind} recovers focus when a keyed row moves or leaves`, async ({ page }) => {
+    await ready(
+      page,
+      kind === "grid" ? "/virtualizer/components/cells" : "/virtualizer/components",
+    );
+    const table = kind === "table";
+    const container = table
+      ? releases(page).locator("table")
+      : kind === "grid"
+        ? entries(page)
+        : people(page);
+    const controls = container.locator(table ? "td[tabindex]" : "button");
+    const second = controls.nth(1);
+    const label = await second.textContent();
+    await second.press("r");
+    await expect(controls.first()).toHaveText(label!);
+    await expect(controls.first()).toBeFocused();
+    for (const key of ["Delete", "f"]) {
+      await second.press(key);
+      await expect(container).toBeFocused();
+    }
+    const focused = await second.textContent();
+    await second.press("End");
+    const last = table ? "r2000" : kind === "grid" ? "#1200" : "Person 1000";
+    if (table) {
+      await expect(container.locator(`[data-id="${last}"]`)).toBeInViewport();
+      await expect(container).toBeFocused();
+    } else {
+      await expect(controls.last()).toHaveText(last);
+      await expect(container.locator(":focus")).toHaveText(focused!);
+    }
+  });
+}
+
 test("the table keeps its row count and each row's index as its scroller scrolls", async ({
   page,
 }) => {

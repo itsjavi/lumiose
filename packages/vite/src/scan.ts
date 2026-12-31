@@ -18,7 +18,7 @@ import { join } from "node:path";
 import { compile, type IslandMeta } from "@lumiose/compiler";
 import { isCSSRequest, normalizePath } from "vite";
 import type { Content } from "./content.ts";
-import type { Packages } from "./packages.ts";
+import { linkedOutputDirs, type Packages } from "./packages.ts";
 import { moduleLinks, type ModuleLinks } from "./reachable.ts";
 
 /** Files that make a directory a project of its own. */
@@ -64,8 +64,8 @@ export function scanProject(
   const installed = new Set(packages.installed());
   const files: { file: string; package?: string }[] = [
     ...sourceFiles(root, "project").map((file) => ({ file })),
-    // A linked package's nested projects (a showcase app, examples) and build output are not part
-    // of its sources; an installed package is all published files, `dist/` included.
+    // A linked package excludes nested projects and undeclared build output. An installed
+    // package includes all published files.
     ...packages.lumiose().flatMap((p) =>
       sourceFiles(p.dir, installed.has(p) ? "installed" : "linked").map((file) => ({
         file,
@@ -156,6 +156,7 @@ export function clientScriptImports(code: string): string[] {
  */
 function sourceFiles(root: string, kind: "project" | "linked" | "installed"): string[] {
   const skipped = kind === "installed" ? INSTALLED_SKIPPED_DIRECTORIES : SKIPPED_DIRECTORIES;
+  const outputs = kind === "linked" ? linkedOutputDirs(root) : undefined;
   const files: string[] = [];
   const visit = (directory: string): void => {
     let entries;
@@ -168,7 +169,9 @@ function sourceFiles(root: string, kind: "project" | "linked" | "installed"): st
     for (const entry of entries) {
       const path = join(directory, entry.name);
       if (entry.isDirectory()) {
-        if (!entry.name.startsWith(".") && !skipped.has(entry.name)) visit(path);
+        if (entry.name.startsWith(".")) continue;
+        if (!skipped.has(entry.name) || (directory === root && outputs?.has(entry.name)))
+          visit(path);
       } else if (entry.isFile()) {
         files.push(normalizePath(path));
       }

@@ -1165,6 +1165,45 @@ export default function Home() { return <main>{badge()}</main>; }
     }
   });
 
+  it("builds client scripts from a linked package's exported dist through a workspace wrapper (TASK-688)", async () => {
+    const ui = project({
+      "package.json": JSON.stringify({
+        name: "test-ui",
+        type: "module",
+        peerDependencies: { lumiose: "*" },
+        exports: { ".": { types: "./build/index.d.ts", default: "./dist/Menu.stsx" } },
+      }),
+      "dist/keys.ts": 'export const key = "Enter";',
+      "dist/x-menu.element.ts": element("x-menu"),
+      "dist/Menu.stsx": component("Menu", "x-menu"),
+      // A stale build and a nested project must stay out of the scan.
+      "build/Broken.stsx": "export const broken = <",
+      "dist/demo/package.json": "{}",
+      "dist/demo/Broken.stsx": "export const broken = <",
+    });
+    const kit = project({
+      "package.json": JSON.stringify({
+        name: "test-kit",
+        type: "module",
+        exports: "./index.ts",
+        dependencies: { lumiose: "*", "test-ui": "link:../ui" },
+      }),
+      "index.ts": 'export { Menu } from "test-ui";',
+    });
+    symlinkSync(ui, join(kit, "node_modules/test-ui"), "junction");
+    const root = project({
+      "package.json": JSON.stringify({ name: "app", dependencies: { "test-kit": "workspace:*" } }),
+      "src/routes/page.stsx": `import { Menu } from "test-kit";
+export default function Home() { return <Menu>Open</Menu>; }
+`,
+    });
+    symlinkSync(kit, join(root, "node_modules/test-kit"), "junction");
+    await build({ root, ...quiet() });
+    const scripts = moduleScripts(read(root, "index.html"));
+    expect(scripts).toHaveLength(1);
+    expect(read(root, scripts[0]!)).toContain("x-menu");
+  });
+
   it("loads the client scripts of server-rendered components on the pages that render them (TASK-354)", async () => {
     const root = project({
       "package.json": `{ "name": "fixture", "type": "module", "sideEffects": false }`,

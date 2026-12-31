@@ -238,6 +238,30 @@ function hasEnvironmentCondition(value: unknown): boolean {
   );
 }
 
+/** A linked package can publish its sources under dist/ or build/ (TASK-688). Only opt
+ * those directories into the scan when a runtime entry points there, not for declarations
+ * or publishConfig, which need not describe the linked checkout. */
+export function linkedOutputDirs(dir: string): Set<string> {
+  const manifest = readManifest(dir);
+  const dirs = new Set<string>();
+  const visit = (target: unknown): void => {
+    if (typeof target === "string") {
+      const match = /^(?:\.\/)?(dist|build)\//.exec(target);
+      if (match && !/\.d\.[cm]?ts$/.test(target)) dirs.add(match[1]!);
+    } else if (target && typeof target === "object") {
+      for (const [condition, entry] of Object.entries(target)) {
+        if (condition !== "types") visit(entry);
+      }
+    }
+  };
+  if (manifest?.exports !== undefined) visit(manifest.exports);
+  else {
+    visit(manifest?.module);
+    visit(manifest?.main);
+  }
+  return dirs;
+}
+
 function dependencyNames(manifest: PackageJson): string[] {
   return DEPENDENCY_FIELDS.flatMap((field) => Object.keys(manifest[field] ?? {}));
 }
