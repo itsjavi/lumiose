@@ -42,7 +42,9 @@ export function Typed() {
         <Combobox.List side="bottom" />
       </Combobox.Root>
       <Combobox.Root multiple onValueChange={(next: string[]) => tags.set(next)} />
-      <Combobox.Root limit={5} />
+      <Combobox.Root limit={5} itemToStringLabel={(value) => value.toUpperCase()} />
+      {/* @ts-expect-error: Combobox.Root uses itemToStringLabel */}
+      <Combobox.Root getItemLabel={String} />
       {/* @ts-expect-error: limit is a number */}
       <Combobox.Root limit="5" />
       {/* @ts-expect-error: a single combobox binds a string signal */}

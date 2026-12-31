@@ -33,13 +33,13 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | ------------------ | ------------------------------------------------------------------------------------------------------------ |
 | `Root`             | `<lu-steps>`, managing step state (`0..count`), `data-orientation`, `data-linear`, and `data-complete`.      |
 | `List`             | `<ol role="list" data-list>` preserving ordered-list semantics across browsers (never `role="tablist"`).     |
-| `Item`             | `<li data-item data-index="…">` carrying `data-state="complete" \| "current" \| "incomplete"`.               |
+| `Item`             | `<li data-item data-index="…">` with `data-complete`, `data-current`, or `data-incomplete`.                  |
 | `Trigger`          | `<button type="button" data-trigger>` with `aria-current="step"` and visually-hidden `"Completed"` status.   |
 | `Link`             | `<a data-link>` for multi-page routed steppers; navigates with zero JS and carries `aria-current="step"`.    |
 | `Indicator`        | `<span data-indicator aria-hidden="true">` showing the 1-based step number or `--lu-icon-check` when empty.  |
 | `Title`            | `<span data-title>` for the step's primary label.                                                            |
 | `Description`      | `<span data-description>` for a secondary step subtitle.                                                     |
-| `Separator`        | `<span data-separator aria-hidden="true">` connector line reflecting `data-state` and `data-complete`.       |
+| `Separator`        | `<span data-separator aria-hidden="true">` connector line reflecting its item’s state.                       |
 | `Content`          | `<div data-content>` visible when `step === index`, `hidden` otherwise (sibling of `List` or inside `Item`). |
 | `CompletedContent` | `<div data-completed-content>` visible when all steps are finished (`step === count`), `hidden` otherwise.   |
 | `PrevTrigger`      | `<button type="button" data-prev>` stepping back, disabled at step `0`, localized `"Previous"` when empty.   |
@@ -197,8 +197,8 @@ export function VerticalDeploymentSteps() {
 **With your own CSS**, style `<lu-steps>` through its state attributes and part hooks:
 
 - `[data-orientation="horizontal" | "vertical"]`, `[data-linear]`, `[data-complete]`
-- `[data-state="complete" | "current" | "incomplete"]`, `[data-complete]`, `[data-current]`,
-  `[data-incomplete]` on `Item`, `Trigger`, `Link`, `Indicator`, and `Separator`
+- Exactly one of `[data-complete]`, `[data-current]`, and `[data-incomplete]` on `Item`, `Trigger`,
+  `Link`, `Indicator`, `Separator`, and `Content`
 - `[data-list]`, `[data-item]`, `[data-trigger]`, `[data-link]`, `[data-indicator]`,
   `[data-title]`, `[data-description]`, `[data-separator]`, `[data-content]`,
   `[data-completed-content]`, `[data-prev]`, `[data-next]`

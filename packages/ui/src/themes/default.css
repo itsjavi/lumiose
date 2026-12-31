@@ -3112,11 +3112,11 @@
     background: var(--lu-muted);
   }
   :is(table.lu-table, .lu-table > :where(table))
-    :where(tbody tr:is([data-state="selected"], [aria-selected="true"])) {
+    :where(tbody tr:is([data-selected], [aria-selected="true"])) {
     background: var(--lu-secondary);
   }
   :is(table.lu-table, .lu-table > :where(table))
-    :where(tbody tr:is([data-state="selected"], [aria-selected="true"]) > :is(th, td):first-child) {
+    :where(tbody tr:is([data-selected], [aria-selected="true"]) > :is(th, td):first-child) {
     border-inline-start: 3px solid var(--lu-primary);
   }
   :is(table.lu-table, .lu-table > :where(table)) :where(tbody th, tbody td) {
@@ -3204,9 +3204,7 @@
       outline-color: CanvasText;
     }
     :is(table.lu-table, .lu-table > :where(table))
-      :where(
-        tbody tr:is([data-state="selected"], [aria-selected="true"]) > :is(th, td):first-child
-      ) {
+      :where(tbody tr:is([data-selected], [aria-selected="true"]) > :is(th, td):first-child) {
       border-inline-start-color: Highlight;
     }
     .lu-skeleton {
@@ -5031,7 +5029,7 @@
     background: currentColor;
     mask: var(--lu-icon-pencil) center / contain no-repeat;
   }
-  .lu-editable :where([data-preview][data-placeholder-shown]) {
+  .lu-editable :where([data-preview][data-placeholder]) {
     color: var(--lu-muted-foreground);
   }
   .lu-editable :where([data-preview]:focus-visible) {

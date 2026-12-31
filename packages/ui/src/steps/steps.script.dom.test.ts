@@ -94,12 +94,14 @@ describe("Steps client script", () => {
     expect(host.step).toBe(2);
     expect(changes).toEqual([2]);
     expect(completedCount).toBe(0);
-    expect(triggers[0]!.getAttribute("data-state")).toBe("complete");
+    expect(host.querySelector("[data-state]")).toBeNull();
+    expect(triggers[0]!.hasAttribute("data-complete")).toBe(true);
+    expect(triggers[0]!.hasAttribute("data-current")).toBe(false);
     expect(triggers[0]!.querySelector("[data-sr-status]")!.textContent).toBe(", Completed");
     expect(triggers[0]!.querySelector<HTMLElement>("[data-sr-status]")!.hidden).toBe(false);
     // User children inside Trigger are never clobbered.
     expect(triggers[0]!.querySelector("[data-title]")!.textContent).toBe("Account");
-    expect(triggers[1]!.getAttribute("data-state")).toBe("complete");
+    expect(triggers[1]!.hasAttribute("data-complete")).toBe(true);
     expect(triggers[2]!.getAttribute("aria-current")).toBe("step");
     expect(contents[2]!.hidden).toBe(false);
     expect(prev.disabled).toBe(false);
@@ -301,7 +303,7 @@ describe("Steps client script", () => {
     host.list!.append(li);
     await Promise.resolve();
     expect(host.count).toBe(3);
-    expect(li.getAttribute("data-state")).toBe("incomplete");
+    expect(li.hasAttribute("data-incomplete")).toBe(true);
     expect(li.querySelector("[data-indicator]")!.getAttribute("data-step")).toBe("3");
   });
 });

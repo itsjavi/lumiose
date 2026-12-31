@@ -8,7 +8,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   EditableElement,
-  type EditableEditChangeDetail,
+  type EditableEditingChangeDetail,
   type EditableValueEventDetail,
 } from "./editable.script.ts";
 
@@ -40,12 +40,15 @@ describe("Editable client script", () => {
       </lu-editable>
     `);
 
+    const obsolete = vi.fn();
+    host.addEventListener("editchange", obsolete);
+    host.addEventListener("valuecommit", obsolete);
     const editEvents: boolean[] = [];
     const commits: string[] = [];
-    host.addEventListener("editchange", (e) => {
-      editEvents.push((e as CustomEvent<EditableEditChangeDetail>).detail.editing);
+    host.addEventListener("editingchange", (e) => {
+      editEvents.push((e as CustomEvent<EditableEditingChangeDetail>).detail.editing);
     });
-    host.addEventListener("valuecommit", (e) => {
+    host.addEventListener("valuecommitted", (e) => {
       commits.push((e as CustomEvent<EditableValueEventDetail>).detail.value);
     });
 
@@ -64,11 +67,12 @@ describe("Editable client script", () => {
     expect(host.editing).toBe(false);
     expect(host.hasAttribute("data-editing")).toBe(false);
     expect(host.preview!.textContent).toBe("Updated title");
-    expect(host.preview!.hasAttribute("data-placeholder-shown")).toBe(false);
+    expect(host.preview!.hasAttribute("data-placeholder")).toBe(false);
     // With an EditTrigger rendered, focus returns to it: it is the field's one tab stop.
     expect(document.activeElement).toBe(host.editTrigger);
     expect(commits).toEqual(["Updated title"]);
     expect(editEvents).toEqual([true, false]);
+    expect(obsolete).not.toHaveBeenCalled();
   });
 
   it("supports activationMode='dblclick', 'focus', and 'none', while keyboard Enter/Space always works unless 'none'", async () => {
@@ -151,7 +155,7 @@ describe("Editable client script", () => {
     `);
     host.edit();
     const commits: string[] = [];
-    host.addEventListener("valuecommit", (e) => {
+    host.addEventListener("valuecommitted", (e) => {
       commits.push((e as CustomEvent<EditableValueEventDetail>).detail.value);
     });
 
@@ -242,7 +246,7 @@ describe("Editable client script", () => {
 
     const commits: string[] = [];
     const reverts: string[] = [];
-    host.addEventListener("valuecommit", (e) => {
+    host.addEventListener("valuecommitted", (e) => {
       commits.push((e as CustomEvent<EditableValueEventDetail>).detail.value);
     });
     host.addEventListener("valuerevert", (e) => {
@@ -288,7 +292,7 @@ describe("Editable client script", () => {
     `);
 
     const commits: string[] = [];
-    host.addEventListener("valuecommit", (e) => {
+    host.addEventListener("valuecommitted", (e) => {
       commits.push((e as CustomEvent<EditableValueEventDetail>).detail.value);
     });
 

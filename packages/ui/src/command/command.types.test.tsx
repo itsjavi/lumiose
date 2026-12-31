@@ -9,17 +9,19 @@ export function Typed() {
   const open = signal(false);
   return (
     <>
-      <Command.Root bind:value={query} bind:open={open} filter={filter} loop={false}>
+      <Command.Root bind:value={query} bind:open={open} filter={filter} loopFocus={false}>
         <Command.Trigger>Actions</Command.Trigger>
         <Command.Popup side="bottom" align="start" sideOffset={4}>
           <Command.Input placeholder="Search…" />
           <Command.List>
             <Command.Group>
               <Command.GroupLabel>General</Command.GroupLabel>
-              <Command.Item value="new" keywords={["create"]} closeOnSelect={false}>
+              <Command.Item value="new" keywords={["create"]} closeOnClick={false}>
                 New<Command.Shortcut>⌘N</Command.Shortcut>
               </Command.Item>
-              <Command.LinkItem href="/docs">Docs</Command.LinkItem>
+              <Command.LinkItem href="/docs" closeOnClick={false}>
+                Docs
+              </Command.LinkItem>
             </Command.Group>
             <Command.Separator />
             <Command.Status>2 items</Command.Status>
@@ -27,6 +29,12 @@ export function Typed() {
           <Command.Empty>No results.</Command.Empty>
         </Command.Popup>
       </Command.Root>
+      {/* @ts-expect-error: Command.Root uses loopFocus */}
+      <Command.Root loop={false} />
+      {/* @ts-expect-error: Command.Item uses closeOnClick */}
+      <Command.Item value="stay" closeOnSelect={false} />
+      {/* @ts-expect-error: Command.LinkItem uses closeOnClick */}
+      <Command.LinkItem href="/docs" closeOnSelect={false} />
       {/* @ts-expect-error: Command.Item requires value */}
       <Command.Item>Missing value</Command.Item>
       {/* @ts-expect-error: bind:value takes a string signal */}

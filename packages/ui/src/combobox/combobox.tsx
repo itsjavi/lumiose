@@ -129,7 +129,7 @@ export interface ComboboxRootProps<Multiple extends boolean | undefined = false>
    * Resolves a selected value's display label when its option is not currently mounted (for
    * example, when scrolled out of a `VirtualList` or `VirtualGrid`).
    */
-  getItemLabel?: (value: string) => string | undefined;
+  itemToStringLabel?: (value: string) => string | undefined;
   /** The other parts: `Label`, `Input`, the buttons, `Chips`, and the `List` or `Popup`. */
   children?: JSX.Element;
 }
@@ -221,7 +221,7 @@ function Root<Multiple extends boolean | undefined = false>({
   disabled,
   filter,
   limit,
-  getItemLabel,
+  itemToStringLabel,
   children,
   ...rest
 }: ComboboxRootProps<Multiple>) {
@@ -269,7 +269,7 @@ function Root<Multiple extends boolean | undefined = false>({
   });
   effect(() => {
     const element = host();
-    if (element?.isConnected) element.getItemLabel = getItemLabel;
+    if (element?.isConnected) element.itemToStringLabel = itemToStringLabel;
   });
   // A form reset puts the selection back without a `change`: it is reported (TASK-435).
   onFormReset(

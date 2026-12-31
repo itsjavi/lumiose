@@ -1,5 +1,5 @@
 // Server HTML of Steps (TASK-650): semantic `<ol role="list">` (never `role="tablist"`),
-// auto-derived `count` and step `index` in render order, `data-state` and boolean state attributes
+// auto-derived `count` and step `index` in render order, boolean state attributes
 // mirrored across parts, `aria-current="step"`, visually-hidden localized Completed status,
 // `linear` mode disabling future triggers/links, nested vs sibling `Steps.Content`,
 // `Steps.CompletedContent`, `Steps.Indicator` empty vs custom children, `Steps.PrevTrigger` /
@@ -82,12 +82,13 @@ describe("Steps on the server", () => {
     expect(html).not.toContain('role="tablist"');
     expect(html).not.toContain('role="tab"');
 
+    expect(html).not.toContain("data-state");
     const item0 = attrs(html, "li", (a) => a["data-index"] === "0");
     const item1 = attrs(html, "li", (a) => a["data-index"] === "1");
     const item2 = attrs(html, "li", (a) => a["data-index"] === "2");
-    expect(item0).toMatchObject({ "data-state": "complete", "data-complete": "" });
-    expect(item1).toMatchObject({ "data-state": "current", "data-current": "" });
-    expect(item2).toMatchObject({ "data-state": "incomplete", "data-incomplete": "" });
+    expect(item0).toMatchObject({ "data-complete": "" });
+    expect(item1).toMatchObject({ "data-current": "" });
+    expect(item2).toMatchObject({ "data-incomplete": "" });
 
     const trigger0 = attrs(html, "button", (a) => "data-trigger" in a && "data-complete" in a);
     const trigger1 = attrs(html, "button", (a) => "data-trigger" in a && "data-current" in a);

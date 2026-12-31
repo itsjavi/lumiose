@@ -125,17 +125,25 @@ describe("Command (SSR)", () => {
     expect(labelled).not.toContain("aria-labelledby=");
   });
 
-  it("supports filter modes and loop=false", async () => {
+  it("supports filter modes and loopFocus=false", async () => {
     const html = await renderToString(() => (
-      <Command.Root filter="none" loop={false} disabled>
+      <Command.Root filter="none" loopFocus={false} disabled>
         <Command.Input aria-label="Search" />
         <Command.List>
-          <Command.Item value="one">One</Command.Item>
+          <Command.Item value="one" closeOnClick={false}>
+            One
+          </Command.Item>
+          <Command.LinkItem href="/two" closeOnClick={false}>
+            Two
+          </Command.LinkItem>
         </Command.List>
       </Command.Root>
     ));
     expect(html).toContain('filter="none"');
-    expect(html).toContain('loop="false"');
+    expect(html).toContain('data-loop-focus="false"');
+    expect(html).not.toContain(" loop=");
+    expect(html.match(/data-close-on-click="false"/g)).toHaveLength(2);
+    expect(html).not.toContain("data-close-on-select");
     expect(html).toContain("disabled");
   });
 

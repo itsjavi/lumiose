@@ -1,5 +1,5 @@
 // Virtualized pickers (TASK-639): Combobox + VirtualList, Command + VirtualGrid (2D arrows),
-// Autocomplete + VirtualList, getItemLabel, active-item pinning, ARIA counts, and WCAG 2.2 AA axe.
+// Autocomplete + VirtualList, itemToStringLabel, active-item pinning, ARIA counts, and WCAG 2.2 AA axe.
 import { expect, test, type Page } from "@playwright/test";
 import { axe, clipped, SCHEMES, TEXT_SPACING } from "./a11y.ts";
 import { composition, entries } from "./composition.ts";

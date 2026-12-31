@@ -468,7 +468,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-kbd-group`           | `<span>`, `<kbd>`                              | A row of key hints (styles direct `<kbd>` children and separators)                                           |
 | `lu-button-group`        | `<div>` around buttons                         | Joined buttons with collapsed borders, focus stacking and `data-orientation="vertical"`                      |
 | `lu-label`               | `<label>`                                      | A standalone control label; dims when disabled (`data-disabled` or a `:disabled` child)                      |
-| `lu-table`               | scroll wrapper `<div>` or `<table>`            | Data table: header, rows, hover, caption, `data-align`, `data-state="selected"`, overflow                    |
+| `lu-table`               | scroll wrapper `<div>` or `<table>`            | Data table: header, rows, hover, caption, `data-align`, `data-selected`, overflow                            |
 | `lu-skeleton`            | `<div aria-hidden="true">`                     | Loading placeholder; `data-shape="circle"`, pulses only when motion is allowed                               |
 | `lu-breadcrumb`          | `Breadcrumb.Root`                              | A wrapping trail of links, current page in full weight, RTL-mirrored chevron separators                      |
 | `lu-pagination`          | `Pagination.Root`                              | A wrapping row of 36px page controls, inverted current page, RTL-mirrored prev/next icons                    |
@@ -850,7 +850,7 @@ export function StandaloneLabel() {
 ### Table
 
 Put `lu-table` on a focusable scroll wrapper around `<table>` (or directly on `<table>`) for header,
-row, caption, footer, hover and selected-row (`data-state="selected"`) styles with horizontal
+row, caption, footer, hover and selected-row (`data-selected`) styles with horizontal
 overflow at narrow viewports. Set `data-align="center"` or `data-align="end"` on cells for logical
 alignment and tabular numbers.
 
@@ -870,7 +870,7 @@ export function InvoiceTable() {
           </tr>
         </thead>
         <tbody>
-          <tr data-state="selected">
+          <tr data-selected>
             <th scope="row">INV-001</th>
             <td>
               <span class="lu-badge">Paid</span>
@@ -3481,22 +3481,22 @@ parts go next to it in a `Popup`, never inside the listbox.
 
 ### Combobox.Root
 
-| Prop            | Type                                     | Default      |                                                                                                                                       |
-| --------------- | ---------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`         | `string`, `string[]` with `multiple`     |              | Selects the option with this value (these values) when it changes. `""` or `[]` selects nothing.                                      |
-| `defaultValue`  | `string`, `string[]` with `multiple`     |              | The selection at first, when `value` is left out.                                                                                     |
-| `onValueChange` | `(value) => void`                        |              | Called after the user chooses, removes or clears a value, with the new value. Typing never calls it.                                  |
-| `bind:value`    | `Signal<string>`, `Signal<string[]>`     |              | Stands in for `value` and `onValueChange`.                                                                                            |
-| `open`          | `boolean`                                |              | Opens or closes the popup when it changes, in the browser. Server HTML always starts closed.                                          |
-| `onOpenChange`  | `(open: boolean) => void`                |              | Called after the popup opens or closes, whatever did it.                                                                              |
-| `bind:open`     | `Signal<boolean>`                        |              | Stands in for `open` and `onOpenChange`.                                                                                              |
-| `multiple`      | `boolean`                                | `false`      | Several values: choosing an option toggles it and the popup stays open. `value` is then an array.                                     |
-| `name`          | `string`                                 |              | The name the value is submitted under (a single combobox submits `name=""` when empty; with `multiple`, each value is its own entry). |
-| `required`      | `boolean`                                | `false`      | The form needs a value: the browser reports an empty combobox at its input on submit, and the input has `aria-required`.              |
-| `disabled`      | `boolean`                                | `false`      | The input and the buttons are disabled. A disabled `<fieldset>` around it does the same.                                              |
-| `filter`        | `"contains" \| "startsWith" \| "none"`   | `"contains"` | How typing filters the options by their label, ignoring case and accents. `"none"` leaves filtering to you (async options).           |
-| `limit`         | `number`                                 |              | Shows at most this many matching options; a narrower query shows the rest.                                                            |
-| `getItemLabel`  | `(value: string) => string \| undefined` |              | Resolves a selected value's label when its option is not mounted (e.g. inside a `VirtualList` or `VirtualGrid`).                      |
+| Prop                | Type                                     | Default      |                                                                                                                                       |
+| ------------------- | ---------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`             | `string`, `string[]` with `multiple`     |              | Selects the option with this value (these values) when it changes. `""` or `[]` selects nothing.                                      |
+| `defaultValue`      | `string`, `string[]` with `multiple`     |              | The selection at first, when `value` is left out.                                                                                     |
+| `onValueChange`     | `(value) => void`                        |              | Called after the user chooses, removes or clears a value, with the new value. Typing never calls it.                                  |
+| `bind:value`        | `Signal<string>`, `Signal<string[]>`     |              | Stands in for `value` and `onValueChange`.                                                                                            |
+| `open`              | `boolean`                                |              | Opens or closes the popup when it changes, in the browser. Server HTML always starts closed.                                          |
+| `onOpenChange`      | `(open: boolean) => void`                |              | Called after the popup opens or closes, whatever did it.                                                                              |
+| `bind:open`         | `Signal<boolean>`                        |              | Stands in for `open` and `onOpenChange`.                                                                                              |
+| `multiple`          | `boolean`                                | `false`      | Several values: choosing an option toggles it and the popup stays open. `value` is then an array.                                     |
+| `name`              | `string`                                 |              | The name the value is submitted under (a single combobox submits `name=""` when empty; with `multiple`, each value is its own entry). |
+| `required`          | `boolean`                                | `false`      | The form needs a value: the browser reports an empty combobox at its input on submit, and the input has `aria-required`.              |
+| `disabled`          | `boolean`                                | `false`      | The input and the buttons are disabled. A disabled `<fieldset>` around it does the same.                                              |
+| `filter`            | `"contains" \| "startsWith" \| "none"`   | `"contains"` | How typing filters the options by their label, ignoring case and accents. `"none"` leaves filtering to you (async options).           |
+| `limit`             | `number`                                 |              | Shows at most this many matching options; a narrower query shows the rest.                                                            |
+| `itemToStringLabel` | `(value: string) => string \| undefined` |              | Resolves a selected value's label when its option is not mounted (e.g. inside a `VirtualList` or `VirtualGrid`).                      |
 
 Without `value`, `onValueChange` or `bind:value` the combobox keeps its own state. `Root` passes
 `class`, `style` and other element props to `<lu-combobox>`.
@@ -3556,8 +3556,8 @@ rendered by the script from the selected options' labels rather than by your com
 server-rendered page needs no island for them. `Label` is a part of its own (Base UI uses
 `Field.Label`). Arrow keys skip disabled options, as in Zag. No `autoHighlight` (see
 [Autocomplete](autocomplete.md) for free-text `autoHighlight` and `inline`), controlled
-`inputValue`, `itemToStringLabel` (use `label` on `Item` or `getItemLabel` for virtualized lists),
-`actionsRef`, or `render` props.
+`inputValue`, `actionsRef`, or `render` props. Use `label` on `Item` for mounted options and
+`itemToStringLabel` for selected values outside the rendered list.
 
 ## Example
 
@@ -3645,7 +3645,7 @@ arrive while the user types; a chosen value keeps its label after its option is 
 
 ### Virtualized list (10,000 items)
 
-Compose `VirtualList` inside `Combobox.List` with `filter="none"` and `getItemLabel` so selected
+Compose `VirtualList` inside `Combobox.List` with `filter="none"` and `itemToStringLabel` so selected
 labels stay intact when scrolled out of view:
 
 ```tsx check
@@ -3671,7 +3671,7 @@ export function VirtualCityPicker() {
         class="lu-combobox"
         bind:value={value}
         filter="none"
-        getItemLabel={(id) => CITY_LABELS.get(id)}
+        itemToStringLabel={(id) => CITY_LABELS.get(id)}
       >
         <Combobox.Label>City (10,000 items)</Combobox.Label>
         <Combobox.Input
@@ -3695,7 +3695,7 @@ export function VirtualCityPicker() {
 
 ### Virtualized grid picker (searchable 2D grid)
 
-Compose `VirtualGrid` inside `Combobox.List` with `filter="none"` and `getItemLabel` for a
+Compose `VirtualGrid` inside `Combobox.List` with `filter="none"` and `itemToStringLabel` for a
 searchable multi-column picker with full grid ARIA (`role="grid"`, `role="gridcell"`, 2D arrow and
 `PageUp`/`PageDown` navigation):
 
@@ -3722,7 +3722,7 @@ export function VirtualTokenGridPicker() {
         class="lu-combobox"
         bind:value={value}
         filter="none"
-        getItemLabel={(id) => TOKEN_LABELS.get(id)}
+        itemToStringLabel={(id) => TOKEN_LABELS.get(id)}
       >
         <Combobox.Label>Token (virtualized grid)</Combobox.Label>
         <Combobox.Input
@@ -3983,7 +3983,7 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `bind:value`                        | `Signal<string>`                             |              | Stands in for `value` and `onValueChange`.                                                                           |
 | `open`, `onOpenChange`, `bind:open` | `boolean`, `(open: boolean) => void`         |              | Control and observe popover open state in `Trigger` + `Popup` mode.                                                  |
 | `filter`                            | `"contains" \| "startsWith" \| "none" \| fn` | `"contains"` | Built-in accent-insensitive matching, `"none"` for external search, or custom `(item, query) => boolean` in islands. |
-| `loop`                              | `boolean`                                    | `true`       | Wraps Arrow navigation from the last item back to the first and vice versa.                                          |
+| `loopFocus`                         | `boolean`                                    | `true`       | Wraps Arrow navigation from the last item back to the first and vice versa.                                          |
 | `disabled`                          | `boolean`                                    | `false`      | Disables filtering, selection, and opening the popover.                                                              |
 | `onSelect`                          | `(value: string) => void`                    |              | Called when any enabled `Item` or `LinkItem` is activated, with its `value`.                                         |
 
@@ -3993,14 +3993,14 @@ Takes `PlacementProps` (`side`, `align`, `sideOffset`, `alignOffset`). Defaults 
 
 ### Command.Item and Command.LinkItem
 
-| Prop            | Type                      | Default |                                                                                              |
-| --------------- | ------------------------- | ------- | -------------------------------------------------------------------------------------------- |
-| `value`         | `string`                  |         | Required on `Item`; optional on `LinkItem` (defaults to `href`). Passed to `onSelect`.       |
-| `label`         | `string`                  |         | Text matched when filtering, if different from the visible text (`Shortcut` is ignored).     |
-| `keywords`      | `readonly string[]`       |         | Additional search terms matched alongside `label` and `value`.                               |
-| `disabled`      | `boolean`                 | `false` | Sets `aria-disabled="true"`; arrows skip it and clicks/Enter do not activate it.             |
-| `closeOnSelect` | `boolean`                 | `true`  | Closes `Command.Popup` on activation in popover mode; modified link clicks always stay open. |
-| `onSelect`      | `(value: string) => void` |         | Called when this item is activated via Enter or click, with its `value`.                     |
+| Prop           | Type                      | Default |                                                                                              |
+| -------------- | ------------------------- | ------- | -------------------------------------------------------------------------------------------- |
+| `value`        | `string`                  |         | Required on `Item`; optional on `LinkItem` (defaults to `href`). Passed to `onSelect`.       |
+| `label`        | `string`                  |         | Text matched when filtering, if different from the visible text (`Shortcut` is ignored).     |
+| `keywords`     | `readonly string[]`       |         | Additional search terms matched alongside `label` and `value`.                               |
+| `disabled`     | `boolean`                 | `false` | Sets `aria-disabled="true"`; arrows skip it and clicks/Enter do not activate it.             |
+| `closeOnClick` | `boolean`                 | `true`  | Closes `Command.Popup` on activation in popover mode; modified link clicks always stay open. |
+| `onSelect`     | `(value: string) => void` |         | Called when this item is activated via Enter or click, with its `value`.                     |
 
 Calling `event.preventDefault()` on an `itemselect` event prevents closing the popover.
 
@@ -4274,7 +4274,7 @@ hidden.
 | Key                   | Does                                                                                                            |
 | --------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Typing                | Filters items by `label`, `value`, and `keywords`, hides empty groups, and highlights the first enabled match.  |
-| Arrow Down / Arrow Up | Moves highlight across enabled visible items (wraps when `loop` is `true`).                                     |
+| Arrow Down / Arrow Up | Moves highlight across enabled visible items (wraps when `loopFocus` is `true`).                                |
 | Home / End            | Moves highlight to the first or last enabled visible item.                                                      |
 | Page Down / Page Up   | With `VirtualList` or `VirtualGrid`, jumps by a page of rows.                                                   |
 | Arrow Left / Right    | With `VirtualGrid` (when input is empty, caret is at the edge, or `Alt` is held), moves between columns.        |
@@ -5228,49 +5228,48 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 </Editable.Root>
 ```
 
-| Part            | Renders                                                                                                                                                                                                     |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Root`          | `<lu-editable>`, carrying `data-editing`, `data-disabled`, `data-readonly`, `data-invalid`, `data-empty`, and a hidden `<span data-hint>` with the localized `"Edit"` that describes a button `Preview`.    |
-| `Label`         | `<label for="…">` wired to `Editable.Input` or `Editable.Textarea`.                                                                                                                                         |
-| `Area`          | `<div data-area>` holding `Editable.Preview` alongside `Editable.Input` or `Editable.Textarea`.                                                                                                             |
-| `Preview`       | `<span data-preview>` showing the value or `placeholder` (with `data-placeholder-shown`). Without an `EditTrigger`, an activatable preview is a `role="button"` tab stop, named by the label and the value. |
-| `Input`         | Native `<input type="text">` shown while editing (and always shown without JavaScript).                                                                                                                     |
-| `Textarea`      | Native `<textarea>` for multiline inline editing (`Enter` adds a newline; `Cmd`/`Ctrl+Enter` commits).                                                                                                      |
-| `Control`       | `<div data-control>` grouping `EditTrigger`, `SubmitTrigger`, and `CancelTrigger`.                                                                                                                          |
-| `EditTrigger`   | `<button type="button">` that enters edit mode, named `"Edit"` (localized) plus the field's label, such as "Edit Document title".                                                                           |
-| `SubmitTrigger` | `<button type="button">` that commits the edit (localized `"Save"` `aria-label` when empty).                                                                                                                |
-| `CancelTrigger` | `<button type="button">` that cancels and reverts the edit (localized `"Cancel"` `aria-label` when empty).                                                                                                  |
+| Part            | Renders                                                                                                                                                                                                  |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Root`          | `<lu-editable>`, carrying `data-editing`, `data-disabled`, `data-readonly`, `data-invalid`, `data-empty`, and a hidden `<span data-hint>` with the localized `"Edit"` that describes a button `Preview`. |
+| `Label`         | `<label for="…">` wired to `Editable.Input` or `Editable.Textarea`.                                                                                                                                      |
+| `Area`          | `<div data-area>` holding `Editable.Preview` alongside `Editable.Input` or `Editable.Textarea`.                                                                                                          |
+| `Preview`       | `<span data-preview>` showing the value or `placeholder` (with `data-placeholder`). Without an `EditTrigger`, an activatable preview is a `role="button"` tab stop, named by the label and the value.    |
+| `Input`         | Native `<input type="text">` shown while editing (and always shown without JavaScript).                                                                                                                  |
+| `Textarea`      | Native `<textarea>` for multiline inline editing (`Enter` adds a newline; `Cmd`/`Ctrl+Enter` commits).                                                                                                   |
+| `Control`       | `<div data-control>` grouping `EditTrigger`, `SubmitTrigger`, and `CancelTrigger`.                                                                                                                       |
+| `EditTrigger`   | `<button type="button">` that enters edit mode, named `"Edit"` (localized) plus the field's label, such as "Edit Document title".                                                                        |
+| `SubmitTrigger` | `<button type="button">` that commits the edit (localized `"Save"` `aria-label` when empty).                                                                                                             |
+| `CancelTrigger` | `<button type="button">` that cancels and reverts the edit (localized `"Cancel"` `aria-label` when empty).                                                                                               |
 
 ## API
 
 ### Editable.Root
 
-| Prop              | Type                                         | Default   |                                                                                                        |
-| ----------------- | -------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------ |
-| `value`           | `string`                                     |           | Sets the text value when it changes. Pair with `onValueChange`.                                        |
-| `defaultValue`    | `string`                                     | `""`      | Initial text value when `value` is left out; a form reset returns to it.                               |
-| `onValueChange`   | `(value: string) => void`                    |           | Called on every edit, revert, or form reset.                                                           |
-| `bind:value`      | `Signal<string>`                             |           | Stands in for `value` and `onValueChange`.                                                             |
-| `editing`         | `boolean`                                    |           | Controls edit mode (`true` = editing, `false` = preview). Pair with `onEditChange`.                    |
-| `defaultEditing`  | `boolean`                                    | `false`   | Whether the field starts in edit mode when `editing` is left out.                                      |
-| `onEditChange`    | `(editing: boolean) => void`                 |           | Called when entering or exiting edit mode (`editchange` DOM event).                                    |
-| `onEditingChange` | `(editing: boolean) => void`                 |           | Alias for `onEditChange`, wired automatically by `bind:editing`.                                       |
-| `bind:editing`    | `Signal<boolean>`                            |           | Stands in for `editing` and `onEditingChange`.                                                         |
-| `onValueCommit`   | `(value: string) => void`                    |           | Called when an edit is committed (`valuecommit` DOM event).                                            |
-| `onValueRevert`   | `(value: string) => void`                    |           | Called when an edit is cancelled (`valuerevert` DOM event).                                            |
-| `activationMode`  | `"click" \| "dblclick" \| "focus" \| "none"` | `"click"` | How `Preview` enters edit mode. `Enter`/`Space` on focused `Preview` always activates unless `"none"`. |
-| `submitMode`      | `"both" \| "enter" \| "blur" \| "none"`      | `"both"`  | How edits commit (`Enter` / `Cmd+Enter` / `Ctrl+Enter`, blur outside, both, or triggers only).         |
-| `selectOnFocus`   | `boolean`                                    | `true`    | Selects the input text when entering edit mode.                                                        |
-| `autoResize`      | `boolean`                                    | `false`   | Sizes `Input` or `Textarea` to fit content (`field-sizing: content` with JS fallback).                 |
-| `placeholder`     | `string`                                     |           | Placeholder text shown in `Preview` (`data-placeholder-shown`) and on the control when empty.          |
-| `maxLength`       | `number`                                     |           | Maximum character length on `Input` or `Textarea`.                                                     |
-| `disabled`        | `boolean`                                    | `false`   | Disables editing and form submission. Inherits from `Field.Root` and `<fieldset disabled>`.            |
-| `readOnly`        | `boolean`                                    | `false`   | Keeps the value readable and submittable without allowing edits.                                       |
-| `required`        | `boolean`                                    | `false`   | Marks `Input` or `Textarea` as required for native form validation.                                    |
-| `name`            | `string`                                     |           | Form field name. Overrides an enclosing `Field.Root`.                                                  |
-| `form`            | `string`                                     |           | Associates the control with a `<form>` by `id`.                                                        |
-| `id`              | `string`                                     |           | `id` for `Input`/`Textarea` and `Editable.Label`'s `for`. Overrides an enclosing `Field.Root`.         |
-| `lang`            | `string`                                     |           | BCP 47 language tag for localized default `"Edit"`, `"Save"`, and `"Cancel"` button labels.            |
+| Prop               | Type                                         | Default   |                                                                                                        |
+| ------------------ | -------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------ |
+| `value`            | `string`                                     |           | Sets the text value when it changes. Pair with `onValueChange`.                                        |
+| `defaultValue`     | `string`                                     | `""`      | Initial text value when `value` is left out; a form reset returns to it.                               |
+| `onValueChange`    | `(value: string) => void`                    |           | Called on every edit, revert, or form reset.                                                           |
+| `bind:value`       | `Signal<string>`                             |           | Stands in for `value` and `onValueChange`.                                                             |
+| `editing`          | `boolean`                                    |           | Controls edit mode (`true` = editing, `false` = preview). Pair with `onEditingChange`.                 |
+| `defaultEditing`   | `boolean`                                    | `false`   | Whether the field starts in edit mode when `editing` is left out.                                      |
+| `onEditingChange`  | `(editing: boolean) => void`                 |           | Called when entering or exiting edit mode (`editingchange` DOM event).                                 |
+| `bind:editing`     | `Signal<boolean>`                            |           | Stands in for `editing` and `onEditingChange`.                                                         |
+| `onValueCommitted` | `(value: string) => void`                    |           | Called when an edit is committed (`valuecommitted` DOM event).                                         |
+| `onValueRevert`    | `(value: string) => void`                    |           | Called when an edit is cancelled (`valuerevert` DOM event).                                            |
+| `activationMode`   | `"click" \| "dblclick" \| "focus" \| "none"` | `"click"` | How `Preview` enters edit mode. `Enter`/`Space` on focused `Preview` always activates unless `"none"`. |
+| `submitMode`       | `"both" \| "enter" \| "blur" \| "none"`      | `"both"`  | How edits commit (`Enter` / `Cmd+Enter` / `Ctrl+Enter`, blur outside, both, or triggers only).         |
+| `selectOnFocus`    | `boolean`                                    | `true`    | Selects the input text when entering edit mode.                                                        |
+| `autoResize`       | `boolean`                                    | `false`   | Sizes `Input` or `Textarea` to fit content (`field-sizing: content` with JS fallback).                 |
+| `placeholder`      | `string`                                     |           | Placeholder text shown in `Preview` (`data-placeholder`) and on the control when empty.                |
+| `maxLength`        | `number`                                     |           | Maximum character length on `Input` or `Textarea`.                                                     |
+| `disabled`         | `boolean`                                    | `false`   | Disables editing and form submission. Inherits from `Field.Root` and `<fieldset disabled>`.            |
+| `readOnly`         | `boolean`                                    | `false`   | Keeps the value readable and submittable without allowing edits.                                       |
+| `required`         | `boolean`                                    | `false`   | Marks `Input` or `Textarea` as required for native form validation.                                    |
+| `name`             | `string`                                     |           | Form field name. Overrides an enclosing `Field.Root`.                                                  |
+| `form`             | `string`                                     |           | Associates the control with a `<form>` by `id`.                                                        |
+| `id`               | `string`                                     |           | `id` for `Input`/`Textarea` and `Editable.Label`'s `for`. Overrides an enclosing `Field.Root`.         |
+| `lang`             | `string`                                     |           | BCP 47 language tag for localized default `"Edit"`, `"Save"`, and `"Cancel"` button labels.            |
 
 ### Editable.Input and Editable.Textarea
 
@@ -5377,7 +5376,7 @@ export function MultilineNotesEditable() {
 
 - `[data-editing]`, `[data-disabled]`, `[data-readonly]`, `[data-invalid]`, `[data-empty]`
 - `[data-label]`, `[data-area]`, `[data-preview]`, `[data-preview][role="button"]` (the preview is
-  the field's button), `[data-placeholder-shown]`, `[data-input]`,
+  the field's button), `[data-placeholder]`, `[data-input]`,
   `[data-control]`, `button[data-action="edit"]`, `button[data-action="submit"]`,
   `button[data-action="cancel"]`
 - `--lu-icon-pencil`, `--lu-icon-check`, and `--lu-icon-x` to override the default theme masks
@@ -10639,13 +10638,13 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | ------------------ | ------------------------------------------------------------------------------------------------------------ |
 | `Root`             | `<lu-steps>`, managing step state (`0..count`), `data-orientation`, `data-linear`, and `data-complete`.      |
 | `List`             | `<ol role="list" data-list>` preserving ordered-list semantics across browsers (never `role="tablist"`).     |
-| `Item`             | `<li data-item data-index="…">` carrying `data-state="complete" \| "current" \| "incomplete"`.               |
+| `Item`             | `<li data-item data-index="…">` with `data-complete`, `data-current`, or `data-incomplete`.                  |
 | `Trigger`          | `<button type="button" data-trigger>` with `aria-current="step"` and visually-hidden `"Completed"` status.   |
 | `Link`             | `<a data-link>` for multi-page routed steppers; navigates with zero JS and carries `aria-current="step"`.    |
 | `Indicator`        | `<span data-indicator aria-hidden="true">` showing the 1-based step number or `--lu-icon-check` when empty.  |
 | `Title`            | `<span data-title>` for the step's primary label.                                                            |
 | `Description`      | `<span data-description>` for a secondary step subtitle.                                                     |
-| `Separator`        | `<span data-separator aria-hidden="true">` connector line reflecting `data-state` and `data-complete`.       |
+| `Separator`        | `<span data-separator aria-hidden="true">` connector line reflecting its item’s state.                       |
 | `Content`          | `<div data-content>` visible when `step === index`, `hidden` otherwise (sibling of `List` or inside `Item`). |
 | `CompletedContent` | `<div data-completed-content>` visible when all steps are finished (`step === count`), `hidden` otherwise.   |
 | `PrevTrigger`      | `<button type="button" data-prev>` stepping back, disabled at step `0`, localized `"Previous"` when empty.   |
@@ -10803,8 +10802,8 @@ export function VerticalDeploymentSteps() {
 **With your own CSS**, style `<lu-steps>` through its state attributes and part hooks:
 
 - `[data-orientation="horizontal" | "vertical"]`, `[data-linear]`, `[data-complete]`
-- `[data-state="complete" | "current" | "incomplete"]`, `[data-complete]`, `[data-current]`,
-  `[data-incomplete]` on `Item`, `Trigger`, `Link`, `Indicator`, and `Separator`
+- Exactly one of `[data-complete]`, `[data-current]`, and `[data-incomplete]` on `Item`, `Trigger`,
+  `Link`, `Indicator`, `Separator`, and `Content`
 - `[data-list]`, `[data-item]`, `[data-trigger]`, `[data-link]`, `[data-indicator]`,
   `[data-title]`, `[data-description]`, `[data-separator]`, `[data-content]`,
   `[data-completed-content]`, `[data-prev]`, `[data-next]`

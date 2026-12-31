@@ -59,7 +59,7 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `bind:value`                        | `Signal<string>`                             |              | Stands in for `value` and `onValueChange`.                                                                           |
 | `open`, `onOpenChange`, `bind:open` | `boolean`, `(open: boolean) => void`         |              | Control and observe popover open state in `Trigger` + `Popup` mode.                                                  |
 | `filter`                            | `"contains" \| "startsWith" \| "none" \| fn` | `"contains"` | Built-in accent-insensitive matching, `"none"` for external search, or custom `(item, query) => boolean` in islands. |
-| `loop`                              | `boolean`                                    | `true`       | Wraps Arrow navigation from the last item back to the first and vice versa.                                          |
+| `loopFocus`                         | `boolean`                                    | `true`       | Wraps Arrow navigation from the last item back to the first and vice versa.                                          |
 | `disabled`                          | `boolean`                                    | `false`      | Disables filtering, selection, and opening the popover.                                                              |
 | `onSelect`                          | `(value: string) => void`                    |              | Called when any enabled `Item` or `LinkItem` is activated, with its `value`.                                         |
 
@@ -69,14 +69,14 @@ Takes `PlacementProps` (`side`, `align`, `sideOffset`, `alignOffset`). Defaults 
 
 ### Command.Item and Command.LinkItem
 
-| Prop            | Type                      | Default |                                                                                              |
-| --------------- | ------------------------- | ------- | -------------------------------------------------------------------------------------------- |
-| `value`         | `string`                  |         | Required on `Item`; optional on `LinkItem` (defaults to `href`). Passed to `onSelect`.       |
-| `label`         | `string`                  |         | Text matched when filtering, if different from the visible text (`Shortcut` is ignored).     |
-| `keywords`      | `readonly string[]`       |         | Additional search terms matched alongside `label` and `value`.                               |
-| `disabled`      | `boolean`                 | `false` | Sets `aria-disabled="true"`; arrows skip it and clicks/Enter do not activate it.             |
-| `closeOnSelect` | `boolean`                 | `true`  | Closes `Command.Popup` on activation in popover mode; modified link clicks always stay open. |
-| `onSelect`      | `(value: string) => void` |         | Called when this item is activated via Enter or click, with its `value`.                     |
+| Prop           | Type                      | Default |                                                                                              |
+| -------------- | ------------------------- | ------- | -------------------------------------------------------------------------------------------- |
+| `value`        | `string`                  |         | Required on `Item`; optional on `LinkItem` (defaults to `href`). Passed to `onSelect`.       |
+| `label`        | `string`                  |         | Text matched when filtering, if different from the visible text (`Shortcut` is ignored).     |
+| `keywords`     | `readonly string[]`       |         | Additional search terms matched alongside `label` and `value`.                               |
+| `disabled`     | `boolean`                 | `false` | Sets `aria-disabled="true"`; arrows skip it and clicks/Enter do not activate it.             |
+| `closeOnClick` | `boolean`                 | `true`  | Closes `Command.Popup` on activation in popover mode; modified link clicks always stay open. |
+| `onSelect`     | `(value: string) => void` |         | Called when this item is activated via Enter or click, with its `value`.                     |
 
 Calling `event.preventDefault()` on an `itemselect` event prevents closing the popover.
 
@@ -350,7 +350,7 @@ hidden.
 | Key                   | Does                                                                                                            |
 | --------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Typing                | Filters items by `label`, `value`, and `keywords`, hides empty groups, and highlights the first enabled match.  |
-| Arrow Down / Arrow Up | Moves highlight across enabled visible items (wraps when `loop` is `true`).                                     |
+| Arrow Down / Arrow Up | Moves highlight across enabled visible items (wraps when `loopFocus` is `true`).                                |
 | Home / End            | Moves highlight to the first or last enabled visible item.                                                      |
 | Page Down / Page Up   | With `VirtualList` or `VirtualGrid`, jumps by a page of rows.                                                   |
 | Arrow Left / Right    | With `VirtualGrid` (when input is empty, caret is at the edge, or `Alt` is held), moves between columns.        |

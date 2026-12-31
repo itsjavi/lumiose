@@ -20,7 +20,7 @@ import { editableLabels } from "../locale/labels.ts";
 import { notInside } from "../not-inside.ts";
 import type {
   EditableActivationMode,
-  EditableEditChangeDetail,
+  EditableEditingChangeDetail,
   EditableElement,
   EditableSubmitMode,
   EditableValueEventDetail,
@@ -29,7 +29,7 @@ import editableScript from "./editable.script.ts?client";
 
 export type {
   EditableActivationMode,
-  EditableEditChangeDetail,
+  EditableEditingChangeDetail,
   EditableElement,
   EditableSubmitMode,
   EditableValueEventDetail,
@@ -42,7 +42,7 @@ declare module "lumiose/jsx-runtime" {
       /**
        * Editable's element, rendered by `Editable.Root`. Properties `value`, `editing`,
        * `activationMode`, `submitMode`, `selectOnFocus`, `autoResize`, `placeholder`; events
-       * `editchange`, `valuecommit`, `valuerevert`; and state attributes `data-editing`,
+       * `editingchange`, `valuecommitted`, `valuerevert`; and state attributes `data-editing`,
        * `data-disabled`, `data-readonly`, `data-invalid`, `data-empty`.
        */
       "lu-editable": JSX.HTMLProps<EditableElement> & {
@@ -70,7 +70,7 @@ type ElementProps = {
 /**
  * `Editable.Root` renders `<lu-editable>` around the editable parts. `bind:value={signal}` stands
  * in for `value` and `onValueChange`; `bind:editing={signal}` stands in for `editing` and
- * `onEditChange`.
+ * `onEditingChange`.
  */
 export interface EditableRootProps extends Without<ElementProps, "children" | "id" | "lang"> {
   /** Sets the text value when it changes. Pair with `onValueChange` (or use `bind:value`). */
@@ -79,16 +79,14 @@ export interface EditableRootProps extends Without<ElementProps, "children" | "i
   defaultValue?: string;
   /** Called with the new value on every edit, revert, or form reset. */
   onValueChange?: (value: string) => void;
-  /** Controls whether the field is in edit mode. Pair with `onEditChange` (or use `bind:editing`). */
+  /** Controls whether the field is in edit mode. Pair with `onEditingChange` (or use `bind:editing`). */
   editing?: boolean;
   /** Whether the field starts in edit mode when `editing` is left out. Default `false`. */
   defaultEditing?: boolean;
-  /** Called whenever edit mode is entered or exited (`editchange` DOM event). */
-  onEditChange?: (editing: boolean) => void;
-  /** Alias for `onEditChange` used by `bind:editing={signal}`. */
+  /** Called whenever edit mode is entered or exited (`editingchange` DOM event). */
   onEditingChange?: (editing: boolean) => void;
-  /** Called with the committed value when editing is submitted (`valuecommit` DOM event). */
-  onValueCommit?: (value: string) => void;
+  /** Called with the committed value when editing is submitted (`valuecommitted` DOM event). */
+  onValueCommitted?: (value: string) => void;
   /** Called with the restored value when editing is cancelled (`valuerevert` DOM event). */
   onValueRevert?: (value: string) => void;
   /**
@@ -102,7 +100,7 @@ export interface EditableRootProps extends Without<ElementProps, "children" | "i
   selectOnFocus?: boolean;
   /** Grows and shrinks `Input`/`Textarea` to fit content (`field-sizing: content` with fallback). */
   autoResize?: boolean;
-  /** Placeholder text shown in `Preview` (with `data-placeholder-shown`) and on the input when empty. */
+  /** Placeholder text shown in `Preview` (with `data-placeholder`) and on the input when empty. */
   placeholder?: string;
   /** Maximum number of characters allowed in `Editable.Input` or `Editable.Textarea`. */
   maxLength?: number;
@@ -132,7 +130,7 @@ export type EditableAreaProps = JSX.IntrinsicElements["div"];
 
 /**
  * A `<span data-preview>` displaying the resting value or `placeholder` (with
- * `data-placeholder-shown`). Without an `EditTrigger`, an activatable preview becomes a
+ * `data-placeholder`). Without an `EditTrigger`, an activatable preview becomes a
  * `role="button"` tab stop named by the label and the value; with one, it leaves the tab order.
  */
 export type EditablePreviewProps = JSX.IntrinsicElements["span"];
@@ -215,9 +213,8 @@ function Root({
   onValueChange,
   editing,
   defaultEditing,
-  onEditChange,
   onEditingChange,
-  onValueCommit,
+  onValueCommitted,
   onValueRevert,
   activationMode,
   submitMode,
@@ -335,18 +332,17 @@ function Root({
         data-readonly={context.readOnly() ? "" : undefined}
         data-invalid={context.invalid() ? "" : undefined}
         data-empty={context.value().length === 0 ? "" : undefined}
-        on:editchange={chained(rest["on:editchange"], (event: Event) => {
-          const detail = (event as CustomEvent<EditableEditChangeDetail>).detail;
+        on:editingchange={chained(rest["on:editingchange"], (event: Event) => {
+          const detail = (event as CustomEvent<EditableEditingChangeDetail>).detail;
           if (!detail) return;
           if (detail.editing === untrack(currentEditing)) return;
           currentEditing.set(detail.editing);
-          onEditChange?.(detail.editing);
           onEditingChange?.(detail.editing);
         })}
-        on:valuecommit={chained(rest["on:valuecommit"], (event: Event) => {
+        on:valuecommitted={chained(rest["on:valuecommitted"], (event: Event) => {
           const detail = (event as CustomEvent<EditableValueEventDetail>).detail;
           if (!detail) return;
-          onValueCommit?.(detail.value);
+          onValueCommitted?.(detail.value);
         })}
         on:valuerevert={chained(rest["on:valuerevert"], (event: Event) => {
           const detail = (event as CustomEvent<EditableValueEventDetail>).detail;
@@ -402,7 +398,7 @@ function Preview({ children, ...rest }: EditablePreviewProps) {
       {...rest}
       id={rest.id ?? `${editable.rootId}-preview`}
       data-preview=""
-      data-placeholder-shown={isEmpty() ? "" : undefined}
+      data-placeholder={isEmpty() ? "" : undefined}
       data-custom-content={children !== undefined ? "" : undefined}
     >
       {children !== undefined ? children : display()}

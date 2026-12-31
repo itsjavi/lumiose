@@ -75,7 +75,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-kbd-group`           | `<span>`, `<kbd>`                              | A row of key hints (styles direct `<kbd>` children and separators)                                           |
 | `lu-button-group`        | `<div>` around buttons                         | Joined buttons with collapsed borders, focus stacking and `data-orientation="vertical"`                      |
 | `lu-label`               | `<label>`                                      | A standalone control label; dims when disabled (`data-disabled` or a `:disabled` child)                      |
-| `lu-table`               | scroll wrapper `<div>` or `<table>`            | Data table: header, rows, hover, caption, `data-align`, `data-state="selected"`, overflow                    |
+| `lu-table`               | scroll wrapper `<div>` or `<table>`            | Data table: header, rows, hover, caption, `data-align`, `data-selected`, overflow                            |
 | `lu-skeleton`            | `<div aria-hidden="true">`                     | Loading placeholder; `data-shape="circle"`, pulses only when motion is allowed                               |
 | `lu-breadcrumb`          | `Breadcrumb.Root`                              | A wrapping trail of links, current page in full weight, RTL-mirrored chevron separators                      |
 | `lu-pagination`          | `Pagination.Root`                              | A wrapping row of 36px page controls, inverted current page, RTL-mirrored prev/next icons                    |
@@ -457,7 +457,7 @@ export function StandaloneLabel() {
 ### Table
 
 Put `lu-table` on a focusable scroll wrapper around `<table>` (or directly on `<table>`) for header,
-row, caption, footer, hover and selected-row (`data-state="selected"`) styles with horizontal
+row, caption, footer, hover and selected-row (`data-selected`) styles with horizontal
 overflow at narrow viewports. Set `data-align="center"` or `data-align="end"` on cells for logical
 alignment and tabular numbers.
 
@@ -477,7 +477,7 @@ export function InvoiceTable() {
           </tr>
         </thead>
         <tbody>
-          <tr data-state="selected">
+          <tr data-selected>
             <th scope="row">INV-001</th>
             <td>
               <span class="lu-badge">Paid</span>

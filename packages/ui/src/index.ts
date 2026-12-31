@@ -434,7 +434,7 @@ export type {
   EditableAreaProps,
   EditableCancelTriggerProps,
   EditableControlProps,
-  EditableEditChangeDetail,
+  EditableEditingChangeDetail,
   EditableEditTriggerProps,
   EditableElement,
   EditableInputProps,

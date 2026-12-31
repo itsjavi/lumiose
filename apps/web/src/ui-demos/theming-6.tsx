@@ -15,7 +15,7 @@ export function InvoiceTable() {
           </tr>
         </thead>
         <tbody>
-          <tr data-state="selected">
+          <tr data-selected>
             <th scope="row">INV-001</th>
             <td>
               <span class="lu-badge">Paid</span>

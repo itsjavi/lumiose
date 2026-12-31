@@ -25,49 +25,48 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 </Editable.Root>
 ```
 
-| Part            | Renders                                                                                                                                                                                                     |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Root`          | `<lu-editable>`, carrying `data-editing`, `data-disabled`, `data-readonly`, `data-invalid`, `data-empty`, and a hidden `<span data-hint>` with the localized `"Edit"` that describes a button `Preview`.    |
-| `Label`         | `<label for="…">` wired to `Editable.Input` or `Editable.Textarea`.                                                                                                                                         |
-| `Area`          | `<div data-area>` holding `Editable.Preview` alongside `Editable.Input` or `Editable.Textarea`.                                                                                                             |
-| `Preview`       | `<span data-preview>` showing the value or `placeholder` (with `data-placeholder-shown`). Without an `EditTrigger`, an activatable preview is a `role="button"` tab stop, named by the label and the value. |
-| `Input`         | Native `<input type="text">` shown while editing (and always shown without JavaScript).                                                                                                                     |
-| `Textarea`      | Native `<textarea>` for multiline inline editing (`Enter` adds a newline; `Cmd`/`Ctrl+Enter` commits).                                                                                                      |
-| `Control`       | `<div data-control>` grouping `EditTrigger`, `SubmitTrigger`, and `CancelTrigger`.                                                                                                                          |
-| `EditTrigger`   | `<button type="button">` that enters edit mode, named `"Edit"` (localized) plus the field's label, such as "Edit Document title".                                                                           |
-| `SubmitTrigger` | `<button type="button">` that commits the edit (localized `"Save"` `aria-label` when empty).                                                                                                                |
-| `CancelTrigger` | `<button type="button">` that cancels and reverts the edit (localized `"Cancel"` `aria-label` when empty).                                                                                                  |
+| Part            | Renders                                                                                                                                                                                                  |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Root`          | `<lu-editable>`, carrying `data-editing`, `data-disabled`, `data-readonly`, `data-invalid`, `data-empty`, and a hidden `<span data-hint>` with the localized `"Edit"` that describes a button `Preview`. |
+| `Label`         | `<label for="…">` wired to `Editable.Input` or `Editable.Textarea`.                                                                                                                                      |
+| `Area`          | `<div data-area>` holding `Editable.Preview` alongside `Editable.Input` or `Editable.Textarea`.                                                                                                          |
+| `Preview`       | `<span data-preview>` showing the value or `placeholder` (with `data-placeholder`). Without an `EditTrigger`, an activatable preview is a `role="button"` tab stop, named by the label and the value.    |
+| `Input`         | Native `<input type="text">` shown while editing (and always shown without JavaScript).                                                                                                                  |
+| `Textarea`      | Native `<textarea>` for multiline inline editing (`Enter` adds a newline; `Cmd`/`Ctrl+Enter` commits).                                                                                                   |
+| `Control`       | `<div data-control>` grouping `EditTrigger`, `SubmitTrigger`, and `CancelTrigger`.                                                                                                                       |
+| `EditTrigger`   | `<button type="button">` that enters edit mode, named `"Edit"` (localized) plus the field's label, such as "Edit Document title".                                                                        |
+| `SubmitTrigger` | `<button type="button">` that commits the edit (localized `"Save"` `aria-label` when empty).                                                                                                             |
+| `CancelTrigger` | `<button type="button">` that cancels and reverts the edit (localized `"Cancel"` `aria-label` when empty).                                                                                               |
 
 ## API
 
 ### Editable.Root
 
-| Prop              | Type                                         | Default   |                                                                                                        |
-| ----------------- | -------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------ |
-| `value`           | `string`                                     |           | Sets the text value when it changes. Pair with `onValueChange`.                                        |
-| `defaultValue`    | `string`                                     | `""`      | Initial text value when `value` is left out; a form reset returns to it.                               |
-| `onValueChange`   | `(value: string) => void`                    |           | Called on every edit, revert, or form reset.                                                           |
-| `bind:value`      | `Signal<string>`                             |           | Stands in for `value` and `onValueChange`.                                                             |
-| `editing`         | `boolean`                                    |           | Controls edit mode (`true` = editing, `false` = preview). Pair with `onEditChange`.                    |
-| `defaultEditing`  | `boolean`                                    | `false`   | Whether the field starts in edit mode when `editing` is left out.                                      |
-| `onEditChange`    | `(editing: boolean) => void`                 |           | Called when entering or exiting edit mode (`editchange` DOM event).                                    |
-| `onEditingChange` | `(editing: boolean) => void`                 |           | Alias for `onEditChange`, wired automatically by `bind:editing`.                                       |
-| `bind:editing`    | `Signal<boolean>`                            |           | Stands in for `editing` and `onEditingChange`.                                                         |
-| `onValueCommit`   | `(value: string) => void`                    |           | Called when an edit is committed (`valuecommit` DOM event).                                            |
-| `onValueRevert`   | `(value: string) => void`                    |           | Called when an edit is cancelled (`valuerevert` DOM event).                                            |
-| `activationMode`  | `"click" \| "dblclick" \| "focus" \| "none"` | `"click"` | How `Preview` enters edit mode. `Enter`/`Space` on focused `Preview` always activates unless `"none"`. |
-| `submitMode`      | `"both" \| "enter" \| "blur" \| "none"`      | `"both"`  | How edits commit (`Enter` / `Cmd+Enter` / `Ctrl+Enter`, blur outside, both, or triggers only).         |
-| `selectOnFocus`   | `boolean`                                    | `true`    | Selects the input text when entering edit mode.                                                        |
-| `autoResize`      | `boolean`                                    | `false`   | Sizes `Input` or `Textarea` to fit content (`field-sizing: content` with JS fallback).                 |
-| `placeholder`     | `string`                                     |           | Placeholder text shown in `Preview` (`data-placeholder-shown`) and on the control when empty.          |
-| `maxLength`       | `number`                                     |           | Maximum character length on `Input` or `Textarea`.                                                     |
-| `disabled`        | `boolean`                                    | `false`   | Disables editing and form submission. Inherits from `Field.Root` and `<fieldset disabled>`.            |
-| `readOnly`        | `boolean`                                    | `false`   | Keeps the value readable and submittable without allowing edits.                                       |
-| `required`        | `boolean`                                    | `false`   | Marks `Input` or `Textarea` as required for native form validation.                                    |
-| `name`            | `string`                                     |           | Form field name. Overrides an enclosing `Field.Root`.                                                  |
-| `form`            | `string`                                     |           | Associates the control with a `<form>` by `id`.                                                        |
-| `id`              | `string`                                     |           | `id` for `Input`/`Textarea` and `Editable.Label`'s `for`. Overrides an enclosing `Field.Root`.         |
-| `lang`            | `string`                                     |           | BCP 47 language tag for localized default `"Edit"`, `"Save"`, and `"Cancel"` button labels.            |
+| Prop               | Type                                         | Default   |                                                                                                        |
+| ------------------ | -------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------ |
+| `value`            | `string`                                     |           | Sets the text value when it changes. Pair with `onValueChange`.                                        |
+| `defaultValue`     | `string`                                     | `""`      | Initial text value when `value` is left out; a form reset returns to it.                               |
+| `onValueChange`    | `(value: string) => void`                    |           | Called on every edit, revert, or form reset.                                                           |
+| `bind:value`       | `Signal<string>`                             |           | Stands in for `value` and `onValueChange`.                                                             |
+| `editing`          | `boolean`                                    |           | Controls edit mode (`true` = editing, `false` = preview). Pair with `onEditingChange`.                 |
+| `defaultEditing`   | `boolean`                                    | `false`   | Whether the field starts in edit mode when `editing` is left out.                                      |
+| `onEditingChange`  | `(editing: boolean) => void`                 |           | Called when entering or exiting edit mode (`editingchange` DOM event).                                 |
+| `bind:editing`     | `Signal<boolean>`                            |           | Stands in for `editing` and `onEditingChange`.                                                         |
+| `onValueCommitted` | `(value: string) => void`                    |           | Called when an edit is committed (`valuecommitted` DOM event).                                         |
+| `onValueRevert`    | `(value: string) => void`                    |           | Called when an edit is cancelled (`valuerevert` DOM event).                                            |
+| `activationMode`   | `"click" \| "dblclick" \| "focus" \| "none"` | `"click"` | How `Preview` enters edit mode. `Enter`/`Space` on focused `Preview` always activates unless `"none"`. |
+| `submitMode`       | `"both" \| "enter" \| "blur" \| "none"`      | `"both"`  | How edits commit (`Enter` / `Cmd+Enter` / `Ctrl+Enter`, blur outside, both, or triggers only).         |
+| `selectOnFocus`    | `boolean`                                    | `true`    | Selects the input text when entering edit mode.                                                        |
+| `autoResize`       | `boolean`                                    | `false`   | Sizes `Input` or `Textarea` to fit content (`field-sizing: content` with JS fallback).                 |
+| `placeholder`      | `string`                                     |           | Placeholder text shown in `Preview` (`data-placeholder`) and on the control when empty.                |
+| `maxLength`        | `number`                                     |           | Maximum character length on `Input` or `Textarea`.                                                     |
+| `disabled`         | `boolean`                                    | `false`   | Disables editing and form submission. Inherits from `Field.Root` and `<fieldset disabled>`.            |
+| `readOnly`         | `boolean`                                    | `false`   | Keeps the value readable and submittable without allowing edits.                                       |
+| `required`         | `boolean`                                    | `false`   | Marks `Input` or `Textarea` as required for native form validation.                                    |
+| `name`             | `string`                                     |           | Form field name. Overrides an enclosing `Field.Root`.                                                  |
+| `form`             | `string`                                     |           | Associates the control with a `<form>` by `id`.                                                        |
+| `id`               | `string`                                     |           | `id` for `Input`/`Textarea` and `Editable.Label`'s `for`. Overrides an enclosing `Field.Root`.         |
+| `lang`             | `string`                                     |           | BCP 47 language tag for localized default `"Edit"`, `"Save"`, and `"Cancel"` button labels.            |
 
 ### Editable.Input and Editable.Textarea
 
@@ -174,7 +173,7 @@ export function MultilineNotesEditable() {
 
 - `[data-editing]`, `[data-disabled]`, `[data-readonly]`, `[data-invalid]`, `[data-empty]`
 - `[data-label]`, `[data-area]`, `[data-preview]`, `[data-preview][role="button"]` (the preview is
-  the field's button), `[data-placeholder-shown]`, `[data-input]`,
+  the field's button), `[data-placeholder]`, `[data-input]`,
   `[data-control]`, `button[data-action="edit"]`, `button[data-action="submit"]`,
   `button[data-action="cancel"]`
 - `--lu-icon-pencil`, `--lu-icon-check`, and `--lu-icon-x` to override the default theme masks

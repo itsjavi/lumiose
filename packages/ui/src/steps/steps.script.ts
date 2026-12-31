@@ -1,8 +1,8 @@
 // Steps' client script (decision-62, decision-63, decision-92, TASK-650): upgrades `<lu-steps>`
 // to manage horizontal and vertical multi-step workflows (interactive client wizards, routed
 // multi-page links, and progress-only trackers). Auto-derives step `count` from `[data-item]`
-// elements when `count` is omitted, mirrors `data-state` (`complete` | `current` | `incomplete`)
-// and boolean state attributes across item parts, toggles `hidden` on sibling or nested
+// elements when `count` is omitted, mirrors boolean state attributes
+// across item parts, toggles `hidden` on sibling or nested
 // `[data-content]` panels and `[data-completed-content]`, enforces `linear` mode, manages
 // `aria-current="step"` and localized visually-hidden `"Completed"` status text without
 // clobbering user children, and adds orientation- and RTL-aware arrow/Home/End keyboard
@@ -69,7 +69,6 @@ function hasAccessibleText(node: Node): boolean {
 }
 
 function applyStateAttrs(el: Element, state: StepsItemState): void {
-  el.setAttribute("data-state", state);
   el.toggleAttribute("data-complete", state === "complete");
   el.toggleAttribute("data-current", state === "current");
   el.toggleAttribute("data-incomplete", state === "incomplete");

@@ -54,7 +54,7 @@ describe("Editable on the server", () => {
     expect(preview).toMatchObject({ "data-preview": "", id: `${root.id}-preview` });
     expect(preview).not.toHaveProperty("tabindex");
     expect(preview).not.toHaveProperty("role");
-    expect(preview).not.toHaveProperty("data-placeholder-shown");
+    expect(preview).not.toHaveProperty("data-placeholder");
     expect(attrs(html, "span", (a) => "data-hint" in a)).toMatchObject({
       hidden: "",
       id: `${root.id}-hint`,
@@ -75,7 +75,7 @@ describe("Editable on the server", () => {
     expect(cancelBtn).toMatchObject({ type: "button", "aria-label": "Cancel" });
   });
 
-  it("renders placeholder with data-placeholder-shown when empty and supports Editable.Textarea + autoResize", async () => {
+  it("renders placeholder with data-placeholder when empty and supports Editable.Textarea + autoResize", async () => {
     const html = await renderToString(() => (
       <Editable.Root
         defaultValue=""
@@ -113,7 +113,8 @@ describe("Editable on the server", () => {
       "auto-resize": "",
       lang: "es",
     });
-    expect(preview).toMatchObject({ "data-placeholder-shown": "" });
+    expect(preview).toMatchObject({ "data-placeholder": "" });
+    expect(preview).not.toHaveProperty("data-placeholder-shown");
     expect(html).toContain(">Add notes</span>");
     expect(html).toMatch(/data-hint="" id="[^"]+">Editar<\/span>/);
     expect(textarea).toMatchObject({

@@ -80,12 +80,25 @@ test.describe("inline and popover modes", () => {
     await expect(page.getByText("No matching commands.")).toBeVisible();
   });
 
-  test("opens popover, executes on Enter, and returns focus on Escape", async ({ page }) => {
+  test("respects loopFocus and closeOnClick in the popover and returns focus on Escape", async ({
+    page,
+  }) => {
     await page.goto("/command");
     const trigger = page.getByRole("button", { name: "Actions…" });
     await trigger.click();
     const input = page.getByRole("combobox", { name: "Jump to action" });
     await expect(input).toBeFocused();
+    await input.press("ArrowUp");
+    await expect(page.getByRole("option", { name: "Copy link" })).toHaveAttribute(
+      "data-highlighted",
+      "",
+    );
+    await input.press("Enter");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await input.press("ArrowDown");
+    await input.press("Enter");
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await trigger.click();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();
     await expect(trigger).toBeFocused();

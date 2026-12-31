@@ -104,8 +104,8 @@ export interface StepsRootProps extends Without<ElementProps, "children" | "lang
 export type StepsListProps = JSX.IntrinsicElements["ol"];
 
 /**
- * `Steps.Item` renders a `<li data-item="">` exposing `data-state="complete" | "current" |
- * "incomplete"` and boolean attributes `data-complete`, `data-current`, `data-incomplete`.
+ * `Steps.Item` renders a `<li data-item="">` with one of three flags,
+ * `data-complete`, `data-current`, or `data-incomplete`.
  */
 export type StepsItemProps = JSX.IntrinsicElements["li"] & {
   /** 0-based step index. Optional: auto-derived in render order (`0, 1, 2, …`) when omitted. */
@@ -144,7 +144,7 @@ export type StepsDescriptionProps = JSX.IntrinsicElements["span"];
 
 /**
  * `Steps.Separator` renders `<span data-separator="" aria-hidden="true">`, the connector line
- * between steps reflecting `data-state` and `data-complete`.
+ * between steps reflecting the state of its item.
  */
 export type StepsSeparatorProps = JSX.IntrinsicElements["span"];
 
@@ -365,7 +365,6 @@ function Item({ index, children, ...rest }: StepsItemProps) {
         data-item=""
         aria-current={current()}
         data-index={resolvedIndex()}
-        data-state={state()}
         data-complete={state() === "complete" ? "" : undefined}
         data-current={state() === "current" ? "" : undefined}
         data-incomplete={state() === "incomplete" ? "" : undefined}
@@ -398,7 +397,6 @@ function Trigger({ children, disabled, ...rest }: StepsTriggerProps) {
       type="button"
       {...rest}
       data-trigger=""
-      data-state={state()}
       data-complete={state() === "complete" ? "" : undefined}
       data-current={state() === "current" ? "" : undefined}
       data-incomplete={state() === "incomplete" ? "" : undefined}
@@ -426,7 +424,6 @@ function Link({ children, href, disabled, ...rest }: StepsLinkProps) {
       role={blocked() ? (rest.role ?? "link") : rest.role}
       aria-disabled={blocked() ? "true" : rest["aria-disabled"]}
       data-link=""
-      data-state={state()}
       data-complete={state() === "complete" ? "" : undefined}
       data-current={state() === "current" ? "" : undefined}
       data-incomplete={state() === "incomplete" ? "" : undefined}
@@ -448,7 +445,6 @@ function Indicator({ children, ...rest }: StepsIndicatorProps) {
       aria-hidden="true"
       data-indicator=""
       data-step={String(item.index() + 1)}
-      data-state={state()}
       data-complete={state() === "complete" ? "" : undefined}
       data-current={state() === "current" ? "" : undefined}
       data-incomplete={state() === "incomplete" ? "" : undefined}
@@ -486,7 +482,6 @@ function Separator({ children, ...rest }: StepsSeparatorProps) {
       aria-hidden="true"
       data-separator=""
       data-orientation={steps.orientation()}
-      data-state={state()}
       data-complete={state() === "complete" ? "" : undefined}
       data-current={state() === "current" ? "" : undefined}
       data-incomplete={state() === "incomplete" ? "" : undefined}
@@ -507,7 +502,6 @@ function Content({ index, children, ...rest }: StepsContentProps) {
       {...rest}
       data-content=""
       data-index={resolvedIndex()}
-      data-state={state()}
       data-complete={state() === "complete" ? "" : undefined}
       data-current={state() === "current" ? "" : undefined}
       data-incomplete={state() === "incomplete" ? "" : undefined}

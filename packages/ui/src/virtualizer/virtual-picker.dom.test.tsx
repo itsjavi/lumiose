@@ -103,14 +103,14 @@ function setup<T extends Element>(view: () => JSX.Element, selector: string): T 
 }
 
 describe("virtualized pickers (TASK-639)", () => {
-  it("Combobox + VirtualList: 10k items, getItemLabel, aria-setsize/posinset, PageDown/End/Home, active pinning", async () => {
-    const getItemLabel = vi.fn((val: string) => {
+  it("Combobox + VirtualList: 10k items, itemToStringLabel, aria-setsize/posinset, PageDown/End/Home, active pinning", async () => {
+    const itemToStringLabel = vi.fn((val: string) => {
       const idx = Number(val.replace("item-", ""));
       return Number.isFinite(idx) && ITEMS_10K[idx] ? ITEMS_10K[idx]!.label : undefined;
     });
     const el = setup<ComboboxElement>(
       () => (
-        <Combobox.Root value="item-9500" filter="none" getItemLabel={getItemLabel}>
+        <Combobox.Root value="item-9500" filter="none" itemToStringLabel={itemToStringLabel}>
           <Combobox.Label>Pick one</Combobox.Label>
           <Combobox.Input />
           <Combobox.List>
@@ -126,7 +126,7 @@ describe("virtualized pickers (TASK-639)", () => {
     flush();
 
     // Selected label resolved even though item-9500 is NOT in the mounted window.
-    expect(getItemLabel).toHaveBeenCalledWith("item-9500");
+    expect(itemToStringLabel).toHaveBeenCalledWith("item-9500");
     expect(el.input!.value).toBe("Option 9500");
 
     const list = el.listbox!;

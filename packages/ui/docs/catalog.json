@@ -1618,7 +1618,7 @@
         },
         {
           "part": "Combobox.Root",
-          "name": "getItemLabel",
+          "name": "itemToStringLabel",
           "type": "(value: string) => string | undefined",
           "required": false,
           "description": "Resolves a selected value's display label when its option is not currently mounted (for example, when scrolled out of a `VirtualList` or `VirtualGrid`)."
@@ -1880,7 +1880,7 @@
         },
         {
           "part": "Command.Root",
-          "name": "loop",
+          "name": "loopFocus",
           "type": "boolean",
           "required": false,
           "default": "true",
@@ -1966,7 +1966,7 @@
         },
         {
           "part": "Command.Item",
-          "name": "closeOnSelect",
+          "name": "closeOnClick",
           "type": "boolean",
           "required": false,
           "default": "true",
@@ -2009,7 +2009,7 @@
         },
         {
           "part": "Command.LinkItem",
-          "name": "closeOnSelect",
+          "name": "closeOnClick",
           "type": "boolean",
           "required": false,
           "default": "true",
@@ -2791,7 +2791,7 @@
         },
         {
           "name": "Editable.Preview",
-          "renders": "`<span data-preview>` showing the value or `placeholder` (with `data-placeholder-shown`). Without an `EditTrigger`, an activatable preview is a `role=\"button\"` tab stop, named by the label and the value.",
+          "renders": "`<span data-preview>` showing the value or `placeholder` (with `data-placeholder`). Without an `EditTrigger`, an activatable preview is a `role=\"button\"` tab stop, named by the label and the value.",
           "elementProps": "HTMLSpanElement"
         },
         {
@@ -2852,7 +2852,7 @@
           "name": "editing",
           "type": "boolean",
           "required": false,
-          "description": "Controls whether the field is in edit mode. Pair with `onEditChange` (or use `bind:editing`)."
+          "description": "Controls whether the field is in edit mode. Pair with `onEditingChange` (or use `bind:editing`)."
         },
         {
           "part": "Editable.Root",
@@ -2864,24 +2864,17 @@
         },
         {
           "part": "Editable.Root",
-          "name": "onEditChange",
-          "type": "(editing: boolean) => void",
-          "required": false,
-          "description": "Called whenever edit mode is entered or exited (`editchange` DOM event)."
-        },
-        {
-          "part": "Editable.Root",
           "name": "onEditingChange",
           "type": "(editing: boolean) => void",
           "required": false,
-          "description": "Alias for `onEditChange` used by `bind:editing={signal}`."
+          "description": "Called whenever edit mode is entered or exited (`editingchange` DOM event)."
         },
         {
           "part": "Editable.Root",
-          "name": "onValueCommit",
+          "name": "onValueCommitted",
           "type": "(value: string) => void",
           "required": false,
-          "description": "Called with the committed value when editing is submitted (`valuecommit` DOM event)."
+          "description": "Called with the committed value when editing is submitted (`valuecommitted` DOM event)."
         },
         {
           "part": "Editable.Root",
@@ -2924,7 +2917,7 @@
           "name": "placeholder",
           "type": "string",
           "required": false,
-          "description": "Placeholder text shown in `Preview` (with `data-placeholder-shown`) and on the input when empty."
+          "description": "Placeholder text shown in `Preview` (with `data-placeholder`) and on the input when empty."
         },
         {
           "part": "Editable.Root",
@@ -3000,21 +2993,15 @@
         },
         {
           "part": "Editable.Root",
-          "name": "onEditChange",
-          "type": "(editing: boolean) => void",
-          "description": "Called whenever edit mode is entered or exited (`editchange` DOM event)."
-        },
-        {
-          "part": "Editable.Root",
           "name": "onEditingChange",
           "type": "(editing: boolean) => void",
-          "description": "Alias for `onEditChange` used by `bind:editing={signal}`."
+          "description": "Called whenever edit mode is entered or exited (`editingchange` DOM event)."
         },
         {
           "part": "Editable.Root",
-          "name": "onValueCommit",
+          "name": "onValueCommitted",
           "type": "(value: string) => void",
-          "description": "Called with the committed value when editing is submitted (`valuecommit` DOM event)."
+          "description": "Called with the committed value when editing is submitted (`valuecommitted` DOM event)."
         },
         {
           "part": "Editable.Root",
@@ -3040,7 +3027,7 @@
         "[data-label]",
         "[data-area]",
         "[data-preview]",
-        "[data-placeholder-shown]",
+        "[data-placeholder]",
         "[data-input]",
         "[data-control]",
         "button[data-action=\"edit\"]",
@@ -6774,7 +6761,7 @@
         },
         {
           "name": "Steps.Item",
-          "renders": "`<li data-item data-index=\"…\">` carrying `data-state=\"complete\" | \"current\" | \"incomplete\"`.",
+          "renders": "`<li data-item data-index=\"…\">` with `data-complete`, `data-current`, or `data-incomplete`.",
           "elementProps": "HTMLLIElement"
         },
         {
@@ -6804,7 +6791,7 @@
         },
         {
           "name": "Steps.Separator",
-          "renders": "`<span data-separator aria-hidden=\"true\">` connector line reflecting `data-state` and `data-complete`.",
+          "renders": "`<span data-separator aria-hidden=\"true\">` connector line reflecting its item’s state.",
           "elementProps": "HTMLSpanElement"
         },
         {

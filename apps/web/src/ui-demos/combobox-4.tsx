@@ -22,7 +22,7 @@ export function VirtualTokenGridPicker() {
         class="lu-combobox"
         bind:value={value}
         filter="none"
-        getItemLabel={(id) => TOKEN_LABELS.get(id)}
+        itemToStringLabel={(id) => TOKEN_LABELS.get(id)}
       >
         <Combobox.Label>Token (virtualized grid)</Combobox.Label>
         <Combobox.Input

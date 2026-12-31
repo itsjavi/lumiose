@@ -42,7 +42,7 @@ export function VirtualPickersIsland() {
           class="lu-combobox"
           bind:value={selected}
           filter="none"
-          getItemLabel={(value) => BY_ID.get(value)}
+          itemToStringLabel={(value) => BY_ID.get(value)}
         >
           <Combobox.Label>Virtualized option</Combobox.Label>
           <Combobox.Input

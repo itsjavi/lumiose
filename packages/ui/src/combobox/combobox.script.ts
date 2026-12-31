@@ -142,18 +142,18 @@ export class ComboboxElement extends HTMLElement {
   /** When the popup last closed: an outside invoker's toggle right after keeps it shut. */
   #dismissed = Number.NEGATIVE_INFINITY;
   /** Optional resolver for selected labels when options are unmounted (virtualized lists). */
-  #getItemLabel: ((value: string) => string | undefined) | undefined;
+  #itemToStringLabel: ((value: string) => string | undefined) | undefined;
   /** Pending frame handle for syncing highlight after a virtualized scroll/mount. */
   #syncFrame = 0;
 
   /** Optional label resolver used when a selected value's option is not in the DOM. */
-  get getItemLabel(): ((value: string) => string | undefined) | undefined {
-    return this.#getItemLabel;
+  get itemToStringLabel(): ((value: string) => string | undefined) | undefined {
+    return this.#itemToStringLabel;
   }
 
-  set getItemLabel(fn: ((value: string) => string | undefined) | undefined) {
-    if (this.#getItemLabel === fn) return;
-    this.#getItemLabel = fn;
+  set itemToStringLabel(fn: ((value: string) => string | undefined) | undefined) {
+    if (this.#itemToStringLabel === fn) return;
+    this.#itemToStringLabel = fn;
     if (fn) {
       for (const value of this.#values) {
         if (!this.#labels.has(value)) {
@@ -484,10 +484,10 @@ export class ComboboxElement extends HTMLElement {
         this.#labels.set(option.dataset.value ?? "", optionLabel(option));
       }
     }
-    if (this.#getItemLabel) {
+    if (this.#itemToStringLabel) {
       for (const value of this.#values) {
         if (!this.#labels.has(value)) {
-          const resolved = this.#getItemLabel(value);
+          const resolved = this.#itemToStringLabel(value);
           if (resolved !== undefined) this.#labels.set(value, resolved);
         }
       }
@@ -551,7 +551,7 @@ export class ComboboxElement extends HTMLElement {
     const text = this.multiple
       ? ""
       : (this.#labels.get(this.#values[0] ?? "") ??
-        (this.#values[0] ? this.#getItemLabel?.(this.#values[0]) : undefined) ??
+        (this.#values[0] ? this.#itemToStringLabel?.(this.#values[0]) : undefined) ??
         "");
     if (input.value !== text) input.value = text;
     this.#showClear();
@@ -579,7 +579,7 @@ export class ComboboxElement extends HTMLElement {
     const remove = list.dataset.removeLabel ?? "Remove";
     list.replaceChildren(
       ...this.#values.map((value) => {
-        const label = this.#labels.get(value) ?? this.#getItemLabel?.(value) ?? value;
+        const label = this.#labels.get(value) ?? this.#itemToStringLabel?.(value) ?? value;
         const chip = document.createElement("span");
         chip.setAttribute("role", "listitem");
         chip.dataset.value = value;

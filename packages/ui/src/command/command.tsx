@@ -46,12 +46,11 @@ declare module "lumiose/jsx-runtime" {
     interface IntrinsicElements {
       /**
        * Command's element, rendered by `Command.Root`. Properties `value`, `open`, `disabled`,
-       * `loop`, `filterFn`; events `input`, `openchange`, `itemselect`.
+       * `loopFocus`, `filterFn`; events `input`, `openchange`, `itemselect`.
        */
       "lu-command": JSX.HTMLProps<CommandElement> & {
         disabled?: boolean;
         filter?: CommandFilterMode;
-        loop?: boolean | "false";
       };
     }
   }
@@ -85,7 +84,7 @@ export interface CommandRootProps extends Without<ElementProps, "id" | "children
    */
   filter?: CommandFilter;
   /** Whether Arrow navigation wraps from the last item to the first and back. Default `true`. */
-  loop?: boolean;
+  loopFocus?: boolean;
   /** Disables interaction, filtering, and opening the popover. */
   disabled?: boolean;
   /** Called when any enabled item or link item is activated, with its `value`. */
@@ -129,7 +128,7 @@ export type CommandItemProps = Without<JSX.IntrinsicElements["div"], "onSelect">
   /** Marks the item unavailable (`aria-disabled="true"`); arrows skip it. */
   disabled?: boolean;
   /** Closes `Command.Popup` when activated in popover mode. Default `true`. */
-  closeOnSelect?: boolean;
+  closeOnClick?: boolean;
   /** Called when this item is activated via click or Enter, with its `value`. */
   onSelect?: (value: string) => void;
 };
@@ -145,7 +144,7 @@ export type CommandLinkItemProps = Without<JSX.IntrinsicElements["a"], "onSelect
   /** Marks the link unavailable (`aria-disabled="true"`); arrows skip it. */
   disabled?: boolean;
   /** Closes `Command.Popup` when activated in popover mode. Default `true`. */
-  closeOnSelect?: boolean;
+  closeOnClick?: boolean;
   /** Called when this link is activated via click or Enter, with its `value`. */
   onSelect?: (value: string) => void;
 };
@@ -186,7 +185,7 @@ function Root({
   open,
   onOpenChange,
   filter,
-  loop,
+  loopFocus,
   disabled,
   onSelect,
   children,
@@ -235,7 +234,7 @@ function Root({
         id={id}
         disabled={disabled}
         filter={filterMode()}
-        loop={loop === false ? "false" : undefined}
+        data-loop-focus={loopFocus === false ? "false" : undefined}
         on:input={chained(rest["on:input"], (event: Event) => {
           const input = host()?.input;
           if (input && event.target === input) onValueChange?.(input.value);
@@ -439,7 +438,7 @@ function Item({
   label,
   keywords,
   disabled,
-  closeOnSelect,
+  closeOnClick,
   onSelect,
   ...rest
 }: CommandItemProps) {
@@ -459,7 +458,7 @@ function Item({
       data-value={value}
       data-label={label}
       data-keywords={keywords?.length ? keywords.join("\n") : undefined}
-      data-close-on-select={closeOnSelect === false ? "false" : undefined}
+      data-close-on-click={closeOnClick === false ? "false" : undefined}
       aria-disabled={disabled || undefined}
       on:itemselect={chained(rest["on:itemselect"], (event: CustomEvent<CommandSelectDetail>) =>
         onSelect?.(event.detail.value),
@@ -476,7 +475,7 @@ function LinkItem({
   label,
   keywords,
   disabled,
-  closeOnSelect,
+  closeOnClick,
   onSelect,
   href,
   ...rest
@@ -500,7 +499,7 @@ function LinkItem({
       data-value={resolved()}
       data-label={label}
       data-keywords={keywords?.length ? keywords.join("\n") : undefined}
-      data-close-on-select={closeOnSelect === false ? "false" : undefined}
+      data-close-on-click={closeOnClick === false ? "false" : undefined}
       aria-disabled={unavailable() || undefined}
       on:itemselect={chained(rest["on:itemselect"], (event: CustomEvent<CommandSelectDetail>) =>
         onSelect?.(event.detail.value),

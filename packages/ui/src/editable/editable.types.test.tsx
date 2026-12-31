@@ -22,7 +22,7 @@ export function Typed() {
         maxLength={120}
         required
         lang="en"
-        onValueCommit={(next) => {
+        onValueCommitted={(next) => {
           const text: string = next;
           return text;
         }}
@@ -47,6 +47,7 @@ export function Typed() {
       <Editable.Root
         defaultValue="Notes"
         defaultEditing
+        onEditingChange={(next) => editing.set(next)}
         activationMode="dblclick"
         submitMode="enter"
       >
@@ -56,6 +57,10 @@ export function Typed() {
         </Editable.Area>
       </Editable.Root>
 
+      {/* @ts-expect-error: Editable.Root uses onEditingChange */}
+      <Editable.Root onEditChange={() => {}} />
+      {/* @ts-expect-error: Editable.Root uses onValueCommitted */}
+      <Editable.Root onValueCommit={() => {}} />
       {/* @ts-expect-error: bind:value expects a string signal */}
       <Editable.Root bind:value={signal(123)} />
       {/* @ts-expect-error: bind:editing expects a boolean signal */}

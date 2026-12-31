@@ -22,7 +22,7 @@ export function VirtualCityPicker() {
         class="lu-combobox"
         bind:value={value}
         filter="none"
-        getItemLabel={(id) => CITY_LABELS.get(id)}
+        itemToStringLabel={(id) => CITY_LABELS.get(id)}
       >
         <Combobox.Label>City (10,000 items)</Combobox.Label>
         <Combobox.Input

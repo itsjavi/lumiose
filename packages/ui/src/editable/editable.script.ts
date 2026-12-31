@@ -17,13 +17,13 @@ export type EditableActivationMode = "click" | "dblclick" | "focus" | "none";
 /** How an active edit is committed. */
 export type EditableSubmitMode = "both" | "enter" | "blur" | "none";
 
-/** Detail of `<lu-editable>`'s `editchange` event. */
-export interface EditableEditChangeDetail {
+/** Detail of `<lu-editable>`'s `editingchange` event. */
+export interface EditableEditingChangeDetail {
   /** Whether the control is currently in edit mode. */
   editing: boolean;
 }
 
-/** Detail of `<lu-editable>`'s `valuecommit` and `valuerevert` events. */
+/** Detail of `<lu-editable>`'s `valuecommitted` and `valuerevert` events. */
 export interface EditableValueEventDetail {
   /** The committed or reverted text value. */
   value: string;
@@ -333,13 +333,13 @@ export class EditableElement extends HTMLElement {
     }
   }
 
-  /** Enters edit mode, snapshotting the current value, focusing the input, and emitting `editchange`. */
+  /** Enters edit mode, snapshotting the current value, focusing the input, and emitting `editingchange`. */
   edit(): void {
     if (this.#editing || this.#isDisabled() || this.#isReadOnly()) return;
     this.#enterEdit(true, true);
   }
 
-  /** Commits the current value, exits edit mode, and emits `valuecommit` and `editchange`. */
+  /** Commits the current value, exits edit mode, and emits `valuecommitted` and `editingchange`. */
   commit(restoreFocus = false): void {
     if (!this.#editing) return;
     const next = this.value;
@@ -349,13 +349,13 @@ export class EditableElement extends HTMLElement {
     this.removeAttribute("data-editing");
     this.#syncPreview();
     this.dispatchEvent(
-      new CustomEvent<EditableValueEventDetail>("valuecommit", {
+      new CustomEvent<EditableValueEventDetail>("valuecommitted", {
         bubbles: false,
         detail: { value: next },
       }),
     );
     this.dispatchEvent(
-      new CustomEvent<EditableEditChangeDetail>("editchange", {
+      new CustomEvent<EditableEditingChangeDetail>("editingchange", {
         bubbles: false,
         detail: { editing: false },
       }),
@@ -368,7 +368,7 @@ export class EditableElement extends HTMLElement {
     this.commit(restoreFocus);
   }
 
-  /** Reverts the value to the pre-edit snapshot, exits edit mode, and emits `valuerevert` and `editchange`. */
+  /** Reverts the value to the pre-edit snapshot, exits edit mode, and emits `valuerevert` and `editingchange`. */
   revert(restoreFocus = true): void {
     if (!this.#editing) return;
     const prev = this.#snapshot;
@@ -386,7 +386,7 @@ export class EditableElement extends HTMLElement {
       }),
     );
     this.dispatchEvent(
-      new CustomEvent<EditableEditChangeDetail>("editchange", {
+      new CustomEvent<EditableEditingChangeDetail>("editingchange", {
         bubbles: false,
         detail: { editing: false },
       }),
@@ -482,7 +482,7 @@ export class EditableElement extends HTMLElement {
     }
     if (notify) {
       this.dispatchEvent(
-        new CustomEvent<EditableEditChangeDetail>("editchange", {
+        new CustomEvent<EditableEditingChangeDetail>("editingchange", {
           bubbles: false,
           detail: { editing: true },
         }),
@@ -496,7 +496,7 @@ export class EditableElement extends HTMLElement {
     this.#syncPreview();
     if (notify) {
       this.dispatchEvent(
-        new CustomEvent<EditableEditChangeDetail>("editchange", {
+        new CustomEvent<EditableEditingChangeDetail>("editingchange", {
           bubbles: false,
           detail: { editing: false },
         }),
@@ -532,7 +532,7 @@ export class EditableElement extends HTMLElement {
     const placeholder = this.placeholder;
     const text = empty ? placeholder : val;
     for (const preview of this.#own<HTMLElement>("[data-preview]")) {
-      preview.toggleAttribute("data-placeholder-shown", empty);
+      preview.toggleAttribute("data-placeholder", empty);
       if (!preview.hasAttribute("data-custom-content")) {
         writeText(preview, text);
       }
@@ -921,7 +921,7 @@ export class EditableElement extends HTMLElement {
       this.#syncAutoResize();
       if (editChanged) {
         this.dispatchEvent(
-          new CustomEvent<EditableEditChangeDetail>("editchange", {
+          new CustomEvent<EditableEditingChangeDetail>("editingchange", {
             bubbles: false,
             detail: { editing: wantEditing },
           }),

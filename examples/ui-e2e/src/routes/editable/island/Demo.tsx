@@ -14,7 +14,7 @@ export function EditableDemo() {
         placeholder="Untitled"
         class="lu-editable"
         data-testid="island-editable"
-        onValueCommit={(val) => lastEvent.set(`commit:${val}`)}
+        onValueCommitted={(val) => lastEvent.set(`commit:${val}`)}
         onValueRevert={(val) => lastEvent.set(`revert:${val}`)}
       >
         <Editable.Label>Document title</Editable.Label>

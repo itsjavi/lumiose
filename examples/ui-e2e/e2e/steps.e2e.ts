@@ -1,6 +1,6 @@
 // Steps (TASK-650): no-JS fallback, horizontal interactive wizard (trigger clicks, Prev/Next,
 // CompletedContent at step === count, aria-current="step", visually-hidden localized Completed
-// status, data-state & Indicator check icon), linear mode, vertical sidebar AND vertical
+// status, state flags & Indicator check icon), linear mode, vertical sidebar AND vertical
 // nested-item layouts (ArrowDown/ArrowUp + panel visibility), Steps.Link routed stepper &
 // progress-only tracker (<ol role="list">, no role="tablist"), island bind:step / onStepChange /
 // onStepComplete sync, RTL arrow reversal & logical layout, localized lang="es", forced-colors,
@@ -96,7 +96,10 @@ test.describe("Steps", () => {
 
     // Advance via Next button
     await next.click();
-    await expect(triggers.nth(0)).toHaveAttribute("data-state", "complete");
+    await expect(scope.locator("[data-state]")).toHaveCount(0);
+    await expect(triggers.nth(0)).toHaveAttribute("data-complete", "");
+    await expect(triggers.nth(1)).toHaveAttribute("data-current", "");
+    await expect(triggers.nth(2)).toHaveAttribute("data-incomplete", "");
     await expect(triggers.nth(0).locator("[data-sr-status]")).toHaveText(", Completed");
     await expect(triggers.nth(0)).not.toHaveAttribute("aria-current");
     await expect(triggers.nth(1)).toHaveAttribute("aria-current", "step");
@@ -124,7 +127,7 @@ test.describe("Steps", () => {
     await expect(done).toBeVisible();
     await expect(scope.locator('[data-content][data-index="2"]')).toBeHidden();
     await expect(next).toBeDisabled();
-    await expect(triggers.nth(2)).toHaveAttribute("data-state", "complete");
+    await expect(triggers.nth(2)).toHaveAttribute("data-complete", "");
     await expect(triggers.nth(2).locator("[data-sr-status]")).toHaveText(", Completed");
 
     // Back returns to step 2 and hides CompletedContent.
@@ -226,8 +229,8 @@ test.describe("Steps", () => {
     await expect(progress.locator('ol[role="list"]')).toHaveCount(1);
     await expect(progress.locator('[role="tablist"]')).toHaveCount(0);
     await expect(progress.locator('[data-item][data-index="0"]')).toHaveAttribute(
-      "data-state",
-      "complete",
+      "data-complete",
+      "",
     );
     // Custom Indicator child ("A") is preserved untouched.
     await expect(progress.locator('[data-item][data-index="0"] [data-indicator]')).toHaveText("A");
