@@ -144,3 +144,74 @@ it("switches an uncontrolled group, reporting each value", () => {
   expect(changes).toHaveBeenLastCalledWith([]);
   expect(b!.getAttribute("aria-pressed")).toBe("false");
 });
+
+it("reports nothing for a press a toggle's pressedchange listener cancels (TASK-652)", () => {
+  const bold = signal(false);
+  const changes = vi.fn();
+  const container = mount(() => (
+    <ToggleGroup aria-label="Style" multiple onValueChange={changes}>
+      <Toggle
+        value="bold"
+        bind:pressed={bold}
+        on:pressedchange={(event: CustomEvent) => event.preventDefault()}
+      >
+        B
+      </Toggle>
+    </ToggleGroup>
+  ));
+  const button = container.querySelector("button")!;
+  button.click();
+  flush();
+  expect(bold()).toBe(false);
+  expect(button.getAttribute("aria-pressed")).toBe("false");
+  expect(changes).not.toHaveBeenCalled();
+});
+
+it("cancels a whole switch when the toggle it releases says no (TASK-652)", () => {
+  const value = signal<string[]>(["a"]);
+  const pressed = { a: vi.fn(), b: vi.fn() };
+  const container = mount(() => (
+    <ToggleGroup aria-label="View" bind:value={value}>
+      <Toggle
+        value="a"
+        onPressedChange={pressed.a}
+        on:pressedchange={(event: CustomEvent) => event.preventDefault()}
+      >
+        A
+      </Toggle>
+      <Toggle value="b" onPressedChange={pressed.b}>
+        B
+      </Toggle>
+    </ToggleGroup>
+  ));
+  const [a, b] = container.querySelectorAll("button");
+  b!.click();
+  flush();
+  expect([a!.getAttribute("aria-pressed"), b!.getAttribute("aria-pressed")]).toEqual([
+    "true",
+    "false",
+  ]);
+  expect(value()).toEqual(["a"]);
+  expect(pressed.a).not.toHaveBeenCalled();
+  expect(pressed.b).not.toHaveBeenCalled();
+});
+
+it("reports each toggle a switch changes, then the group's value (TASK-652)", () => {
+  const calls: string[] = [];
+  const container = mount(() => (
+    <ToggleGroup
+      aria-label="View"
+      defaultValue={["a"]}
+      onValueChange={(next) => calls.push(`value ${next.join()}`)}
+    >
+      <Toggle value="a" onPressedChange={(next) => calls.push(`a ${next}`)}>
+        A
+      </Toggle>
+      <Toggle value="b" onPressedChange={(next) => calls.push(`b ${next}`)}>
+        B
+      </Toggle>
+    </ToggleGroup>
+  ));
+  container.querySelectorAll("button")[1]!.click();
+  expect(calls).toEqual(["b true", "a false", "value b"]);
+});

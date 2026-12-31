@@ -111,6 +111,16 @@ export function ToggleGroup({
         on:valuechange={chained(rest["on:valuechange"], () => {
           const host = element()!;
           const next = host.value;
+          // The toggles the press changed hear it first, the one it pressed before the one it
+          // released, as the group's change is done; a press that a `pressedchange` listener
+          // cancelled fires no `valuechange` (TASK-652).
+          const before = values();
+          for (const on of [true, false]) {
+            for (const item of context.items()) {
+              const key = item.value ?? "";
+              if (next.includes(key) === on && before.includes(key) !== on) item.report(on);
+            }
+          }
           values.set(next);
           onValueChange?.(next);
           // Controlled: when the callback leaves `value` as it was, the toggles show it again, as
