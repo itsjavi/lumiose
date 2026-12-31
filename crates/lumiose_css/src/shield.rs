@@ -50,9 +50,12 @@ pub(crate) fn guard(
     edits
 }
 
-/// Puts the original names back in the printed CSS.
+/// Puts the original names back in the printed CSS, longest placeholder first so a shorter
+/// placeholder (e.g. `--zzz`) cannot partially rewrite a longer one (`--zzz0`).
 pub(crate) fn restore(css: &mut String, shields: &[Shield]) {
-    for shield in shields {
+    let mut order: Vec<&Shield> = shields.iter().collect();
+    order.sort_by_key(|a| std::cmp::Reverse(a.placeholder.len()));
+    for shield in order {
         if css.contains(&shield.placeholder) {
             *css = css.replace(&shield.placeholder, &shield.name);
         }
@@ -107,5 +110,22 @@ mod tests {
         let mut css = ".a{--zz0:abs(-50%)}".to_owned();
         restore(&mut css, &shields);
         assert_eq!(css, ".a{scale:abs(-50%)}");
+    }
+
+    #[test]
+    fn restore_does_not_corrupt_longer_placeholder_with_shared_prefix() {
+        let shields = vec![
+            Shield {
+                placeholder: "--zzz".to_owned(),
+                name: "scale".to_owned(),
+            },
+            Shield {
+                placeholder: "--zzz0".to_owned(),
+                name: "filter".to_owned(),
+            },
+        ];
+        let mut css = ".a{--zzz:abs(-50%);--zzz0:brightness(abs(-50%))}".to_owned();
+        restore(&mut css, &shields);
+        assert_eq!(css, ".a{scale:abs(-50%);filter:brightness(abs(-50%))}");
     }
 }
