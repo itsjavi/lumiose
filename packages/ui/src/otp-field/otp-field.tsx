@@ -166,6 +166,9 @@ function Root({
   disabled,
   readOnly,
   children,
+  "on:input": nativeInput,
+  "on:valuecomplete": nativeValueComplete,
+  "on:valueinvalid": nativeValueInvalid,
   ...rest
 }: OTPFieldRootProps) {
   // Cleans the value and shows it in the slots, on server pages and in islands (decision-63).
@@ -226,6 +229,25 @@ function Root({
     readOnly: () => readOnly,
     slots: { count: 0 },
   };
+  const handleInput = chained(
+    () => nativeInput,
+    (event: Event) => {
+      const input = element()?.input;
+      // A composition reports once committed (the element fires `input` then, TASK-432).
+      if (input && event.target === input && !(event as InputEvent).isComposing) {
+        onValueChange?.(input.value);
+      }
+    },
+  );
+  const handleValueComplete = chained(
+    () => nativeValueComplete,
+    (event: CustomEvent<OTPFieldValueDetail>) => onValueComplete?.(event.detail.value),
+  );
+  const handleValueInvalid = chained(
+    () => nativeValueInvalid,
+    (event: CustomEvent<OTPFieldValueDetail>) => onValueInvalid?.(event.detail.value),
+  );
+
   return (
     <OTPFieldContext value={context}>
       <lu-otp-field
@@ -238,21 +260,9 @@ function Root({
         validation-type={type()}
         mask={mask}
         auto-submit={autoSubmit}
-        on:input={chained(rest["on:input"], (event: Event) => {
-          const input = element()?.input;
-          // A composition reports once committed (the element fires `input` then, TASK-432).
-          if (input && event.target === input && !(event as InputEvent).isComposing) {
-            onValueChange?.(input.value);
-          }
-        })}
-        on:valuecomplete={chained(
-          rest["on:valuecomplete"],
-          (event: CustomEvent<OTPFieldValueDetail>) => onValueComplete?.(event.detail.value),
-        )}
-        on:valueinvalid={chained(
-          rest["on:valueinvalid"],
-          (event: CustomEvent<OTPFieldValueDetail>) => onValueInvalid?.(event.detail.value),
-        )}
+        on:input={handleInput}
+        on:valuecomplete={handleValueComplete}
+        on:valueinvalid={handleValueInvalid}
       >
         {children}
       </lu-otp-field>

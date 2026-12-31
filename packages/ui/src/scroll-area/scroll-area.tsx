@@ -93,6 +93,7 @@ function Root({
   stickThreshold,
   onAtBottomChange,
   children,
+  "on:atbottomchange": nativeAtBottomChange,
   ...rest
 }: ScrollAreaRootProps) {
   // The custom scrollbars, overflow state and stick-to-bottom (decision-63).
@@ -100,6 +101,12 @@ function Root({
   const generated = useId();
   const id = untrack(() => rest.id) ?? generated;
   const initialAtBottom = untrack(() => (stickToBottom ? "" : undefined));
+  const handleAtBottomChange = chained(
+    () => nativeAtBottomChange,
+    (event: CustomEvent<ScrollAreaAtBottomChangeDetail>) =>
+      onAtBottomChange?.(event.detail.atBottom),
+  );
+
   return (
     <ScrollAreaContext value={{ id, lang: () => rest.lang }}>
       <lu-scroll-area
@@ -109,11 +116,7 @@ function Root({
         stick-to-bottom={stickToBottom ? "" : undefined}
         stick-threshold={stickThreshold}
         data-at-bottom={initialAtBottom}
-        on:atbottomchange={chained(
-          rest["on:atbottomchange"],
-          (event: CustomEvent<ScrollAreaAtBottomChangeDetail>) =>
-            onAtBottomChange?.(event.detail.atBottom),
-        )}
+        on:atbottomchange={handleAtBottomChange}
       >
         {children}
       </lu-scroll-area>

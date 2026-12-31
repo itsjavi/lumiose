@@ -172,6 +172,7 @@ function Root({
   disabled,
   children,
   ref: forwarded,
+  "on:sizeschange": nativeSizesChange,
   ...rest
 }: SplitterRootProps) {
   splitterScript();
@@ -211,6 +212,14 @@ function Root({
     }
   });
 
+  const handleSizesChange = chained(
+    () => nativeSizesChange,
+    () => {
+      const host = element();
+      if (host) onSizesChange?.(host.sizes);
+    },
+  );
+
   return (
     <SplitterContext value={context}>
       <lu-splitter
@@ -224,10 +233,7 @@ function Root({
         step={step}
         large-step={largeStep}
         disabled={disabled || undefined}
-        on:sizeschange={chained(rest["on:sizeschange"], () => {
-          const host = element();
-          if (host) onSizesChange?.(host.sizes);
-        })}
+        on:sizeschange={handleSizesChange}
       >
         {children}
       </lu-splitter>
@@ -247,6 +253,7 @@ function Panel({
   style,
   children,
   ref: forwarded,
+  "on:collapsedchange": nativeCollapsedChange,
   ...rest
 }: SplitterPanelProps) {
   const splitter = useSplitter("Panel");
@@ -303,6 +310,17 @@ function Panel({
 
   const shouldInert = initialCollapsed && collapsedSz <= 0;
 
+  const handleCollapsedChange = chained(
+    () => nativeCollapsedChange,
+    () => {
+      const el = panelEl();
+      if (!el) return;
+      const now = el.hasAttribute("data-collapsed");
+      collapsedState.set(now);
+      onCollapsedChange?.(now);
+    },
+  );
+
   return (
     <div
       {...rest}
@@ -320,13 +338,7 @@ function Panel({
       data-collapsed={initialCollapsed ? "" : undefined}
       inert={shouldInert || undefined}
       style={panelStyle()}
-      on:collapsedchange={chained(rest["on:collapsedchange"], () => {
-        const el = panelEl();
-        if (!el) return;
-        const now = el.hasAttribute("data-collapsed");
-        collapsedState.set(now);
-        onCollapsedChange?.(now);
-      })}
+      on:collapsedchange={handleCollapsedChange}
     >
       {children}
     </div>

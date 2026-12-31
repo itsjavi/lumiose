@@ -101,9 +101,15 @@ function Popup({
   align,
   sideOffset,
   alignOffset,
+  "on:toggle": nativeToggle,
   ...rest
 }: PreviewCardPopupProps) {
   const card = usePreviewCard("Popup");
+  const handleToggle = chained(
+    () => nativeToggle,
+    (event: ToggleEvent) => card.onToggle(event.newState === "open"),
+  );
+
   return (
     <div
       {...rest}
@@ -115,9 +121,7 @@ function Popup({
       id={card.popupId}
       popover="manual"
       data-preview-card-popup=""
-      on:toggle={chained(rest["on:toggle"], (event: ToggleEvent) =>
-        card.onToggle(event.newState === "open"),
-      )}
+      on:toggle={handleToggle}
     >
       {children}
     </div>

@@ -193,6 +193,9 @@ function Root({
   capture,
   removeLabel,
   children,
+  "on:fileschange": nativeFilesChange,
+  "on:fileaccept": nativeFileAccept,
+  "on:filereject": nativeFileReject,
   ...rest
 }: FileUploadRootProps) {
   fileUploadScript();
@@ -233,6 +236,19 @@ function Root({
     initialEmpty: untrack(() => !files || files.length === 0),
   };
 
+  const handleFilesChange = chained(
+    () => nativeFilesChange,
+    (event: CustomEvent<FileUploadFilesDetail>) => onFilesChange?.(event.detail.files),
+  );
+  const handleFileAccept = chained(
+    () => nativeFileAccept,
+    (event: CustomEvent<FileUploadFilesDetail>) => onFileAccept?.(event.detail.files),
+  );
+  const handleFileReject = chained(
+    () => nativeFileReject,
+    (event: CustomEvent<FileUploadRejectDetail>) => onFileReject?.(event.detail.rejections),
+  );
+
   return (
     <FileUploadContext value={context}>
       <lu-file-upload
@@ -247,17 +263,9 @@ function Root({
         data-invalid={field?.invalid() ? "" : undefined}
         data-empty={context.initialEmpty ? "" : undefined}
         data-remove-label={removeLabel}
-        on:fileschange={chained(
-          rest["on:fileschange"],
-          (event: CustomEvent<FileUploadFilesDetail>) => onFilesChange?.(event.detail.files),
-        )}
-        on:fileaccept={chained(rest["on:fileaccept"], (event: CustomEvent<FileUploadFilesDetail>) =>
-          onFileAccept?.(event.detail.files),
-        )}
-        on:filereject={chained(
-          rest["on:filereject"],
-          (event: CustomEvent<FileUploadRejectDetail>) => onFileReject?.(event.detail.rejections),
-        )}
+        on:fileschange={handleFilesChange}
+        on:fileaccept={handleFileAccept}
+        on:filereject={handleFileReject}
       >
         {children}
       </lu-file-upload>

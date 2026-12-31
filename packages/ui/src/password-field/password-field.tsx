@@ -127,6 +127,7 @@ function Root({
   readOnly,
   lang,
   children,
+  "on:visiblechange": nativeVisibleChange,
   ...rest
 }: PasswordFieldRootProps) {
   // Visibility toggling, caret preservation, form-submit reset, and dynamic state sync (decision-63).
@@ -168,6 +169,8 @@ function Root({
     onVisibleChange?.(next);
   };
 
+  const handleVisibleChange = chained(() => nativeVisibleChange, report);
+
   return (
     <PasswordFieldContext value={context}>
       <lu-password-field
@@ -179,7 +182,7 @@ function Root({
         data-visible={context.visible() ? "" : undefined}
         data-disabled={context.disabled() ? "" : undefined}
         data-invalid={context.invalid() ? "" : undefined}
-        on:visiblechange={chained(rest["on:visiblechange"], report)}
+        on:visiblechange={handleVisibleChange}
       >
         {children}
       </lu-password-field>
@@ -187,11 +190,22 @@ function Root({
   );
 }
 
-function Input({ value, defaultValue, onValueChange, ...rest }: PasswordFieldInputProps) {
+function Input({
+  value,
+  defaultValue,
+  onValueChange,
+  "on:input": nativeInput,
+  ...rest
+}: PasswordFieldInputProps) {
   const owner = useField();
   const field = usePasswordField("Input");
   const input = ref<HTMLInputElement>();
   if (onValueChange) onFormReset(input, () => input()!.value, onValueChange);
+  const handleInput = chained(
+    () => nativeInput,
+    (event: Event) => onValueChange?.((event.currentTarget as HTMLInputElement).value),
+  );
+
   // Honor Form's never-refill rule: password inputs never call `useFormValues`.
   return (
     <input
@@ -213,9 +227,7 @@ function Input({ value, defaultValue, onValueChange, ...rest }: PasswordFieldInp
       aria-describedby={field.describedBy(rest["aria-describedby"])}
       aria-invalid={rest["aria-invalid"] ?? (field.invalid() || undefined)}
       value={value !== undefined ? value : untrack(() => defaultValue)}
-      on:input={chained(rest["on:input"], (event: Event) =>
-        onValueChange?.((event.currentTarget as HTMLInputElement).value),
-      )}
+      on:input={handleInput}
     />
   );
 }

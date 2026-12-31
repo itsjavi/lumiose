@@ -127,9 +127,15 @@ function Popup({
   align,
   sideOffset,
   alignOffset,
+  "on:toggle": nativeToggle,
   ...rest
 }: TooltipPopupProps) {
   const tooltip = useTooltip();
+  const handleToggle = chained(
+    () => nativeToggle,
+    (event: ToggleEvent) => tooltip.props.onOpenChange?.(event.newState === "open"),
+  );
+
   return (
     <span
       role="tooltip"
@@ -142,9 +148,7 @@ function Popup({
       }}
       id={tooltip.popupId}
       popover="hint"
-      on:toggle={chained(rest["on:toggle"], (event: ToggleEvent) =>
-        tooltip.props.onOpenChange?.(event.newState === "open"),
-      )}
+      on:toggle={handleToggle}
     >
       {children}
     </span>

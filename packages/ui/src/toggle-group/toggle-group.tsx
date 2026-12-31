@@ -69,6 +69,7 @@ export function ToggleGroup({
   loopFocus,
   disabled,
   children,
+  "on:valuechange": nativeValueChange,
   ...rest
 }: ToggleGroupProps) {
   // Presses the toggles and moves focus, on the server HTML and in islands (decision-63).
@@ -88,6 +89,33 @@ export function ToggleGroup({
     items: signal<ToggleRecord[]>([]),
     disabled: () => disabled === true,
   };
+  const handleValueChange = chained(
+    () => nativeValueChange,
+    () => {
+      const host = element()!;
+      const next = host.value;
+      // The toggles the press changed hear it first, the one it pressed before the one it
+      // released, as the group's change is done; a press that a `pressedchange` listener
+      // cancelled fires no `valuechange` (TASK-652).
+      const before = values();
+      for (const on of [true, false]) {
+        for (const item of context.items()) {
+          const key = item.value ?? "";
+          if (next.includes(key) === on && before.includes(key) !== on) item.report(on);
+        }
+      }
+      values.set(next);
+      onValueChange?.(next);
+      // Controlled: when the callback leaves `value` as it was, the toggles show it again, as
+      // in Base UI (TASK-538). A changed `value` equals the element's, which then does nothing.
+      const held = value;
+      if (held !== undefined) {
+        values.set(held);
+        host.value = held;
+      }
+    },
+  );
+
   return (
     <ToggleGroupContext value={context}>
       <lu-toggle-group
@@ -97,29 +125,7 @@ export function ToggleGroup({
         multiple={multiple}
         data-orientation={orientation ?? "horizontal"}
         data-loop-focus={loopFocus === false ? "false" : undefined}
-        on:valuechange={chained(rest["on:valuechange"], () => {
-          const host = element()!;
-          const next = host.value;
-          // The toggles the press changed hear it first, the one it pressed before the one it
-          // released, as the group's change is done; a press that a `pressedchange` listener
-          // cancelled fires no `valuechange` (TASK-652).
-          const before = values();
-          for (const on of [true, false]) {
-            for (const item of context.items()) {
-              const key = item.value ?? "";
-              if (next.includes(key) === on && before.includes(key) !== on) item.report(on);
-            }
-          }
-          values.set(next);
-          onValueChange?.(next);
-          // Controlled: when the callback leaves `value` as it was, the toggles show it again, as
-          // in Base UI (TASK-538). A changed `value` equals the element's, which then does nothing.
-          const held = value;
-          if (held !== undefined) {
-            values.set(held);
-            host.value = held;
-          }
-        })}
+        on:valuechange={handleValueChange}
       >
         {children}
       </lu-toggle-group>

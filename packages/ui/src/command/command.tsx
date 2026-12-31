@@ -174,6 +174,9 @@ function Root({
   disabled,
   onSelect,
   children,
+  "on:input": nativeInput,
+  "on:openchange": nativeOpenChange,
+  "on:itemselect": nativeItemSelect,
   ...rest
 }: CommandRootProps) {
   commandScript();
@@ -211,6 +214,22 @@ function Root({
     element.filterFn = typeof filter === "function" ? filter : undefined;
   });
 
+  const handleInput = chained(
+    () => nativeInput,
+    (event: Event) => {
+      const input = host()?.input;
+      if (input && event.target === input) onValueChange?.(input.value);
+    },
+  );
+  const handleOpenChange = chained(
+    () => nativeOpenChange,
+    (event: CustomEvent<CommandOpenChangeDetail>) => onOpenChange?.(event.detail.open),
+  );
+  const handleItemSelect = chained(
+    () => nativeItemSelect,
+    (event: CustomEvent<CommandSelectDetail>) => onSelect?.(event.detail.value),
+  );
+
   return (
     <CommandContext value={context}>
       <lu-command
@@ -220,17 +239,9 @@ function Root({
         disabled={disabled}
         filter={filterMode()}
         data-loop-focus={loopFocus === false ? "false" : undefined}
-        on:input={chained(rest["on:input"], (event: Event) => {
-          const input = host()?.input;
-          if (input && event.target === input) onValueChange?.(input.value);
-        })}
-        on:openchange={chained(
-          rest["on:openchange"],
-          (event: CustomEvent<CommandOpenChangeDetail>) => onOpenChange?.(event.detail.open),
-        )}
-        on:itemselect={chained(rest["on:itemselect"], (event: CustomEvent<CommandSelectDetail>) =>
-          onSelect?.(event.detail.value),
-        )}
+        on:input={handleInput}
+        on:openchange={handleOpenChange}
+        on:itemselect={handleItemSelect}
       >
         {isServer ? context.list.content(children) : children}
       </lu-command>
@@ -425,12 +436,18 @@ function Item({
   disabled,
   closeOnClick,
   onSelect,
+  "on:itemselect": nativeItemSelect,
   ...rest
 }: CommandItemProps) {
   useCommand();
   const itemId = useId();
   const virtualItem = useVirtualOptionItem();
   const isGrid = () => virtualItem?.mode === "grid";
+  const handleItemSelect = chained(
+    () => nativeItemSelect,
+    (event: CustomEvent<CommandSelectDetail>) => onSelect?.(event.detail.value),
+  );
+
   return (
     <div
       {...rest}
@@ -445,9 +462,7 @@ function Item({
       data-keywords={keywords?.length ? keywords.join("\n") : undefined}
       data-close-on-click={closeOnClick === false ? "false" : undefined}
       aria-disabled={disabled || undefined}
-      on:itemselect={chained(rest["on:itemselect"], (event: CustomEvent<CommandSelectDetail>) =>
-        onSelect?.(event.detail.value),
-      )}
+      on:itemselect={handleItemSelect}
     >
       {children}
     </div>
@@ -463,6 +478,7 @@ function LinkItem({
   closeOnClick,
   onSelect,
   href,
+  "on:itemselect": nativeItemSelect,
   ...rest
 }: CommandLinkItemProps) {
   const command = useCommand();
@@ -471,6 +487,11 @@ function LinkItem({
   const virtualItem = useVirtualOptionItem();
   const isGrid = () => virtualItem?.mode === "grid";
   const resolved = () => value ?? href ?? "";
+  const handleItemSelect = chained(
+    () => nativeItemSelect,
+    (event: CustomEvent<CommandSelectDetail>) => onSelect?.(event.detail.value),
+  );
+
   return (
     <a
       {...rest}
@@ -486,9 +507,7 @@ function LinkItem({
       data-keywords={keywords?.length ? keywords.join("\n") : undefined}
       data-close-on-click={closeOnClick === false ? "false" : undefined}
       aria-disabled={unavailable() || undefined}
-      on:itemselect={chained(rest["on:itemselect"], (event: CustomEvent<CommandSelectDetail>) =>
-        onSelect?.(event.detail.value),
-      )}
+      on:itemselect={handleItemSelect}
     >
       {children}
     </a>

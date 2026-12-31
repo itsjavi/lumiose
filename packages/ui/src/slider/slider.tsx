@@ -172,6 +172,8 @@ function Root<V extends SliderValue = number>({
   locale,
   children,
   style,
+  "on:input": nativeInput,
+  "on:change": nativeChange,
   ...rest
 }: SliderRootProps<V>) {
   // Thumb order, Page Up and Page Down, track presses and the value text (decision-63).
@@ -235,6 +237,19 @@ function Root<V extends SliderValue = number>({
       "--lu-slider-end": `${percent(list.at(-1)!, low(), high())}%`,
     };
   };
+  const handleInput = chained(
+    () => nativeInput,
+    () => {
+      const next = current();
+      values.set(asList(next, low()));
+      onValueChange?.(next);
+    },
+  );
+  const handleChange = chained(
+    () => nativeChange,
+    () => onValueCommitted?.(current()),
+  );
+
   // Nothing points at the element: a caller's `id` names it (TASK-441 M39).
   return (
     <SliderContext value={context}>
@@ -250,12 +265,8 @@ function Root<V extends SliderValue = number>({
         format={format ? JSON.stringify(format) : undefined}
         locale={locale}
         style={withStyle(style, untrack(range))}
-        on:input={chained(rest["on:input"], () => {
-          const next = current();
-          values.set(asList(next, low()));
-          onValueChange?.(next);
-        })}
-        on:change={chained(rest["on:change"], () => onValueCommitted?.(current()))}
+        on:input={handleInput}
+        on:change={handleChange}
       >
         {children}
       </lu-slider>

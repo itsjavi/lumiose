@@ -199,6 +199,8 @@ function Root({
   icons,
   buttons,
   children,
+  "on:input": nativeInput,
+  "on:change": nativeChange,
   ...rest
 }: NumberFieldRootProps) {
   // The keys, the buttons, scrubbing and commit-time formatting (decision-63).
@@ -263,6 +265,15 @@ function Root({
     () => element()?.value ?? null,
     report,
   );
+  const handleInput = chained(() => nativeInput, report);
+  const handleChange = chained(
+    () => nativeChange,
+    () => {
+      report();
+      onValueCommitted?.(element()?.value ?? null);
+    },
+  );
+
   return (
     <NumberFieldContext value={context}>
       <lu-number-field
@@ -281,11 +292,8 @@ function Root({
         allow-out-of-range={allowOutOfRange}
         data-icons={icons ?? "plus-minus"}
         data-buttons={buttons ?? "split"}
-        on:input={chained(rest["on:input"], report)}
-        on:change={chained(rest["on:change"], () => {
-          report();
-          onValueCommitted?.(element()?.value ?? null);
-        })}
+        on:input={handleInput}
+        on:change={handleChange}
       >
         {format && allowOutOfRange ? (
           <input

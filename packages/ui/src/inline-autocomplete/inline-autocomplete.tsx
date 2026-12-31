@@ -184,6 +184,10 @@ function Root({
   onQueryChange,
   onItemSelect,
   children,
+  "on:openchange": nativeOpenChange,
+  "on:triggerchange": nativeTriggerChange,
+  "on:querychange": nativeQueryChange,
+  "on:itemselect": nativeItemSelect,
   ...rest
 }: InlineAutocompleteRootProps) {
   inlineAutocompleteScript();
@@ -204,6 +208,25 @@ function Root({
 
   const serializedTriggers = () => JSON.stringify(triggers ?? ["@"]);
 
+  const handleOpenChange = chained(
+    () => nativeOpenChange,
+    (event: CustomEvent<InlineAutocompleteOpenChangeDetail>) => onOpenChange?.(event.detail.open),
+  );
+  const handleTriggerChange = chained(
+    () => nativeTriggerChange,
+    (event: CustomEvent<InlineAutocompleteTriggerChangeDetail>) =>
+      onTriggerChange?.(event.detail.trigger),
+  );
+  const handleQueryChange = chained(
+    () => nativeQueryChange,
+    (event: CustomEvent<InlineAutocompleteQueryChangeDetail>) =>
+      onQueryChange?.(event.detail.query, event.detail.trigger),
+  );
+  const handleItemSelect = chained(
+    () => nativeItemSelect,
+    (event: CustomEvent<InlineAutocompleteItemSelectDetail>) => onItemSelect?.(event),
+  );
+
   return (
     <InlineAutocompleteContext value={context}>
       <lu-inline-autocomplete
@@ -220,25 +243,10 @@ function Root({
         keep-highlight={keepHighlight || undefined}
         limit={limit}
         disabled={context.disabled() || undefined}
-        on:openchange={chained(
-          rest["on:openchange"],
-          (event: CustomEvent<InlineAutocompleteOpenChangeDetail>) =>
-            onOpenChange?.(event.detail.open),
-        )}
-        on:triggerchange={chained(
-          rest["on:triggerchange"],
-          (event: CustomEvent<InlineAutocompleteTriggerChangeDetail>) =>
-            onTriggerChange?.(event.detail.trigger),
-        )}
-        on:querychange={chained(
-          rest["on:querychange"],
-          (event: CustomEvent<InlineAutocompleteQueryChangeDetail>) =>
-            onQueryChange?.(event.detail.query, event.detail.trigger),
-        )}
-        on:itemselect={chained(
-          rest["on:itemselect"],
-          (event: CustomEvent<InlineAutocompleteItemSelectDetail>) => onItemSelect?.(event),
-        )}
+        on:openchange={handleOpenChange}
+        on:triggerchange={handleTriggerChange}
+        on:querychange={handleQueryChange}
+        on:itemselect={handleItemSelect}
       >
         {children}
       </lu-inline-autocomplete>

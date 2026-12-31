@@ -116,6 +116,7 @@ function Root({
   onValueChange,
   orientation,
   children,
+  "on:valuechange": nativeValueChange,
   ...rest
 }: TabsRootProps) {
   // Keyboard and selection on the server HTML; the page loads it once (decision-63).
@@ -162,6 +163,16 @@ function Root({
     if (next !== undefined) selected.set(next);
   });
 
+  const handleValueChange = chained(
+    () => nativeValueChange,
+    () => {
+      const next = element()?.value;
+      if (next == null) return;
+      selected.set(next);
+      onValueChange?.(next);
+    },
+  );
+
   return (
     <TabsContext value={context}>
       <lu-tabs
@@ -169,12 +180,7 @@ function Root({
         ref={element}
         // The anchor the selected tab carries for a Tabs.Indicator (tabs.css).
         style={withStyle(rest.style, { "--lu-tabs-anchor": `--lu-tabs-${id}` })}
-        on:valuechange={chained(rest["on:valuechange"], () => {
-          const next = element()?.value;
-          if (next == null) return;
-          selected.set(next);
-          onValueChange?.(next);
-        })}
+        on:valuechange={handleValueChange}
       >
         {children}
       </lu-tabs>

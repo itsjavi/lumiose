@@ -165,6 +165,9 @@ function Root({
   validate,
   validationDebounceTime,
   children,
+  "on:input": nativeInput,
+  "on:change": nativeChange,
+  "on:focusout": nativeFocusOut,
   ...rest
 }: FieldRootProps) {
   // Shows the browser's validation in the Error parts; the page loads it once (decision-63).
@@ -409,6 +412,25 @@ function Root({
         field.serverMessages?.some((entry) => entry.present());
       return linked && !currentControl(field) ? "" : undefined;
     });
+  const handleInput = chained(
+    () => nativeInput,
+    (event: Event) => {
+      run(event.target, validationDebounceTime);
+      snapshot(event.target);
+    },
+  );
+  const handleChange = chained(
+    () => nativeChange,
+    (event: Event) => {
+      run(event.target);
+      snapshot(event.target);
+    },
+  );
+  const handleFocusOut = chained(
+    () => nativeFocusOut,
+    (event: Event) => snapshot(event.target),
+  );
+
   return (
     <FieldContext value={field}>
       <lu-field
@@ -420,15 +442,9 @@ function Root({
         id={id}
         data-field-target={isServer ? serverTarget() : undefined}
         validation-mode={validationMode ?? form?.validationMode()}
-        on:input={chained(rest["on:input"], (event: Event) => {
-          run(event.target, validationDebounceTime);
-          snapshot(event.target);
-        })}
-        on:change={chained(rest["on:change"], (event: Event) => {
-          run(event.target);
-          snapshot(event.target);
-        })}
-        on:focusout={chained(rest["on:focusout"], (event: Event) => snapshot(event.target))}
+        on:input={handleInput}
+        on:change={handleChange}
+        on:focusout={handleFocusOut}
       >
         {children}
       </lu-field>

@@ -303,7 +303,14 @@ function Viewport({ children, ...rest }: ToastViewportProps) {
   );
 }
 
-function Root({ toast, swipeDirection, children, ref: forwarded, ...rest }: ToastRootProps) {
+function Root({
+  toast,
+  swipeDirection,
+  children,
+  ref: forwarded,
+  "on:close": nativeClose,
+  ...rest
+}: ToastRootProps) {
   toastScript();
   const provider = useContext(ToastContext);
   // Its Close points at it: a caller's `id` names it (TASK-441 M39).
@@ -321,6 +328,20 @@ function Root({ toast, swipeDirection, children, ref: forwarded, ...rest }: Toas
     queueMicrotask(() => void afterAnimations(node).then(() => owner.remove(toast as ToastObject)));
   });
 
+  const handleClose = chained(
+    () => nativeClose,
+    (event: Event) => {
+      // The script closes it: a managed toast leaves through its manager, unless a caller's
+      // `on:close` cancelled the close, which keeps it open (TASK-652).
+      if (!owner || event.defaultPrevented) return;
+      event.preventDefault();
+      // Ending, before the event returns: the script tells the manager's close from a veto
+      // by it.
+      (event.currentTarget as HTMLElement).setAttribute("data-ending-style", "");
+      owner.close(toast.id!);
+    },
+  );
+
   return (
     <ToastItemContext value={{ toast, elementId }}>
       <div
@@ -336,16 +357,7 @@ function Root({ toast, swipeDirection, children, ref: forwarded, ...rest }: Toas
         data-timeout={String(toast.timeout ?? provider?.timeout() ?? DEFAULT_TIMEOUT)}
         data-swipe-directions={(swipeDirection ?? ["down", "right"]).join(" ") || undefined}
         data-ending-style={ending() ? "" : undefined}
-        on:close={chained(rest["on:close"], (event: Event) => {
-          // The script closes it: a managed toast leaves through its manager, unless a caller's
-          // `on:close` cancelled the close, which keeps it open (TASK-652).
-          if (!owner || event.defaultPrevented) return;
-          event.preventDefault();
-          // Ending, before the event returns: the script tells the manager's close from a veto
-          // by it.
-          (event.currentTarget as HTMLElement).setAttribute("data-ending-style", "");
-          owner.close(toast.id!);
-        })}
+        on:close={handleClose}
       >
         {children}
       </div>

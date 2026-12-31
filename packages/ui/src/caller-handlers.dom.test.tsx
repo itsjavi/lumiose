@@ -4,7 +4,7 @@
 // without an error. Now both run once on the same event, the caller's first, inside one batch.
 import { flush, signal } from "lumiose";
 import { render } from "lumiose/dom";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Accordion } from "./accordion/accordion.tsx";
 import { Avatar } from "./avatar/avatar.tsx";
 import { Checkbox } from "./checkbox/checkbox.tsx";
@@ -285,22 +285,36 @@ describe("a caller's native handler on a part", () => {
     expect(() => edit(container.querySelector("input")!, "Ada")).toThrow(new Error("part"));
   });
 
-  it("follows a caller's handler that changes", () => {
+  it("keeps the listener across prop changes and calls the latest handler", () => {
     const calls: string[] = [];
-    const handler = signal((_event: Event) => {
+    const label = signal("Name");
+    const handler = signal<((event: Event) => void) | undefined>(() => {
       calls.push("first");
     });
     const container = mount(() => (
-      <Input aria-label="Name" on:input={handler()} onValueChange={() => calls.push("part")} />
+      <Input aria-label={label()} on:input={handler()} onValueChange={() => calls.push("part")} />
     ));
     const input = container.querySelector("input")!;
+    const add = vi.spyOn(input, "addEventListener");
+    const remove = vi.spyOn(input, "removeEventListener");
     edit(input, "a");
+    label.set("Full name");
+    flush();
+    expect(input.getAttribute("aria-label")).toBe("Full name");
+    expect(add).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
+
     handler.set(() => {
       calls.push("second");
     });
     flush();
     edit(input, "ab");
-    expect(calls).toEqual(["first", "part", "second", "part"]);
+    handler.set(undefined);
+    flush();
+    edit(input, "abc");
+    expect(calls).toEqual(["first", "part", "second", "part", "part"]);
+    expect(add).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
   });
 
   it("lets a caller's on:click cancel a Toggle's press with preventDefault()", () => {

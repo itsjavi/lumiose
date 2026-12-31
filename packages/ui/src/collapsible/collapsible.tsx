@@ -67,6 +67,7 @@ function Root({
   disabled,
   children,
   ref: forwarded,
+  "on:toggle": nativeToggle,
   ...rest
 }: CollapsibleRootProps) {
   // The panel's animation hooks and the disabled trigger; the page loads it once (decision-63).
@@ -90,6 +91,16 @@ function Root({
     if (element && wanted !== undefined && element.open !== wanted) element.open = wanted;
   });
 
+  const handleToggle = chained(
+    () => nativeToggle,
+    (event: ToggleEvent) => {
+      const now = event.newState === "open";
+      if (now === shown) return;
+      shown = now;
+      onOpenChange?.(now);
+    },
+  );
+
   return (
     <CollapsibleContext value={context}>
       <details
@@ -99,12 +110,7 @@ function Root({
           forwarded?.(element);
         }}
         open={shown}
-        on:toggle={chained(rest["on:toggle"], (event: ToggleEvent) => {
-          const now = event.newState === "open";
-          if (now === shown) return;
-          shown = now;
-          onOpenChange?.(now);
-        })}
+        on:toggle={handleToggle}
       >
         {children}
       </details>

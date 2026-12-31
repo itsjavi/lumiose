@@ -170,6 +170,8 @@ function Root({
   locale,
   style,
   children,
+  "on:input": nativeInput,
+  "on:change": nativeChange,
   ...rest
 }: AngleSliderRootProps) {
   // Pointer drag/click, keyboard wrap-around, live markers/value, and form reset (decision-63).
@@ -244,6 +246,29 @@ function Root({
     labels: { count: 0 },
   };
 
+  const handleInput = chained(
+    () => nativeInput,
+    (event: Event) => {
+      const host = element();
+      if (!host) return;
+      if (event.target !== host && event.target !== host.input) return;
+      const next = host.value;
+      current.set(next);
+      onValueChange?.(next);
+    },
+  );
+  const handleChange = chained(
+    () => nativeChange,
+    (event: Event) => {
+      const host = element();
+      if (!host) return;
+      if (event.target !== host && event.target !== host.input) return;
+      const next = host.value;
+      current.set(next);
+      onValueCommitted?.(next);
+    },
+  );
+
   return (
     <AngleSliderContext value={context}>
       <lu-angle-slider
@@ -262,22 +287,8 @@ function Root({
         data-readonly={context.readOnly() ? "" : undefined}
         data-invalid={context.invalid() ? "" : undefined}
         style={withStyle(style, { "--lu-angle": `${displayValue()}deg` })}
-        on:input={chained(rest["on:input"], (event: Event) => {
-          const host = element();
-          if (!host) return;
-          if (event.target !== host && event.target !== host.input) return;
-          const next = host.value;
-          current.set(next);
-          onValueChange?.(next);
-        })}
-        on:change={chained(rest["on:change"], (event: Event) => {
-          const host = element();
-          if (!host) return;
-          if (event.target !== host && event.target !== host.input) return;
-          const next = host.value;
-          current.set(next);
-          onValueCommitted?.(next);
-        })}
+        on:input={handleInput}
+        on:change={handleChange}
       >
         {children}
       </lu-angle-slider>

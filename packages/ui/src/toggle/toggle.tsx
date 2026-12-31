@@ -42,6 +42,7 @@ export function Toggle({
   onPressedChange,
   value,
   children,
+  "on:click": nativeClick,
   ...rest
 }: ToggleProps) {
   const group = useContext(ToggleGroupContext);
@@ -78,6 +79,17 @@ export function Toggle({
         : usable[0];
     return first === record ? 0 : -1;
   });
+  const handleClick = chained(
+    () => nativeClick,
+    (event: MouseEvent) => {
+      // In a group, the group's element presses it, and the group reports it to `record`.
+      if (group || event.defaultPrevented) return;
+      const next = !state();
+      state.set(next);
+      onPressedChange?.(next);
+    },
+  );
+
   return (
     <button
       type="button"
@@ -88,13 +100,7 @@ export function Toggle({
       data-lu-disabled={toolbar?.disabled() ? "" : undefined}
       value={value}
       aria-pressed={on() ? "true" : "false"}
-      on:click={chained(rest["on:click"], (event: MouseEvent) => {
-        // In a group, the group's element presses it, and the group reports it to `record`.
-        if (group || event.defaultPrevented) return;
-        const next = !state();
-        state.set(next);
-        onPressedChange?.(next);
-      })}
+      on:click={handleClick}
     >
       {children}
     </button>

@@ -85,6 +85,7 @@ export function Textarea({
   defaultValue,
   onValueChange,
   autoResize,
+  "on:input": nativeInput,
   ...rest
 }: TextareaProps) {
   const field = useField();
@@ -125,6 +126,11 @@ export function Textarea({
     if (autoResize) textareaScript();
     return autoResize ? "" : undefined;
   };
+  const handleInput = chained(
+    () => nativeInput,
+    (event: Event) => onValueChange?.((event.currentTarget as HTMLTextAreaElement).value),
+  );
+
   return (
     <textarea
       {...rest}
@@ -134,9 +140,7 @@ export function Textarea({
         textarea(element);
         rest.ref?.(element);
       }}
-      on:input={chained(rest["on:input"], (event: Event) =>
-        onValueChange?.((event.currentTarget as HTMLTextAreaElement).value),
-      )}
+      on:input={handleInput}
     >
       {content}
     </textarea>

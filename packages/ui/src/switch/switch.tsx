@@ -47,6 +47,7 @@ function Root({
   value,
   readOnly,
   uncheckedValue,
+  "on:change": nativeChange,
   ...rest
 }: SwitchRootProps) {
   checkboxScript();
@@ -61,6 +62,11 @@ function Root({
   // A form reset fires no `change`: the reset state goes to `onCheckedChange` (TASK-435).
   const input = ref<HTMLInputElement>();
   if (onCheckedChange) onFormReset(input, () => input()!.checked, onCheckedChange);
+  const handleChange = chained(
+    () => nativeChange,
+    (event: Event) => onCheckedChange?.((event.currentTarget as HTMLInputElement).checked),
+  );
+
   return (
     <input
       {...rest}
@@ -75,9 +81,7 @@ function Root({
       checked={checked ?? initial}
       aria-readonly={readOnly ? "true" : undefined}
       data-unchecked-value={uncheckedValue}
-      on:change={chained(rest["on:change"], (event: Event) =>
-        onCheckedChange?.((event.currentTarget as HTMLInputElement).checked),
-      )}
+      on:change={handleChange}
     />
   );
 }

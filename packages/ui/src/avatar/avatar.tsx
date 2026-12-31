@@ -52,7 +52,11 @@ function Root({ children, ...rest }: AvatarRootProps) {
  * The picture: a native `<img>`, with `alt` (the person's name, or `""` when the name is next to
  * it). Hidden while it loads and after it fails, as `[data-loading]` and `[data-error]`.
  */
-function Image({ onLoadingStatusChange, ...rest }: AvatarImageProps) {
+function Image({
+  onLoadingStatusChange,
+  "on:loadingstatuschange": nativeLoadingStatusChange,
+  ...rest
+}: AvatarImageProps) {
   const image = ref<HTMLImageElement>();
   // The script owns subsequent transitions, including a new source in an island.
   const hasSource = untrack(() => Boolean(rest.src?.trim() || rest.srcset?.trim()));
@@ -64,16 +68,18 @@ function Image({ onLoadingStatusChange, ...rest }: AvatarImageProps) {
   };
   // A hydrated island hears the status the image already had.
   onMount(() => report((image()?.parentElement as AvatarElement | null)?.status));
+  const handleLoadingStatusChange = chained(
+    () => nativeLoadingStatusChange,
+    (event: CustomEvent<AvatarLoadingStatusChangeDetail>) => report(event.detail.status),
+  );
+
   return (
     <img
       {...rest}
       ref={image}
       data-loading={hasSource ? "" : undefined}
       data-error={hasSource ? undefined : ""}
-      on:loadingstatuschange={chained(
-        rest["on:loadingstatuschange"],
-        (event: CustomEvent<AvatarLoadingStatusChangeDetail>) => report(event.detail.status),
-      )}
+      on:loadingstatuschange={handleLoadingStatusChange}
     />
   );
 }

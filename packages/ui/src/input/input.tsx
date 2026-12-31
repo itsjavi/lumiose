@@ -41,7 +41,13 @@ export type InputProps = BindableProps<"input", "value" | "bind:value"> & {
  */
 const UNFILLED = /^\s*(password|file|hidden|submit|reset|button|image|checkbox|radio)\s*$/i;
 
-export function Input({ value, defaultValue, onValueChange, ...rest }: InputProps) {
+export function Input({
+  value,
+  defaultValue,
+  onValueChange,
+  "on:input": nativeInput,
+  ...rest
+}: InputProps) {
   const field = useField();
   const fieldProps = useFieldProps(field, rest);
   // The value a failed submission sent back (a Form's `values`) replaces the default (TASK-430).
@@ -54,6 +60,11 @@ export function Input({ value, defaultValue, onValueChange, ...rest }: InputProp
   // A form reset fires no `input`: the reset value goes to `onValueChange` (TASK-435).
   const input = ref<HTMLInputElement>();
   if (onValueChange) onFormReset(input, () => input()!.value, onValueChange);
+  const handleInput = chained(
+    () => nativeInput,
+    (event: Event) => onValueChange?.((event.currentTarget as HTMLInputElement).value),
+  );
+
   return (
     <input
       {...rest}
@@ -63,9 +74,7 @@ export function Input({ value, defaultValue, onValueChange, ...rest }: InputProp
         rest.ref?.(element);
       }}
       value={value !== undefined ? value : untrack(() => sent?.[0] ?? defaultValue)}
-      on:input={chained(rest["on:input"], (event: Event) =>
-        onValueChange?.((event.currentTarget as HTMLInputElement).value),
-      )}
+      on:input={handleInput}
     />
   );
 }

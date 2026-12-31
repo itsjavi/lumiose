@@ -184,7 +184,13 @@ function Root({
   );
 }
 
-function Input({ value, defaultValue, onValueChange, ...rest }: DateFieldInputProps) {
+function Input({
+  value,
+  defaultValue,
+  onValueChange,
+  "on:input": nativeInput,
+  ...rest
+}: DateFieldInputProps) {
   const owner = useField();
   const field = useDateField("Input");
   const sent = useFormValues(
@@ -193,6 +199,11 @@ function Input({ value, defaultValue, onValueChange, ...rest }: DateFieldInputPr
   );
   const input = ref<HTMLInputElement>();
   if (onValueChange) onFormReset(input, () => input()!.value, onValueChange);
+  const handleInput = chained(
+    () => nativeInput,
+    (event: Event) => onValueChange?.((event.currentTarget as HTMLInputElement).value),
+  );
+
   return (
     <input
       {...rest}
@@ -214,9 +225,7 @@ function Input({ value, defaultValue, onValueChange, ...rest }: DateFieldInputPr
       aria-describedby={field.describedBy(rest["aria-describedby"])}
       aria-invalid={rest["aria-invalid"] ?? (field.invalid() || undefined)}
       value={value !== undefined ? value : untrack(() => sent?.[0] ?? defaultValue)}
-      on:input={chained(rest["on:input"], (event: Event) =>
-        onValueChange?.((event.currentTarget as HTMLInputElement).value),
-      )}
+      on:input={handleInput}
     />
   );
 }

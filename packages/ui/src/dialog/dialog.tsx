@@ -131,7 +131,7 @@ function Trigger({ children, ...rest }: DialogTriggerProps) {
   );
 }
 
-function Popup({ children, ref: forwarded, ...rest }: DialogPopupProps) {
+function Popup({ children, ref: forwarded, "on:toggle": nativeToggle, ...rest }: DialogPopupProps) {
   const dialog = useDialog();
   const alert = () => dialog.role() === "alertdialog";
   // The server writes the attributes before it renders the children, so it renders them first to
@@ -139,6 +139,11 @@ function Popup({ children, ref: forwarded, ...rest }: DialogPopupProps) {
   // (hydration needs that order) and updates the references when the parts register. The server
   // renders once, so reading them once is the intent: `untrack` says so (no LUM2001).
   const content = isServer ? untrack(() => children) : undefined;
+  const handleToggle = chained(
+    () => nativeToggle,
+    (event: ToggleEvent) => dialog.onToggle(event.newState === "open"),
+  );
+
   return (
     <dialog
       role={alert() ? "alertdialog" : undefined}
@@ -151,9 +156,7 @@ function Popup({ children, ref: forwarded, ...rest }: DialogPopupProps) {
         forwarded?.(element);
       }}
       id={dialog.popupId}
-      on:toggle={chained(rest["on:toggle"], (event: ToggleEvent) =>
-        dialog.onToggle(event.newState === "open"),
-      )}
+      on:toggle={handleToggle}
     >
       {isServer ? content : children}
     </dialog>

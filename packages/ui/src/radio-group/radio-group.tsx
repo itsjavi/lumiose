@@ -76,6 +76,7 @@ export function RadioGroup({
   required,
   readOnly,
   children,
+  "on:change": nativeChange,
   ...rest
 }: RadioGroupProps) {
   checkboxScript();
@@ -114,6 +115,16 @@ export function RadioGroup({
       onValueChange?.(next);
     },
   );
+  const handleChange = chained(
+    () => nativeChange,
+    (event: Event) => {
+      const radio = event.target as HTMLInputElement;
+      if (radio.type !== "radio" || !radio.checked) return;
+      selected.set(radio.value);
+      onValueChange?.(radio.value);
+    },
+  );
+
   return (
     <RadioGroupContext value={context}>
       <fieldset
@@ -133,12 +144,7 @@ export function RadioGroup({
         role="radiogroup"
         aria-required={required ? "true" : undefined}
         aria-readonly={readOnly ? "true" : undefined}
-        on:change={chained(rest["on:change"], (event: Event) => {
-          const radio = event.target as HTMLInputElement;
-          if (radio.type !== "radio" || !radio.checked) return;
-          selected.set(radio.value);
-          onValueChange?.(radio.value);
-        })}
+        on:change={handleChange}
       >
         {children}
       </fieldset>

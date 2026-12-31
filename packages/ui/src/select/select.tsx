@@ -100,7 +100,14 @@ const SelectContext = createContext<{
   options: Signal<number>;
 }>();
 
-function Root({ value, defaultValue, onValueChange, children, ...rest }: SelectRootProps) {
+function Root({
+  value,
+  defaultValue,
+  onValueChange,
+  children,
+  "on:change": nativeChange,
+  ...rest
+}: SelectRootProps) {
   const select = ref<HTMLSelectElement>();
   // A failed submission's values (a Form's `values`) replace the default (TASK-430).
   const sent = useFormValues(
@@ -125,6 +132,11 @@ function Root({ value, defaultValue, onValueChange, children, ...rest }: SelectR
   // Inside a Field: the field's id, name and ARIA references (TASK-365).
   const field = useField();
   const fieldProps = useFieldProps(field, rest);
+  const handleChange = chained(
+    () => nativeChange,
+    (event: Event) => onValueChange?.((event.currentTarget as HTMLSelectElement).value),
+  );
+
   return (
     <SelectContext value={context}>
       <select
@@ -134,9 +146,7 @@ function Root({ value, defaultValue, onValueChange, children, ...rest }: SelectR
           select(element);
           rest.ref?.(element);
         }}
-        on:change={chained(rest["on:change"], (event: Event) =>
-          onValueChange?.((event.currentTarget as HTMLSelectElement).value),
-        )}
+        on:change={handleChange}
       >
         {children}
       </select>

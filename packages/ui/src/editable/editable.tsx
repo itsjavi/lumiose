@@ -213,6 +213,9 @@ function Root({
   id,
   lang,
   children,
+  "on:editingchange": nativeEditingChange,
+  "on:valuecommitted": nativeValueCommitted,
+  "on:valuerevert": nativeValueRevert,
   ...rest
 }: EditableRootProps) {
   // Inline edit/preview toggling, IME/Escape/blur guards, autoResize, and state sync (decision-63).
@@ -294,6 +297,37 @@ function Root({
     },
   };
 
+  const handleEditingChange = chained(
+    () => nativeEditingChange,
+    (event: Event) => {
+      const detail = (event as CustomEvent<EditableEditingChangeDetail>).detail;
+      if (!detail) return;
+      if (detail.editing === untrack(currentEditing)) return;
+      currentEditing.set(detail.editing);
+      onEditingChange?.(detail.editing);
+    },
+  );
+  const handleValueCommitted = chained(
+    () => nativeValueCommitted,
+    (event: Event) => {
+      const detail = (event as CustomEvent<EditableValueEventDetail>).detail;
+      if (!detail) return;
+      onValueCommitted?.(detail.value);
+    },
+  );
+  const handleValueRevert = chained(
+    () => nativeValueRevert,
+    (event: Event) => {
+      const detail = (event as CustomEvent<EditableValueEventDetail>).detail;
+      if (!detail) return;
+      if (detail.value !== untrack(currentValue)) {
+        currentValue.set(detail.value);
+        onValueChange?.(detail.value);
+      }
+      onValueRevert?.(detail.value);
+    },
+  );
+
   return (
     <EditableContext value={context}>
       <lu-editable
@@ -315,27 +349,9 @@ function Root({
         data-readonly={context.readOnly() ? "" : undefined}
         data-invalid={context.invalid() ? "" : undefined}
         data-empty={context.value().length === 0 ? "" : undefined}
-        on:editingchange={chained(rest["on:editingchange"], (event: Event) => {
-          const detail = (event as CustomEvent<EditableEditingChangeDetail>).detail;
-          if (!detail) return;
-          if (detail.editing === untrack(currentEditing)) return;
-          currentEditing.set(detail.editing);
-          onEditingChange?.(detail.editing);
-        })}
-        on:valuecommitted={chained(rest["on:valuecommitted"], (event: Event) => {
-          const detail = (event as CustomEvent<EditableValueEventDetail>).detail;
-          if (!detail) return;
-          onValueCommitted?.(detail.value);
-        })}
-        on:valuerevert={chained(rest["on:valuerevert"], (event: Event) => {
-          const detail = (event as CustomEvent<EditableValueEventDetail>).detail;
-          if (!detail) return;
-          if (detail.value !== untrack(currentValue)) {
-            currentValue.set(detail.value);
-            onValueChange?.(detail.value);
-          }
-          onValueRevert?.(detail.value);
-        })}
+        on:editingchange={handleEditingChange}
+        on:valuecommitted={handleValueCommitted}
+        on:valuerevert={handleValueRevert}
       >
         {children}
         {/* Describes a `role="button"` Preview as editable (TASK-660); the script localizes it. */}
@@ -389,43 +405,48 @@ function Preview({ children, ...rest }: EditablePreviewProps) {
   );
 }
 
-function InputPart(props: EditableInputProps) {
+function InputPart({ "on:input": nativeInput, ...rest }: EditableInputProps) {
   const owner = useField();
   const editable = useEditable("Input");
   const currentValue = () => {
     const controlled = editable.controlledValue();
     return controlled !== undefined ? controlled : editable.initialValue;
   };
+  const handleInput = chained(
+    () => nativeInput,
+    (event: Event) => {
+      editable.setValue((event.currentTarget as HTMLInputElement).value);
+    },
+  );
+
   return (
     <input
       type="text"
-      {...props}
+      {...rest}
       ref={(element: HTMLInputElement) => {
         editable.registerInput(element);
-        props.ref?.(element);
+        rest.ref?.(element);
       }}
       id={editable.inputId}
       name={editable.name()}
       form={editable.form()}
       required={editable.required()}
       readonly={editable.readOnly() || undefined}
-      disabled={props.disabled || editable.disabled() || undefined}
-      placeholder={props.placeholder ?? editable.placeholder()}
-      maxlength={props.maxlength ?? editable.maxLength()}
-      aria-labelledby={controlLabel(owner, editable.inputId, props)}
-      aria-describedby={editable.describedBy(props["aria-describedby"])}
-      aria-invalid={props["aria-invalid"] ?? (editable.invalid() || undefined)}
+      disabled={rest.disabled || editable.disabled() || undefined}
+      placeholder={rest.placeholder ?? editable.placeholder()}
+      maxlength={rest.maxlength ?? editable.maxLength()}
+      aria-labelledby={controlLabel(owner, editable.inputId, rest)}
+      aria-describedby={editable.describedBy(rest["aria-describedby"])}
+      aria-invalid={rest["aria-invalid"] ?? (editable.invalid() || undefined)}
       data-input=""
       data-auto-resize={editable.autoResize() ? "" : undefined}
       value={currentValue()}
-      on:input={chained(props["on:input"], (event: Event) => {
-        editable.setValue((event.currentTarget as HTMLInputElement).value);
-      })}
+      on:input={handleInput}
     />
   );
 }
 
-function TextareaPart(props: EditableTextareaProps) {
+function TextareaPart({ "on:input": nativeInput, ...rest }: EditableTextareaProps) {
   const owner = useField();
   const editable = useEditable("Textarea");
   const textarea = ref<HTMLTextAreaElement>();
@@ -441,30 +462,35 @@ function TextareaPart(props: EditableTextareaProps) {
     }
   });
 
+  const handleInput = chained(
+    () => nativeInput,
+    (event: Event) => {
+      editable.setValue((event.currentTarget as HTMLTextAreaElement).value);
+    },
+  );
+
   return (
     <textarea
-      {...props}
+      {...rest}
       ref={(element: HTMLTextAreaElement) => {
         textarea(element);
         editable.registerInput(element);
-        props.ref?.(element);
+        rest.ref?.(element);
       }}
       id={editable.inputId}
       name={editable.name()}
       form={editable.form()}
       required={editable.required()}
       readonly={editable.readOnly() || undefined}
-      disabled={props.disabled || editable.disabled() || undefined}
-      placeholder={props.placeholder ?? editable.placeholder()}
-      maxlength={props.maxlength ?? editable.maxLength()}
-      aria-labelledby={controlLabel(owner, editable.inputId, props)}
-      aria-describedby={editable.describedBy(props["aria-describedby"])}
-      aria-invalid={props["aria-invalid"] ?? (editable.invalid() || undefined)}
+      disabled={rest.disabled || editable.disabled() || undefined}
+      placeholder={rest.placeholder ?? editable.placeholder()}
+      maxlength={rest.maxlength ?? editable.maxLength()}
+      aria-labelledby={controlLabel(owner, editable.inputId, rest)}
+      aria-describedby={editable.describedBy(rest["aria-describedby"])}
+      aria-invalid={rest["aria-invalid"] ?? (editable.invalid() || undefined)}
       data-input=""
       data-auto-resize={editable.autoResize() ? "" : undefined}
-      on:input={chained(props["on:input"], (event: Event) => {
-        editable.setValue((event.currentTarget as HTMLTextAreaElement).value);
-      })}
+      on:input={handleInput}
     >
       {content}
     </textarea>

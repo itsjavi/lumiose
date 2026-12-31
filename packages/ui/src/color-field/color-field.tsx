@@ -157,6 +157,8 @@ function Root({
   lang,
   style,
   children,
+  "on:input": nativeInput,
+  "on:change": nativeChange,
   ...rest
 }: ColorFieldRootProps) {
   // Keeps `--lu-color`, `ColorField.Value`, `data-disabled`/`data-invalid`, and form reset synced
@@ -220,6 +222,27 @@ function Root({
     describedBy: (own) => describedBy(field, own),
   };
 
+  const handleInput = chained(
+    () => nativeInput,
+    (event: Event) => {
+      const input = element()?.input;
+      if (!input || event.target !== input) return;
+      const next = input.value;
+      current.set(next);
+      onValueChange?.(next);
+    },
+  );
+  const handleChange = chained(
+    () => nativeChange,
+    (event: Event) => {
+      const input = element()?.input;
+      if (!input || event.target !== input) return;
+      const next = input.value;
+      current.set(next);
+      onValueCommitted?.(next);
+    },
+  );
+
   return (
     <ColorFieldContext value={context}>
       <lu-color-field
@@ -234,20 +257,8 @@ function Root({
         data-disabled={context.disabled() ? "" : undefined}
         data-invalid={context.invalid() ? "" : undefined}
         data-alpha={context.alpha() ? "" : undefined}
-        on:input={chained(rest["on:input"], (event: Event) => {
-          const input = element()?.input;
-          if (!input || event.target !== input) return;
-          const next = input.value;
-          current.set(next);
-          onValueChange?.(next);
-        })}
-        on:change={chained(rest["on:change"], (event: Event) => {
-          const input = element()?.input;
-          if (!input || event.target !== input) return;
-          const next = input.value;
-          current.set(next);
-          onValueCommitted?.(next);
-        })}
+        on:input={handleInput}
+        on:change={handleChange}
       >
         {children}
         {hasPresets() ? (

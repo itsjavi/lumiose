@@ -218,6 +218,8 @@ function Root({
   orientation,
   lang,
   children,
+  "on:stepchange": nativeStepChange,
+  "on:stepcomplete": nativeStepComplete,
   ...rest
 }: StepsRootProps) {
   // Interactive triggers, Prev/Next, linear mode, SR status sync, and RTL keyboard nav (decision-63).
@@ -267,6 +269,31 @@ function Root({
     },
   };
 
+  const handleStepChange = chained(
+    () => nativeStepChange,
+    (event: Event) => {
+      const detail = (event as CustomEvent<StepsChangeDetail>).detail;
+      if (!detail) return;
+      if (detail.step !== untrack(currentStep)) {
+        currentStep.set(detail.step);
+        onStepChange?.(detail.step);
+      }
+      const controlled = untrack(() => step);
+      if (controlled !== undefined) {
+        const clamped = Math.max(0, Math.floor(controlled));
+        if (clamped !== untrack(currentStep)) currentStep.set(clamped);
+        const host = hostRef();
+        if (host?.isConnected && host.step !== clamped) host.step = clamped;
+      }
+    },
+  );
+  const handleStepComplete = chained(
+    () => nativeStepComplete,
+    () => {
+      onStepComplete?.();
+    },
+  );
+
   return (
     <StepsContext value={context}>
       <lu-steps
@@ -283,24 +310,8 @@ function Root({
         data-orientation={context.orientation()}
         data-linear={context.linear() ? "" : undefined}
         data-complete={context.count() > 0 && context.step() >= context.count() ? "" : undefined}
-        on:stepchange={chained(rest["on:stepchange"], (event: Event) => {
-          const detail = (event as CustomEvent<StepsChangeDetail>).detail;
-          if (!detail) return;
-          if (detail.step !== untrack(currentStep)) {
-            currentStep.set(detail.step);
-            onStepChange?.(detail.step);
-          }
-          const controlled = untrack(() => step);
-          if (controlled !== undefined) {
-            const clamped = Math.max(0, Math.floor(controlled));
-            if (clamped !== untrack(currentStep)) currentStep.set(clamped);
-            const host = hostRef();
-            if (host?.isConnected && host.step !== clamped) host.step = clamped;
-          }
-        })}
-        on:stepcomplete={chained(rest["on:stepcomplete"], () => {
-          onStepComplete?.();
-        })}
+        on:stepchange={handleStepChange}
+        on:stepcomplete={handleStepComplete}
       >
         {children}
       </lu-steps>

@@ -185,6 +185,7 @@ function Item({
   onOpenChange,
   children,
   ref: forwarded,
+  "on:toggle": nativeToggle,
   ...rest
 }: AccordionItemProps) {
   const accordion = useAccordion();
@@ -202,6 +203,17 @@ function Item({
     panelId: `${id}-panel`,
     disabled: () => disabled === true || accordion.disabled(),
   };
+  const handleToggle = chained(
+    () => nativeToggle,
+    (event: ToggleEvent) => {
+      const now = event.newState === "open";
+      accordion.onToggle(key, now);
+      if (now === shown) return;
+      shown = now;
+      onOpenChange?.(now);
+    },
+  );
+
   return (
     <ItemContext value={item}>
       <details
@@ -212,13 +224,7 @@ function Item({
         }}
         name={accordion.multiple ? undefined : accordion.id}
         open={shown}
-        on:toggle={chained(rest["on:toggle"], (event: ToggleEvent) => {
-          const now = event.newState === "open";
-          accordion.onToggle(key, now);
-          if (now === shown) return;
-          shown = now;
-          onOpenChange?.(now);
-        })}
+        on:toggle={handleToggle}
       >
         {children}
       </details>

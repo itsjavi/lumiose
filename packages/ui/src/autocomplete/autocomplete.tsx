@@ -129,6 +129,8 @@ function Root({
   required,
   disabled,
   children,
+  "on:input": nativeInput,
+  "on:openchange": nativeOpenChange,
   ...rest
 }: AutocompleteRootProps) {
   // The behaviour, on the server HTML and in islands; the page loads it once (decision-63).
@@ -186,6 +188,18 @@ function Root({
     );
   }
 
+  const handleInput = chained(
+    () => nativeInput,
+    (event: Event) => {
+      const input = host()?.input;
+      if (input && event.target === input) onValueChange?.(input.value);
+    },
+  );
+  const handleOpenChange = chained(
+    () => nativeOpenChange,
+    (event: CustomEvent<ComboboxOpenChangeDetail>) => onOpenChange?.(event.detail.open),
+  );
+
   return (
     <ComboboxContext value={context}>
       <lu-combobox
@@ -201,14 +215,8 @@ function Root({
         submit-on-item-click={submitOnItemClick}
         limit={limit}
         disabled={context.disabled()}
-        on:input={chained(rest["on:input"], (event: Event) => {
-          const input = host()?.input;
-          if (input && event.target === input) onValueChange?.(input.value);
-        })}
-        on:openchange={chained(
-          rest["on:openchange"],
-          (event: CustomEvent<ComboboxOpenChangeDetail>) => onOpenChange?.(event.detail.open),
-        )}
+        on:input={handleInput}
+        on:openchange={handleOpenChange}
       >
         {isServer ? context.list.content(children) : children}
       </lu-combobox>

@@ -217,6 +217,8 @@ function Root<Multiple extends boolean | undefined = false>({
   limit,
   itemToStringLabel,
   children,
+  "on:change": nativeChange,
+  "on:openchange": nativeOpenChange,
   ...rest
 }: ComboboxRootProps<Multiple>) {
   // The behaviour, on the server HTML and in islands; the page loads it once (decision-63).
@@ -299,6 +301,19 @@ function Root<Multiple extends boolean | undefined = false>({
         />
       ))
     : undefined;
+  const handleChange = chained(
+    () => nativeChange,
+    () => {
+      const next = host()!.value;
+      selected.set(list(next));
+      onValueChange?.(next as ComboboxValue<Multiple>);
+    },
+  );
+  const handleOpenChange = chained(
+    () => nativeOpenChange,
+    (event: CustomEvent<ComboboxOpenChangeDetail>) => onOpenChange?.(event.detail.open),
+  );
+
   return (
     <ComboboxContext value={context}>
       <lu-combobox
@@ -311,15 +326,8 @@ function Root<Multiple extends boolean | undefined = false>({
         multiple={multiple}
         filter={filter}
         limit={limit}
-        on:change={chained(rest["on:change"], () => {
-          const next = host()!.value;
-          selected.set(list(next));
-          onValueChange?.(next as ComboboxValue<Multiple>);
-        })}
-        on:openchange={chained(
-          rest["on:openchange"],
-          (event: CustomEvent<ComboboxOpenChangeDetail>) => onOpenChange?.(event.detail.open),
-        )}
+        on:change={handleChange}
+        on:openchange={handleOpenChange}
       >
         {isServer ? context.list.content(children) : children}
         {fallback}

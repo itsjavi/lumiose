@@ -361,9 +361,15 @@ function CheckboxItem({
   disabled,
   label,
   closeOnClick,
+  "on:checkedchange": nativeCheckedChange,
   ...rest
 }: MenuCheckboxItemProps) {
   useMenu();
+  const handleCheckedChange = chained(
+    () => nativeCheckedChange,
+    (event: CustomEvent<MenuCheckedChangeDetail>) => onCheckedChange?.(event.detail.checked),
+  );
+
   return (
     <button
       type="button"
@@ -371,10 +377,7 @@ function CheckboxItem({
       {...rest}
       role="menuitemcheckbox"
       aria-checked={checked ?? defaultChecked ?? false}
-      on:checkedchange={chained(
-        rest["on:checkedchange"],
-        (event: CustomEvent<MenuCheckedChangeDetail>) => onCheckedChange?.(event.detail.checked),
-      )}
+      on:checkedchange={handleCheckedChange}
     >
       {children}
     </button>
@@ -427,28 +430,27 @@ function RadioGroup({
   value,
   defaultValue,
   onValueChange,
+  "on:checkedchange": nativeCheckedChange,
   ...rest
 }: MenuRadioGroupProps) {
   useMenu();
   const id = useId();
   const group: GroupContextValue = { labelId: `${id}-label`, labels: signal(0) };
   const radio = { value: () => (value === undefined ? defaultValue : value) };
+  const handleCheckedChange = chained(
+    () => nativeCheckedChange,
+    (event: CustomEvent<MenuCheckedChangeDetail>) => {
+      const item = event.target as HTMLButtonElement;
+      if (item.getAttribute("role") === "menuitemradio" && event.detail.checked) {
+        onValueChange?.(item.value);
+      }
+    },
+  );
+
   return (
     <GroupContext value={group}>
       <RadioContext value={radio}>
-        <GroupElement
-          {...rest}
-          group={group}
-          on:checkedchange={chained(
-            rest["on:checkedchange"],
-            (event: CustomEvent<MenuCheckedChangeDetail>) => {
-              const item = event.target as HTMLButtonElement;
-              if (item.getAttribute("role") === "menuitemradio" && event.detail.checked) {
-                onValueChange?.(item.value);
-              }
-            },
-          )}
-        >
+        <GroupElement {...rest} group={group} on:checkedchange={handleCheckedChange}>
           {children}
         </GroupElement>
       </RadioContext>

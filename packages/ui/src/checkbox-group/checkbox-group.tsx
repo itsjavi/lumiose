@@ -61,6 +61,7 @@ export function CheckboxGroup({
   allValues,
   name,
   children,
+  "on:change": nativeChange,
   ...rest
 }: CheckboxGroupProps) {
   checkboxScript();
@@ -92,6 +93,15 @@ export function CheckboxGroup({
   // A form reset puts the boxes back without a `change`: the group follows it (TASK-435).
   const group = ref<HTMLFieldSetElement>();
   onFormReset(group, () => checked(group()!), report);
+  const handleChange = chained(
+    () => nativeChange,
+    (event: Event) => {
+      if (!(event.target as Element).matches("input[type=checkbox]")) return;
+      // checkbox.script.ts ran first, for a parent's toggle.
+      report(checked(event.currentTarget as HTMLFieldSetElement));
+    },
+  );
+
   return (
     <CheckboxGroupContext value={context}>
       <fieldset
@@ -109,11 +119,7 @@ export function CheckboxGroup({
         }
         aria-describedby={describedBy(field, rest["aria-describedby"])}
         aria-invalid={rest["aria-invalid"] ?? (field?.invalid() ? "true" : undefined)}
-        on:change={chained(rest["on:change"], (event: Event) => {
-          if (!(event.target as Element).matches("input[type=checkbox]")) return;
-          // checkbox.script.ts ran first, for a parent's toggle.
-          report(checked(event.currentTarget as HTMLFieldSetElement));
-        })}
+        on:change={handleChange}
       >
         {children}
       </fieldset>

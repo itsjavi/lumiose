@@ -156,6 +156,8 @@ function Root({
   lang,
   style,
   children,
+  "on:pausedchange": nativePausedChange,
+  "on:loopcomplete": nativeLoopComplete,
   ...rest
 }: MarqueeRootProps) {
   // Constant-speed compositor scrolling, inert clones, off-screen/interaction/reduced-motion pause (decision-63).
@@ -195,6 +197,23 @@ function Root({
     return out;
   };
 
+  const handlePausedChange = chained(
+    () => nativePausedChange,
+    (event: Event) => {
+      const detail = (event as CustomEvent<MarqueePausedChangeDetail>).detail;
+      if (!detail) return;
+      if (detail.paused === untrack(currentPaused)) return;
+      currentPaused.set(detail.paused);
+      onPausedChange?.(detail.paused);
+    },
+  );
+  const handleLoopComplete = chained(
+    () => nativeLoopComplete,
+    () => {
+      onLoopComplete?.();
+    },
+  );
+
   return (
     <MarqueeContext value={context}>
       <lu-marquee
@@ -219,16 +238,8 @@ function Root({
         data-reverse={reverse ? "" : undefined}
         data-paused={isPaused() ? "" : undefined}
         data-user-paused={isPaused() ? "" : undefined}
-        on:pausedchange={chained(rest["on:pausedchange"], (event: Event) => {
-          const detail = (event as CustomEvent<MarqueePausedChangeDetail>).detail;
-          if (!detail) return;
-          if (detail.paused === untrack(currentPaused)) return;
-          currentPaused.set(detail.paused);
-          onPausedChange?.(detail.paused);
-        })}
-        on:loopcomplete={chained(rest["on:loopcomplete"], () => {
-          onLoopComplete?.();
-        })}
+        on:pausedchange={handlePausedChange}
+        on:loopcomplete={handleLoopComplete}
       >
         {pauseOnClick === false ? null : (
           // First in the tab order, clipped until focused; an author's Toggle hides it (CSS).

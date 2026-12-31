@@ -69,6 +69,7 @@ function Root({
   parent,
   readOnly,
   uncheckedValue,
+  "on:change": nativeChange,
   ...rest
 }: CheckboxRootProps) {
   // Indeterminate in server HTML, parent checkboxes and read-only; the page loads it once.
@@ -116,6 +117,11 @@ function Root({
     const element = input();
     if (element) element.indeterminate = isMixed();
   });
+  const handleChange = chained(
+    () => nativeChange,
+    (event: Event) => onCheckedChange?.((event.currentTarget as HTMLInputElement).checked),
+  );
+
   return (
     <input
       {...rest}
@@ -139,9 +145,7 @@ function Root({
       data-parent={parent ? "" : undefined}
       aria-readonly={readOnly ? "true" : undefined}
       data-unchecked-value={uncheckedValue}
-      on:change={chained(rest["on:change"], (event: Event) =>
-        onCheckedChange?.((event.currentTarget as HTMLInputElement).checked),
-      )}
+      on:change={handleChange}
     />
   );
 }

@@ -217,6 +217,7 @@ function Popup({
   align,
   sideOffset,
   alignOffset,
+  "on:toggle": nativeToggle,
   ...rest
 }: PopoverPopupProps) {
   const popover = usePopover();
@@ -229,7 +230,12 @@ function Popup({
     popover.popup(element);
     forwarded?.(element as HTMLDivElement);
   };
-  const toggle = (event: ToggleEvent) => popover.onToggle(event.newState === "open");
+  // The same listener serves the default div and the modal dialog.
+  const handleToggle = chained(
+    () => nativeToggle as JSX.HTMLProps<HTMLElement>["on:toggle"],
+    (event: ToggleEvent) => popover.onToggle(event.newState === "open"),
+  );
+
   // Modal: a <dialog> that a press outside closes (`closedby="any"`), as Base UI's does.
   return popover.modal ? (
     <dialog
@@ -244,7 +250,7 @@ function Popup({
       ref={attach}
       id={popover.popupId}
       closedby="any"
-      on:toggle={chained((rest as JSX.IntrinsicElements["dialog"])["on:toggle"], toggle)}
+      on:toggle={handleToggle}
     >
       {isServer ? content : inside()}
     </dialog>
@@ -263,7 +269,7 @@ function Popup({
       id={popover.popupId}
       popover="auto"
       data-trap-focus={popover.trapFocus ? "" : undefined}
-      on:toggle={chained(rest["on:toggle"], toggle)}
+      on:toggle={handleToggle}
     >
       {isServer ? content : inside()}
     </div>

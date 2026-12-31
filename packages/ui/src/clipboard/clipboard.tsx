@@ -125,6 +125,7 @@ function Root({
   lang,
   id,
   children,
+  "on:statuschange": nativeStatusChange,
   ...rest
 }: ClipboardRootProps) {
   // Clipboard copy, Invoker Command fallback, status timer, and live announcements (decision-63).
@@ -154,6 +155,14 @@ function Root({
     lang: () => labelLanguage(lang),
   };
 
+  const handleStatusChange = chained(
+    () => nativeStatusChange,
+    (event: Event) => {
+      const detail = (event as CustomEvent<ClipboardStatusChangeDetail>).detail;
+      if (detail) onStatusChange?.(detail);
+    },
+  );
+
   return (
     <ClipboardContext value={context}>
       <lu-clipboard
@@ -164,10 +173,7 @@ function Root({
         value={target === undefined ? context.value() : undefined}
         target={target}
         timeout={timeout}
-        on:statuschange={chained(rest["on:statuschange"], (event: Event) => {
-          const detail = (event as CustomEvent<ClipboardStatusChangeDetail>).detail;
-          if (detail) onStatusChange?.(detail);
-        })}
+        on:statuschange={handleStatusChange}
       >
         {children}
         {/* Rendered here, not injected on upgrade: a node the server did not render breaks the
@@ -202,19 +208,24 @@ function Control({ children, ...rest }: ClipboardControlProps) {
   );
 }
 
-function Input(props: ClipboardInputProps) {
+function Input({ "on:input": nativeInput, ...rest }: ClipboardInputProps) {
   const clipboard = useClipboard("Input");
+  const handleInput = chained(
+    () => nativeInput,
+    (event: Event) => {
+      clipboard.setValue((event.currentTarget as HTMLInputElement).value);
+    },
+  );
+
   return (
     <input
       type="text"
       readonly
-      {...props}
+      {...rest}
       id={clipboard.inputId}
       data-input=""
       value={clipboard.value()}
-      on:input={chained(props["on:input"], (event: Event) => {
-        clipboard.setValue((event.currentTarget as HTMLInputElement).value);
-      })}
+      on:input={handleInput}
     />
   );
 }
