@@ -54,7 +54,9 @@ export default function FieldIds() {
         </Dialog.Popup>
       </Dialog.Root>
       <Field.Root class="lu-field">
-        <div><Field.Label>Team</Field.Label></div>
+        <div>
+          <Field.Label>Team</Field.Label>
+        </div>
         <Field.Control id="team" class="lu-input" />
       </Field.Root>
       <Details client:load />
