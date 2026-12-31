@@ -60,12 +60,14 @@ function asciiDigits(text: string): string {
  * The characters each validation type keeps, as Base UI's: ASCII digits and letters. Digits of
  * other scripts and full-width letters are typed as their ASCII forms first (TASK-440, M34).
  */
-const ALLOWED: Record<string, RegExp> = {
+const ALLOWED = {
   numeric: /[0-9]/,
   alpha: /[A-Za-z]/,
   alphanumeric: /[A-Za-z0-9]/,
   none: /\S/u,
 };
+
+export type OTPFieldValidationType = keyof typeof ALLOWED;
 
 export class OTPFieldElement extends HTMLElement {
   /** The value when the last `valuecomplete` fired, so it fires once per completion. */
@@ -147,7 +149,7 @@ export class OTPFieldElement extends HTMLElement {
    */
   #allowed(): RegExp {
     const type = this.getAttribute("validation-type") ?? "numeric";
-    return Object.hasOwn(ALLOWED, type) ? ALLOWED[type]! : ALLOWED.numeric!;
+    return Object.hasOwn(ALLOWED, type) ? ALLOWED[type as OTPFieldValidationType] : ALLOWED.numeric;
   }
 
   /** `text` kept to the allowed characters and the length. */

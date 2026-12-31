@@ -3,6 +3,7 @@
 // runtime cost: client scripts never import this module or virtualizer.ts; they only read the
 // controller attached via `VIRTUAL_CONTROLLER` when `[data-virtual]` is present on the listbox.
 import { createContext, isServer, signal, useContext } from "lumiose";
+import type { JSX } from "lumiose/jsx-runtime";
 
 /** Controller exposed on a virtualized `[role=listbox]` / `[role=grid]` element for client scripts. */
 export interface VirtualOptionController {

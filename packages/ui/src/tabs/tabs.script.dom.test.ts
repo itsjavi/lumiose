@@ -2,7 +2,7 @@
 // `<lu-tabs>` on server HTML (TASK-359): the keys, the selection and `valuechange`, as a page
 // without islands gets them. The real browser is checked by examples/ui-e2e.
 import { afterEach, beforeAll, expect, it } from "vitest";
-import type { LuTabs } from "./tabs.script.ts";
+import type { TabsElement } from "./tabs.script.ts";
 
 beforeAll(async () => {
   await import("./tabs.script.ts");
@@ -14,7 +14,7 @@ afterEach(() => {
 
 function mount(
   options: { list?: string; selected?: string; disabled?: string[]; indicator?: boolean } = {},
-): LuTabs {
+): TabsElement {
   const values = ["a", "b", "c"];
   const selected = options.selected ?? "a";
   document.body.innerHTML = `<lu-tabs><div role="tablist" ${options.list ?? ""}>${values
@@ -27,7 +27,7 @@ function mount(
     )}${options.indicator ? "<span aria-hidden=true data-indicator></span>" : ""}</div>${values
     .map((v) => `<div role="tabpanel" id="p-${v}"${v === selected ? "" : " hidden"}>${v}</div>`)
     .join("")}</lu-tabs>`;
-  return document.querySelector("lu-tabs") as LuTabs;
+  return document.querySelector("lu-tabs") as TabsElement;
 }
 
 const key = (target: Element, name: string) =>

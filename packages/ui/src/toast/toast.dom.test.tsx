@@ -3,7 +3,7 @@
 // allowlisted `actionProps` to its action button (TASK-470).
 import { render } from "lumiose/dom";
 import { afterEach, expect, it } from "vitest";
-import type { LuToastViewport } from "./toast.script.ts";
+import type { ToastViewportElement } from "./toast.script.ts";
 import { Toast } from "./toast.tsx";
 
 let dispose: (() => void) | undefined;
@@ -108,7 +108,7 @@ it("keeps a toast open when an on:close cancels, and closes it on a later close 
     ),
     container,
   );
-  const viewport = container.querySelector<LuToastViewport>("lu-toast-viewport")!;
+  const viewport = container.querySelector<ToastViewportElement>("lu-toast-viewport")!;
   const toast = viewport.querySelector<HTMLElement>("[role=status]")!;
   viewport.close(toast);
   expect(toast.hasAttribute("data-ending-style")).toBe(false);
@@ -140,7 +140,7 @@ it("keeps a managed toast open when its on:close cancels (TASK-652)", async () =
     ),
     container,
   );
-  const viewport = container.querySelector<LuToastViewport>("lu-toast-viewport")!;
+  const viewport = container.querySelector<ToastViewportElement>("lu-toast-viewport")!;
   const toast = viewport.querySelector<HTMLElement>("[role=status]")!;
   viewport.close(toast);
   expect(manager.toasts().map((each) => each.transitionStatus)).toEqual([undefined]);

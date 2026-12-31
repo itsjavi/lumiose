@@ -25,12 +25,16 @@ function check(project: string): string {
   }
 }
 
-describe("the lu-* JSX tags", () => {
+describe("the lu-* elements", () => {
   it("are not added by importing @lumiose/ui, whose sources type-check without them", () => {
     expect(check("tsconfig.app.json")).toBe("");
   }, 120_000);
 
   it("are typed by the opt-in @lumiose/ui/elements entry", () => {
     expect(check("tsconfig.elements.json")).toBe("");
+  }, 120_000);
+
+  it("export DOM types and event maps to scripts without JSX", () => {
+    expect(check("tsconfig.dom.json")).toBe("");
   }, 120_000);
 });

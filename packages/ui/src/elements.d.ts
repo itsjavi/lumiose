@@ -1,53 +1,258 @@
-// @lumiose/ui/elements: the JSX types of the package's custom elements (`<lu-menu>`, `<lu-tabs>`…),
+// @lumiose/ui/elements: the DOM and JSX types of the package's custom elements,
 // for driving them directly, for example from another framework's markup or a test (decision-94,
 // TASK-664). Opt-in and types only: `import type {} from "@lumiose/ui/elements"`, or
 // `"types": ["@lumiose/ui/elements"]` in tsconfig. Importing `@lumiose/ui` adds no `lu-*` tag to
 // JSX: the components render these elements, so apps never write them, and the package's own
 // sources type-check against the custom-element signature of `JSX.IntrinsicElements` there. The
 // package's tsconfig includes this file, so its own type check uses the precise types below.
-import type { LuAccordion } from "./accordion/accordion.script.ts";
+import type { AccordionElement } from "./accordion/accordion.script.ts";
 import type { AngleSliderElement } from "./angle-slider/angle-slider.script.ts";
-import type { AvatarElement } from "./avatar/avatar.script.ts";
-import type { ClipboardElement } from "./clipboard/clipboard.script.ts";
+import type {
+  AvatarElement as Avatar,
+  AvatarLoadingStatusChangeDetail,
+} from "./avatar/avatar.script.ts";
+import type {
+  ClipboardElement as Clipboard,
+  ClipboardStatusChangeDetail,
+} from "./clipboard/clipboard.script.ts";
 import type { ColorFieldElement } from "./color-field/color-field.script.ts";
-import type { ComboboxElement, ComboboxFilter } from "./combobox/combobox.script.ts";
-import type { CommandElement, CommandFilterMode } from "./command/command.script.ts";
+import type {
+  ComboboxElement as Combobox,
+  ComboboxOpenChangeDetail,
+  ComboboxFilter,
+} from "./combobox/combobox.script.ts";
+import type {
+  CommandElement as Command,
+  CommandSelectDetail,
+  CommandOpenChangeDetail,
+  CommandFilterMode,
+} from "./command/command.script.ts";
 import type { ContextMenuElement } from "./context-menu/context-menu.script.ts";
 import type { DateFieldElement } from "./date-field/date-field.script.ts";
 import type {
   EditableActivationMode,
-  EditableElement,
+  EditableElement as Editable,
+  EditableEditingChangeDetail,
+  EditableValueEventDetail,
   EditableSubmitMode,
 } from "./editable/editable.script.ts";
+import type { FieldElement as Field } from "./field/field.script.ts";
 import type { ValidationMode } from "./field/context.ts";
-import type { FileUploadElement } from "./file-upload/file-upload.script.ts";
 import type {
-  InlineAutocompleteElement,
+  FileUploadElement as FileUpload,
+  FileUploadFilesDetail,
+  FileUploadRejectDetail,
+} from "./file-upload/file-upload.script.ts";
+import type {
+  InlineAutocompleteElement as InlineAutocomplete,
+  InlineAutocompleteOpenChangeDetail,
+  InlineAutocompleteTriggerChangeDetail,
+  InlineAutocompleteQueryChangeDetail,
+  InlineAutocompleteItemSelectDetail,
   InlineAutocompleteFilter,
 } from "./inline-autocomplete/inline-autocomplete.script.ts";
-import type { MarqueeElement, MarqueeSide } from "./marquee/marquee.script.ts";
-import type { MenuElement } from "./menu/menu.script.ts";
+import type { InputGroupElement } from "./input-group/input-group.script.ts";
+import type {
+  MarqueeElement as Marquee,
+  MarqueePausedChangeDetail,
+  MarqueeSide,
+} from "./marquee/marquee.script.ts";
+import type {
+  MenuElement as Menu,
+  MenuOpenChangeDetail,
+  MenuCheckedChangeDetail,
+} from "./menu/menu.script.ts";
 import type { MenubarElement } from "./menubar/menubar.script.ts";
-import type { NavigationMenuElement } from "./navigation-menu/navigation-menu.script.ts";
+import type {
+  NavigationMenuElement as NavigationMenu,
+  NavigationMenuValueChangeDetail,
+} from "./navigation-menu/navigation-menu.script.ts";
 import type { NumberFieldElement } from "./number-field/number-field.script.ts";
-import type { OTPFieldElement } from "./otp-field/otp-field.script.ts";
-import type { OTPFieldValidationType } from "./otp-field/otp-field.tsx";
-import type { PasswordFieldElement } from "./password-field/password-field.script.ts";
-import type { ScrollAreaElement } from "./scroll-area/scroll-area.script.ts";
+import type {
+  OTPFieldElement as OTPField,
+  OTPFieldValidationType,
+  OTPFieldValueDetail,
+} from "./otp-field/otp-field.script.ts";
+import type { PasswordFieldElement as PasswordField } from "./password-field/password-field.script.ts";
+import type {
+  ScrollAreaElement as ScrollArea,
+  ScrollAreaAtBottomChangeDetail,
+} from "./scroll-area/scroll-area.script.ts";
 import type { SliderElement } from "./slider/slider.script.ts";
-import type { SplitterElement } from "./splitter/splitter.script.ts";
-import type { StepsElement, StepsOrientation } from "./steps/steps.script.ts";
-import type { LuTabs } from "./tabs/tabs.script.ts";
-import type { LuToastViewport } from "./toast/toast.script.ts";
-import type { ToggleGroupElement } from "./toggle-group/toggle-group.script.ts";
+import type { SplitterElement as Splitter } from "./splitter/splitter.script.ts";
+import type {
+  StepsElement as Steps,
+  StepsChangeDetail,
+  StepsOrientation,
+} from "./steps/steps.script.ts";
+import type { TabsElement as Tabs } from "./tabs/tabs.script.ts";
+import type { ToastViewportElement } from "./toast/toast.script.ts";
+import type {
+  ToggleGroupElement as ToggleGroup,
+  ToggleChangeDetail,
+} from "./toggle-group/toggle-group.script.ts";
 import type { ToolbarElement } from "./toolbar/toolbar.script.ts";
 import type { Signal } from "lumiose";
+
+// Put the typed overloads first. The class still supplies the DOM's string and listener-object
+// overloads, and keeps its own properties and methods, including different getter and setter types.
+interface ElementListeners<Events> {
+  addEventListener<K extends keyof Events>(
+    type: K,
+    listener: (this: this, event: Events[K]) => void,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  removeEventListener<K extends keyof Events>(
+    type: K,
+    listener: (this: this, event: Events[K]) => void,
+    options?: boolean | EventListenerOptions,
+  ): void;
+}
+
+export type { AccordionElement };
+export type AccordionElementEventMap = HTMLElementEventMap;
+
+export type { AngleSliderElement };
+export type AngleSliderElementEventMap = HTMLElementEventMap;
+
+export type AvatarElement = ElementListeners<AvatarElementEventMap> & Avatar;
+export interface AvatarElementEventMap extends HTMLElementEventMap {
+  loadingstatuschange: CustomEvent<AvatarLoadingStatusChangeDetail>;
+}
+
+export type ClipboardElement = ElementListeners<ClipboardElementEventMap> & Clipboard;
+export interface ClipboardElementEventMap extends HTMLElementEventMap {
+  statuschange: CustomEvent<ClipboardStatusChangeDetail>;
+}
+
+export type { ColorFieldElement };
+export type ColorFieldElementEventMap = HTMLElementEventMap;
+
+export type ComboboxElement = ElementListeners<ComboboxElementEventMap> & Combobox;
+export interface ComboboxElementEventMap extends HTMLElementEventMap {
+  openchange: CustomEvent<ComboboxOpenChangeDetail>;
+}
+
+export type CommandElement = ElementListeners<CommandElementEventMap> & Command;
+export interface CommandElementEventMap extends HTMLElementEventMap {
+  itemselect: CustomEvent<CommandSelectDetail>;
+  openchange: CustomEvent<CommandOpenChangeDetail>;
+}
+
+export type { ContextMenuElement };
+export type ContextMenuElementEventMap = HTMLElementEventMap;
+
+export type { DateFieldElement };
+export type DateFieldElementEventMap = HTMLElementEventMap;
+
+export type EditableElement = ElementListeners<EditableElementEventMap> & Editable;
+export interface EditableElementEventMap extends HTMLElementEventMap {
+  editingchange: CustomEvent<EditableEditingChangeDetail>;
+  valuecommitted: CustomEvent<EditableValueEventDetail>;
+  valuerevert: CustomEvent<EditableValueEventDetail>;
+}
+
+export type FieldElement = ElementListeners<FieldElementEventMap> & Field;
+export interface FieldElementEventMap extends HTMLElementEventMap {
+  validitychange: CustomEvent<{ errors: string[] }>;
+}
+
+export type FileUploadElement = ElementListeners<FileUploadElementEventMap> & FileUpload;
+export interface FileUploadElementEventMap extends HTMLElementEventMap {
+  fileschange: CustomEvent<FileUploadFilesDetail>;
+  fileaccept: CustomEvent<FileUploadFilesDetail>;
+  filereject: CustomEvent<FileUploadRejectDetail>;
+}
+
+export type InlineAutocompleteElement = ElementListeners<InlineAutocompleteElementEventMap> &
+  InlineAutocomplete;
+export interface InlineAutocompleteElementEventMap extends HTMLElementEventMap {
+  openchange: CustomEvent<InlineAutocompleteOpenChangeDetail>;
+  triggerchange: CustomEvent<InlineAutocompleteTriggerChangeDetail>;
+  querychange: CustomEvent<InlineAutocompleteQueryChangeDetail>;
+  itemselect: CustomEvent<InlineAutocompleteItemSelectDetail>;
+}
+
+export type { InputGroupElement };
+export type InputGroupElementEventMap = HTMLElementEventMap;
+
+export type MarqueeElement = ElementListeners<MarqueeElementEventMap> & Marquee;
+export interface MarqueeElementEventMap extends HTMLElementEventMap {
+  pausedchange: CustomEvent<MarqueePausedChangeDetail>;
+  loopcomplete: CustomEvent<null>;
+}
+
+export type MenuElement = ElementListeners<MenuElementEventMap> & Menu;
+export interface MenuElementEventMap extends HTMLElementEventMap {
+  openchange: CustomEvent<MenuOpenChangeDetail>;
+  checkedchange: CustomEvent<MenuCheckedChangeDetail>;
+}
+
+export type { MenubarElement };
+export type MenubarElementEventMap = HTMLElementEventMap;
+
+export type NavigationMenuElement = ElementListeners<NavigationMenuElementEventMap> &
+  NavigationMenu;
+export interface NavigationMenuElementEventMap extends HTMLElementEventMap {
+  valuechange: CustomEvent<NavigationMenuValueChangeDetail>;
+}
+
+export type { NumberFieldElement };
+export type NumberFieldElementEventMap = HTMLElementEventMap;
+
+export type OTPFieldElement = ElementListeners<OTPFieldElementEventMap> & OTPField;
+export interface OTPFieldElementEventMap extends HTMLElementEventMap {
+  valuecomplete: CustomEvent<OTPFieldValueDetail>;
+  valueinvalid: CustomEvent<OTPFieldValueDetail>;
+}
+
+export type PasswordFieldElement = ElementListeners<PasswordFieldElementEventMap> & PasswordField;
+export interface PasswordFieldElementEventMap extends HTMLElementEventMap {
+  visiblechange: CustomEvent<{ visible: boolean }>;
+}
+
+export type ScrollAreaElement = ElementListeners<ScrollAreaElementEventMap> & ScrollArea;
+export interface ScrollAreaElementEventMap extends HTMLElementEventMap {
+  atbottomchange: CustomEvent<ScrollAreaAtBottomChangeDetail>;
+}
+
+export type { SliderElement };
+export type SliderElementEventMap = HTMLElementEventMap;
+
+export type SplitterElement = ElementListeners<SplitterElementEventMap> & Splitter;
+export interface SplitterElementEventMap extends HTMLElementEventMap {
+  sizeschange: Event;
+  collapsedchange: Event;
+}
+
+export type StepsElement = ElementListeners<StepsElementEventMap> & Steps;
+export interface StepsElementEventMap extends HTMLElementEventMap {
+  stepchange: CustomEvent<StepsChangeDetail>;
+  stepcomplete: CustomEvent<StepsChangeDetail>;
+}
+
+export type TabsElement = ElementListeners<TabsElementEventMap> & Tabs;
+export interface TabsElementEventMap extends HTMLElementEventMap {
+  valuechange: Event;
+}
+
+export type { ToastViewportElement };
+export type ToastViewportElementEventMap = HTMLElementEventMap;
+
+export type ToggleGroupElement = ElementListeners<ToggleGroupElementEventMap> & ToggleGroup;
+export interface ToggleGroupElementEventMap extends HTMLElementEventMap {
+  valuechange: Event;
+  pressedchange: CustomEvent<ToggleChangeDetail>;
+}
+
+export type { ToolbarElement };
+export type ToolbarElementEventMap = HTMLElementEventMap;
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
     interface IntrinsicElements {
       /** Accordion.Root's element. */
-      "lu-accordion": JSX.HTMLProps<LuAccordion>;
+      "lu-accordion": JSX.HTMLProps<AccordionElement>;
       /**
        * AngleSlider's element, rendered by `AngleSlider.Root`. Attributes `step`, `large-step`,
        * `format` (`Intl.NumberFormat` options as JSON), `locale`, and `data-value`; property
@@ -61,13 +266,13 @@ declare module "lumiose/jsx-runtime" {
         locale?: string;
       };
       /** Avatar.Root's element: it follows its image's loading status. */
-      "lu-avatar": JSX.HTMLProps<AvatarElement>;
+      "lu-avatar": JSX.HTMLProps<Avatar>;
       /**
        * Clipboard's element, rendered by `Clipboard.Root`. Properties `value`, `target`, `timeout`,
        * event `statuschange` (`detail: { copied, failed }`), and state attributes `data-copied`
        * and `data-failed`.
        */
-      "lu-clipboard": JSX.HTMLProps<ClipboardElement> & {
+      "lu-clipboard": JSX.HTMLProps<Clipboard> & {
         value?: string;
         target?: string;
         timeout?: number;
@@ -85,7 +290,7 @@ declare module "lumiose/jsx-runtime" {
        * text is the value), `inline` (the arrows complete the text) and `open-on-input-click`;
        * events `change` and `openchange` (`detail.open`).
        */
-      "lu-combobox": JSX.HTMLProps<ComboboxElement> & {
+      "lu-combobox": JSX.HTMLProps<Combobox> & {
         name?: string;
         required?: boolean;
         disabled?: boolean;
@@ -103,7 +308,7 @@ declare module "lumiose/jsx-runtime" {
        * Command's element, rendered by `Command.Root`. Properties `value`, `open`, `disabled`,
        * `loopFocus`, `filterFn`; events `input`, `openchange`, `itemselect`.
        */
-      "lu-command": JSX.HTMLProps<CommandElement> & {
+      "lu-command": JSX.HTMLProps<Command> & {
         disabled?: boolean;
         filter?: CommandFilterMode;
       };
@@ -120,7 +325,7 @@ declare module "lumiose/jsx-runtime" {
        * `editingchange`, `valuecommitted`, `valuerevert`; and state attributes `data-editing`,
        * `data-disabled`, `data-readonly`, `data-invalid`, `data-empty`.
        */
-      "lu-editable": JSX.HTMLProps<EditableElement> & {
+      "lu-editable": JSX.HTMLProps<Editable> & {
         editing?: boolean;
         "activation-mode"?: EditableActivationMode;
         "submit-mode"?: EditableSubmitMode;
@@ -138,7 +343,7 @@ declare module "lumiose/jsx-runtime" {
        * `max-file-size`, `max-files`, `disabled`; properties `files`, `disabled`; methods
        * `open()`, `clear()`, `removeFile()`; events `fileschange`, `fileaccept`, `filereject`.
        */
-      "lu-file-upload": JSX.HTMLProps<FileUploadElement> & {
+      "lu-file-upload": JSX.HTMLProps<FileUpload> & {
         accept?: string;
         multiple?: boolean;
         "max-file-size"?: number;
@@ -156,7 +361,7 @@ declare module "lumiose/jsx-runtime" {
        * `keep-highlight`, `limit`, `disabled`; events: `openchange`, `triggerchange`,
        * `querychange`, `itemselect` (cancelable).
        */
-      "lu-inline-autocomplete": JSX.HTMLProps<InlineAutocompleteElement> & {
+      "lu-inline-autocomplete": JSX.HTMLProps<InlineAutocomplete> & {
         "data-triggers"?: string;
         filter?: InlineAutocompleteFilter;
         "insert-space"?: string;
@@ -178,7 +383,7 @@ declare module "lumiose/jsx-runtime" {
        * `--lu-marquee-loops`; and state attributes `data-orientation`, `data-side`, `data-reverse`,
        * `data-paused`, `data-user-paused`, `data-reduced-motion`, `data-complete`.
        */
-      "lu-marquee": JSX.HTMLProps<MarqueeElement> & {
+      "lu-marquee": JSX.HTMLProps<Marquee> & {
         side?: MarqueeSide;
         speed?: number;
         spacing?: string;
@@ -194,14 +399,14 @@ declare module "lumiose/jsx-runtime" {
        * `openchange` (`detail.open`); its checkbox and radio items fire `checkedchange`
        * (`detail.checked`).
        */
-      "lu-menu": JSX.HTMLProps<MenuElement> & { open?: boolean };
+      "lu-menu": JSX.HTMLProps<Menu> & { open?: boolean };
       /** Menubar's element: a `role="menubar"` that moves focus between its menus' triggers. */
       "lu-menubar": JSX.HTMLProps<MenubarElement>;
       /**
        * NavigationMenu.Root's element: it opens and closes its items' contents. Property `value`;
        * event `valuechange` (`detail.value`).
        */
-      "lu-navigation-menu": JSX.HTMLProps<NavigationMenuElement> & {
+      "lu-navigation-menu": JSX.HTMLProps<NavigationMenu> & {
         "data-delay"?: number;
         "data-close-delay"?: number;
       };
@@ -226,7 +431,7 @@ declare module "lumiose/jsx-runtime" {
        * OTP Field's element. Attributes `length`, `validation-type`, `mask`, `auto-submit`;
        * property `value`; events `valuecomplete` and `valueinvalid` (`detail.value`).
        */
-      "lu-otp-field": JSX.HTMLProps<OTPFieldElement> & {
+      "lu-otp-field": JSX.HTMLProps<OTPField> & {
         length?: number;
         "validation-type"?: OTPFieldValidationType;
         mask?: boolean;
@@ -236,7 +441,7 @@ declare module "lumiose/jsx-runtime" {
        * Password Field's element, rendered by `PasswordField.Root`. Property `visible` (boolean),
        * event `visiblechange`, and state attributes `data-visible`, `data-invalid`, `data-disabled`.
        */
-      "lu-password-field": JSX.HTMLProps<PasswordFieldElement> & {
+      "lu-password-field": JSX.HTMLProps<PasswordField> & {
         visible?: boolean;
       };
       /**
@@ -245,7 +450,7 @@ declare module "lumiose/jsx-runtime" {
        * `scrollToBottom()` method, and `--lu-scroll-area-corner-width` and `-height` from its
        * script.
        */
-      "lu-scroll-area": JSX.HTMLProps<ScrollAreaElement> & {
+      "lu-scroll-area": JSX.HTMLProps<ScrollArea> & {
         "overflow-edge-threshold"?: number;
         "stick-to-bottom"?: boolean | "";
         "stick-threshold"?: number;
@@ -266,7 +471,7 @@ declare module "lumiose/jsx-runtime" {
        * Splitter's element. Property `sizes` holds the panels' percentage sizes; `sizeschange`
        * reports user changes. Attributes `step`, `large-step`, `disabled` and `data-orientation`.
        */
-      "lu-splitter": JSX.HTMLProps<SplitterElement> & {
+      "lu-splitter": JSX.HTMLProps<Splitter> & {
         /** Current panel sizes as percentages (0–100). */
         sizes?: number[];
         /** Two-way signal binding for panel sizes. */
@@ -283,26 +488,26 @@ declare module "lumiose/jsx-runtime" {
        * `orientation`; events `stepchange` and `stepcomplete`; and state attributes
        * `data-orientation`, `data-linear`, and `data-complete`.
        */
-      "lu-steps": JSX.HTMLProps<StepsElement> & {
+      "lu-steps": JSX.HTMLProps<Steps> & {
         step?: number;
         count?: number;
         linear?: boolean;
         orientation?: StepsOrientation;
       };
       /** Tabs.Root's element: `value` is the selected tab's, `valuechange` reports a change. */
-      "lu-tabs": JSX.HTMLProps<LuTabs> & {
+      "lu-tabs": JSX.HTMLProps<Tabs> & {
         /** The selected tab's value, `null` when none is; setting it selects that tab. */
         value?: string | null;
         /** Sets `value` from the signal; the element's `valuechange` writes it back. */
         "bind:value"?: Signal<string | null>;
       };
       /** Toast.Viewport's element: the toasts' region, in the top layer. */
-      "lu-toast-viewport": JSX.HTMLProps<LuToastViewport>;
+      "lu-toast-viewport": JSX.HTMLProps<ToastViewportElement>;
       /**
        * ToggleGroup's element: property `value` (the pressed toggles' values) and `multiple`,
        * event `valuechange`.
        */
-      "lu-toggle-group": JSX.HTMLProps<ToggleGroupElement> & { multiple?: boolean };
+      "lu-toggle-group": JSX.HTMLProps<ToggleGroup> & { multiple?: boolean };
       /**
        * Toolbar's element: `role="toolbar"`, with `data-orientation` and `data-loop-focus`
        * (`"false"` stops focus at the ends).

@@ -140,3 +140,5 @@ class InputGroupElement extends HTMLElement {
 }
 
 if (!customElements.get(GROUP)) customElements.define(GROUP, InputGroupElement);
+
+export type { InputGroupElement };

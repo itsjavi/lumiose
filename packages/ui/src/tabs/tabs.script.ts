@@ -26,9 +26,9 @@ import type { RevealEvent } from "../field/reveal.ts";
 
 const enabled = (tab: HTMLElement) => tab.getAttribute("aria-disabled") !== "true";
 
-export class LuTabs extends HTMLElement {
+export class TabsElement extends HTMLElement {
   /** The elements with an indicator, and one observer of `dir` for them all: it moves the tabs. */
-  static #measured = new Set<LuTabs>();
+  static #measured = new Set<TabsElement>();
   static #direction: MutationObserver | undefined;
 
   #resize: ResizeObserver | undefined;
@@ -84,10 +84,10 @@ export class LuTabs extends HTMLElement {
     this.#resize?.disconnect();
     this.#mutation?.disconnect();
     this.#resize = this.#mutation = undefined;
-    LuTabs.#measured.delete(this);
-    if (LuTabs.#measured.size === 0) {
-      LuTabs.#direction?.disconnect();
-      LuTabs.#direction = undefined;
+    TabsElement.#measured.delete(this);
+    if (TabsElement.#measured.size === 0) {
+      TabsElement.#direction?.disconnect();
+      TabsElement.#direction = undefined;
     }
   }
 
@@ -119,12 +119,12 @@ export class LuTabs extends HTMLElement {
         childList: true,
         attributeFilter: ["aria-selected"],
       });
-      LuTabs.#measured.add(this);
-      if (!LuTabs.#direction) {
-        LuTabs.#direction = new MutationObserver(() => {
-          for (const each of LuTabs.#measured) each.#measure();
+      TabsElement.#measured.add(this);
+      if (!TabsElement.#direction) {
+        TabsElement.#direction = new MutationObserver(() => {
+          for (const each of TabsElement.#measured) each.#measure();
         });
-        LuTabs.#direction.observe(document.documentElement, {
+        TabsElement.#direction.observe(document.documentElement, {
           subtree: true,
           attributeFilter: ["dir"],
         });
@@ -260,4 +260,4 @@ export class LuTabs extends HTMLElement {
   };
 }
 
-if (!customElements.get("lu-tabs")) customElements.define("lu-tabs", LuTabs);
+if (!customElements.get("lu-tabs")) customElements.define("lu-tabs", TabsElement);

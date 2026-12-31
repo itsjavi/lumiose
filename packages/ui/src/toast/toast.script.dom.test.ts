@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // Toast viewport client script regressions (Base UI 1.10 parity: #5972, #6352).
 import { afterEach, beforeAll, expect, it } from "vitest";
-import type { LuToastViewport } from "./toast.script.ts";
+import type { ToastViewportElement } from "./toast.script.ts";
 
 beforeAll(async () => {
   await import("./toast.script.ts");
@@ -18,7 +18,7 @@ it("returns focus to the previous element when F6 is pressed inside the viewport
       <div id="t1" data-timeout="0"><h2>Saved</h2><button id="close-1" type="button">Close</button></div>
     </lu-toast-viewport>`;
   const origin = document.getElementById("origin") as HTMLButtonElement;
-  const viewport = document.querySelector("lu-toast-viewport") as LuToastViewport;
+  const viewport = document.querySelector("lu-toast-viewport") as ToastViewportElement;
 
   origin.focus();
   viewport.focusFromHotkey();

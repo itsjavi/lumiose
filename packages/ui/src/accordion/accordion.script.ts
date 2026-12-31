@@ -8,6 +8,6 @@ import { watchPanels } from "../collapsible/panel.ts";
 
 watchPanels();
 
-export class LuAccordion extends HTMLElement {}
+export class AccordionElement extends HTMLElement {}
 
-if (!customElements.get("lu-accordion")) customElements.define("lu-accordion", LuAccordion);
+if (!customElements.get("lu-accordion")) customElements.define("lu-accordion", AccordionElement);

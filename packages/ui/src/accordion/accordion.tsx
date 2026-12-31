@@ -17,7 +17,7 @@ import {
   type Signal,
 } from "lumiose";
 import defineAccordion from "./accordion.script.ts?client";
-import type { LuAccordion } from "./accordion.script.ts";
+import type { AccordionElement } from "./accordion.script.ts";
 import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 import type { Without } from "../without.ts";
@@ -28,8 +28,8 @@ import type { Without } from "../without.ts";
  */
 type ElementProps = {
   [
-    K in keyof JSX.HTMLProps<LuAccordion> as K extends string ? K : never
-  ]: JSX.HTMLProps<LuAccordion>[K];
+    K in keyof JSX.HTMLProps<AccordionElement> as K extends string ? K : never
+  ]: JSX.HTMLProps<AccordionElement>[K];
 };
 
 /**

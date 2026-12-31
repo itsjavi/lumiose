@@ -14,7 +14,7 @@
         {
           "name": "Accordion.Root",
           "renders": "`<lu-accordion>`, around the items.",
-          "elementProps": "LuAccordion"
+          "elementProps": "AccordionElement"
         },
         {
           "name": "Accordion.Item",
@@ -7361,7 +7361,7 @@
         {
           "name": "Tabs.Root",
           "renders": "`<lu-tabs>`, the element that handles the keys and the selection.",
-          "elementProps": "LuTabs"
+          "elementProps": "TabsElement"
         },
         {
           "name": "Tabs.List",
@@ -7577,7 +7577,7 @@
         {
           "name": "Toast.Viewport",
           "renders": "`<lu-toast-viewport role=\"region\" aria-label=\"Notifications (F6)\" tabindex=\"-1\">`, the toasts' region.",
-          "elementProps": "LuToastViewport"
+          "elementProps": "ToastViewportElement"
         },
         {
           "name": "Toast.Root",

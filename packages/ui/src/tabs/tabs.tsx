@@ -18,7 +18,7 @@ import {
 } from "lumiose";
 import { withStyle } from "../placement/placement.ts";
 import defineTabs from "./tabs.script.ts?client";
-import type { LuTabs } from "./tabs.script.ts";
+import type { TabsElement } from "./tabs.script.ts";
 import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 import type { Without } from "../without.ts";
@@ -28,7 +28,9 @@ import type { Without } from "../without.ts";
  * without the brand of intrinsic elements' props, so that `bind:value` applies to Root.
  */
 type ElementProps = {
-  [K in keyof JSX.HTMLProps<LuTabs> as K extends string ? K : never]: JSX.HTMLProps<LuTabs>[K];
+  [
+    K in keyof JSX.HTMLProps<TabsElement> as K extends string ? K : never
+  ]: JSX.HTMLProps<TabsElement>[K];
 };
 
 /**
@@ -122,7 +124,7 @@ function Root({
   // Keyboard and selection on the server HTML; the page loads it once (decision-63).
   defineTabs();
   const id = useId();
-  const element = ref<LuTabs>();
+  const element = ref<TabsElement>();
   const selected = signal<string | undefined>(untrack(() => value ?? defaultValue));
   const tabs = signal<TabRecord[]>([]);
   const named = new Map<string, string>();

@@ -530,3 +530,5 @@ if (!customElements.get("lu-field")) {
     document.addEventListener("DOMContentLoaded", focusServerErrors, { once: true });
   } else queueMicrotask(focusServerErrors);
 }
+
+export type { FieldElement };

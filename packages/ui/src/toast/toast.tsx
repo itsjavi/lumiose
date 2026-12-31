@@ -17,7 +17,7 @@ import { createContext, effect, ref, signal, untrack, useContext, useId } from "
 import { afterAnimations } from "../animation/animation.ts";
 import toastScript from "./toast.script.ts?client";
 import { CLOSE_COMMAND } from "./command.ts";
-import type { LuToastViewport } from "./toast.script.ts";
+import type { ToastViewportElement } from "./toast.script.ts";
 import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 
@@ -102,7 +102,7 @@ export interface ToastProviderProps {
  * The toasts' region: `<lu-toast-viewport role="region">`, in the top layer. Name it with
  * `aria-label` (defaults to the page's language, "Notifications (F6)" in English).
  */
-export type ToastViewportProps = JSX.HTMLProps<LuToastViewport>;
+export type ToastViewportProps = JSX.HTMLProps<ToastViewportElement>;
 
 /** A toast: a `<div role="status">`, or `role="alert"` for a high-priority one. */
 export type ToastRootProps = JSX.IntrinsicElements["div"] & {

@@ -34,19 +34,41 @@ script's size, in brotli, and what it adds.
 
 ## Driving the elements from a script
 
-An element reports what the user does with DOM events, like native ones, and its properties
-read and set its state without firing them. The components build their props on these, so a
-script or another framework can do the same: give the `Root` an `id`, and use the element it
-renders.
+Import the element type from `@lumiose/ui/elements` to read and set its properties from a
+script or another framework. Give `Tabs.Root` the `id` `"settings"` and wait for its definition
+before setting `value`. Only user selections fire `valuechange`.
 
-```ts
-const tabs = document.getElementById("settings") as HTMLElement & {
-  value: string | null;
-};
-tabs.addEventListener("valuechange", () => {
-  console.log(tabs.value);
+```ts check
+import type { TabsElement } from "@lumiose/ui/elements";
+
+await customElements.whenDefined("lu-tabs");
+const tabs = document.querySelector<TabsElement>("#settings");
+if (tabs) {
+  tabs.addEventListener("valuechange", () => {
+    console.log(tabs.value);
+  });
+  tabs.value = "billing";
+}
+```
+
+> **TypeScript** The package ships TypeScript sources. If your project checks types with
+> `noEmit`, enable `allowImportingTsExtensions` in `tsconfig.json` so it can resolve `.ts` imports.
+
+### Event details
+
+Tabs fires a plain `Event`. Navigation Menu fires a `CustomEvent` with the same name, and its
+`detail.value` is the open item's value or `null` when the menu closes. TypeScript infers the
+event from the element and the event name.
+
+```ts check
+import type * as UI from "@lumiose/ui/elements";
+
+type Nav = UI.NavigationMenuElement;
+
+const nav = document.querySelector<Nav>("lu-navigation-menu");
+nav?.addEventListener("valuechange", (event) => {
+  console.log(event.detail.value);
 });
-tabs.value = "billing";
 ```
 
 ### Typing the tags
@@ -66,17 +88,25 @@ Or, for every file of the project, in `tsconfig.json`:
 
 ## Elements
 
-Each element's own members: the properties, methods and DOM events a script can use. They are
-also on the element before an island hydrates, once its definition has loaded. Events do not
-bubble unless the table says so.
+Scripts can read and set an element's state without firing its change events. Its properties,
+methods and DOM events are available once its definition loads, even before an island
+hydrates. Events do not bubble unless the table says so. For an event on a child that does not
+bubble, listen on the child or use capture on the root.
+
+Each element type has a matching event map in `@lumiose/ui/elements`. For example,
+`MenuElementEventMap["openchange"]` is the type of the event that carries `detail.open`.
 
 ### lu-accordion
+
+`AccordionElement` and `AccordionElementEventMap`.
 
 Rendered by [`Accordion.Root`](accordion.md). No properties or events of its own: each item is a
 native `<details>`, whose `toggle` event and `open` property report and set it. The element sets
 the panels' animation hooks and keeps disabled triggers from toggling.
 
 ### lu-angle-slider
+
+`AngleSliderElement` and `AngleSliderElementEventMap`.
 
 Rendered by [`AngleSlider.Root`](angle-slider.md).
 
@@ -86,6 +116,8 @@ Rendered by [`AngleSlider.Root`](angle-slider.md).
 
 ### lu-avatar
 
+`AvatarElement` and `AvatarElementEventMap`.
+
 Rendered by [`Avatar.Root`](avatar.md).
 
 | Member                | Kind                |                                                                                         |
@@ -94,6 +126,8 @@ Rendered by [`Avatar.Root`](avatar.md).
 | `loadingstatuschange` | event, on the image | `detail.status`, when the image's status changes.                                       |
 
 ### lu-clipboard
+
+`ClipboardElement` and `ClipboardElementEventMap`.
 
 Rendered by [`Clipboard.Root`](clipboard.md).
 
@@ -108,6 +142,8 @@ Rendered by [`Clipboard.Root`](clipboard.md).
 
 ### lu-color-field
 
+`ColorFieldElement` and `ColorFieldElementEventMap`.
+
 Rendered by [`ColorField.Root`](color-field.md).
 
 | Member  | Kind     |                                                                                                    |
@@ -117,6 +153,8 @@ Rendered by [`ColorField.Root`](color-field.md).
 The native `<input type="color">` inside it fires `input` and `change` as the user picks.
 
 ### lu-combobox
+
+`ComboboxElement` and `ComboboxElementEventMap`.
 
 Rendered by [`Combobox.Root`](combobox.md) and [`Autocomplete.Root`](autocomplete.md): a form
 control with no box.
@@ -137,6 +175,8 @@ handles the clicks of those inside it.
 
 ### lu-command
 
+`CommandElement` and `CommandElementEventMap`.
+
 Rendered by [`Command.Root`](command.md).
 
 | Member       | Kind                |                                                                                      |
@@ -152,15 +192,21 @@ Rendered by [`Command.Root`](command.md).
 
 ### lu-context-menu
 
+`ContextMenuElement` and `ContextMenuElementEventMap`.
+
 Rendered by [`ContextMenu.Root`](context-menu.md), an element with no box. It opens its menu on a
 right-click, a long press, Shift+F10 or the ContextMenu key; the menu is a `<lu-menu>`.
 
 ### lu-date-field
 
+`DateFieldElement` and `DateFieldElementEventMap`.
+
 Rendered by [`DateField.Root`](date-field.md). No properties or events of its own: the native
 `<input>` holds the value and fires `input` and `change`.
 
 ### lu-editable
+
+`EditableElement` and `EditableElementEventMap`.
 
 Rendered by [`Editable.Root`](editable.md).
 
@@ -177,6 +223,8 @@ Rendered by [`Editable.Root`](editable.md).
 
 ### lu-field
 
+`FieldElement` and `FieldElementEventMap`.
+
 Rendered by [`Field.Root`](field.md). Its `validation-mode` attribute says when the field shows
 its errors (`onSubmit`, `onBlur` or `onChange`). When a form action's errors arrive in an
 island, `Field.Root` fires `validitychange` on it with the messages (`detail.errors`), and the
@@ -184,6 +232,8 @@ script shows them as the server's. When an async `validate` settles, `Field.Root
 `validitychange` on the control.
 
 ### lu-file-upload
+
+`FileUploadElement` and `FileUploadElementEventMap`.
 
 Rendered by [`FileUpload.Root`](file-upload.md).
 
@@ -202,6 +252,8 @@ It also takes the invoker commands `--open` and `--clear`.
 
 ### lu-inline-autocomplete
 
+`InlineAutocompleteElement` and `InlineAutocompleteElementEventMap`.
+
 Rendered by [`InlineAutocomplete.Root`](inline-autocomplete.md).
 
 | Member                                                                                     | Kind               |                                                                                                                         |
@@ -216,11 +268,15 @@ Rendered by [`InlineAutocomplete.Root`](inline-autocomplete.md).
 
 ### lu-input-group
 
+`InputGroupElement` and `InputGroupElementEventMap`.
+
 Rendered by [`InputGroup.Root`](input-group.md). No properties or events of its own: it carries
 `data-invalid` and `data-disabled` from its Field or its controls, and handles clicks on addons
 that are not interactive.
 
 ### lu-marquee
+
+`MarqueeElement` and `MarqueeElementEventMap`.
 
 Rendered by [`Marquee.Root`](marquee.md).
 
@@ -233,6 +289,8 @@ Rendered by [`Marquee.Root`](marquee.md).
 
 ### lu-menu
 
+`MenuElement` and `MenuElementEventMap`.
+
 Rendered by [`Menu.Root`](menu.md) and `Menu.SubmenuRoot`, and inside
 [Context Menu](context-menu.md) and [Menubar](menubar.md): an element with no box.
 
@@ -244,10 +302,14 @@ Rendered by [`Menu.Root`](menu.md) and `Menu.SubmenuRoot`, and inside
 
 ### lu-menubar
 
+`MenubarElement` and `MenubarElementEventMap`.
+
 Rendered by [`Menubar`](menubar.md): a `role="menubar"` that moves focus between its menus'
 triggers. No properties or events of its own.
 
 ### lu-navigation-menu
+
+`NavigationMenuElement` and `NavigationMenuElementEventMap`.
 
 Rendered by [`NavigationMenu.Root`](navigation-menu.md), around its `<nav>`: an element with no
 box.
@@ -259,6 +321,8 @@ box.
 
 ### lu-number-field
 
+`NumberFieldElement` and `NumberFieldElementEventMap`.
+
 Rendered by [`NumberField.Root`](number-field.md).
 
 | Member  | Kind     |                                                                                      |
@@ -268,6 +332,8 @@ Rendered by [`NumberField.Root`](number-field.md).
 The input people type in fires `input` and `change`, for the keys and the buttons too.
 
 ### lu-otp-field
+
+`OTPFieldElement` and `OTPFieldElementEventMap`.
 
 Rendered by [`OTPField.Root`](otp-field.md).
 
@@ -279,6 +345,8 @@ Rendered by [`OTPField.Root`](otp-field.md).
 
 ### lu-password-field
 
+`PasswordFieldElement` and `PasswordFieldElementEventMap`.
+
 Rendered by [`PasswordField.Root`](password-field.md).
 
 | Member          | Kind     |                                                      |
@@ -287,6 +355,8 @@ Rendered by [`PasswordField.Root`](password-field.md).
 | `visiblechange` | event    | `detail.visible`, when the toggle shows or hides it. |
 
 ### lu-scroll-area
+
+`ScrollAreaElement` and `ScrollAreaElementEventMap`.
 
 Rendered by [`ScrollArea.Root`](scroll-area.md).
 
@@ -301,6 +371,8 @@ It also takes the invoker command `--scroll-to-bottom`, which `ScrollArea.JumpTo
 
 ### lu-slider
 
+`SliderElement` and `SliderElementEventMap`.
+
 Rendered by [`Slider.Root`](slider.md).
 
 | Member  | Kind     |                                                                                                    |
@@ -310,6 +382,8 @@ Rendered by [`Slider.Root`](slider.md).
 A thumb the user moves fires `input` and `change`, which bubble.
 
 ### lu-splitter
+
+`SplitterElement` and `SplitterElementEventMap`.
 
 Rendered by [`Splitter.Root`](splitter.md).
 
@@ -321,6 +395,8 @@ Rendered by [`Splitter.Root`](splitter.md).
 | `collapsedchange`                                   | event, on the panel | When a panel collapses or expands.                                   |
 
 ### lu-steps
+
+`StepsElement` and `StepsElementEventMap`.
 
 Rendered by [`Steps.Root`](steps.md).
 
@@ -334,6 +410,8 @@ Rendered by [`Steps.Root`](steps.md).
 
 ### lu-tabs
 
+`TabsElement` and `TabsElementEventMap`.
+
 Rendered by [`Tabs.Root`](tabs.md).
 
 | Member        | Kind     |                                                                                           |
@@ -342,6 +420,8 @@ Rendered by [`Tabs.Root`](tabs.md).
 | `valuechange` | event    | When the user changes the selection, so `bind:value` works on the element too.            |
 
 ### lu-toast-viewport
+
+`ToastViewportElement` and `ToastViewportElementEventMap`.
 
 Rendered by [`Toast.Viewport`](toast.md): the toasts' region, in the top layer
 (`popover="manual"`).
@@ -354,6 +434,8 @@ Rendered by [`Toast.Viewport`](toast.md): the toasts' region, in the top layer
 
 ### lu-toggle-group
 
+`ToggleGroupElement` and `ToggleGroupElementEventMap`.
+
 Rendered by [`ToggleGroup`](toggle-group.md).
 
 | Member          | Kind                                      |                                                                                                        |
@@ -364,6 +446,8 @@ Rendered by [`ToggleGroup`](toggle-group.md).
 | `pressedchange` | event, on the toggle, bubbles, cancelable | `detail.pressed`, before a press changes the toggle; `event.preventDefault()` cancels the whole press. |
 
 ### lu-toolbar
+
+`ToolbarElement` and `ToolbarElementEventMap`.
 
 Rendered by [`Toolbar.Root`](toolbar.md): a `role="toolbar"` that moves focus between its items,
 with `data-orientation` and `data-loop-focus`. No properties or events of its own.

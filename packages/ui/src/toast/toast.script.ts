@@ -67,12 +67,12 @@ interface Swipe {
   farthest: number;
 }
 
-const viewports = new Set<LuToastViewport>();
+const viewports = new Set<ToastViewportElement>();
 /** Open modal dialogs, in the order they opened: the last is on top. */
 const modals: HTMLDialogElement[] = [];
 let windowFocused = true;
 
-export class LuToastViewport extends HTMLElement {
+export class ToastViewportElement extends HTMLElement {
   #timers = new Map<HTMLElement, Timer>();
   #closing = new WeakSet<HTMLElement>();
   #hovered = false;
@@ -494,7 +494,7 @@ function relocateAll() {
 }
 
 if (!customElements.get("lu-toast-viewport")) {
-  customElements.define("lu-toast-viewport", LuToastViewport);
+  customElements.define("lu-toast-viewport", ToastViewportElement);
   // Modal dialogs: the viewport follows the topmost one, where it is not inert.
   modals.push(...document.querySelectorAll<HTMLDialogElement>("dialog:modal"));
   new MutationObserver((records) => {
