@@ -137,4 +137,3 @@ The templates do the steps above, and add:
   `lumiose agents init` adds those agent files.
 
 Run `create-lumiose --help` for the options (`--yes`, `--force`, `--mcp`, `--ui`, `--format json`).
-

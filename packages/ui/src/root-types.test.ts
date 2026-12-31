@@ -25,7 +25,10 @@ function exportedTypes(source: string): Set<string> {
   }
   for (const [, list] of source.matchAll(/^export\s+type\s*\{([^}]*)\}/gm)) {
     for (const item of list!.split(",")) {
-      const name = item.trim().split(/\s+as\s+/).pop();
+      const name = item
+        .trim()
+        .split(/\s+as\s+/)
+        .pop();
       if (name) names.add(name);
     }
   }
