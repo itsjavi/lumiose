@@ -3,12 +3,13 @@ id: TASK-656
 title: >-
   Remove the merge-conflict markers from the default theme and check for them in
   CI
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-30T23:36:02Z'
-updated_date: '2026-12-30T23:39:29Z'
+updated_date: '2026-12-31T00:13:16Z'
 field_updated_at:
-  content: '2026-12-30T23:39:29.064Z'
+  content: '2026-12-31T00:13:16.250Z'
+  status: '2026-12-31T00:13:16.250Z'
 labels:
   - ui
   - css
@@ -25,6 +26,10 @@ workflow_history:
     status: To Do
   - at: '2026-12-30T23:39:29Z'
     checked: {ac: [1]}
+  - at: '2026-12-31T00:13:16Z'
+    from: To Do
+    status: Done
+    checked: {ac: [2]}
 ---
 
 ## Description
@@ -36,7 +41,7 @@ Commit 83ae1bc6 left `<<<<<<<` and `>>>>>>>` markers in the header comment of pa
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 The default.css header lists both the Steps and Marquee classes, without conflict markers
-- [ ] #2 `pnpm check` or CI fails on conflict markers in tracked files
+- [x] #2 `pnpm check` or CI fails on conflict markers in tracked files
 <!-- AC:END -->
 
 ## Comments
@@ -50,3 +55,9 @@ AC #1 done in efd3797c (the header lists both the Steps and Marquee classes, no 
 
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+efd3797c removed the markers from default.css. `scripts/conflict-markers.test.ts` fails when a tracked file has a `<<<<<<<` or `>>>>>>>` marker line; it runs in `pnpm check` and in CI (`node --test scripts/*.test.ts`). Checked: the test passes on main and finds both markers in a temporary repository with a conflicted file.
+<!-- SECTION:FINAL_SUMMARY:END -->
