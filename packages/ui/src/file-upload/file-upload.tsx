@@ -23,29 +23,6 @@ import type { Without } from "../without.ts";
 
 export type { FileUploadRejection, FileUploadRejectionCode };
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * FileUpload's element, rendered by `FileUpload.Root`. Attributes `accept`, `multiple`,
-       * `max-file-size`, `max-files`, `disabled`; properties `files`, `disabled`; methods
-       * `open()`, `clear()`, `removeFile()`; events `fileschange`, `fileaccept`, `filereject`.
-       */
-      "lu-file-upload": JSX.HTMLProps<FileUploadElement> & {
-        accept?: string;
-        multiple?: boolean;
-        "max-file-size"?: number;
-        "max-files"?: number;
-        disabled?: boolean;
-        "data-disabled"?: string;
-        "data-invalid"?: string;
-        "data-empty"?: string;
-        "data-remove-label"?: string;
-      };
-    }
-  }
-}
-
 /**
  * The element props Root passes to `<lu-file-upload>`, without the brand of intrinsic elements'
  * props, so that `bind:files` applies to Root.

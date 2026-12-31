@@ -16,23 +16,6 @@ import type { Without } from "../without.ts";
 
 export type { ClipboardStatusChangeDetail } from "./clipboard.script.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * Clipboard's element, rendered by `Clipboard.Root`. Properties `value`, `target`, `timeout`,
-       * event `statuschange` (`detail: { copied, failed }`), and state attributes `data-copied`
-       * and `data-failed`.
-       */
-      "lu-clipboard": JSX.HTMLProps<ClipboardElement> & {
-        value?: string;
-        target?: string;
-        timeout?: number;
-      };
-    }
-  }
-}
-
 /**
  * The element props Root passes to `<lu-clipboard>`, without the brand of intrinsic elements'
  * props, so that `bind:value` applies to `Clipboard.Root`.

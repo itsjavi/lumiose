@@ -105,7 +105,7 @@ the buttons. Style the items with their own classes (`lu-button`, `lu-toggle`, `
 **With your own CSS**, style the parts through `class`, `[data-orientation]`, `[role="group"]`,
 `hr` and the items' `[aria-disabled="true"]` and `:focus-visible`.
 
-`@lumiose/ui/toolbar.css` makes `<lu-toolbar>` a block box, as Base UI's `<div>`.
+`@lumiose/ui/toolbar.css` makes `Root` a block box, as Base UI's `<div>`.
 
 ## Keyboard and focus
 
@@ -138,6 +138,9 @@ Before JavaScript runs, Tab reaches each focusable item individually. Disabled c
 radios start natively disabled, so they cannot toggle and the form omits them. The toolbar
 script (1.50 kB Brotli with Button's script) enables arrow navigation, sets one tab stop and
 restores focusability to those inputs when `focusableWhenDisabled` is true.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-toolbar).
 
 ## Browser support
 

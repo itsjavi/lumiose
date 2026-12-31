@@ -21,15 +21,6 @@ import type { LuToastViewport } from "./toast.script.ts";
 import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /** Toast.Viewport's element: the toasts' region, in the top layer. */
-      "lu-toast-viewport": JSX.HTMLProps<LuToastViewport>;
-    }
-  }
-}
-
 /** What a toast shows and how it behaves: the options of `add` and `update`. */
 export interface ToastOptions {
   /** An id of your own, to update or close the toast later. Default: one the manager makes. */

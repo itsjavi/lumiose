@@ -35,30 +35,6 @@ import numberFieldScript from "./number-field.script.ts?client";
 import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * Number Field's element. Attributes `min`, `max`, `step`, `large-step`, `small-step`,
-       * `snap-on-step`, `format` (`Intl.NumberFormat` options as JSON), `locale`,
-       * `allow-wheel-scrub`, `allow-out-of-range`, `data-icons`, `data-buttons`; property `value`.
-       */
-      "lu-number-field": JSX.HTMLProps<NumberFieldElement> & {
-        min?: number;
-        max?: number;
-        step?: number;
-        "large-step"?: number;
-        "small-step"?: number;
-        "snap-on-step"?: boolean;
-        format?: string;
-        locale?: string;
-        "allow-wheel-scrub"?: boolean;
-        "allow-out-of-range"?: boolean;
-      };
-    }
-  }
-}
-
 /**
  * The element props Root passes to `<lu-number-field>`, without the brand of intrinsic elements'
  * props, so that `bind:value` applies to Root.

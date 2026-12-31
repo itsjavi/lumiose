@@ -16,18 +16,6 @@ import type { ToolbarElement } from "./toolbar.script.ts";
 import toolbarScript from "./toolbar.script.ts?client";
 import { notInside } from "../not-inside.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * Toolbar's element: `role="toolbar"`, with `data-orientation` and `data-loop-focus`
-       * (`"false"` stops focus at the ends).
-       */
-      "lu-toolbar": JSX.HTMLProps<ToolbarElement>;
-    }
-  }
-}
-
 /** `Toolbar.Root` renders `<lu-toolbar role="toolbar">` around the items. */
 export type ToolbarRootProps = JSX.HTMLProps<ToolbarElement> & {
   /** A row (`"horizontal"`, default) moved through with Left and Right, or a column with Up and Down. */

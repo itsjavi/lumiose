@@ -134,7 +134,7 @@ dark, and `forced-colors: active` stay crisp. Invalid state draws a `2px` frame 
 `2px solid Highlight` in forced colors); disabled state shifts the frame surface to `--lu-muted`
 and uses a dashed border in forced colors.
 
-**With your own CSS**, style `lu-password-field` and its state attributes:
+**With your own CSS**, give `Root` a `class` and style it through its state attributes:
 
 - `[data-visible]`, `[data-invalid]`, `[data-disabled]`
 - `button[data-action="toggle"][aria-pressed="true"]`
@@ -142,7 +142,7 @@ and uses a dashed border in forced colors.
 
 `@lumiose/ui/password-field.css` sits in `@layer lu.core`: it lays out the input and toggle in a
 flex row, keeps the input shrinkable (`min-inline-size: 0`), and hides the toggle until
-`<lu-password-field>` is defined.
+`Root` is `:defined`.
 
 ## Keyboard and focus
 
@@ -153,9 +153,12 @@ Submitting the enclosing form automatically reverts the input back to `type="pas
 
 ## Without JavaScript
 
-Without JavaScript, `<lu-password-field>` renders a plain masked `<input type="password">` that
+Without JavaScript, `Root` renders a plain masked `<input type="password">` that
 works natively with autofill, constraint validation, and form submission. The toggle button stays
 hidden (`visibility: hidden; pointer-events: none`) so users never see or tab to an inert control.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-password-field).
 
 ## Browser support
 

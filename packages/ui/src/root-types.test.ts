@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const { exports } = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
-  exports: Record<string, string>;
+  exports: Record<string, string | Record<string, string>>;
 };
 
 /**
@@ -51,8 +51,10 @@ describe("exportedTypes", () => {
 
 describe('the "@lumiose/ui" root', () => {
   it("exports every type its component entries export", () => {
-    const rootTypes = exportedTypes(read(exports["."]!));
+    const rootTypes = exportedTypes(read(exports["."] as string));
+    // Component entries name their .tsx file; ./elements is a types condition.
     const missing = Object.entries(exports)
+      .filter((entry): entry is [string, string] => typeof entry[1] === "string")
       .filter(([key, file]) => key !== "." && file.endsWith(".tsx"))
       .flatMap(([key, file]) =>
         [...exportedTypes(read(file))]

@@ -21,18 +21,6 @@ import { notInside } from "../not-inside.ts";
 import type { DateFieldElement } from "./date-field.script.ts";
 import dateFieldScript from "./date-field.script.ts?client";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * Date Field's element, rendered by `DateField.Root`. State attributes `data-type`,
-       * `data-disabled`, `data-readonly`, and `data-invalid`.
-       */
-      "lu-date-field": JSX.HTMLProps<DateFieldElement>;
-    }
-  }
-}
-
 /** Supported native temporal input types for `DateField.Root`. */
 export type DateFieldType = "date" | "datetime-local" | "time" | "month" | "week";
 

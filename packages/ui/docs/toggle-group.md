@@ -109,12 +109,15 @@ and single tab stop take over: the toggles are toolbar items.
 
 ## Without JavaScript, and the element's script
 
-The server HTML has each toggle's `aria-pressed` and the tab stop. `<lu-toggle-group>`'s script
+The server HTML has each toggle's `aria-pressed` and the tab stop. The script
 (0.99 kB brotli) presses the toggles and moves focus, on server pages and in islands; when the tab
 stop's toggle goes or is disabled, or a disabled group is enabled, the first pressed (else enabled)
 toggle takes the tab stop. With no script
 at all the toggles show their state but do not change. For values a form submits, use a
 [Checkbox Group](checkbox-group.md) or a [Radio Group](radio-group.md).
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-toggle-group).
 
 ## Browser support
 

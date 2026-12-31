@@ -37,27 +37,6 @@ export type {
 } from "./editable.script.ts";
 import type { Without } from "../without.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * Editable's element, rendered by `Editable.Root`. Properties `value`, `editing`,
-       * `activationMode`, `submitMode`, `selectOnFocus`, `autoResize`, `placeholder`; events
-       * `editingchange`, `valuecommitted`, `valuerevert`; and state attributes `data-editing`,
-       * `data-disabled`, `data-readonly`, `data-invalid`, `data-empty`.
-       */
-      "lu-editable": JSX.HTMLProps<EditableElement> & {
-        editing?: boolean;
-        "activation-mode"?: EditableActivationMode;
-        "submit-mode"?: EditableSubmitMode;
-        "select-on-focus"?: string;
-        "auto-resize"?: string;
-        placeholder?: string;
-      };
-    }
-  }
-}
-
 /**
  * The element props Root passes to `<lu-editable>`, without the brand of intrinsic elements'
  * props, so that `bind:value` and `bind:editing` apply to `Editable.Root`.

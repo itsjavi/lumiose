@@ -5,5 +5,6 @@
     "jsxImportSource": "lumiose",
     "types": ["node", "lumiose/env"]
   },
-  "include": ["src", "themed", "scripts", "vitest.config.ts"]
+  "include": ["src", "themed", "scripts", "vitest.config.ts"],
+  "exclude": ["src/test/app-types"]
 }

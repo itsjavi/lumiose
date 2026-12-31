@@ -1,6 +1,6 @@
 # Splitter
 
-> Resizable and collapsible side panels following the WAI-ARIA APG Window Splitter pattern. `Splitter.Root` renders `<lu-splitter>`, whose script adds pointer and touch dragging, keyboard resizing, RTL axis handling, and collapse/expand toggling via `Splitter.CollapseTrigger`. Panels render at their initial sizes in server HTML without JavaScript.
+> Resizable and collapsible side panels following the WAI-ARIA APG Window Splitter pattern. A script adds pointer and touch dragging, keyboard resizing, RTL axis handling, and collapse/expand toggling via `Splitter.CollapseTrigger`. Panels render at their initial sizes in server HTML without JavaScript.
 
 ```ts
 import { Splitter } from "@lumiose/ui"; // or "@lumiose/ui/splitter"
@@ -88,9 +88,9 @@ English). Set `lang` on `Root` or the button to override it.
 
 ### Events
 
-`<lu-splitter>` dispatches a non-bubbling `sizeschange` event when panel sizes change through user
-interaction. Each panel `<div>` dispatches a non-bubbling `collapsedchange` event when its
-collapsed state changes.
+The element `Root` renders fires `sizeschange` when the user changes the panels' sizes, and each
+panel `<div>` fires `collapsedchange` when it collapses or expands; neither bubbles. The element's
+`sizes` property and its methods are in [How it works](how-it-works.md#lu-splitter).
 
 ## Example
 
@@ -187,7 +187,7 @@ export function ResizeSidebar() {
 Without JavaScript, panels render as a flex row or column sized with `--lu-splitter-size` from
 `defaultSizes` (or split evenly), with `aria-orientation`, `aria-controls`, `aria-valuenow`,
 `aria-valuemin`, `aria-valuemax`, `aria-expanded`, and `inert` already set in server HTML.
-`<lu-splitter>`'s script (3.61 kB brotli) adds pointer and touch dragging, keyboard resizing, collapse/expand
+The script (3.61 kB brotli) adds pointer and touch dragging, keyboard resizing, collapse/expand
 toggling (including a click fallback when invoker commands are unavailable), and live ARIA updates.
 
 ## Browser support

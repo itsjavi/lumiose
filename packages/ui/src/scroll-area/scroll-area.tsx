@@ -19,24 +19,6 @@ import type {
 
 export type { ScrollAreaAtBottomChangeDetail, ScrollAreaElement, ScrollAreaScrollToBottomOptions };
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * Scroll Area's element. Attributes `overflow-edge-threshold`, `stick-to-bottom` and
-       * `stick-threshold`; the overflow and `data-at-bottom` attributes, `atbottomchange` event,
-       * `scrollToBottom()` method, and `--lu-scroll-area-corner-width` and `-height` from its
-       * script.
-       */
-      "lu-scroll-area": JSX.HTMLProps<ScrollAreaElement> & {
-        "overflow-edge-threshold"?: number;
-        "stick-to-bottom"?: boolean | "";
-        "stick-threshold"?: number;
-      };
-    }
-  }
-}
-
 /**
  * `ScrollArea.Root` renders `<lu-scroll-area>`, around the Viewport and the scrollbars. Give it a
  * size (a height, a max height): the Viewport fills it.

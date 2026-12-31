@@ -16,15 +16,6 @@ import { chained } from "../batched.ts";
 
 export type { AvatarLoadingStatus } from "./avatar.script.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /** Avatar.Root's element: it follows its image's loading status. */
-      "lu-avatar": JSX.HTMLProps<AvatarElement>;
-    }
-  }
-}
-
 /** `Avatar.Root` renders `<lu-avatar>`, an inline box around the image and the fallback. */
 export type AvatarRootProps = JSX.IntrinsicElements["lu-avatar"];
 

@@ -154,7 +154,7 @@ items, checkbox and radio marks, separators and group labels. The theme leaves t
 element sets `--lu-context-x` and `--lu-context-y` (the pointer, in pixels) on the root.
 
 `@lumiose/ui/context-menu.css` holds Menu's rules and two of its own, in the `lu.core` layer:
-`<lu-context-menu>` adds no box, and the area has `-webkit-touch-callout: none`, so iOS shows no
+`Root` adds no box, and the area has `-webkit-touch-callout: none`, so iOS shows no
 preview over the menu on a long press.
 
 ## Keyboard and focus
@@ -190,6 +190,9 @@ right-click, a long press or the keys, at the pointer, through a zero-size ancho
 there (CSS anchor positioning places the popup, with Menu's flips; without it, the shared
 placement script does). Menu's script does the rest: keys, items, submenus, and dismissal shared
 with [Popover](popover.md) and [Combobox](combobox.md).
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-context-menu).
 
 ## Browser support
 

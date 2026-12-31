@@ -1,6 +1,6 @@
 # Clipboard
 
-> Copies a string `value` or a `target` element's text to the clipboard with timed feedback and accessible `role="status"` announcements. Without JavaScript, `Clipboard.Input` remains a selectable readonly text field while `Clipboard.Trigger` stays hidden until `<lu-clipboard>` upgrades.
+> Copies a string `value` or a `target` element's text to the clipboard with timed feedback and accessible `role="status"` announcements. Without JavaScript, `Clipboard.Input` remains a selectable readonly text field while `Clipboard.Trigger` stays hidden until its script runs.
 
 ```ts
 import { Clipboard } from "@lumiose/ui"; // or "@lumiose/ui/clipboard"
@@ -162,7 +162,8 @@ export function CodeBlockClipboard() {
   `--lu-icon-check` on `[data-copied]`, and `--lu-icon-x` on `[data-failed]` onto `currentColor`
   with `forced-color-adjust: none` in `forced-colors: active`.
 
-**With your own CSS**, style `lu-clipboard` and its parts and state attributes:
+**With your own CSS**, give `Clipboard.Root` a `class` and style it through its parts and state
+attributes:
 
 - `[data-copied]`, `[data-failed]`
 - `[data-label]`, `[data-control]`, `[data-input]`, `[data-value]`, `button[data-trigger]`,
@@ -185,8 +186,11 @@ through the external `role="status"` live region.
 
 Without JavaScript, `Clipboard.Input` renders a selectable readonly `<input type="text">` whose
 value can be copied manually, while `Clipboard.Trigger` stays hidden
-(`visibility: hidden; pointer-events: none`) until `<lu-clipboard>` upgrades so no inert button is
+(`visibility: hidden; pointer-events: none`) until the script runs so no inert button is
 shown or focusable.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-clipboard).
 
 ## Browser support
 

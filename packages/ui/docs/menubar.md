@@ -142,12 +142,13 @@ bordered bar of the triggers, the one whose menu is open inverted (its focus ind
 others with a focus ring inside them.
 
 **With your own CSS**, style the bar through `class` and `[data-orientation]`, the items as
-`lu-menubar > lu-menu > [role="menuitem"]` with `[aria-expanded="true"]` for the open one, and
+`[role="menubar"] > [role="none"] > [role="menuitem"]` (or a `class` on each `Menu.Trigger`),
+with `[aria-expanded="true"]` for the open one, and
 `[data-has-submenu-open]` on the bar while a menu is open. The popups and items are
 [Menu's](menu.md#styling).
 
-`@lumiose/ui/menubar.css` holds Menu's rules and, in the `lu.core` layer, makes `<lu-menubar>` a
-flex row (a column when vertical); each `<lu-menu>` adds no box.
+`@lumiose/ui/menubar.css` holds Menu's rules and, in the `lu.core` layer, makes `Menubar` a
+flex row (a column when vertical); each `Menu.Root` adds no box.
 
 ## Keyboard and focus
 
@@ -174,6 +175,9 @@ A page that renders a `Menubar` loads Menu's script and adds 1.12 kB (brotli), 6
 together, without the Lumiose runtime; an island loads the same modules. The menubar's script makes the bar one
 tab stop once the page has loaded, and adds the arrow keys between items and menus and the hover
 switching. Each menu stays Menu's: its keys, items, submenus and dismissal.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-menubar).
 
 ## Browser support
 

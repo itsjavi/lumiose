@@ -1,0 +1,376 @@
+# How it works
+
+> Components render native elements first, a light-DOM custom element only where the platform falls short, and a small script that a page loads only when it renders the component. This page also lists each element's properties, methods and DOM events, for scripts and other frameworks.
+
+## Native first
+
+A component renders the element the platform already has for the job: a `<dialog>` opened by an
+invoker command, a popover, a `<details>`, an `<input>`. Those work in server HTML before any
+script loads, with the browser's own keyboard handling, focus management and form submission.
+Each component page's "Without JavaScript" section says how far the server HTML goes on its own.
+
+## Light-DOM custom elements
+
+Where a component needs script, such as a menu's arrow keys or a combobox's filtering, its `Root`
+renders a custom element around the native parts, with a `lu-` tag (`<lu-menu>`,
+`<lu-combobox>`). It has no shadow root: your CSS reaches every part, the forms see the native
+inputs, and the browser upgrades the server HTML in place as soon as the element's definition
+loads. Some elements have no box of their own (`display: contents`); form-associated ones, such
+as Combobox's, take part in forms as native controls do.
+
+The elements are an implementation detail. You never write their tags: the components render
+them, and importing `@lumiose/ui` adds no `lu-*` tag to JSX. Style the parts through `class` and
+their state attributes, as each component page's Styling section shows, rather than tag
+selectors.
+
+## One script per component, per page
+
+A component's behaviour is a small module that a page which renders the component loads once,
+without the Lumiose runtime; an island loads the same module. Until it runs, the server HTML
+works on its own, and `:not(:defined)` on a `Root` that renders an element matches until its
+definition loads. Components with no element of their own, such as Dialog and Popover, load a
+script the same way where the native element falls short. Each component page gives its
+script's size, in brotli, and what it adds.
+
+## Driving the elements from a script
+
+An element reports what the user does with DOM events, like native ones, and its properties
+read and set its state without firing them. The components build their props on these, so a
+script or another framework can do the same: give the `Root` an `id`, and use the element it
+renders.
+
+```ts
+const tabs = document.getElementById("settings") as HTMLElement & {
+  value: string | null;
+};
+tabs.addEventListener("valuechange", () => {
+  console.log(tabs.value);
+});
+tabs.value = "billing";
+```
+
+### Typing the tags
+
+For markup that writes the tags itself, `@lumiose/ui/elements` types them in Lumiose's JSX:
+their properties and attributes. It is types only, and opt-in.
+
+```ts
+import type {} from "@lumiose/ui/elements";
+```
+
+Or, for every file of the project, in `tsconfig.json`:
+
+```json
+{ "compilerOptions": { "types": ["lumiose/env", "@lumiose/ui/elements"] } }
+```
+
+## Elements
+
+Each element's own members: the properties, methods and DOM events a script can use. They are
+also on the element before an island hydrates, once its definition has loaded. Events do not
+bubble unless the table says so.
+
+### lu-accordion
+
+Rendered by [`Accordion.Root`](accordion.md). No properties or events of its own: each item is a
+native `<details>`, whose `toggle` event and `open` property report and set it. The element sets
+the panels' animation hooks and keeps disabled triggers from toggling.
+
+### lu-angle-slider
+
+Rendered by [`AngleSlider.Root`](angle-slider.md).
+
+| Member  | Kind     |                                                                    |
+| ------- | -------- | ------------------------------------------------------------------ |
+| `value` | property | The angle in degrees, from 0 up to 360. Setting it fires no event. |
+
+### lu-avatar
+
+Rendered by [`Avatar.Root`](avatar.md).
+
+| Member                | Kind                |                                                                                         |
+| --------------------- | ------------------- | --------------------------------------------------------------------------------------- |
+| `status`              | read-only property  | The image's state: `"loading"`, `"loaded"`, `"error"`, or `undefined` without an image. |
+| `loadingstatuschange` | event, on the image | `detail.status`, when the image's status changes.                                       |
+
+### lu-clipboard
+
+Rendered by [`Clipboard.Root`](clipboard.md).
+
+| Member             | Kind               |                                                                        |
+| ------------------ | ------------------ | ---------------------------------------------------------------------- |
+| `value`            | property           | The text it copies: its own, or its `Clipboard.Input`'s.               |
+| `target`           | property           | The `id` of an element whose text it copies instead.                   |
+| `timeout`          | property           | How long the feedback lasts, in milliseconds. Default `2000`.          |
+| `copied`, `failed` | read-only property | Whether the copied or the failed feedback shows.                       |
+| `copy()`           | method             | Copies the text, as the trigger does.                                  |
+| `statuschange`     | event              | `detail.copied` and `detail.failed`, when the feedback starts or ends. |
+
+### lu-color-field
+
+Rendered by [`ColorField.Root`](color-field.md).
+
+| Member  | Kind     |                                                                                                    |
+| ------- | -------- | -------------------------------------------------------------------------------------------------- |
+| `value` | property | The colour. Setting it updates the input, `--lu-color` and `ColorField.Value`, and fires no event. |
+
+The native `<input type="color">` inside it fires `input` and `change` as the user picks.
+
+### lu-combobox
+
+Rendered by [`Combobox.Root`](combobox.md) and [`Autocomplete.Root`](autocomplete.md): a form
+control with no box.
+
+| Member                                                                                         | Kind                  |                                                                                                                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`                                                                                        | property              | The selected option's `data-value` (`""` for none), an array with `multiple`, or the input's text in an Autocomplete. Setting it selects without a `change` event.                                                               |
+| `open`                                                                                         | property              | Whether the popup is open; setting it opens or closes it.                                                                                                                                                                        |
+| `name`, `required`, `disabled`, `multiple`                                                     | property              | Reflect their attributes. `filter` is an attribute.                                                                                                                                                                              |
+| `form`, `validity`, `validationMessage`, `willValidate`, `checkValidity()`, `reportValidity()` | as on native controls | It submits under `name`, resets with its form (to the server's selection) and follows a disabled `<fieldset>`. After a back navigation the browser restores the user's choice, and a reset still goes to the server's selection. |
+| `change`                                                                                       | event, bubbles        | After the user chooses, removes or clears a value. The inner input's own `change` stays inside.                                                                                                                                  |
+| `openchange`                                                                                   | event                 | `detail.open`, after the popup opens or closes, like `toggle`.                                                                                                                                                                   |
+
+Its buttons are hidden until the element is defined, since they would do nothing before. They are
+invoker commands: a `<button commandfor="…" command="--toggle">` (or `"--clear"`) naming the
+element's `id` works anywhere on the page; where the browser lacks invoker commands, the element
+handles the clicks of those inside it.
+
+### lu-command
+
+Rendered by [`Command.Root`](command.md).
+
+| Member       | Kind                |                                                                                      |
+| ------------ | ------------------- | ------------------------------------------------------------------------------------ |
+| `value`      | property            | The search text in the input.                                                        |
+| `open`       | property            | Whether its popover is open; always `false` inline or in a dialog.                   |
+| `disabled`   | property            | Reflects the `disabled` attribute.                                                   |
+| `loopFocus`  | property            | Whether the arrows wrap from the last item to the first; reflects `data-loop-focus`. |
+| `filterFn`   | property            | A filter function, which `Command.Root`'s `filter` prop sets from an island.         |
+| `input`      | event, on the input | Bubbles, when the search text changes.                                               |
+| `itemselect` | event, on the item  | Bubbles, `detail.value`. `event.preventDefault()` keeps the popover open.            |
+| `openchange` | event               | `detail.open`, after the popover opens or closes.                                    |
+
+### lu-context-menu
+
+Rendered by [`ContextMenu.Root`](context-menu.md), an element with no box. It opens its menu on a
+right-click, a long press, Shift+F10 or the ContextMenu key; the menu is a `<lu-menu>`.
+
+### lu-date-field
+
+Rendered by [`DateField.Root`](date-field.md). No properties or events of its own: the native
+`<input>` holds the value and fires `input` and `change`.
+
+### lu-editable
+
+Rendered by [`Editable.Root`](editable.md).
+
+| Member                                                                       | Kind     |                                                                  |
+| ---------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------- |
+| `value`                                                                      | property | The text.                                                        |
+| `editing`                                                                    | property | Whether it is in edit mode.                                      |
+| `activationMode`, `submitMode`, `selectOnFocus`, `autoResize`, `placeholder` | property | As `Editable.Root`'s props of the same names.                    |
+| `edit()`                                                                     | method   | Enters edit mode and focuses the input.                          |
+| `commit()`, `submit()`                                                       | method   | Commits the text and leaves edit mode.                           |
+| `revert()`, `cancel()`                                                       | method   | Goes back to the text from before the edit and leaves edit mode. |
+| `editingchange`                                                              | event    | `detail.editing`, when it enters or leaves edit mode.            |
+| `valuecommitted`, `valuerevert`                                              | event    | `detail.value`, when an edit is committed or cancelled.          |
+
+### lu-field
+
+Rendered by [`Field.Root`](field.md). Its `validation-mode` attribute says when the field shows
+its errors (`onSubmit`, `onBlur` or `onChange`). When a form action's errors arrive in an
+island, `Field.Root` fires `validitychange` on it with the messages (`detail.errors`), and the
+script shows them as the server's. When an async `validate` settles, `Field.Root` fires
+`validitychange` on the control.
+
+### lu-file-upload
+
+Rendered by [`FileUpload.Root`](file-upload.md).
+
+| Member         | Kind     |                                                                            |
+| -------------- | -------- | -------------------------------------------------------------------------- |
+| `files`        | property | The accepted files. Setting it replaces them and updates the native input. |
+| `disabled`     | property | Whether it is disabled.                                                    |
+| `open()`       | method   | Opens the file picker, unless disabled.                                    |
+| `clear()`      | method   | Removes every file.                                                        |
+| `removeFile()` | method   | Removes one file, by `File` or index, and restores focus.                  |
+| `fileschange`  | event    | `detail.files`, when the accepted files change.                            |
+| `fileaccept`   | event    | `detail.files`, the files a drop or pick accepted.                         |
+| `filereject`   | event    | `detail.rejections`, the files it refused, each with `{ file, errors }`.   |
+
+It also takes the invoker commands `--open` and `--clear`.
+
+### lu-inline-autocomplete
+
+Rendered by [`InlineAutocomplete.Root`](inline-autocomplete.md).
+
+| Member                                                                                     | Kind               |                                                                                                                         |
+| ------------------------------------------------------------------------------------------ | ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `triggers`, `filter`, `insertSpace`, `autoHighlight`, `keepHighlight`, `limit`, `disabled` | property           | As `InlineAutocomplete.Root`'s props of the same names.                                                                 |
+| `open`                                                                                     | property           | Whether the suggestions are open.                                                                                       |
+| `activeTrigger`, `activeQuery`                                                             | read-only property | The trigger being completed and the text typed after it.                                                                |
+| `openchange`                                                                               | event              | `detail.open`, when the suggestions open or close.                                                                      |
+| `triggerchange`                                                                            | event              | `detail.trigger`, when the active trigger changes.                                                                      |
+| `querychange`                                                                              | event              | `detail.trigger` and `detail.query`, when the text after the trigger changes.                                           |
+| `itemselect`                                                                               | event, cancelable  | `detail.value`, `label`, `trigger`, `query` and `item`, before the text goes in. `event.preventDefault()` keeps it out. |
+
+### lu-input-group
+
+Rendered by [`InputGroup.Root`](input-group.md). No properties or events of its own: it carries
+`data-invalid` and `data-disabled` from its Field or its controls, and handles clicks on addons
+that are not interactive.
+
+### lu-marquee
+
+Rendered by [`Marquee.Root`](marquee.md).
+
+| Member                                                                                                         | Kind     |                                                   |
+| -------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------- |
+| `side`, `speed`, `spacing`, `autoFill`, `reverse`, `paused`, `pauseOnInteraction`, `pauseOnClick`, `loopCount` | property | As `Marquee.Root`'s props of the same names.      |
+| `pause()`, `play()`, `toggle()`                                                                                | method   | Pause, resume, or switch between the two.         |
+| `pausedchange`                                                                                                 | event    | `detail.paused`, when the user pauses or resumes. |
+| `loopcomplete`                                                                                                 | event    | When a finite `loopCount` completes.              |
+
+### lu-menu
+
+Rendered by [`Menu.Root`](menu.md) and `Menu.SubmenuRoot`, and inside
+[Context Menu](context-menu.md) and [Menubar](menubar.md): an element with no box.
+
+| Member          | Kind                        |                                                                                             |
+| --------------- | --------------------------- | ------------------------------------------------------------------------------------------- |
+| `open`          | property                    | Whether the menu is open; setting it to `true` or `false` opens or closes it.               |
+| `openchange`    | event                       | `detail.open`, after the menu opens or closes, like `toggle`.                               |
+| `checkedchange` | event, on the item, bubbles | `detail.checked`, when a click, Enter or Space checks or unchecks a checkbox or radio item. |
+
+### lu-menubar
+
+Rendered by [`Menubar`](menubar.md): a `role="menubar"` that moves focus between its menus'
+triggers. No properties or events of its own.
+
+### lu-navigation-menu
+
+Rendered by [`NavigationMenu.Root`](navigation-menu.md), around its `<nav>`: an element with no
+box.
+
+| Member        | Kind     |                                                                                       |
+| ------------- | -------- | ------------------------------------------------------------------------------------- |
+| `value`       | property | The `value` of the item whose content is open, or `null`; setting it opens or closes. |
+| `valuechange` | event    | `detail.value`, when the open item changes.                                           |
+
+### lu-number-field
+
+Rendered by [`NumberField.Root`](number-field.md).
+
+| Member  | Kind     |                                                                                      |
+| ------- | -------- | ------------------------------------------------------------------------------------ |
+| `value` | property | The number, `null` when the field is empty. Setting it shows it, and fires no event. |
+
+The input people type in fires `input` and `change`, for the keys and the buttons too.
+
+### lu-otp-field
+
+Rendered by [`OTPField.Root`](otp-field.md).
+
+| Member          | Kind     |                                                                                    |
+| --------------- | -------- | ---------------------------------------------------------------------------------- |
+| `value`         | property | The code. Setting it shows it, kept to the allowed characters, and fires no event. |
+| `valuecomplete` | event    | `detail.value`, when every slot is filled.                                         |
+| `valueinvalid`  | event    | `detail.value`, the input it refused.                                              |
+
+### lu-password-field
+
+Rendered by [`PasswordField.Root`](password-field.md).
+
+| Member          | Kind     |                                                      |
+| --------------- | -------- | ---------------------------------------------------- |
+| `visible`       | property | Whether the password shows as text.                  |
+| `visiblechange` | event    | `detail.visible`, when the toggle shows or hides it. |
+
+### lu-scroll-area
+
+Rendered by [`ScrollArea.Root`](scroll-area.md).
+
+| Member                            | Kind               |                                                                                                                 |
+| --------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `stickToBottom`, `stickThreshold` | property           | As `ScrollArea.Root`'s props of the same names.                                                                 |
+| `atBottom`                        | read-only property | Whether the viewport is within `stickThreshold` of the bottom.                                                  |
+| `scrollToBottom({ behavior })`    | method             | Scrolls to the bottom, `"instant"` under `prefers-reduced-motion: reduce`, and sticks to it again when enabled. |
+| `atbottomchange`                  | event              | `detail.atBottom`, when `data-at-bottom` changes.                                                               |
+
+It also takes the invoker command `--scroll-to-bottom`, which `ScrollArea.JumpToBottom` sends.
+
+### lu-slider
+
+Rendered by [`Slider.Root`](slider.md).
+
+| Member  | Kind     |                                                                                                    |
+| ------- | -------- | -------------------------------------------------------------------------------------------------- |
+| `value` | property | The value, or the values with two thumbs or more. Setting it moves the thumbs, and fires no event. |
+
+A thumb the user moves fires `input` and `change`, which bubble.
+
+### lu-splitter
+
+Rendered by [`Splitter.Root`](splitter.md).
+
+| Member                                              | Kind                |                                                                      |
+| --------------------------------------------------- | ------------------- | -------------------------------------------------------------------- |
+| `sizes`                                             | property            | The panels' sizes, in percent. Setting it fires no event.            |
+| `togglePanel()`, `collapsePanel()`, `expandPanel()` | method              | Collapse or expand a panel, by `id` or element, and fire the events. |
+| `sizeschange`                                       | event               | When the user changes the sizes.                                     |
+| `collapsedchange`                                   | event, on the panel | When a panel collapses or expands.                                   |
+
+### lu-steps
+
+Rendered by [`Steps.Root`](steps.md).
+
+| Member                            | Kind     |                                                                        |
+| --------------------------------- | -------- | ---------------------------------------------------------------------- |
+| `step`                            | property | The active step, from `0`; `count` once every step is complete.        |
+| `count`, `linear`, `orientation`  | property | As `Steps.Root`'s props of the same names.                             |
+| `goTo(index)`, `next()`, `prev()` | method   | Move to a step, the next one or the previous one, and fire the events. |
+| `stepchange`                      | event    | `detail.step`, when the active step changes.                           |
+| `stepcomplete`                    | event    | `detail.step`, when the active step reaches `count`.                   |
+
+### lu-tabs
+
+Rendered by [`Tabs.Root`](tabs.md).
+
+| Member        | Kind     |                                                                                           |
+| ------------- | -------- | ----------------------------------------------------------------------------------------- |
+| `value`       | property | The selected tab's `value`, or `null` when none is selected; setting it selects that tab. |
+| `valuechange` | event    | When the user changes the selection, so `bind:value` works on the element too.            |
+
+### lu-toast-viewport
+
+Rendered by [`Toast.Viewport`](toast.md): the toasts' region, in the top layer
+(`popover="manual"`).
+
+| Member    | Kind                            |                                                                                            |
+| --------- | ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `toasts`  | read-only property              | Its toasts.                                                                                |
+| `close()` | method                          | Closes a toast, as its close button does.                                                  |
+| `close`   | event, on the toast, cancelable | When a toast should close; `event.preventDefault()` keeps it open, with its timer stopped. |
+
+### lu-toggle-group
+
+Rendered by [`ToggleGroup`](toggle-group.md).
+
+| Member          | Kind                                      |                                                                                                        |
+| --------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `value`         | property                                  | The pressed toggles' values. Setting it presses those toggles, and fires no event.                     |
+| `multiple`      | property                                  | Whether several toggles can be pressed; reflects the `multiple` attribute.                             |
+| `valuechange`   | event                                     | After the user presses or releases a toggle.                                                           |
+| `pressedchange` | event, on the toggle, bubbles, cancelable | `detail.pressed`, before a press changes the toggle; `event.preventDefault()` cancels the whole press. |
+
+### lu-toolbar
+
+Rendered by [`Toolbar.Root`](toolbar.md): a `role="toolbar"` that moves focus between its items,
+with `data-orientation` and `data-loop-focus`. No properties or events of its own.
+
+## Related
+
+- [UI components](README.md): the approach, styling and the list of components.
+- [Theming](theming.md): the default theme's classes and custom properties.
+- [Custom elements](https://lumiose.dev/docs/guides/web-components/): using custom elements in
+  Lumiose JSX.

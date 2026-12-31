@@ -18,18 +18,8 @@ import { Menu, MenuContext, type MenuContextValue, type MenuPopupProps } from ".
 import type { MenuElement, MenuOpenChangeDetail } from "../menu/menu.script.ts";
 import { anchorName } from "../placement/placement.ts";
 import contextMenuScript from "./context-menu.script.ts?client";
-import type { ContextMenuElement } from "./context-menu.script.ts";
 import { batched } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
-
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /** ContextMenu.Root's element: it opens its menu on a right-click, long press or key. */
-      "lu-context-menu": JSX.HTMLProps<ContextMenuElement>;
-    }
-  }
-}
 
 /**
  * `ContextMenu.Root` renders `<lu-context-menu>`, an element with no box around the trigger area

@@ -38,34 +38,6 @@ import {
 } from "../virtualizer/option-list-context.ts";
 import type { Without } from "../without.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * Combobox's element, rendered by `Combobox.Root` and `Autocomplete.Root`: a form control
-       * with no box. Properties `value` (an array with `multiple`), `open`, `name`, `required`,
-       * `disabled`, `multiple`; attributes `filter`, and for an Autocomplete `free` (the input's
-       * text is the value), `inline` (the arrows complete the text) and `open-on-input-click`;
-       * events `change` and `openchange` (`detail.open`).
-       */
-      "lu-combobox": JSX.HTMLProps<ComboboxElement> & {
-        name?: string;
-        required?: boolean;
-        disabled?: boolean;
-        multiple?: boolean;
-        filter?: ComboboxFilter;
-        free?: boolean;
-        inline?: boolean;
-        "open-on-input-click"?: boolean;
-        "auto-highlight"?: boolean;
-        "keep-highlight"?: boolean;
-        "submit-on-item-click"?: boolean;
-        limit?: number;
-      };
-    }
-  }
-}
-
 /** The value of a combobox: a string, or the selected strings with `multiple`. */
 export type ComboboxValue<Multiple extends boolean | undefined> = Multiple extends true
   ? string[]

@@ -25,9 +25,11 @@ Anatomy, API, Example, Styling, Keyboard and focus, Without JavaScript, Browser 
   before any script loads, and keep the browser's own keyboard handling and focus management.
 - **Custom elements only where the platform falls short.** Keyboard navigation in a menu or the
   filtering of a combobox need script: those components render a light-DOM custom element with a
-  `lu-` tag (`lu-menu`, `lu-combobox`) that upgrades the server HTML in place. A page is meant to
-  load only the definitions of the elements it renders, and no island runtime for them (in
-  development, with those components).
+  `lu-` tag that upgrades the server HTML in place. A page is meant to load only the definitions
+  of the elements it renders, and no island runtime for them (in development, with those
+  components). The elements are an implementation detail: style the parts through `class` and
+  their state. [How it works](how-it-works.md) explains them and lists each element's properties
+  and events.
 - **Small scripts for native gaps.** Where a native element falls short of Base UI's behaviour, a
   small script closes the gap, such as Dialog's right-click and touch handling. The component
   still works without it; a page that renders the component loads it once, without the island

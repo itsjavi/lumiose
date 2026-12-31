@@ -23,20 +23,6 @@ import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 import type { Without } from "../without.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /** Tabs.Root's element: `value` is the selected tab's, `valuechange` reports a change. */
-      "lu-tabs": JSX.HTMLProps<LuTabs> & {
-        /** The selected tab's value, `null` when none is; setting it selects that tab. */
-        value?: string | null;
-        /** Sets `value` from the signal; the element's `valuechange` writes it back. */
-        "bind:value"?: Signal<string | null>;
-      };
-    }
-  }
-}
-
 /**
  * The element props Root passes to `<lu-tabs>` (`class`, `style`, `data-*`, `aria-*`, events),
  * without the brand of intrinsic elements' props, so that `bind:value` applies to Root.

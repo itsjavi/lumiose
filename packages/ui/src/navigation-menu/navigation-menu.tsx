@@ -19,21 +19,6 @@ import { batched } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 import type { Without } from "../without.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * NavigationMenu.Root's element: it opens and closes its items' contents. Property `value`;
-       * event `valuechange` (`detail.value`).
-       */
-      "lu-navigation-menu": JSX.HTMLProps<NavigationMenuElement> & {
-        "data-delay"?: number;
-        "data-close-delay"?: number;
-      };
-    }
-  }
-}
-
 /** Which way a navigation menu's items run. */
 export type NavigationMenuOrientation = "horizontal" | "vertical";
 

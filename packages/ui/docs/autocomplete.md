@@ -147,9 +147,12 @@ in the input while `aria-activedescendant` tracks the highlighted suggestion or 
 ## Without JavaScript, and the element's script
 
 The input is a native text field with the name: typing, `required`, submission and reset work with
-no script; the suggestions need it. `<lu-combobox>`'s script (9.30 kB brotli, shared with Combobox)
+no script; the suggestions need it. The script (9.30 kB brotli, shared with Combobox)
 filters and opens them, moves the highlight, fills in a choice (firing `input` and `change` on the
 input) and runs inline completion.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-combobox).
 
 ## Browser support
 

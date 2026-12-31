@@ -41,21 +41,6 @@ export type { CommandFilterFn, CommandFilterItem, CommandFilterMode };
 /** How typing filters command items: a built-in mode, `"none"`, or a custom predicate. */
 export type CommandFilter = CommandFilterMode | CommandFilterFn;
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * Command's element, rendered by `Command.Root`. Properties `value`, `open`, `disabled`,
-       * `loopFocus`, `filterFn`; events `input`, `openchange`, `itemselect`.
-       */
-      "lu-command": JSX.HTMLProps<CommandElement> & {
-        disabled?: boolean;
-        filter?: CommandFilterMode;
-      };
-    }
-  }
-}
-
 type ElementProps = {
   [
     K in keyof JSX.HTMLProps<CommandElement> as K extends string ? K : never

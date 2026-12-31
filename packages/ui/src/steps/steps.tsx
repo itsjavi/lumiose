@@ -36,24 +36,6 @@ export type {
 } from "./steps.script.ts";
 import type { Without } from "../without.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * Steps' element, rendered by `Steps.Root`. Properties `step`, `count`, `linear`, and
-       * `orientation`; events `stepchange` and `stepcomplete`; and state attributes
-       * `data-orientation`, `data-linear`, and `data-complete`.
-       */
-      "lu-steps": JSX.HTMLProps<StepsElement> & {
-        step?: number;
-        count?: number;
-        linear?: boolean;
-        orientation?: StepsOrientation;
-      };
-    }
-  }
-}
-
 /**
  * The element props Root passes to `<lu-steps>`, without the brand of intrinsic elements' props,
  * so that `bind:step` applies to `Steps.Root`.

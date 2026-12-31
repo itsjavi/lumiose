@@ -11,18 +11,6 @@ import { useField } from "../field/context.ts";
 import { notInside } from "../not-inside.ts";
 import inputGroupScript from "./input-group.script.ts?client";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * Input Group's element, rendered by `InputGroup.Root`. Carries `data-invalid` and
-       * `data-disabled` when its Field or inner control is invalid or disabled.
-       */
-      "lu-input-group": JSX.HTMLProps<HTMLElement>;
-    }
-  }
-}
-
 /** Where an `InputGroup.Addon` sits relative to the text control. */
 export type InputGroupAddonAlign = "inline-start" | "inline-end" | "block-start" | "block-end";
 

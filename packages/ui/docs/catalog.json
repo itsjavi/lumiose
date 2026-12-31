@@ -4,7 +4,7 @@
       "name": "Accordion",
       "aliases": ["accordion"],
       "topic": "ui/accordion",
-      "summary": "A stack of items whose triggers show and hide their panels, after the WAI-ARIA accordion pattern: each item is a native `<details>`, one open at a time through the browser's exclusive group (`name`) or several, so it works in server HTML with no JavaScript and find-in-page opens the item it lands in. `<lu-accordion>`, a small light-DOM element, adds Base UI's animation hooks and keeps disabled triggers from toggling. `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.",
+      "summary": "A stack of items whose triggers show and hide their panels, after the WAI-ARIA accordion pattern: each item is a native `<details>`, one open at a time through the browser's exclusive group (`name`) or several, so it works in server HTML with no JavaScript and find-in-page opens the item it lands in. A small script adds Base UI's animation hooks and keeps disabled triggers from toggling. `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.",
       "imports": [
         "import { Accordion } from \"@lumiose/ui\"; // or \"@lumiose/ui/accordion\"",
         "import \"@lumiose/ui/accordion.css\"; // the root is a block; disabled triggers ignore the pointer",
@@ -221,7 +221,7 @@
       "name": "AngleSlider",
       "aliases": ["Angle Slider", "angle-slider"],
       "topic": "ui/angle-slider",
-      "summary": "A rotary angle dial (clockwise from `0°` at 12 o'clock, in steps of `1°` by default). Without JavaScript, `AngleSlider.Control` stays hidden and `AngleSlider.Input` renders a visible native `<input type=\"number\" min=\"0\">` so forms remain editable and submittable. Once `<lu-angle-slider>` upgrades, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the hidden native input in sync for form submission and reset.",
+      "summary": "A rotary angle dial (clockwise from `0°` at 12 o'clock, in steps of `1°` by default). Without JavaScript, `AngleSlider.Control` stays hidden and `AngleSlider.Input` renders a visible native `<input type=\"number\" min=\"0\">` so forms remain editable and submittable. Once its script runs, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the hidden native input in sync for form submission and reset.",
       "imports": [
         "import { AngleSlider } from \"@lumiose/ui\"; // or \"@lumiose/ui/angle-slider\"",
         "import \"@lumiose/ui/angle-slider.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -1090,7 +1090,7 @@
       "name": "Clipboard",
       "aliases": ["clipboard"],
       "topic": "ui/clipboard",
-      "summary": "Copies a string `value` or a `target` element's text to the clipboard with timed feedback and accessible `role=\"status\"` announcements. Without JavaScript, `Clipboard.Input` remains a selectable readonly text field while `Clipboard.Trigger` stays hidden until `<lu-clipboard>` upgrades.",
+      "summary": "Copies a string `value` or a `target` element's text to the clipboard with timed feedback and accessible `role=\"status\"` announcements. Without JavaScript, `Clipboard.Input` remains a selectable readonly text field while `Clipboard.Trigger` stays hidden until its script runs.",
       "imports": [
         "import { Clipboard } from \"@lumiose/ui\"; // or \"@lumiose/ui/clipboard\"",
         "import \"@lumiose/ui/clipboard.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -1534,7 +1534,6 @@
         "[data-invalid]",
         "[data-alpha]",
         "--lu-color",
-        "lu-color-field:defined",
         ":defined"
       ],
       "indexSummary": "A native color picker.",
@@ -1549,7 +1548,7 @@
       "name": "Combobox",
       "aliases": ["combobox"],
       "topic": "ui/combobox",
-      "summary": "A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. `<lu-combobox>`, a 9.30 kB form-associated light-DOM element, runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.",
+      "summary": "A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. A 9.30 kB script runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.",
       "imports": [
         "import { Combobox } from \"@lumiose/ui\"; // or \"@lumiose/ui/combobox\"",
         "import \"@lumiose/ui/combobox.css\"; // places the popup and keeps filtered options hidden",
@@ -1835,7 +1834,6 @@
         "[command=\"--toggle\"]",
         "[command=\"--clear\"]",
         "[hidden]",
-        "lu-combobox:disabled",
         ":invalid",
         ":user-invalid",
         "--lu-align-offset"
@@ -2668,6 +2666,7 @@
         "[data-disabled]",
         "[data-readonly]",
         "button[data-action=\"picker\"]",
+        ":defined",
         "::-webkit-calendar-picker-indicator"
       ],
       "indexSummary": "A date or time picker.",
@@ -3308,9 +3307,9 @@
         ":invalid",
         ":focus-visible",
         ":disabled",
-        "lu-field:has([aria-invalid=\"true\"])",
-        "lu-field:focus-within",
-        "lu-field[data-validating]",
+        ":has([aria-invalid=\"true\"])",
+        ":focus-within",
+        "[data-validating]",
         "[hidden]"
       ],
       "indexSummary": "A labelled form control.",
@@ -3357,7 +3356,7 @@
       "name": "FileUpload",
       "aliases": ["File Upload", "file-upload"],
       "topic": "ui/file-upload",
-      "summary": "A dropzone and file picker built on a real native `<input type=\"file\">`. Without JavaScript, the native input stays visible and submits in `<form enctype=\"multipart/form-data\">`. `<lu-file-upload>` adds drag-and-drop (`data-dragging`), client-side `accept`, `maxFileSize`, and `maxFiles` validation, and `DataTransfer` syncing so removals and clears update the native `FileList`.",
+      "summary": "A dropzone and file picker built on a real native `<input type=\"file\">`. Without JavaScript, the native input stays visible and submits in `<form enctype=\"multipart/form-data\">`. A script adds drag-and-drop (`data-dragging`), client-side `accept`, `maxFileSize`, and `maxFiles` validation, and `DataTransfer` syncing so removals and clears update the native `FileList`.",
       "imports": [
         "import { FileUpload } from \"@lumiose/ui\"; // or \"@lumiose/ui/file-upload\"",
         "import \"@lumiose/ui/file-upload.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -3564,7 +3563,8 @@
         "[data-dragging]",
         "[data-invalid]",
         "[data-disabled]",
-        "[data-empty]"
+        "[data-empty]",
+        ":defined"
       ],
       "indexSummary": "A file picker and dropzone.",
       "capabilities": {
@@ -5014,7 +5014,7 @@
       "name": "NumberField",
       "aliases": ["Number Field", "number-field"],
       "topic": "ui/number-field",
-      "summary": "A number input with buttons to step it, after Base UI's NumberField and the APG spinbutton. Without `format` it is a native `<input type=\"number\">`, which steps, validates and submits without JavaScript; with `format` (`Intl.NumberFormat` options: a currency, a percentage, grouping) it shows the formatted number, reads what is typed back in the same locale, and a hidden input submits the number. `<lu-number-field>`'s 3.39 kB script adds Page Up and Page Down, Home and End, press-and-hold buttons, a scrub area, the wheel when asked, and commit-time clamping. `bind:value` keeps a signal in sync.",
+      "summary": "A number input with buttons to step it, after Base UI's NumberField and the APG spinbutton. Without `format` it is a native `<input type=\"number\">`, which steps, validates and submits without JavaScript; with `format` (`Intl.NumberFormat` options: a currency, a percentage, grouping) it shows the formatted number, reads what is typed back in the same locale, and a hidden input submits the number. A 3.39 kB script adds Page Up and Page Down, Home and End, press-and-hold buttons, a scrub area, the wheel when asked, and commit-time clamping. `bind:value` keeps a signal in sync.",
       "imports": [
         "import { NumberField } from \"@lumiose/ui\"; // or \"@lumiose/ui/number-field\"",
         "import \"@lumiose/ui/number-field.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -5258,7 +5258,7 @@
         "[data-icons]",
         "[data-buttons]",
         "[data-scrub]",
-        "lu-number-field[data-scrubbing]",
+        "[data-scrubbing]",
         ":defined"
       ],
       "indexSummary": "A numeric input.",
@@ -5273,7 +5273,7 @@
       "name": "OTPField",
       "aliases": ["OTP Field", "otp-field"],
       "topic": "ui/otp-field",
-      "summary": "A one-time code input, after Base UI's OTPField: one native `<input>` shown as one slot per character. SMS autofill (`autocomplete=\"one-time-code\"`), paste, Backspace, the arrow keys, `maxlength`, `pattern`, `required` and the form's value are the platform's, without JavaScript too, and assistive technology meets one labelled text field. `<lu-otp-field>`'s 1.55 kB script lays the input over the slots, keeps the code to the allowed characters, and reports completion. `bind:value` keeps a signal in sync.",
+      "summary": "A one-time code input, after Base UI's OTPField: one native `<input>` shown as one slot per character. SMS autofill (`autocomplete=\"one-time-code\"`), paste, Backspace, the arrow keys, `maxlength`, `pattern`, `required` and the form's value are the platform's, without JavaScript too, and assistive technology meets one labelled text field. A 1.55 kB script lays the input over the slots, keeps the code to the allowed characters, and reports completion. `bind:value` keeps a signal in sync.",
       "imports": [
         "import { OTPField } from \"@lumiose/ui\"; // or \"@lumiose/ui/otp-field\"",
         "import \"@lumiose/ui/otp-field.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -5749,7 +5749,8 @@
         "[data-visible]",
         "[data-invalid]",
         "[data-disabled]",
-        "button[data-action=\"toggle\"][aria-pressed=\"true\"]"
+        "button[data-action=\"toggle\"][aria-pressed=\"true\"]",
+        ":defined"
       ],
       "indexSummary": "A password with a reveal button.",
       "capabilities": {
@@ -6265,7 +6266,7 @@
       "name": "ScrollArea",
       "aliases": ["Scroll Area", "scroll-area"],
       "topic": "ui/scroll-area",
-      "summary": "A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. `<lu-scroll-area>`'s 3.05 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.",
+      "summary": "A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. A 3.05 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.",
       "imports": [
         "import { ScrollArea } from \"@lumiose/ui\"; // or \"@lumiose/ui/scroll-area\"",
         "import \"@lumiose/ui/scroll-area.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -6560,7 +6561,7 @@
       "name": "Slider",
       "aliases": ["slider"],
       "topic": "ui/slider",
-      "summary": "A value picked within a range by dragging or with the keys, or a range with two thumbs, after Base UI's Slider. Each thumb is a native `<input type=\"range\">`, so it drags, takes the arrow keys, Home and End, follows the text direction and submits with its form, in server HTML and without JavaScript. `<lu-slider>` adds Page Up and Page Down, keeps a range's thumbs in order, moves the nearest thumb on a press on the track and keeps the value text current. `bind:value` keeps a signal in sync.",
+      "summary": "A value picked within a range by dragging or with the keys, or a range with two thumbs, after Base UI's Slider. Each thumb is a native `<input type=\"range\">`, so it drags, takes the arrow keys, Home and End, follows the text direction and submits with its form, in server HTML and without JavaScript. A script adds Page Up and Page Down, keeps a range's thumbs in order, moves the nearest thumb on a press on the track and keeps the value text current. `bind:value` keeps a signal in sync.",
       "imports": [
         "import { Slider } from \"@lumiose/ui\"; // or \"@lumiose/ui/slider\"",
         "import \"@lumiose/ui/slider.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -6829,7 +6830,7 @@
       "name": "Splitter",
       "aliases": ["splitter"],
       "topic": "ui/splitter",
-      "summary": "Resizable and collapsible side panels following the WAI-ARIA APG Window Splitter pattern. `Splitter.Root` renders `<lu-splitter>`, whose script adds pointer and touch dragging, keyboard resizing, RTL axis handling, and collapse/expand toggling via `Splitter.CollapseTrigger`. Panels render at their initial sizes in server HTML without JavaScript.",
+      "summary": "Resizable and collapsible side panels following the WAI-ARIA APG Window Splitter pattern. A script adds pointer and touch dragging, keyboard resizing, RTL axis handling, and collapse/expand toggling via `Splitter.CollapseTrigger`. Panels render at their initial sizes in server HTML without JavaScript.",
       "imports": [
         "import { Splitter } from \"@lumiose/ui\"; // or \"@lumiose/ui/splitter\"",
         "import \"@lumiose/ui/splitter.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -7055,7 +7056,7 @@
       "name": "Steps",
       "aliases": ["steps"],
       "topic": "ui/steps",
-      "summary": "Horizontal and vertical multi-step progress and wizard primitive on `<lu-steps>`. Renders a semantic ordered list (`<ol role=\"list\">`) with `aria-current=\"step\"` on the active step and localized visually-hidden `\"Completed\"` status on finished steps. Supports interactive client wizards, multi-page routed links (`Steps.Link`), progress-only trackers, `linear` enforcement, and both vertical sidebar and nested-item layouts.",
+      "summary": "Horizontal and vertical multi-step progress and wizard primitive. Renders a semantic ordered list (`<ol role=\"list\">`) with `aria-current=\"step\"` on the active step and localized visually-hidden `\"Completed\"` status on finished steps. Supports interactive client wizards, multi-page routed links (`Steps.Link`), progress-only trackers, `linear` enforcement, and both vertical sidebar and nested-item layouts.",
       "imports": [
         "import { Steps } from \"@lumiose/ui\"; // or \"@lumiose/ui/steps\"",
         "import \"@lumiose/ui/steps.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -7353,7 +7354,7 @@
       "name": "Tabs",
       "aliases": ["tabs"],
       "topic": "ui/tabs",
-      "summary": "A tab list and the panel of the selected tab, after the WAI-ARIA tabs pattern: the server HTML holds the whole state (roles, `aria-selected`, the roving tab stop, the hidden panels), and `<lu-tabs>`, a 1.43 kB light-DOM element, adds the arrow keys and the selection. Manual or automatic activation, horizontal or vertical, right-to-left aware, with an optional indicator that slides to the selected tab; `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.",
+      "summary": "A tab list and the panel of the selected tab, after the WAI-ARIA tabs pattern: the server HTML holds the whole state (roles, `aria-selected`, the roving tab stop, the hidden panels), and a 1.43 kB script adds the arrow keys and the selection. Manual or automatic activation, horizontal or vertical, right-to-left aware, with an optional indicator that slides to the selected tab; `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.",
       "imports": [
         "import { Tabs } from \"@lumiose/ui\"; // or \"@lumiose/ui/tabs\"",
         "import \"@lumiose/ui/tabs.css\"; // makes <lu-tabs> a block and places the indicator",
@@ -7565,7 +7566,7 @@
       "name": "Toast",
       "aliases": ["toast"],
       "topic": "ui/toast",
-      "summary": "Short notices in a region of their own, after Base UI's toast: server HTML renders them (a form action's result), and islands add, update and close them through a toast manager. `<lu-toast-viewport>`, a 2.79 kB light-DOM element, puts them in the top layer, times them (pausing on hover and focus), limits how many show, closes them on a swipe, Escape or their close button, focuses the region on F6, and makes screen readers announce them.",
+      "summary": "Short notices in a region of their own, after Base UI's toast: server HTML renders them (a form action's result), and islands add, update and close them through a toast manager. A 2.79 kB script puts them in the top layer, times them (pausing on hover and focus), limits how many show, closes them on a swipe, Escape or their close button, focuses the region on F6, and makes screen readers announce them.",
       "imports": [
         "import { Toast } from \"@lumiose/ui\"; // or \"@lumiose/ui/toast\"",
         "import \"@lumiose/ui/toast.css\"; // the viewport's box, the limit, swipes on touch screens",
@@ -8490,6 +8491,7 @@
   "theme": {
     "layers": ["lu.core", "lu.theme"],
     "properties": [
+      "--lu-color",
       "--lu-accent",
       "--lu-card",
       "--lu-size",

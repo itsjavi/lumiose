@@ -37,18 +37,6 @@ import { batched, chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 import type { Without } from "../without.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * Field's element, rendered by `Field.Root`. Attribute `validation-mode`: when the field
-       * shows its errors (`onSubmit`, `onBlur`, `onChange`).
-       */
-      "lu-field": JSX.HTMLProps<HTMLElement> & { "validation-mode"?: ValidationMode };
-    }
-  }
-}
-
 /**
  * A validity check of the field's own: the message when the value is invalid, else nothing, or a
  * promise of it (a server check). Only the latest edit's result applies.

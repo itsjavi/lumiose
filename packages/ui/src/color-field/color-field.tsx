@@ -25,19 +25,6 @@ import type { ColorFieldElement } from "./color-field.script.ts";
 import colorFieldScript from "./color-field.script.ts?client";
 import type { Without } from "../without.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * Color Field's element, rendered by `ColorField.Root`. Property `value`, CSS custom
-       * property `--lu-color`, and state attributes `data-disabled`, `data-invalid`, and
-       * `data-alpha`.
-       */
-      "lu-color-field": JSX.HTMLProps<ColorFieldElement>;
-    }
-  }
-}
-
 /** Forward-compatible WHATWG `<input type="color">` color space. */
 export type ColorFieldColorspace = "limited-srgb" | "display-p3";
 

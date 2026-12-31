@@ -212,8 +212,8 @@ that keeps 4.5:1 contrast on the page in light and dark.
 
 - the control: `[aria-invalid="true"]` while an error shows, `:user-invalid` (invalid after the
   user interacted), `:invalid`, `:focus-visible`, `:disabled`;
-- the field: `lu-field:has([aria-invalid="true"])`, `lu-field:focus-within`, and
-  `lu-field[data-validating]` while an async `validate` runs;
+- `Root`: `:has([aria-invalid="true"])`, `:focus-within`, and `[data-validating]` while an
+  async `validate` runs;
 - the errors: `output` in the field (`[hidden]` while they do not apply).
 
 ```css
@@ -230,7 +230,7 @@ that keeps 4.5:1 contrast on the page in light and dark.
 }
 ```
 
-`@lumiose/ui/field.css` holds what Field needs to work, in the `lu.core` layer: `lu-field` is a
+`@lumiose/ui/field.css` holds what Field needs to work, in the `lu.core` layer: `Root` is a
 block, and the errors the script hides stay hidden whatever `display` your CSS gives them.
 
 ## Keyboard and focus
@@ -276,7 +276,7 @@ For server errors, include a `Field.Error` without children or `match`. An inval
 errors with children or a `match`. The script updates the references to the errors it shows.
 
 A page that renders a `Field` loads a 2.37 kB (brotli) script once, without the Lumiose runtime; an
-island loads the same module. It registers `<lu-field>` and connects each field to its controls.
+island loads the same module. It connects each field to its controls.
 On a submit attempt (a submit button, Enter in a field, `requestSubmit()` or
 the form's `reportValidity()`; a silent `checkValidity()` changes nothing) it cancels the browser's
 `invalid` bubble for fields that have an Error part for the problem and shows it there instead (the
@@ -287,7 +287,7 @@ has it) and when an island's errors arrive. It also keeps `aria-invalid` and
 `aria-describedby` current and hides server errors once the value changes. When an async
 `validate` settles, Field.Root fires `validitychange` (not bubbling) on the control, and the
 script shows the new verdict. When a
-form action's errors arrive in an island, Field.Root fires it on `<lu-field>` with the messages
+form action's errors arrive in an island, Field.Root fires it on the element it renders, with the messages
 (`detail.errors`), and the script shows them as the server's, even when they repeat.
 
 **`requestSubmit()` and `reportValidity()`.** The browser fires the same `invalid` events for a
@@ -297,6 +297,9 @@ the script wraps `HTMLFormElement.prototype.requestSubmit` and `reportValidity` 
 loads. The wrappers only mark the form as attempting a submit for the duration of the call, and
 then call the browser's own method with the same `this`, arguments and return value, throwing what
 it throws (decision-62).
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-field).
 
 ## Browser support
 

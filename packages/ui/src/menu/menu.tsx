@@ -25,19 +25,6 @@ import { batched, chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 import type { Without } from "../without.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * Menu's element, rendered by `Menu.Root` and `Menu.SubmenuRoot`. Property `open`; event
-       * `openchange` (`detail.open`); its checkbox and radio items fire `checkedchange`
-       * (`detail.checked`).
-       */
-      "lu-menu": JSX.HTMLProps<MenuElement> & { open?: boolean };
-    }
-  }
-}
-
 /**
  * `Menu.Root` renders `<lu-menu>`, an element with no box that holds the menu's state and adds its
  * keyboard and item behaviour. `bind:open={signal}` stands in for `open` and `onOpenChange`.

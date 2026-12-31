@@ -30,32 +30,6 @@ export type {
 } from "./marquee.script.ts";
 import type { Without } from "../without.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * Marquee's element, rendered by `Marquee.Root`. Properties `side`, `speed`, `spacing`,
-       * `autoFill`, `reverse`, `paused`, `pauseOnInteraction`, `pauseOnClick`, `loopCount`; events
-       * `pausedchange`,
-       * `loopcomplete`; CSS custom properties `--lu-marquee-spacing`, `--lu-marquee-duration`,
-       * `--lu-marquee-loops`; and state attributes `data-orientation`, `data-side`, `data-reverse`,
-       * `data-paused`, `data-user-paused`, `data-reduced-motion`, `data-complete`.
-       */
-      "lu-marquee": JSX.HTMLProps<MarqueeElement> & {
-        side?: MarqueeSide;
-        speed?: number;
-        spacing?: string;
-        "auto-fill"?: string;
-        reverse?: string;
-        paused?: boolean;
-        "pause-on-interaction"?: string;
-        "pause-on-click"?: string;
-        "loop-count"?: string;
-      };
-    }
-  }
-}
-
 /**
  * The element props Root passes to `<lu-marquee>`, without the brand of intrinsic elements'
  * props, so that `bind:paused` applies to `Marquee.Root`.

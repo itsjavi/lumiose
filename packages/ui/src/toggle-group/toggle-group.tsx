@@ -14,18 +14,6 @@ import toggleGroupScript from "./toggle-group.script.ts?client";
 import { chained } from "../batched.ts";
 import type { Without } from "../without.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * ToggleGroup's element: property `value` (the pressed toggles' values) and `multiple`,
-       * event `valuechange`.
-       */
-      "lu-toggle-group": JSX.HTMLProps<ToggleGroupElement> & { multiple?: boolean };
-    }
-  }
-}
-
 /**
  * The element props ToggleGroup passes to `<lu-toggle-group>`, without the brand of intrinsic
  * elements' props, so that `bind:value` applies to it.

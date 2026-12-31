@@ -1,6 +1,6 @@
 # Steps
 
-> Horizontal and vertical multi-step progress and wizard primitive on `<lu-steps>`. Renders a semantic ordered list (`<ol role="list">`) with `aria-current="step"` on the active step and localized visually-hidden `"Completed"` status on finished steps. Supports interactive client wizards, multi-page routed links (`Steps.Link`), progress-only trackers, `linear` enforcement, and both vertical sidebar and nested-item layouts.
+> Horizontal and vertical multi-step progress and wizard primitive. Renders a semantic ordered list (`<ol role="list">`) with `aria-current="step"` on the active step and localized visually-hidden `"Completed"` status on finished steps. Supports interactive client wizards, multi-page routed links (`Steps.Link`), progress-only trackers, `linear` enforcement, and both vertical sidebar and nested-item layouts.
 
 ```ts
 import { Steps } from "@lumiose/ui"; // or "@lumiose/ui/steps"
@@ -194,7 +194,8 @@ export function VerticalDeploymentSteps() {
   `36×36px` targets. Empty `PrevTrigger` and `NextTrigger` buttons paint RTL-mirrored
   `--lu-icon-chevron-right` masks (`forced-color-adjust: none` in `forced-colors: active`).
 
-**With your own CSS**, style `<lu-steps>` through its state attributes and part hooks:
+**With your own CSS**, give `Steps.Root` a `class` and style it through its state attributes and
+part hooks:
 
 - `[data-orientation="horizontal" | "vertical"]`, `[data-linear]`, `[data-complete]`
 - Exactly one of `[data-complete]`, `[data-current]`, and `[data-incomplete]` on `Item`, `Trigger`,
@@ -233,8 +234,11 @@ The server marks the current step and includes localized completion text for scr
 Progress trackers show their numbers, checkmarks and titles. `Steps.Link` works as a native link.
 
 `Steps.Trigger` (including its contents), `Steps.PrevTrigger` and `Steps.NextTrigger` stay hidden
-until `<lu-steps>` upgrades. Only the active panel is visible, or `Steps.CompletedContent` when
+until the script runs. Only the active panel is visible, or `Steps.CompletedContent` when
 all steps are complete. Use `Steps.Link` for a wizard that works without JavaScript.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-steps).
 
 ## Browser support
 

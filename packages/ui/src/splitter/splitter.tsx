@@ -23,29 +23,6 @@ import { TOGGLE_PANEL_COMMAND } from "./command.ts";
 import type { SplitterElement } from "./splitter.script.ts";
 import splitterScript from "./splitter.script.ts?client";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * Splitter's element. Property `sizes` holds the panels' percentage sizes; `sizeschange`
-       * reports user changes. Attributes `step`, `large-step`, `disabled` and `data-orientation`.
-       */
-      "lu-splitter": JSX.HTMLProps<SplitterElement> & {
-        /** Current panel sizes as percentages (0–100). */
-        sizes?: number[];
-        /** Two-way signal binding for panel sizes. */
-        "bind:sizes"?: Signal<number[]>;
-        /** Percentage step for arrow keys. */
-        step?: number;
-        /** Percentage step for Shift+Arrow and PageUp/PageDown. */
-        "large-step"?: number;
-        /** Disables resizing on all handles. */
-        disabled?: boolean;
-      };
-    }
-  }
-}
-
 /** The axis along which a Splitter lays out and resizes its panels. */
 export type SplitterOrientation = "horizontal" | "vertical";
 

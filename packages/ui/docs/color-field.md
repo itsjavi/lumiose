@@ -218,15 +218,15 @@ ring (`Highlight`) follow system colors. Inside `.lu-input-group > [data-align]`
 switches to a compact borderless trigger (`1.75rem` / `28px` target) with its own inward focus
 ring.
 
-**With your own CSS**, style `lu-color-field` and its parts and state attributes:
+**With your own CSS**, give `Root` a `class` and style it through its parts and state attributes:
 
 - `[data-trigger]`, `[data-swatch]`, `[data-value]`
 - `[data-disabled]`, `[data-invalid]`, `[data-alpha]`
-- `--lu-color` on `<lu-color-field>` (kept current on `input`, `change`, `.value`, and form reset)
+- `--lu-color` on `Root` (kept current on `input`, `change`, `.value`, and form reset)
 
 `@lumiose/ui/color-field.css` sits in `@layer lu.core`: it positions `[data-trigger]`, overlays
-`<input type="color">` transparently once `lu-color-field:defined`, and hides `[data-swatch]`
-before `:defined`.
+`<input type="color">` transparently once `Root` is `:defined`, and hides `[data-swatch]`
+before then.
 
 ## Keyboard and focus
 
@@ -241,12 +241,15 @@ users must set the value there, pair it with an editable hex input, as in
 
 ## Without JavaScript
 
-Before `<lu-color-field>` is defined (or with JavaScript disabled), `[data-swatch]` is hidden and
+Before the script runs (or with JavaScript disabled), `[data-swatch]` is hidden and
 the real `<input type="color">` stays visible (`opacity: 1`), so picking a color, preset
 `<datalist>` swatches, form submission and reset all work without JavaScript.
 
 A color input always has a value (by default `#000000`). Even with `required`, the browser
 cannot tell whether someone chose a color or left the default in place.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-color-field).
 
 ## Browser support
 

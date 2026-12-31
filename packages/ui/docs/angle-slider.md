@@ -1,6 +1,6 @@
 # Angle Slider
 
-> A rotary angle dial (clockwise from `0°` at 12 o'clock, in steps of `1°` by default). Without JavaScript, `AngleSlider.Control` stays hidden and `AngleSlider.Input` renders a visible native `<input type="number" min="0">` so forms remain editable and submittable. Once `<lu-angle-slider>` upgrades, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the hidden native input in sync for form submission and reset.
+> A rotary angle dial (clockwise from `0°` at 12 o'clock, in steps of `1°` by default). Without JavaScript, `AngleSlider.Control` stays hidden and `AngleSlider.Input` renders a visible native `<input type="number" min="0">` so forms remain editable and submittable. Once its script runs, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the hidden native input in sync for form submission and reset.
 
 ```ts
 import { AngleSlider } from "@lumiose/ui"; // or "@lumiose/ui/angle-slider"
@@ -160,14 +160,14 @@ Invalid dials use a `2px` edge, read-only dials use a dotted ring on `--lu-muted
 dials use a dashed ring. Under `forced-colors: active`, the arm, pivot, and ticks re-establish
 contrast with `CanvasText`, `Highlight`, and `GrayText`.
 
-**With your own CSS**, style `<lu-angle-slider>` through its parts, attributes, and custom
-properties:
+**With your own CSS**, give `Root` a `class` and style it through its parts, attributes, and
+custom properties:
 
 - `[data-label]`, `[data-control]`, `[data-thumb]`, `[data-marker-group]`, `[data-marker]`,
   `[data-value]`, `[data-input]`
 - `[data-disabled]`, `[data-readonly]`, `[data-invalid]`, `[data-dragging]`
 - `[data-marker][data-state="at-value" | "under-value" | "over-value"]`
-- `--lu-angle` on `<lu-angle-slider>` and `--lu-marker-value` on each `[data-marker]`
+- `--lu-angle` on `Root` and `--lu-marker-value` on each `[data-marker]`
 
 `@lumiose/ui/angle-slider.css` sits in `@layer lu.core`: it hides `[data-control]` before
 `:defined`, hides `input[data-input]` once `:defined`, sets `touch-action: none` on
@@ -191,7 +191,7 @@ Single-pointer clicks anywhere on `Control` jump directly to that angle without 
 
 ## Without JavaScript
 
-Before `<lu-angle-slider>` is defined (or with JavaScript disabled), `[data-control]` stays hidden
+Before the script runs (or with JavaScript disabled), `[data-control]` stays hidden
 and `AngleSlider.Input` stays visible. Users can type or step through degrees, submit the form
 and reset it.
 
@@ -199,6 +199,9 @@ The number input’s `max` and the dial’s End key use the largest multiple of 
 That’s `359°` by default, `345°` for `step={15}`, `352°` for `step={11}` and `359.5°` for
 `step={0.5}`. A value that rounds past the last step wraps to `0°`, so `defaultValue={359}`
 with `step={11}` starts at `0°` with or without JavaScript.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-angle-slider).
 
 ## Browser support
 

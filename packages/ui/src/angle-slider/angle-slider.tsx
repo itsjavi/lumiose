@@ -24,25 +24,6 @@ import angleSliderScript from "./angle-slider.script.ts?client";
 import { formatAngle, lastStep, markerState, normalizeAngle, normalizeStep } from "./format.ts";
 import type { Without } from "../without.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * AngleSlider's element, rendered by `AngleSlider.Root`. Attributes `step`, `large-step`,
-       * `format` (`Intl.NumberFormat` options as JSON), `locale`, and `data-value`; property
-       * `value`; CSS custom property `--lu-angle`; state attributes `data-disabled`,
-       * `data-readonly`, `data-invalid`, and `data-dragging`.
-       */
-      "lu-angle-slider": JSX.HTMLProps<AngleSliderElement> & {
-        step?: number;
-        "large-step"?: number;
-        format?: string;
-        locale?: string;
-      };
-    }
-  }
-}
-
 /**
  * The element props Root passes to `<lu-angle-slider>`, without the brand of intrinsic elements'
  * props, so that `bind:value` applies to Root.

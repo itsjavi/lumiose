@@ -1,6 +1,6 @@
 # File Upload
 
-> A dropzone and file picker built on a real native `<input type="file">`. Without JavaScript, the native input stays visible and submits in `<form enctype="multipart/form-data">`. `<lu-file-upload>` adds drag-and-drop (`data-dragging`), client-side `accept`, `maxFileSize`, and `maxFiles` validation, and `DataTransfer` syncing so removals and clears update the native `FileList`.
+> A dropzone and file picker built on a real native `<input type="file">`. Without JavaScript, the native input stays visible and submits in `<form enctype="multipart/form-data">`. A script adds drag-and-drop (`data-dragging`), client-side `accept`, `maxFileSize`, and `maxFiles` validation, and `DataTransfer` syncing so removals and clears update the native `FileList`.
 
 ```ts
 import { FileUpload } from "@lumiose/ui"; // or "@lumiose/ui/file-upload"
@@ -81,10 +81,9 @@ Inside a [Field](field.md), `Input` inherits `id`, `name`, `disabled`, `aria-des
 ### Validation and events
 
 Each rejected entry in `FileUploadRejection` has `{ file: File, errors: FileUploadRejectionCode[] }`
-where codes are `"file-invalid-type"`, `"file-too-large"`, and `"too-many-files"`. On the DOM,
-`<lu-file-upload>` dispatches lowercase `fileschange` (`detail.files`), `fileaccept`
-(`detail.files`), and `filereject` (`detail.rejections`), and accepts invoker commands `--open` and
-`--clear`.
+where codes are `"file-invalid-type"`, `"file-too-large"`, and `"too-many-files"`. The element
+`Root` renders fires them as DOM events too, and takes the invoker commands `--open` and `--clear`
+([How it works](how-it-works.md#lu-file-upload)).
 
 ## Example
 
@@ -142,7 +141,7 @@ rest, switches to a solid doubled border and muted fill while dragging (`data-dr
 and `[data-empty]`, and use your own classes on `Dropzone`, `Trigger`, `Clear`, `List`, `Item`,
 `ItemName`, `ItemSize`, and `ItemRemove`.
 
-`@lumiose/ui/file-upload.css` hides `Trigger` and `Clear` until `<lu-file-upload>` is defined, and
+`@lumiose/ui/file-upload.css` hides `Trigger` and `Clear` until `Root` is `:defined`, and
 hides the native `<input type="file">` once defined alongside a `Dropzone` or `Trigger`.
 
 ## Keyboard and focus
@@ -162,7 +161,7 @@ Without JavaScript, `Trigger` and `Clear` stay hidden and the native `<input typ
 visible with its `id`, `name`, `accept`, `multiple`, `required`, `disabled`, and `Field` attributes,
 so standard `<form enctype="multipart/form-data">` submissions and browser validation work as usual.
 
-`<lu-file-upload>` upgrades the markup in place: it handles drag-and-drop without child-element
+The script upgrades the markup in place: it handles drag-and-drop without child-element
 flicker, validates `accept`, `maxFileSize`, and `maxFiles`, syncs accepted and remaining files back
 to `input.files` via `DataTransfer`, mirrors `Field` state, populates empty `List` elements on
 server pages, and resets cleanly on form reset.

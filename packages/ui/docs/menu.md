@@ -271,7 +271,7 @@ A starting point:
 }
 ```
 
-`@lumiose/ui/menu.css` holds what the menu needs to work, in the `lu.core` layer: `lu-menu` has
+`@lumiose/ui/menu.css` holds what the menu needs to work, in the `lu.core` layer: `Root` has
 no box, and the popup and its groups lay the items out in a column (`display: grid`, items
 `display: flex`). It imports the placement rules Menu shares with Popover and Tooltip: with CSS
 anchor positioning, a popup sits on its `data-side` and `data-align`, keeps the gaps of
@@ -327,8 +327,7 @@ the `bind:` props need the component to run in the browser, in an island.
 
 The keyboard contract comes from a small script: a page that renders a `Menu` loads it once, with
 the dismissal and placement modules it shares with Popover and Combobox: 5.19 kB (brotli) without
-the Lumiose runtime, and an island loads the same modules. It defines `lu-menu`,
-which upgrades every menu on the page in place, and adds what the native popover lacks: focus on
+the Lumiose runtime, and an island loads the same modules. It upgrades every menu on the page in place, and adds what the native popover lacks: focus on
 open and its return on close, the arrows, Home, End and typeahead, Escape one level at a time, Tab,
 submenus, checkbox and radio items, disabled items, `data-highlighted`, and the pointer behaviour
 above. It also takes over dismissal, with the model Menu shares with [Popover](popover.md) and
@@ -337,13 +336,8 @@ script closes it on a click outside (main button only), on Escape, on a close re
 Android back gesture, and when another popup opens outside it. Until it loads (or without JavaScript) the menu behaves as a
 native `popover="auto"` of buttons, which any click outside closes.
 
-The element is also an API of its own, for scripts and other frameworks:
-
-- `open`: a property; setting it to `true` or `false` opens or closes the menu.
-- `openchange`: an event (not bubbling, like `toggle`) with `detail.open`, after the menu opens or
-  closes.
-- `checkedchange`: a bubbling event that checkbox and radio items fire with `detail.checked` when
-  a click, Enter or Space checks or unchecks them.
+Scripts and other frameworks can drive the menu's element too: its `open` property and its
+`openchange` and `checkedchange` events are in [How it works](how-it-works.md#lu-menu).
 
 ## Browser support
 

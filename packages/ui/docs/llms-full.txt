@@ -37,9 +37,11 @@ Anatomy, API, Example, Styling, Keyboard and focus, Without JavaScript, Browser 
   before any script loads, and keep the browser's own keyboard handling and focus management.
 - **Custom elements only where the platform falls short.** Keyboard navigation in a menu or the
   filtering of a combobox need script: those components render a light-DOM custom element with a
-  `lu-` tag (`lu-menu`, `lu-combobox`) that upgrades the server HTML in place. A page is meant to
-  load only the definitions of the elements it renders, and no island runtime for them (in
-  development, with those components).
+  `lu-` tag that upgrades the server HTML in place. A page is meant to load only the definitions
+  of the elements it renders, and no island runtime for them (in development, with those
+  components). The elements are an implementation detail: style the parts through `class` and
+  their state. [How it works](how-it-works.md) explains them and lists each element's properties
+  and events.
 - **Small scripts for native gaps.** Where a native element falls short of Base UI's behaviour, a
   small script closes the gap, such as Dialog's right-click and touch handling. The component
   still works without it; a page that renders the component loads it once, without the island
@@ -349,6 +351,385 @@ to run the same axe rules on a page or a single component in Playwright.
 
 - [Theming](theming.md#contrast): the default theme's contrast ratios.
 - [UI components](README.md#approach): the native-first approach behind the semantics.
+
+<!-- source: how-it-works.md -->
+
+# How it works
+
+> Components render native elements first, a light-DOM custom element only where the platform falls short, and a small script that a page loads only when it renders the component. This page also lists each element's properties, methods and DOM events, for scripts and other frameworks.
+
+## Native first
+
+A component renders the element the platform already has for the job: a `<dialog>` opened by an
+invoker command, a popover, a `<details>`, an `<input>`. Those work in server HTML before any
+script loads, with the browser's own keyboard handling, focus management and form submission.
+Each component page's "Without JavaScript" section says how far the server HTML goes on its own.
+
+## Light-DOM custom elements
+
+Where a component needs script, such as a menu's arrow keys or a combobox's filtering, its `Root`
+renders a custom element around the native parts, with a `lu-` tag (`<lu-menu>`,
+`<lu-combobox>`). It has no shadow root: your CSS reaches every part, the forms see the native
+inputs, and the browser upgrades the server HTML in place as soon as the element's definition
+loads. Some elements have no box of their own (`display: contents`); form-associated ones, such
+as Combobox's, take part in forms as native controls do.
+
+The elements are an implementation detail. You never write their tags: the components render
+them, and importing `@lumiose/ui` adds no `lu-*` tag to JSX. Style the parts through `class` and
+their state attributes, as each component page's Styling section shows, rather than tag
+selectors.
+
+## One script per component, per page
+
+A component's behaviour is a small module that a page which renders the component loads once,
+without the Lumiose runtime; an island loads the same module. Until it runs, the server HTML
+works on its own, and `:not(:defined)` on a `Root` that renders an element matches until its
+definition loads. Components with no element of their own, such as Dialog and Popover, load a
+script the same way where the native element falls short. Each component page gives its
+script's size, in brotli, and what it adds.
+
+## Driving the elements from a script
+
+An element reports what the user does with DOM events, like native ones, and its properties
+read and set its state without firing them. The components build their props on these, so a
+script or another framework can do the same: give the `Root` an `id`, and use the element it
+renders.
+
+```ts
+const tabs = document.getElementById("settings") as HTMLElement & {
+  value: string | null;
+};
+tabs.addEventListener("valuechange", () => {
+  console.log(tabs.value);
+});
+tabs.value = "billing";
+```
+
+### Typing the tags
+
+For markup that writes the tags itself, `@lumiose/ui/elements` types them in Lumiose's JSX:
+their properties and attributes. It is types only, and opt-in.
+
+```ts
+import type {} from "@lumiose/ui/elements";
+```
+
+Or, for every file of the project, in `tsconfig.json`:
+
+```json
+{ "compilerOptions": { "types": ["lumiose/env", "@lumiose/ui/elements"] } }
+```
+
+## Elements
+
+Each element's own members: the properties, methods and DOM events a script can use. They are
+also on the element before an island hydrates, once its definition has loaded. Events do not
+bubble unless the table says so.
+
+### lu-accordion
+
+Rendered by [`Accordion.Root`](accordion.md). No properties or events of its own: each item is a
+native `<details>`, whose `toggle` event and `open` property report and set it. The element sets
+the panels' animation hooks and keeps disabled triggers from toggling.
+
+### lu-angle-slider
+
+Rendered by [`AngleSlider.Root`](angle-slider.md).
+
+| Member  | Kind     |                                                                    |
+| ------- | -------- | ------------------------------------------------------------------ |
+| `value` | property | The angle in degrees, from 0 up to 360. Setting it fires no event. |
+
+### lu-avatar
+
+Rendered by [`Avatar.Root`](avatar.md).
+
+| Member                | Kind                |                                                                                         |
+| --------------------- | ------------------- | --------------------------------------------------------------------------------------- |
+| `status`              | read-only property  | The image's state: `"loading"`, `"loaded"`, `"error"`, or `undefined` without an image. |
+| `loadingstatuschange` | event, on the image | `detail.status`, when the image's status changes.                                       |
+
+### lu-clipboard
+
+Rendered by [`Clipboard.Root`](clipboard.md).
+
+| Member             | Kind               |                                                                        |
+| ------------------ | ------------------ | ---------------------------------------------------------------------- |
+| `value`            | property           | The text it copies: its own, or its `Clipboard.Input`'s.               |
+| `target`           | property           | The `id` of an element whose text it copies instead.                   |
+| `timeout`          | property           | How long the feedback lasts, in milliseconds. Default `2000`.          |
+| `copied`, `failed` | read-only property | Whether the copied or the failed feedback shows.                       |
+| `copy()`           | method             | Copies the text, as the trigger does.                                  |
+| `statuschange`     | event              | `detail.copied` and `detail.failed`, when the feedback starts or ends. |
+
+### lu-color-field
+
+Rendered by [`ColorField.Root`](color-field.md).
+
+| Member  | Kind     |                                                                                                    |
+| ------- | -------- | -------------------------------------------------------------------------------------------------- |
+| `value` | property | The colour. Setting it updates the input, `--lu-color` and `ColorField.Value`, and fires no event. |
+
+The native `<input type="color">` inside it fires `input` and `change` as the user picks.
+
+### lu-combobox
+
+Rendered by [`Combobox.Root`](combobox.md) and [`Autocomplete.Root`](autocomplete.md): a form
+control with no box.
+
+| Member                                                                                         | Kind                  |                                                                                                                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`                                                                                        | property              | The selected option's `data-value` (`""` for none), an array with `multiple`, or the input's text in an Autocomplete. Setting it selects without a `change` event.                                                               |
+| `open`                                                                                         | property              | Whether the popup is open; setting it opens or closes it.                                                                                                                                                                        |
+| `name`, `required`, `disabled`, `multiple`                                                     | property              | Reflect their attributes. `filter` is an attribute.                                                                                                                                                                              |
+| `form`, `validity`, `validationMessage`, `willValidate`, `checkValidity()`, `reportValidity()` | as on native controls | It submits under `name`, resets with its form (to the server's selection) and follows a disabled `<fieldset>`. After a back navigation the browser restores the user's choice, and a reset still goes to the server's selection. |
+| `change`                                                                                       | event, bubbles        | After the user chooses, removes or clears a value. The inner input's own `change` stays inside.                                                                                                                                  |
+| `openchange`                                                                                   | event                 | `detail.open`, after the popup opens or closes, like `toggle`.                                                                                                                                                                   |
+
+Its buttons are hidden until the element is defined, since they would do nothing before. They are
+invoker commands: a `<button commandfor="…" command="--toggle">` (or `"--clear"`) naming the
+element's `id` works anywhere on the page; where the browser lacks invoker commands, the element
+handles the clicks of those inside it.
+
+### lu-command
+
+Rendered by [`Command.Root`](command.md).
+
+| Member       | Kind                |                                                                                      |
+| ------------ | ------------------- | ------------------------------------------------------------------------------------ |
+| `value`      | property            | The search text in the input.                                                        |
+| `open`       | property            | Whether its popover is open; always `false` inline or in a dialog.                   |
+| `disabled`   | property            | Reflects the `disabled` attribute.                                                   |
+| `loopFocus`  | property            | Whether the arrows wrap from the last item to the first; reflects `data-loop-focus`. |
+| `filterFn`   | property            | A filter function, which `Command.Root`'s `filter` prop sets from an island.         |
+| `input`      | event, on the input | Bubbles, when the search text changes.                                               |
+| `itemselect` | event, on the item  | Bubbles, `detail.value`. `event.preventDefault()` keeps the popover open.            |
+| `openchange` | event               | `detail.open`, after the popover opens or closes.                                    |
+
+### lu-context-menu
+
+Rendered by [`ContextMenu.Root`](context-menu.md), an element with no box. It opens its menu on a
+right-click, a long press, Shift+F10 or the ContextMenu key; the menu is a `<lu-menu>`.
+
+### lu-date-field
+
+Rendered by [`DateField.Root`](date-field.md). No properties or events of its own: the native
+`<input>` holds the value and fires `input` and `change`.
+
+### lu-editable
+
+Rendered by [`Editable.Root`](editable.md).
+
+| Member                                                                       | Kind     |                                                                  |
+| ---------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------- |
+| `value`                                                                      | property | The text.                                                        |
+| `editing`                                                                    | property | Whether it is in edit mode.                                      |
+| `activationMode`, `submitMode`, `selectOnFocus`, `autoResize`, `placeholder` | property | As `Editable.Root`'s props of the same names.                    |
+| `edit()`                                                                     | method   | Enters edit mode and focuses the input.                          |
+| `commit()`, `submit()`                                                       | method   | Commits the text and leaves edit mode.                           |
+| `revert()`, `cancel()`                                                       | method   | Goes back to the text from before the edit and leaves edit mode. |
+| `editingchange`                                                              | event    | `detail.editing`, when it enters or leaves edit mode.            |
+| `valuecommitted`, `valuerevert`                                              | event    | `detail.value`, when an edit is committed or cancelled.          |
+
+### lu-field
+
+Rendered by [`Field.Root`](field.md). Its `validation-mode` attribute says when the field shows
+its errors (`onSubmit`, `onBlur` or `onChange`). When a form action's errors arrive in an
+island, `Field.Root` fires `validitychange` on it with the messages (`detail.errors`), and the
+script shows them as the server's. When an async `validate` settles, `Field.Root` fires
+`validitychange` on the control.
+
+### lu-file-upload
+
+Rendered by [`FileUpload.Root`](file-upload.md).
+
+| Member         | Kind     |                                                                            |
+| -------------- | -------- | -------------------------------------------------------------------------- |
+| `files`        | property | The accepted files. Setting it replaces them and updates the native input. |
+| `disabled`     | property | Whether it is disabled.                                                    |
+| `open()`       | method   | Opens the file picker, unless disabled.                                    |
+| `clear()`      | method   | Removes every file.                                                        |
+| `removeFile()` | method   | Removes one file, by `File` or index, and restores focus.                  |
+| `fileschange`  | event    | `detail.files`, when the accepted files change.                            |
+| `fileaccept`   | event    | `detail.files`, the files a drop or pick accepted.                         |
+| `filereject`   | event    | `detail.rejections`, the files it refused, each with `{ file, errors }`.   |
+
+It also takes the invoker commands `--open` and `--clear`.
+
+### lu-inline-autocomplete
+
+Rendered by [`InlineAutocomplete.Root`](inline-autocomplete.md).
+
+| Member                                                                                     | Kind               |                                                                                                                         |
+| ------------------------------------------------------------------------------------------ | ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `triggers`, `filter`, `insertSpace`, `autoHighlight`, `keepHighlight`, `limit`, `disabled` | property           | As `InlineAutocomplete.Root`'s props of the same names.                                                                 |
+| `open`                                                                                     | property           | Whether the suggestions are open.                                                                                       |
+| `activeTrigger`, `activeQuery`                                                             | read-only property | The trigger being completed and the text typed after it.                                                                |
+| `openchange`                                                                               | event              | `detail.open`, when the suggestions open or close.                                                                      |
+| `triggerchange`                                                                            | event              | `detail.trigger`, when the active trigger changes.                                                                      |
+| `querychange`                                                                              | event              | `detail.trigger` and `detail.query`, when the text after the trigger changes.                                           |
+| `itemselect`                                                                               | event, cancelable  | `detail.value`, `label`, `trigger`, `query` and `item`, before the text goes in. `event.preventDefault()` keeps it out. |
+
+### lu-input-group
+
+Rendered by [`InputGroup.Root`](input-group.md). No properties or events of its own: it carries
+`data-invalid` and `data-disabled` from its Field or its controls, and handles clicks on addons
+that are not interactive.
+
+### lu-marquee
+
+Rendered by [`Marquee.Root`](marquee.md).
+
+| Member                                                                                                         | Kind     |                                                   |
+| -------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------- |
+| `side`, `speed`, `spacing`, `autoFill`, `reverse`, `paused`, `pauseOnInteraction`, `pauseOnClick`, `loopCount` | property | As `Marquee.Root`'s props of the same names.      |
+| `pause()`, `play()`, `toggle()`                                                                                | method   | Pause, resume, or switch between the two.         |
+| `pausedchange`                                                                                                 | event    | `detail.paused`, when the user pauses or resumes. |
+| `loopcomplete`                                                                                                 | event    | When a finite `loopCount` completes.              |
+
+### lu-menu
+
+Rendered by [`Menu.Root`](menu.md) and `Menu.SubmenuRoot`, and inside
+[Context Menu](context-menu.md) and [Menubar](menubar.md): an element with no box.
+
+| Member          | Kind                        |                                                                                             |
+| --------------- | --------------------------- | ------------------------------------------------------------------------------------------- |
+| `open`          | property                    | Whether the menu is open; setting it to `true` or `false` opens or closes it.               |
+| `openchange`    | event                       | `detail.open`, after the menu opens or closes, like `toggle`.                               |
+| `checkedchange` | event, on the item, bubbles | `detail.checked`, when a click, Enter or Space checks or unchecks a checkbox or radio item. |
+
+### lu-menubar
+
+Rendered by [`Menubar`](menubar.md): a `role="menubar"` that moves focus between its menus'
+triggers. No properties or events of its own.
+
+### lu-navigation-menu
+
+Rendered by [`NavigationMenu.Root`](navigation-menu.md), around its `<nav>`: an element with no
+box.
+
+| Member        | Kind     |                                                                                       |
+| ------------- | -------- | ------------------------------------------------------------------------------------- |
+| `value`       | property | The `value` of the item whose content is open, or `null`; setting it opens or closes. |
+| `valuechange` | event    | `detail.value`, when the open item changes.                                           |
+
+### lu-number-field
+
+Rendered by [`NumberField.Root`](number-field.md).
+
+| Member  | Kind     |                                                                                      |
+| ------- | -------- | ------------------------------------------------------------------------------------ |
+| `value` | property | The number, `null` when the field is empty. Setting it shows it, and fires no event. |
+
+The input people type in fires `input` and `change`, for the keys and the buttons too.
+
+### lu-otp-field
+
+Rendered by [`OTPField.Root`](otp-field.md).
+
+| Member          | Kind     |                                                                                    |
+| --------------- | -------- | ---------------------------------------------------------------------------------- |
+| `value`         | property | The code. Setting it shows it, kept to the allowed characters, and fires no event. |
+| `valuecomplete` | event    | `detail.value`, when every slot is filled.                                         |
+| `valueinvalid`  | event    | `detail.value`, the input it refused.                                              |
+
+### lu-password-field
+
+Rendered by [`PasswordField.Root`](password-field.md).
+
+| Member          | Kind     |                                                      |
+| --------------- | -------- | ---------------------------------------------------- |
+| `visible`       | property | Whether the password shows as text.                  |
+| `visiblechange` | event    | `detail.visible`, when the toggle shows or hides it. |
+
+### lu-scroll-area
+
+Rendered by [`ScrollArea.Root`](scroll-area.md).
+
+| Member                            | Kind               |                                                                                                                 |
+| --------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `stickToBottom`, `stickThreshold` | property           | As `ScrollArea.Root`'s props of the same names.                                                                 |
+| `atBottom`                        | read-only property | Whether the viewport is within `stickThreshold` of the bottom.                                                  |
+| `scrollToBottom({ behavior })`    | method             | Scrolls to the bottom, `"instant"` under `prefers-reduced-motion: reduce`, and sticks to it again when enabled. |
+| `atbottomchange`                  | event              | `detail.atBottom`, when `data-at-bottom` changes.                                                               |
+
+It also takes the invoker command `--scroll-to-bottom`, which `ScrollArea.JumpToBottom` sends.
+
+### lu-slider
+
+Rendered by [`Slider.Root`](slider.md).
+
+| Member  | Kind     |                                                                                                    |
+| ------- | -------- | -------------------------------------------------------------------------------------------------- |
+| `value` | property | The value, or the values with two thumbs or more. Setting it moves the thumbs, and fires no event. |
+
+A thumb the user moves fires `input` and `change`, which bubble.
+
+### lu-splitter
+
+Rendered by [`Splitter.Root`](splitter.md).
+
+| Member                                              | Kind                |                                                                      |
+| --------------------------------------------------- | ------------------- | -------------------------------------------------------------------- |
+| `sizes`                                             | property            | The panels' sizes, in percent. Setting it fires no event.            |
+| `togglePanel()`, `collapsePanel()`, `expandPanel()` | method              | Collapse or expand a panel, by `id` or element, and fire the events. |
+| `sizeschange`                                       | event               | When the user changes the sizes.                                     |
+| `collapsedchange`                                   | event, on the panel | When a panel collapses or expands.                                   |
+
+### lu-steps
+
+Rendered by [`Steps.Root`](steps.md).
+
+| Member                            | Kind     |                                                                        |
+| --------------------------------- | -------- | ---------------------------------------------------------------------- |
+| `step`                            | property | The active step, from `0`; `count` once every step is complete.        |
+| `count`, `linear`, `orientation`  | property | As `Steps.Root`'s props of the same names.                             |
+| `goTo(index)`, `next()`, `prev()` | method   | Move to a step, the next one or the previous one, and fire the events. |
+| `stepchange`                      | event    | `detail.step`, when the active step changes.                           |
+| `stepcomplete`                    | event    | `detail.step`, when the active step reaches `count`.                   |
+
+### lu-tabs
+
+Rendered by [`Tabs.Root`](tabs.md).
+
+| Member        | Kind     |                                                                                           |
+| ------------- | -------- | ----------------------------------------------------------------------------------------- |
+| `value`       | property | The selected tab's `value`, or `null` when none is selected; setting it selects that tab. |
+| `valuechange` | event    | When the user changes the selection, so `bind:value` works on the element too.            |
+
+### lu-toast-viewport
+
+Rendered by [`Toast.Viewport`](toast.md): the toasts' region, in the top layer
+(`popover="manual"`).
+
+| Member    | Kind                            |                                                                                            |
+| --------- | ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `toasts`  | read-only property              | Its toasts.                                                                                |
+| `close()` | method                          | Closes a toast, as its close button does.                                                  |
+| `close`   | event, on the toast, cancelable | When a toast should close; `event.preventDefault()` keeps it open, with its timer stopped. |
+
+### lu-toggle-group
+
+Rendered by [`ToggleGroup`](toggle-group.md).
+
+| Member          | Kind                                      |                                                                                                        |
+| --------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `value`         | property                                  | The pressed toggles' values. Setting it presses those toggles, and fires no event.                     |
+| `multiple`      | property                                  | Whether several toggles can be pressed; reflects the `multiple` attribute.                             |
+| `valuechange`   | event                                     | After the user presses or releases a toggle.                                                           |
+| `pressedchange` | event, on the toggle, bubbles, cancelable | `detail.pressed`, before a press changes the toggle; `event.preventDefault()` cancels the whole press. |
+
+### lu-toolbar
+
+Rendered by [`Toolbar.Root`](toolbar.md): a `role="toolbar"` that moves focus between its items,
+with `data-orientation` and `data-loop-focus`. No properties or events of its own.
+
+## Related
+
+- [UI components](README.md): the approach, styling and the list of components.
+- [Theming](theming.md): the default theme's classes and custom properties.
+- [Custom elements](https://lumiose.dev/docs/guides/web-components/): using custom elements in
+  Lumiose JSX.
 
 <!-- source: installation.md -->
 
@@ -1891,7 +2272,7 @@ scrolls along the block axis only (vertical in horizontal writing modes).
 
 # Accordion
 
-> A stack of items whose triggers show and hide their panels, after the WAI-ARIA accordion pattern: each item is a native `<details>`, one open at a time through the browser's exclusive group (`name`) or several, so it works in server HTML with no JavaScript and find-in-page opens the item it lands in. `<lu-accordion>`, a small light-DOM element, adds Base UI's animation hooks and keeps disabled triggers from toggling. `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
+> A stack of items whose triggers show and hide their panels, after the WAI-ARIA accordion pattern: each item is a native `<details>`, one open at a time through the browser's exclusive group (`name`) or several, so it works in server HTML with no JavaScript and find-in-page opens the item it lands in. A small script adds Base UI's animation hooks and keeps disabled triggers from toggling. `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
 
 ```ts
 import { Accordion } from "@lumiose/ui"; // or "@lumiose/ui/accordion"
@@ -2053,7 +2434,7 @@ it visible while it closes with a transition on `::details-content`:
 ```
 
 Opening an item closes the open one, and both animate. `@lumiose/ui/accordion.css`, in the
-`lu.core` layer, makes `<lu-accordion>` a block, keeps a trigger's heading on the line of the
+`lu.core` layer, makes `Root` a block, keeps a trigger's heading on the line of the
 `<summary>`'s marker (`display: inline`), and makes a disabled trigger ignore the pointer.
 
 ## Keyboard and focus
@@ -2082,8 +2463,11 @@ and `bind:value` need the component to run in an island.
 
 A page that renders an `Accordion` loads its script once, with the panel and animation modules it
 shares with Collapsible: 1.02 kB (brotli) without the Lumiose runtime; an island loads the same
-modules. It defines `<lu-accordion>` and sets the panels' animation hooks (shared with
+modules. It sets the panels' animation hooks (shared with
 [Collapsible](collapsible.md)); a disabled trigger does not toggle, also from the keyboard.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-accordion).
 
 ## Browser support
 
@@ -2258,7 +2642,7 @@ Standard HTML elements and WAI-ARIA `status`, `alert`, and `note` roles: every b
 
 # Angle Slider
 
-> A rotary angle dial (clockwise from `0°` at 12 o'clock, in steps of `1°` by default). Without JavaScript, `AngleSlider.Control` stays hidden and `AngleSlider.Input` renders a visible native `<input type="number" min="0">` so forms remain editable and submittable. Once `<lu-angle-slider>` upgrades, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the hidden native input in sync for form submission and reset.
+> A rotary angle dial (clockwise from `0°` at 12 o'clock, in steps of `1°` by default). Without JavaScript, `AngleSlider.Control` stays hidden and `AngleSlider.Input` renders a visible native `<input type="number" min="0">` so forms remain editable and submittable. Once its script runs, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the hidden native input in sync for form submission and reset.
 
 ```ts
 import { AngleSlider } from "@lumiose/ui"; // or "@lumiose/ui/angle-slider"
@@ -2418,14 +2802,14 @@ Invalid dials use a `2px` edge, read-only dials use a dotted ring on `--lu-muted
 dials use a dashed ring. Under `forced-colors: active`, the arm, pivot, and ticks re-establish
 contrast with `CanvasText`, `Highlight`, and `GrayText`.
 
-**With your own CSS**, style `<lu-angle-slider>` through its parts, attributes, and custom
-properties:
+**With your own CSS**, give `Root` a `class` and style it through its parts, attributes, and
+custom properties:
 
 - `[data-label]`, `[data-control]`, `[data-thumb]`, `[data-marker-group]`, `[data-marker]`,
   `[data-value]`, `[data-input]`
 - `[data-disabled]`, `[data-readonly]`, `[data-invalid]`, `[data-dragging]`
 - `[data-marker][data-state="at-value" | "under-value" | "over-value"]`
-- `--lu-angle` on `<lu-angle-slider>` and `--lu-marker-value` on each `[data-marker]`
+- `--lu-angle` on `Root` and `--lu-marker-value` on each `[data-marker]`
 
 `@lumiose/ui/angle-slider.css` sits in `@layer lu.core`: it hides `[data-control]` before
 `:defined`, hides `input[data-input]` once `:defined`, sets `touch-action: none` on
@@ -2449,7 +2833,7 @@ Single-pointer clicks anywhere on `Control` jump directly to that angle without 
 
 ## Without JavaScript
 
-Before `<lu-angle-slider>` is defined (or with JavaScript disabled), `[data-control]` stays hidden
+Before the script runs (or with JavaScript disabled), `[data-control]` stays hidden
 and `AngleSlider.Input` stays visible. Users can type or step through degrees, submit the form
 and reset it.
 
@@ -2457,6 +2841,9 @@ The number input’s `max` and the dial’s End key use the largest multiple of 
 That’s `359°` by default, `345°` for `step={15}`, `352°` for `step={11}` and `359.5°` for
 `step={0.5}`. A value that rounds past the last step wraps to `0°`, so `defaultValue={359}`
 with `step={11}` starts at `0°` with or without JavaScript.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-angle-slider).
 
 ## Browser support
 
@@ -2622,9 +3009,12 @@ in the input while `aria-activedescendant` tracks the highlighted suggestion or 
 ## Without JavaScript, and the element's script
 
 The input is a native text field with the name: typing, `required`, submission and reset work with
-no script; the suggestions need it. `<lu-combobox>`'s script (9.30 kB brotli, shared with Combobox)
+no script; the suggestions need it. The script (9.30 kB brotli, shared with Combobox)
 filters and opens them, moves the highlight, fills in a choice (firing `input` and `change` on the
 input) and runs inline completion.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-combobox).
 
 ## Browser support
 
@@ -2689,8 +3079,8 @@ The image dispatches `loadingstatuschange` (`event.detail.status`) for `on:loadi
 ### The other parts
 
 `Root` and `Fallback` take the props of the element they render (`class`, `style`, `aria-*`,
-`data-*`, event handlers) and pass them through. The root element has a `status` property
-(`"loading"`, `"loaded"`, `"error"`, or `undefined` without an image).
+`data-*`, event handlers) and pass them through. The element `Root` renders has a `status`
+property ([How it works](how-it-works.md#lu-avatar)).
 
 **Differences from Base UI's Avatar.** The image is always in the page, as with Base UI's
 `keepMounted`: it starts loading with the server HTML, supports `loading="lazy"`, and shows without
@@ -2824,7 +3214,7 @@ the avatar twice; an avatar without an image shows its fallback.
 `onLoadingStatusChange` needs the component to run in an island.
 
 A page that renders an `Avatar` loads a 0.50 kB (brotli) script, without the Lumiose runtime; an
-island loads the same module. `<lu-avatar>` reads the image's state when it connects (a cached image shows
+island loads the same module. The script reads the image's state when it connects (a cached image shows
 at once), then follows its `load` and `error` events and changes to its `src` and `srcset`. An
 image that is complete without a size (an SVG without intrinsic dimensions, or a broken image) is
 told apart with `decode()`.
@@ -3383,7 +3773,7 @@ Every supported browser.
 
 # Clipboard
 
-> Copies a string `value` or a `target` element's text to the clipboard with timed feedback and accessible `role="status"` announcements. Without JavaScript, `Clipboard.Input` remains a selectable readonly text field while `Clipboard.Trigger` stays hidden until `<lu-clipboard>` upgrades.
+> Copies a string `value` or a `target` element's text to the clipboard with timed feedback and accessible `role="status"` announcements. Without JavaScript, `Clipboard.Input` remains a selectable readonly text field while `Clipboard.Trigger` stays hidden until its script runs.
 
 ```ts
 import { Clipboard } from "@lumiose/ui"; // or "@lumiose/ui/clipboard"
@@ -3545,7 +3935,8 @@ export function CodeBlockClipboard() {
   `--lu-icon-check` on `[data-copied]`, and `--lu-icon-x` on `[data-failed]` onto `currentColor`
   with `forced-color-adjust: none` in `forced-colors: active`.
 
-**With your own CSS**, style `lu-clipboard` and its parts and state attributes:
+**With your own CSS**, give `Clipboard.Root` a `class` and style it through its parts and state
+attributes:
 
 - `[data-copied]`, `[data-failed]`
 - `[data-label]`, `[data-control]`, `[data-input]`, `[data-value]`, `button[data-trigger]`,
@@ -3568,8 +3959,11 @@ through the external `role="status"` live region.
 
 Without JavaScript, `Clipboard.Input` renders a selectable readonly `<input type="text">` whose
 value can be copied manually, while `Clipboard.Trigger` stays hidden
-(`visibility: hidden; pointer-events: none`) until `<lu-clipboard>` upgrades so no inert button is
+(`visibility: hidden; pointer-events: none`) until the script runs so no inert button is
 shown or focusable.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-clipboard).
 
 ## Browser support
 
@@ -3979,15 +4373,15 @@ ring (`Highlight`) follow system colors. Inside `.lu-input-group > [data-align]`
 switches to a compact borderless trigger (`1.75rem` / `28px` target) with its own inward focus
 ring.
 
-**With your own CSS**, style `lu-color-field` and its parts and state attributes:
+**With your own CSS**, give `Root` a `class` and style it through its parts and state attributes:
 
 - `[data-trigger]`, `[data-swatch]`, `[data-value]`
 - `[data-disabled]`, `[data-invalid]`, `[data-alpha]`
-- `--lu-color` on `<lu-color-field>` (kept current on `input`, `change`, `.value`, and form reset)
+- `--lu-color` on `Root` (kept current on `input`, `change`, `.value`, and form reset)
 
 `@lumiose/ui/color-field.css` sits in `@layer lu.core`: it positions `[data-trigger]`, overlays
-`<input type="color">` transparently once `lu-color-field:defined`, and hides `[data-swatch]`
-before `:defined`.
+`<input type="color">` transparently once `Root` is `:defined`, and hides `[data-swatch]`
+before then.
 
 ## Keyboard and focus
 
@@ -4002,12 +4396,15 @@ users must set the value there, pair it with an editable hex input, as in
 
 ## Without JavaScript
 
-Before `<lu-color-field>` is defined (or with JavaScript disabled), `[data-swatch]` is hidden and
+Before the script runs (or with JavaScript disabled), `[data-swatch]` is hidden and
 the real `<input type="color">` stays visible (`opacity: 1`), so picking a color, preset
 `<datalist>` swatches, form submission and reset all work without JavaScript.
 
 A color input always has a value (by default `#000000`). Even with `required`, the browser
 cannot tell whether someone chose a color or left the default in place.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-color-field).
 
 ## Browser support
 
@@ -4027,7 +4424,7 @@ cannot tell whether someone chose a color or left the default in place.
 
 # Combobox
 
-> A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. `<lu-combobox>`, a 9.30 kB form-associated light-DOM element, runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.
+> A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. A 9.30 kB script runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.
 
 ```ts
 import { Combobox } from "@lumiose/ui"; // or "@lumiose/ui/combobox"
@@ -4379,7 +4776,7 @@ theme's `--lu-` properties ([UI components](README.md#the-default-theme)).
 - chips: `[role="listitem"]` in the `Chips` list, and its `button`;
 - the buttons: `[command="--toggle"]`, `[command="--clear"]` (`[hidden]` while there is nothing to
   clear);
-- the element: `lu-combobox:disabled`, `:invalid` and `:user-invalid` (it is a form control).
+- `Root`: `:disabled`, `:invalid` and `:user-invalid`, since it is a form control.
 
 A starting point:
 
@@ -4407,7 +4804,7 @@ A starting point:
 ```
 
 `@lumiose/ui/combobox.css` holds what the combobox needs to work, in the `lu.core` layer:
-`lu-combobox` has no box, the options, groups and empty state the script hides stay hidden whatever
+`Root` has no box, the options, groups and empty state the script hides stay hidden whatever
 `display` your CSS gives them, and the shared placement rules anchor the popup to the input (with
 CSS anchor positioning, a popup sits on its `data-side` and `data-align`, keeps the gaps of
 `--lu-side-offset` and `--lu-align-offset`, flips when it does not fit, and shrinks to the room
@@ -4469,7 +4866,7 @@ script puts the label in as it upgrades the element (decision-62).
 
 A page that renders a `Combobox` loads the script once, with the dismissal and placement modules
 it shares with Menu and Popover: 9.30 kB (brotli) without the Lumiose runtime, and an island loads
-the same modules. It defines `lu-combobox`, which upgrades every combobox on
+the same modules. It upgrades every combobox on
 the page in place: it reads the selection the server rendered (`aria-selected="true"`), puts its
 label in the input (text typed before it ran is kept, as a search), renders the chips, and from
 then on owns the value, the filtering, the popup,
@@ -4477,24 +4874,9 @@ the keyboard and the form value. Its popup is a manual popover, dismissed by the
 Popover share: an outside press with the main button, a close request (Escape, the Android back
 gesture), Tab, or focus moving elsewhere.
 
-The element is also an API of its own, for scripts and other frameworks:
-
-- `value`: the selected option's `data-value` (`""` for none), or an array with `multiple`;
-  setting it selects without a `change` event.
-- `open`: a property; setting it opens or closes the popup.
-- `name`, `required`, `disabled`, `multiple`: reflect their attributes; `filter` is an attribute.
-- `form`, `validity`, `validationMessage`, `willValidate`, `checkValidity()`, `reportValidity()`:
-  as on native controls. It submits under `name`, resets with its form (to the server's selection)
-  and follows a disabled `<fieldset>`. After a back navigation the browser restores the user's
-  choice, and a reset still goes to the server's selection.
-- `change`: a bubbling event after the user chooses, removes or clears a value. The inner input's
-  own `change` stays inside.
-- `openchange`: an event (not bubbling, like `toggle`) with `detail.open`, after the popup opens or
-  closes.
-- The buttons are hidden until the element is defined: before, they would do nothing.
-- The buttons are invoker commands: a `<button commandfor="<the element's id>" command="--toggle">`
-  (or `"--clear"`) works anywhere on the page; where the browser lacks invoker commands, the
-  element handles the clicks of those inside it.
+Scripts and other frameworks can drive the combobox's element too: its properties, form
+behaviour, events and invoker commands (`--toggle`, `--clear`) are in
+[How it works](how-it-works.md#lu-combobox).
 
 ## Browser support
 
@@ -4895,6 +5277,9 @@ In popover mode, `Command.Trigger` opens `Command.Popup` through native `popover
 Disabling the link or its `Command.Root` removes the `href`, so neither can navigate.
 Filtering, arrow navigation, custom `filter` predicates and `onSelect` need JavaScript.
 
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-command).
+
 ## Browser support
 
 Inline and dialog modes work in every modern browser. Popover mode uses the Popover API and CSS
@@ -5065,7 +5450,7 @@ items, checkbox and radio marks, separators and group labels. The theme leaves t
 element sets `--lu-context-x` and `--lu-context-y` (the pointer, in pixels) on the root.
 
 `@lumiose/ui/context-menu.css` holds Menu's rules and two of its own, in the `lu.core` layer:
-`<lu-context-menu>` adds no box, and the area has `-webkit-touch-callout: none`, so iOS shows no
+`Root` adds no box, and the area has `-webkit-touch-callout: none`, so iOS shows no
 preview over the menu on a long press.
 
 ## Keyboard and focus
@@ -5101,6 +5486,9 @@ right-click, a long press or the keys, at the pointer, through a zero-size ancho
 there (CSS anchor positioning places the popup, with Menu's flips; without it, the shared
 placement script does). Menu's script does the rest: keys, items, submenus, and dismissal shared
 with [Popover](popover.md) and [Combobox](combobox.md).
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-context-menu).
 
 ## Browser support
 
@@ -5271,7 +5659,7 @@ with no nested border or focus ring on the input. Focusing the input thickens th
 `2px` frame (`2px solid Highlight` in forced colors); disabled state shifts the surface to
 `--lu-muted` with a dashed border in forced colors.
 
-**With your own CSS**, style `lu-date-field` and its state attributes:
+**With your own CSS**, give `Root` a `class` and style it through its state attributes:
 
 - `[data-type="date" | "datetime-local" | "time" | "month" | "week"]`
 - `[data-invalid]`, `[data-disabled]`, `[data-readonly]`
@@ -5279,8 +5667,8 @@ with no nested border or focus ring on the input. Focusing the input thickens th
 - `--lu-icon-calendar` and `--lu-icon-clock` to override the default theme masks
 
 `@lumiose/ui/date-field.css` sits in `@layer lu.core`: it lays out the input and trigger in a flex
-row, keeps the input shrinkable (`min-inline-size: 0`), hides the trigger until `<lu-date-field>`
-is defined, and hides `::-webkit-calendar-picker-indicator` once defined when a custom trigger is
+row, keeps the input shrinkable (`min-inline-size: 0`), hides the trigger until `Root`
+is `:defined`, and hides `::-webkit-calendar-picker-indicator` once defined when a custom trigger is
 present. Firefox draws its own picker button inside the input, a labelled tab stop that opens the
 same picker, and no CSS hides it, so there the stylesheet hides the trigger instead. Safari on
 macOS draws no picker icon in the input, so it shows only the trigger.
@@ -5299,9 +5687,12 @@ button inside the input takes the trigger's place. When `DateField.Root` is `dis
 
 ## Without JavaScript
 
-Without JavaScript, `<lu-date-field>` renders the plain native `<input>` with the browser's own
+Without JavaScript, `Root` renders the plain native `<input>` with the browser's own
 picker indicator, validation, and form submission. The custom trigger stays hidden (`display: none`)
-until `<lu-date-field>` is defined, so users never see duplicate icons or an inert button.
+until the script runs, so users never see duplicate icons or an inert button.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-date-field).
 
 ## Browser support
 
@@ -5972,7 +6363,8 @@ export function MultilineNotesEditable() {
   `forced-colors: active`). `SubmitTrigger` uses the inverted primary surface (`--lu-primary` /
   `--lu-primary-foreground`) so Save and Cancel stay distinct in monochrome and forced colours.
 
-**With your own CSS**, style `lu-editable` through its state attributes and part hooks:
+**With your own CSS**, give `Editable.Root` a `class` and style it through its state attributes
+and part hooks:
 
 - `[data-editing]`, `[data-disabled]`, `[data-readonly]`, `[data-invalid]`, `[data-empty]`
 - `[data-label]`, `[data-area]`, `[data-preview]`, `[data-preview][role="button"]` (the preview is
@@ -6012,9 +6404,12 @@ export function MultilineNotesEditable() {
 
 ## Without JavaScript
 
-Before `<lu-editable>` upgrades (or with JavaScript disabled), `@lumiose/ui/editable.css` hides
+Before the script runs (or with JavaScript disabled), `@lumiose/ui/editable.css` hides
 `Preview`, `EditTrigger`, `SubmitTrigger`, and `CancelTrigger` and displays `Editable.Input` or
 `Editable.Textarea` directly so forms always remain editable and submittable.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-editable).
 
 ## Browser support
 
@@ -6243,8 +6638,8 @@ that keeps 4.5:1 contrast on the page in light and dark.
 
 - the control: `[aria-invalid="true"]` while an error shows, `:user-invalid` (invalid after the
   user interacted), `:invalid`, `:focus-visible`, `:disabled`;
-- the field: `lu-field:has([aria-invalid="true"])`, `lu-field:focus-within`, and
-  `lu-field[data-validating]` while an async `validate` runs;
+- `Root`: `:has([aria-invalid="true"])`, `:focus-within`, and `[data-validating]` while an
+  async `validate` runs;
 - the errors: `output` in the field (`[hidden]` while they do not apply).
 
 ```css
@@ -6261,7 +6656,7 @@ that keeps 4.5:1 contrast on the page in light and dark.
 }
 ```
 
-`@lumiose/ui/field.css` holds what Field needs to work, in the `lu.core` layer: `lu-field` is a
+`@lumiose/ui/field.css` holds what Field needs to work, in the `lu.core` layer: `Root` is a
 block, and the errors the script hides stay hidden whatever `display` your CSS gives them.
 
 ## Keyboard and focus
@@ -6307,7 +6702,7 @@ For server errors, include a `Field.Error` without children or `match`. An inval
 errors with children or a `match`. The script updates the references to the errors it shows.
 
 A page that renders a `Field` loads a 2.37 kB (brotli) script once, without the Lumiose runtime; an
-island loads the same module. It registers `<lu-field>` and connects each field to its controls.
+island loads the same module. It connects each field to its controls.
 On a submit attempt (a submit button, Enter in a field, `requestSubmit()` or
 the form's `reportValidity()`; a silent `checkValidity()` changes nothing) it cancels the browser's
 `invalid` bubble for fields that have an Error part for the problem and shows it there instead (the
@@ -6318,7 +6713,7 @@ has it) and when an island's errors arrive. It also keeps `aria-invalid` and
 `aria-describedby` current and hides server errors once the value changes. When an async
 `validate` settles, Field.Root fires `validitychange` (not bubbling) on the control, and the
 script shows the new verdict. When a
-form action's errors arrive in an island, Field.Root fires it on `<lu-field>` with the messages
+form action's errors arrive in an island, Field.Root fires it on the element it renders, with the messages
 (`detail.errors`), and the script shows them as the server's, even when they repeat.
 
 **`requestSubmit()` and `reportValidity()`.** The browser fires the same `invalid` events for a
@@ -6328,6 +6723,9 @@ the script wraps `HTMLFormElement.prototype.requestSubmit` and `reportValidity` 
 loads. The wrappers only mark the form as attempting a submit for the duration of the call, and
 then call the browser's own method with the same `this`, arguments and return value, throwing what
 it throws (decision-62).
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-field).
 
 ## Browser support
 
@@ -6447,7 +6845,7 @@ Everything is native: the group, its name, and `disabled`, in server HTML. No sc
 
 # File Upload
 
-> A dropzone and file picker built on a real native `<input type="file">`. Without JavaScript, the native input stays visible and submits in `<form enctype="multipart/form-data">`. `<lu-file-upload>` adds drag-and-drop (`data-dragging`), client-side `accept`, `maxFileSize`, and `maxFiles` validation, and `DataTransfer` syncing so removals and clears update the native `FileList`.
+> A dropzone and file picker built on a real native `<input type="file">`. Without JavaScript, the native input stays visible and submits in `<form enctype="multipart/form-data">`. A script adds drag-and-drop (`data-dragging`), client-side `accept`, `maxFileSize`, and `maxFiles` validation, and `DataTransfer` syncing so removals and clears update the native `FileList`.
 
 ```ts
 import { FileUpload } from "@lumiose/ui"; // or "@lumiose/ui/file-upload"
@@ -6528,10 +6926,9 @@ Inside a [Field](field.md), `Input` inherits `id`, `name`, `disabled`, `aria-des
 ### Validation and events
 
 Each rejected entry in `FileUploadRejection` has `{ file: File, errors: FileUploadRejectionCode[] }`
-where codes are `"file-invalid-type"`, `"file-too-large"`, and `"too-many-files"`. On the DOM,
-`<lu-file-upload>` dispatches lowercase `fileschange` (`detail.files`), `fileaccept`
-(`detail.files`), and `filereject` (`detail.rejections`), and accepts invoker commands `--open` and
-`--clear`.
+where codes are `"file-invalid-type"`, `"file-too-large"`, and `"too-many-files"`. The element
+`Root` renders fires them as DOM events too, and takes the invoker commands `--open` and `--clear`
+([How it works](how-it-works.md#lu-file-upload)).
 
 ## Example
 
@@ -6589,7 +6986,7 @@ rest, switches to a solid doubled border and muted fill while dragging (`data-dr
 and `[data-empty]`, and use your own classes on `Dropzone`, `Trigger`, `Clear`, `List`, `Item`,
 `ItemName`, `ItemSize`, and `ItemRemove`.
 
-`@lumiose/ui/file-upload.css` hides `Trigger` and `Clear` until `<lu-file-upload>` is defined, and
+`@lumiose/ui/file-upload.css` hides `Trigger` and `Clear` until `Root` is `:defined`, and
 hides the native `<input type="file">` once defined alongside a `Dropzone` or `Trigger`.
 
 ## Keyboard and focus
@@ -6609,7 +7006,7 @@ Without JavaScript, `Trigger` and `Clear` stay hidden and the native `<input typ
 visible with its `id`, `name`, `accept`, `multiple`, `required`, `disabled`, and `Field` attributes,
 so standard `<form enctype="multipart/form-data">` submissions and browser validation work as usual.
 
-`<lu-file-upload>` upgrades the markup in place: it handles drag-and-drop without child-element
+The script upgrades the markup in place: it handles drag-and-drop without child-element
 flicker, validates `accept`, `maxFileSize`, and `maxFiles`, syncs accepted and remaining files back
 to `input.files` via `DataTransfer`, mirrors `Field` state, populates empty `List` elements on
 server pages, and resets cleanly on form reset.
@@ -6961,7 +7358,7 @@ dimming and inverted highlight come from the shared selectable-item contract use
 [Menu](menu.md), [Combobox](combobox.md) and [Select](select.md), with no empty leading checkmark
 gutter.
 
-**With your own CSS**, style `lu-inline-autocomplete`, `[role="listbox"]`, `[role="option"]`,
+**With your own CSS**, give `InlineAutocomplete.Root` a `class`, and style `[role="listbox"]`, `[role="option"]`,
 `[data-highlighted]`, `[aria-disabled="true"]`, `[data-side]` and `[data-align]`. Override
 `--lu-side-offset` and `--lu-align-offset` on the popup to tune the gap from the caret.
 
@@ -6990,6 +7387,9 @@ announce the suggestion as you move through the list.
 The `<input>` or `<textarea>` stays a normal native text control: typing, newlines, form
 submission, validation and refill work with no script. Trigger detection and popup suggestions
 require the client script.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-inline-autocomplete).
 
 ## Browser support
 
@@ -7249,7 +7649,7 @@ inside an addon rings that button alone. Invalid state (`[data-invalid]` or
 disabled primary control) shifts the group surface to `--lu-muted` and dims the disabled control
 while keeping addon text at AA contrast.
 
-**With your own CSS**, style `lu-input-group` and its state attributes:
+**With your own CSS**, give `Root` a `class` and style it through its state attributes:
 
 - `[data-align="inline-start"]`, `[data-align="inline-end"]`, `[data-align="block-start"]`,
   `[data-align="block-end"]`
@@ -7272,8 +7672,11 @@ element.
 
 Layout, ordering, focus framing (`:has(:focus-visible)`), invalid styling
 (`:has([aria-invalid="true"])`), disabled styling, and native form submission all work without
-JavaScript. The client script registers `<lu-input-group>`. Each group handles clicks on non-interactive addons
+JavaScript. With the client script, each group handles clicks on non-interactive addons
 and updates `data-invalid` and `data-disabled` when its controls change.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-input-group).
 
 ## Browser support
 
@@ -7492,7 +7895,8 @@ export function StatusTickerMarquee() {
 - The Pause/Play button Root renders for `pauseOnClick` looks like the Toggle, with its label
   (`"Pause"` or `"Play"`) written beside the icon.
 
-**With your own CSS**, style `lu-marquee` through its state attributes, parts, and CSS variables:
+**With your own CSS**, give `Marquee.Root` a `class` and style it through its state attributes,
+parts, and CSS variables:
 
 - State attributes: `[data-orientation="horizontal" | "vertical"]`,
   `[data-side="start" | "end" | "top" | "bottom"]`, `[data-reverse]`, `[data-paused]` (any active
@@ -7542,9 +7946,12 @@ and hides it when the Root holds a `Marquee.Toggle`.
 
 ## Without JavaScript
 
-Before `<lu-marquee>` upgrades (or with JavaScript disabled), `@lumiose/ui/marquee.css` hides
+Before the script runs (or with JavaScript disabled), `@lumiose/ui/marquee.css` hides
 `Marquee.Toggle`, the focus-revealed Pause button and `Marquee.Edge` and leaves `Marquee.Viewport` as a clean single-copy
 natively scrollable flex strip (`overflow-x: auto` or `overflow-y: auto`) with all items accessible.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-marquee).
 
 ## Browser support
 
@@ -7831,7 +8238,7 @@ A starting point:
 }
 ```
 
-`@lumiose/ui/menu.css` holds what the menu needs to work, in the `lu.core` layer: `lu-menu` has
+`@lumiose/ui/menu.css` holds what the menu needs to work, in the `lu.core` layer: `Root` has
 no box, and the popup and its groups lay the items out in a column (`display: grid`, items
 `display: flex`). It imports the placement rules Menu shares with Popover and Tooltip: with CSS
 anchor positioning, a popup sits on its `data-side` and `data-align`, keeps the gaps of
@@ -7887,8 +8294,7 @@ the `bind:` props need the component to run in the browser, in an island.
 
 The keyboard contract comes from a small script: a page that renders a `Menu` loads it once, with
 the dismissal and placement modules it shares with Popover and Combobox: 5.19 kB (brotli) without
-the Lumiose runtime, and an island loads the same modules. It defines `lu-menu`,
-which upgrades every menu on the page in place, and adds what the native popover lacks: focus on
+the Lumiose runtime, and an island loads the same modules. It upgrades every menu on the page in place, and adds what the native popover lacks: focus on
 open and its return on close, the arrows, Home, End and typeahead, Escape one level at a time, Tab,
 submenus, checkbox and radio items, disabled items, `data-highlighted`, and the pointer behaviour
 above. It also takes over dismissal, with the model Menu shares with [Popover](popover.md) and
@@ -7897,13 +8303,8 @@ script closes it on a click outside (main button only), on Escape, on a close re
 Android back gesture, and when another popup opens outside it. Until it loads (or without JavaScript) the menu behaves as a
 native `popover="auto"` of buttons, which any click outside closes.
 
-The element is also an API of its own, for scripts and other frameworks:
-
-- `open`: a property; setting it to `true` or `false` opens or closes the menu.
-- `openchange`: an event (not bubbling, like `toggle`) with `detail.open`, after the menu opens or
-  closes.
-- `checkedchange`: a bubbling event that checkbox and radio items fire with `detail.checked` when
-  a click, Enter or Space checks or unchecks them.
+Scripts and other frameworks can drive the menu's element too: its `open` property and its
+`openchange` and `checkedchange` events are in [How it works](how-it-works.md#lu-menu).
 
 ## Browser support
 
@@ -8075,12 +8476,13 @@ bordered bar of the triggers, the one whose menu is open inverted (its focus ind
 others with a focus ring inside them.
 
 **With your own CSS**, style the bar through `class` and `[data-orientation]`, the items as
-`lu-menubar > lu-menu > [role="menuitem"]` with `[aria-expanded="true"]` for the open one, and
+`[role="menubar"] > [role="none"] > [role="menuitem"]` (or a `class` on each `Menu.Trigger`),
+with `[aria-expanded="true"]` for the open one, and
 `[data-has-submenu-open]` on the bar while a menu is open. The popups and items are
 [Menu's](menu.md#styling).
 
-`@lumiose/ui/menubar.css` holds Menu's rules and, in the `lu.core` layer, makes `<lu-menubar>` a
-flex row (a column when vertical); each `<lu-menu>` adds no box.
+`@lumiose/ui/menubar.css` holds Menu's rules and, in the `lu.core` layer, makes `Menubar` a
+flex row (a column when vertical); each `Menu.Root` adds no box.
 
 ## Keyboard and focus
 
@@ -8107,6 +8509,9 @@ A page that renders a `Menubar` loads Menu's script and adds 1.12 kB (brotli), 6
 together, without the Lumiose runtime; an island loads the same modules. The menubar's script makes the bar one
 tab stop once the page has loaded, and adds the arrow keys between items and menus and the hover
 switching. Each menu stays Menu's: its keys, items, submenus and dismissal.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-menubar).
 
 ## Browser support
 
@@ -8436,7 +8841,7 @@ the trigger of the content that was open before; absent when none was):
 
 `@lumiose/ui/navigation-menu.css`, in the `lu.core` layer, holds the shared placement rules that put
 each content next to its trigger, with the same flips as Popover and Menu, and gives
-`<lu-navigation-menu>` no box.
+the element around `Root`'s `<nav>` no box.
 
 ## Keyboard and focus
 
@@ -8466,12 +8871,15 @@ closes it. `value`, `onValueChange` and `bind:value` need the component to run i
 
 A page that renders a `NavigationMenu` loads its script, with the dismissal and placement modules
 it shares with Menu and Popover: 4.71 kB (brotli) without the Lumiose runtime; an island loads the
-same modules. `<lu-navigation-menu>`
+same modules. The script
 takes over the trigger's click (so a click keeps a content opened by hover open), opens contents on
 hover, adds the arrow keys, closes a content when focus leaves its item, dismisses contents as Menu
 and Popover do (a press of the main button outside, an Escape, another layer opening), keeps
 `aria-expanded` and `data-activation-direction` current, and places the contents where CSS anchor
 positioning is missing.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-navigation-menu).
 
 ## Browser support
 
@@ -8490,7 +8898,7 @@ positioning is missing.
 
 # Number Field
 
-> A number input with buttons to step it, after Base UI's NumberField and the APG spinbutton. Without `format` it is a native `<input type="number">`, which steps, validates and submits without JavaScript; with `format` (`Intl.NumberFormat` options: a currency, a percentage, grouping) it shows the formatted number, reads what is typed back in the same locale, and a hidden input submits the number. `<lu-number-field>`'s 3.39 kB script adds Page Up and Page Down, Home and End, press-and-hold buttons, a scrub area, the wheel when asked, and commit-time clamping. `bind:value` keeps a signal in sync.
+> A number input with buttons to step it, after Base UI's NumberField and the APG spinbutton. Without `format` it is a native `<input type="number">`, which steps, validates and submits without JavaScript; with `format` (`Intl.NumberFormat` options: a currency, a percentage, grouping) it shows the formatted number, reads what is typed back in the same locale, and a hidden input submits the number. A 3.39 kB script adds Page Up and Page Down, Home and End, press-and-hold buttons, a scrub area, the wheel when asked, and commit-time clamping. `bind:value` keeps a signal in sync.
 
 ```ts
 import { NumberField } from "@lumiose/ui"; // or "@lumiose/ui/number-field"
@@ -8693,7 +9101,7 @@ button keeps a 24px target; it stands taller than the 36px inputs beside it.
 **With your own CSS**, style the parts through `class`, the input's `:focus-visible`, the buttons'
 `:disabled` and `[data-action="increment"]` / `[data-action="decrement"]`, the root's
 `[data-icons]` and `[data-buttons]`, the scrub area's `[data-scrub]`, and
-`lu-number-field[data-scrubbing]` while a drag is on.
+the root's `[data-scrubbing]` while a drag is on.
 
 `@lumiose/ui/number-field.css` hides the native spinners once the script runs (`:defined`) and
 hides the buttons until then, lays out stacked buttons with CSS Grid (`Increment` above
@@ -8729,9 +9137,12 @@ need it, stay hidden and the native spinners show. With `format`, the text input
 as typed until the script moves the name to the hidden input, so a form that must work without
 JavaScript should leave `format` out.
 
-`<lu-number-field>`'s script (3.39 kB brotli) adds the large step, Home and End, the buttons, the
+The script (3.39 kB brotli) adds the large step, Home and End, the buttons, the
 scrub area and the wheel, clamps and formats on commit, keeps the hidden input, `aria-valuenow`
 and `aria-valuetext` current, and follows a form reset.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-number-field).
 
 ## Browser support
 
@@ -8748,7 +9159,7 @@ Scrubbing uses pointer capture, without pointer lock.
 
 # OTP Field
 
-> A one-time code input, after Base UI's OTPField: one native `<input>` shown as one slot per character. SMS autofill (`autocomplete="one-time-code"`), paste, Backspace, the arrow keys, `maxlength`, `pattern`, `required` and the form's value are the platform's, without JavaScript too, and assistive technology meets one labelled text field. `<lu-otp-field>`'s 1.55 kB script lays the input over the slots, keeps the code to the allowed characters, and reports completion. `bind:value` keeps a signal in sync.
+> A one-time code input, after Base UI's OTPField: one native `<input>` shown as one slot per character. SMS autofill (`autocomplete="one-time-code"`), paste, Backspace, the arrow keys, `maxlength`, `pattern`, `required` and the form's value are the platform's, without JavaScript too, and assistive technology meets one labelled text field. A 1.55 kB script lays the input over the slots, keeps the code to the allowed characters, and reports completion. `bind:value` keeps a signal in sync.
 
 ```ts
 import { OTPField } from "@lumiose/ui"; // or "@lumiose/ui/otp-field"
@@ -8888,13 +9299,16 @@ auto-submits.
 ## Without JavaScript, and the element's script
 
 The input is a native text field: autofill, typing, paste, `pattern` and `required` validation and
-submission work with no script, and the slots stay hidden. `<lu-otp-field>`'s script (1.55 kB
+submission work with no script, and the slots stay hidden. The script (1.55 kB
 brotli) shows the slots, cleans the value as it changes (firing `valueinvalid` for refused input),
 fires `valuecomplete`, auto-submits, and follows a form reset.
 
 A numeric code (`validationType="numeric"`, the default) renders `dir="ltr"` on the Root: its
 slots run left to right in a right-to-left page too, as digits read there. Other codes follow the
 page; pass `dir` to choose.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-otp-field).
 
 ## Browser support
 
@@ -9273,7 +9687,7 @@ dark, and `forced-colors: active` stay crisp. Invalid state draws a `2px` frame 
 `2px solid Highlight` in forced colors); disabled state shifts the frame surface to `--lu-muted`
 and uses a dashed border in forced colors.
 
-**With your own CSS**, style `lu-password-field` and its state attributes:
+**With your own CSS**, give `Root` a `class` and style it through its state attributes:
 
 - `[data-visible]`, `[data-invalid]`, `[data-disabled]`
 - `button[data-action="toggle"][aria-pressed="true"]`
@@ -9281,7 +9695,7 @@ and uses a dashed border in forced colors.
 
 `@lumiose/ui/password-field.css` sits in `@layer lu.core`: it lays out the input and toggle in a
 flex row, keeps the input shrinkable (`min-inline-size: 0`), and hides the toggle until
-`<lu-password-field>` is defined.
+`Root` is `:defined`.
 
 ## Keyboard and focus
 
@@ -9292,9 +9706,12 @@ Submitting the enclosing form automatically reverts the input back to `type="pas
 
 ## Without JavaScript
 
-Without JavaScript, `<lu-password-field>` renders a plain masked `<input type="password">` that
+Without JavaScript, `Root` renders a plain masked `<input type="password">` that
 works natively with autofill, constraint validation, and form submission. The toggle button stays
 hidden (`visibility: hidden; pointer-events: none`) so users never see or tab to an inert control.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-password-field).
 
 ## Browser support
 
@@ -10052,7 +10469,7 @@ Native radios and `role="radiogroup"` on a fieldset: every supported browser.
 
 # Scroll Area
 
-> A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. `<lu-scroll-area>`'s 3.05 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.
+> A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. A 3.05 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.
 
 ```ts
 import { ScrollArea } from "@lumiose/ui"; // or "@lumiose/ui/scroll-area"
@@ -10117,8 +10534,7 @@ Each part passes the props of its element through. Give the `Viewport` an `aria-
 and `commandfor`. Leave it empty for the default theme's arrow icon, or pass text or your own icon.
 The default label uses the page's language (`"Jump to bottom"` in English). Set `lang` on
 `Root` or the button to override it. An external button can also invoke the same command by setting
-`command="--scroll-to-bottom"` and `commandfor` to the root's `id`, or call
-`scrollArea.scrollToBottom({ behavior })` directly on `<lu-scroll-area>`.
+`command="--scroll-to-bottom"` and `commandfor` to the root's `id`.
 
 **Data attributes and CSS variables.** On Root and Viewport: `data-has-overflow-x`,
 `data-has-overflow-y`, `data-overflow-x-start`, `-x-end`, `-y-start`, `-y-end`, `data-scrolling`
@@ -10128,10 +10544,8 @@ each edge, for fades. On the Scrollbars: `data-orientation`, `data-hovering`, `d
 and `--lu-scroll-area-thumb-height` (or `-width`). On Root: `--lu-scroll-area-corner-width` and
 `-height`.
 
-**Events and element methods.** `<lu-scroll-area>` fires `atbottomchange` (`event.detail.atBottom`)
-when `data-at-bottom` changes, exposes `stickToBottom`, `stickThreshold` and read-only `atBottom`,
-and provides `scrollToBottom({ behavior })`, which falls back to `"instant"` under
-`prefers-reduced-motion: reduce`.
+**From a script.** The element `Root` renders fires `atbottomchange` and has a
+`scrollToBottom()` method ([How it works](how-it-works.md#lu-scroll-area)).
 
 **What CSS can do alone.** `scrollbar-color`, `scrollbar-width` and `scrollbar-gutter` recolour
 and thin the native scrollbar in every current browser, with no script; they cannot shape it, lay
@@ -10277,7 +10691,7 @@ returns focus to the viewport so it is never lost when the button hides.
 
 The viewport scrolls with its native scrollbars, from the keyboard too. It keeps its
 `tabindex="0"` then, so an area that does not overflow is a tab stop with nothing to scroll: one
-reason to name it. `JumpToBottom` stays hidden until the script runs. `<lu-scroll-area>`'s script
+reason to name it. `JumpToBottom` stays hidden until the script runs. The script
 hides the native scrollbars and runs the custom ones: thumbs sized and moved on every scroll and
 resize (a ResizeObserver follows content that grows), dragging and track presses, the wheel over
 a scrollbar (which scrolls the viewport, and the page once the viewport is at its end), hover and
@@ -10680,7 +11094,7 @@ Native `<hr>` and `aria-orientation`: every browser.
 
 # Slider
 
-> A value picked within a range by dragging or with the keys, or a range with two thumbs, after Base UI's Slider. Each thumb is a native `<input type="range">`, so it drags, takes the arrow keys, Home and End, follows the text direction and submits with its form, in server HTML and without JavaScript. `<lu-slider>` adds Page Up and Page Down, keeps a range's thumbs in order, moves the nearest thumb on a press on the track and keeps the value text current. `bind:value` keeps a signal in sync.
+> A value picked within a range by dragging or with the keys, or a range with two thumbs, after Base UI's Slider. Each thumb is a native `<input type="range">`, so it drags, takes the arrow keys, Home and End, follows the text direction and submits with its form, in server HTML and without JavaScript. A script adds Page Up and Page Down, keeps a range's thumbs in order, moves the nearest thumb on a press on the track and keeps the value text current. `bind:value` keeps a signal in sync.
 
 ```ts
 import { Slider } from "@lumiose/ui"; // or "@lumiose/ui/slider"
@@ -10848,13 +11262,16 @@ nearest thumb there and focuses it; a press on a single slider's track moves its
 
 The thumbs are native range inputs: dragging, the arrows, Home, End, right to left, vertical,
 submission, `disabled` and reset work with no script, and the server HTML has the Indicator's
-custom properties and the value text. `<lu-slider>`'s script (2.21 kB brotli) adds Page Up and Page
+custom properties and the value text. The script (2.21 kB brotli) adds Page Up and Page
 Down, runs the arrow keys the same in every browser (WebKit's native range does not mirror them
 right to left), stops Home and End at a range's neighbouring thumb, keeps a range's thumbs in order and apart (or swaps them), moves the nearest thumb
 on a press on its track, and keeps the Indicator, `aria-valuetext` and the Value text current (also
 after a form reset).
 Without it, a range's thumbs can cross, and the Value text and the Indicator stay where the server
 put them.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-slider).
 
 ## Browser support
 
@@ -11011,7 +11428,7 @@ every modern browser.
 
 # Splitter
 
-> Resizable and collapsible side panels following the WAI-ARIA APG Window Splitter pattern. `Splitter.Root` renders `<lu-splitter>`, whose script adds pointer and touch dragging, keyboard resizing, RTL axis handling, and collapse/expand toggling via `Splitter.CollapseTrigger`. Panels render at their initial sizes in server HTML without JavaScript.
+> Resizable and collapsible side panels following the WAI-ARIA APG Window Splitter pattern. A script adds pointer and touch dragging, keyboard resizing, RTL axis handling, and collapse/expand toggling via `Splitter.CollapseTrigger`. Panels render at their initial sizes in server HTML without JavaScript.
 
 ```ts
 import { Splitter } from "@lumiose/ui"; // or "@lumiose/ui/splitter"
@@ -11099,9 +11516,9 @@ English). Set `lang` on `Root` or the button to override it.
 
 ### Events
 
-`<lu-splitter>` dispatches a non-bubbling `sizeschange` event when panel sizes change through user
-interaction. Each panel `<div>` dispatches a non-bubbling `collapsedchange` event when its
-collapsed state changes.
+The element `Root` renders fires `sizeschange` when the user changes the panels' sizes, and each
+panel `<div>` fires `collapsedchange` when it collapses or expands; neither bubbles. The element's
+`sizes` property and its methods are in [How it works](how-it-works.md#lu-splitter).
 
 ## Example
 
@@ -11198,7 +11615,7 @@ export function ResizeSidebar() {
 Without JavaScript, panels render as a flex row or column sized with `--lu-splitter-size` from
 `defaultSizes` (or split evenly), with `aria-orientation`, `aria-controls`, `aria-valuenow`,
 `aria-valuemin`, `aria-valuemax`, `aria-expanded`, and `inert` already set in server HTML.
-`<lu-splitter>`'s script (3.61 kB brotli) adds pointer and touch dragging, keyboard resizing, collapse/expand
+The script (3.61 kB brotli) adds pointer and touch dragging, keyboard resizing, collapse/expand
 toggling (including a click fallback when invoker commands are unavailable), and live ARIA updates.
 
 ## Browser support
@@ -11217,7 +11634,7 @@ browsers without `HTMLButtonElement.prototype.command`.
 
 # Steps
 
-> Horizontal and vertical multi-step progress and wizard primitive on `<lu-steps>`. Renders a semantic ordered list (`<ol role="list">`) with `aria-current="step"` on the active step and localized visually-hidden `"Completed"` status on finished steps. Supports interactive client wizards, multi-page routed links (`Steps.Link`), progress-only trackers, `linear` enforcement, and both vertical sidebar and nested-item layouts.
+> Horizontal and vertical multi-step progress and wizard primitive. Renders a semantic ordered list (`<ol role="list">`) with `aria-current="step"` on the active step and localized visually-hidden `"Completed"` status on finished steps. Supports interactive client wizards, multi-page routed links (`Steps.Link`), progress-only trackers, `linear` enforcement, and both vertical sidebar and nested-item layouts.
 
 ```ts
 import { Steps } from "@lumiose/ui"; // or "@lumiose/ui/steps"
@@ -11411,7 +11828,8 @@ export function VerticalDeploymentSteps() {
   `36×36px` targets. Empty `PrevTrigger` and `NextTrigger` buttons paint RTL-mirrored
   `--lu-icon-chevron-right` masks (`forced-color-adjust: none` in `forced-colors: active`).
 
-**With your own CSS**, style `<lu-steps>` through its state attributes and part hooks:
+**With your own CSS**, give `Steps.Root` a `class` and style it through its state attributes and
+part hooks:
 
 - `[data-orientation="horizontal" | "vertical"]`, `[data-linear]`, `[data-complete]`
 - Exactly one of `[data-complete]`, `[data-current]`, and `[data-incomplete]` on `Item`, `Trigger`,
@@ -11450,8 +11868,11 @@ The server marks the current step and includes localized completion text for scr
 Progress trackers show their numbers, checkmarks and titles. `Steps.Link` works as a native link.
 
 `Steps.Trigger` (including its contents), `Steps.PrevTrigger` and `Steps.NextTrigger` stay hidden
-until `<lu-steps>` upgrades. Only the active panel is visible, or `Steps.CompletedContent` when
+until the script runs. Only the active panel is visible, or `Steps.CompletedContent` when
 all steps are complete. Use `Steps.Link` for a wizard that works without JavaScript.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-steps).
 
 ## Browser support
 
@@ -11572,7 +11993,7 @@ work with no script. The shared checkbox script (1.09 kB brotli,
 
 # Tabs
 
-> A tab list and the panel of the selected tab, after the WAI-ARIA tabs pattern: the server HTML holds the whole state (roles, `aria-selected`, the roving tab stop, the hidden panels), and `<lu-tabs>`, a 1.43 kB light-DOM element, adds the arrow keys and the selection. Manual or automatic activation, horizontal or vertical, right-to-left aware, with an optional indicator that slides to the selected tab; `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
+> A tab list and the panel of the selected tab, after the WAI-ARIA tabs pattern: the server HTML holds the whole state (roles, `aria-selected`, the roving tab stop, the hidden panels), and a 1.43 kB script adds the arrow keys and the selection. Manual or automatic activation, horizontal or vertical, right-to-left aware, with an optional indicator that slides to the selected tab; `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
 
 ```ts
 import { Tabs } from "@lumiose/ui"; // or "@lumiose/ui/tabs"
@@ -11647,8 +12068,8 @@ the parts' own.
   tab stop: in the server HTML, the tab `value` or `defaultValue` names (a disabled one keeps it
   until the script selects another), else the first enabled tab; once the script runs, the
   selected tab.
-- **The element.** `<lu-tabs>`' `value` property reads and sets the selection, and it fires
-  `valuechange` (not bubbling) when the user changes it, so `bind:value` works on the element too.
+- **From a script.** The element `Root` renders has a `value` property and a `valuechange` event
+  ([How it works](how-it-works.md#lu-tabs)).
 
 ### Tabs.Indicator
 
@@ -11779,7 +12200,7 @@ A highlight behind the selected tab, with `Tabs.Indicator`:
 }
 ```
 
-`@lumiose/ui/tabs.css` (0.27 kB brotli), in the `lu.core` layer, makes `<lu-tabs>` a block and
+`@lumiose/ui/tabs.css` (0.27 kB brotli), in the `lu.core` layer, makes `Root` a block and
 places the indicator: over the selected tab, behind the tabs' text, from `--lu-tabs-anchor` and the
 script's `--lu-tabs-indicator-*` variables.
 
@@ -11813,7 +12234,7 @@ Keep required controls visible or put each panel's form on a separate page.
 
 The server HTML is complete: the selected tab, its panel and the tab stop are right before any
 script loads, and the panels of the other tabs are `hidden`. Selecting another tab needs
-`<lu-tabs>`' script, a 1.43 kB (brotli) module that a page rendering `Tabs` loads once, without
+The script, a 1.43 kB (brotli) module that a page rendering `Tabs` loads once, without
 the Lumiose runtime; an island loads the same module. A `Tabs.Indicator` is placed by CSS alone until then; the
 script makes it follow a new selection. `value`, `onValueChange` and `bind:value` need the
 component to run in an island.
@@ -11971,7 +12392,7 @@ when `autoResize` is enabled.
 
 # Toast
 
-> Short notices in a region of their own, after Base UI's toast: server HTML renders them (a form action's result), and islands add, update and close them through a toast manager. `<lu-toast-viewport>`, a 2.79 kB light-DOM element, puts them in the top layer, times them (pausing on hover and focus), limits how many show, closes them on a swipe, Escape or their close button, focuses the region on F6, and makes screen readers announce them.
+> Short notices in a region of their own, after Base UI's toast: server HTML renders them (a form action's result), and islands add, update and close them through a toast manager. A 2.79 kB script puts them in the top layer, times them (pausing on hover and focus), limits how many show, closes them on a swipe, Escape or their close button, focuses the region on F6, and makes screen readers announce them.
 
 ```ts
 import { Toast } from "@lumiose/ui"; // or "@lumiose/ui/toast"
@@ -12281,6 +12702,9 @@ button does nothing. The manager needs an island.
 toast appears the script adds an invisible word joiner to it, a change VoiceOver reads, as Base UI
 does. A toast in the page's HTML is announced the same way once the script runs.
 
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-toast-viewport).
+
 ## Browser support
 
 - **Popover**: every current browser. Without it, toasts stay out of the top layer.
@@ -12511,12 +12935,15 @@ and single tab stop take over: the toggles are toolbar items.
 
 ## Without JavaScript, and the element's script
 
-The server HTML has each toggle's `aria-pressed` and the tab stop. `<lu-toggle-group>`'s script
+The server HTML has each toggle's `aria-pressed` and the tab stop. The script
 (0.99 kB brotli) presses the toggles and moves focus, on server pages and in islands; when the tab
 stop's toggle goes or is disabled, or a disabled group is enabled, the first pressed (else enabled)
 toggle takes the tab stop. With no script
 at all the toggles show their state but do not change. For values a form submits, use a
 [Checkbox Group](checkbox-group.md) or a [Radio Group](radio-group.md).
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-toggle-group).
 
 ## Browser support
 
@@ -12637,7 +13064,7 @@ the buttons. Style the items with their own classes (`lu-button`, `lu-toggle`, `
 **With your own CSS**, style the parts through `class`, `[data-orientation]`, `[role="group"]`,
 `hr` and the items' `[aria-disabled="true"]` and `:focus-visible`.
 
-`@lumiose/ui/toolbar.css` makes `<lu-toolbar>` a block box, as Base UI's `<div>`.
+`@lumiose/ui/toolbar.css` makes `Root` a block box, as Base UI's `<div>`.
 
 ## Keyboard and focus
 
@@ -12670,6 +13097,9 @@ Before JavaScript runs, Tab reaches each focusable item individually. Disabled c
 radios start natively disabled, so they cannot toggle and the form omits them. The toolbar
 script (1.50 kB Brotli with Button's script) enables arrow navigation, sets one tab stop and
 restores focusability to those inputs when `focusableWhenDisabled` is true.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-toolbar).
 
 ## Browser support
 

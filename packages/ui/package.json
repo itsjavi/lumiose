@@ -117,6 +117,9 @@
     "./splitter.css": "./src/splitter/splitter.css",
     "./file-upload": "./src/file-upload/file-upload.tsx",
     "./file-upload.css": "./src/file-upload/file-upload.css",
+    "./elements": {
+      "types": "./src/elements.d.ts"
+    },
     "./testing": "./src/testing/index.ts",
     "./themes/default.css": "./src/themes/default.css",
     "./package.json": "./package.json"
@@ -220,6 +223,9 @@
       "./splitter.css": "./dist/splitter/splitter.css",
       "./file-upload": "./dist/file-upload/file-upload.tsx",
       "./file-upload.css": "./dist/file-upload/file-upload.css",
+      "./elements": {
+        "types": "./dist/elements.d.ts"
+      },
       "./testing": {
         "types": "./dist/testing/index.d.ts",
         "default": "./dist/testing/index.js"

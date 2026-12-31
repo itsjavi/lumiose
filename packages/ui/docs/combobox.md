@@ -1,6 +1,6 @@
 # Combobox
 
-> A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. `<lu-combobox>`, a 9.30 kB form-associated light-DOM element, runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.
+> A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. A 9.30 kB script runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.
 
 ```ts
 import { Combobox } from "@lumiose/ui"; // or "@lumiose/ui/combobox"
@@ -352,7 +352,7 @@ theme's `--lu-` properties ([UI components](README.md#the-default-theme)).
 - chips: `[role="listitem"]` in the `Chips` list, and its `button`;
 - the buttons: `[command="--toggle"]`, `[command="--clear"]` (`[hidden]` while there is nothing to
   clear);
-- the element: `lu-combobox:disabled`, `:invalid` and `:user-invalid` (it is a form control).
+- `Root`: `:disabled`, `:invalid` and `:user-invalid`, since it is a form control.
 
 A starting point:
 
@@ -380,7 +380,7 @@ A starting point:
 ```
 
 `@lumiose/ui/combobox.css` holds what the combobox needs to work, in the `lu.core` layer:
-`lu-combobox` has no box, the options, groups and empty state the script hides stay hidden whatever
+`Root` has no box, the options, groups and empty state the script hides stay hidden whatever
 `display` your CSS gives them, and the shared placement rules anchor the popup to the input (with
 CSS anchor positioning, a popup sits on its `data-side` and `data-align`, keeps the gaps of
 `--lu-side-offset` and `--lu-align-offset`, flips when it does not fit, and shrinks to the room
@@ -442,7 +442,7 @@ script puts the label in as it upgrades the element (decision-62).
 
 A page that renders a `Combobox` loads the script once, with the dismissal and placement modules
 it shares with Menu and Popover: 9.30 kB (brotli) without the Lumiose runtime, and an island loads
-the same modules. It defines `lu-combobox`, which upgrades every combobox on
+the same modules. It upgrades every combobox on
 the page in place: it reads the selection the server rendered (`aria-selected="true"`), puts its
 label in the input (text typed before it ran is kept, as a search), renders the chips, and from
 then on owns the value, the filtering, the popup,
@@ -450,24 +450,9 @@ the keyboard and the form value. Its popup is a manual popover, dismissed by the
 Popover share: an outside press with the main button, a close request (Escape, the Android back
 gesture), Tab, or focus moving elsewhere.
 
-The element is also an API of its own, for scripts and other frameworks:
-
-- `value`: the selected option's `data-value` (`""` for none), or an array with `multiple`;
-  setting it selects without a `change` event.
-- `open`: a property; setting it opens or closes the popup.
-- `name`, `required`, `disabled`, `multiple`: reflect their attributes; `filter` is an attribute.
-- `form`, `validity`, `validationMessage`, `willValidate`, `checkValidity()`, `reportValidity()`:
-  as on native controls. It submits under `name`, resets with its form (to the server's selection)
-  and follows a disabled `<fieldset>`. After a back navigation the browser restores the user's
-  choice, and a reset still goes to the server's selection.
-- `change`: a bubbling event after the user chooses, removes or clears a value. The inner input's
-  own `change` stays inside.
-- `openchange`: an event (not bubbling, like `toggle`) with `detail.open`, after the popup opens or
-  closes.
-- The buttons are hidden until the element is defined: before, they would do nothing.
-- The buttons are invoker commands: a `<button commandfor="<the element's id>" command="--toggle">`
-  (or `"--clear"`) works anywhere on the page; where the browser lacks invoker commands, the
-  element handles the clicks of those inside it.
+Scripts and other frameworks can drive the combobox's element too: its properties, form
+behaviour, events and invoker commands (`--toggle`, `--clear`) are in
+[How it works](how-it-works.md#lu-combobox).
 
 ## Browser support
 

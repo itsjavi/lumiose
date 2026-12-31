@@ -1,6 +1,6 @@
 # Toast
 
-> Short notices in a region of their own, after Base UI's toast: server HTML renders them (a form action's result), and islands add, update and close them through a toast manager. `<lu-toast-viewport>`, a 2.79 kB light-DOM element, puts them in the top layer, times them (pausing on hover and focus), limits how many show, closes them on a swipe, Escape or their close button, focuses the region on F6, and makes screen readers announce them.
+> Short notices in a region of their own, after Base UI's toast: server HTML renders them (a form action's result), and islands add, update and close them through a toast manager. A 2.79 kB script puts them in the top layer, times them (pausing on hover and focus), limits how many show, closes them on a swipe, Escape or their close button, focuses the region on F6, and makes screen readers announce them.
 
 ```ts
 import { Toast } from "@lumiose/ui"; // or "@lumiose/ui/toast"
@@ -309,6 +309,9 @@ button does nothing. The manager needs an island.
 (WCAG 4.1.3). Safari's VoiceOver misses the text of a region inserted with it, so 250ms after a
 toast appears the script adds an invisible word joiner to it, a change VoiceOver reads, as Base UI
 does. A toast in the page's HTML is announced the same way once the script runs.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-toast-viewport).
 
 ## Browser support
 

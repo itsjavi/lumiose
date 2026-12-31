@@ -197,7 +197,7 @@ dimming and inverted highlight come from the shared selectable-item contract use
 [Menu](menu.md), [Combobox](combobox.md) and [Select](select.md), with no empty leading checkmark
 gutter.
 
-**With your own CSS**, style `lu-inline-autocomplete`, `[role="listbox"]`, `[role="option"]`,
+**With your own CSS**, give `InlineAutocomplete.Root` a `class`, and style `[role="listbox"]`, `[role="option"]`,
 `[data-highlighted]`, `[aria-disabled="true"]`, `[data-side]` and `[data-align]`. Override
 `--lu-side-offset` and `--lu-align-offset` on the popup to tune the gap from the caret.
 
@@ -226,6 +226,9 @@ announce the suggestion as you move through the list.
 The `<input>` or `<textarea>` stays a normal native text control: typing, newlines, form
 submission, validation and refill work with no script. Trigger detection and popup suggestions
 require the client script.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-inline-autocomplete).
 
 ## Browser support
 

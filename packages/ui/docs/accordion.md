@@ -1,6 +1,6 @@
 # Accordion
 
-> A stack of items whose triggers show and hide their panels, after the WAI-ARIA accordion pattern: each item is a native `<details>`, one open at a time through the browser's exclusive group (`name`) or several, so it works in server HTML with no JavaScript and find-in-page opens the item it lands in. `<lu-accordion>`, a small light-DOM element, adds Base UI's animation hooks and keeps disabled triggers from toggling. `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
+> A stack of items whose triggers show and hide their panels, after the WAI-ARIA accordion pattern: each item is a native `<details>`, one open at a time through the browser's exclusive group (`name`) or several, so it works in server HTML with no JavaScript and find-in-page opens the item it lands in. A small script adds Base UI's animation hooks and keeps disabled triggers from toggling. `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
 
 ```ts
 import { Accordion } from "@lumiose/ui"; // or "@lumiose/ui/accordion"
@@ -162,7 +162,7 @@ it visible while it closes with a transition on `::details-content`:
 ```
 
 Opening an item closes the open one, and both animate. `@lumiose/ui/accordion.css`, in the
-`lu.core` layer, makes `<lu-accordion>` a block, keeps a trigger's heading on the line of the
+`lu.core` layer, makes `Root` a block, keeps a trigger's heading on the line of the
 `<summary>`'s marker (`display: inline`), and makes a disabled trigger ignore the pointer.
 
 ## Keyboard and focus
@@ -191,8 +191,11 @@ and `bind:value` need the component to run in an island.
 
 A page that renders an `Accordion` loads its script once, with the panel and animation modules it
 shares with Collapsible: 1.02 kB (brotli) without the Lumiose runtime; an island loads the same
-modules. It defines `<lu-accordion>` and sets the panels' animation hooks (shared with
+modules. It sets the panels' animation hooks (shared with
 [Collapsible](collapsible.md)); a disabled trigger does not toggle, also from the keyboard.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-accordion).
 
 ## Browser support
 

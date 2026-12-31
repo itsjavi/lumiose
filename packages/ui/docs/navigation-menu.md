@@ -207,7 +207,7 @@ the trigger of the content that was open before; absent when none was):
 
 `@lumiose/ui/navigation-menu.css`, in the `lu.core` layer, holds the shared placement rules that put
 each content next to its trigger, with the same flips as Popover and Menu, and gives
-`<lu-navigation-menu>` no box.
+the element around `Root`'s `<nav>` no box.
 
 ## Keyboard and focus
 
@@ -237,12 +237,15 @@ closes it. `value`, `onValueChange` and `bind:value` need the component to run i
 
 A page that renders a `NavigationMenu` loads its script, with the dismissal and placement modules
 it shares with Menu and Popover: 4.71 kB (brotli) without the Lumiose runtime; an island loads the
-same modules. `<lu-navigation-menu>`
+same modules. The script
 takes over the trigger's click (so a click keeps a content opened by hover open), opens contents on
 hover, adds the arrow keys, closes a content when focus leaves its item, dismisses contents as Menu
 and Popover do (a press of the main button outside, an Escape, another layer opening), keeps
 `aria-expanded` and `data-activation-direction` current, and places the contents where CSS anchor
 positioning is missing.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-navigation-menu).
 
 ## Browser support
 

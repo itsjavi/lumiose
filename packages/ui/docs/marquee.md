@@ -201,7 +201,8 @@ export function StatusTickerMarquee() {
 - The Pause/Play button Root renders for `pauseOnClick` looks like the Toggle, with its label
   (`"Pause"` or `"Play"`) written beside the icon.
 
-**With your own CSS**, style `lu-marquee` through its state attributes, parts, and CSS variables:
+**With your own CSS**, give `Marquee.Root` a `class` and style it through its state attributes,
+parts, and CSS variables:
 
 - State attributes: `[data-orientation="horizontal" | "vertical"]`,
   `[data-side="start" | "end" | "top" | "bottom"]`, `[data-reverse]`, `[data-paused]` (any active
@@ -251,9 +252,12 @@ and hides it when the Root holds a `Marquee.Toggle`.
 
 ## Without JavaScript
 
-Before `<lu-marquee>` upgrades (or with JavaScript disabled), `@lumiose/ui/marquee.css` hides
+Before the script runs (or with JavaScript disabled), `@lumiose/ui/marquee.css` hides
 `Marquee.Toggle`, the focus-revealed Pause button and `Marquee.Edge` and leaves `Marquee.Viewport` as a clean single-copy
 natively scrollable flex strip (`overflow-x: auto` or `overflow-y: auto`) with all items accessible.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-marquee).
 
 ## Browser support
 

@@ -23,25 +23,6 @@ import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 import type { Without } from "../without.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * Slider's element. Attributes `large-step`, `min-steps-between-values`,
-       * `thumb-collision-behavior` (`push`, `swap`, `none`), `format` (`Intl.NumberFormat` options
-       * as JSON) and `locale`; property `value`.
-       */
-      "lu-slider": JSX.HTMLProps<SliderElement> & {
-        "large-step"?: number;
-        "min-steps-between-values"?: number;
-        "thumb-collision-behavior"?: "push" | "swap" | "none";
-        format?: string;
-        locale?: string;
-      };
-    }
-  }
-}
-
 /** A slider's value: a number, or one per thumb. */
 export type SliderValue = number | number[];
 

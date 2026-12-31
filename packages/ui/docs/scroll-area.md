@@ -1,6 +1,6 @@
 # Scroll Area
 
-> A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. `<lu-scroll-area>`'s 3.05 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.
+> A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. A 3.05 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.
 
 ```ts
 import { ScrollArea } from "@lumiose/ui"; // or "@lumiose/ui/scroll-area"
@@ -65,8 +65,7 @@ Each part passes the props of its element through. Give the `Viewport` an `aria-
 and `commandfor`. Leave it empty for the default theme's arrow icon, or pass text or your own icon.
 The default label uses the page's language (`"Jump to bottom"` in English). Set `lang` on
 `Root` or the button to override it. An external button can also invoke the same command by setting
-`command="--scroll-to-bottom"` and `commandfor` to the root's `id`, or call
-`scrollArea.scrollToBottom({ behavior })` directly on `<lu-scroll-area>`.
+`command="--scroll-to-bottom"` and `commandfor` to the root's `id`.
 
 **Data attributes and CSS variables.** On Root and Viewport: `data-has-overflow-x`,
 `data-has-overflow-y`, `data-overflow-x-start`, `-x-end`, `-y-start`, `-y-end`, `data-scrolling`
@@ -76,10 +75,8 @@ each edge, for fades. On the Scrollbars: `data-orientation`, `data-hovering`, `d
 and `--lu-scroll-area-thumb-height` (or `-width`). On Root: `--lu-scroll-area-corner-width` and
 `-height`.
 
-**Events and element methods.** `<lu-scroll-area>` fires `atbottomchange` (`event.detail.atBottom`)
-when `data-at-bottom` changes, exposes `stickToBottom`, `stickThreshold` and read-only `atBottom`,
-and provides `scrollToBottom({ behavior })`, which falls back to `"instant"` under
-`prefers-reduced-motion: reduce`.
+**From a script.** The element `Root` renders fires `atbottomchange` and has a
+`scrollToBottom()` method ([How it works](how-it-works.md#lu-scroll-area)).
 
 **What CSS can do alone.** `scrollbar-color`, `scrollbar-width` and `scrollbar-gutter` recolour
 and thin the native scrollbar in every current browser, with no script; they cannot shape it, lay
@@ -225,7 +222,7 @@ returns focus to the viewport so it is never lost when the button hides.
 
 The viewport scrolls with its native scrollbars, from the keyboard too. It keeps its
 `tabindex="0"` then, so an area that does not overflow is a tab stop with nothing to scroll: one
-reason to name it. `JumpToBottom` stays hidden until the script runs. `<lu-scroll-area>`'s script
+reason to name it. `JumpToBottom` stays hidden until the script runs. The script
 hides the native scrollbars and runs the custom ones: thumbs sized and moved on every scroll and
 resize (a ResizeObserver follows content that grows), dragging and track presses, the wheel over
 a scrollbar (which scrolls the viewport, and the page once the viewport is at its end), hover and

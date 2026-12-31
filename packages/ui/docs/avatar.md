@@ -47,8 +47,8 @@ The image dispatches `loadingstatuschange` (`event.detail.status`) for `on:loadi
 ### The other parts
 
 `Root` and `Fallback` take the props of the element they render (`class`, `style`, `aria-*`,
-`data-*`, event handlers) and pass them through. The root element has a `status` property
-(`"loading"`, `"loaded"`, `"error"`, or `undefined` without an image).
+`data-*`, event handlers) and pass them through. The element `Root` renders has a `status`
+property ([How it works](how-it-works.md#lu-avatar)).
 
 **Differences from Base UI's Avatar.** The image is always in the page, as with Base UI's
 `keepMounted`: it starts loading with the server HTML, supports `loading="lazy"`, and shows without
@@ -182,7 +182,7 @@ the avatar twice; an avatar without an image shows its fallback.
 `onLoadingStatusChange` needs the component to run in an island.
 
 A page that renders an `Avatar` loads a 0.50 kB (brotli) script, without the Lumiose runtime; an
-island loads the same module. `<lu-avatar>` reads the image's state when it connects (a cached image shows
+island loads the same module. The script reads the image's state when it connects (a cached image shows
 at once), then follows its `load` and `error` events and changes to its `src` and `srcset`. An
 image that is complete without a size (an SVG without intrinsic dimensions, or a broken image) is
 told apart with `decode()`.

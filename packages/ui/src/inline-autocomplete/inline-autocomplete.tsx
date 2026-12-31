@@ -42,29 +42,6 @@ export type {
   InlineAutocompleteTriggerChangeDetail,
 };
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * InlineAutocomplete's element, rendered by `InlineAutocomplete.Root`. Attributes:
-       * `data-triggers` (JSON array of trigger strings), `filter` (`"contains"`, `"startsWith"`,
-       * `"none"`), `insert-space` (`"false"` to omit trailing space), `auto-highlight`,
-       * `keep-highlight`, `limit`, `disabled`; events: `openchange`, `triggerchange`,
-       * `querychange`, `itemselect` (cancelable).
-       */
-      "lu-inline-autocomplete": JSX.HTMLProps<InlineAutocompleteElement> & {
-        "data-triggers"?: string;
-        filter?: InlineAutocompleteFilter;
-        "insert-space"?: string;
-        "auto-highlight"?: string;
-        "keep-highlight"?: boolean;
-        limit?: number;
-        disabled?: boolean;
-      };
-    }
-  }
-}
-
 interface InlineAutocompleteContextValue {
   id: string;
   disabled: () => boolean;

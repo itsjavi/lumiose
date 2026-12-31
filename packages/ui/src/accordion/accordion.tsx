@@ -22,15 +22,6 @@ import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 import type { Without } from "../without.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /** Accordion.Root's element. */
-      "lu-accordion": JSX.HTMLProps<LuAccordion>;
-    }
-  }
-}
-
 /**
  * The element props Root passes to `<lu-accordion>` (`class`, `style`, `data-*`, `aria-*`,
  * events), without the brand of intrinsic elements' props, so that `bind:value` applies to Root.

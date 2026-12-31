@@ -169,7 +169,8 @@ export function MultilineNotesEditable() {
   `forced-colors: active`). `SubmitTrigger` uses the inverted primary surface (`--lu-primary` /
   `--lu-primary-foreground`) so Save and Cancel stay distinct in monochrome and forced colours.
 
-**With your own CSS**, style `lu-editable` through its state attributes and part hooks:
+**With your own CSS**, give `Editable.Root` a `class` and style it through its state attributes
+and part hooks:
 
 - `[data-editing]`, `[data-disabled]`, `[data-readonly]`, `[data-invalid]`, `[data-empty]`
 - `[data-label]`, `[data-area]`, `[data-preview]`, `[data-preview][role="button"]` (the preview is
@@ -209,9 +210,12 @@ export function MultilineNotesEditable() {
 
 ## Without JavaScript
 
-Before `<lu-editable>` upgrades (or with JavaScript disabled), `@lumiose/ui/editable.css` hides
+Before the script runs (or with JavaScript disabled), `@lumiose/ui/editable.css` hides
 `Preview`, `EditTrigger`, `SubmitTrigger`, and `CancelTrigger` and displays `Editable.Input` or
 `Editable.Textarea` directly so forms always remain editable and submittable.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-editable).
 
 ## Browser support
 

@@ -16,20 +16,6 @@ import type { PasswordFieldElement } from "./password-field.script.ts";
 import passwordFieldScript from "./password-field.script.ts?client";
 import type { Without } from "../without.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * Password Field's element, rendered by `PasswordField.Root`. Property `visible` (boolean),
-       * event `visiblechange`, and state attributes `data-visible`, `data-invalid`, `data-disabled`.
-       */
-      "lu-password-field": JSX.HTMLProps<PasswordFieldElement> & {
-        visible?: boolean;
-      };
-    }
-  }
-}
-
 /**
  * The element props Root passes to `<lu-password-field>`, without the brand of intrinsic elements'
  * props, so that `bind:visible` applies to Root.

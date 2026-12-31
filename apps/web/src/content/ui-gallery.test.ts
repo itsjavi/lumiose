@@ -29,10 +29,11 @@ describe("the /ui gallery", () => {
   const paths = cells.map((cell) => cell.page.path);
 
   it("has a cell for every component @lumiose/ui exports", () => {
-    // Guides, not components: the virtualizer is the headless primitive under the three virtual
-    // components, and testing holds the Playwright helpers for apps (TASK-676).
+    // Not components: the virtualizer is the headless primitive under the three virtual
+    // components, testing holds the Playwright helpers for apps (TASK-676), and elements the
+    // types of the custom elements (TASK-664).
     const entries = componentEntries().filter(
-      (entry) => entry !== "virtualizer" && entry !== "testing",
+      (entry) => entry !== "virtualizer" && entry !== "testing" && entry !== "elements",
     );
     expect(entries.length).toBeGreaterThan(30);
     expect(entries.filter((entry) => !paths.includes(entry))).toEqual([]);

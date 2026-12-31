@@ -16,23 +16,6 @@ import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 import type { Without } from "../without.ts";
 
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /**
-       * OTP Field's element. Attributes `length`, `validation-type`, `mask`, `auto-submit`;
-       * property `value`; events `valuecomplete` and `valueinvalid` (`detail.value`).
-       */
-      "lu-otp-field": JSX.HTMLProps<OTPFieldElement> & {
-        length?: number;
-        "validation-type"?: OTPFieldValidationType;
-        mask?: boolean;
-        "auto-submit"?: boolean;
-      };
-    }
-  }
-}
-
 /** The characters a code may hold. */
 export type OTPFieldValidationType = "numeric" | "alpha" | "alphanumeric" | "none";
 

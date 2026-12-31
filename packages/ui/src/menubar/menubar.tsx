@@ -7,16 +7,6 @@
 // Without JavaScript every trigger is a tab stop that opens its popover.
 import { MenubarContext } from "../menu/menu.tsx";
 import menubarScript from "./menubar.script.ts?client";
-import type { MenubarElement } from "./menubar.script.ts";
-
-declare module "lumiose/jsx-runtime" {
-  namespace JSX {
-    interface IntrinsicElements {
-      /** Menubar's element: a `role="menubar"` that moves focus between its menus' triggers. */
-      "lu-menubar": JSX.HTMLProps<MenubarElement>;
-    }
-  }
-}
 
 /** Which way a menubar's items run. */
 export type MenubarOrientation = "horizontal" | "vertical";

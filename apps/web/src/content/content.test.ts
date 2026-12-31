@@ -100,6 +100,7 @@ describe("docs", () => {
     expect(uiNav()[0]!.pages.map((page) => page.path)).toEqual([
       "",
       "accessibility",
+      "how-it-works",
       "installation",
       "testing",
       "themed-components",

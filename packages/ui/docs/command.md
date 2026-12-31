@@ -370,6 +370,9 @@ In popover mode, `Command.Trigger` opens `Command.Popup` through native `popover
 Disabling the link or its `Command.Root` removes the `href`, so neither can navigate.
 Filtering, arrow navigation, custom `filter` predicates and `onSelect` need JavaScript.
 
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-command).
+
 ## Browser support
 
 Inline and dialog modes work in every modern browser. Popover mode uses the Popover API and CSS

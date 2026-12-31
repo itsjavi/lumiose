@@ -139,7 +139,7 @@ inside an addon rings that button alone. Invalid state (`[data-invalid]` or
 disabled primary control) shifts the group surface to `--lu-muted` and dims the disabled control
 while keeping addon text at AA contrast.
 
-**With your own CSS**, style `lu-input-group` and its state attributes:
+**With your own CSS**, give `Root` a `class` and style it through its state attributes:
 
 - `[data-align="inline-start"]`, `[data-align="inline-end"]`, `[data-align="block-start"]`,
   `[data-align="block-end"]`
@@ -162,8 +162,11 @@ element.
 
 Layout, ordering, focus framing (`:has(:focus-visible)`), invalid styling
 (`:has([aria-invalid="true"])`), disabled styling, and native form submission all work without
-JavaScript. The client script registers `<lu-input-group>`. Each group handles clicks on non-interactive addons
+JavaScript. With the client script, each group handles clicks on non-interactive addons
 and updates `data-invalid` and `data-disabled` when its controls change.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-input-group).
 
 ## Browser support
 

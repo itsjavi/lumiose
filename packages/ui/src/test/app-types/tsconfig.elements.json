@@ -1,0 +1,7 @@
+{
+  "extends": "../../../tsconfig.json",
+  // A declaration file: checked here, since the package's own type check skips them.
+  "compilerOptions": { "skipLibCheck": false },
+  "files": ["elements.tsx"],
+  "include": []
+}

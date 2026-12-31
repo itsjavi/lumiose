@@ -151,7 +151,7 @@ with no nested border or focus ring on the input. Focusing the input thickens th
 `2px` frame (`2px solid Highlight` in forced colors); disabled state shifts the surface to
 `--lu-muted` with a dashed border in forced colors.
 
-**With your own CSS**, style `lu-date-field` and its state attributes:
+**With your own CSS**, give `Root` a `class` and style it through its state attributes:
 
 - `[data-type="date" | "datetime-local" | "time" | "month" | "week"]`
 - `[data-invalid]`, `[data-disabled]`, `[data-readonly]`
@@ -159,8 +159,8 @@ with no nested border or focus ring on the input. Focusing the input thickens th
 - `--lu-icon-calendar` and `--lu-icon-clock` to override the default theme masks
 
 `@lumiose/ui/date-field.css` sits in `@layer lu.core`: it lays out the input and trigger in a flex
-row, keeps the input shrinkable (`min-inline-size: 0`), hides the trigger until `<lu-date-field>`
-is defined, and hides `::-webkit-calendar-picker-indicator` once defined when a custom trigger is
+row, keeps the input shrinkable (`min-inline-size: 0`), hides the trigger until `Root`
+is `:defined`, and hides `::-webkit-calendar-picker-indicator` once defined when a custom trigger is
 present. Firefox draws its own picker button inside the input, a labelled tab stop that opens the
 same picker, and no CSS hides it, so there the stylesheet hides the trigger instead. Safari on
 macOS draws no picker icon in the input, so it shows only the trigger.
@@ -179,9 +179,12 @@ button inside the input takes the trigger's place. When `DateField.Root` is `dis
 
 ## Without JavaScript
 
-Without JavaScript, `<lu-date-field>` renders the plain native `<input>` with the browser's own
+Without JavaScript, `Root` renders the plain native `<input>` with the browser's own
 picker indicator, validation, and form submission. The custom trigger stays hidden (`display: none`)
-until `<lu-date-field>` is defined, so users never see duplicate icons or an inert button.
+until the script runs, so users never see duplicate icons or an inert button.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-date-field).
 
 ## Browser support
 
