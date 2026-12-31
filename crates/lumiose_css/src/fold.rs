@@ -214,7 +214,7 @@ impl Folded {
     fn token(&self) -> TokenOrValue<'static> {
         let int_value = |number: f32| {
             let as_int = number as i32;
-            (number.is_finite() && number.fract() == 0.0 && (as_int as f32) == number)
+            (number.is_finite() && number.fract() == 0.0 && f64::from(as_int) == f64::from(number))
                 .then_some(as_int)
         };
         match self {
@@ -259,6 +259,27 @@ mod tests {
                 assert_eq!(int_value, Some(50));
             }
             other => panic!("expected Percentage token, got {other:?}"),
+        }
+        // `2^31` (`2_147_483_648.0_f32`) rounds `i32::MAX as f32` back to itself; must stay None.
+        match Folded::Number(2_147_483_648.0).token() {
+            TokenOrValue::Token(Token::Number { int_value, .. }) => assert_eq!(int_value, None),
+            other => panic!("expected Number token, got {other:?}"),
+        }
+        match Folded::Percentage(21_474_836.0).token() {
+            TokenOrValue::Token(Token::Percentage { int_value, .. }) => assert_eq!(int_value, None),
+            other => panic!("expected Percentage token, got {other:?}"),
+        }
+        match Folded::Number(2_147_483_520.0).token() {
+            TokenOrValue::Token(Token::Number { int_value, .. }) => {
+                assert_eq!(int_value, Some(2_147_483_520));
+            }
+            other => panic!("expected Number token, got {other:?}"),
+        }
+        match Folded::Number(i32::MIN as f32).token() {
+            TokenOrValue::Token(Token::Number { int_value, .. }) => {
+                assert_eq!(int_value, Some(i32::MIN));
+            }
+            other => panic!("expected Number token, got {other:?}"),
         }
     }
 }

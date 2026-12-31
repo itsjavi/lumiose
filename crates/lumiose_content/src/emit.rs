@@ -240,10 +240,10 @@ impl Emitter {
             &attrs,
         );
         if (name.ns == ns!(svg) || name.ns == ns!(mathml)) && local == "style" {
-            // Native SVG / MathML CSS: raw text, which the `.stsx` scanner keeps verbatim. In a
-            // page an inline SVG's `<style>` is read as markup, not raw text, so `<` and `&`
-            // become CSS escapes (`\3c `, `\26 `), matching `lumiose_svg::emit::style_text`:
-            // `\<` and `\&` are replaced as one escape unit so they do not become `\\3c ` (TASK-499).
+            // Native SVG / MathML `<style>` is parsed as foreign-content markup in HTML, not raw
+            // text, so `<` and `&` become CSS escapes (`\3c `, `\26 `), matching
+            // `lumiose_svg::emit::style_text`: `\<` and `\&` are replaced as one escape unit so
+            // they do not become `\\3c ` (TASK-499).
             let mut css = String::new();
             node.text_content(&mut css);
             let css = escape_foreign_style(&css);
