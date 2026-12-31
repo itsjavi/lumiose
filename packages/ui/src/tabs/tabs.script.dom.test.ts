@@ -156,3 +156,15 @@ it("syncs panel aria-labelledby to a tab's custom id when Panel came before List
   await Promise.resolve();
   expect(document.getElementById("p-a")!.getAttribute("aria-labelledby")).toBe("custom-a");
 });
+
+it("scrolls a scrollable tablist to the selected tab on load (#6526)", async () => {
+  const tabs = mount({ selected: "c" });
+  const list = tabs.querySelector<HTMLElement>("[role=tablist]")!;
+  Object.defineProperty(list, "scrollWidth", { configurable: true, value: 600 });
+  Object.defineProperty(list, "clientWidth", { configurable: true, value: 200 });
+  list.scrollLeft = 0;
+  list.getBoundingClientRect = () => box(0, 0, 200, 40);
+  tab("c").getBoundingClientRect = () => box(420, 0, 100, 40);
+  await Promise.resolve();
+  expect(list.scrollLeft).toBe(320);
+});

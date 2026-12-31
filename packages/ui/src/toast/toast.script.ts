@@ -151,10 +151,14 @@ export class LuToastViewport extends HTMLElement {
     this.#layout();
   }
 
-  /** Focuses the viewport (F6), to come back to the focused element after. */
+  /** Focuses the viewport (F6), or returns focus to the previous element if already inside. */
   focusFromHotkey(): void {
     const active = document.activeElement;
-    if (!this.contains(active)) this.#previous = active instanceof HTMLElement ? active : null;
+    if (this.contains(active)) {
+      if (this.#previous?.isConnected) this.#previous.focus({ preventScroll: true });
+      return;
+    }
+    this.#previous = active instanceof HTMLElement ? active : null;
     this.focus();
   }
 
@@ -243,10 +247,12 @@ export class LuToastViewport extends HTMLElement {
     this.#stop(toast);
     if (this.#focusedToast !== toast) return;
     this.#focusedToast = null;
-    const next = this.toasts.find((each) => !each.hidden && !this.#closing.has(each));
+    const next = this.#focused
+      ? this.toasts.find((each) => !each.hidden && !this.#closing.has(each))
+      : undefined;
     const target = next?.querySelector<HTMLElement>(CONTROLS) ?? this.#previous;
     if (target?.isConnected) target.focus({ preventScroll: true });
-    else if (this.active) this.focus({ preventScroll: true });
+    else if (this.#focused && this.active) this.focus({ preventScroll: true });
     // Removing the focused element fires no `focusout` in every browser.
     const active = document.activeElement;
     this.#focused = this.contains(active) && active!.matches(":focus-visible");
