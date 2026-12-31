@@ -136,9 +136,12 @@ on("click", (event) => {
   const trigger = (event.target as Element).closest?.<HTMLElement>("[popovertarget]");
   const popup = trigger && document.getElementById(trigger.getAttribute("popovertarget")!);
   if (!isPopover(popup) || trigger!.matches("[popovertargetaction=hide]")) return;
-  if (!popup.matches(":popover-open")) popup.popover = "manual";
-  else if (hovered(popup)) {
+  if (!popup.matches(":popover-open")) {
+    popup.popover = "manual";
+    openers.set(popup, trigger!);
+  } else if (hovered(popup)) {
     event.preventDefault();
+    openers.set(popup, trigger!);
     hover!.forget(popup);
   }
 });
@@ -198,10 +201,12 @@ on("beforetoggle", (event) => {
       }),
     );
   }
-  const active = document.activeElement;
-  const pressed = press && (press.target as Element).closest?.<HTMLElement>("[popovertarget]");
-  const opener = active instanceof HTMLElement && active !== document.body ? active : pressed;
-  if (opener) openers.set(popup, opener);
+  if (!openers.has(popup)) {
+    const active = document.activeElement;
+    const pressed = press && (press.target as Element).closest?.<HTMLElement>("[popovertarget]");
+    const opener = active instanceof HTMLElement && active !== document.body ? active : pressed;
+    if (opener) openers.set(popup, opener);
+  }
   // Placed in the frame it first paints in, once it can be measured (`toggle` may come later).
   if (!anchoring) {
     requestAnimationFrame(() => {
