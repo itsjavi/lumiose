@@ -2,7 +2,7 @@ import { Field, OTPField } from "@lumiose/ui";
 import { Title } from "lumiose";
 
 // Server-rendered, no island: each OTP Field is one native input, which works, validates and
-// submits without JavaScript; `<lu-otp-field>`'s script lays it over the slots and keeps the value
+// submits without JavaScript. The script updates the slots and keeps the value
 // to the allowed characters. The forms submit to this page (GET), so the codes show in the URL.
 // Styled with the default theme.
 export default function OTPFieldPage() {

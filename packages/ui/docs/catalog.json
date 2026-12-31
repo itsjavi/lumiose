@@ -442,7 +442,7 @@
       "name": "Autocomplete",
       "aliases": ["autocomplete"],
       "topic": "ui/autocomplete",
-      "summary": "A text input with suggestions, for text that may be anything (a search, a tag, an address): the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Autocomplete. Unlike a Combobox, the text is the value: the input has the name and submits what is typed, and choosing a suggestion only fills it in. It runs on the Combobox's element (`<lu-combobox free>`, 9.34 kB) and parts, on server-rendered pages and in islands; `bind:value` keeps a signal in sync. Filtering, inline completion, groups, an empty state and a status.",
+      "summary": "A text input with suggestions, for text that may be anything (a search, a tag, an address): the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Autocomplete. Unlike a Combobox, the text is the value: the input has the name and submits what is typed, and choosing a suggestion only fills it in. It runs on the Combobox's element (`<lu-combobox free>`, 9.46 kB) and parts, on server-rendered pages and in islands; `bind:value` keeps a signal in sync. Filtering, inline completion, groups, an empty state and a status.",
       "imports": [
         "import { Autocomplete } from \"@lumiose/ui\"; // or \"@lumiose/ui/autocomplete\"",
         "import \"@lumiose/ui/autocomplete.css\"; // Combobox's CSS: places the popup, hides filtered options",
@@ -729,7 +729,7 @@
       "indexSummary": "Free text with suggestions.",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Text submits without suggestions",
+        "withoutJavaScript": "Submits typed text without suggestions",
         "withoutIsland": "Yes, except virtual views",
         "bindings": ["value", "open"]
       }
@@ -1547,7 +1547,7 @@
       "name": "Combobox",
       "aliases": ["combobox"],
       "topic": "ui/combobox",
-      "summary": "A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. A 9.34 kB script runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.",
+      "summary": "A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. A 9.46 kB script runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.",
       "imports": [
         "import { Combobox } from \"@lumiose/ui\"; // or \"@lumiose/ui/combobox\"",
         "import \"@lumiose/ui/combobox.css\"; // places the popup and keeps filtered options hidden",
@@ -1581,7 +1581,7 @@
         },
         {
           "name": "Combobox.Chips",
-          "renders": "`<div role=\"list\">` of the selected values, with `multiple`; the script renders a `<span role=\"listitem\">` for each, with a remove `<button>`.",
+          "renders": "`<div role=\"list\">` of the selected values, with `multiple`; each has a `<span role=\"listitem\">` with a remove `<button>`.",
           "elementProps": "HTMLDivElement"
         },
         {
@@ -1840,7 +1840,7 @@
       "indexSummary": "A searchable picker.",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "No popup or submitted value",
+        "withoutJavaScript": "Shows and submits the selection, no popup",
         "withoutIsland": "Yes, except virtual views",
         "bindings": ["value", "open"]
       }
@@ -5272,7 +5272,7 @@
       "name": "OTPField",
       "aliases": ["OTP Field", "otp-field"],
       "topic": "ui/otp-field",
-      "summary": "A one-time code input, after Base UI's OTPField: one native `<input>` shown as one slot per character. SMS autofill (`autocomplete=\"one-time-code\"`), paste, Backspace, the arrow keys, `maxlength`, `pattern`, `required` and the form's value are the platform's, without JavaScript too, and assistive technology meets one labelled text field. A 1.55 kB script lays the input over the slots, keeps the code to the allowed characters, and reports completion. `bind:value` keeps a signal in sync.",
+      "summary": "A one-time code input, after Base UI's OTPField: one native `<input>` shown as one slot per character. SMS autofill (`autocomplete=\"one-time-code\"`), paste, Backspace, the arrow keys, `maxlength`, `pattern`, `required` and the form's value are the platform's, without JavaScript too, and assistive technology meets one labelled text field. A 1.55 kB script updates the slots, keeps the code to the allowed characters, and reports completion. `bind:value` keeps a signal in sync.",
       "imports": [
         "import { OTPField } from \"@lumiose/ui\"; // or \"@lumiose/ui/otp-field\"",
         "import \"@lumiose/ui/otp-field.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -5474,13 +5474,12 @@
         "[data-orientation]",
         "[data-complete]",
         "[data-focused]",
-        ":has(input:disabled)",
-        ":defined"
+        ":has(input:disabled)"
       ],
       "indexSummary": "A one-time code input.",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Type, paste, autofill and submit",
+        "withoutJavaScript": "Slots, native editing, autofill and submission",
         "withoutIsland": "Yes",
         "bindings": ["value"]
       }

@@ -1,6 +1,6 @@
 # OTP Field
 
-> A one-time code input, after Base UI's OTPField: one native `<input>` shown as one slot per character. SMS autofill (`autocomplete="one-time-code"`), paste, Backspace, the arrow keys, `maxlength`, `pattern`, `required` and the form's value are the platform's, without JavaScript too, and assistive technology meets one labelled text field. A 1.55 kB script lays the input over the slots, keeps the code to the allowed characters, and reports completion. `bind:value` keeps a signal in sync.
+> A one-time code input, after Base UI's OTPField: one native `<input>` shown as one slot per character. SMS autofill (`autocomplete="one-time-code"`), paste, Backspace, the arrow keys, `maxlength`, `pattern`, `required` and the form's value are the platform's, without JavaScript too, and assistive technology meets one labelled text field. A 1.55 kB script updates the slots, keeps the code to the allowed characters, and reports completion. `bind:value` keeps a signal in sync.
 
 ```ts
 import { OTPField } from "@lumiose/ui"; // or "@lumiose/ui/otp-field"
@@ -64,8 +64,8 @@ Field generates.
 **One input, not one per character.** Base UI renders an input per slot. Here one input holds the
 code: autofill of an SMS code works natively (it fills one field), a paste or Backspace needs no
 script, the browser validates the whole code (`pattern`, `minlength`) and submits it, and a screen
-reader meets one field named once instead of six. The slots are a picture of that input, drawn by
-the script; the input lies over them, transparent, so a press on a slot moves the caret there.
+reader meets one field named once instead of six. The server fills the slots with the initial code.
+The script keeps them in sync and moves the caret to the slot you press.
 
 **Differences from Base UI's OTPField.** `Slot` replaces the per-character `Input`s; the
 `Separator` is visual (`aria-hidden`). `normalizeValue` (`(text) => text.toUpperCase()`, say)
@@ -118,9 +118,8 @@ on narrow screens), the caret's box with an edge twice as thick while the field 
 the separator through `[data-orientation]`, and the root through `[data-complete]`,
 `[data-focused]` and `:has(input:disabled)`.
 
-`@lumiose/ui/otp-field.css` (0.20 kB brotli) lays the input over the slots once the script runs
-(`:defined`), its text, caret and selection transparent, and until then shows the input as a plain
-field and hides the slots.
+`@lumiose/ui/otp-field.css` (0.22 kB brotli) lays the input over the slots. The slots
+set the size of the row even while the native editor covers them.
 
 ## Keyboard and focus
 
@@ -139,11 +138,14 @@ auto-submits.
 
 ## Without JavaScript, and the element's script
 
-The input is a native text field: autofill, typing, paste, `pattern` and `required` validation and
-submission work with no script, and the slots stay hidden. In the default theme, the plain
-input is 36px tall and the slots are 44px tall. The script (1.55 kB
-brotli) shows the slots, cleans the value as it changes (firing `valueinvalid` for refused input),
-fires `valuecomplete`, auto-submits, and follows a form reset.
+The server shows the slots and separators at their final size. Focus reveals the native input
+over the row. Typing, paste, SMS autofill, `pattern` and `required` validation, reset and submission
+work without JavaScript. With `mask`, the input is a password field. The native editor stays
+visible after an edit or autofill so you can still see the current value or its dots.
+
+The script (1.55 kB brotli) shows the code in the slots, including text entered before it ran.
+It cleans the value as it changes, fires `valueinvalid` for refused input and `valuecomplete` for
+a completed code, handles auto-submit and updates the slots on reset.
 
 A numeric code (`validationType="numeric"`, the default) renders `dir="ltr"` on the Root: its
 slots run left to right in a right-to-left page too, as digits read there. Other codes follow the

@@ -326,6 +326,12 @@ What the end-to-end tests check, as of 2026-12-31. They run in the repository, a
 | Not tested: browsers | Shipping Safari on macOS and iOS (Playwright's WebKit is not Safari), mobile browsers, and Windows' contrast themes on a real system.                                                                       | None                                                        |
 | Not tested: AT       | Screen readers. No pass with VoiceOver, NVDA, JAWS or TalkBack is recorded.                                                                                                                                 | None                                                        |
 
+With JavaScript off, the [Combobox](combobox.md) tests check that the visible label and chips
+match the submitted selection, even after typing. [Autocomplete](autocomplete.md) submits the
+typed text. [OTP Field](otp-field.md) exposes one labelled input over the visual slots. The tests
+check focus, masking, native validation and submission, and the hint for SMS autofill. They
+don't test delivery of an SMS on a phone.
+
 ## Known gaps
 
 Open on 2026-12-31, found by reviews that the automated checks missed:
@@ -813,8 +819,9 @@ props, keyboard contract and what works without JavaScript.
 
 ## Component capabilities
 
-Choose [Select](select.md) if a choice must submit without JavaScript. [Combobox](combobox.md)
-can filter a long list on a server page without an island, but it needs its script to submit.
+Choose [Select](select.md) if people need to change a choice without JavaScript.
+[Combobox](combobox.md) shows and submits the initial selection. Its script lets people filter
+a long list and choose a different value without an island.
 
 - **Server HTML** includes the initial markup. Dialogs start closed. Virtual views render only
   the first `initial` items, which defaults to zero.
@@ -832,7 +839,7 @@ can filter a long list on a server page without an island, but it needs its scri
 | [Accordion](accordion.md#without-javascript-and-the-elements-script)           | Yes         | Native panels open and close                            | Yes                               | `value`                                                                |
 | [Alert](alert.md#without-javascript)                                           | Yes         | The full banner and its role                            | Yes                               | —                                                                      |
 | [Angle Slider](angle-slider.md#without-javascript)                             | Yes         | The dial shows its value; type, step and submit degrees | Yes                               | `value`                                                                |
-| [Autocomplete](autocomplete.md#without-javascript-and-the-elements-script)     | Yes         | Text submits without suggestions                        | Yes, except virtual views         | `value`, `open`                                                        |
+| [Autocomplete](autocomplete.md#without-javascript-and-the-elements-script)     | Yes         | Submits typed text without suggestions                  | Yes, except virtual views         | `value`, `open`                                                        |
 | [Avatar](avatar.md#without-javascript-and-the-client-script)                   | Yes         | Image alone if supplied                                 | Yes                               | —                                                                      |
 | [Breadcrumb](breadcrumb.md#without-javascript)                                 | Yes         | Links and current page                                  | Yes                               | —                                                                      |
 | [Button](button.md#without-javascript-and-the-client-script)                   | Yes         | Submit and reset. Focusable disabled buttons can act    | Yes                               | —                                                                      |
@@ -841,7 +848,7 @@ can filter a long list on a server page without an island, but it needs its scri
 | [Clipboard](clipboard.md#without-javascript)                                   | Yes         | Copy text manually from Input                           | Copy in a secure context          | `value`                                                                |
 | [Collapsible](collapsible.md#without-javascript-and-the-client-script)         | Yes         | Native panel opens and closes                           | Yes                               | `open`                                                                 |
 | [Color Field](color-field.md#without-javascript)                               | Yes         | Pick, submit and reset a color                          | Yes                               | `value`                                                                |
-| [Combobox](combobox.md#without-javascript-and-the-elements-script)             | Yes         | No popup or submitted value                             | Yes, except virtual views         | `value`, `open`                                                        |
+| [Combobox](combobox.md#without-javascript-and-the-elements-script)             | Yes         | Shows and submits the selection, no popup               | Yes, except virtual views         | `value`, `open`                                                        |
 | [Command](command.md#without-javascript)                                       | Yes         | Popup and links only                                    | Filtering and links               | `value`, `open`                                                        |
 | [Context Menu](context-menu.md#without-javascript-and-the-client-script)       | Yes         | Browser menu only                                       | Navigation and selection          | `open`, `CheckboxItem.checked`, `RadioGroup.value`, `SubmenuRoot.open` |
 | [Date Field](date-field.md#without-javascript)                                 | Yes         | Native picker and submission                            | Yes                               | `Input.value`                                                          |
@@ -861,7 +868,7 @@ can filter a long list on a server page without an island, but it needs its scri
 | [Meter](meter.md#without-javascript)                                           | Yes         | Full reading and label                                  | Yes                               | —                                                                      |
 | [Navigation Menu](navigation-menu.md#without-javascript-and-the-client-script) | Yes         | Links and click-to-open panels                          | Yes                               | `value`                                                                |
 | [Number Field](number-field.md#without-javascript-and-the-elements-script)     | Yes         | Native number. Formatted input submits typed text       | Yes                               | `value`                                                                |
-| [OTP Field](otp-field.md#without-javascript-and-the-elements-script)           | Yes         | Type, paste, autofill and submit                        | Yes                               | `value`                                                                |
+| [OTP Field](otp-field.md#without-javascript-and-the-elements-script)           | Yes         | Slots, native editing, autofill and submission          | Yes                               | `value`                                                                |
 | [Pagination](pagination.md#without-javascript)                                 | Yes         | Links work. Buttons need an island                      | Links only                        | —                                                                      |
 | [Password Field](password-field.md#without-javascript)                         | Yes         | Masked input submits. No reveal                         | Yes                               | `visible`, `Input.value`                                               |
 | [Popover](popover.md#without-javascript-and-the-client-script)                 | Yes         | Click to open and dismiss. No hover                     | Yes                               | `open`                                                                 |
@@ -2869,7 +2876,7 @@ frameworks: [How it works](how-it-works.md#lu-angle-slider).
 
 # Autocomplete
 
-> A text input with suggestions, for text that may be anything (a search, a tag, an address): the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Autocomplete. Unlike a [Combobox](combobox.md), the text is the value: the input has the name and submits what is typed, and choosing a suggestion only fills it in. It runs on the Combobox's element (`<lu-combobox free>`, 9.34 kB) and parts, on server-rendered pages and in islands; `bind:value` keeps a signal in sync. Filtering, inline completion, groups, an empty state and a status.
+> A text input with suggestions, for text that may be anything (a search, a tag, an address): the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Autocomplete. Unlike a [Combobox](combobox.md), the text is the value: the input has the name and submits what is typed, and choosing a suggestion only fills it in. It runs on the Combobox's element (`<lu-combobox free>`, 9.46 kB) and parts, on server-rendered pages and in islands; `bind:value` keeps a signal in sync. Filtering, inline completion, groups, an empty state and a status.
 
 ```ts
 import { Autocomplete } from "@lumiose/ui"; // or "@lumiose/ui/autocomplete"
@@ -3015,8 +3022,8 @@ in the input while `aria-activedescendant` tracks the highlighted suggestion or 
 
 ## Without JavaScript, and the element's script
 
-The input is a native text field with the name: typing, `required`, submission and reset work with
-no script; the suggestions need it. The script (9.34 kB brotli, shared with Combobox)
+The named input submits the text you type, even if it matches no suggestion. Typing, `required`
+and reset work without JavaScript. Only the suggestions need it. The script (9.46 kB brotli, shared with Combobox)
 filters and opens them, moves the highlight, fills in a choice (firing `input` and `change` on the
 input) and runs inline completion.
 
@@ -4434,7 +4441,7 @@ frameworks: [How it works](how-it-works.md#lu-color-field).
 
 # Combobox
 
-> A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. A 9.34 kB script runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.
+> A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. A 9.46 kB script runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.
 
 ```ts
 import { Combobox } from "@lumiose/ui"; // or "@lumiose/ui/combobox"
@@ -4472,7 +4479,7 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `Input`      | `<input type="text" role="combobox" aria-autocomplete="list" aria-expanded="…" aria-controls="…" autocomplete="off">`, the anchor of the popup.                |
 | `Trigger`    | `<button type="button" tabindex="-1" command="--toggle" commandfor="…">`, which opens and closes the popup.                                                    |
 | `Clear`      | `<button type="button" tabindex="-1" command="--clear" commandfor="…">`, hidden while there is nothing to clear.                                               |
-| `Chips`      | `<div role="list">` of the selected values, with `multiple`; the script renders a `<span role="listitem">` for each, with a remove `<button>`.                 |
+| `Chips`      | `<div role="list">` of the selected values, with `multiple`; each has a `<span role="listitem">` with a remove `<button>`.                                     |
 | `Popup`      | `<div popover="manual" data-side="…" data-align="…">` around the `List`, for an empty state or a status beside it. Optional.                                   |
 | `List`       | `<div role="listbox">` or `<div role="grid">` with `VirtualGrid`. The popover itself (`popover="manual"`, `data-side`, `data-align`) when there is no `Popup`. |
 | `Item`       | `<div role="option" data-value="…" aria-selected="…">` with `role="gridcell"` in a grid.                                                                       |
@@ -4488,22 +4495,22 @@ parts go next to it in a `Popup`, never inside the listbox.
 
 ### Combobox.Root
 
-| Prop                | Type                                     | Default      |                                                                                                                                       |
-| ------------------- | ---------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`             | `string`, `string[]` with `multiple`     |              | Selects the option with this value (these values) when it changes. `""` or `[]` selects nothing.                                      |
-| `defaultValue`      | `string`, `string[]` with `multiple`     |              | The selection at first, when `value` is left out.                                                                                     |
-| `onValueChange`     | `(value) => void`                        |              | Called after the user chooses, removes or clears a value, with the new value. Typing never calls it.                                  |
-| `bind:value`        | `Signal<string>`, `Signal<string[]>`     |              | Stands in for `value` and `onValueChange`.                                                                                            |
-| `open`              | `boolean`                                |              | Opens or closes the popup when it changes, in the browser. Server HTML always starts closed.                                          |
-| `onOpenChange`      | `(open: boolean) => void`                |              | Called after the popup opens or closes, whatever did it.                                                                              |
-| `bind:open`         | `Signal<boolean>`                        |              | Stands in for `open` and `onOpenChange`.                                                                                              |
-| `multiple`          | `boolean`                                | `false`      | Several values: choosing an option toggles it and the popup stays open. `value` is then an array.                                     |
-| `name`              | `string`                                 |              | The name the value is submitted under (a single combobox submits `name=""` when empty; with `multiple`, each value is its own entry). |
-| `required`          | `boolean`                                | `false`      | The form needs a value: the browser reports an empty combobox at its input on submit, and the input has `aria-required`.              |
-| `disabled`          | `boolean`                                | `false`      | The input and the buttons are disabled. A disabled `<fieldset>` around it does the same.                                              |
-| `filter`            | `"contains" \| "startsWith" \| "none"`   | `"contains"` | How typing filters the options by their label, ignoring case and accents. `"none"` leaves filtering to you (async options).           |
-| `limit`             | `number`                                 |              | Shows at most this many matching options; a narrower query shows the rest.                                                            |
-| `itemToStringLabel` | `(value: string) => string \| undefined` |              | Resolves a selected value's label when its option is not mounted (e.g. inside a `VirtualList` or `VirtualGrid`).                      |
+| Prop                | Type                                     | Default      |                                                                                                                                                     |
+| ------------------- | ---------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`             | `string`, `string[]` with `multiple`     |              | Selects the option with this value (these values) when it changes. `""` or `[]` selects nothing.                                                    |
+| `defaultValue`      | `string`, `string[]` with `multiple`     |              | The selection at first, when `value` is left out.                                                                                                   |
+| `onValueChange`     | `(value) => void`                        |              | Called after the user chooses, removes or clears a value, with the new value. Typing never calls it.                                                |
+| `bind:value`        | `Signal<string>`, `Signal<string[]>`     |              | Stands in for `value` and `onValueChange`.                                                                                                          |
+| `open`              | `boolean`                                |              | Opens or closes the popup when it changes, in the browser. Server HTML always starts closed.                                                        |
+| `onOpenChange`      | `(open: boolean) => void`                |              | Called after the popup opens or closes, whatever did it.                                                                                            |
+| `bind:open`         | `Signal<boolean>`                        |              | Stands in for `open` and `onOpenChange`.                                                                                                            |
+| `multiple`          | `boolean`                                | `false`      | Several values: choosing an option toggles it and the popup stays open. `value` is then an array.                                                   |
+| `name`              | `string`                                 |              | The name the value is submitted under (with the script, an empty single selection submits `name=""`; with `multiple`, each value is its own entry). |
+| `required`          | `boolean`                                | `false`      | The form needs a value: the browser reports an empty combobox at its input on submit, and the input has `aria-required`.                            |
+| `disabled`          | `boolean`                                | `false`      | The input and the buttons are disabled. A disabled `<fieldset>` around it does the same.                                                            |
+| `filter`            | `"contains" \| "startsWith" \| "none"`   | `"contains"` | How typing filters the options by their label, ignoring case and accents. `"none"` leaves filtering to you (async options).                         |
+| `limit`             | `number`                                 |              | Shows at most this many matching options; a narrower query shows the rest.                                                                          |
+| `itemToStringLabel` | `(value: string) => string \| undefined` |              | Resolves a selected value's label when its option is not mounted (e.g. inside a `VirtualList` or `VirtualGrid`).                                    |
 
 Without `value`, `onValueChange` or `bind:value` the combobox keeps its own state. `Root` passes
 `class`, `style` and other element props to `<lu-combobox>`.
@@ -4561,9 +4568,8 @@ commands and the anchor stay the parts' own, since they connect the parts.
 `Icon`, `ItemIndicator`, `Row`, `Collection` or `Separator`: the top layer and anchor positioning
 replace the first ones, and the theme draws the selected mark from `[aria-selected="true"]`. The
 options are markup, not an `items` array, and filtering compares their labels; `filter="none"`
-hands it to you, as Base UI's `filter={null}`, and `limit` caps visible matches. The chips are
-rendered by the script from the selected options' labels rather than by your components, so a
-server-rendered page needs no island for them. `Label` is a part of its own (Base UI uses
+hands it to you, as Base UI's `filter={null}`, and `limit` caps visible matches. The server
+renders chips from the selected options' labels. The script updates them without an island. `Label` is a part of its own (Base UI uses
 `Field.Label`). Arrow keys skip disabled options, as in Zag. No `autoHighlight` (see
 [Autocomplete](autocomplete.md) for free-text `autoHighlight` and `inline`), controlled
 `inputValue`, `actionsRef`, or `render` props. Use `label` on `Item` for mounted options and
@@ -4865,25 +4871,23 @@ the highlighted option or grid cell.
 
 ## Without JavaScript, and the element's script
 
-The combobox needs its script: there is no native element that filters a styled list (`<datalist>`
-cannot be styled or grouped, and customizable select cannot filter). Without JavaScript the server
-HTML shows a labelled text field and nothing opens, and the form gets no value. For a choice that
-must work without JavaScript, use [Select](select.md).
+The server shows the selected label in the input. With `multiple`, each selection appears as a
+chip above the input. The trigger, clear button and chip remove buttons keep their places while
+hidden. The label comes from the matching `Item`'s `label` or text, or from `itemToStringLabel`
+when the item isn't rendered.
 
-In the server HTML the input is empty even with a selected value: the input renders before the
-options, so the server does not know the selected option's label when it writes the input. The
-script puts the label in as it upgrades the element. With `multiple`, selected chips appear
-above the input and can move it down. The trigger and clear button keep their places while hidden.
+The form submits each selected value once through a hidden input with the field's name. Typing
+leaves the selection unchanged. Opening the list, filtering, changing the selection and enforcing
+`required` need the script. Use [Select](select.md) if people need to change a choice without
+JavaScript.
 
-A page that renders a `Combobox` loads the script once, with the dismissal and placement modules
-it shares with Menu and Popover: 9.34 kB (brotli) without the Lumiose runtime, and an island loads
-the same modules. It upgrades every combobox on
-the page in place: it reads the selection the server rendered (`aria-selected="true"`), puts its
-label in the input (text typed before it ran is kept, as a search), renders the chips, and from
-then on owns the value, the filtering, the popup,
-the keyboard and the form value. Its popup is a manual popover, dismissed by the model Menu and
-Popover share: an outside press with the main button, a close request (Escape, the Android back
-gesture), Tab, or focus moving elsewhere.
+The script removes the hidden inputs, takes over form submission and keeps any text typed before
+it ran as the filter. It also handles the keyboard and opens the list as a manual popover. As in
+Menu and Popover, an outside press with the main button, a close request (Escape or the Android
+back gesture), Tab or moving focus elsewhere dismisses it.
+
+A page loads the script once, including the dismissal and placement modules it shares with Menu
+and Popover (9.46 kB brotli without the Lumiose runtime). An island loads the same modules.
 
 Scripts and other frameworks can drive the combobox's element too: its properties, form
 behaviour, events and invoker commands (`--toggle`, `--clear`) are in
@@ -9185,7 +9189,7 @@ Scrubbing uses pointer capture, without pointer lock.
 
 # OTP Field
 
-> A one-time code input, after Base UI's OTPField: one native `<input>` shown as one slot per character. SMS autofill (`autocomplete="one-time-code"`), paste, Backspace, the arrow keys, `maxlength`, `pattern`, `required` and the form's value are the platform's, without JavaScript too, and assistive technology meets one labelled text field. A 1.55 kB script lays the input over the slots, keeps the code to the allowed characters, and reports completion. `bind:value` keeps a signal in sync.
+> A one-time code input, after Base UI's OTPField: one native `<input>` shown as one slot per character. SMS autofill (`autocomplete="one-time-code"`), paste, Backspace, the arrow keys, `maxlength`, `pattern`, `required` and the form's value are the platform's, without JavaScript too, and assistive technology meets one labelled text field. A 1.55 kB script updates the slots, keeps the code to the allowed characters, and reports completion. `bind:value` keeps a signal in sync.
 
 ```ts
 import { OTPField } from "@lumiose/ui"; // or "@lumiose/ui/otp-field"
@@ -9249,8 +9253,8 @@ Field generates.
 **One input, not one per character.** Base UI renders an input per slot. Here one input holds the
 code: autofill of an SMS code works natively (it fills one field), a paste or Backspace needs no
 script, the browser validates the whole code (`pattern`, `minlength`) and submits it, and a screen
-reader meets one field named once instead of six. The slots are a picture of that input, drawn by
-the script; the input lies over them, transparent, so a press on a slot moves the caret there.
+reader meets one field named once instead of six. The server fills the slots with the initial code.
+The script keeps them in sync and moves the caret to the slot you press.
 
 **Differences from Base UI's OTPField.** `Slot` replaces the per-character `Input`s; the
 `Separator` is visual (`aria-hidden`). `normalizeValue` (`(text) => text.toUpperCase()`, say)
@@ -9303,9 +9307,8 @@ on narrow screens), the caret's box with an edge twice as thick while the field 
 the separator through `[data-orientation]`, and the root through `[data-complete]`,
 `[data-focused]` and `:has(input:disabled)`.
 
-`@lumiose/ui/otp-field.css` (0.20 kB brotli) lays the input over the slots once the script runs
-(`:defined`), its text, caret and selection transparent, and until then shows the input as a plain
-field and hides the slots.
+`@lumiose/ui/otp-field.css` (0.22 kB brotli) lays the input over the slots. The slots
+set the size of the row even while the native editor covers them.
 
 ## Keyboard and focus
 
@@ -9324,11 +9327,14 @@ auto-submits.
 
 ## Without JavaScript, and the element's script
 
-The input is a native text field: autofill, typing, paste, `pattern` and `required` validation and
-submission work with no script, and the slots stay hidden. In the default theme, the plain
-input is 36px tall and the slots are 44px tall. The script (1.55 kB
-brotli) shows the slots, cleans the value as it changes (firing `valueinvalid` for refused input),
-fires `valuecomplete`, auto-submits, and follows a form reset.
+The server shows the slots and separators at their final size. Focus reveals the native input
+over the row. Typing, paste, SMS autofill, `pattern` and `required` validation, reset and submission
+work without JavaScript. With `mask`, the input is a password field. The native editor stays
+visible after an edit or autofill so you can still see the current value or its dots.
+
+The script (1.55 kB brotli) shows the code in the slots, including text entered before it ran.
+It cleans the value as it changes, fires `valueinvalid` for refused input and `valuecomplete` for
+a completed code, handles auto-submit and updates the slots on reset.
 
 A numeric code (`validationType="numeric"`, the default) renders `dir="ltr"` on the Root: its
 slots run left to right in a right-to-left page too, as digits read there. Other codes follow the

@@ -3,7 +3,7 @@
 // characters. The input is the field: SMS autofill (`autocomplete="one-time-code"`), paste,
 // Backspace, the arrow keys, `maxlength`, `pattern`, `required` and the form's value are the
 // platform's, and assistive technology meets one text field, not one per character. Without
-// JavaScript the input shows as a plain text field and the slots stay hidden (otp-field.css).
+// JavaScript, focus reveals the native input over the slot row (otp-field.css).
 //
 // The element:
 //

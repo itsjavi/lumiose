@@ -22,6 +22,7 @@ describe("Autocomplete on the server", () => {
       </Autocomplete.Root>
     ));
     const root = attrs(html, "lu-combobox");
+    expect(html).not.toContain("data-selection");
     expect(root).toEqual({ id: root.id, free: "", "open-on-input-click": "" });
     expect(attrs(html, "input")).toEqual({
       autocomplete: "off",

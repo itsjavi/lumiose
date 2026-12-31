@@ -6,10 +6,10 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-31T13:30:40Z'
-updated_date: '2026-12-31T19:14:07Z'
+updated_date: '2026-12-31T19:29:37Z'
 field_updated_at:
   status: '2026-12-31T13:35:28.313Z'
-  content: '2026-12-31T19:14:07.485Z'
+  content: '2026-12-31T19:29:37.100Z'
 labels:
   - ui
   - a11y
@@ -127,6 +127,14 @@ Chromium at 1280 × 720, light and dark. Measurements are CSS pixels, server →
 - Keep this task In Progress pending decisions. The questions above are proposals only.
 
 Integrated on main: the parity check (examples/ui-e2e/e2e/no-js-parity.e2e.ts; 1 px geometry, 40 RGB levels within a 1 px neighbourhood, at most 0.1% or 4 differing pixels, layout-shift threshold 0.001; light and dark; dev and build), fixes for AngleSlider (dial drawn on the server, the number input as its readout and editor), ColorField, DateField, Steps, Marquee, Editable, NumberField and disabled checkbox/radio styling, DESIGN.md's rule, and the audit table with eight open questions. During integration the docs kept TASK-664's "the script" wording, and AngleSlider's capability entry follows the server-drawn dial. Checked after rebase: parity and AngleSlider e2e (127 passed), 1,316 UI tests, 217 site and CLI tests, typecheck, theme and docs checks. AC #1 stays open: five routes still exceed the shift threshold, listed as accepted differences pending the questions.
+
+Q1 items 1 and 2 verified on the working branch. TASK-685 covers the Combobox selection and form handoff. OTP Field keeps one labelled native editor over a server-sized row of slots and separators. Focus, editing and autofill reveal the editor without JavaScript, including password masking. The island adopts a code entered before upgrade without firing completion. The row stays in place when the slots fill.
+
+Removed both parity exceptions. All 228 Chromium parity cases passed across dev and production. Zero layout-shift entries in light and dark on /combobox, /otp-field and /otp-field/island. Across the 436 parity, Combobox, Autocomplete, OTP Field and Form cases, 428 passed initially and four dev-only script-count checks skipped. Four failures in history restoration and the inline OTP baseline passed after fixes in a focused 22-case run. A further 26 affected cases passed after checking async labels. UI package 1,321 passed, CLI UI docs and web demo checks 15 passed. Both type checks, docs:check, theme:check, formatting and lint passed. Verified native validation, typing, submission, one-time-code hints and masking in Chromium. No real SMS delivery, screen reader, Firefox or WebKit run. AC 1 remains open for other components.
+
+OTP Field at 390px [light without JS](../assets/task-695-otp-row-no-js-light.png) · [light upgraded](../assets/task-695-otp-row-js-light.png) · [dark without JS](../assets/task-695-otp-row-no-js-dark.png) · [dark upgraded](../assets/task-695-otp-row-js-dark.png) · [native editor and masked code](../assets/task-695-otp-row-edit.png). Combobox screenshots are on TASK-685.
+
+Combobox (TASK-685) and OTP Field are on main: Combobox renders its selection and hidden values on the server; OTP Field renders its slot row and separators, and without JavaScript focus reveals the native editor (validation, autofill hints, masking; hydration keeps an entered code). Both parity exceptions removed; /combobox, /otp-field and /otp-field/island record 0 layout shift in dev and build.
 <!-- SECTION:NOTES:END -->
 
 ## Questions & answers

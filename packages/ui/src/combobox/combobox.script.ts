@@ -162,7 +162,7 @@ export class ComboboxElement extends HTMLElement {
           if (resolved !== undefined) this.#labels.set(value, resolved);
         }
       }
-      if (!this.open) this.#showLabel();
+      if (!this.open && this.input?.value === this.input?.defaultValue) this.#showLabel();
       this.#renderChips();
     }
   }
@@ -298,21 +298,19 @@ export class ComboboxElement extends HTMLElement {
     this.#observer ??= new MutationObserver((records) => this.#onMutation(records));
     this.#observer.observe(this, { childList: true, subtree: true });
     if (this.#defaults) return;
-    // The server's selection, once the element's content is parsed: the options rendered selected.
+    // Wait for the parser to finish adding the server's fallback controls.
     const settle = () => {
       if (this.#defaults) return;
       // Text typed before the script ran is the user's: kept, not the selection's label (M24).
       const input = this.input;
       const typed = input && input.value !== input.defaultValue ? input.value : undefined;
       if (this.#free) this.#typed = this.input?.value ?? "";
-      this.#set(this.#serverDefaults(), false);
-      if (typed !== undefined && input && !this.#free) {
-        input.value = typed;
-        this.#filter(typed);
-        this.#showClear();
-      }
+      this.#set(this.#serverDefaults(), false, typed === undefined);
+      if (typed !== undefined && !this.#free) this.#filter(typed);
     };
-    if (document.readyState === "loading") {
+    // A server fallback follows all the parts, so we can take over submission immediately.
+    if (this.querySelector(":scope > input[data-selection]")) settle();
+    else if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", settle, { once: true });
     } else queueMicrotask(settle);
   }
@@ -353,11 +351,22 @@ export class ComboboxElement extends HTMLElement {
   }
 
   /**
-   * The server's selection, from the options it rendered selected: the reset default. Read once,
+   * The server's selection in submission order, or the selected options on a client mount. Read once,
    * before a restored state changes the options (TASK-460).
    */
   #serverDefaults(): string[] {
     if (!this.#defaults) {
+      const fallback = [
+        ...this.querySelectorAll<HTMLInputElement>(":scope > input[data-selection]"),
+      ];
+      if (fallback.length) {
+        this.#defaults = fallback.map((input) => {
+          input.remove();
+          if (input.dataset.label !== undefined) this.#labels.set(input.value, input.dataset.label);
+          return input.value;
+        });
+        return this.#defaults;
+      }
       const selected = this.#options().filter((o) => o.getAttribute("aria-selected") === "true");
       for (const option of selected) {
         this.#labels.set(option.dataset.value ?? "", optionLabel(option));
@@ -477,7 +486,7 @@ export class ComboboxElement extends HTMLElement {
   // State -------------------------------------------------------------------------------------
 
   /** Selects `values`, reporting a change with `change` when `report` and they differ. */
-  #set(values: string[], report: boolean): void {
+  #set(values: string[], report: boolean, showLabel = true): void {
     const before = this.#values;
     this.#values = [...new Set(values)];
     for (const option of this.#options()) {
@@ -494,9 +503,9 @@ export class ComboboxElement extends HTMLElement {
       }
     }
     for (const key of this.#labels.keys())
-      if (!this.#values.includes(key)) this.#labels.delete(key);
+      if (!this.#values.includes(key) && !this.#defaults?.includes(key)) this.#labels.delete(key);
     this.#sync();
-    if (!this.open) this.#showLabel();
+    if (showLabel && !this.open) this.#showLabel();
     const changed =
       before.length !== this.#values.length || before.some((v, i) => v !== this.#values[i]);
     if (report && changed) {
@@ -570,10 +579,12 @@ export class ComboboxElement extends HTMLElement {
   #renderChips(): void {
     const list = this.#part("chips");
     if (!list) return;
-    const rendered = [...list.children].map((chip) => (chip as HTMLElement).dataset.value);
+    const rendered = [...list.children] as HTMLElement[];
     if (
       rendered.length === this.#values.length &&
-      rendered.every((v, i) => v === this.#values[i])
+      rendered.every(
+        (chip, i) => chip.dataset.value === this.#values[i] && !chip.hasAttribute("aria-label"),
+      )
     ) {
       return;
     }
@@ -998,6 +1009,12 @@ export class ComboboxElement extends HTMLElement {
       !this.#readOnly() &&
       search &&
       document.activeElement === input &&
+      // Hydration replaces comment markers, too. Only arriving results should open the popup.
+      records.some(
+        (record) =>
+          listbox.contains(record.target) &&
+          [...record.addedNodes].some((node) => node instanceof Element),
+      ) &&
       this.#showable()
     ) {
       this.#open();
@@ -1310,4 +1327,11 @@ export class ComboboxElement extends HTMLElement {
   }
 }
 
-if (!customElements.get("lu-combobox")) customElements.define("lu-combobox", ComboboxElement);
+if (!customElements.get("lu-combobox")) {
+  // Chromium identifies a form by its first named inputs when upgrading its controls. Leave
+  // fallback names out of that lookup, just as on the page the user navigated away from.
+  for (const input of document.querySelectorAll("lu-combobox > input[data-selection]")) {
+    input.removeAttribute("name");
+  }
+  customElements.define("lu-combobox", ComboboxElement);
+}

@@ -81,8 +81,9 @@ props, keyboard contract and what works without JavaScript.
 
 ## Component capabilities
 
-Choose [Select](select.md) if a choice must submit without JavaScript. [Combobox](combobox.md)
-can filter a long list on a server page without an island, but it needs its script to submit.
+Choose [Select](select.md) if people need to change a choice without JavaScript.
+[Combobox](combobox.md) shows and submits the initial selection. Its script lets people filter
+a long list and choose a different value without an island.
 
 - **Server HTML** includes the initial markup. Dialogs start closed. Virtual views render only
   the first `initial` items, which defaults to zero.
@@ -100,7 +101,7 @@ can filter a long list on a server page without an island, but it needs its scri
 | [Accordion](accordion.md#without-javascript-and-the-elements-script)           | Yes         | Native panels open and close                            | Yes                               | `value`                                                                |
 | [Alert](alert.md#without-javascript)                                           | Yes         | The full banner and its role                            | Yes                               | —                                                                      |
 | [Angle Slider](angle-slider.md#without-javascript)                             | Yes         | The dial shows its value; type, step and submit degrees | Yes                               | `value`                                                                |
-| [Autocomplete](autocomplete.md#without-javascript-and-the-elements-script)     | Yes         | Text submits without suggestions                        | Yes, except virtual views         | `value`, `open`                                                        |
+| [Autocomplete](autocomplete.md#without-javascript-and-the-elements-script)     | Yes         | Submits typed text without suggestions                  | Yes, except virtual views         | `value`, `open`                                                        |
 | [Avatar](avatar.md#without-javascript-and-the-client-script)                   | Yes         | Image alone if supplied                                 | Yes                               | —                                                                      |
 | [Breadcrumb](breadcrumb.md#without-javascript)                                 | Yes         | Links and current page                                  | Yes                               | —                                                                      |
 | [Button](button.md#without-javascript-and-the-client-script)                   | Yes         | Submit and reset. Focusable disabled buttons can act    | Yes                               | —                                                                      |
@@ -109,7 +110,7 @@ can filter a long list on a server page without an island, but it needs its scri
 | [Clipboard](clipboard.md#without-javascript)                                   | Yes         | Copy text manually from Input                           | Copy in a secure context          | `value`                                                                |
 | [Collapsible](collapsible.md#without-javascript-and-the-client-script)         | Yes         | Native panel opens and closes                           | Yes                               | `open`                                                                 |
 | [Color Field](color-field.md#without-javascript)                               | Yes         | Pick, submit and reset a color                          | Yes                               | `value`                                                                |
-| [Combobox](combobox.md#without-javascript-and-the-elements-script)             | Yes         | No popup or submitted value                             | Yes, except virtual views         | `value`, `open`                                                        |
+| [Combobox](combobox.md#without-javascript-and-the-elements-script)             | Yes         | Shows and submits the selection, no popup               | Yes, except virtual views         | `value`, `open`                                                        |
 | [Command](command.md#without-javascript)                                       | Yes         | Popup and links only                                    | Filtering and links               | `value`, `open`                                                        |
 | [Context Menu](context-menu.md#without-javascript-and-the-client-script)       | Yes         | Browser menu only                                       | Navigation and selection          | `open`, `CheckboxItem.checked`, `RadioGroup.value`, `SubmenuRoot.open` |
 | [Date Field](date-field.md#without-javascript)                                 | Yes         | Native picker and submission                            | Yes                               | `Input.value`                                                          |
@@ -129,7 +130,7 @@ can filter a long list on a server page without an island, but it needs its scri
 | [Meter](meter.md#without-javascript)                                           | Yes         | Full reading and label                                  | Yes                               | —                                                                      |
 | [Navigation Menu](navigation-menu.md#without-javascript-and-the-client-script) | Yes         | Links and click-to-open panels                          | Yes                               | `value`                                                                |
 | [Number Field](number-field.md#without-javascript-and-the-elements-script)     | Yes         | Native number. Formatted input submits typed text       | Yes                               | `value`                                                                |
-| [OTP Field](otp-field.md#without-javascript-and-the-elements-script)           | Yes         | Type, paste, autofill and submit                        | Yes                               | `value`                                                                |
+| [OTP Field](otp-field.md#without-javascript-and-the-elements-script)           | Yes         | Slots, native editing, autofill and submission          | Yes                               | `value`                                                                |
 | [Pagination](pagination.md#without-javascript)                                 | Yes         | Links work. Buttons need an island                      | Links only                        | —                                                                      |
 | [Password Field](password-field.md#without-javascript)                         | Yes         | Masked input submits. No reveal                         | Yes                               | `visible`, `Input.value`                                               |
 | [Popover](popover.md#without-javascript-and-the-client-script)                 | Yes         | Click to open and dismiss. No hover                     | Yes                               | `open`                                                                 |

@@ -58,18 +58,6 @@ const ACCEPTED = [
     reason: "Avatar — a missing image gives way to the fallback.",
   },
   {
-    name: "lu-combobox",
-    paths: [
-      "/combobox",
-      "/combobox/island",
-      "/form/reset",
-      "/localisation/es",
-      "/localisation/zz",
-      "/virtual-pickers",
-    ],
-    reason: "Combobox — selected labels and chips appear on upgrade (TASK-685).",
-  },
-  {
     name: "lu-dialog",
     paths: ["/dialog/initial"],
     reason: "Dialog open on load — the island opens a modal on hydration.",
@@ -78,11 +66,6 @@ const ACCEPTED = [
     name: "lu-file-upload",
     paths: ["/file-upload", "/file-upload/island"],
     reason: "FileUpload — the native file chooser gives way to the dropzone or trigger.",
-  },
-  {
-    name: "lu-otp-field",
-    paths: ["/otp-field", "/otp-field/island", "/form/clobber", "/form/reset"],
-    reason: "OTPField — the plain input becomes a row of slots.",
   },
   {
     name: "lu-pagination",

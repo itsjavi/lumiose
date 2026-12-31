@@ -36,8 +36,13 @@
     padding: 0;
     list-style: none;
   }
-  /* The Trigger and Clear buttons do nothing until the script runs (TASK-438, M24). */
-  lu-combobox:not(:defined) [command] {
+  /* The server can defer a label attribute until later options render. The script replaces
+     the generated text with a text node and names each remove button in the page language. */
+  lu-combobox [role="listitem"][data-value][aria-label]::before {
+    content: attr(aria-label);
+  }
+  lu-combobox:not(:defined) [command],
+  lu-combobox:not(:defined) [role="listitem"] > button {
     visibility: hidden;
   }
 }

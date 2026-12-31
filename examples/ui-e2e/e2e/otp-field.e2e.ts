@@ -1,4 +1,4 @@
-// OTP Field (TASK-376): one native input under visual slots. Without JavaScript a plain text field
+// OTP Field (TASK-376): one native input under visual slots. Without JavaScript a native editor
 // that validates and submits; with its script the slots show the code, letters are refused, a
 // paste fills every slot, Backspace and the arrow keys move between slots, a full field types over
 // the caret's character, a press on a slot moves the caret there, auto-submit, Field's validation,
@@ -41,16 +41,37 @@ async function ready(page: Page) {
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("the input is a plain field that validates its pattern and submits", async ({ page }) => {
+  test("the slot row keeps its size while the native editor validates, masks and submits", async ({
+    page,
+  }) => {
     await page.goto("/otp-field");
     await expect(code(page)).toHaveAttribute("autocomplete", "one-time-code");
-    await expect(root(page, "Verification code").locator("[data-slot]").first()).toBeHidden();
-    await code(page).fill("123");
+    const field = root(page, "Verification code");
+    const slot = field.locator("[data-slot]").first();
+    const separator = field.locator("[data-orientation]");
+    await expect(slot).toBeVisible();
+    await expect(separator).toBeVisible();
+    const before = await field.boundingBox();
+    expect(before?.height).toBe(44);
+    await expect(code(page)).toHaveCSS("opacity", "0");
+    await code(page).click();
+    await expect(code(page)).toHaveCSS("opacity", "1");
+    await expect(slot).toBeHidden();
+    await expect(separator).toBeHidden();
+    expect(await code(page).boundingBox()).toEqual(before);
+    await page.keyboard.type("123");
     await page.getByRole("button", { name: "Verify" }).click();
     await expect(page).toHaveURL(/\/otp-field$/);
     await code(page).fill("123456");
+    const recovery = page.getByLabel("Recovery code");
+    await expect(recovery).toHaveAttribute("type", "password");
+    await expect(recovery).toHaveAttribute("autocomplete", "one-time-code");
+    await recovery.fill("aB23");
+    await expect(recovery).toHaveCSS("opacity", "1");
+    await expect(code(page)).toHaveCSS("opacity", "1");
+    expect(await field.boundingBox()).toEqual(before);
     await page.getByRole("button", { name: "Verify" }).click();
-    await expect(page).toHaveURL(/\/otp-field\?code=123456&recovery=$/);
+    await expect(page).toHaveURL(/\/otp-field\?code=123456&recovery=aB23$/);
   });
 });
 
@@ -189,6 +210,27 @@ test.describe("IME composition (TASK-432)", () => {
 });
 
 test.describe("in an island", () => {
+  test("hydration adopts a code entered before the script ran", async ({ page }) => {
+    const warnings = lumioseWarnings(page);
+    const { promise, resolve } = Promise.withResolvers<void>();
+    await page.route("**/*", async (route) => {
+      if (route.request().resourceType() === "script") await promise;
+      await route.continue();
+    });
+    await page.goto("/otp-field/island", { waitUntil: "commit" });
+    const input = page.getByRole("textbox", { name: "Code", exact: true });
+    const field = root(page, "Code");
+    await expect(field.locator("[data-slot]")).toHaveCount(4);
+    await input.fill("2468");
+    const before = await field.boundingBox();
+    resolve();
+    await expect(page.getByTestId("otp-state")).toContainText("code: 2468, complete: no");
+    await expect(input).toHaveValue("2468");
+    expect(await slots(page, "Code")).toEqual(["2", "4", "6", "8"]);
+    expect(await field.boundingBox()).toEqual(before);
+    expect(warnings).toEqual([]);
+  });
+
   test("bind:value keeps a signal in sync both ways; completion and refused input report", async ({
     page,
   }) => {

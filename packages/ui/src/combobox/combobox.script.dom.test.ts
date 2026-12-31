@@ -55,6 +55,32 @@ function mount(extraInputAttrs = "", multiple = false): ComboboxElement {
   return el;
 }
 
+it("takes the ordered server values once, including a label outside the list, and keeps a search", async () => {
+  const cb = mount("", true);
+  cb.querySelector("[data-part=chips]")!.id = "cb-chips";
+  cb.insertAdjacentHTML(
+    "beforeend",
+    `
+    <input type="hidden" name="fruit" data-selection value="pear" data-label="Pear">
+    <input type="hidden" name="fruit" data-selection value="apple" data-label="Apple">
+    <input type="hidden" name="other" value="keep">
+  `,
+  );
+  cb.input!.value = "Ban";
+  await Promise.resolve();
+  expect(cb.querySelectorAll("input[type=hidden]")).toHaveLength(1);
+  expect(cb.querySelector("input[name=other]")).not.toBeNull();
+  expect(cb.value).toEqual(["pear", "apple"]);
+  expect((formValues.get(cb) as FormData).getAll("fruit")).toEqual(["pear", "apple"]);
+  expect(cb.input!.value).toBe("Ban");
+  expect(cb.querySelector<HTMLElement>("#opt-apple")!.hidden).toBe(true);
+  expect(cb.querySelector<HTMLElement>("#opt-banana")!.hidden).toBe(false);
+  cb.value = ["banana"];
+  cb.formResetCallback();
+  expect(cb.value).toEqual(["pear", "apple"]);
+  expect(cb.querySelector("#cb-chips")!.textContent).toContain("Pear");
+});
+
 it("closes the popup when Enter is pressed with nothing highlighted", async () => {
   const cb = mount();
   await Promise.resolve();

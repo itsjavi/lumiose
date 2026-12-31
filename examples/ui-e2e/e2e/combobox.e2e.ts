@@ -27,8 +27,9 @@ const lumioseWarnings = (page: Page) => {
   return warnings;
 };
 
-/** The City combobox of /combobox, once its script has run (the input shows the label). */
+/** The selected label is already present before upgrade. Wait for the form handoff. */
 async function city(page: Page) {
+  await expect(page.locator("lu-combobox input[data-selection]")).toHaveCount(0);
   const input = page.getByRole("combobox", { name: "City" });
   await expect(input).toHaveValue("Lisbon");
   const list = await listOf(input);
@@ -61,6 +62,15 @@ test.describe("without JavaScript", () => {
     await expect(page.getByRole("listbox")).toHaveCount(0);
     // The selection is in the markup for the script to read.
     await expect(page.locator("[role=option][aria-selected=true]")).toHaveCount(2);
+    await expect(input).toHaveValue("Lisbon");
+    const chip = page.getByRole("listitem", { name: "ui" });
+    await expect(chip).toBeVisible();
+    await expect(chip.locator("button")).toHaveCSS("visibility", "hidden");
+    expect((await chip.locator("button").boundingBox())?.width).toBe(24);
+    await input.fill("Berlin");
+    await page.getByRole("combobox", { name: "Tags" }).fill("docs");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page).toHaveURL(/\/combobox\?city=lis&tags=ui$/);
   });
 });
 
@@ -473,6 +483,30 @@ test.describe("in a dialog (doc-9 section 1)", () => {
 });
 
 test.describe("in an island", () => {
+  test("hydration keeps an early search separate from the bound selection", async ({ page }) => {
+    const warnings = lumioseWarnings(page);
+    const { promise, resolve } = Promise.withResolvers<void>();
+    await page.route("**/*", async (route) => {
+      if (route.request().resourceType() === "script") await promise;
+      await route.continue();
+    });
+    await page.goto("/combobox/island", { waitUntil: "commit" });
+    const input = page.getByRole("combobox", { name: "Fruit" });
+    await expect(input).toHaveValue("Pear");
+    await expect(page.locator("lu-combobox input[data-selection]")).toHaveCount(2);
+    await input.fill("Ban");
+    resolve();
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("lu-combobox input[data-selection]")).toHaveCount(0);
+    await expect(input).toHaveValue("Ban");
+    await input.press("ArrowDown");
+    await expect(page.getByRole("option")).toHaveText(["Banana"]);
+    await expect(page.getByTestId("combobox-state")).toContainText("fruit: pear, open: true");
+    await input.press("Escape");
+    await expect(input).toHaveValue("Pear");
+    expect(warnings).toEqual([]);
+  });
+
   test("bind:value and bind:open keep signals in sync both ways", async ({ page }) => {
     const warnings = lumioseWarnings(page);
     await page.goto("/combobox/island");

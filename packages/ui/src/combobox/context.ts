@@ -12,6 +12,11 @@ export interface ComboboxContextValue {
   inputId: string;
   /** The selected values, as the element last reported them (none in an Autocomplete). */
   selected: () => string[];
+  /** Server-only labels. The input and chips may precede the matching Item. */
+  selection?: {
+    items: Map<string, string>;
+    label: (value: string) => string | undefined;
+  };
   multiple: () => boolean;
   disabled: () => boolean;
   /** The combobox needs a value: its input says so with `aria-required` (TASK-431). */

@@ -43,7 +43,7 @@ export const components: Record<string, Entry> = {
   },
   autocomplete: {
     summary: "Free text with suggestions.",
-    withoutJavaScript: "Text submits without suggestions",
+    withoutJavaScript: "Submits typed text without suggestions",
     evidence: "the suggestions need it",
     withoutIsland: "Yes, except virtual views",
     bindings: ["value", "open"],
@@ -136,8 +136,8 @@ export const components: Record<string, Entry> = {
   },
   combobox: {
     summary: "A searchable picker.",
-    withoutJavaScript: "No popup or submitted value",
-    evidence: "the form gets no value",
+    withoutJavaScript: "Shows and submits the selection, no popup",
+    evidence: "The form submits each selected value once",
     withoutIsland: "Yes, except virtual views",
     bindings: ["value", "open"],
     section: "API",
@@ -349,8 +349,8 @@ export const components: Record<string, Entry> = {
   },
   "otp-field": {
     summary: "A one-time code input.",
-    withoutJavaScript: "Type, paste, autofill and submit",
-    evidence: "the slots stay hidden",
+    withoutJavaScript: "Slots, native editing, autofill and submission",
+    evidence: "Focus reveals the native input",
     withoutIsland: "Yes",
     bindings: ["value"],
     section: "API",

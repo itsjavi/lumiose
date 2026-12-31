@@ -37,6 +37,12 @@ What the end-to-end tests check, as of 2026-12-31. They run in the repository, a
 | Not tested: browsers | Shipping Safari on macOS and iOS (Playwright's WebKit is not Safari), mobile browsers, and Windows' contrast themes on a real system.                                                                       | None                                                        |
 | Not tested: AT       | Screen readers. No pass with VoiceOver, NVDA, JAWS or TalkBack is recorded.                                                                                                                                 | None                                                        |
 
+With JavaScript off, the [Combobox](combobox.md) tests check that the visible label and chips
+match the submitted selection, even after typing. [Autocomplete](autocomplete.md) submits the
+typed text. [OTP Field](otp-field.md) exposes one labelled input over the visual slots. The tests
+check focus, masking, native validation and submission, and the hint for SMS autofill. They
+don't test delivery of an SMS on a phone.
+
 ## Known gaps
 
 Open on 2026-12-31, found by reviews that the automated checks missed:

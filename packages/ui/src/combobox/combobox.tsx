@@ -17,6 +17,8 @@ import {
   useId,
   type Signal,
 } from "lumiose";
+import { later } from "lumiose/internal/server/later.ts";
+import { LATER_START, SSRHtml } from "lumiose/internal/server/node.ts";
 import type {
   ComboboxElement,
   ComboboxFilter,
@@ -165,7 +167,7 @@ export type ComboboxEmptyProps = Without<JSX.IntrinsicElements["div"], "id">;
 export type ComboboxStatusProps = JSX.IntrinsicElements["div"];
 
 /**
- * The `<div role="list">` of selected values, with `multiple`: the script renders a chip for each
+ * The `<div role="list">` of selected values, with `multiple`: a chip for each
  * one, a `<span role="listitem">` with the label and a remove button.
  */
 export type ComboboxChipsProps = Without<JSX.IntrinsicElements["div"], "id" | "children"> & {
@@ -183,6 +185,23 @@ const list = (value: string | readonly string[] | undefined): string[] =>
 
 /** An id fragment for a value: ids may not hold spaces. */
 const fragment = (value: string) => encodeURIComponent(value).replaceAll("%", "_");
+
+// Both the display and the fallback control read the same deferred label, even when its Item
+// comes later or is outside a virtual list's first window. The renderer settles each label once.
+function serverSelection(
+  values: string[],
+  multiple: boolean,
+  resolve: ComboboxRootProps["itemToStringLabel"],
+) {
+  const items = new Map<string, string>();
+  const labels = new Map(
+    values.map((key) => [
+      key,
+      later(() => items.get(key) ?? resolve?.(key) ?? (multiple ? key : undefined)),
+    ]),
+  );
+  return { items, label: (key: string) => labels.get(key) };
+}
 
 function Root<Multiple extends boolean | undefined = false>({
   value,
@@ -211,16 +230,22 @@ function Root<Multiple extends boolean | undefined = false>({
     untrack(() => name ?? field?.name()),
     untrack(() => disabled),
   );
-  const selected = signal<string[]>(
-    untrack(() =>
-      value === undefined && sent?.length ? sent.filter(Boolean) : list(value ?? defaultValue),
-    ),
-  );
+  const initial = untrack(() => {
+    const values =
+      value === undefined && sent?.length ? sent.filter(Boolean) : list(value ?? defaultValue);
+    return multiple ? [...new Set(values)] : values.slice(0, 1);
+  });
+  const selected = signal(initial);
+  const selection =
+    isServer && initial.length
+      ? serverSelection(initial, !!multiple, itemToStringLabel)
+      : undefined;
   const context: ComboboxContextValue = {
     id,
     list: untrack(createPickerList),
     inputId: useInputId(field, undefined, id),
     selected,
+    selection,
     multiple: () => multiple === true,
     disabled: () => disabled === true || field?.disabled() === true,
     required: () => required === true,
@@ -234,8 +259,12 @@ function Root<Multiple extends boolean | undefined = false>({
     const element = host();
     const wanted = value;
     if (!element?.isConnected || wanted === undefined) return;
-    element.value = wanted;
-    selected.set(list(wanted));
+    const values = list(wanted);
+    const current = list(element.value);
+    if (values.length !== current.length || values.some((v, i) => v !== current[i])) {
+      element.value = wanted;
+    }
+    selected.set(values);
   });
   effect(() => {
     const element = host();
@@ -256,6 +285,20 @@ function Root<Multiple extends boolean | undefined = false>({
     },
   );
 
+  // These also carry the reset order and any off-screen selections to the script. It removes
+  // only these inputs before taking over submission through ElementInternals.
+  const fallback = isServer
+    ? initial.map((key) => (
+        <input
+          type="hidden"
+          data-selection=""
+          name={name ?? field?.name()}
+          value={key}
+          data-label={selection?.label(key)}
+          disabled={context.disabled()}
+        />
+      ))
+    : undefined;
   return (
     <ComboboxContext value={context}>
       <lu-combobox
@@ -279,6 +322,7 @@ function Root<Multiple extends boolean | undefined = false>({
         )}
       >
         {isServer ? context.list.content(children) : children}
+        {fallback}
       </lu-combobox>
     </ComboboxContext>
   );
@@ -306,7 +350,12 @@ function Input({ style, ...rest }: ComboboxInputProps) {
   // element is.
   const own = untrack(() => {
     const text = combobox.text;
-    return text ? { name: text.name(), required: text.required(), value: text.initial } : {};
+    if (text) return { name: text.name(), required: text.required(), value: text.initial };
+    const first = combobox.selected()[0];
+    if (isServer && first && !combobox.multiple()) {
+      return { value: combobox.selection?.label(first) };
+    }
+    return {};
   });
   return combobox.list.control(() => (
     <input
@@ -484,11 +533,22 @@ function List(props: ComboboxListProps) {
   );
 }
 
+// Read the rendered option once, including async children and formatting. Lumiose escapes
+// & and < in text. A deferred attribute's placeholder contains a quote and a tag opener,
+// so remove that prefix before skipping tags and island markers.
+function itemText(option: SSRHtml): string {
+  return option.t
+    .replaceAll(LATER_START, "")
+    .replace(/<!--[\s\S]*?-->|<(?:"[^"]*"|'[^']*'|[^"'>])*>/g, "")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&amp;", "&");
+}
+
 function Item({ children, value, label, disabled, ...rest }: ComboboxItemProps) {
   const combobox = useCombobox();
   const virtualItem = useVirtualOptionItem();
   const isGrid = () => virtualItem?.mode === "grid";
-  return (
+  const option = (
     <div
       {...rest}
       // Nothing points at an option before the script highlights it: a caller's `id` names it.
@@ -507,6 +567,15 @@ function Item({ children, value, label, disabled, ...rest }: ComboboxItemProps) 
       {children}
     </div>
   );
+  if (isServer && combobox.selection && combobox.selected().includes(value)) {
+    const { items } = combobox.selection;
+    const record = (node: JSX.Element) => {
+      if (node instanceof SSRHtml) items.set(value, (label ?? itemText(node)).trim());
+      return node;
+    };
+    return option instanceof Promise ? option.then(record) : record(option);
+  }
+  return option;
 }
 
 function Group(props: ComboboxGroupProps) {
@@ -569,7 +638,25 @@ function Status({ children, ...rest }: ComboboxStatusProps) {
 
 function Chips({ removeLabel, ...rest }: ComboboxChipsProps) {
   const combobox = useCombobox();
-  // The script renders the chips: it knows the labels of the selected values.
+  // In an island the script owns the list's contents, including during hydration.
+  if (isServer) {
+    return (
+      <div {...rest} id={`${combobox.id}-chips`} role="list" data-remove-label={removeLabel}>
+        {combobox.selected().map((key) => (
+          <span
+            role="listitem"
+            data-value={key}
+            tabindex={-1}
+            aria-label={combobox.selection?.label(key)}
+          >
+            <button type="button" value={key} tabindex={-1}>
+              ×
+            </button>
+          </span>
+        ))}
+      </div>
+    );
+  }
   return <div {...rest} id={`${combobox.id}-chips`} role="list" data-remove-label={removeLabel} />;
 }
 

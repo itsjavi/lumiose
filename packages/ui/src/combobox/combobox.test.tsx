@@ -81,8 +81,80 @@ describe("Combobox on the server", () => {
     expect(group["aria-labelledby"]).toBe(groupLabel.id);
   });
 
+  it("shows a later Item's label and submits only its value", async () => {
+    const html = await renderToString(() => <City defaultValue="muc" />);
+    expect(attrs(html, "input")).toMatchObject({ value: "Munich", type: "text" });
+    expect(attrs(html, "input")).not.toHaveProperty("name");
+    expect(attrs(html, "input", (a) => a.type === "hidden")).toMatchObject({
+      name: "city",
+      value: "muc",
+    });
+    expect(await renderToString(() => <City />)).not.toContain("data-selection");
+  });
+
+  it("reads formatted text once and escapes it for the input attribute", async () => {
+    let calls = 0;
+    async function Description() {
+      await Promise.resolve();
+      calls++;
+      return <strong title="a > b">{'A & "B" < C'}</strong>;
+    }
+    const html = await renderToString(() => (
+      <Combobox.Root value="a">
+        <div>
+          <Combobox.Input />
+        </div>
+        <Combobox.List>
+          <Combobox.Item value="a">
+            <Description />
+          </Combobox.Item>
+        </Combobox.List>
+      </Combobox.Root>
+    ));
+    expect(calls).toBe(1);
+    expect(attrs(html, "input").value).toBe("A &amp; &quot;B&quot; < C");
+  });
+
+  it("renders chips and disabled Field entries in selection order, including unmounted values", async () => {
+    const resolved: string[] = [];
+    const html = await renderToString(() => (
+      <Field.Root name="tags" disabled>
+        <Combobox.Root
+          multiple
+          defaultValue={["b", "a", "b"]}
+          itemToStringLabel={(key) => {
+            resolved.push(key);
+            return "Blue";
+          }}
+        >
+          <Combobox.Chips />
+          <Combobox.Input />
+          <Combobox.List>
+            <Combobox.Item value="a">Amber</Combobox.Item>
+          </Combobox.List>
+        </Combobox.Root>
+      </Field.Root>
+    ));
+    expect(resolved).toEqual(["b"]);
+    expect(attrs(html, "input")).not.toHaveProperty("value");
+    const chips = [...html.matchAll(/<span[^>]*>/g)].map(([tag]) => attrs(tag, "span"));
+    expect(chips).toMatchObject([
+      { role: "listitem", "aria-label": "Blue" },
+      { role: "listitem", "aria-label": "Amber" },
+    ]);
+    expect(html.match(/<button /g)).toHaveLength(2);
+    const entries = [...html.matchAll(/<input[^>]*data-selection[^>]*>/g)].map(([tag]) =>
+      attrs(tag, "input"),
+    );
+    expect(entries).toMatchObject([
+      { type: "hidden", name: "tags", value: "b", disabled: "" },
+      { type: "hidden", name: "tags", value: "a", disabled: "" },
+    ]);
+  });
+
   it("selects `value` over `defaultValue`", async () => {
     const html = await renderToString(() => <City value="new york" defaultValue="ber" />);
+    expect(attrs(html, "input").value).toBe("New York");
     expect(attrs(html, "div", (a) => a["data-value"] === "new york")["aria-selected"]).toBe("true");
     expect(attrs(html, "div", (a) => a["data-value"] === "ber")["aria-selected"]).toBe("false");
   });

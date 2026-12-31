@@ -117,8 +117,18 @@ test.describe("M24: before the script runs", () => {
     await input.fill("Ber");
     release();
     await page.waitForFunction(() => customElements.get("lu-combobox") !== undefined);
-    await page.waitForTimeout(100);
+    await expect(page.locator("lu-combobox input[data-selection]")).toHaveCount(0);
     await expect(input).toHaveValue("Ber");
+    await input.press("ArrowDown");
+    await expect(page.getByRole("option")).toHaveText(["Berlin"]);
+    const data = await page
+      .locator("form")
+      .evaluate((form) => [...new FormData(form as HTMLFormElement).entries()]);
+    expect(data).toEqual([
+      ["city", "lis"],
+      ["tags", "ui"],
+      ["country", ""],
+    ]);
   });
 });
 

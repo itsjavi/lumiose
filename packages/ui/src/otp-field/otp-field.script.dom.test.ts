@@ -30,6 +30,17 @@ const type = (text: string) => {
   input().dispatchEvent(new Event("input", { bubbles: true }));
 };
 
+it("shows a code already filled in when the script takes over, without reporting completion", async () => {
+  const field = mount('length="4" mask');
+  const complete = vi.fn();
+  field.addEventListener("valuecomplete", complete);
+  input().value = "1234";
+  await settle();
+  expect(field.value).toBe("1234");
+  expect(shown()).toEqual(["•", "•", "•", "•"]);
+  expect(complete).not.toHaveBeenCalled();
+});
+
 it("keeps digits only, drops spaces, and reports other characters", async () => {
   const field = mount();
   await settle();
