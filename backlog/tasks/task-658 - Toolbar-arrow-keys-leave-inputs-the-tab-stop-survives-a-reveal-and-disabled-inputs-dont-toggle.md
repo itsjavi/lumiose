@@ -3,13 +3,13 @@ id: TASK-658
 title: >-
   Toolbar: arrow keys leave inputs, the tab stop survives a reveal, and disabled
   inputs don't toggle
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-30T23:36:07Z'
-updated_date: '2026-12-31T00:52:23Z'
+updated_date: '2026-12-31T00:53:28Z'
 field_updated_at:
-  status: '2026-12-31T00:45:01.637Z'
-  content: '2026-12-31T00:52:23.488Z'
+  status: '2026-12-31T00:53:28.852Z'
+  content: '2026-12-31T00:53:28.852Z'
 labels:
   - ui
   - a11y
@@ -30,6 +30,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T00:52:23Z'
     checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-31T00:53:28Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -61,3 +64,9 @@ The toolbar sets one stop while hidden and rechecks visibility on resize and foc
 
 Verified 17 Toolbar tests, the full UI suite (1163 passed), CLI UI docs and web demo tests (15 passed), package and fixture type checks, lint (unrelated warnings), formatting and docs:check. Chromium Toolbar and ToggleGroup specs on development and production builds passed 60 with 2 dev skips. In the live fixture label clicks and Space left disabled form values alone, enabled Copy toggled, each toolbar had one stop after revealing Drafts and New → Recipient → After → New → Recipient → Send produced no browser errors or hydration warnings. No Firefox, WebKit or screen reader check. [Light](../assets/task-658-light.png) and [dark at 390px](../assets/task-658-dark.png).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+On main: toolbar.script.ts lets Left/Right leave email and number inputs (no readable caret) in both directions; text and search inputs still move the caret until an edge, Shift+arrows select. Tab back into the toolbar returns to the last command, not an editor. A ResizeObserver and tabindex set even while hidden keep exactly one tab stop when a toolbar is revealed inside a panel. Disabled Toolbar.Input checkboxes and radios are natively disabled before the script and, once it runs, stay focusable while click and Space are cancelled, so FormData is unchanged; toolbar.md documents the input types (use focusableWhenDisabled={false} for range, file and color). Checked: 17 focused tests, 1,163 UI tests, 60 Playwright tests (new route /toolbar/inputs), docs:check; screenshots backlog/assets/task-658-light.png and task-658-dark.png. Not checked: Firefox, WebKit, screen readers.
+<!-- SECTION:FINAL_SUMMARY:END -->
