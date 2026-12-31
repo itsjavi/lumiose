@@ -180,6 +180,8 @@ describe("agent files", () => {
     );
     expect(content[UI_SKILL_FILE]).toMatch(/^---\nname: lumiose-ui\ndescription: /);
     for (const topic of [
+      "ui/installation",
+      "capabilities",
       "bind:open",
       "lu.core",
       "lu.theme",

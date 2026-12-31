@@ -13,12 +13,18 @@ export type Align = "start" | "center" | "end";
 export interface PlacementProps {
   /** The trigger's side the popup goes on. It flips to the opposite side when it does not fit. */
   side?: Side;
-  /** How the popup aligns with the trigger along that side. Default `"center"`. */
+  /** How the popup aligns with the trigger along that side. Default `"start"`. */
   align?: Align;
   /** The gap between the trigger and the popup, in CSS pixels. */
   sideOffset?: number;
   /** A shift along the side, away from the aligned edge, in CSS pixels. */
   alignOffset?: number;
+}
+
+/** Popovers, tooltips and preview cards centre their popup on the trigger. */
+export interface CenteredPlacementProps extends PlacementProps {
+  /** How the popup aligns with the trigger along that side. Default `"center"`. */
+  align?: Align;
 }
 
 type Style = string | JSX.CSSProperties | undefined;

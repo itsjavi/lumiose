@@ -471,24 +471,64 @@ const imports = (modules: string[]) => modules.map((m) => `import "${src}${m}";`
 const css = async (modules: string[]) => cell(await bundle(imports(modules), "css"));
 
 const SCRIPTS = [...new Set(COMPONENTS.flatMap((component) => component.scripts))];
-const chunks = await scriptChunks(SCRIPTS);
-
-console.log("@lumiose/ui, min / gzip / brotli in kB (the lumiose runtime is not included)\n");
-console.log("| Component | Client script (server pages) | Component JS (islands) | CSS |");
-console.log("| --- | --- | --- | --- |");
-for (const component of COMPONENTS) {
+const componentSource = (component: Component) => {
   const exported = component.exports ? `{ ${component.exports.join(", ")} }` : "*";
-  const componentJs = component.module
-    ? cell(await bundle(`export ${exported} from "${src}${component.module}";`, "js"))
-    : "";
-  const componentCss = component.css ? await css([component.css]) : component.module ? "none" : "";
+  return `export ${exported} from "${src}${component.module}";`;
+};
+
+/** The same Brotli cells as the report, building only the CSS and island rows quoted in docs. */
+export async function documentationSizes() {
+  const chunks = await scriptChunks(SCRIPTS);
+  const bytes = new Map<string, number>();
+  for (const component of COMPONENTS) {
+    const { name, scripts } = component;
+    if (scripts.length) {
+      bytes.set(
+        name,
+        loadedFiles(chunks, scripts).reduce((sum, file) => sum + measure(file)[2], 0),
+      );
+    }
+    if (name.startsWith("virtual")) {
+      bytes.set(name, measure(await bundle(componentSource(component), "js"))[2]);
+    }
+    if (
+      component.css &&
+      ["otp-field", "scroll-area", "slider", "splitter", "tabs"].includes(name)
+    ) {
+      bytes.set(name + ".css", measure(await bundle(imports([component.css]), "css"))[2]);
+    }
+  }
+  return (key: string, base?: string) => {
+    const total = bytes.get(key);
+    const shared = base ? bytes.get(base) : 0;
+    if (total === undefined || shared === undefined) throw new Error(`No size for ${key}`);
+    return kb(total - shared);
+  };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const chunks = await scriptChunks(SCRIPTS);
+
+  console.log("@lumiose/ui, min / gzip / brotli in kB (the lumiose runtime is not included)\n");
+  console.log("| Component | Client script (server pages) | Component JS (islands) | CSS |");
+  console.log("| --- | --- | --- | --- |");
+  for (const component of COMPONENTS) {
+    const componentJs = component.module
+      ? cell(await bundle(componentSource(component), "js"))
+      : "";
+    const componentCss = component.css
+      ? await css([component.css])
+      : component.module
+        ? "none"
+        : "";
+    console.log(
+      `| ${component.name} | ${cell(loadedFiles(chunks, component.scripts))} | ${componentJs} | ${componentCss} |`,
+    );
+  }
+  for (const theme of THEMES)
+    console.log(`| theme: ${theme} | | | ${await css([`themes/${theme}.css`])} |`);
+  const everything = `export * from "${src}index.ts";`;
   console.log(
-    `| ${component.name} | ${cell(loadedFiles(chunks, component.scripts))} | ${componentJs} | ${componentCss} |`,
+    `| everything | ${cell(chunks.map((chunk) => Buffer.from(chunk.code)))} | ${cell(await bundle(everything, "js"))} | ${await css(["styles.css"])} |`,
   );
 }
-for (const theme of THEMES)
-  console.log(`| theme: ${theme} | | | ${await css([`themes/${theme}.css`])} |`);
-const everything = `export * from "${src}index.ts";`;
-console.log(
-  `| everything | ${cell(chunks.map((chunk) => Buffer.from(chunk.code)))} | ${cell(await bundle(everything, "js"))} | ${await css(["styles.css"])} |`,
-);

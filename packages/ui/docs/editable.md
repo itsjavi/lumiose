@@ -216,8 +216,7 @@ Before `<lu-editable>` upgrades (or with JavaScript disabled), `@lumiose/ui/edit
 ## Browser support
 
 - **Custom elements and `:has()`**: every supported browser.
-- **`field-sizing: content`** (for `autoResize`): Chrome 123, Safari 26.2; Firefox and earlier
-  browsers use the built-in JS sizing fallback automatically.
+- **`field-sizing: content`** (for `autoResize`): Chrome and Edge 123, Firefox 152, Safari 26.2. Earlier browsers use the sizing script.
 
 ## Related
 

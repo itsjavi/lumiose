@@ -82,7 +82,7 @@ Button ships no stylesheet: it needs none to work.
 
 ## Without JavaScript, and the client script
 
-A native button: it works, submits and resets with no script. The client script (0.2 kB brotli)
+A native button: it works, submits and resets with no script. The client script (0.23 kB brotli)
 only cancels the clicks, Enter and Space of its own `aria-disabled` buttons (ones rendered by
 `@lumiose/ui` without a `role` of their own), and keeps their presses (`pointerdown`, `mousedown`)
 and Enter and Space keys from their handlers and ancestors' bubbling ones, as Base UI does;

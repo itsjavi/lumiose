@@ -5,7 +5,12 @@
 // Without JavaScript the link is just a link. The popup's `toggle` event is the single source of
 // `onOpenChange`; the `open` prop drives it in the browser.
 import { createContext, effect, ref, useContext, useId } from "lumiose";
-import { anchorName, placement, withStyle, type PlacementProps } from "../placement/placement.ts";
+import {
+  anchorName,
+  placement,
+  withStyle,
+  type CenteredPlacementProps,
+} from "../placement/placement.ts";
 import previewCardScript from "./preview-card.script.ts?client";
 import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
@@ -33,7 +38,8 @@ export type PreviewCardTriggerProps = JSX.IntrinsicElements["a"] & {
 };
 
 /** The card: a `<div popover="manual">` placed next to the link. */
-export type PreviewCardPopupProps = Without<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
+export type PreviewCardPopupProps = Without<JSX.IntrinsicElements["div"], "id"> &
+  CenteredPlacementProps;
 
 interface PreviewCardContextValue {
   id: string;

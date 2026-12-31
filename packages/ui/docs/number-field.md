@@ -1,6 +1,6 @@
 # Number Field
 
-> A number input with buttons to step it, after Base UI's NumberField and the APG spinbutton. Without `format` it is a native `<input type="number">`, which steps, validates and submits without JavaScript; with `format` (`Intl.NumberFormat` options: a currency, a percentage, grouping) it shows the formatted number, reads what is typed back in the same locale, and a hidden input submits the number. `<lu-number-field>`'s 2.6 kB script adds Page Up and Page Down, Home and End, press-and-hold buttons, a scrub area, the wheel when asked, and commit-time clamping. `bind:value` keeps a signal in sync.
+> A number input with buttons to step it, after Base UI's NumberField and the APG spinbutton. Without `format` it is a native `<input type="number">`, which steps, validates and submits without JavaScript; with `format` (`Intl.NumberFormat` options: a currency, a percentage, grouping) it shows the formatted number, reads what is typed back in the same locale, and a hidden input submits the number. `<lu-number-field>`'s 3.39 kB script adds Page Up and Page Down, Home and End, press-and-hold buttons, a scrub area, the wheel when asked, and commit-time clamping. `bind:value` keeps a signal in sync.
 
 ```ts
 import { NumberField } from "@lumiose/ui"; // or "@lumiose/ui/number-field"
@@ -239,7 +239,7 @@ need it, stay hidden and the native spinners show. With `format`, the text input
 as typed until the script moves the name to the hidden input, so a form that must work without
 JavaScript should leave `format` out.
 
-`<lu-number-field>`'s script (2.6 kB brotli) adds the large step, Home and End, the buttons, the
+`<lu-number-field>`'s script (3.39 kB brotli) adds the large step, Home and End, the buttons, the
 scrub area and the wheel, clamps and formats on commit, keeps the hidden input, `aria-valuenow`
 and `aria-valuetext` current, and follows a form reset.
 

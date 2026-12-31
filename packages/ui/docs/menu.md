@@ -1,6 +1,6 @@
 # Menu
 
-> A menu of commands, links, checkbox and radio items and submenus, opened by a button: the trigger's `popovertarget` opens it and CSS anchor positioning places it, so it works in server HTML with no JavaScript, and a 5.0 kB script adds the APG Menu Button keyboard contract where JavaScript runs. `bind:open`, `bind:checked` and `bind:value` keep signals in sync in islands.
+> A menu of commands, links, checkbox and radio items and submenus, opened by a button: the trigger's `popovertarget` opens it and CSS anchor positioning places it, so it works in server HTML with no JavaScript, and a 5.01 kB script adds the APG Menu Button keyboard contract where JavaScript runs. `bind:open`, `bind:checked` and `bind:value` keep signals in sync in islands.
 
 ```ts
 import { Menu } from "@lumiose/ui"; // or "@lumiose/ui/menu"
@@ -326,7 +326,7 @@ Tab starts over from the top (the script returns focus to the trigger). `open`, 
 the `bind:` props need the component to run in the browser, in an island.
 
 The keyboard contract comes from a small script: a page that renders a `Menu` loads it once, with
-the dismissal and placement modules it shares with Popover and Combobox: 5.0 kB (brotli) without
+the dismissal and placement modules it shares with Popover and Combobox: 5.01 kB (brotli) without
 the Lumiose runtime, and an island loads the same modules. It defines `lu-menu`,
 which upgrades every menu on the page in place, and adds what the native popover lacks: focus on
 open and its return on close, the arrows, Home, End and typeahead, Escape one level at a time, Tab,
@@ -349,12 +349,11 @@ The element is also an API of its own, for scripts and other frameworks:
 
 - **Popovers and `popovertarget`**: Chrome and Edge 114, Firefox 125, Safari 17.
 - **CSS anchor positioning** places the popup: Chrome and Edge 125, Firefox 147, Safari 26
-  (partly; 27 fully). Elsewhere the client script places the popup with the same sides,
+  (partial support, full support in Safari 27). Elsewhere the client script places the popup with the same sides,
   alignment, offsets and flips; without JavaScript it shows where the browser shows any popover,
   in the middle of the viewport, and still works. Safari 27.0 places a submenu a page scroll away
   from its trigger, out of view on a scrolled page: there the script places submenus too.
-- **`showPopover({ source })`**, which ties a popup the script opens to its trigger: Chrome 137,
-  Firefox 144, Safari 26. Older browsers open it the same way.
+- **`showPopover({ source })`**, which ties a popup the script opens to its trigger: Chrome 137, Firefox 144, Safari 26. Older browsers open it the same way.
 - **`CloseWatcher`**, for the Android back gesture on a menu opened by a click, a tap or a key:
   Chrome 126, Firefox 149. Escape is handled on its own in every browser, one layer at a time.
 - **Exit animations** that keep the popup in the top layer while it fades (`overlay`) are

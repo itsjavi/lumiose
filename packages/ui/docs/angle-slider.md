@@ -204,8 +204,7 @@ with `step={11}` starts at `0°` with or without JavaScript.
 
 - **Custom elements, Pointer Events (`setPointerCapture`), `MutationObserver`, CSS `rotate`, and
   `Intl.NumberFormat` unit degrees**: every supported browser (Chrome, Edge, Firefox, Safari).
-- **`:has()`** (for the default theme's circular focus ring): Chrome and Edge 105, Firefox 121,
-  Safari 15.4.
+- **`:has()`** (for the default theme's circular focus ring): Chrome and Edge 105, Firefox 121, Safari 15.4.
 
 ## Related
 

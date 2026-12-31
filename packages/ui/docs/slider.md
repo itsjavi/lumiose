@@ -145,7 +145,7 @@ it inside the slider's box.
 the thumbs' own tracks are transparent (`appearance: none`). Set `--lu-slider-thumb-size` to your
 thumbs' size on the Root, so the track lines up with their centres.
 
-`@lumiose/ui/slider.css` (0.4 kB brotli) stacks the track and thumbs, spans the thumbs over the
+`@lumiose/ui/slider.css` (0.39 kB brotli) stacks the track and thumbs, spans the thumbs over the
 control and the Indicator over the selected part, lines the track up with the thumbs' centres
 (`--lu-slider-thumb-size`, `data-thumb-alignment`), writes vertical thumbs bottom to top and lets
 only the thumbs of a range take the pointer.
@@ -168,7 +168,7 @@ nearest thumb there and focuses it; a press on a single slider's track moves its
 
 The thumbs are native range inputs: dragging, the arrows, Home, End, right to left, vertical,
 submission, `disabled` and reset work with no script, and the server HTML has the Indicator's
-custom properties and the value text. `<lu-slider>`'s script (2.0 kB brotli) adds Page Up and Page
+custom properties and the value text. `<lu-slider>`'s script (2.21 kB brotli) adds Page Up and Page
 Down, runs the arrow keys the same in every browser (WebKit's native range does not mirror them
 right to left), stops Home and End at a range's neighbouring thumb, keeps a range's thumbs in order and apart (or swaps them), moves the nearest thumb
 on a press on its track, and keeps the Indicator, `aria-valuetext` and the Value text current (also

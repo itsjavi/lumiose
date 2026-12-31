@@ -11,6 +11,7 @@ import { format } from "oxfmt";
 import { generateUiLlms } from "../../cli/src/docs/generate.ts";
 import { loadDocs } from "../../cli/src/docs/index.ts";
 import { generateUiCatalog } from "./gen-catalog.ts";
+import { generateFacts } from "./doc-facts.ts";
 
 const docs = fileURLToPath(new URL("../docs/", import.meta.url));
 const check = process.argv.includes("--check");
@@ -23,8 +24,9 @@ const read = (path: string) => {
   }
 };
 
-const pages = loadDocs(docs);
+const pages = await generateFacts(loadDocs(docs));
 const files = generateUiLlms(pages);
+for (const page of pages) files.set(page.topic + ".md", page.content);
 const catalog = await format("catalog.json", JSON.stringify(generateUiCatalog(pages)));
 if (catalog.errors.length) throw new Error(catalog.errors.join("\n"));
 files.set("catalog.json", catalog.code);

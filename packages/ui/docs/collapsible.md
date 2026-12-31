@@ -156,12 +156,10 @@ page:
 
 ## Browser support
 
-- **`<details>` and `<summary>`**: every browser. **`name`** (exclusive groups): Chrome 120,
-  Firefox 130, Safari 17.2.
+- **`<details>` and `<summary>`**: every browser. **`name`** (exclusive groups): Chrome 120, Firefox 130, Safari 17.2.
 - **Find-in-page and links into a closed panel** open it: Chrome 97, Firefox 139. Safari has not
   shipped it yet (WebKit bug 304174): there, find-in-page skips a closed panel.
-- **`::details-content`**, which the closing transition needs: Chrome 131, Firefox 143, Safari
-  18.4. Elsewhere the panel disappears at once when it closes.
+- **`::details-content`**, which the closing transition needs: Chrome 131, Firefox 143, Safari 18.4. Elsewhere the panel disappears at once when it closes.
 
 ## Related
 

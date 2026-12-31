@@ -136,7 +136,7 @@ slider keeps all four arrows. Base UI advises putting at most one input in a too
 
 Before JavaScript runs, Tab reaches each focusable item individually. Disabled checkboxes and
 radios start natively disabled, so they cannot toggle and the form omits them. The toolbar
-script (1.5 kB Brotli with Button's script) enables arrow navigation, sets one tab stop and
+script (1.50 kB Brotli with Button's script) enables arrow navigation, sets one tab stop and
 restores focusability to those inputs when `focusableWhenDisabled` is true.
 
 ## Browser support

@@ -1,6 +1,6 @@
 # Select
 
-> A native `<select>` for picking one value from a list: it works with no JavaScript, submits with its form and keeps the platform's keyboard, typeahead and mobile pickers. Where the browser has customizable select (`appearance: base-select`, Chrome 135, Safari 26), `Select.Trigger` and `Select.Value` shape the button, the picker is styleable and options may hold more than text; elsewhere it is the classic select. No script, but a tiny one for items with a `label`; `bind:value` keeps a signal in sync in islands.
+> A native `<select>` for picking one value from a list: it works with no JavaScript, submits with its form and keeps the platform's keyboard, typeahead and mobile pickers. Where the browser has customizable select (`appearance: base-select`, see [Browser support](#browser-support)), `Select.Trigger` and `Select.Value` shape the button, the picker is styleable and options may hold more than text; elsewhere it is the classic select. No script, but a tiny one for items with a `label`; `bind:value` keeps a signal in sync in islands.
 
 ```ts
 import { Select } from "@lumiose/ui"; // or "@lumiose/ui/select"
@@ -210,9 +210,10 @@ keyboard. In Chromium's customizable select:
 | Escape                      | Closes the picker without selecting, focus back on the control; closed, it goes on, so a dialog closes. |
 | Tab                         | In the picker: closes it, focus back on the control; from there Tab moves on.                           |
 
-A click on a `<label for>` does what the browser does for a select: it focuses it, and from Chrome
-158 it also opens the picker of a customizable select. A click on the control opens the picker; a click on an option selects it; a click outside closes the picker. Other browsers keep
-their own select keyboard and pickers, which differ by platform.
+Clicking a `<label for>` focuses the select and can also open its picker
+(see [Browser support](#browser-support)). Click the control to open the picker, an option to
+select it or outside to close it. Other browsers keep their own select keyboard and pickers,
+which differ by platform.
 
 ## Without JavaScript, and the client script
 
@@ -224,7 +225,7 @@ control's value when it changes, and its `change` event calls `onValueChange`.
 
 Items with a `label` are the exception. A customizable select's picker shows an `<option>`'s
 `label` attribute instead of its content, through the browser's own style, which no CSS
-overrides. So a page whose selects have such items loads a 0.2 kB (brotli) script once, without
+overrides. So a page whose selects have such items loads a 0.19 kB (brotli) script once, without
 the Lumiose runtime (an island loads the same module). When a customizable select is pressed or
 takes focus, before its picker opens, the script removes the attribute from its items: the picker
 shows their content, typeahead matches the label's hidden copy, and `aria-label` keeps their name.
@@ -234,10 +235,11 @@ picker shows the labels alone.
 ## Browser support
 
 - **Customizable select** (`appearance: base-select`, `::picker(select)`, `<selectedcontent>`, a
-  `<button>` and rich content inside `<select>`): Chrome and Edge 135, Safari 26 (the end-to-end
+  `<button>` and rich content inside `<select>`): Chrome and Edge 135, Safari 27 (the end-to-end
   tests run it in Chromium and WebKit 26.6). Firefox has none yet: it shows its classic select,
   styled by the theme when closed (the same padding, and a chevron drawn as a background in place
   of `::picker-icon`), with the options' text (or their `label`).
+- From Chrome 158, clicking a label also opens the picker of a customizable select.
 - Firefox 155 keeps the `Trigger` and the tags inside options in the DOM (`select.css` hides the
   `Trigger`). Older browsers without customizable select drop them from server HTML, so an
   island's select falls back to rendering on the client there

@@ -73,7 +73,7 @@ export interface ColorFieldRootProps extends Omit<
   form?: string;
   /** The `<input type="color">` id, for a `<label for>`. Default: generated, or the Field's. */
   id?: string;
-  /** Marks the color input required for native form validation. */
+  /** Passes through to the input. A color always has a value, so this cannot require a choice. */
   required?: boolean;
   /** Disables the color input and marks the field `data-disabled`. */
   disabled?: boolean;

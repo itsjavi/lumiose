@@ -53,9 +53,9 @@ import "@lumiose/ui/dialog.css";
 ## Use a component
 
 Import a component from `@lumiose/ui` (or its own entry, `@lumiose/ui/popover`) and compose its
-parts. In a page or a server component it renders as server HTML that works before any script
-loads. The page loads the small scripts for the components it renders. With the default theme,
-the `lu-` classes give it its look.
+parts. A server page sends HTML and loads the small scripts its components need.
+The [capability matrix](#component-capabilities) shows which interactions work before those
+scripts load. With the default theme, the `lu-` classes give it its look.
 
 ```tsx check
 import { Popover } from "@lumiose/ui";
@@ -78,6 +78,153 @@ export function Help() {
 To keep a component's state in a signal (`bind:open`, `bind:value`), render it inside an
 [island](https://lumiose.dev/docs/concepts/islands/). Each component's page lists its parts,
 props, keyboard contract and what works without JavaScript.
+
+## Component capabilities
+
+Choose [Select](select.md) if a choice must submit without JavaScript. [Combobox](combobox.md)
+can filter a long list on a server page without an island, but it needs its script to submit.
+
+- **Server HTML** includes the initial markup. Dialogs start closed. Virtual views render only
+  the first `initial` items, which defaults to zero.
+- **Without JavaScript** assumes browser support for the native features in each linked section.
+  Dialog buttons need invoker commands, outside clicks on dialogs need `closedby`, and popover triggers
+  need popover support. Without CSS anchor positioning, precise placement needs the script.
+- **Without an island** includes the component’s own scripts. Put your event handlers, custom
+  filters and reactive state in an island.
+- The **Signal bindings** column lists two-way props. Use `bind:value` or pair `value` with `onValueChange`
+  in an island. A part name identifies where to bind, as in `Input.value` on `DateField.Input`.
+  A dash means no two-way prop. You can still pass a signal’s value to a display such as Meter.
+
+| Component                                                                      | Server HTML | Without JavaScript                                    | Without an island                 | Signal bindings                                                        |
+| ------------------------------------------------------------------------------ | ----------- | ----------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------- |
+| [Accordion](accordion.md#without-javascript-and-the-elements-script)           | Yes         | Native panels open and close                          | Yes                               | `value`                                                                |
+| [Alert](alert.md#without-javascript)                                           | Yes         | The full banner and its role                          | Yes                               | —                                                                      |
+| [Angle Slider](angle-slider.md#without-javascript)                             | Yes         | Type and submit degrees                               | Yes                               | `value`                                                                |
+| [Autocomplete](autocomplete.md#without-javascript-and-the-elements-script)     | Yes         | Text submits without suggestions                      | Yes, except virtual views         | `value`, `open`                                                        |
+| [Avatar](avatar.md#without-javascript-and-the-client-script)                   | Yes         | Image alone if supplied                               | Yes                               | —                                                                      |
+| [Breadcrumb](breadcrumb.md#without-javascript)                                 | Yes         | Links and current page                                | Yes                               | —                                                                      |
+| [Button](button.md#without-javascript-and-the-client-script)                   | Yes         | Submit and reset. Focusable disabled buttons can act  | Yes                               | —                                                                      |
+| [Checkbox](checkbox.md#without-javascript-and-the-client-script)               | Yes         | Toggles and submits. Read-only needs JS               | Yes                               | `checked`                                                              |
+| [Checkbox Group](checkbox-group.md#without-javascript-and-the-client-script)   | Yes         | Boxes submit. Parent cannot toggle them               | Yes                               | `value`                                                                |
+| [Clipboard](clipboard.md#without-javascript)                                   | Yes         | Copy text manually from Input                         | Copy in a secure context          | `value`                                                                |
+| [Collapsible](collapsible.md#without-javascript-and-the-client-script)         | Yes         | Native panel opens and closes                         | Yes                               | `open`                                                                 |
+| [Color Field](color-field.md#without-javascript)                               | Yes         | Pick, submit and reset a color                        | Yes                               | `value`                                                                |
+| [Combobox](combobox.md#without-javascript-and-the-elements-script)             | Yes         | No popup or submitted value                           | Yes, except virtual views         | `value`, `open`                                                        |
+| [Command](command.md#without-javascript)                                       | Yes         | Popup and links only                                  | Filtering and links               | `value`, `open`                                                        |
+| [Context Menu](context-menu.md#without-javascript-and-the-client-script)       | Yes         | Browser menu only                                     | Navigation and selection          | `open`, `CheckboxItem.checked`, `RadioGroup.value`, `SubmenuRoot.open` |
+| [Date Field](date-field.md#without-javascript)                                 | Yes         | Native picker and submission                          | Yes                               | `Input.value`                                                          |
+| [Dialog](dialog.md#without-javascript-and-the-client-script)                   | Yes         | Open and close with invoker support                   | Yes                               | `open`                                                                 |
+| [Drawer](drawer.md#without-javascript-and-the-client-script)                   | Yes         | Dialog controls with invokers. No swipe               | Yes                               | `open`                                                                 |
+| [Editable](editable.md#without-javascript)                                     | Yes         | Edit and submit directly                              | Yes                               | `value`, `editing`                                                     |
+| [Field](field.md#without-javascript-and-the-fields-script)                     | Yes         | Native validation and server errors                   | Built-in checks and inline errors | `Control.value`                                                        |
+| [Fieldset](fieldset.md#without-javascript)                                     | Yes         | Legend and disabled state                             | Yes                               | —                                                                      |
+| [File Upload](file-upload.md#without-javascript-and-the-elements-script)       | Yes         | Native file picker and multipart upload               | Yes                               | `files`                                                                |
+| [Form](form.md#without-javascript)                                             | Yes         | Post, show errors and refill                          | Yes                               | —                                                                      |
+| [Inline Autocomplete](inline-autocomplete.md#without-javascript)               | Yes         | Text submits without suggestions                      | Yes                               | `open`, `Input.value`, `Textarea.value`                                |
+| [Input](input.md#without-javascript)                                           | Yes         | Type, validate and submit                             | Yes                               | `value`                                                                |
+| [Input Group](input-group.md#without-javascript)                               | Yes         | Layout and input work. No click-to-focus on icons     | Yes                               | —                                                                      |
+| [Marquee](marquee.md#without-javascript)                                       | Yes         | Scroll a single copy by hand                          | Yes                               | `paused`                                                               |
+| [Menu](menu.md#without-javascript-and-the-client-script)                       | Yes         | Popup and links. No commands or arrow keys            | Navigation and selection          | `open`, `CheckboxItem.checked`, `RadioGroup.value`, `SubmenuRoot.open` |
+| [Menubar](menubar.md#without-javascript-and-the-client-script)                 | Yes         | Tab to each trigger and open its menu                 | Yes                               | —                                                                      |
+| [Meter](meter.md#without-javascript)                                           | Yes         | Full reading and label                                | Yes                               | —                                                                      |
+| [Navigation Menu](navigation-menu.md#without-javascript-and-the-client-script) | Yes         | Links and click-to-open panels                        | Yes                               | `value`                                                                |
+| [Number Field](number-field.md#without-javascript-and-the-elements-script)     | Yes         | Native number. Formatted input submits typed text     | Yes                               | `value`                                                                |
+| [OTP Field](otp-field.md#without-javascript-and-the-elements-script)           | Yes         | Type, paste, autofill and submit                      | Yes                               | `value`                                                                |
+| [Pagination](pagination.md#without-javascript)                                 | Yes         | Links work. Buttons need an island                    | Links only                        | —                                                                      |
+| [Password Field](password-field.md#without-javascript)                         | Yes         | Masked input submits. No reveal                       | Yes                               | `visible`, `Input.value`                                               |
+| [Popover](popover.md#without-javascript-and-the-client-script)                 | Yes         | Click to open and dismiss. No hover                   | Yes                               | `open`                                                                 |
+| [Preview Card](preview-card.md#without-javascript-and-the-client-script)       | Yes         | Link works. No preview                                | Yes                               | `open`                                                                 |
+| [Progress](progress.md#without-javascript)                                     | Yes         | Initial bar or circle                                 | Yes                               | —                                                                      |
+| [Radio Group](radio-group.md#without-javascript-and-the-client-script)         | Yes         | Native choice and submission. Read-only needs JS      | Yes                               | `value`                                                                |
+| [Scroll Area](scroll-area.md#without-javascript-and-the-elements-script)       | Yes         | Native scrolling and scrollbars                       | Yes                               | —                                                                      |
+| [Select](select.md#without-javascript-and-the-client-script)                   | Yes         | Pick, validate, reset and submit                      | Yes                               | `value`                                                                |
+| [Separator](separator.md#without-javascript-and-the-client-script)             | Yes         | Full divider                                          | Yes                               | —                                                                      |
+| [Slider](slider.md#without-javascript-and-the-elements-script)                 | Yes         | Ranges submit. Thumbs can cross and labels stay fixed | Yes                               | `value`                                                                |
+| [Spinner](spinner.md#without-javascript)                                       | Yes         | Status and label                                      | Yes                               | —                                                                      |
+| [Splitter](splitter.md#without-javascript)                                     | Yes         | Initial sizes only                                    | Yes                               | `sizes`, `Panel.collapsed`                                             |
+| [Steps](steps.md#without-javascript)                                           | Yes         | Links and current panel only                          | Yes                               | `step`                                                                 |
+| [Switch](switch.md#without-javascript-and-the-client-script)                   | Yes         | Toggles and submits. Read-only needs JS               | Yes                               | `checked`                                                              |
+| [Tabs](tabs.md#without-javascript-and-the-elements-script)                     | Yes         | Selected panel only. Cannot switch                    | Yes                               | `value`                                                                |
+| [Textarea](textarea.md#without-javascript)                                     | Yes         | Native editing and submission                         | Yes                               | `value`                                                                |
+| [Toast](toast.md#without-javascript-and-the-elements-script)                   | Yes         | Stays until navigation. Cannot close                  | Server notices only               | —                                                                      |
+| [Toggle](toggle.md#without-javascript)                                         | Yes         | Initial state only                                    | In a group only                   | `pressed`                                                              |
+| [Toggle Group](toggle-group.md#without-javascript-and-the-elements-script)     | Yes         | Initial states only                                   | Yes                               | `value`                                                                |
+| [Toolbar](toolbar.md#without-javascript-and-the-elements-script)               | Yes         | Tab to each item individually                         | Yes                               | —                                                                      |
+| [Tooltip](tooltip.md#without-javascript-and-the-client-script)                 | Yes         | Accessible description. No visible tip                | Yes                               | `open`                                                                 |
+| [Virtual Grid](virtual-grid.md#without-javascript)                             | Yes         | Initial cells only (zero by default)                  | No                                | —                                                                      |
+| [Virtual List](virtual-list.md#without-javascript)                             | Yes         | Initial rows only (zero by default)                   | No                                | —                                                                      |
+| [Virtual Table](virtual-table.md#without-javascript)                           | Yes         | Header and initial rows only (zero by default)        | No                                | —                                                                      |
+
+## Differences from Base UI
+
+When porting from Base UI 1.9, use the element shown in each component’s Anatomy section.
+There is no polymorphic `render` prop or `asChild`. Native dialogs and popovers use the
+browser’s top layer. Use `::backdrop` and placement props on the popup in place of separate
+`Portal`, `Backdrop` and `Positioner` parts.
+
+The table covers the main differences and names that now match. “Extra component” marks
+components outside that Base UI set. For table styling, use
+[`data-selected` on rows](theming.md#table).
+
+| Component                                                    | What to use in Lumiose                                                                                           |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| [Accordion](accordion.md#anatomy)                            | Each item is a `<details>`. The `Header` heading sits inside `<summary>`.                                        |
+| [Alert](alert.md#api)                                        | Extra component. Set `live` to choose a status, alert or static note.                                            |
+| [Angle Slider](angle-slider.md#api)                          | Extra component. The dial has a number input. Markers use `data-state` for their position relative to the value. |
+| [Autocomplete](autocomplete.md#api)                          | Write suggestions as children. The input submits its text and shares Combobox’s script.                          |
+| [Avatar](avatar.md#api)                                      | The image stays mounted and starts loading in the server HTML.                                                   |
+| [Breadcrumb](breadcrumb.md#anatomy)                          | Extra component. A navigation landmark contains an ordered list of links.                                        |
+| [Button](button.md#api)                                      | Always a `<button>`. Style a link for navigation. Use `disabled` alone to block clicks before scripts load.      |
+| [Checkbox](checkbox.md#api)                                  | Style the native input’s mark. There is no `Indicator` part.                                                     |
+| [Checkbox Group](checkbox-group.md#api)                      | One `<fieldset>` and shared `name`. There is no group-wide `required`. Check for a selection in the form action. |
+| [Clipboard](clipboard.md#api)                                | Extra component. Copy a value or target element and show timed feedback.                                         |
+| [Collapsible](collapsible.md#anatomy)                        | A `<summary>` toggles its parent `<details>`. The panel stays in the document.                                   |
+| [Color Field](color-field.md#api)                            | Extra component. The native color input always has a value, even with `required`.                                |
+| [Combobox](combobox.md#api)                                  | Use string values and child options. `itemToStringLabel` resolves missing labels. The list can be its own popup. |
+| [Command](command.md#api)                                    | Extra component. Uses `loopFocus` and `closeOnClick`. The cancelable event is `itemselect`.                      |
+| [Context Menu](context-menu.md#anatomy)                      | Reuses Menu’s parts. The popup anchors to a point at the pointer.                                                |
+| [Date Field](date-field.md#api)                              | Extra component. Choose a native date or time type and bind the string on `Input`.                               |
+| [Dialog](dialog.md#api)                                      | Use `role="alertdialog"` on the same `Root`. A native modal `<dialog>` replaces the portal and backdrop parts.   |
+| [Drawer](drawer.md#without-javascript-and-the-client-script) | Modal only. No snap points, swipe area, page indent, keyboard provider or detached triggers.                     |
+| [Editable](editable.md#api)                                  | Extra component. Use `onEditingChange` and `onValueCommitted`. The empty preview uses `data-placeholder`.        |
+| [Field](field.md#api)                                        | Native constraints apply. Custom `validate` gets one value and can return a single message.                      |
+| [Fieldset](fieldset.md#api)                                  | A native `<legend>` names the fieldset.                                                                          |
+| [File Upload](file-upload.md#api)                            | Extra component. File limits, drop handling and removal work with the native file list.                          |
+| [Form](form.md#api)                                          | Use native submission and Lumiose actions. Pass `errors` and `values` back after failure.                        |
+| [Inline Autocomplete](inline-autocomplete.md#api)            | Extra component. Trigger characters start a query at the caret in an input or textarea.                          |
+| [Input](input.md#api)                                        | Same native control. `bind:value` pairs `value` with `onValueChange`.                                            |
+| [Input Group](input-group.md#api)                            | Extra component. Place addons around a child control and bind the control itself.                                |
+| [Marquee](marquee.md#api)                                    | Extra component. Set speed, direction and pause behavior on the strip.                                           |
+| [Menu](menu.md#api)                                          | The page stays scrollable. `LinkItem` closes the menu by default. Placement goes on `Popup`.                     |
+| [Menubar](menubar.md#api)                                    | No bar-wide `modal` or `disabled`. Disable individual triggers and bind each Menu.                               |
+| [Meter](meter.md#api)                                        | The native `<meter>` draws the track and indicator. There is no `Indicator` part.                                |
+| [Navigation Menu](navigation-menu.md#api)                    | Each `Content` is a separate popover. There is no shared `Viewport` or `Popup`.                                  |
+| [Number Field](number-field.md#api)                          | The native number input is the default. Scrubbing uses the real pointer and has no `ScrubAreaCursor`.            |
+| [OTP Field](otp-field.md#api)                                | One native input owns the code. Each `Slot` displays a character.                                                |
+| [Pagination](pagination.md#api)                              | Extra component. Set `href` for links or use buttons with handlers in an island.                                 |
+| [Password Field](password-field.md#api)                      | Extra component. Bind visibility on `Root` and the password on `Input`.                                          |
+| [Popover](popover.md#api)                                    | Use native popovers or a modal dialog. Set placement on `Popup`. No `Arrow`, `Backdrop` or `Viewport`.           |
+| [Preview Card](preview-card.md#api)                          | Focus can open the preview. Each link owns its card. No detached triggers, `Arrow` or `Backdrop`.                |
+| [Progress](progress.md#api)                                  | The native `<progress>` draws the bar without an `Indicator`. Circular progress adds SVG parts.                  |
+| [Radio Group](radio-group.md#api)                            | A fieldset contains native radio inputs. Style `:checked` on each input without an `Indicator`.                  |
+| [Scroll Area](scroll-area.md#api)                            | The viewport takes focus on overflow. `stickToBottom` can follow new content.                                    |
+| [Select](select.md#api)                                      | One value in a native `<select>`. The browser owns the picker and keyboard. Use Combobox for multiple values.    |
+| [Separator](separator.md#api)                                | Always an `<hr>`. Horizontal orientation is implicit.                                                            |
+| [Slider](slider.md#api)                                      | Each thumb is a range input. `thumbAlignment` defaults to `"edge"`. Label each thumb directly.                   |
+| [Spinner](spinner.md#api)                                    | Extra component. A status element has a localized label.                                                         |
+| [Splitter](splitter.md#api)                                  | Extra component. Bind sizes on the root and collapse state on each panel.                                        |
+| [Steps](steps.md#anatomy)                                    | Extra component. Read `data-complete`, `data-current` and `data-incomplete` on steps.                            |
+| [Switch](switch.md#api)                                      | Style the checkbox with the switch role. It has no separate `Thumb` part.                                        |
+| [Tabs](tabs.md#api)                                          | String values pair tabs and panels. Inactive panels stay mounted and hidden.                                     |
+| [Textarea](textarea.md#api)                                  | Extra component. `autoResize` uses CSS field sizing with a script fallback.                                      |
+| [Toast](toast.md#api)                                        | Use `status` or `alert` live regions in place of non-modal dialogs. The manager runs in an island.               |
+| [Toggle](toggle.md#without-javascript)                       | A standalone Toggle needs an island to change. Toggle Group can manage it on a server page.                      |
+| [Toggle Group](toggle-group.md#api)                          | Native disabled buttons drop out of the arrow-key order.                                                         |
+| [Toolbar](toolbar.md#api)                                    | Place Menu and Popover triggers directly in the bar. There is no `nativeButton` prop.                            |
+| [Tooltip](tooltip.md#api)                                    | Tooltips share timing without a `Provider`. The trigger always references its description.                       |
+| [Virtual Grid](virtual-grid.md#api)                          | Extra component. Supply a cell function and fixed or responsive columns.                                         |
+| [Virtual List](virtual-list.md#api)                          | Extra component. Supply a keyed row function and a fixed or measured size.                                       |
+| [Virtual Table](virtual-table.md#anatomy)                    | Extra component. Spacer rows reserve height around the visible rows in a native table.                           |
 
 ## Related
 

@@ -122,8 +122,7 @@ the native resize handle. `value`, `onValueChange` and `bind:value` need an isla
 
 ## Browser support
 
-Every browser for the native `<textarea>`. `field-sizing: content` is supported in Chrome 123+,
-Edge 123+, Safari 26.2+ and Firefox 152+; earlier browsers use the progressive-enhancement script
+Every browser for the native `<textarea>`. `field-sizing: content` is supported in Chrome and Edge 123, Firefox 152, Safari 26.2; earlier browsers use the progressive-enhancement script
 when `autoResize` is enabled.
 
 ## Related

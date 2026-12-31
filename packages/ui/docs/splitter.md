@@ -128,7 +128,7 @@ that mirrors in `[dir="rtl"]` and rotates when expanded. Transitions run only un
 `[data-dragging]`, `[data-collapsed]`, `[aria-expanded="true"]`, `[aria-disabled="true"]`, and
 `--lu-splitter-size`.
 
-`@lumiose/ui/splitter.css` (0.2 kB brotli) lays out the flex container, applies
+`@lumiose/ui/splitter.css` (0.22 kB brotli) lays out the flex container, applies
 `--lu-splitter-size` to panels, hides panels collapsed to `0`, disables touch scrolling and text
 selection on resize triggers, and sets `col-resize` / `row-resize` cursors.
 
@@ -187,7 +187,7 @@ export function ResizeSidebar() {
 Without JavaScript, panels render as a flex row or column sized with `--lu-splitter-size` from
 `defaultSizes` (or split evenly), with `aria-orientation`, `aria-controls`, `aria-valuenow`,
 `aria-valuemin`, `aria-valuemax`, `aria-expanded`, and `inert` already set in server HTML.
-`<lu-splitter>`'s script (3.6 kB brotli) adds pointer and touch dragging, keyboard resizing, collapse/expand
+`<lu-splitter>`'s script (3.61 kB brotli) adds pointer and touch dragging, keyboard resizing, collapse/expand
 toggling (including a click fallback when invoker commands are unavailable), and live ARIA updates.
 
 ## Browser support

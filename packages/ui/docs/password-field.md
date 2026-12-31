@@ -1,6 +1,6 @@
 # Password Field
 
-> A native `<input type="password">` with a progressive visibility toggle button inside one outer frame (matching [Input Group](input-group.md) geometry). Without JavaScript it renders a plain masked password input with the toggle hidden. A 1.4 kB script toggles visibility while preserving focus and caret/selection range, updates `aria-pressed` and localized Show/Hide labels, and reverts to `type="password"` on form submit. Never refilled by [Form](form.md) `values`.
+> A native `<input type="password">` with a progressive visibility toggle button inside one outer frame (matching [Input Group](input-group.md) geometry). Without JavaScript it renders a plain masked password input with the toggle hidden. A 2.73 kB script toggles visibility while preserving focus and caret/selection range, updates `aria-pressed` and localized Show/Hide labels, and reverts to `type="password"` on form submit. Never refilled by [Form](form.md) `values`.
 
 ```ts
 import { PasswordField } from "@lumiose/ui"; // or "@lumiose/ui/password-field"

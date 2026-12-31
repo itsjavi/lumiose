@@ -169,11 +169,22 @@ describe("lumiose mcp", () => {
     const catalog = JSON.parse(index.text) as Extract<UiComponentsResult, { docs: string }>;
     expect(catalog.available).toBe(true);
     expect(catalog).not.toHaveProperty("theme");
+    for (const entry of catalog.components) expect(entry.capabilities, entry.topic).toBeDefined();
+    expect(catalog.components.find((c) => c.name === "Toggle")?.capabilities).toMatchObject({
+      withoutIsland: "In a group only",
+      bindings: ["pressed"],
+    });
     expect(catalog.components.find((c) => c.name === "RadioGroup")).toEqual({
       name: "RadioGroup",
       aliases: ["Radio Group", "radio-group", "Radio"],
       topic: "ui/radio-group",
-      summary: expect.stringMatching(/^A group of radios[^.]+\.$/),
+      summary: "A group of radios.",
+      capabilities: {
+        serverRendered: true,
+        withoutJavaScript: "Native choice and submission. Read-only needs JS",
+        withoutIsland: "Yes",
+        bindings: ["value"],
+      },
     });
     const one = await callJson<Extract<UiComponentsResult, { component: unknown }>>(
       "ui_components",

@@ -44,7 +44,7 @@ falls back to a localized `"Choose color"` label from `lang`. Inside a Field, th
 | `bind:value`       | `Signal<string>`                 |             | Stands in for `value` and `onValueChange`.                                    |
 | `name`, `form`     | `string`                         |             | Submitted field name (overrides `Field.Root`) and external form id.           |
 | `id`               | `string`                         |             | Input `id` for `<label for>`. Default: generated, or the Field's.             |
-| `required`         | `boolean`                        | `false`     | Marks the color input required for native constraint validation.              |
+| `required`         | `boolean`                        | `false`     | Passes through to the input. It cannot require a choice.                      |
 | `disabled`         | `boolean`                        | `false`     | Disables the color input and marks the root `data-disabled`.                  |
 | `list`             | `string`                         |             | External `<datalist>` id offering preset color swatches.                      |
 | `presets`          | `readonly string[]`              |             | Renders a `<datalist id="${id}-presets">` linked via `list` (when no `list`). |
@@ -243,8 +243,10 @@ users must set the value there, pair it with an editable hex input, as in
 
 Before `<lu-color-field>` is defined (or with JavaScript disabled), `[data-swatch]` is hidden and
 the real `<input type="color">` stays visible (`opacity: 1`), so picking a color, preset
-`<datalist>` swatches, constraint validation, and native form submission and reset all work with
-zero JavaScript.
+`<datalist>` swatches, form submission and reset all work without JavaScript.
+
+A color input always has a value (by default `#000000`). Even with `required`, the browser
+cannot tell whether someone chose a color or left the default in place.
 
 ## Browser support
 

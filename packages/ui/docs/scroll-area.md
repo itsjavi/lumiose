@@ -1,6 +1,6 @@
 # Scroll Area
 
-> A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. `<lu-scroll-area>`'s 2.9 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.
+> A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. `<lu-scroll-area>`'s 3.05 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.
 
 ```ts
 import { ScrollArea } from "@lumiose/ui"; // or "@lumiose/ui/scroll-area"
@@ -203,7 +203,7 @@ opacity and translate transitions respect `prefers-reduced-motion: reduce`.
 `[data-jump-to-bottom]` and the overflow attributes and custom properties above; a fade at an
 edge reads `--lu-scroll-area-overflow-y-end`.
 
-`@lumiose/ui/scroll-area.css` (0.4 kB brotli) fills the root with the viewport, hides the native
+`@lumiose/ui/scroll-area.css` (0.43 kB brotli) fills the root with the viewport, hides the native
 scrollbar once the script runs (`:defined`) and the custom ones until then, places the scrollbars
 over the edges leaving room for the corner, places `JumpToBottom` over the bottom edge without
 layout shift, and sizes the thumbs from the custom properties.

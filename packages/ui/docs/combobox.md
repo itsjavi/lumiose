@@ -1,6 +1,6 @@
 # Combobox
 
-> A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. `<lu-combobox>`, a 5.8 kB form-associated light-DOM element, runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.
+> A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. `<lu-combobox>`, a 9.12 kB form-associated light-DOM element, runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.
 
 ```ts
 import { Combobox } from "@lumiose/ui"; // or "@lumiose/ui/combobox"
@@ -441,7 +441,7 @@ options, so the server does not know the selected option's label when it writes 
 script puts the label in as it upgrades the element (decision-62).
 
 A page that renders a `Combobox` loads the script once, with the dismissal and placement modules
-it shares with Menu and Popover: 7.3 kB (brotli) without the Lumiose runtime, and an island loads
+it shares with Menu and Popover: 9.12 kB (brotli) without the Lumiose runtime, and an island loads
 the same modules. It defines `lu-combobox`, which upgrades every combobox on
 the page in place: it reads the selection the server rendered (`aria-selected="true"`), puts its
 label in the input (text typed before it ran is kept, as a search), renders the chips, and from
@@ -473,11 +473,9 @@ The element is also an API of its own, for scripts and other frameworks:
 
 - **Form-associated custom elements** (`ElementInternals`): Chrome and Edge 77, Firefox 98,
   Safari 16.4.
-- **Popovers**: Chrome and Edge 114, Firefox 125, Safari 17. **`showPopover({ source })`**: Chrome
-  137, Firefox 144, Safari 26; older browsers open the popup the same way.
-- **CSS anchor positioning** places the popup: Chrome and Edge 125, Firefox 147, Safari 26 (partly;
-  27 fully). Elsewhere the script places it with the same sides, alignment, offsets and flips.
-- **Invoker commands**: Chrome 135, Firefox 144, Safari 26.2; elsewhere the element handles the
+- **Popovers**: Chrome and Edge 114, Firefox 125, Safari 17. **`showPopover({ source })`**: Chrome 137, Firefox 144, Safari 26; older browsers open the popup the same way.
+- **CSS anchor positioning** places the popup: Chrome and Edge 125, Firefox 147, Safari 26 (partial support, full support in Safari 27). Elsewhere the script places it with the same sides, alignment, offsets and flips.
+- **Invoker commands**: Chrome and Edge 135, Firefox 144, Safari 26.2; elsewhere the element handles the
   buttons' clicks.
 - **`CloseWatcher`**, for the Android back gesture on a popup opened by a click, a tap or a key:
   Chrome 126, Firefox 149. Escape is handled on its own in every browser, one layer at a time.

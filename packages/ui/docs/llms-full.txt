@@ -23,7 +23,8 @@ version, and the Lumiose site renders them with a live demo of each example at
 [lumiose.dev/ui](https://lumiose.dev/ui/). Start with [Installation](installation.md),
 [Themed components](themed-components.md), [Theming](theming.md) and [Testing](testing.md). For coding agents, `llms.txt` indexes them and `llms-full.txt` holds them all.
 Run `lumiose docs ui` for the index or `lumiose docs dialog` for one page. With the MCP server,
-call `ui_components()` for export names, summaries and topics, then
+call `ui_components()` for export names, summaries, topics and
+[component capabilities](installation.md#component-capabilities), then
 `ui_components({ name: "Dialog" })` for its imports, parts, props, events and styling hooks.
 Run `lumiose agents init` to add a UI section to `AGENTS.md` and the `lumiose-ui` skill.
 Every component page has the same sections:
@@ -107,6 +108,8 @@ files are yours to edit ([Themed components](themed-components.md)).
 | [Fieldset](fieldset.md)                       | Available: native `<fieldset>` and `<legend>`, no script                                  |
 | [Form](form.md)                               | Available: native `<form>`, a form action's errors in its fields                          |
 | [Input](input.md)                             | Available: native `<input>`, no script                                                    |
+| [Input Group](input-group.md)                 | Available: a single frame around an input and its addons                                  |
+| [Password Field](password-field.md)           | Available: a native password input with a visibility toggle                               |
 | [Checkbox](checkbox.md)                       | Available: native checkbox, indeterminate and read-only                                   |
 | [Checkbox Group](checkbox-group.md)           | Available: checkboxes with one value and a parent checkbox                                |
 | [Radio Group](radio-group.md)                 | Available: native radios in a radiogroup fieldset                                         |
@@ -130,6 +133,7 @@ files are yours to edit ([Themed components](themed-components.md)).
 | [Preview Card](preview-card.md)               | Available: a link whose hover or focus opens a card; the link works without JavaScript    |
 | [Toolbar](toolbar.md)                         | Available: `<lu-toolbar>`, one tab stop across buttons, links, inputs and toggles         |
 | [Scroll Area](scroll-area.md)                 | Available: native scrolling, custom scrollbars from `<lu-scroll-area>`                    |
+| [Splitter](splitter.md)                       | Available: resizable panels with keyboard and pointer controls                            |
 | [Context Menu](context-menu.md)               | Available: Menu at the pointer, opened by its script (right-click, long press, keys)      |
 | [Drawer](drawer.md)                           | Available: a Dialog against an edge, works without JavaScript; its script adds the swipe  |
 | [Separator](separator.md)                     | Available: native `<hr>`, horizontal or vertical, no script                               |
@@ -266,7 +270,12 @@ for its custom elements, the JavaScript an island that uses it loads, and its CS
 and brotli). The scripts load as separate modules, in islands too: each component's script, and
 the modules several scripts share (the dismissal model, the placement fallback, the hover timing),
 each a file of its own, as an app's build splits them. The sizes on the component pages are those
-files' brotli sizes added up.
+files' brotli sizes added up. Shared modules load once, so adding rows can count the same file
+twice. CSS and virtual components' island code have separate sizes.
+
+Run `pnpm --filter @lumiose/ui docs:gen` after changing scripts, the default theme or browser
+support. The class descriptions live in `scripts/classes.json` and the browser versions in
+`scripts/browsers.ts`.
 
 ## Related
 
@@ -398,9 +407,9 @@ import "@lumiose/ui/dialog.css";
 ## Use a component
 
 Import a component from `@lumiose/ui` (or its own entry, `@lumiose/ui/popover`) and compose its
-parts. In a page or a server component it renders as server HTML that works before any script
-loads. The page loads the small scripts for the components it renders. With the default theme,
-the `lu-` classes give it its look.
+parts. A server page sends HTML and loads the small scripts its components need.
+The [capability matrix](#component-capabilities) shows which interactions work before those
+scripts load. With the default theme, the `lu-` classes give it its look.
 
 ```tsx check
 import { Popover } from "@lumiose/ui";
@@ -423,6 +432,153 @@ export function Help() {
 To keep a component's state in a signal (`bind:open`, `bind:value`), render it inside an
 [island](https://lumiose.dev/docs/concepts/islands/). Each component's page lists its parts,
 props, keyboard contract and what works without JavaScript.
+
+## Component capabilities
+
+Choose [Select](select.md) if a choice must submit without JavaScript. [Combobox](combobox.md)
+can filter a long list on a server page without an island, but it needs its script to submit.
+
+- **Server HTML** includes the initial markup. Dialogs start closed. Virtual views render only
+  the first `initial` items, which defaults to zero.
+- **Without JavaScript** assumes browser support for the native features in each linked section.
+  Dialog buttons need invoker commands, outside clicks on dialogs need `closedby`, and popover triggers
+  need popover support. Without CSS anchor positioning, precise placement needs the script.
+- **Without an island** includes the component’s own scripts. Put your event handlers, custom
+  filters and reactive state in an island.
+- The **Signal bindings** column lists two-way props. Use `bind:value` or pair `value` with `onValueChange`
+  in an island. A part name identifies where to bind, as in `Input.value` on `DateField.Input`.
+  A dash means no two-way prop. You can still pass a signal’s value to a display such as Meter.
+
+| Component                                                                      | Server HTML | Without JavaScript                                    | Without an island                 | Signal bindings                                                        |
+| ------------------------------------------------------------------------------ | ----------- | ----------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------- |
+| [Accordion](accordion.md#without-javascript-and-the-elements-script)           | Yes         | Native panels open and close                          | Yes                               | `value`                                                                |
+| [Alert](alert.md#without-javascript)                                           | Yes         | The full banner and its role                          | Yes                               | —                                                                      |
+| [Angle Slider](angle-slider.md#without-javascript)                             | Yes         | Type and submit degrees                               | Yes                               | `value`                                                                |
+| [Autocomplete](autocomplete.md#without-javascript-and-the-elements-script)     | Yes         | Text submits without suggestions                      | Yes, except virtual views         | `value`, `open`                                                        |
+| [Avatar](avatar.md#without-javascript-and-the-client-script)                   | Yes         | Image alone if supplied                               | Yes                               | —                                                                      |
+| [Breadcrumb](breadcrumb.md#without-javascript)                                 | Yes         | Links and current page                                | Yes                               | —                                                                      |
+| [Button](button.md#without-javascript-and-the-client-script)                   | Yes         | Submit and reset. Focusable disabled buttons can act  | Yes                               | —                                                                      |
+| [Checkbox](checkbox.md#without-javascript-and-the-client-script)               | Yes         | Toggles and submits. Read-only needs JS               | Yes                               | `checked`                                                              |
+| [Checkbox Group](checkbox-group.md#without-javascript-and-the-client-script)   | Yes         | Boxes submit. Parent cannot toggle them               | Yes                               | `value`                                                                |
+| [Clipboard](clipboard.md#without-javascript)                                   | Yes         | Copy text manually from Input                         | Copy in a secure context          | `value`                                                                |
+| [Collapsible](collapsible.md#without-javascript-and-the-client-script)         | Yes         | Native panel opens and closes                         | Yes                               | `open`                                                                 |
+| [Color Field](color-field.md#without-javascript)                               | Yes         | Pick, submit and reset a color                        | Yes                               | `value`                                                                |
+| [Combobox](combobox.md#without-javascript-and-the-elements-script)             | Yes         | No popup or submitted value                           | Yes, except virtual views         | `value`, `open`                                                        |
+| [Command](command.md#without-javascript)                                       | Yes         | Popup and links only                                  | Filtering and links               | `value`, `open`                                                        |
+| [Context Menu](context-menu.md#without-javascript-and-the-client-script)       | Yes         | Browser menu only                                     | Navigation and selection          | `open`, `CheckboxItem.checked`, `RadioGroup.value`, `SubmenuRoot.open` |
+| [Date Field](date-field.md#without-javascript)                                 | Yes         | Native picker and submission                          | Yes                               | `Input.value`                                                          |
+| [Dialog](dialog.md#without-javascript-and-the-client-script)                   | Yes         | Open and close with invoker support                   | Yes                               | `open`                                                                 |
+| [Drawer](drawer.md#without-javascript-and-the-client-script)                   | Yes         | Dialog controls with invokers. No swipe               | Yes                               | `open`                                                                 |
+| [Editable](editable.md#without-javascript)                                     | Yes         | Edit and submit directly                              | Yes                               | `value`, `editing`                                                     |
+| [Field](field.md#without-javascript-and-the-fields-script)                     | Yes         | Native validation and server errors                   | Built-in checks and inline errors | `Control.value`                                                        |
+| [Fieldset](fieldset.md#without-javascript)                                     | Yes         | Legend and disabled state                             | Yes                               | —                                                                      |
+| [File Upload](file-upload.md#without-javascript-and-the-elements-script)       | Yes         | Native file picker and multipart upload               | Yes                               | `files`                                                                |
+| [Form](form.md#without-javascript)                                             | Yes         | Post, show errors and refill                          | Yes                               | —                                                                      |
+| [Inline Autocomplete](inline-autocomplete.md#without-javascript)               | Yes         | Text submits without suggestions                      | Yes                               | `open`, `Input.value`, `Textarea.value`                                |
+| [Input](input.md#without-javascript)                                           | Yes         | Type, validate and submit                             | Yes                               | `value`                                                                |
+| [Input Group](input-group.md#without-javascript)                               | Yes         | Layout and input work. No click-to-focus on icons     | Yes                               | —                                                                      |
+| [Marquee](marquee.md#without-javascript)                                       | Yes         | Scroll a single copy by hand                          | Yes                               | `paused`                                                               |
+| [Menu](menu.md#without-javascript-and-the-client-script)                       | Yes         | Popup and links. No commands or arrow keys            | Navigation and selection          | `open`, `CheckboxItem.checked`, `RadioGroup.value`, `SubmenuRoot.open` |
+| [Menubar](menubar.md#without-javascript-and-the-client-script)                 | Yes         | Tab to each trigger and open its menu                 | Yes                               | —                                                                      |
+| [Meter](meter.md#without-javascript)                                           | Yes         | Full reading and label                                | Yes                               | —                                                                      |
+| [Navigation Menu](navigation-menu.md#without-javascript-and-the-client-script) | Yes         | Links and click-to-open panels                        | Yes                               | `value`                                                                |
+| [Number Field](number-field.md#without-javascript-and-the-elements-script)     | Yes         | Native number. Formatted input submits typed text     | Yes                               | `value`                                                                |
+| [OTP Field](otp-field.md#without-javascript-and-the-elements-script)           | Yes         | Type, paste, autofill and submit                      | Yes                               | `value`                                                                |
+| [Pagination](pagination.md#without-javascript)                                 | Yes         | Links work. Buttons need an island                    | Links only                        | —                                                                      |
+| [Password Field](password-field.md#without-javascript)                         | Yes         | Masked input submits. No reveal                       | Yes                               | `visible`, `Input.value`                                               |
+| [Popover](popover.md#without-javascript-and-the-client-script)                 | Yes         | Click to open and dismiss. No hover                   | Yes                               | `open`                                                                 |
+| [Preview Card](preview-card.md#without-javascript-and-the-client-script)       | Yes         | Link works. No preview                                | Yes                               | `open`                                                                 |
+| [Progress](progress.md#without-javascript)                                     | Yes         | Initial bar or circle                                 | Yes                               | —                                                                      |
+| [Radio Group](radio-group.md#without-javascript-and-the-client-script)         | Yes         | Native choice and submission. Read-only needs JS      | Yes                               | `value`                                                                |
+| [Scroll Area](scroll-area.md#without-javascript-and-the-elements-script)       | Yes         | Native scrolling and scrollbars                       | Yes                               | —                                                                      |
+| [Select](select.md#without-javascript-and-the-client-script)                   | Yes         | Pick, validate, reset and submit                      | Yes                               | `value`                                                                |
+| [Separator](separator.md#without-javascript-and-the-client-script)             | Yes         | Full divider                                          | Yes                               | —                                                                      |
+| [Slider](slider.md#without-javascript-and-the-elements-script)                 | Yes         | Ranges submit. Thumbs can cross and labels stay fixed | Yes                               | `value`                                                                |
+| [Spinner](spinner.md#without-javascript)                                       | Yes         | Status and label                                      | Yes                               | —                                                                      |
+| [Splitter](splitter.md#without-javascript)                                     | Yes         | Initial sizes only                                    | Yes                               | `sizes`, `Panel.collapsed`                                             |
+| [Steps](steps.md#without-javascript)                                           | Yes         | Links and current panel only                          | Yes                               | `step`                                                                 |
+| [Switch](switch.md#without-javascript-and-the-client-script)                   | Yes         | Toggles and submits. Read-only needs JS               | Yes                               | `checked`                                                              |
+| [Tabs](tabs.md#without-javascript-and-the-elements-script)                     | Yes         | Selected panel only. Cannot switch                    | Yes                               | `value`                                                                |
+| [Textarea](textarea.md#without-javascript)                                     | Yes         | Native editing and submission                         | Yes                               | `value`                                                                |
+| [Toast](toast.md#without-javascript-and-the-elements-script)                   | Yes         | Stays until navigation. Cannot close                  | Server notices only               | —                                                                      |
+| [Toggle](toggle.md#without-javascript)                                         | Yes         | Initial state only                                    | In a group only                   | `pressed`                                                              |
+| [Toggle Group](toggle-group.md#without-javascript-and-the-elements-script)     | Yes         | Initial states only                                   | Yes                               | `value`                                                                |
+| [Toolbar](toolbar.md#without-javascript-and-the-elements-script)               | Yes         | Tab to each item individually                         | Yes                               | —                                                                      |
+| [Tooltip](tooltip.md#without-javascript-and-the-client-script)                 | Yes         | Accessible description. No visible tip                | Yes                               | `open`                                                                 |
+| [Virtual Grid](virtual-grid.md#without-javascript)                             | Yes         | Initial cells only (zero by default)                  | No                                | —                                                                      |
+| [Virtual List](virtual-list.md#without-javascript)                             | Yes         | Initial rows only (zero by default)                   | No                                | —                                                                      |
+| [Virtual Table](virtual-table.md#without-javascript)                           | Yes         | Header and initial rows only (zero by default)        | No                                | —                                                                      |
+
+## Differences from Base UI
+
+When porting from Base UI 1.9, use the element shown in each component’s Anatomy section.
+There is no polymorphic `render` prop or `asChild`. Native dialogs and popovers use the
+browser’s top layer. Use `::backdrop` and placement props on the popup in place of separate
+`Portal`, `Backdrop` and `Positioner` parts.
+
+The table covers the main differences and names that now match. “Extra component” marks
+components outside that Base UI set. For table styling, use
+[`data-selected` on rows](theming.md#table).
+
+| Component                                                    | What to use in Lumiose                                                                                           |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| [Accordion](accordion.md#anatomy)                            | Each item is a `<details>`. The `Header` heading sits inside `<summary>`.                                        |
+| [Alert](alert.md#api)                                        | Extra component. Set `live` to choose a status, alert or static note.                                            |
+| [Angle Slider](angle-slider.md#api)                          | Extra component. The dial has a number input. Markers use `data-state` for their position relative to the value. |
+| [Autocomplete](autocomplete.md#api)                          | Write suggestions as children. The input submits its text and shares Combobox’s script.                          |
+| [Avatar](avatar.md#api)                                      | The image stays mounted and starts loading in the server HTML.                                                   |
+| [Breadcrumb](breadcrumb.md#anatomy)                          | Extra component. A navigation landmark contains an ordered list of links.                                        |
+| [Button](button.md#api)                                      | Always a `<button>`. Style a link for navigation. Use `disabled` alone to block clicks before scripts load.      |
+| [Checkbox](checkbox.md#api)                                  | Style the native input’s mark. There is no `Indicator` part.                                                     |
+| [Checkbox Group](checkbox-group.md#api)                      | One `<fieldset>` and shared `name`. There is no group-wide `required`. Check for a selection in the form action. |
+| [Clipboard](clipboard.md#api)                                | Extra component. Copy a value or target element and show timed feedback.                                         |
+| [Collapsible](collapsible.md#anatomy)                        | A `<summary>` toggles its parent `<details>`. The panel stays in the document.                                   |
+| [Color Field](color-field.md#api)                            | Extra component. The native color input always has a value, even with `required`.                                |
+| [Combobox](combobox.md#api)                                  | Use string values and child options. `itemToStringLabel` resolves missing labels. The list can be its own popup. |
+| [Command](command.md#api)                                    | Extra component. Uses `loopFocus` and `closeOnClick`. The cancelable event is `itemselect`.                      |
+| [Context Menu](context-menu.md#anatomy)                      | Reuses Menu’s parts. The popup anchors to a point at the pointer.                                                |
+| [Date Field](date-field.md#api)                              | Extra component. Choose a native date or time type and bind the string on `Input`.                               |
+| [Dialog](dialog.md#api)                                      | Use `role="alertdialog"` on the same `Root`. A native modal `<dialog>` replaces the portal and backdrop parts.   |
+| [Drawer](drawer.md#without-javascript-and-the-client-script) | Modal only. No snap points, swipe area, page indent, keyboard provider or detached triggers.                     |
+| [Editable](editable.md#api)                                  | Extra component. Use `onEditingChange` and `onValueCommitted`. The empty preview uses `data-placeholder`.        |
+| [Field](field.md#api)                                        | Native constraints apply. Custom `validate` gets one value and can return a single message.                      |
+| [Fieldset](fieldset.md#api)                                  | A native `<legend>` names the fieldset.                                                                          |
+| [File Upload](file-upload.md#api)                            | Extra component. File limits, drop handling and removal work with the native file list.                          |
+| [Form](form.md#api)                                          | Use native submission and Lumiose actions. Pass `errors` and `values` back after failure.                        |
+| [Inline Autocomplete](inline-autocomplete.md#api)            | Extra component. Trigger characters start a query at the caret in an input or textarea.                          |
+| [Input](input.md#api)                                        | Same native control. `bind:value` pairs `value` with `onValueChange`.                                            |
+| [Input Group](input-group.md#api)                            | Extra component. Place addons around a child control and bind the control itself.                                |
+| [Marquee](marquee.md#api)                                    | Extra component. Set speed, direction and pause behavior on the strip.                                           |
+| [Menu](menu.md#api)                                          | The page stays scrollable. `LinkItem` closes the menu by default. Placement goes on `Popup`.                     |
+| [Menubar](menubar.md#api)                                    | No bar-wide `modal` or `disabled`. Disable individual triggers and bind each Menu.                               |
+| [Meter](meter.md#api)                                        | The native `<meter>` draws the track and indicator. There is no `Indicator` part.                                |
+| [Navigation Menu](navigation-menu.md#api)                    | Each `Content` is a separate popover. There is no shared `Viewport` or `Popup`.                                  |
+| [Number Field](number-field.md#api)                          | The native number input is the default. Scrubbing uses the real pointer and has no `ScrubAreaCursor`.            |
+| [OTP Field](otp-field.md#api)                                | One native input owns the code. Each `Slot` displays a character.                                                |
+| [Pagination](pagination.md#api)                              | Extra component. Set `href` for links or use buttons with handlers in an island.                                 |
+| [Password Field](password-field.md#api)                      | Extra component. Bind visibility on `Root` and the password on `Input`.                                          |
+| [Popover](popover.md#api)                                    | Use native popovers or a modal dialog. Set placement on `Popup`. No `Arrow`, `Backdrop` or `Viewport`.           |
+| [Preview Card](preview-card.md#api)                          | Focus can open the preview. Each link owns its card. No detached triggers, `Arrow` or `Backdrop`.                |
+| [Progress](progress.md#api)                                  | The native `<progress>` draws the bar without an `Indicator`. Circular progress adds SVG parts.                  |
+| [Radio Group](radio-group.md#api)                            | A fieldset contains native radio inputs. Style `:checked` on each input without an `Indicator`.                  |
+| [Scroll Area](scroll-area.md#api)                            | The viewport takes focus on overflow. `stickToBottom` can follow new content.                                    |
+| [Select](select.md#api)                                      | One value in a native `<select>`. The browser owns the picker and keyboard. Use Combobox for multiple values.    |
+| [Separator](separator.md#api)                                | Always an `<hr>`. Horizontal orientation is implicit.                                                            |
+| [Slider](slider.md#api)                                      | Each thumb is a range input. `thumbAlignment` defaults to `"edge"`. Label each thumb directly.                   |
+| [Spinner](spinner.md#api)                                    | Extra component. A status element has a localized label.                                                         |
+| [Splitter](splitter.md#api)                                  | Extra component. Bind sizes on the root and collapse state on each panel.                                        |
+| [Steps](steps.md#anatomy)                                    | Extra component. Read `data-complete`, `data-current` and `data-incomplete` on steps.                            |
+| [Switch](switch.md#api)                                      | Style the checkbox with the switch role. It has no separate `Thumb` part.                                        |
+| [Tabs](tabs.md#api)                                          | String values pair tabs and panels. Inactive panels stay mounted and hidden.                                     |
+| [Textarea](textarea.md#api)                                  | Extra component. `autoResize` uses CSS field sizing with a script fallback.                                      |
+| [Toast](toast.md#api)                                        | Use `status` or `alert` live regions in place of non-modal dialogs. The manager runs in an island.               |
+| [Toggle](toggle.md#without-javascript)                       | A standalone Toggle needs an island to change. Toggle Group can manage it on a server page.                      |
+| [Toggle Group](toggle-group.md#api)                          | Native disabled buttons drop out of the arrow-key order.                                                         |
+| [Toolbar](toolbar.md#api)                                    | Place Menu and Popover triggers directly in the bar. There is no `nativeButton` prop.                            |
+| [Tooltip](tooltip.md#api)                                    | Tooltips share timing without a `Provider`. The trigger always references its description.                       |
+| [Virtual Grid](virtual-grid.md#api)                          | Extra component. Supply a cell function and fixed or responsive columns.                                         |
+| [Virtual List](virtual-list.md#api)                          | Extra component. Supply a keyed row function and a fixed or measured size.                                       |
+| [Virtual Table](virtual-table.md#anatomy)                    | Extra component. Spacer rows reserve height around the visible rows in a native table.                           |
 
 ## Related
 
@@ -833,62 +989,66 @@ It styles a few classes, which you put on the parts through their `class` prop:
 
 | Class                    | On                                             | Variants                                                                                                     |
 | ------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `lu-button`              | `Button`, any `<button>` part                  | `data-variant="primary"`, `data-variant="destructive"`                                                       |
-| `lu-dialog`              | `Dialog.Popup`                                 | Styles the backdrop, the title, the description and a `<footer role="none">` inside                          |
-| `lu-popover`             | `Popover.Popup`                                | Styles the title, the description and a `<footer role="none">` inside                                        |
-| `lu-tooltip`             | `Tooltip.Popup`                                |                                                                                                              |
-| `lu-tabs`                | `Tabs.Root`                                    | Styles the list, the tabs (the selected one underlined) and the panels                                       |
-| `lu-menu`                | every `Menu.Popup`                             | Styles the items, their checkbox and radio marks, separators and labels                                      |
-| `lu-combobox`            | `Combobox.Root`, `Autocomplete.Root`           | Lays out the field (label, chips, input, buttons) and styles the popup                                       |
-| `lu-select`              | `Select.Root`                                  | Makes it a customizable select and styles the control and the picker                                         |
-| `lu-field`               | `Field.Root`                                   | Stacks the label, control, description and errors; errors in a medium weight                                 |
-| `lu-input`               | `Input`, `Field.Control`                       | A text field; focused or invalid, its edge is twice as thick                                                 |
-| `lu-fieldset`            | `Fieldset.Root`, `CheckboxGroup`, `RadioGroup` | The legend and the items in a column                                                                         |
-| `lu-checkbox`            | `Checkbox.Root`                                | An 18px box in a 24px target, a ✓ or a dash                                                                  |
-| `lu-radio`               | `Radio.Root`                                   | An 18px circle in a 24px target, a thick ring when checked                                                   |
-| `lu-switch`              | `Switch.Root`                                  | A square track, filled when on, and a thumb on the side that tells on from off                               |
-| `lu-collapsible`         | `Collapsible.Root`                             | Styles the trigger (a chevron) and animates the panel's height                                               |
 | `lu-accordion`           | `Accordion.Root`                               | Items between borders; styles the triggers and animates the panels                                           |
-| `lu-toast-viewport`      | `Toast.Viewport`                               | A column at the window's bottom end                                                                          |
-| `lu-toast`               | every `Toast.Root`                             | Styles the title, description and close button; `data-type="error"`                                          |
-| `lu-toggle`              | `Toggle`                                       | Inverted fill when pressed                                                                                   |
-| `lu-toggle-group`        | `ToggleGroup`                                  | The toggles in a row, or a column when vertical                                                              |
-| `lu-progress`            | `Progress.Root`                                | The label and value above a bar; a sliding segment when indeterminate                                        |
-| `lu-progress-circle`     | `Progress.Root`                                | A circular SVG ring (`--lu-size`, `--lu-thickness`), label and centered value                                |
-| `lu-meter`               | `Meter.Root`                                   | The label and value above a bar                                                                              |
-| `lu-slider`              | `Slider.Root`                                  | The label and value above the track, the indicator and 24px thumbs                                           |
-| `lu-angle-slider`        | `AngleSlider.Root`                             | A circular 80px dial with rotating indicator arm, tick markers and circular focus ring                       |
-| `lu-number-field`        | `NumberField.Root`                             | The label above one bordered group; `data-icons="chevrons"`, `data-buttons="stacked-end" \| "stacked-start"` |
-| `lu-otp-field`           | `OTPField.Root`                                | A box per character, the caret's box with a 2px edge while focused                                           |
-| `lu-preview-card`        | `PreviewCard.Popup`                            | A surface like a popover's, with a fade                                                                      |
-| `lu-toolbar`             | `Toolbar.Root`                                 | A bordered row (or column), separators across it, links as tall as buttons                                   |
-| `lu-scroll-area`         | `ScrollArea.Root`                              | A bordered box; 10px scrollbars shown on hover, scroll or focus                                              |
-| `lu-drawer`              | `Drawer.Popup`                                 | A surface against its edge (a handle on a bottom sheet), title, description, footer; slides                  |
-| `lu-separator`           | `Separator`                                    | A 1px line in `--lu-border`, horizontal or vertical                                                          |
-| `lu-avatar`              | `Avatar.Root`                                  | A 40px square on a muted surface, the image covering it, the initials centred                                |
-| `lu-menubar`             | `Menubar`                                      | A bordered bar of the triggers, the open one filled; `lu-menu` on each popup                                 |
-| `lu-navigation-menu`     | `NavigationMenu.Root`                          | The list in a row, the current page underlined and marked, contents as surfaces that slide                   |
 | `lu-alert`               | `Alert.Root`                                   | Inline status banner; `data-variant="info" \| "success" \| "warning" \| "destructive"`                       |
-| `lu-spinner`             | `Spinner`                                      | Inline loading indicator (`1em`); `data-size="sm" \| "md" \| "lg"`                                           |
-| `lu-textarea`            | `Textarea`                                     | A multiline text field; focused or invalid, its edge is twice as thick                                       |
-| `lu-inline-autocomplete` | `InlineAutocomplete.Root`                      | Caret-anchored popup reusing the shared selectable-item, group and separator contract                        |
-| `lu-card`                | `<article>`, `<section>`, `<div>`              | A card surface (`--lu-card`) with header, body and footer dividers                                           |
+| `lu-angle-slider`        | `AngleSlider.Root`                             | A circular 80px dial with rotating indicator arm, tick markers and circular focus ring                       |
+| `lu-avatar`              | `Avatar.Root`                                  | A 40px square on a muted surface, the image covering it, the initials centred                                |
 | `lu-badge`               | `<span>`, `<a>`, `<button>`                    | An inline label; `data-variant="secondary"`, `"outline"` or `"destructive"`                                  |
-| `lu-kbd`                 | `<kbd>`                                        | A keycap hint with a 2px bottom edge on a muted surface                                                      |
-| `lu-kbd-group`           | `<span>`, `<kbd>`                              | A row of key hints (styles direct `<kbd>` children and separators)                                           |
-| `lu-button-group`        | `<div>` around buttons                         | Joined buttons with collapsed borders, focus stacking and `data-orientation="vertical"`                      |
-| `lu-label`               | `<label>`                                      | A standalone control label; dims when disabled (`data-disabled` or a `:disabled` child)                      |
-| `lu-table`               | scroll wrapper `<div>` or `<table>`            | Data table: header, rows, hover, caption, `data-align`, `data-selected`, overflow                            |
-| `lu-skeleton`            | `<div aria-hidden="true">`                     | Loading placeholder; `data-shape="circle"`, pulses only when motion is allowed                               |
 | `lu-breadcrumb`          | `Breadcrumb.Root`                              | A wrapping trail of links, current page in full weight, RTL-mirrored chevron separators                      |
-| `lu-pagination`          | `Pagination.Root`                              | A wrapping row of 36px page controls, inverted current page, RTL-mirrored prev/next icons                    |
+| `lu-button`              | `Button`, any `<button>` part                  | `data-variant="primary"`, `data-variant="destructive"`                                                       |
+| `lu-button-group`        | `<div>` around buttons                         | Joined buttons with collapsed borders, focus stacking and `data-orientation="vertical"`                      |
+| `lu-card`                | `<article>`, `<section>`, `<div>`              | A card surface (`--lu-card`) with header, body and footer dividers                                           |
+| `lu-checkbox`            | `Checkbox.Root`                                | An 18px box in a 24px target, a ✓ or a dash                                                                  |
+| `lu-clipboard`           | `Clipboard.Root`                               | Single-frame input/value + copy button, or standalone copy button with copy/check/x icons                    |
+| `lu-collapsible`         | `Collapsible.Root`                             | Styles the trigger (a chevron) and animates the panel's height                                               |
+| `lu-color-field`         | `ColorField.Root`                              | Bordered swatch trigger (or swatch + value pill) over a native `<input type="color">`                        |
+| `lu-combobox`            | `Combobox.Root`, `Autocomplete.Root`           | Lays out the field (label, chips, input, buttons) and styles the popup                                       |
 | `lu-command`             | `Command.Root`                                 | Inline list, popover launcher, or nested inside `.lu-dialog` using the shared item contract                  |
 | `lu-date-field`          | `DateField.Root`                               | Single-frame native date/datetime-local/time input with calendar or clock picker trigger                     |
-| `lu-color-field`         | `ColorField.Root`                              | Bordered swatch trigger (or swatch + value pill) over a native `<input type="color">`                        |
-| `lu-clipboard`           | `Clipboard.Root`                               | Single-frame input/value + copy button, or standalone copy button with copy/check/x icons                    |
+| `lu-dialog`              | `Dialog.Popup`                                 | Styles the backdrop, the title, the description and a `<footer role="none">` inside                          |
+| `lu-drawer`              | `Drawer.Popup`                                 | A surface against its edge (a handle on a bottom sheet), title, description, footer; slides                  |
 | `lu-editable`            | `Editable.Root`                                | Inline preview swapping to a single-line input or multiline textarea with action triggers                    |
-| `lu-steps`               | `Steps.Root`                                   | Horizontal or vertical (sidebar and nested) step list, indicators, separators, and panels                    |
+| `lu-field`               | `Field.Root`                                   | Stacks the label, control, description and errors; errors in a medium weight                                 |
+| `lu-fieldset`            | `Fieldset.Root`, `CheckboxGroup`, `RadioGroup` | The legend and the items in a column                                                                         |
+| `lu-file-upload`         | `FileUpload.Root`                              | A dashed dropzone, the file list and its action buttons                                                      |
+| `lu-inline-autocomplete` | `InlineAutocomplete.Root`                      | Caret-anchored popup reusing the shared selectable-item, group and separator contract                        |
+| `lu-input`               | `Input`, `Field.Control`                       | A text field; focused or invalid, its edge is twice as thick                                                 |
+| `lu-input-group`         | `InputGroup.Root`                              | One border and focus ring around the control and its addons                                                  |
+| `lu-kbd`                 | `<kbd>`                                        | A keycap hint with a 2px bottom edge on a muted surface                                                      |
+| `lu-kbd-group`           | `<span>`, `<kbd>`                              | A row of key hints (styles direct `<kbd>` children and separators)                                           |
+| `lu-label`               | `<label>`                                      | A standalone control label; dims when disabled (`data-disabled` or a `:disabled` child)                      |
 | `lu-marquee`             | `Marquee.Root`                                 | Infinite-scroll strip with optional edge fades and a 36px pause/play toggle button                           |
+| `lu-menu`                | every `Menu.Popup`                             | Styles the items, their checkbox and radio marks, separators and labels                                      |
+| `lu-menubar`             | `Menubar`                                      | A bordered bar of the triggers, the open one filled; `lu-menu` on each popup                                 |
+| `lu-meter`               | `Meter.Root`                                   | The label and value above a bar                                                                              |
+| `lu-navigation-menu`     | `NavigationMenu.Root`                          | The list in a row, the current page underlined and marked, contents as surfaces that slide                   |
+| `lu-number-field`        | `NumberField.Root`                             | The label above one bordered group; `data-icons="chevrons"`, `data-buttons="stacked-end" \| "stacked-start"` |
+| `lu-otp-field`           | `OTPField.Root`                                | A box per character, the caret's box with a 2px edge while focused                                           |
+| `lu-pagination`          | `Pagination.Root`                              | A wrapping row of 36px page controls, inverted current page, RTL-mirrored prev/next icons                    |
+| `lu-password-field`      | `PasswordField.Root`                           | One frame around the password input and its visibility toggle                                                |
+| `lu-popover`             | `Popover.Popup`                                | Styles the title, the description and a `<footer role="none">` inside                                        |
+| `lu-preview-card`        | `PreviewCard.Popup`                            | A surface like a popover's, with a fade                                                                      |
+| `lu-progress`            | `Progress.Root`                                | The label and value above a bar; a sliding segment when indeterminate                                        |
+| `lu-progress-circle`     | `Progress.Root`                                | A circular SVG ring (`--lu-size`, `--lu-thickness`), label and centered value                                |
+| `lu-radio`               | `Radio.Root`                                   | An 18px circle in a 24px target, a thick ring when checked                                                   |
+| `lu-scroll-area`         | `ScrollArea.Root`                              | A bordered box; 10px scrollbars shown on hover, scroll or focus                                              |
+| `lu-select`              | `Select.Root`                                  | Makes it a customizable select and styles the control and the picker                                         |
+| `lu-separator`           | `Separator`                                    | A 1px line in `--lu-border`, horizontal or vertical                                                          |
+| `lu-skeleton`            | `<div aria-hidden="true">`                     | Loading placeholder; `data-shape="circle"`, pulses only when motion is allowed                               |
+| `lu-slider`              | `Slider.Root`                                  | The label and value above the track, the indicator and 24px thumbs                                           |
+| `lu-spinner`             | `Spinner`                                      | Inline loading indicator (`1em`); `data-size="sm" \| "md" \| "lg"`                                           |
+| `lu-splitter`            | `Splitter.Root`                                | A divider with a resize handle between panels                                                                |
+| `lu-steps`               | `Steps.Root`                                   | Horizontal or vertical (sidebar and nested) step list, indicators, separators, and panels                    |
+| `lu-switch`              | `Switch.Root`                                  | A square track, filled when on, and a thumb on the side that tells on from off                               |
+| `lu-table`               | scroll wrapper `<div>` or `<table>`            | Data table: header, rows, hover, caption, `data-align`, `data-selected`, overflow                            |
+| `lu-tabs`                | `Tabs.Root`                                    | Styles the list, the tabs (the selected one underlined) and the panels                                       |
+| `lu-textarea`            | `Textarea`                                     | A multiline text field; focused or invalid, its edge is twice as thick                                       |
+| `lu-toast`               | every `Toast.Root`                             | Styles the title, description and close button; `data-type="error"`                                          |
+| `lu-toast-viewport`      | `Toast.Viewport`                               | A column at the window's bottom end                                                                          |
+| `lu-toggle`              | `Toggle`                                       | Inverted fill when pressed                                                                                   |
+| `lu-toggle-group`        | `ToggleGroup`                                  | The toggles in a row, or a column when vertical                                                              |
+| `lu-toolbar`             | `Toolbar.Root`                                 | A bordered row (or column), separators across it, links as tall as buttons                                   |
+| `lu-tooltip`             | `Tooltip.Popup`                                |                                                                                                              |
 
 Its colours and radius are custom properties with shadcn/ui's names and a `--lu-` prefix:
 
@@ -1393,7 +1553,7 @@ Each component's page has an example stylesheet to start from.
 
 # Virtualizer
 
-> A headless virtualizer for long lists, tables and grids in islands: `createVirtualizer()` computes which rows are near the viewport and where they go, and your component renders, places and styles them. The window or an element scrolls; rows have a fixed or an estimated size, or are measured as they render (one ResizeObserver for all of them); grids fit their columns to the container's width. The server renders the first items, and the island takes those same keyed rows over. 1.6 kB brotli, no script and no CSS of its own. For a list, a grid of cells or a table, start with [Virtual List](virtual-list.md), [Virtual Grid](virtual-grid.md) or [Virtual Table](virtual-table.md), which run on it.
+> A headless virtualizer for long lists, tables and grids in islands: `createVirtualizer()` computes which rows are near the viewport and where they go, and your component renders, places and styles them. The window or an element scrolls; rows have a fixed or an estimated size, or are measured as they render (one ResizeObserver for all of them); grids fit their columns to the container's width. The server renders the first items, and the island takes those same keyed rows over. 1.65 kB brotli, no script and no CSS of its own. For a list, a grid of cells or a table, start with [Virtual List](virtual-list.md), [Virtual Grid](virtual-grid.md) or [Virtual Table](virtual-table.md), which run on it.
 
 ```ts
 import { createVirtualizer } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
@@ -1902,8 +2062,7 @@ modules. It defines `<lu-accordion>` and sets the panels' animation hooks (share
   browsers let several items open.
 - **Find-in-page and links into a closed item** open it: Chrome 97, Firefox 139. Safari has not
   shipped it yet (WebKit bug 304174): there, find-in-page skips a closed item.
-- **`::details-content`**, which the closing transition needs: Chrome 131, Firefox 143, Safari
-  18.4. Elsewhere a panel disappears at once when its item closes.
+- **`::details-content`**, which the closing transition needs: Chrome 131, Firefox 143, Safari 18.4. Elsewhere a panel disappears at once when its item closes.
 
 ## Related
 
@@ -2274,8 +2433,7 @@ with `step={11}` starts at `0°` with or without JavaScript.
 
 - **Custom elements, Pointer Events (`setPointerCapture`), `MutationObserver`, CSS `rotate`, and
   `Intl.NumberFormat` unit degrees**: every supported browser (Chrome, Edge, Firefox, Safari).
-- **`:has()`** (for the default theme's circular focus ring): Chrome and Edge 105, Firefox 121,
-  Safari 15.4.
+- **`:has()`** (for the default theme's circular focus ring): Chrome and Edge 105, Firefox 121, Safari 15.4.
 
 ## Related
 
@@ -2288,7 +2446,7 @@ with `step={11}` starts at `0°` with or without JavaScript.
 
 # Autocomplete
 
-> A text input with suggestions, for text that may be anything (a search, a tag, an address): the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Autocomplete. Unlike a [Combobox](combobox.md), the text is the value: the input has the name and submits what is typed, and choosing a suggestion only fills it in. It runs on the Combobox's element (`<lu-combobox free>`, 7.3 kB) and parts, on server-rendered pages and in islands; `bind:value` keeps a signal in sync. Filtering, inline completion, groups, an empty state and a status.
+> A text input with suggestions, for text that may be anything (a search, a tag, an address): the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Autocomplete. Unlike a [Combobox](combobox.md), the text is the value: the input has the name and submits what is typed, and choosing a suggestion only fills it in. It runs on the Combobox's element (`<lu-combobox free>`, 9.12 kB) and parts, on server-rendered pages and in islands; `bind:value` keeps a signal in sync. Filtering, inline completion, groups, an empty state and a status.
 
 ```ts
 import { Autocomplete } from "@lumiose/ui"; // or "@lumiose/ui/autocomplete"
@@ -2435,7 +2593,7 @@ in the input while `aria-activedescendant` tracks the highlighted suggestion or 
 ## Without JavaScript, and the element's script
 
 The input is a native text field with the name: typing, `required`, submission and reset work with
-no script; the suggestions need it. `<lu-combobox>`'s script (7.3 kB brotli, shared with Combobox)
+no script; the suggestions need it. `<lu-combobox>`'s script (9.12 kB brotli, shared with Combobox)
 filters and opens them, moves the highlight, fills in a choice (firing `input` and `change` on the
 input) and runs inline completion.
 
@@ -2455,7 +2613,7 @@ As [Combobox](combobox.md#browser-support): popover, and CSS anchor positioning 
 
 # Avatar
 
-> A person's picture with a fallback, such as their initials, after Base UI's Avatar: the image loads in the server HTML and shows once it has loaded, the fallback shows until then, after an optional delay, and when the image fails. Both sit in one cell, so neither moves the other. A 0.5 kB script follows the image's loading status; without JavaScript an avatar with an image shows the image alone.
+> A person's picture with a fallback, such as their initials, after Base UI's Avatar: the image loads in the server HTML and shows once it has loaded, the fallback shows until then, after an optional delay, and when the image fails. Both sit in one cell, so neither moves the other. A 0.50 kB script follows the image's loading status; without JavaScript an avatar with an image shows the image alone.
 
 ```ts
 import { Avatar } from "@lumiose/ui"; // or "@lumiose/ui/avatar"
@@ -2636,7 +2794,7 @@ when it fails) and hides its fallback, from sight and from assistive technology,
 the avatar twice; an avatar without an image shows its fallback.
 `onLoadingStatusChange` needs the component to run in an island.
 
-A page that renders an `Avatar` loads a 0.5 kB (brotli) script, without the Lumiose runtime; an
+A page that renders an `Avatar` loads a 0.50 kB (brotli) script, without the Lumiose runtime; an
 island loads the same module. `<lu-avatar>` reads the image's state when it connects (a cached image shows
 at once), then follows its `load` and `error` events and changes to its `src` and `srcset`. An
 image that is complete without a size (an SVG without intrinsic dimensions, or a broken image) is
@@ -2920,7 +3078,7 @@ Button ships no stylesheet: it needs none to work.
 
 ## Without JavaScript, and the client script
 
-A native button: it works, submits and resets with no script. The client script (0.2 kB brotli)
+A native button: it works, submits and resets with no script. The client script (0.23 kB brotli)
 only cancels the clicks, Enter and Space of its own `aria-disabled` buttons (ones rendered by
 `@lumiose/ui` without a `role` of their own), and keeps their presses (`pointerdown`, `mousedown`)
 and Enter and Space keys from their handlers and ancestors' bubbling ones, as Base UI does;
@@ -2942,7 +3100,7 @@ Native `<button>`: every browser.
 
 # Checkbox
 
-> A native `<input type="checkbox">`, after Base UI's Checkbox: Space and a label click toggle it, the form submits its value when checked, reset and `required` work, in server HTML and without JavaScript. `indeterminate`, `readOnly`, the parent checkbox of a [Checkbox Group](checkbox-group.md) and `bind:checked` come on top, with a 1.0 kB script shared with Radio Group and Switch.
+> A native `<input type="checkbox">`, after Base UI's Checkbox: Space and a label click toggle it, the form submits its value when checked, reset and `required` work, in server HTML and without JavaScript. `indeterminate`, `readOnly`, the parent checkbox of a [Checkbox Group](checkbox-group.md) and `bind:checked` come on top, with a 1.09 kB script shared with Radio Group and Switch.
 
 ```ts
 import { Checkbox } from "@lumiose/ui"; // or "@lumiose/ui/checkbox"
@@ -3056,7 +3214,7 @@ Enter does not toggle it. A click on its label toggles it too.
 A native checkbox: toggling, submission, `required`, reset and `disabled` (its own or a fieldset's)
 work with no script.
 
-A page that renders a Checkbox, Checkbox Group, Radio Group or Switch loads one 1.0 kB (brotli)
+A page that renders a Checkbox, Checkbox Group, Radio Group or Switch loads one 1.09 kB (brotli)
 script once, without the Lumiose runtime; an island loads the same module. It turns server HTML's
 `data-indeterminate` into the `indeterminate` property (which has no attribute), makes read-only
 inputs ignore clicks, Space and the label, runs the parent checkbox of a group and a [Radio
@@ -3179,7 +3337,7 @@ the group's and their values (`<id>-<value>`) unless you give them your own.
 
 The checkboxes are native: they toggle, submit under the group's name and reset with no script.
 The parent checkbox shows its server state and is never submitted, but checks nothing until the
-shared checkbox script (1.0 kB brotli, [Checkbox](checkbox.md#without-javascript-and-the-client-script))
+shared checkbox script (1.09 kB brotli, [Checkbox](checkbox.md#without-javascript-and-the-client-script))
 runs.
 
 ## Browser support
@@ -3389,7 +3547,7 @@ shown or focusable.
 - **Clipboard API (`navigator.clipboard.writeText`)**: requires a secure context (HTTPS or
   `localhost`). When unavailable or rejected, `<lu-clipboard>` enters `data-failed` and announces
   the localized failure label.
-- **Invoker Commands (`command="--copy"`, `commandfor`)**: Chrome 135, Firefox 144, Safari 26.2;
+- **Invoker Commands (`command="--copy"`, `commandfor`)**: Chrome and Edge 135, Firefox 144, Safari 26.2;
   earlier browsers use the built-in click listener fallback automatically.
 - **Custom elements and `:has()`**: every supported browser.
 
@@ -3559,12 +3717,10 @@ page:
 
 ## Browser support
 
-- **`<details>` and `<summary>`**: every browser. **`name`** (exclusive groups): Chrome 120,
-  Firefox 130, Safari 17.2.
+- **`<details>` and `<summary>`**: every browser. **`name`** (exclusive groups): Chrome 120, Firefox 130, Safari 17.2.
 - **Find-in-page and links into a closed panel** open it: Chrome 97, Firefox 139. Safari has not
   shipped it yet (WebKit bug 304174): there, find-in-page skips a closed panel.
-- **`::details-content`**, which the closing transition needs: Chrome 131, Firefox 143, Safari
-  18.4. Elsewhere the panel disappears at once when it closes.
+- **`::details-content`**, which the closing transition needs: Chrome 131, Firefox 143, Safari 18.4. Elsewhere the panel disappears at once when it closes.
 
 ## Related
 
@@ -3620,7 +3776,7 @@ falls back to a localized `"Choose color"` label from `lang`. Inside a Field, th
 | `bind:value`       | `Signal<string>`                 |             | Stands in for `value` and `onValueChange`.                                    |
 | `name`, `form`     | `string`                         |             | Submitted field name (overrides `Field.Root`) and external form id.           |
 | `id`               | `string`                         |             | Input `id` for `<label for>`. Default: generated, or the Field's.             |
-| `required`         | `boolean`                        | `false`     | Marks the color input required for native constraint validation.              |
+| `required`         | `boolean`                        | `false`     | Passes through to the input. It cannot require a choice.                      |
 | `disabled`         | `boolean`                        | `false`     | Disables the color input and marks the root `data-disabled`.                  |
 | `list`             | `string`                         |             | External `<datalist>` id offering preset color swatches.                      |
 | `presets`          | `readonly string[]`              |             | Renders a `<datalist id="${id}-presets">` linked via `list` (when no `list`). |
@@ -3819,8 +3975,10 @@ users must set the value there, pair it with an editable hex input, as in
 
 Before `<lu-color-field>` is defined (or with JavaScript disabled), `[data-swatch]` is hidden and
 the real `<input type="color">` stays visible (`opacity: 1`), so picking a color, preset
-`<datalist>` swatches, constraint validation, and native form submission and reset all work with
-zero JavaScript.
+`<datalist>` swatches, form submission and reset all work without JavaScript.
+
+A color input always has a value (by default `#000000`). Even with `required`, the browser
+cannot tell whether someone chose a color or left the default in place.
 
 ## Browser support
 
@@ -3840,7 +3998,7 @@ zero JavaScript.
 
 # Combobox
 
-> A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. `<lu-combobox>`, a 5.8 kB form-associated light-DOM element, runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.
+> A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. `<lu-combobox>`, a 9.12 kB form-associated light-DOM element, runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.
 
 ```ts
 import { Combobox } from "@lumiose/ui"; // or "@lumiose/ui/combobox"
@@ -4281,7 +4439,7 @@ options, so the server does not know the selected option's label when it writes 
 script puts the label in as it upgrades the element (decision-62).
 
 A page that renders a `Combobox` loads the script once, with the dismissal and placement modules
-it shares with Menu and Popover: 7.3 kB (brotli) without the Lumiose runtime, and an island loads
+it shares with Menu and Popover: 9.12 kB (brotli) without the Lumiose runtime, and an island loads
 the same modules. It defines `lu-combobox`, which upgrades every combobox on
 the page in place: it reads the selection the server rendered (`aria-selected="true"`), puts its
 label in the input (text typed before it ran is kept, as a search), renders the chips, and from
@@ -4313,11 +4471,9 @@ The element is also an API of its own, for scripts and other frameworks:
 
 - **Form-associated custom elements** (`ElementInternals`): Chrome and Edge 77, Firefox 98,
   Safari 16.4.
-- **Popovers**: Chrome and Edge 114, Firefox 125, Safari 17. **`showPopover({ source })`**: Chrome
-  137, Firefox 144, Safari 26; older browsers open the popup the same way.
-- **CSS anchor positioning** places the popup: Chrome and Edge 125, Firefox 147, Safari 26 (partly;
-  27 fully). Elsewhere the script places it with the same sides, alignment, offsets and flips.
-- **Invoker commands**: Chrome 135, Firefox 144, Safari 26.2; elsewhere the element handles the
+- **Popovers**: Chrome and Edge 114, Firefox 125, Safari 17. **`showPopover({ source })`**: Chrome 137, Firefox 144, Safari 26; older browsers open the popup the same way.
+- **CSS anchor positioning** places the popup: Chrome and Edge 125, Firefox 147, Safari 26 (partial support, full support in Safari 27). Elsewhere the script places it with the same sides, alignment, offsets and flips.
+- **Invoker commands**: Chrome and Edge 135, Firefox 144, Safari 26.2; elsewhere the element handles the
   buttons' clicks.
 - **`CloseWatcher`**, for the Android back gesture on a popup opened by a click, a tap or a key:
   Chrome 126, Firefox 149. Escape is handled on its own in every browser, one layer at a time.
@@ -4726,7 +4882,7 @@ anchor positioning where available, with `@lumiose/ui`'s placement script fallba
 
 # Context Menu
 
-> A menu opened at the pointer by a right-click in its trigger area, a long press on a touch screen, or Shift+F10 and the ContextMenu key: Menu's popup and items, with Menu's keys, typeahead, submenus and dismissal. A 0.9 kB script on top of Menu's (5.9 kB together) opens it; without JavaScript the browser shows its own menu. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
+> A menu opened at the pointer by a right-click in its trigger area, a long press on a touch screen, or Shift+F10 and the ContextMenu key: Menu's popup and items, with Menu's keys, typeahead, submenus and dismissal. Its script adds 0.92 kB to Menu's (5.93 kB together) to open it; without JavaScript the browser shows its own menu. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
 
 ```ts
 import { ContextMenu } from "@lumiose/ui"; // or "@lumiose/ui/context-menu"
@@ -4910,8 +5066,8 @@ Opening a menu at the pointer needs the script: without JavaScript a right-click
 browser's own menu, and the popup stays hidden. `open`, `onOpenChange` and `bind:open` need the
 component to run in an island.
 
-A page that renders a `ContextMenu` loads Menu's script and a 0.9 kB (brotli) one of its own,
-5.9 kB together, without the Lumiose runtime; an island loads the same modules. The element opens the menu on a
+A page that renders a `ContextMenu` loads Menu's script and adds 0.92 kB (brotli),
+5.93 kB together, without the Lumiose runtime; an island loads the same modules. The element opens the menu on a
 right-click, a long press or the keys, at the pointer, through a zero-size anchor that it moves
 there (CSS anchor positioning places the popup, with Menu's flips; without it, the shared
 placement script does). Menu's script does the rest: keys, items, submenus, and dismissal shared
@@ -5141,7 +5297,7 @@ until `<lu-date-field>` is defined, so users never see duplicate icons or an ine
 
 # Dialog
 
-> A modal dialog, or an alert dialog that needs an answer: a native `<dialog>` opened and closed by invoker commands, so it works in server HTML with no JavaScript, and a 1.5 kB script closes the native element's gaps where JavaScript runs. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
+> A modal dialog, or an alert dialog that needs an answer: a native `<dialog>` opened and closed by invoker commands, so it works in server HTML with no JavaScript, and a 1.66 kB script closes the native element's gaps where JavaScript runs. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
 
 ```ts
 import { Dialog } from "@lumiose/ui"; // or "@lumiose/ui/dialog"
@@ -5371,7 +5527,7 @@ server-rendered page works before any script loads, and with none. `open`, `onOp
 `bind:open` and a live `aria-expanded` need the component to run in the browser, in an island.
 
 Where the native element falls short of Base UI's dialog, a small script closes the gap: a page
-that renders a `Dialog` loads it once, as a 1.5 kB (brotli) module without the Lumiose runtime, and
+that renders a `Dialog` loads it once, as a 1.66 kB (brotli) module without the Lumiose runtime, and
 an island loads the same module. It covers every `<dialog>` on the page:
 
 - a right-click or a second finger outside does not close the dialog;
@@ -5387,8 +5543,7 @@ Until the script loads (or without JavaScript) the dialog behaves as the browser
 
 ## Browser support
 
-- **Invoker commands** (`command`, `commandfor`) open and close the dialog: Chrome and Edge 135,
-  Firefox 144, Safari 26.2. In older browsers the client script stands in for them; without
+- **Invoker commands** (`command`, `commandfor`) open and close the dialog: Chrome and Edge 135, Firefox 144, Safari 26.2. In older browsers the client script stands in for them; without
   JavaScript the trigger and the close buttons do nothing there.
 - **`closedby`**: Chrome 134 and Firefox 141; Safari only in Technology Preview. Elsewhere the
   client script closes the dialog on a click outside; without JavaScript only Escape does.
@@ -5410,7 +5565,7 @@ Until the script loads (or without JavaScript) the dialog behaves as the browser
 
 # Drawer
 
-> A panel that slides in from an edge of the window and that a swipe toward that edge closes: a Dialog (a native modal `<dialog>` opened by an invoker command, so it works in server HTML with no JavaScript) against the edge its `swipeDirection` names. A 1 kB script adds the swipe, with the close buttons, Escape and a click on the backdrop as its alternatives. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
+> A panel that slides in from an edge of the window and that a swipe toward that edge closes: a Dialog (a native modal `<dialog>` opened by an invoker command, so it works in server HTML with no JavaScript) against the edge its `swipeDirection` names. The swipe script adds 1.37 kB to Dialog, with the close buttons, Escape and a click on the backdrop as its alternatives. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
 
 ```ts
 import { Drawer } from "@lumiose/ui"; // or "@lumiose/ui/drawer"
@@ -5593,7 +5748,7 @@ The trigger, the close buttons, Escape and the click outside are HTML features, 
 drawer in a server-rendered page works before any script loads, and with none, against its edge.
 `open`, `onOpenChange` and `bind:open` need the component to run in an island.
 
-A page that renders a `Drawer` loads Dialog's script and a 1.1 kB (brotli) one of its own (2.8 kB
+A page that renders a `Drawer` loads Dialog's script and adds 1.37 kB (3.03 kB brotli
 together, with the animation module it shares with Toast), without the Lumiose runtime; an island
 loads the same modules. The drawer's script handles the
 swipe, with the mouse and pen through pointer events and on touch screens through touch events,
@@ -5835,8 +5990,7 @@ Before `<lu-editable>` upgrades (or with JavaScript disabled), `@lumiose/ui/edit
 ## Browser support
 
 - **Custom elements and `:has()`**: every supported browser.
-- **`field-sizing: content`** (for `autoResize`): Chrome 123, Safari 26.2; Firefox and earlier
-  browsers use the built-in JS sizing fallback automatically.
+- **`field-sizing: content`** (for `autoResize`): Chrome and Edge 123, Firefox 152, Safari 26.2. Earlier browsers use the sizing script.
 
 ## Related
 
@@ -6810,7 +6964,7 @@ require the client script.
 
 ## Browser support
 
-Every browser with `<dialog>`/`popover` support (Chrome 114+, Edge 114+, Firefox 125+, Safari 17+)
+Every browser with `<dialog>`/`popover` support (Chrome and Edge 114, Firefox 125, Safari 17)
 for the top-layer popup. Caret anchoring uses an off-screen mirror element with `place()` in every
 browser. Text insertion uses `document.execCommand("insertText")` to preserve native undo history
 and falls back to `setRangeText()` plus an `input` event.
@@ -7377,7 +7531,7 @@ natively scrollable flex strip (`overflow-x: auto` or `overflow-y: auto`) with a
 
 # Menu
 
-> A menu of commands, links, checkbox and radio items and submenus, opened by a button: the trigger's `popovertarget` opens it and CSS anchor positioning places it, so it works in server HTML with no JavaScript, and a 5.0 kB script adds the APG Menu Button keyboard contract where JavaScript runs. `bind:open`, `bind:checked` and `bind:value` keep signals in sync in islands.
+> A menu of commands, links, checkbox and radio items and submenus, opened by a button: the trigger's `popovertarget` opens it and CSS anchor positioning places it, so it works in server HTML with no JavaScript, and a 5.01 kB script adds the APG Menu Button keyboard contract where JavaScript runs. `bind:open`, `bind:checked` and `bind:value` keep signals in sync in islands.
 
 ```ts
 import { Menu } from "@lumiose/ui"; // or "@lumiose/ui/menu"
@@ -7703,7 +7857,7 @@ Tab starts over from the top (the script returns focus to the trigger). `open`, 
 the `bind:` props need the component to run in the browser, in an island.
 
 The keyboard contract comes from a small script: a page that renders a `Menu` loads it once, with
-the dismissal and placement modules it shares with Popover and Combobox: 5.0 kB (brotli) without
+the dismissal and placement modules it shares with Popover and Combobox: 5.01 kB (brotli) without
 the Lumiose runtime, and an island loads the same modules. It defines `lu-menu`,
 which upgrades every menu on the page in place, and adds what the native popover lacks: focus on
 open and its return on close, the arrows, Home, End and typeahead, Escape one level at a time, Tab,
@@ -7726,12 +7880,11 @@ The element is also an API of its own, for scripts and other frameworks:
 
 - **Popovers and `popovertarget`**: Chrome and Edge 114, Firefox 125, Safari 17.
 - **CSS anchor positioning** places the popup: Chrome and Edge 125, Firefox 147, Safari 26
-  (partly; 27 fully). Elsewhere the client script places the popup with the same sides,
+  (partial support, full support in Safari 27). Elsewhere the client script places the popup with the same sides,
   alignment, offsets and flips; without JavaScript it shows where the browser shows any popover,
   in the middle of the viewport, and still works. Safari 27.0 places a submenu a page scroll away
   from its trigger, out of view on a scrolled page: there the script places submenus too.
-- **`showPopover({ source })`**, which ties a popup the script opens to its trigger: Chrome 137,
-  Firefox 144, Safari 26. Older browsers open it the same way.
+- **`showPopover({ source })`**, which ties a popup the script opens to its trigger: Chrome 137, Firefox 144, Safari 26. Older browsers open it the same way.
 - **`CloseWatcher`**, for the Android back gesture on a menu opened by a click, a tap or a key:
   Chrome 126, Firefox 149. Escape is handled on its own in every browser, one layer at a time.
 - **Exit animations** that keep the popup in the top layer while it fades (`overlay`) are
@@ -7751,7 +7904,7 @@ The element is also an API of its own, for scripts and other frameworks:
 
 # Menubar
 
-> A bar of menus, such as an app's File, Edit and View, after Base UI's Menubar and the WAI-ARIA menubar pattern: `Menu.Root`s inside `<lu-menubar role="menubar">`, whose triggers are the bar's items. Menu's popups, items, submenus and dismissal; the bar is one tab stop, the arrow keys move between its items and between open menus, and once a menu is open, hovering another item opens its menu instead. A 1.1 kB script on top of Menu's (5.5 kB together); without JavaScript each trigger opens its menu.
+> A bar of menus, such as an app's File, Edit and View, after Base UI's Menubar and the WAI-ARIA menubar pattern: `Menu.Root`s inside `<lu-menubar role="menubar">`, whose triggers are the bar's items. Menu's popups, items, submenus and dismissal; the bar is one tab stop, the arrow keys move between its items and between open menus, and once a menu is open, hovering another item opens its menu instead. Its script adds 1.12 kB to Menu's (6.13 kB together); without JavaScript each trigger opens its menu.
 
 ```ts
 import { Menu, Menubar } from "@lumiose/ui"; // or "@lumiose/ui/menu" and "@lumiose/ui/menubar"
@@ -7921,7 +8074,7 @@ flex row (a column when vertical); each `<lu-menu>` adds no box.
 Each trigger opens its menu through `popovertarget`, and the browser light-dismisses it: without
 JavaScript every trigger is a tab stop, and the menus open with Enter, Space or a click.
 
-A page that renders a `Menubar` loads Menu's script and a 1.1 kB (brotli) one of its own, 6.1 kB
+A page that renders a `Menubar` loads Menu's script and adds 1.12 kB (brotli), 6.13 kB
 together, without the Lumiose runtime; an island loads the same modules. The menubar's script makes the bar one
 tab stop once the page has loaded, and adds the arrow keys between items and menus and the hover
 switching. Each menu stays Menu's: its keys, items, submenus and dismissal.
@@ -7929,7 +8082,7 @@ switching. Each menu stays Menu's: its keys, items, submenus and dismissal.
 ## Browser support
 
 As for [Menu](menu.md#browser-support): popovers everywhere current, CSS anchor positioning in
-Chrome, Edge, Firefox 147 and Safari 26 (elsewhere the script places the popups).
+Chrome and Edge 125, Firefox 147, Safari 26 (elsewhere the script places the popups).
 
 ## Related
 
@@ -8047,7 +8200,7 @@ above. `role="meter"` reaches screen readers in recent versions; older ones read
 
 # Navigation Menu
 
-> A site's navigation whose items open panels of links, after Base UI's NavigationMenu and the WAI-ARIA disclosure navigation pattern: a `<nav>` landmark around a list, each trigger opening its content through `popovertarget` (a native popover placed under it by CSS anchor positioning), so the links work and the panels open on a click, one at a time, in server HTML with no JavaScript. A 4.5 kB script adds hover intent, the arrow keys, closing when focus leaves and the direction a panel comes in from. `bind:value` (or `value` and `onValueChange`) keeps the open item in a signal.
+> A site's navigation whose items open panels of links, after Base UI's NavigationMenu and the WAI-ARIA disclosure navigation pattern: a `<nav>` landmark around a list, each trigger opening its content through `popovertarget` (a native popover placed under it by CSS anchor positioning), so the links work and the panels open on a click, one at a time, in server HTML with no JavaScript. A 4.53 kB script adds hover intent, the arrow keys, closing when focus leaves and the direction a panel comes in from. `bind:value` (or `value` and `onValueChange`) keeps the open item in a signal.
 
 ```ts
 import { NavigationMenu } from "@lumiose/ui"; // or "@lumiose/ui/navigation-menu"
@@ -8283,7 +8436,7 @@ The `<nav>`, its links and the triggers are HTML: each trigger opens its content
 closes it. `value`, `onValueChange` and `bind:value` need the component to run in an island.
 
 A page that renders a `NavigationMenu` loads its script, with the dismissal and placement modules
-it shares with Menu and Popover: 4.5 kB (brotli) without the Lumiose runtime; an island loads the
+it shares with Menu and Popover: 4.53 kB (brotli) without the Lumiose runtime; an island loads the
 same modules. `<lu-navigation-menu>`
 takes over the trigger's click (so a click keeps a content opened by hover open), opens contents on
 hover, adds the arrow keys, closes a content when focus leaves its item, dismisses contents as Menu
@@ -8308,7 +8461,7 @@ positioning is missing.
 
 # Number Field
 
-> A number input with buttons to step it, after Base UI's NumberField and the APG spinbutton. Without `format` it is a native `<input type="number">`, which steps, validates and submits without JavaScript; with `format` (`Intl.NumberFormat` options: a currency, a percentage, grouping) it shows the formatted number, reads what is typed back in the same locale, and a hidden input submits the number. `<lu-number-field>`'s 2.6 kB script adds Page Up and Page Down, Home and End, press-and-hold buttons, a scrub area, the wheel when asked, and commit-time clamping. `bind:value` keeps a signal in sync.
+> A number input with buttons to step it, after Base UI's NumberField and the APG spinbutton. Without `format` it is a native `<input type="number">`, which steps, validates and submits without JavaScript; with `format` (`Intl.NumberFormat` options: a currency, a percentage, grouping) it shows the formatted number, reads what is typed back in the same locale, and a hidden input submits the number. `<lu-number-field>`'s 3.39 kB script adds Page Up and Page Down, Home and End, press-and-hold buttons, a scrub area, the wheel when asked, and commit-time clamping. `bind:value` keeps a signal in sync.
 
 ```ts
 import { NumberField } from "@lumiose/ui"; // or "@lumiose/ui/number-field"
@@ -8547,7 +8700,7 @@ need it, stay hidden and the native spinners show. With `format`, the text input
 as typed until the script moves the name to the hidden input, so a form that must work without
 JavaScript should leave `format` out.
 
-`<lu-number-field>`'s script (2.6 kB brotli) adds the large step, Home and End, the buttons, the
+`<lu-number-field>`'s script (3.39 kB brotli) adds the large step, Home and End, the buttons, the
 scrub area and the wheel, clamps and formats on commit, keeps the hidden input, `aria-valuenow`
 and `aria-valuetext` current, and follows a form reset.
 
@@ -8566,7 +8719,7 @@ Scrubbing uses pointer capture, without pointer lock.
 
 # OTP Field
 
-> A one-time code input, after Base UI's OTPField: one native `<input>` shown as one slot per character. SMS autofill (`autocomplete="one-time-code"`), paste, Backspace, the arrow keys, `maxlength`, `pattern`, `required` and the form's value are the platform's, without JavaScript too, and assistive technology meets one labelled text field. `<lu-otp-field>`'s 1.6 kB script lays the input over the slots, keeps the code to the allowed characters, and reports completion. `bind:value` keeps a signal in sync.
+> A one-time code input, after Base UI's OTPField: one native `<input>` shown as one slot per character. SMS autofill (`autocomplete="one-time-code"`), paste, Backspace, the arrow keys, `maxlength`, `pattern`, `required` and the form's value are the platform's, without JavaScript too, and assistive technology meets one labelled text field. `<lu-otp-field>`'s 1.55 kB script lays the input over the slots, keeps the code to the allowed characters, and reports completion. `bind:value` keeps a signal in sync.
 
 ```ts
 import { OTPField } from "@lumiose/ui"; // or "@lumiose/ui/otp-field"
@@ -8684,7 +8837,7 @@ on narrow screens), the caret's box with an edge twice as thick while the field 
 the separator through `[data-orientation]`, and the root through `[data-complete]`,
 `[data-focused]` and `:has(input:disabled)`.
 
-`@lumiose/ui/otp-field.css` (0.2 kB brotli) lays the input over the slots once the script runs
+`@lumiose/ui/otp-field.css` (0.20 kB brotli) lays the input over the slots once the script runs
 (`:defined`), its text, caret and selection transparent, and until then shows the input as a plain
 field and hides the slots.
 
@@ -8706,7 +8859,7 @@ auto-submits.
 ## Without JavaScript, and the element's script
 
 The input is a native text field: autofill, typing, paste, `pattern` and `required` validation and
-submission work with no script, and the slots stay hidden. `<lu-otp-field>`'s script (1.6 kB
+submission work with no script, and the slots stay hidden. `<lu-otp-field>`'s script (1.55 kB
 brotli) shows the slots, cleans the value as it changes (firing `valueinvalid` for refused input),
 fires `valuecomplete`, auto-submits, and follows a form reset.
 
@@ -8957,7 +9110,7 @@ browser.
 
 # Password Field
 
-> A native `<input type="password">` with a progressive visibility toggle button inside one outer frame (matching [Input Group](input-group.md) geometry). Without JavaScript it renders a plain masked password input with the toggle hidden. A 1.4 kB script toggles visibility while preserving focus and caret/selection range, updates `aria-pressed` and localized Show/Hide labels, and reverts to `type="password"` on form submit. Never refilled by [Form](form.md) `values`.
+> A native `<input type="password">` with a progressive visibility toggle button inside one outer frame (matching [Input Group](input-group.md) geometry). Without JavaScript it renders a plain masked password input with the toggle hidden. A 2.73 kB script toggles visibility while preserving focus and caret/selection range, updates `aria-pressed` and localized Show/Hide labels, and reverts to `type="password"` on form submit. Never refilled by [Form](form.md) `values`.
 
 ```ts
 import { PasswordField } from "@lumiose/ui"; // or "@lumiose/ui/password-field"
@@ -9130,7 +9283,7 @@ hidden (`visibility: hidden; pointer-events: none`) so users never see or tab to
 
 # Popover
 
-> A popup anchored to its trigger: a native `popover` opened and closed by the trigger's `popovertarget`, placed with CSS anchor positioning, so it works in server HTML with no JavaScript. A 3.7 kB script moves focus into it and back, dismisses it as Base UI does (not on a right-click), keeps `aria-expanded` current and places it in browsers without anchor positioning. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands. A trigger can open it on hover (`openOnHover`), and a `modal` popover is a modal `<dialog>` that makes the page behind it inert.
+> A popup anchored to its trigger: a native `popover` opened and closed by the trigger's `popovertarget`, placed with CSS anchor positioning, so it works in server HTML with no JavaScript. A 3.75 kB script moves focus into it and back, dismisses it as Base UI does (not on a right-click), keeps `aria-expanded` current and places it in browsers without anchor positioning. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands. A trigger can open it on hover (`openOnHover`), and a `modal` popover is a modal `<dialog>` that makes the page behind it inert.
 
 ```ts
 import { Popover } from "@lumiose/ui"; // or "@lumiose/ui/popover"
@@ -9374,8 +9527,8 @@ scripts.
 `open`, `onOpenChange` and `bind:open` need the component to run in an island.
 
 A page that renders a `Popover` loads its script once, with the dismissal and placement modules it
-shares with Menu, Combobox and Tooltip: 3.7 kB (brotli) without the Lumiose runtime. A trigger
-with `openOnHover` adds 1.0 kB, the hover timing it shares with
+shares with Menu, Combobox and Tooltip: 3.75 kB (brotli) without the Lumiose runtime. A trigger
+with `openOnHover` adds 0.96 kB, the hover timing it shares with
 [Preview Card](preview-card.md); a page without one goes without it. An island loads the same
 modules. The scripts cover every Popover on the page:
 
@@ -9398,7 +9551,7 @@ popover's `dialog::backdrop`) styles the layer under it, without an element of i
 ## Browser support
 
 - **Popover and `popovertarget`**: every current browser (Baseline 2024).
-- **Invoker commands and `closedby`** (a modal popover): Chrome 135, Firefox 144, Safari 26.2 for
+- **Invoker commands and `closedby`** (a modal popover): Chrome and Edge 135, Firefox 144, Safari 26.2 for
   commands; Chrome 134 and Firefox 141 for `closedby`. Elsewhere Dialog's script stands in.
 - **CSS anchor positioning**: Chrome and Edge 125, Firefox 147, Safari 26. Elsewhere the client
   script places the popup; without JavaScript there it opens in the middle of the viewport.
@@ -9416,7 +9569,7 @@ popover's `dialog::backdrop`) styles the layer under it, without an element of i
 
 # Preview Card
 
-> A card that previews a link's destination while the pointer or keyboard focus rests on the link, after Base UI's PreviewCard. The trigger is the link itself, which works as a link without JavaScript; the card is a manual popover placed with [Popover](popover.md)'s placement and opened with its hover timing by a 3.9 kB script. It is hoverable, persistent and dismissible (WCAG 1.4.13). `bind:open` keeps a signal in sync.
+> A card that previews a link's destination while the pointer or keyboard focus rests on the link, after Base UI's PreviewCard. The trigger is the link itself, which works as a link without JavaScript; the card is a manual popover placed with [Popover](popover.md)'s placement and opened with its hover timing by a 3.89 kB script. It is hoverable, persistent and dismissible (WCAG 1.4.13). `bind:open` keeps a signal in sync.
 
 ```ts
 import { PreviewCard } from "@lumiose/ui"; // or "@lumiose/ui/preview-card"
@@ -9531,7 +9684,7 @@ the link, with a fade (none where motion is reduced).
 ## Without JavaScript, and the client script
 
 The link is a plain link and the card never opens. A page that renders a `PreviewCard` loads its
-script once, with the hover timing, dismissal and placement modules it shares with Popover: 3.9 kB
+script once, with the hover timing, dismissal and placement modules it shares with Popover: 3.89 kB
 (brotli) without the Lumiose runtime; an island loads the same modules. It runs hover and focus with
 their delays, dismissal, `data-popup-open`, and the placement in browsers without CSS anchor
 positioning.
@@ -9850,7 +10003,7 @@ Left checks the next radio and Arrow Right the previous one.
 ## Without JavaScript, and the client script
 
 Native radios: the roving tab stop, the arrow keys, `required`, submission and reset work with no
-script. The shared checkbox script (1.0 kB brotli,
+script. The shared checkbox script (1.09 kB brotli,
 [Checkbox](checkbox.md#without-javascript-and-the-client-script)) adds read-only, and runs the
 arrow keys itself so that every browser follows the table above: without it, WebKit's native
 radios stop at the ends and keep Left and Right as they are right to left.
@@ -9870,7 +10023,7 @@ Native radios and `role="radiogroup"` on a fieldset: every supported browser.
 
 # Scroll Area
 
-> A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. `<lu-scroll-area>`'s 2.9 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.
+> A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. `<lu-scroll-area>`'s 3.05 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.
 
 ```ts
 import { ScrollArea } from "@lumiose/ui"; // or "@lumiose/ui/scroll-area"
@@ -10073,7 +10226,7 @@ opacity and translate transitions respect `prefers-reduced-motion: reduce`.
 `[data-jump-to-bottom]` and the overflow attributes and custom properties above; a fade at an
 edge reads `--lu-scroll-area-overflow-y-end`.
 
-`@lumiose/ui/scroll-area.css` (0.4 kB brotli) fills the root with the viewport, hides the native
+`@lumiose/ui/scroll-area.css` (0.43 kB brotli) fills the root with the viewport, hides the native
 scrollbar once the script runs (`:defined`) and the custom ones until then, places the scrollbars
 over the edges leaving room for the corner, places `JumpToBottom` over the bottom edge without
 layout shift, and sizes the thumbs from the custom properties.
@@ -10118,7 +10271,7 @@ click listener where `HTMLButtonElement.prototype.command` is unavailable.
 
 # Select
 
-> A native `<select>` for picking one value from a list: it works with no JavaScript, submits with its form and keeps the platform's keyboard, typeahead and mobile pickers. Where the browser has customizable select (`appearance: base-select`, Chrome 135, Safari 26), `Select.Trigger` and `Select.Value` shape the button, the picker is styleable and options may hold more than text; elsewhere it is the classic select. No script, but a tiny one for items with a `label`; `bind:value` keeps a signal in sync in islands.
+> A native `<select>` for picking one value from a list: it works with no JavaScript, submits with its form and keeps the platform's keyboard, typeahead and mobile pickers. Where the browser has customizable select (`appearance: base-select`, see [Browser support](#browser-support)), `Select.Trigger` and `Select.Value` shape the button, the picker is styleable and options may hold more than text; elsewhere it is the classic select. No script, but a tiny one for items with a `label`; `bind:value` keeps a signal in sync in islands.
 
 ```ts
 import { Select } from "@lumiose/ui"; // or "@lumiose/ui/select"
@@ -10328,9 +10481,10 @@ keyboard. In Chromium's customizable select:
 | Escape                      | Closes the picker without selecting, focus back on the control; closed, it goes on, so a dialog closes. |
 | Tab                         | In the picker: closes it, focus back on the control; from there Tab moves on.                           |
 
-A click on a `<label for>` does what the browser does for a select: it focuses it, and from Chrome
-158 it also opens the picker of a customizable select. A click on the control opens the picker; a click on an option selects it; a click outside closes the picker. Other browsers keep
-their own select keyboard and pickers, which differ by platform.
+Clicking a `<label for>` focuses the select and can also open its picker
+(see [Browser support](#browser-support)). Click the control to open the picker, an option to
+select it or outside to close it. Other browsers keep their own select keyboard and pickers,
+which differ by platform.
 
 ## Without JavaScript, and the client script
 
@@ -10342,7 +10496,7 @@ control's value when it changes, and its `change` event calls `onValueChange`.
 
 Items with a `label` are the exception. A customizable select's picker shows an `<option>`'s
 `label` attribute instead of its content, through the browser's own style, which no CSS
-overrides. So a page whose selects have such items loads a 0.2 kB (brotli) script once, without
+overrides. So a page whose selects have such items loads a 0.19 kB (brotli) script once, without
 the Lumiose runtime (an island loads the same module). When a customizable select is pressed or
 takes focus, before its picker opens, the script removes the attribute from its items: the picker
 shows their content, typeahead matches the label's hidden copy, and `aria-label` keeps their name.
@@ -10352,10 +10506,11 @@ picker shows the labels alone.
 ## Browser support
 
 - **Customizable select** (`appearance: base-select`, `::picker(select)`, `<selectedcontent>`, a
-  `<button>` and rich content inside `<select>`): Chrome and Edge 135, Safari 26 (the end-to-end
+  `<button>` and rich content inside `<select>`): Chrome and Edge 135, Safari 27 (the end-to-end
   tests run it in Chromium and WebKit 26.6). Firefox has none yet: it shows its classic select,
   styled by the theme when closed (the same padding, and a chevron drawn as a background in place
   of `::picker-icon`), with the options' text (or their `label`).
+- From Chrome 158, clicking a label also opens the picker of a customizable select.
 - Firefox 155 keeps the `Trigger` and the tags inside options in the DOM (`select.css` hides the
   `Trigger`). Older browsers without customizable select drop them from server HTML, so an
   island's select falls back to rendering on the client there
@@ -10641,7 +10796,7 @@ it inside the slider's box.
 the thumbs' own tracks are transparent (`appearance: none`). Set `--lu-slider-thumb-size` to your
 thumbs' size on the Root, so the track lines up with their centres.
 
-`@lumiose/ui/slider.css` (0.4 kB brotli) stacks the track and thumbs, spans the thumbs over the
+`@lumiose/ui/slider.css` (0.39 kB brotli) stacks the track and thumbs, spans the thumbs over the
 control and the Indicator over the selected part, lines the track up with the thumbs' centres
 (`--lu-slider-thumb-size`, `data-thumb-alignment`), writes vertical thumbs bottom to top and lets
 only the thumbs of a range take the pointer.
@@ -10664,7 +10819,7 @@ nearest thumb there and focuses it; a press on a single slider's track moves its
 
 The thumbs are native range inputs: dragging, the arrows, Home, End, right to left, vertical,
 submission, `disabled` and reset work with no script, and the server HTML has the Indicator's
-custom properties and the value text. `<lu-slider>`'s script (2.0 kB brotli) adds Page Up and Page
+custom properties and the value text. `<lu-slider>`'s script (2.21 kB brotli) adds Page Up and Page
 Down, runs the arrow keys the same in every browser (WebKit's native range does not mirror them
 right to left), stops Home and End at a range's neighbouring thumb, keeps a range's thumbs in order and apart (or swaps them), moves the nearest thumb
 on a press on its track, and keeps the Indicator, `aria-valuetext` and the Value text current (also
@@ -10955,7 +11110,7 @@ that mirrors in `[dir="rtl"]` and rotates when expanded. Transitions run only un
 `[data-dragging]`, `[data-collapsed]`, `[aria-expanded="true"]`, `[aria-disabled="true"]`, and
 `--lu-splitter-size`.
 
-`@lumiose/ui/splitter.css` (0.2 kB brotli) lays out the flex container, applies
+`@lumiose/ui/splitter.css` (0.22 kB brotli) lays out the flex container, applies
 `--lu-splitter-size` to panels, hides panels collapsed to `0`, disables touch scrolling and text
 selection on resize triggers, and sets `col-resize` / `row-resize` cursors.
 
@@ -11014,7 +11169,7 @@ export function ResizeSidebar() {
 Without JavaScript, panels render as a flex row or column sized with `--lu-splitter-size` from
 `defaultSizes` (or split evenly), with `aria-orientation`, `aria-controls`, `aria-valuenow`,
 `aria-valuemin`, `aria-valuemax`, `aria-expanded`, and `inert` already set in server HTML.
-`<lu-splitter>`'s script (3.6 kB brotli) adds pointer and touch dragging, keyboard resizing, collapse/expand
+`<lu-splitter>`'s script (3.61 kB brotli) adds pointer and touch dragging, keyboard resizing, collapse/expand
 toggling (including a click fallback when invoker commands are unavailable), and live ARIA updates.
 
 ## Browser support
@@ -11371,7 +11526,7 @@ Enter does not toggle it. A click on its label does.
 ## Without JavaScript, and the client script
 
 A native checkbox with the switch role: toggling, submission, `required`, reset and `disabled`
-work with no script. The shared checkbox script (1.0 kB brotli,
+work with no script. The shared checkbox script (1.09 kB brotli,
 [Checkbox](checkbox.md#without-javascript-and-the-client-script)) adds read-only and
 `uncheckedValue`.
 
@@ -11388,7 +11543,7 @@ work with no script. The shared checkbox script (1.0 kB brotli,
 
 # Tabs
 
-> A tab list and the panel of the selected tab, after the WAI-ARIA tabs pattern: the server HTML holds the whole state (roles, `aria-selected`, the roving tab stop, the hidden panels), and `<lu-tabs>`, a 1.29 kB light-DOM element, adds the arrow keys and the selection. Manual or automatic activation, horizontal or vertical, right-to-left aware, with an optional indicator that slides to the selected tab; `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
+> A tab list and the panel of the selected tab, after the WAI-ARIA tabs pattern: the server HTML holds the whole state (roles, `aria-selected`, the roving tab stop, the hidden panels), and `<lu-tabs>`, a 1.43 kB light-DOM element, adds the arrow keys and the selection. Manual or automatic activation, horizontal or vertical, right-to-left aware, with an optional indicator that slides to the selected tab; `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
 
 ```ts
 import { Tabs } from "@lumiose/ui"; // or "@lumiose/ui/tabs"
@@ -11595,7 +11750,7 @@ A highlight behind the selected tab, with `Tabs.Indicator`:
 }
 ```
 
-`@lumiose/ui/tabs.css` (0.3 kB brotli), in the `lu.core` layer, makes `<lu-tabs>` a block and
+`@lumiose/ui/tabs.css` (0.27 kB brotli), in the `lu.core` layer, makes `<lu-tabs>` a block and
 places the indicator: over the selected tab, behind the tabs' text, from `--lu-tabs-anchor` and the
 script's `--lu-tabs-indicator-*` variables.
 
@@ -11629,7 +11784,7 @@ Keep required controls visible or put each panel's form on a separate page.
 
 The server HTML is complete: the selected tab, its panel and the tab stop are right before any
 script loads, and the panels of the other tabs are `hidden`. Selecting another tab needs
-`<lu-tabs>`' script, a 1.29 kB (brotli) module that a page rendering `Tabs` loads once, without
+`<lu-tabs>`' script, a 1.43 kB (brotli) module that a page rendering `Tabs` loads once, without
 the Lumiose runtime; an island loads the same module. A `Tabs.Indicator` is placed by CSS alone until then; the
 script makes it follow a new selection. `value`, `onValueChange` and `bind:value` need the
 component to run in an island.
@@ -11639,8 +11794,7 @@ component to run in an island.
 - **Custom elements** (`<lu-tabs>`) and everything the element uses: every current browser.
 - The default theme's vertical tabs follow the direction with logical properties
   (`border-inline-end`): every current browser.
-- **CSS anchor positioning** places `Tabs.Indicator` before the script runs: Chrome and Edge 125,
-  Firefox 147, Safari 26. Elsewhere it appears once the script has measured the selected tab.
+- **CSS anchor positioning** places `Tabs.Indicator` before the script runs: Chrome and Edge 125, Firefox 147, Safari 26. Elsewhere it appears once the script has measured the selected tab.
 
 ## Related
 
@@ -11774,8 +11928,7 @@ the native resize handle. `value`, `onValueChange` and `bind:value` need an isla
 
 ## Browser support
 
-Every browser for the native `<textarea>`. `field-sizing: content` is supported in Chrome 123+,
-Edge 123+, Safari 26.2+ and Firefox 152+; earlier browsers use the progressive-enhancement script
+Every browser for the native `<textarea>`. `field-sizing: content` is supported in Chrome and Edge 123, Firefox 152, Safari 26.2; earlier browsers use the progressive-enhancement script
 when `autoResize` is enabled.
 
 ## Related
@@ -11789,7 +11942,7 @@ when `autoResize` is enabled.
 
 # Toast
 
-> Short notices in a region of their own, after Base UI's toast: server HTML renders them (a form action's result), and islands add, update and close them through a toast manager. `<lu-toast-viewport>`, a 2.8 kB light-DOM element, puts them in the top layer, times them (pausing on hover and focus), limits how many show, closes them on a swipe, Escape or their close button, focuses the region on F6, and makes screen readers announce them.
+> Short notices in a region of their own, after Base UI's toast: server HTML renders them (a form action's result), and islands add, update and close them through a toast manager. `<lu-toast-viewport>`, a 2.79 kB light-DOM element, puts them in the top layer, times them (pausing on hover and focus), limits how many show, closes them on a swipe, Escape or their close button, focuses the region on F6, and makes screen readers announce them.
 
 ```ts
 import { Toast } from "@lumiose/ui"; // or "@lumiose/ui/toast"
@@ -12085,7 +12238,7 @@ and back when it closes or leaves the page.
 
 What is server-rendered and what needs the client:
 
-| Server HTML                                                                   | The element's script (2.8 kB, loaded once per page, as an island loads it)                               |
+| Server HTML                                                                   | The element's script (2.79 kB, loaded once per page, as an island loads it)                              |
 | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | The region and the toasts a page renders, with their text, roles and buttons. | The top layer (a manual popover), so toasts sit above dialogs and survive other popovers' light dismiss. |
 | Toasts show at the window's bottom end (`toast.css`).                         | Timers, pausing, the limit, closing (button, Escape, swipe), F6, focus when a toast goes.                |
@@ -12102,7 +12255,7 @@ does. A toast in the page's HTML is announced the same way once the script runs.
 ## Browser support
 
 - **Popover**: every current browser. Without it, toasts stay out of the top layer.
-- **Invoker commands** (`Toast.Close`): Chrome 135, Firefox 144, Safari 26.2; elsewhere the
+- **Invoker commands** (`Toast.Close`): Chrome and Edge 135, Firefox 144, Safari 26.2; elsewhere the
   script handles the close button's click.
 
 ## Related
@@ -12330,7 +12483,7 @@ and single tab stop take over: the toggles are toolbar items.
 ## Without JavaScript, and the element's script
 
 The server HTML has each toggle's `aria-pressed` and the tab stop. `<lu-toggle-group>`'s script
-(1.0 kB brotli) presses the toggles and moves focus, on server pages and in islands; when the tab
+(0.99 kB brotli) presses the toggles and moves focus, on server pages and in islands; when the tab
 stop's toggle goes or is disabled, or a disabled group is enabled, the first pressed (else enabled)
 toggle takes the tab stop. With no script
 at all the toggles show their state but do not change. For values a form submits, use a
@@ -12486,7 +12639,7 @@ slider keeps all four arrows. Base UI advises putting at most one input in a too
 
 Before JavaScript runs, Tab reaches each focusable item individually. Disabled checkboxes and
 radios start natively disabled, so they cannot toggle and the form omits them. The toolbar
-script (1.5 kB Brotli with Button's script) enables arrow navigation, sets one tab stop and
+script (1.50 kB Brotli with Button's script) enables arrow navigation, sets one tab stop and
 restores focusability to those inputs when `focusableWhenDisabled` is true.
 
 ## Browser support
@@ -12504,7 +12657,7 @@ Custom elements and `role="toolbar"`: every supported browser and screen reader.
 
 # Tooltip
 
-> A short tip next to its trigger, on hover or keyboard focus: a native `popover="hint"` with `role="tooltip"`, placed with CSS anchor positioning. The trigger is described by the tip in server HTML, so screen readers announce it without hovering; a 2.6 kB script opens and closes it as Base UI's tooltip does. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
+> A short tip next to its trigger, on hover or keyboard focus: a native `popover="hint"` with `role="tooltip"`, placed with CSS anchor positioning. The trigger is described by the tip in server HTML, so screen readers announce it without hovering; a 2.64 kB script opens and closes it as Base UI's tooltip does. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
 
 ```ts
 import { Tooltip } from "@lumiose/ui"; // or "@lumiose/ui/tooltip"
@@ -12624,7 +12777,7 @@ A tooltip inside a popover keeps the popover open, and one inside a dialog belon
 
 Without JavaScript the tip never shows, but the trigger keeps its description: screen readers
 announce it. A page that renders a `Tooltip` loads its script once, with the placement module it
-shares with Popover and Menu: 2.6 kB (brotli) without the Lumiose runtime; an island loads the
+shares with Popover and Menu: 2.64 kB (brotli) without the Lumiose runtime; an island loads the
 same modules. It opens and closes every tooltip on the page, and places them
 in browsers without CSS anchor positioning.
 
@@ -12644,7 +12797,7 @@ in browsers without CSS anchor positioning.
 
 # Virtual Grid
 
-> A long grid that renders only the rows near the viewport, in islands: a `<ul>` of `<li>` cells placed in rows of as many columns as the width fits (`minItemWidth`, like CSS's `auto-fill`) or of `columns`, by [createVirtualizer](virtualizer.md). Rows have a fixed height, or each is as tall as its tallest measured cell. The server renders the first `initial` cells in flow for your CSS grid to lay out, and the island takes those same keyed cells over. 2.3 kB brotli with the virtualizer.
+> A long grid that renders only the rows near the viewport, in islands: a `<ul>` of `<li>` cells placed in rows of as many columns as the width fits (`minItemWidth`, like CSS's `auto-fill`) or of `columns`, by [createVirtualizer](virtualizer.md). Rows have a fixed height, or each is as tall as its tallest measured cell. The server renders the first `initial` cells in flow for your CSS grid to lay out, and the island takes those same keyed cells over. 2.95 kB brotli with the virtualizer.
 
 ```ts
 import { VirtualGrid } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
@@ -12850,7 +13003,7 @@ right.
 
 # Virtual List
 
-> A long list that renders only the rows near the viewport, in islands: a `<ul>` whose rows are `<li>`s placed by [createVirtualizer](virtualizer.md), each keyed by `itemKey` and carrying `aria-posinset` and `aria-setsize`. The children function renders a row's content once; a row kept under its key keeps its DOM and state while its item updates in place. The server renders the first `initial` rows in flow. 2.2 kB brotli with the virtualizer.
+> A long list that renders only the rows near the viewport, in islands: a `<ul>` whose rows are `<li>`s placed by [createVirtualizer](virtualizer.md), each keyed by `itemKey` and carrying `aria-posinset` and `aria-setsize`. The children function renders a row's content once; a row kept under its key keeps its DOM and state while its item updates in place. The server renders the first `initial` rows in flow. 2.60 kB brotli with the virtualizer.
 
 ```ts
 import { VirtualList } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
@@ -12990,7 +13143,7 @@ ResizeObserver (for `measure`): every supported browser.
 
 # Virtual Table
 
-> A long table that renders only the rows near its scroller's viewport, in islands: a `<table>` with `aria-rowcount`, your head, and a body whose `<tr aria-rowindex>` rows sit between two spacer rows, by [createVirtualizer](virtualizer.md). The children function renders a row's cells once; a row kept under its key updates in place. The server renders the first `initial` rows and a spacer for the rest. 2.3 kB brotli with the virtualizer.
+> A long table that renders only the rows near its scroller's viewport, in islands: a `<table>` with `aria-rowcount`, your head, and a body whose `<tr aria-rowindex>` rows sit between two spacer rows, by [createVirtualizer](virtualizer.md). The children function renders a row's cells once; a row kept under its key updates in place. The server renders the first `initial` rows and a spacer for the rest. 2.35 kB brotli with the virtualizer.
 
 ```ts
 import { VirtualTable } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"

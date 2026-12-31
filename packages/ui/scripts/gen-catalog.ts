@@ -16,6 +16,7 @@ import {
   type UiComponent,
   type UiProp,
 } from "../../cli/src/docs/ui.ts";
+import { inventory } from "./components.ts";
 
 const ui = join(import.meta.dirname, "..");
 
@@ -147,7 +148,13 @@ export function generateUiCatalog(docs: readonly Doc[]): UiCatalog {
     const components = pages.components.map((page) => {
       const parts = byPage.get(page);
       if (!parts) throw new Error(`No component export for ${page.topic}`);
-      return componentOf(page, parts, checker, src);
+      const component = componentOf(page, parts, checker, src);
+      const { summary, serverRendered, withoutJavaScript, withoutIsland, bindings } = inventory(
+        page.topic,
+      );
+      component.indexSummary = summary;
+      component.capabilities = { serverRendered, withoutJavaScript, withoutIsland, bindings };
+      return component;
     });
     return { components, theme: pages.theme };
   } finally {

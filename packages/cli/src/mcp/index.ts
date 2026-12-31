@@ -156,7 +156,7 @@ export async function createLumioseMcpServer(options: LumioseMcpOptions): Promis
     {
       title: "List the @lumiose/ui components",
       description:
-        "Call without a name for the installed @lumiose/ui index (exports, aliases, summaries and docs topics). Then pass a name for imports, parts, props, events, styling hooks and theme. Read the page with docs_get(topic).",
+        "Call without a name for the installed @lumiose/ui index (exports, aliases, summaries, docs topics and capabilities including signal bindings). Then pass a name for imports, parts, props, events, styling hooks and theme. Read the page with docs_get(topic).",
       inputSchema: {
         name: z
           .string()
@@ -179,11 +179,12 @@ export async function createLumioseMcpServer(options: LumioseMcpOptions): Promis
       ));
       if (name === undefined) {
         const components = catalog.components.map(
-          ({ name: exportName, aliases, topic, summary }) => ({
+          ({ name: exportName, aliases, topic, summary, indexSummary, capabilities }) => ({
             name: exportName,
             aliases,
             topic,
-            summary: summary?.split(/(?<=[.!?])\s+/, 1)[0],
+            capabilities,
+            summary: indexSummary ?? summary?.split(/(?<=[.!?])\s+/, 1)[0],
           }),
         );
         return uiResult({ available: true, docs: uiDir, components });

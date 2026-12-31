@@ -11,7 +11,8 @@ version, and the Lumiose site renders them with a live demo of each example at
 [lumiose.dev/ui](https://lumiose.dev/ui/). Start with [Installation](installation.md),
 [Themed components](themed-components.md), [Theming](theming.md) and [Testing](testing.md). For coding agents, `llms.txt` indexes them and `llms-full.txt` holds them all.
 Run `lumiose docs ui` for the index or `lumiose docs dialog` for one page. With the MCP server,
-call `ui_components()` for export names, summaries and topics, then
+call `ui_components()` for export names, summaries, topics and
+[component capabilities](installation.md#component-capabilities), then
 `ui_components({ name: "Dialog" })` for its imports, parts, props, events and styling hooks.
 Run `lumiose agents init` to add a UI section to `AGENTS.md` and the `lumiose-ui` skill.
 Every component page has the same sections:
@@ -95,6 +96,8 @@ files are yours to edit ([Themed components](themed-components.md)).
 | [Fieldset](fieldset.md)                       | Available: native `<fieldset>` and `<legend>`, no script                                  |
 | [Form](form.md)                               | Available: native `<form>`, a form action's errors in its fields                          |
 | [Input](input.md)                             | Available: native `<input>`, no script                                                    |
+| [Input Group](input-group.md)                 | Available: a single frame around an input and its addons                                  |
+| [Password Field](password-field.md)           | Available: a native password input with a visibility toggle                               |
 | [Checkbox](checkbox.md)                       | Available: native checkbox, indeterminate and read-only                                   |
 | [Checkbox Group](checkbox-group.md)           | Available: checkboxes with one value and a parent checkbox                                |
 | [Radio Group](radio-group.md)                 | Available: native radios in a radiogroup fieldset                                         |
@@ -118,6 +121,7 @@ files are yours to edit ([Themed components](themed-components.md)).
 | [Preview Card](preview-card.md)               | Available: a link whose hover or focus opens a card; the link works without JavaScript    |
 | [Toolbar](toolbar.md)                         | Available: `<lu-toolbar>`, one tab stop across buttons, links, inputs and toggles         |
 | [Scroll Area](scroll-area.md)                 | Available: native scrolling, custom scrollbars from `<lu-scroll-area>`                    |
+| [Splitter](splitter.md)                       | Available: resizable panels with keyboard and pointer controls                            |
 | [Context Menu](context-menu.md)               | Available: Menu at the pointer, opened by its script (right-click, long press, keys)      |
 | [Drawer](drawer.md)                           | Available: a Dialog against an edge, works without JavaScript; its script adds the swipe  |
 | [Separator](separator.md)                     | Available: native `<hr>`, horizontal or vertical, no script                               |
@@ -254,7 +258,12 @@ for its custom elements, the JavaScript an island that uses it loads, and its CS
 and brotli). The scripts load as separate modules, in islands too: each component's script, and
 the modules several scripts share (the dismissal model, the placement fallback, the hover timing),
 each a file of its own, as an app's build splits them. The sizes on the component pages are those
-files' brotli sizes added up.
+files' brotli sizes added up. Shared modules load once, so adding rows can count the same file
+twice. CSS and virtual components' island code have separate sizes.
+
+Run `pnpm --filter @lumiose/ui docs:gen` after changing scripts, the default theme or browser
+support. The class descriptions live in `scripts/classes.json` and the browser versions in
+`scripts/browsers.ts`.
 
 ## Related
 

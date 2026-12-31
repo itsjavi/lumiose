@@ -6,7 +6,12 @@
 // which reads the trigger's delays from its attributes. Ported from Timeless's approach
 // (https://timeless.build).
 import { createContext, effect, ref, useContext, useId } from "lumiose";
-import { anchorName, placement, withStyle, type PlacementProps } from "../placement/placement.ts";
+import {
+  anchorName,
+  placement,
+  withStyle,
+  type CenteredPlacementProps,
+} from "../placement/placement.ts";
 import tooltipScript from "./tooltip.script.ts?client";
 import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
@@ -51,7 +56,8 @@ export type TooltipTriggerProps = JSX.IntrinsicElements["button"] & {
  * The tip: a `<span popover role="tooltip">`, placed next to the trigger. A `<span>`, so it may sit
  * next to a trigger inside a paragraph.
  */
-export type TooltipPopupProps = Without<JSX.IntrinsicElements["span"], "id"> & PlacementProps;
+export type TooltipPopupProps = Without<JSX.IntrinsicElements["span"], "id"> &
+  CenteredPlacementProps;
 
 interface TooltipContextValue {
   id: string;

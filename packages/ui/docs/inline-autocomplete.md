@@ -229,7 +229,7 @@ require the client script.
 
 ## Browser support
 
-Every browser with `<dialog>`/`popover` support (Chrome 114+, Edge 114+, Firefox 125+, Safari 17+)
+Every browser with `<dialog>`/`popover` support (Chrome and Edge 114, Firefox 125, Safari 17)
 for the top-layer popup. Caret anchoring uses an off-screen mirror element with `place()` in every
 browser. Text insertion uses `document.execCommand("insertText")` to preserve native undo history
 and falls back to `setRangeText()` plus an `input` event.

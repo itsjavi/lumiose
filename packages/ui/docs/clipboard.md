@@ -193,7 +193,7 @@ shown or focusable.
 - **Clipboard API (`navigator.clipboard.writeText`)**: requires a secure context (HTTPS or
   `localhost`). When unavailable or rejected, `<lu-clipboard>` enters `data-failed` and announces
   the localized failure label.
-- **Invoker Commands (`command="--copy"`, `commandfor`)**: Chrome 135, Firefox 144, Safari 26.2;
+- **Invoker Commands (`command="--copy"`, `commandfor`)**: Chrome and Edge 135, Firefox 144, Safari 26.2;
   earlier browsers use the built-in click listener fallback automatically.
 - **Custom elements and `:has()`**: every supported browser.
 

@@ -200,8 +200,7 @@ modules. It defines `<lu-accordion>` and sets the panels' animation hooks (share
   browsers let several items open.
 - **Find-in-page and links into a closed item** open it: Chrome 97, Firefox 139. Safari has not
   shipped it yet (WebKit bug 304174): there, find-in-page skips a closed item.
-- **`::details-content`**, which the closing transition needs: Chrome 131, Firefox 143, Safari
-  18.4. Elsewhere a panel disappears at once when its item closes.
+- **`::details-content`**, which the closing transition needs: Chrome 131, Firefox 143, Safari 18.4. Elsewhere a panel disappears at once when its item closes.
 
 ## Related
 

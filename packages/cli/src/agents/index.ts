@@ -221,6 +221,9 @@ Follow the UI part of the Lumiose section of \`AGENTS.md\`. This skill is the wo
   aliases, summary, docs topic); call it again with a name (\`RadioGroup\`, an alias or the page
   slug) for that component's parts, props, events and styling hooks. \`docs_get("ui/<page>")\`
   reads a page.
+- Check the matrix in \`npx lumiose docs ui/installation\` or each index entry's \`capabilities\`
+  for server HTML, what works without JavaScript, what works without an island and signal bindings.
+  Tabs render on the server but need script to switch. A lone Toggle needs an island to change.
 - Prefer a component over hand-written markup and scripts: it brings the keyboard contract, focus
   handling and ARIA wiring.
 

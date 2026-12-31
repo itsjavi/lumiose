@@ -23,7 +23,12 @@ import {
   type Signal,
 } from "lumiose";
 import dialogScript from "../dialog/dialog.script.ts?client";
-import { anchorName, placement, withStyle, type PlacementProps } from "../placement/placement.ts";
+import {
+  anchorName,
+  placement,
+  withStyle,
+  type CenteredPlacementProps,
+} from "../placement/placement.ts";
 import popoverScript from "./popover.script.ts?client";
 import popoverHoverScript from "./popover-hover.script.ts?client";
 import { OUTSIDE_TOOLBAR, ToolbarContext } from "../toolbar/context.ts";
@@ -72,7 +77,8 @@ export type PopoverTriggerProps = JSX.IntrinsicElements["button"] & {
   closeDelay?: number;
 };
 /** The popup: a `<div popover role="dialog">` (a modal `<dialog>`), placed next to the trigger. */
-export type PopoverPopupProps = Without<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
+export type PopoverPopupProps = Without<JSX.IntrinsicElements["div"], "id"> &
+  CenteredPlacementProps;
 /** The `<h2>` that names the popover. */
 export type PopoverTitleProps = JSX.IntrinsicElements["h2"];
 /** The `<p>` that describes the popover. */

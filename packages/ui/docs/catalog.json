@@ -148,7 +148,14 @@
         "data-starting-style",
         "data-ending-style",
         "::details-content"
-      ]
+      ],
+      "indexSummary": "A group of disclosures.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Native panels open and close",
+        "withoutIsland": "Yes",
+        "bindings": ["value"]
+      }
     },
     {
       "name": "Alert",
@@ -201,7 +208,14 @@
         "data-variant",
         "[role=\"status\"]",
         "[role=\"note\"]"
-      ]
+      ],
+      "indexSummary": "A persistent banner.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "The full banner and its role",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
     },
     {
       "name": "AngleSlider",
@@ -416,13 +430,20 @@
         "--lu-marker-value",
         ":defined",
         "input[data-input]"
-      ]
+      ],
+      "indexSummary": "A rotary angle picker.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Type and submit degrees",
+        "withoutIsland": "Yes",
+        "bindings": ["value"]
+      }
     },
     {
       "name": "Autocomplete",
       "aliases": ["autocomplete"],
       "topic": "ui/autocomplete",
-      "summary": "A text input with suggestions, for text that may be anything (a search, a tag, an address): the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Autocomplete. Unlike a Combobox, the text is the value: the input has the name and submits what is typed, and choosing a suggestion only fills it in. It runs on the Combobox's element (`<lu-combobox free>`, 7.3 kB) and parts, on server-rendered pages and in islands; `bind:value` keeps a signal in sync. Filtering, inline completion, groups, an empty state and a status.",
+      "summary": "A text input with suggestions, for text that may be anything (a search, a tag, an address): the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Autocomplete. Unlike a Combobox, the text is the value: the input has the name and submits what is typed, and choosing a suggestion only fills it in. It runs on the Combobox's element (`<lu-combobox free>`, 9.12 kB) and parts, on server-rendered pages and in islands; `bind:value` keeps a signal in sync. Filtering, inline completion, groups, an empty state and a status.",
       "imports": [
         "import { Autocomplete } from \"@lumiose/ui\"; // or \"@lumiose/ui/autocomplete\"",
         "import \"@lumiose/ui/autocomplete.css\"; // Combobox's CSS: places the popup, hides filtered options",
@@ -616,8 +637,8 @@
           "name": "align",
           "type": "Align",
           "required": false,
-          "default": "\"center\"",
-          "description": "How the popup aligns with the trigger along that side. Default `\"center\"`."
+          "default": "\"start\"",
+          "description": "How the popup aligns with the trigger along that side. Default `\"start\"`."
         },
         {
           "part": "Autocomplete.Popup",
@@ -645,8 +666,8 @@
           "name": "align",
           "type": "Align",
           "required": false,
-          "default": "\"center\"",
-          "description": "How the popup aligns with the trigger along that side. Default `\"center\"`."
+          "default": "\"start\"",
+          "description": "How the popup aligns with the trigger along that side. Default `\"start\"`."
         },
         {
           "part": "Autocomplete.List",
@@ -705,13 +726,20 @@
         "[data-highlighted]",
         "[aria-disabled]",
         "[hidden]"
-      ]
+      ],
+      "indexSummary": "Free text with suggestions.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Text submits without suggestions",
+        "withoutIsland": "Yes, except virtual views",
+        "bindings": ["value", "open"]
+      }
     },
     {
       "name": "Avatar",
       "aliases": ["avatar"],
       "topic": "ui/avatar",
-      "summary": "A person's picture with a fallback, such as their initials, after Base UI's Avatar: the image loads in the server HTML and shows once it has loaded, the fallback shows until then, after an optional delay, and when the image fails. Both sit in one cell, so neither moves the other. A 0.5 kB script follows the image's loading status; without JavaScript an avatar with an image shows the image alone.",
+      "summary": "A person's picture with a fallback, such as their initials, after Base UI's Avatar: the image loads in the server HTML and shows once it has loaded, the fallback shows until then, after an optional delay, and when the image fails. Both sit in one cell, so neither moves the other. A 0.50 kB script follows the image's loading status; without JavaScript an avatar with an image shows the image alone.",
       "imports": [
         "import { Avatar } from \"@lumiose/ui\"; // or \"@lumiose/ui/avatar\"",
         "import \"@lumiose/ui/avatar.css\"; // stacks the image over the fallback; hides each in turn",
@@ -768,7 +796,14 @@
         "[data-error]",
         "[data-fallback]",
         "lu-avatar-delay"
-      ]
+      ],
+      "indexSummary": "An image with a fallback.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Image alone if supplied",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
     },
     {
       "name": "Breadcrumb",
@@ -825,7 +860,14 @@
         "--lu-icon-ellipsis",
         "[aria-current=\"page\"]",
         "li[aria-hidden=\"true\"]"
-      ]
+      ],
+      "indexSummary": "A navigation trail.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Links and current page",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
     },
     {
       "name": "Button",
@@ -863,13 +905,20 @@
         "--lu-destructive",
         ":hover",
         ":focus-visible"
-      ]
+      ],
+      "indexSummary": "A native button.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Submit and reset. Focusable disabled buttons can act",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
     },
     {
       "name": "Checkbox",
       "aliases": ["checkbox"],
       "topic": "ui/checkbox",
-      "summary": "A native `<input type=\"checkbox\">`, after Base UI's Checkbox: Space and a label click toggle it, the form submits its value when checked, reset and `required` work, in server HTML and without JavaScript. `indeterminate`, `readOnly`, the parent checkbox of a Checkbox Group and `bind:checked` come on top, with a 1.0 kB script shared with Radio Group and Switch.",
+      "summary": "A native `<input type=\"checkbox\">`, after Base UI's Checkbox: Space and a label click toggle it, the form submits its value when checked, reset and `required` work, in server HTML and without JavaScript. `indeterminate`, `readOnly`, the parent checkbox of a Checkbox Group and `bind:checked` come on top, with a 1.09 kB script shared with Radio Group and Switch.",
       "imports": [
         "import { Checkbox } from \"@lumiose/ui\"; // or \"@lumiose/ui/checkbox\"",
         "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
@@ -958,7 +1007,14 @@
         ":focus-visible",
         "[aria-readonly=\"true\"]",
         "[aria-invalid=\"true\"]"
-      ]
+      ],
+      "indexSummary": "A native checkbox.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Toggles and submits. Read-only needs JS",
+        "withoutIsland": "Yes",
+        "bindings": ["checked"]
+      }
     },
     {
       "name": "CheckboxGroup",
@@ -1021,7 +1077,14 @@
           "description": "Called with the checked values after the user checks or unchecks one."
         }
       ],
-      "styling": ["lu-fieldset", "lu-checkbox", "[data-parent]"]
+      "styling": ["lu-fieldset", "lu-checkbox", "[data-parent]"],
+      "indexSummary": "A set of checkboxes.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Boxes submit. Parent cannot toggle them",
+        "withoutIsland": "Yes",
+        "bindings": ["value"]
+      }
     },
     {
       "name": "Clipboard",
@@ -1193,7 +1256,14 @@
         "[data-status]",
         ":not(:defined)",
         "[data-live]"
-      ]
+      ],
+      "indexSummary": "A copy button.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Copy text manually from Input",
+        "withoutIsland": "Copy in a secure context",
+        "bindings": ["value"]
+      }
     },
     {
       "name": "Collapsible",
@@ -1276,7 +1346,14 @@
         "data-ending-style",
         "::details-content",
         "summary[aria-disabled=\"true\"]"
-      ]
+      ],
+      "indexSummary": "A disclosure.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Native panel opens and closes",
+        "withoutIsland": "Yes",
+        "bindings": ["open"]
+      }
     },
     {
       "name": "ColorField",
@@ -1367,7 +1444,7 @@
           "name": "required",
           "type": "boolean",
           "required": false,
-          "description": "Marks the color input required for native form validation."
+          "description": "Passes through to the input. A color always has a value, so this cannot require a choice."
         },
         {
           "part": "ColorField.Root",
@@ -1459,13 +1536,20 @@
         "--lu-color",
         "lu-color-field:defined",
         ":defined"
-      ]
+      ],
+      "indexSummary": "A native color picker.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Pick, submit and reset a color",
+        "withoutIsland": "Yes",
+        "bindings": ["value"]
+      }
     },
     {
       "name": "Combobox",
       "aliases": ["combobox"],
       "topic": "ui/combobox",
-      "summary": "A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. `<lu-combobox>`, a 5.8 kB form-associated light-DOM element, runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.",
+      "summary": "A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. `<lu-combobox>`, a 9.12 kB form-associated light-DOM element, runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.",
       "imports": [
         "import { Combobox } from \"@lumiose/ui\"; // or \"@lumiose/ui/combobox\"",
         "import \"@lumiose/ui/combobox.css\"; // places the popup and keeps filtered options hidden",
@@ -1649,8 +1733,8 @@
           "name": "align",
           "type": "Align",
           "required": false,
-          "default": "\"center\"",
-          "description": "How the popup aligns with the trigger along that side. Default `\"center\"`."
+          "default": "\"start\"",
+          "description": "How the popup aligns with the trigger along that side. Default `\"start\"`."
         },
         {
           "part": "Combobox.Popup",
@@ -1678,8 +1762,8 @@
           "name": "align",
           "type": "Align",
           "required": false,
-          "default": "\"center\"",
-          "description": "How the popup aligns with the trigger along that side. Default `\"center\"`."
+          "default": "\"start\"",
+          "description": "How the popup aligns with the trigger along that side. Default `\"start\"`."
         },
         {
           "part": "Combobox.List",
@@ -1755,7 +1839,14 @@
         ":invalid",
         ":user-invalid",
         "--lu-align-offset"
-      ]
+      ],
+      "indexSummary": "A searchable picker.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "No popup or submitted value",
+        "withoutIsland": "Yes, except virtual views",
+        "bindings": ["value", "open"]
+      }
     },
     {
       "name": "Command",
@@ -1918,8 +2009,8 @@
           "name": "align",
           "type": "Align",
           "required": false,
-          "default": "\"center\"",
-          "description": "How the popup aligns with the trigger along that side. Default `\"center\"`."
+          "default": "\"start\"",
+          "description": "How the popup aligns with the trigger along that side. Default `\"start\"`."
         },
         {
           "part": "Command.Popup",
@@ -2063,13 +2154,20 @@
         "[data-side]",
         "[data-align]",
         "[hidden]"
-      ]
+      ],
+      "indexSummary": "A command palette.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Popup and links only",
+        "withoutIsland": "Filtering and links",
+        "bindings": ["value", "open"]
+      }
     },
     {
       "name": "ContextMenu",
       "aliases": ["Context Menu", "context-menu"],
       "topic": "ui/context-menu",
-      "summary": "A menu opened at the pointer by a right-click in its trigger area, a long press on a touch screen, or Shift+F10 and the ContextMenu key: Menu's popup and items, with Menu's keys, typeahead, submenus and dismissal. A 0.9 kB script on top of Menu's (5.9 kB together) opens it; without JavaScript the browser shows its own menu. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
+      "summary": "A menu opened at the pointer by a right-click in its trigger area, a long press on a touch screen, or Shift+F10 and the ContextMenu key: Menu's popup and items, with Menu's keys, typeahead, submenus and dismissal. Its script adds 0.92 kB to Menu's (5.93 kB together) to open it; without JavaScript the browser shows its own menu. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
       "imports": [
         "import { ContextMenu } from \"@lumiose/ui\"; // or \"@lumiose/ui/context-menu\"",
         "import \"@lumiose/ui/context-menu.css\"; // Menu's layout, and no iOS callout over the area",
@@ -2407,7 +2505,14 @@
         "[data-side]",
         "--lu-context-x",
         "--lu-context-y"
-      ]
+      ],
+      "indexSummary": "A pointer menu.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Browser menu only",
+        "withoutIsland": "Navigation and selection",
+        "bindings": ["open", "CheckboxItem.checked", "RadioGroup.value", "SubmenuRoot.open"]
+      }
     },
     {
       "name": "DateField",
@@ -2564,13 +2669,20 @@
         "[data-readonly]",
         "button[data-action=\"picker\"]",
         "::-webkit-calendar-picker-indicator"
-      ]
+      ],
+      "indexSummary": "A date or time picker.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Native picker and submission",
+        "withoutIsland": "Yes",
+        "bindings": ["Input.value"]
+      }
     },
     {
       "name": "Dialog",
       "aliases": ["dialog"],
       "topic": "ui/dialog",
-      "summary": "A modal dialog, or an alert dialog that needs an answer: a native `<dialog>` opened and closed by invoker commands, so it works in server HTML with no JavaScript, and a 1.5 kB script closes the native element's gaps where JavaScript runs. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
+      "summary": "A modal dialog, or an alert dialog that needs an answer: a native `<dialog>` opened and closed by invoker commands, so it works in server HTML with no JavaScript, and a 1.66 kB script closes the native element's gaps where JavaScript runs. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
       "imports": [
         "import { Dialog } from \"@lumiose/ui\"; // or \"@lumiose/ui/dialog\"",
         "import \"@lumiose/ui/dialog.css\"; // locks the page's scroll behind a modal dialog",
@@ -2660,13 +2772,20 @@
         "data-nested-dialog-open",
         "--lu-nested-dialogs",
         "dialog:has(dialog[open])"
-      ]
+      ],
+      "indexSummary": "A modal or alert dialog.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Open and close with invoker support",
+        "withoutIsland": "Yes",
+        "bindings": ["open"]
+      }
     },
     {
       "name": "Drawer",
       "aliases": ["drawer"],
       "topic": "ui/drawer",
-      "summary": "A panel that slides in from an edge of the window and that a swipe toward that edge closes: a Dialog (a native modal `<dialog>` opened by an invoker command, so it works in server HTML with no JavaScript) against the edge its `swipeDirection` names. A 1 kB script adds the swipe, with the close buttons, Escape and a click on the backdrop as its alternatives. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
+      "summary": "A panel that slides in from an edge of the window and that a swipe toward that edge closes: a Dialog (a native modal `<dialog>` opened by an invoker command, so it works in server HTML with no JavaScript) against the edge its `swipeDirection` names. The swipe script adds 1.37 kB to Dialog, with the close buttons, Escape and a click on the backdrop as its alternatives. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
       "imports": [
         "import { Drawer } from \"@lumiose/ui\"; // or \"@lumiose/ui/drawer\"",
         "import \"@lumiose/ui/drawer.css\"; // puts the dialog against its edge; locks the page's scroll",
@@ -2760,7 +2879,14 @@
         "--lu-drawer-swipe-progress",
         "[data-swipe-dismiss]",
         "dialog[data-swipe-direction]"
-      ]
+      ],
+      "indexSummary": "A sliding modal panel.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Dialog controls with invokers. No swipe",
+        "withoutIsland": "Yes",
+        "bindings": ["open"]
+      }
     },
     {
       "name": "Editable",
@@ -3035,7 +3161,14 @@
         ":not(:defined)",
         ":defined",
         "[data-auto-resize]"
-      ]
+      ],
+      "indexSummary": "An inline editor.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Edit and submit directly",
+        "withoutIsland": "Yes",
+        "bindings": ["value", "editing"]
+      }
     },
     {
       "name": "Field",
@@ -3179,7 +3312,14 @@
         "lu-field:focus-within",
         "lu-field[data-validating]",
         "[hidden]"
-      ]
+      ],
+      "indexSummary": "A labelled form control.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Native validation and server errors",
+        "withoutIsland": "Built-in checks and inline errors",
+        "bindings": ["Control.value"]
+      }
     },
     {
       "name": "Fieldset",
@@ -3204,7 +3344,14 @@
       ],
       "props": [],
       "events": [],
-      "styling": ["lu-fieldset", ":disabled", "fieldset:disabled"]
+      "styling": ["lu-fieldset", ":disabled", "fieldset:disabled"],
+      "indexSummary": "A group of controls.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Legend and disabled state",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
     },
     {
       "name": "FileUpload",
@@ -3418,7 +3565,14 @@
         "[data-invalid]",
         "[data-disabled]",
         "[data-empty]"
-      ]
+      ],
+      "indexSummary": "A file picker and dropzone.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Native file picker and multipart upload",
+        "withoutIsland": "Yes",
+        "bindings": ["files"]
+      }
     },
     {
       "name": "Form",
@@ -3458,7 +3612,14 @@
         }
       ],
       "events": [],
-      "styling": ["form:invalid", "form:has(:user-invalid)"]
+      "styling": ["form:invalid", "form:has(:user-invalid)"],
+      "indexSummary": "A form for server actions.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Post, show errors and refill",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
     },
     {
       "name": "InlineAutocomplete",
@@ -3679,8 +3840,8 @@
           "name": "align",
           "type": "Align",
           "required": false,
-          "default": "\"center\"",
-          "description": "How the popup aligns with the trigger along that side. Default `\"center\"`."
+          "default": "\"start\"",
+          "description": "How the popup aligns with the trigger along that side. Default `\"start\"`."
         },
         {
           "part": "InlineAutocomplete.Popup",
@@ -3708,8 +3869,8 @@
           "name": "align",
           "type": "Align",
           "required": false,
-          "default": "\"center\"",
-          "description": "How the popup aligns with the trigger along that side. Default `\"center\"`."
+          "default": "\"start\"",
+          "description": "How the popup aligns with the trigger along that side. Default `\"start\"`."
         },
         {
           "part": "InlineAutocomplete.List",
@@ -3818,7 +3979,14 @@
         "[data-align]",
         "--lu-side-offset",
         "--lu-align-offset"
-      ]
+      ],
+      "indexSummary": "Suggestions at the caret.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Text submits without suggestions",
+        "withoutIsland": "Yes",
+        "bindings": ["open", "Input.value", "Textarea.value"]
+      }
     },
     {
       "name": "Input",
@@ -3876,7 +4044,14 @@
         ":placeholder-shown",
         ":user-invalid",
         "[aria-invalid=\"true\"]"
-      ]
+      ],
+      "indexSummary": "A native text input.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Type, validate and submit",
+        "withoutIsland": "Yes",
+        "bindings": ["value"]
+      }
     },
     {
       "name": "InputGroup",
@@ -3924,7 +4099,14 @@
         "[data-align=\"block-start\"]",
         "[data-align=\"block-end\"]",
         "data-align"
-      ]
+      ],
+      "indexSummary": "A control with addons.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Layout and input work. No click-to-focus on icons",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
     },
     {
       "name": "Marquee",
@@ -4132,13 +4314,20 @@
         "--lu-marquee-duration",
         "--lu-marquee-loops",
         ":defined"
-      ]
+      ],
+      "indexSummary": "A moving strip of items.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Scroll a single copy by hand",
+        "withoutIsland": "Yes",
+        "bindings": ["paused"]
+      }
     },
     {
       "name": "Menu",
       "aliases": ["menu"],
       "topic": "ui/menu",
-      "summary": "A menu of commands, links, checkbox and radio items and submenus, opened by a button: the trigger's `popovertarget` opens it and CSS anchor positioning places it, so it works in server HTML with no JavaScript, and a 5.0 kB script adds the APG Menu Button keyboard contract where JavaScript runs. `bind:open`, `bind:checked` and `bind:value` keep signals in sync in islands.",
+      "summary": "A menu of commands, links, checkbox and radio items and submenus, opened by a button: the trigger's `popovertarget` opens it and CSS anchor positioning places it, so it works in server HTML with no JavaScript, and a 5.01 kB script adds the APG Menu Button keyboard contract where JavaScript runs. `bind:open`, `bind:checked` and `bind:value` keep signals in sync in islands.",
       "imports": [
         "import { Menu } from \"@lumiose/ui\"; // or \"@lumiose/ui/menu\"",
         "import \"@lumiose/ui/menu.css\"; // places the popup next to its trigger and stacks the items",
@@ -4483,13 +4672,20 @@
         "[role=\"presentation\"]",
         "--lu-align-offset",
         "data-anchor-hidden"
-      ]
+      ],
+      "indexSummary": "A menu of actions and links.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Popup and links. No commands or arrow keys",
+        "withoutIsland": "Navigation and selection",
+        "bindings": ["open", "CheckboxItem.checked", "RadioGroup.value", "SubmenuRoot.open"]
+      }
     },
     {
       "name": "Menubar",
       "aliases": ["menubar"],
       "topic": "ui/menubar",
-      "summary": "A bar of menus, such as an app's File, Edit and View, after Base UI's Menubar and the WAI-ARIA menubar pattern: `Menu.Root`s inside `<lu-menubar role=\"menubar\">`, whose triggers are the bar's items. Menu's popups, items, submenus and dismissal; the bar is one tab stop, the arrow keys move between its items and between open menus, and once a menu is open, hovering another item opens its menu instead. A 1.1 kB script on top of Menu's (5.5 kB together); without JavaScript each trigger opens its menu.",
+      "summary": "A bar of menus, such as an app's File, Edit and View, after Base UI's Menubar and the WAI-ARIA menubar pattern: `Menu.Root`s inside `<lu-menubar role=\"menubar\">`, whose triggers are the bar's items. Menu's popups, items, submenus and dismissal; the bar is one tab stop, the arrow keys move between its items and between open menus, and once a menu is open, hovering another item opens its menu instead. Its script adds 1.12 kB to Menu's (6.13 kB together); without JavaScript each trigger opens its menu.",
       "imports": [
         "import { Menu, Menubar } from \"@lumiose/ui\"; // or \"@lumiose/ui/menu\" and \"@lumiose/ui/menubar\"",
         "import \"@lumiose/ui/menubar.css\"; // Menu's layout, and the bar's row (or column)",
@@ -4527,7 +4723,14 @@
         "[data-orientation]",
         "[aria-expanded=\"true\"]",
         "[data-has-submenu-open]"
-      ]
+      ],
+      "indexSummary": "A bar of menus.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Tab to each trigger and open its menu",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
     },
     {
       "name": "Meter",
@@ -4627,13 +4830,20 @@
         "::-moz-meter-bar",
         ":-moz-meter-optimum",
         "--lu-value"
-      ]
+      ],
+      "indexSummary": "A measurement in a range.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Full reading and label",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
     },
     {
       "name": "NavigationMenu",
       "aliases": ["Navigation Menu", "navigation-menu"],
       "topic": "ui/navigation-menu",
-      "summary": "A site's navigation whose items open panels of links, after Base UI's NavigationMenu and the WAI-ARIA disclosure navigation pattern: a `<nav>` landmark around a list, each trigger opening its content through `popovertarget` (a native popover placed under it by CSS anchor positioning), so the links work and the panels open on a click, one at a time, in server HTML with no JavaScript. A 4.5 kB script adds hover intent, the arrow keys, closing when focus leaves and the direction a panel comes in from. `bind:value` (or `value` and `onValueChange`) keeps the open item in a signal.",
+      "summary": "A site's navigation whose items open panels of links, after Base UI's NavigationMenu and the WAI-ARIA disclosure navigation pattern: a `<nav>` landmark around a list, each trigger opening its content through `popovertarget` (a native popover placed under it by CSS anchor positioning), so the links work and the panels open on a click, one at a time, in server HTML with no JavaScript. A 4.53 kB script adds hover intent, the arrow keys, closing when focus leaves and the direction a panel comes in from. `bind:value` (or `value` and `onValueChange`) keeps the open item in a signal.",
       "imports": [
         "import { NavigationMenu } from \"@lumiose/ui\"; // or \"@lumiose/ui/navigation-menu\"",
         "import \"@lumiose/ui/navigation-menu.css\"; // places each content next to its trigger",
@@ -4739,14 +4949,6 @@
         },
         {
           "part": "NavigationMenu.Content",
-          "name": "align",
-          "type": "Align",
-          "required": false,
-          "default": "\"center\"",
-          "description": "How the popup aligns with the trigger along that side. Default `\"center\"`."
-        },
-        {
-          "part": "NavigationMenu.Content",
           "name": "sideOffset",
           "type": "number",
           "required": false,
@@ -4758,6 +4960,14 @@
           "type": "number",
           "required": false,
           "description": "A shift along the side, away from the aligned edge, in CSS pixels."
+        },
+        {
+          "part": "NavigationMenu.Content",
+          "name": "align",
+          "type": "Align",
+          "required": false,
+          "default": "\"center\"",
+          "description": "How the panel aligns with the trigger. Default `\"center\"` in a horizontal menu and `\"start\"` in a vertical one."
         },
         {
           "part": "NavigationMenu.Link",
@@ -4791,13 +5001,20 @@
         ":popover-open",
         "[data-side]",
         "[data-activation-direction]"
-      ]
+      ],
+      "indexSummary": "Site navigation with panels.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Links and click-to-open panels",
+        "withoutIsland": "Yes",
+        "bindings": ["value"]
+      }
     },
     {
       "name": "NumberField",
       "aliases": ["Number Field", "number-field"],
       "topic": "ui/number-field",
-      "summary": "A number input with buttons to step it, after Base UI's NumberField and the APG spinbutton. Without `format` it is a native `<input type=\"number\">`, which steps, validates and submits without JavaScript; with `format` (`Intl.NumberFormat` options: a currency, a percentage, grouping) it shows the formatted number, reads what is typed back in the same locale, and a hidden input submits the number. `<lu-number-field>`'s 2.6 kB script adds Page Up and Page Down, Home and End, press-and-hold buttons, a scrub area, the wheel when asked, and commit-time clamping. `bind:value` keeps a signal in sync.",
+      "summary": "A number input with buttons to step it, after Base UI's NumberField and the APG spinbutton. Without `format` it is a native `<input type=\"number\">`, which steps, validates and submits without JavaScript; with `format` (`Intl.NumberFormat` options: a currency, a percentage, grouping) it shows the formatted number, reads what is typed back in the same locale, and a hidden input submits the number. `<lu-number-field>`'s 3.39 kB script adds Page Up and Page Down, Home and End, press-and-hold buttons, a scrub area, the wheel when asked, and commit-time clamping. `bind:value` keeps a signal in sync.",
       "imports": [
         "import { NumberField } from \"@lumiose/ui\"; // or \"@lumiose/ui/number-field\"",
         "import \"@lumiose/ui/number-field.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -5043,13 +5260,20 @@
         "[data-scrub]",
         "lu-number-field[data-scrubbing]",
         ":defined"
-      ]
+      ],
+      "indexSummary": "A numeric input.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Native number. Formatted input submits typed text",
+        "withoutIsland": "Yes",
+        "bindings": ["value"]
+      }
     },
     {
       "name": "OTPField",
       "aliases": ["OTP Field", "otp-field"],
       "topic": "ui/otp-field",
-      "summary": "A one-time code input, after Base UI's OTPField: one native `<input>` shown as one slot per character. SMS autofill (`autocomplete=\"one-time-code\"`), paste, Backspace, the arrow keys, `maxlength`, `pattern`, `required` and the form's value are the platform's, without JavaScript too, and assistive technology meets one labelled text field. `<lu-otp-field>`'s 1.6 kB script lays the input over the slots, keeps the code to the allowed characters, and reports completion. `bind:value` keeps a signal in sync.",
+      "summary": "A one-time code input, after Base UI's OTPField: one native `<input>` shown as one slot per character. SMS autofill (`autocomplete=\"one-time-code\"`), paste, Backspace, the arrow keys, `maxlength`, `pattern`, `required` and the form's value are the platform's, without JavaScript too, and assistive technology meets one labelled text field. `<lu-otp-field>`'s 1.55 kB script lays the input over the slots, keeps the code to the allowed characters, and reports completion. `bind:value` keeps a signal in sync.",
       "imports": [
         "import { OTPField } from \"@lumiose/ui\"; // or \"@lumiose/ui/otp-field\"",
         "import \"@lumiose/ui/otp-field.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -5253,7 +5477,14 @@
         "[data-focused]",
         ":has(input:disabled)",
         ":defined"
-      ]
+      ],
+      "indexSummary": "A one-time code input.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Type, paste, autofill and submit",
+        "withoutIsland": "Yes",
+        "bindings": ["value"]
+      }
     },
     {
       "name": "Pagination",
@@ -5344,13 +5575,20 @@
         ":disabled",
         "[aria-disabled=\"true\"]",
         "[data-disabled]"
-      ]
+      ],
+      "indexSummary": "Page links or buttons.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Links work. Buttons need an island",
+        "withoutIsland": "Links only",
+        "bindings": []
+      }
     },
     {
       "name": "PasswordField",
       "aliases": ["Password Field", "password-field"],
       "topic": "ui/password-field",
-      "summary": "A native `<input type=\"password\">` with a progressive visibility toggle button inside one outer frame (matching Input Group geometry). Without JavaScript it renders a plain masked password input with the toggle hidden. A 1.4 kB script toggles visibility while preserving focus and caret/selection range, updates `aria-pressed` and localized Show/Hide labels, and reverts to `type=\"password\"` on form submit. Never refilled by Form `values`.",
+      "summary": "A native `<input type=\"password\">` with a progressive visibility toggle button inside one outer frame (matching Input Group geometry). Without JavaScript it renders a plain masked password input with the toggle hidden. A 2.73 kB script toggles visibility while preserving focus and caret/selection range, updates `aria-pressed` and localized Show/Hide labels, and reverts to `type=\"password\"` on form submit. Never refilled by Form `values`.",
       "imports": [
         "import { PasswordField } from \"@lumiose/ui\"; // or \"@lumiose/ui/password-field\"",
         "import \"@lumiose/ui/password-field.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -5512,13 +5750,20 @@
         "[data-invalid]",
         "[data-disabled]",
         "button[data-action=\"toggle\"][aria-pressed=\"true\"]"
-      ]
+      ],
+      "indexSummary": "A password with a reveal button.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Masked input submits. No reveal",
+        "withoutIsland": "Yes",
+        "bindings": ["visible", "Input.value"]
+      }
     },
     {
       "name": "Popover",
       "aliases": ["popover"],
       "topic": "ui/popover",
-      "summary": "A popup anchored to its trigger: a native `popover` opened and closed by the trigger's `popovertarget`, placed with CSS anchor positioning, so it works in server HTML with no JavaScript. A 3.7 kB script moves focus into it and back, dismisses it as Base UI does (not on a right-click), keeps `aria-expanded` current and places it in browsers without anchor positioning. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands. A trigger can open it on hover (`openOnHover`), and a `modal` popover is a modal `<dialog>` that makes the page behind it inert.",
+      "summary": "A popup anchored to its trigger: a native `popover` opened and closed by the trigger's `popovertarget`, placed with CSS anchor positioning, so it works in server HTML with no JavaScript. A 3.75 kB script moves focus into it and back, dismisses it as Base UI does (not on a right-click), keeps `aria-expanded` current and places it in browsers without anchor positioning. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands. A trigger can open it on hover (`openOnHover`), and a `modal` popover is a modal `<dialog>` that makes the page behind it inert.",
       "imports": [
         "import { Popover } from \"@lumiose/ui\"; // or \"@lumiose/ui/popover\"",
         "import \"@lumiose/ui/popover.css\"; // places the popup next to its trigger",
@@ -5609,18 +5854,18 @@
         },
         {
           "part": "Popover.Popup",
-          "name": "side",
-          "type": "Side",
-          "required": false,
-          "description": "The trigger's side the popup goes on. It flips to the opposite side when it does not fit."
-        },
-        {
-          "part": "Popover.Popup",
           "name": "align",
           "type": "Align",
           "required": false,
           "default": "\"center\"",
           "description": "How the popup aligns with the trigger along that side. Default `\"center\"`."
+        },
+        {
+          "part": "Popover.Popup",
+          "name": "side",
+          "type": "Side",
+          "required": false,
+          "description": "The trigger's side the popup goes on. It flips to the opposite side when it does not fit."
         },
         {
           "part": "Popover.Popup",
@@ -5660,13 +5905,20 @@
         "--lu-align-offset",
         "data-side",
         "data-align"
-      ]
+      ],
+      "indexSummary": "An anchored popup.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Click to open and dismiss. No hover",
+        "withoutIsland": "Yes",
+        "bindings": ["open"]
+      }
     },
     {
       "name": "PreviewCard",
       "aliases": ["Preview Card", "preview-card"],
       "topic": "ui/preview-card",
-      "summary": "A card that previews a link's destination while the pointer or keyboard focus rests on the link, after Base UI's PreviewCard. The trigger is the link itself, which works as a link without JavaScript; the card is a manual popover placed with Popover's placement and opened with its hover timing by a 3.9 kB script. It is hoverable, persistent and dismissible (WCAG 1.4.13). `bind:open` keeps a signal in sync.",
+      "summary": "A card that previews a link's destination while the pointer or keyboard focus rests on the link, after Base UI's PreviewCard. The trigger is the link itself, which works as a link without JavaScript; the card is a manual popover placed with Popover's placement and opened with its hover timing by a 3.89 kB script. It is hoverable, persistent and dismissible (WCAG 1.4.13). `bind:open` keeps a signal in sync.",
       "imports": [
         "import { PreviewCard } from \"@lumiose/ui\"; // or \"@lumiose/ui/preview-card\"",
         "import \"@lumiose/ui/preview-card.css\"; // places the card next to its link",
@@ -5728,18 +5980,18 @@
         },
         {
           "part": "PreviewCard.Popup",
-          "name": "side",
-          "type": "Side",
-          "required": false,
-          "description": "The trigger's side the popup goes on. It flips to the opposite side when it does not fit."
-        },
-        {
-          "part": "PreviewCard.Popup",
           "name": "align",
           "type": "Align",
           "required": false,
           "default": "\"center\"",
           "description": "How the popup aligns with the trigger along that side. Default `\"center\"`."
+        },
+        {
+          "part": "PreviewCard.Popup",
+          "name": "side",
+          "type": "Side",
+          "required": false,
+          "description": "The trigger's side the popup goes on. It flips to the opposite side when it does not fit."
         },
         {
           "part": "PreviewCard.Popup",
@@ -5772,7 +6024,14 @@
         "[data-popup-open]",
         "--lu-side-offset",
         "--lu-align-offset"
-      ]
+      ],
+      "indexSummary": "A link preview.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Link works. No preview",
+        "withoutIsland": "Yes",
+        "bindings": ["open"]
+      }
     },
     {
       "name": "Progress",
@@ -5895,7 +6154,14 @@
         "[data-circle-track]",
         "[data-circle-range]",
         "[data-indeterminate]"
-      ]
+      ],
+      "indexSummary": "Task progress.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Initial bar or circle",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
     },
     {
       "name": "RadioGroup",
@@ -5986,13 +6252,20 @@
         ":focus-visible",
         "[role=\"radiogroup\"]",
         "[aria-invalid=\"true\"]"
-      ]
+      ],
+      "indexSummary": "A group of radios.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Native choice and submission. Read-only needs JS",
+        "withoutIsland": "Yes",
+        "bindings": ["value"]
+      }
     },
     {
       "name": "ScrollArea",
       "aliases": ["Scroll Area", "scroll-area"],
       "topic": "ui/scroll-area",
-      "summary": "A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. `<lu-scroll-area>`'s 2.9 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.",
+      "summary": "A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. `<lu-scroll-area>`'s 3.05 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.",
       "imports": [
         "import { ScrollArea } from \"@lumiose/ui\"; // or \"@lumiose/ui/scroll-area\"",
         "import \"@lumiose/ui/scroll-area.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -6103,13 +6376,20 @@
         "[data-jump-to-bottom]",
         "--lu-scroll-area-overflow-y-end",
         ":defined"
-      ]
+      ],
+      "indexSummary": "A scrollable region.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Native scrolling and scrollbars",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
     },
     {
       "name": "Select",
       "aliases": ["select"],
       "topic": "ui/select",
-      "summary": "A native `<select>` for picking one value from a list: it works with no JavaScript, submits with its form and keeps the platform's keyboard, typeahead and mobile pickers. Where the browser has customizable select (`appearance: base-select`, Chrome 135, Safari 26), `Select.Trigger` and `Select.Value` shape the button, the picker is styleable and options may hold more than text; elsewhere it is the classic select. No script, but a tiny one for items with a `label`; `bind:value` keeps a signal in sync in islands.",
+      "summary": "A native `<select>` for picking one value from a list: it works with no JavaScript, submits with its form and keeps the platform's keyboard, typeahead and mobile pickers. Where the browser has customizable select (`appearance: base-select`, see Browser support), `Select.Trigger` and `Select.Value` shape the button, the picker is styleable and options may hold more than text; elsewhere it is the classic select. No script, but a tiny one for items with a `label`; `bind:value` keeps a signal in sync in islands.",
       "imports": [
         "import { Select } from \"@lumiose/ui\"; // or \"@lumiose/ui/select\"",
         "import \"@lumiose/ui/select.css\"; // makes a select with a Trigger a customizable select",
@@ -6230,7 +6510,14 @@
         "option:focus-visible",
         "option:disabled",
         "option::checkmark"
-      ]
+      ],
+      "indexSummary": "A native single-choice picker.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Pick, validate, reset and submit",
+        "withoutIsland": "Yes",
+        "bindings": ["value"]
+      }
     },
     {
       "name": "Separator",
@@ -6260,7 +6547,14 @@
         }
       ],
       "events": [],
-      "styling": ["lu-separator", "--lu-border", "[data-orientation]"]
+      "styling": ["lu-separator", "--lu-border", "[data-orientation]"],
+      "indexSummary": "A divider.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Full divider",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
     },
     {
       "name": "Slider",
@@ -6479,7 +6773,14 @@
         "--lu-slider-start",
         "--lu-slider-end",
         "data-thumb-alignment"
-      ]
+      ],
+      "indexSummary": "One or more range thumbs.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Ranges submit. Thumbs can cross and labels stay fixed",
+        "withoutIsland": "Yes",
+        "bindings": ["value"]
+      }
     },
     {
       "name": "Spinner",
@@ -6515,7 +6816,14 @@
         }
       ],
       "events": [],
-      "styling": ["lu-spinner", "data-size=\"sm\"", "data-size=\"md\"", "data-size=\"lg\""]
+      "styling": ["lu-spinner", "data-size=\"sm\"", "data-size=\"md\"", "data-size=\"lg\""],
+      "indexSummary": "A loading indicator.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Status and label",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
     },
     {
       "name": "Splitter",
@@ -6734,7 +7042,14 @@
         "[aria-expanded=\"true\"]",
         "[aria-disabled=\"true\"]",
         "--lu-splitter-size"
-      ]
+      ],
+      "indexSummary": "Resizable panels.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Initial sizes only",
+        "withoutIsland": "Yes",
+        "bindings": ["sizes", "Panel.collapsed"]
+      }
     },
     {
       "name": "Steps",
@@ -6939,7 +7254,14 @@
         "[data-prev]",
         "[data-next]",
         "[data-sr-status]"
-      ]
+      ],
+      "indexSummary": "A step tracker or wizard.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Links and current panel only",
+        "withoutIsland": "Yes",
+        "bindings": ["step"]
+      }
     },
     {
       "name": "Switch",
@@ -7018,13 +7340,20 @@
         ":focus-visible",
         "[aria-readonly=\"true\"]",
         "[aria-invalid=\"true\"]"
-      ]
+      ],
+      "indexSummary": "An on/off control.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Toggles and submits. Read-only needs JS",
+        "withoutIsland": "Yes",
+        "bindings": ["checked"]
+      }
     },
     {
       "name": "Tabs",
       "aliases": ["tabs"],
       "topic": "ui/tabs",
-      "summary": "A tab list and the panel of the selected tab, after the WAI-ARIA tabs pattern: the server HTML holds the whole state (roles, `aria-selected`, the roving tab stop, the hidden panels), and `<lu-tabs>`, a 1.29 kB light-DOM element, adds the arrow keys and the selection. Manual or automatic activation, horizontal or vertical, right-to-left aware, with an optional indicator that slides to the selected tab; `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.",
+      "summary": "A tab list and the panel of the selected tab, after the WAI-ARIA tabs pattern: the server HTML holds the whole state (roles, `aria-selected`, the roving tab stop, the hidden panels), and `<lu-tabs>`, a 1.43 kB light-DOM element, adds the arrow keys and the selection. Manual or automatic activation, horizontal or vertical, right-to-left aware, with an optional indicator that slides to the selected tab; `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.",
       "imports": [
         "import { Tabs } from \"@lumiose/ui\"; // or \"@lumiose/ui/tabs\"",
         "import \"@lumiose/ui/tabs.css\"; // makes <lu-tabs> a block and places the indicator",
@@ -7148,7 +7477,14 @@
         "[aria-disabled=\"true\"]",
         "[role=\"tabpanel\"]",
         "--lu-tabs-anchor"
-      ]
+      ],
+      "indexSummary": "A tabbed view.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Selected panel only. Cannot switch",
+        "withoutIsland": "Yes",
+        "bindings": ["value"]
+      }
     },
     {
       "name": "Textarea",
@@ -7216,13 +7552,20 @@
         "[aria-invalid=\"true\"]",
         "[data-auto-resize]",
         "textarea[data-auto-resize]"
-      ]
+      ],
+      "indexSummary": "A multiline text field.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Native editing and submission",
+        "withoutIsland": "Yes",
+        "bindings": ["value"]
+      }
     },
     {
       "name": "Toast",
       "aliases": ["toast"],
       "topic": "ui/toast",
-      "summary": "Short notices in a region of their own, after Base UI's toast: server HTML renders them (a form action's result), and islands add, update and close them through a toast manager. `<lu-toast-viewport>`, a 2.8 kB light-DOM element, puts them in the top layer, times them (pausing on hover and focus), limits how many show, closes them on a swipe, Escape or their close button, focuses the region on F6, and makes screen readers announce them.",
+      "summary": "Short notices in a region of their own, after Base UI's toast: server HTML renders them (a form action's result), and islands add, update and close them through a toast manager. `<lu-toast-viewport>`, a 2.79 kB light-DOM element, puts them in the top layer, times them (pausing on hover and focus), limits how many show, closes them on a swipe, Escape or their close button, focuses the region on F6, and makes screen readers announce them.",
       "imports": [
         "import { Toast } from \"@lumiose/ui\"; // or \"@lumiose/ui/toast\"",
         "import \"@lumiose/ui/toast.css\"; // the viewport's box, the limit, swipes on touch screens",
@@ -7334,7 +7677,14 @@
         "[data-limited]",
         "[data-expanded]",
         "--lu-toast-stack-block-size"
-      ]
+      ],
+      "indexSummary": "Transient notices.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Stays until navigation. Cannot close",
+        "withoutIsland": "Server notices only",
+        "bindings": []
+      }
     },
     {
       "name": "Toggle",
@@ -7391,7 +7741,14 @@
           "description": "Called after the user presses or releases it."
         }
       ],
-      "styling": ["lu-toggle", "[aria-pressed=\"true\"]", ":hover", ":focus-visible", ":disabled"]
+      "styling": ["lu-toggle", "[aria-pressed=\"true\"]", ":hover", ":focus-visible", ":disabled"],
+      "indexSummary": "A pressed-state button.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Initial state only",
+        "withoutIsland": "In a group only",
+        "bindings": ["pressed"]
+      }
     },
     {
       "name": "ToggleGroup",
@@ -7485,7 +7842,14 @@
         "[aria-pressed=\"true\"]",
         ":focus-visible",
         ":disabled"
-      ]
+      ],
+      "indexSummary": "A set of toggle buttons.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Initial states only",
+        "withoutIsland": "Yes",
+        "bindings": ["value"]
+      }
     },
     {
       "name": "Toolbar",
@@ -7589,13 +7953,20 @@
         "[role=\"group\"]",
         "[aria-disabled=\"true\"]",
         ":focus-visible"
-      ]
+      ],
+      "indexSummary": "A row of controls.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Tab to each item individually",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
     },
     {
       "name": "Tooltip",
       "aliases": ["tooltip"],
       "topic": "ui/tooltip",
-      "summary": "A short tip next to its trigger, on hover or keyboard focus: a native `popover=\"hint\"` with `role=\"tooltip\"`, placed with CSS anchor positioning. The trigger is described by the tip in server HTML, so screen readers announce it without hovering; a 2.6 kB script opens and closes it as Base UI's tooltip does. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
+      "summary": "A short tip next to its trigger, on hover or keyboard focus: a native `popover=\"hint\"` with `role=\"tooltip\"`, placed with CSS anchor positioning. The trigger is described by the tip in server HTML, so screen readers announce it without hovering; a 2.64 kB script opens and closes it as Base UI's tooltip does. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
       "imports": [
         "import { Tooltip } from \"@lumiose/ui\"; // or \"@lumiose/ui/tooltip\"",
         "import \"@lumiose/ui/tooltip.css\"; // places the tip next to its trigger",
@@ -7677,18 +8048,18 @@
         },
         {
           "part": "Tooltip.Popup",
-          "name": "side",
-          "type": "Side",
-          "required": false,
-          "description": "The trigger's side the popup goes on. It flips to the opposite side when it does not fit."
-        },
-        {
-          "part": "Tooltip.Popup",
           "name": "align",
           "type": "Align",
           "required": false,
           "default": "\"center\"",
           "description": "How the popup aligns with the trigger along that side. Default `\"center\"`."
+        },
+        {
+          "part": "Tooltip.Popup",
+          "name": "side",
+          "type": "Side",
+          "required": false,
+          "description": "The trigger's side the popup goes on. It flips to the opposite side when it does not fit."
         },
         {
           "part": "Tooltip.Popup",
@@ -7720,13 +8091,20 @@
         "[data-align]",
         "--lu-side-offset",
         "--lu-align-offset"
-      ]
+      ],
+      "indexSummary": "A trigger description.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Accessible description. No visible tip",
+        "withoutIsland": "Yes",
+        "bindings": ["open"]
+      }
     },
     {
       "name": "VirtualGrid",
       "aliases": ["Virtual Grid", "virtual-grid"],
       "topic": "ui/virtual-grid",
-      "summary": "A long grid that renders only the rows near the viewport, in islands: a `<ul>` of `<li>` cells placed in rows of as many columns as the width fits (`minItemWidth`, like CSS's `auto-fill`) or of `columns`, by createVirtualizer. Rows have a fixed height, or each is as tall as its tallest measured cell. The server renders the first `initial` cells in flow for your CSS grid to lay out, and the island takes those same keyed cells over. 2.3 kB brotli with the virtualizer.",
+      "summary": "A long grid that renders only the rows near the viewport, in islands: a `<ul>` of `<li>` cells placed in rows of as many columns as the width fits (`minItemWidth`, like CSS's `auto-fill`) or of `columns`, by createVirtualizer. Rows have a fixed height, or each is as tall as its tallest measured cell. The server renders the first `initial` cells in flow for your CSS grid to lay out, and the island takes those same keyed cells over. 2.95 kB brotli with the virtualizer.",
       "imports": ["import { VirtualGrid } from \"@lumiose/ui\"; // or \"@lumiose/ui/virtualizer\""],
       "parts": [
         {
@@ -7856,13 +8234,20 @@
         }
       ],
       "events": [],
-      "styling": [":not([data-mounted])", "data-mounted", ":deep()", "[data-row]"]
+      "styling": [":not([data-mounted])", "data-mounted", ":deep()", "[data-row]"],
+      "indexSummary": "A windowed grid.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Initial cells only (zero by default)",
+        "withoutIsland": "No",
+        "bindings": []
+      }
     },
     {
       "name": "VirtualList",
       "aliases": ["Virtual List", "virtual-list"],
       "topic": "ui/virtual-list",
-      "summary": "A long list that renders only the rows near the viewport, in islands: a `<ul>` whose rows are `<li>`s placed by createVirtualizer, each keyed by `itemKey` and carrying `aria-posinset` and `aria-setsize`. The children function renders a row's content once; a row kept under its key keeps its DOM and state while its item updates in place. The server renders the first `initial` rows in flow. 2.2 kB brotli with the virtualizer.",
+      "summary": "A long list that renders only the rows near the viewport, in islands: a `<ul>` whose rows are `<li>`s placed by createVirtualizer, each keyed by `itemKey` and carrying `aria-posinset` and `aria-setsize`. The children function renders a row's content once; a row kept under its key keeps its DOM and state while its item updates in place. The server renders the first `initial` rows in flow. 2.60 kB brotli with the virtualizer.",
       "imports": ["import { VirtualList } from \"@lumiose/ui\"; // or \"@lumiose/ui/virtualizer\""],
       "parts": [
         {
@@ -7962,13 +8347,20 @@
         }
       ],
       "events": [],
-      "styling": ["data-mounted", ":deep()"]
+      "styling": ["data-mounted", ":deep()"],
+      "indexSummary": "A windowed list.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Initial rows only (zero by default)",
+        "withoutIsland": "No",
+        "bindings": []
+      }
     },
     {
       "name": "VirtualTable",
       "aliases": ["Virtual Table", "virtual-table"],
       "topic": "ui/virtual-table",
-      "summary": "A long table that renders only the rows near its scroller's viewport, in islands: a `<table>` with `aria-rowcount`, your head, and a body whose `<tr aria-rowindex>` rows sit between two spacer rows, by createVirtualizer. The children function renders a row's cells once; a row kept under its key updates in place. The server renders the first `initial` rows and a spacer for the rest. 2.3 kB brotli with the virtualizer.",
+      "summary": "A long table that renders only the rows near its scroller's viewport, in islands: a `<table>` with `aria-rowcount`, your head, and a body whose `<tr aria-rowindex>` rows sit between two spacer rows, by createVirtualizer. The children function renders a row's cells once; a row kept under its key updates in place. The server renders the first `initial` rows and a spacer for the rest. 2.35 kB brotli with the virtualizer.",
       "imports": [
         "import { VirtualTable } from \"@lumiose/ui\"; // or \"@lumiose/ui/virtualizer\""
       ],
@@ -8085,17 +8477,24 @@
         }
       ],
       "events": [],
-      "styling": ["[data-spacer]", ":deep()"]
+      "styling": ["[data-spacer]", ":deep()"],
+      "indexSummary": "A windowed table.",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Header and initial rows only (zero by default)",
+        "withoutIsland": "No",
+        "bindings": []
+      }
     }
   ],
   "theme": {
     "layers": ["lu.core", "lu.theme"],
     "properties": [
       "--lu-accent",
+      "--lu-card",
       "--lu-size",
       "--lu-thickness",
       "--lu-border",
-      "--lu-card",
       "--lu-background",
       "--lu-foreground",
       "--lu-card-foreground",

@@ -1,6 +1,6 @@
 # Tabs
 
-> A tab list and the panel of the selected tab, after the WAI-ARIA tabs pattern: the server HTML holds the whole state (roles, `aria-selected`, the roving tab stop, the hidden panels), and `<lu-tabs>`, a 1.29 kB light-DOM element, adds the arrow keys and the selection. Manual or automatic activation, horizontal or vertical, right-to-left aware, with an optional indicator that slides to the selected tab; `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
+> A tab list and the panel of the selected tab, after the WAI-ARIA tabs pattern: the server HTML holds the whole state (roles, `aria-selected`, the roving tab stop, the hidden panels), and `<lu-tabs>`, a 1.43 kB light-DOM element, adds the arrow keys and the selection. Manual or automatic activation, horizontal or vertical, right-to-left aware, with an optional indicator that slides to the selected tab; `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
 
 ```ts
 import { Tabs } from "@lumiose/ui"; // or "@lumiose/ui/tabs"
@@ -207,7 +207,7 @@ A highlight behind the selected tab, with `Tabs.Indicator`:
 }
 ```
 
-`@lumiose/ui/tabs.css` (0.3 kB brotli), in the `lu.core` layer, makes `<lu-tabs>` a block and
+`@lumiose/ui/tabs.css` (0.27 kB brotli), in the `lu.core` layer, makes `<lu-tabs>` a block and
 places the indicator: over the selected tab, behind the tabs' text, from `--lu-tabs-anchor` and the
 script's `--lu-tabs-indicator-*` variables.
 
@@ -241,7 +241,7 @@ Keep required controls visible or put each panel's form on a separate page.
 
 The server HTML is complete: the selected tab, its panel and the tab stop are right before any
 script loads, and the panels of the other tabs are `hidden`. Selecting another tab needs
-`<lu-tabs>`' script, a 1.29 kB (brotli) module that a page rendering `Tabs` loads once, without
+`<lu-tabs>`' script, a 1.43 kB (brotli) module that a page rendering `Tabs` loads once, without
 the Lumiose runtime; an island loads the same module. A `Tabs.Indicator` is placed by CSS alone until then; the
 script makes it follow a new selection. `value`, `onValueChange` and `bind:value` need the
 component to run in an island.
@@ -251,8 +251,7 @@ component to run in an island.
 - **Custom elements** (`<lu-tabs>`) and everything the element uses: every current browser.
 - The default theme's vertical tabs follow the direction with logical properties
   (`border-inline-end`): every current browser.
-- **CSS anchor positioning** places `Tabs.Indicator` before the script runs: Chrome and Edge 125,
-  Firefox 147, Safari 26. Elsewhere it appears once the script has measured the selected tab.
+- **CSS anchor positioning** places `Tabs.Indicator` before the script runs: Chrome and Edge 125, Firefox 147, Safari 26. Elsewhere it appears once the script has measured the selected tab.
 
 ## Related
 

@@ -56,7 +56,19 @@ export interface UiEvent {
   description?: string | undefined;
 }
 
+export interface UiCapabilities {
+  serverRendered: boolean;
+  /** What remains usable before the component script runs. */
+  withoutJavaScript: string;
+  /** Includes conditions such as "Links only" for Pagination. */
+  withoutIsland: string;
+  /** Two-way props on the root or a named part, e.g. "open" or "Input.value". */
+  bindings: string[];
+}
+
 export interface UiIndexEntry {
+  /** Absent from older UI packages. */
+  capabilities?: UiCapabilities;
   aliases: string[];
   name: string;
   /** The docs topic, `ui/dialog`. */
@@ -65,6 +77,8 @@ export interface UiIndexEntry {
 }
 
 export interface UiComponent extends UiIndexEntry {
+  /** Short description for the index, alongside the full page summary. */
+  indexSummary?: string;
   /** The import lines of the page's first code block. */
   imports: string[];
   parts: UiPart[];
