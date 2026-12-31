@@ -232,6 +232,59 @@ describe("a caller's native handler on a part", () => {
     expect(heard).toEqual([true]);
   });
 
+  it("calls a caller's handler with the element as `this`", () => {
+    let self: unknown;
+    let target: unknown;
+    const container = mount(() => (
+      <Input
+        aria-label="Name"
+        on:input={function (this: unknown, event) {
+          self = this;
+          target = event.currentTarget;
+        }}
+      />
+    ));
+    const input = container.querySelector("input")!;
+    edit(input, "Ada");
+    expect(target).toBe(input);
+    expect(self).toBe(input);
+  });
+
+  it("throws both errors when the caller's handler and the part's own throw", () => {
+    const container = mount(() => (
+      <Input
+        aria-label="Name"
+        on:input={() => {
+          throw new Error("caller");
+        }}
+        onValueChange={() => {
+          throw new Error("part");
+        }}
+      />
+    ));
+    let thrown: unknown;
+    try {
+      edit(container.querySelector("input")!, "Ada");
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeInstanceOf(AggregateError);
+    expect((thrown as AggregateError).errors).toEqual([new Error("caller"), new Error("part")]);
+  });
+
+  it("throws the part's error alone when only the part's own throws", () => {
+    const container = mount(() => (
+      <Input
+        aria-label="Name"
+        on:input={() => {}}
+        onValueChange={() => {
+          throw new Error("part");
+        }}
+      />
+    ));
+    expect(() => edit(container.querySelector("input")!, "Ada")).toThrow(new Error("part"));
+  });
+
   it("follows a caller's handler that changes", () => {
     const calls: string[] = [];
     const handler = signal((_event: Event) => {
