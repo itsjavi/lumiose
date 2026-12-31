@@ -4,10 +4,10 @@ title: 'Hide the lu-* tags from authors: opt-in tag types and a How it works pag
 status: Done
 assignee: []
 created_date: '2026-12-30T23:36:24Z'
-updated_date: '2026-12-31T14:06:40Z'
+updated_date: '2026-12-31T14:20:10Z'
 field_updated_at:
   status: '2026-12-31T14:06:40.959Z'
-  content: '2026-12-31T14:06:40.959Z'
+  content: '2026-12-31T14:20:10.500Z'
 labels:
   - ui
   - dx
@@ -83,4 +83,14 @@ Asked 2026-12-30T23:37:47Z
 Answered 2026-12-31T00:09:40Z
 
 > User, 2026-12-30: `@lumiose/ui/elements`.
+
+### Q2
+
+Asked 2026-12-31T14:20:09Z
+
+> Should @lumiose/ui/elements also export the element classes for scripts in other frameworks, and under which names?
+
+Answered 2026-12-31T14:20:10Z
+
+> User, 2026-12-31: export whatever is useful, and make the naming consistent.
 <!-- SECTION:QUESTIONS:END -->
