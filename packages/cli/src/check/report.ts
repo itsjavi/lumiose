@@ -67,7 +67,13 @@ export function formatHuman(report: CheckReport, options: HumanFormatOptions = {
     }
     if (diagnostic.help || diagnostic.docs) lines.push("");
     if (diagnostic.help) lines.push(`  ${paint("bold", "help:")} ${diagnostic.help}`);
-    if (diagnostic.docs) lines.push(`  ${paint("bold", "docs:")} lumiose docs ${diagnostic.docs}`);
+    if (diagnostic.docs) {
+      const command =
+        diagnostic.code === "LUM4012" || diagnostic.code === "LUM3022"
+          ? `explain ${diagnostic.code}`
+          : `docs ${diagnostic.docs}`;
+      lines.push(`  ${paint("bold", "docs:")} lumiose ${command}`);
+    }
     return `${lines.join("\n")}\n`;
   });
   const notes = (report.notes ?? []).map((note) => `${paint("bold", "note:")} ${note}\n`);

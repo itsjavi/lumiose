@@ -1,6 +1,6 @@
 # Installation
 
-> Add `@lumiose/ui` to a Lumiose app and import its stylesheets, and the default theme if you want its look. The components then render in server HTML, without an island, and a page loads only the small scripts of the components it renders.
+> Add `@lumiose/ui` and import `@lumiose/ui/styles.css` once in the root layout. The default theme is optional.
 
 **Status:** in development, on npm with its own 0.x versions, apart from the version the other
 Lumiose packages share.
@@ -20,10 +20,11 @@ In an app that already depends on it, `lumiose agents init` adds those agent fil
 
 ## Import the stylesheets
 
-Import them once, in the root layout (`src/routes/layout.stsx`), so every page has them:
+Import the structural CSS once in the root layout (`src/routes/layout.stsx`) so every page
+has it. Add the default theme if you want its look.
 
 ```ts
-import "@lumiose/ui/styles.css"; // what every component needs (or "@lumiose/ui/dialog.css", …)
+import "@lumiose/ui/styles.css";
 import "@lumiose/ui/themes/default.css"; // optional: the default theme
 ```
 
@@ -31,11 +32,26 @@ They sit in cascade layers, so your own CSS overrides them without specificity g
 ([Theming](theming.md#cascade-layers)). The default theme also paints the page in its colours, light
 or dark, so the app needs no page background of its own.
 
+`lumiose check` warns with [LUM3022](https://lumiose.dev/docs/errors/LUM3022/) when a
+page renders UI components without structural CSS. The theme alone leaves popups and
+panels without their positioning and hiding rules.
+
+### Load individual stylesheets
+
+You can choose per-component entries instead, such as `@lumiose/ui/dialog.css` for a
+page that only uses Dialog. Check the package exports before adding an entry. Some
+components have none, and LUM3022 checks only whether any structural CSS reaches the page.
+
+```ts
+import "@lumiose/ui/dialog.css";
+```
+
 ## Use a component
 
 Import a component from `@lumiose/ui` (or its own entry, `@lumiose/ui/popover`) and compose its
 parts. In a page or a server component it renders as server HTML that works before any script
-loads; with the default theme, the `lu-` classes give it its look:
+loads. The page loads the small scripts for the components it renders. With the default theme,
+the `lu-` classes give it its look.
 
 ```tsx check
 import { Popover } from "@lumiose/ui";

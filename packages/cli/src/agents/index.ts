@@ -236,6 +236,9 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme (layer l
 Don't add per-component CSS imports by guessing: not every component has one (there is no
 \`switch.css\`), and \`styles.css\` already holds them all.
 
+If \`lumiose check\` warns with \`LUM3022\`, check the root layout import. The theme alone
+leaves out the rules that position popups and hide panels.
+
 ## 3. Compose the parts
 
 - Import from \`@lumiose/ui\` and nest the parts as the Anatomy shows: \`Dialog.Root\` >

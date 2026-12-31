@@ -161,6 +161,10 @@ compiler diagnostics for `.stsx` and `.tsx` files (such as `LUM1006` for a `<sty
 like TypeScript resolves them (relative paths, tsconfig `paths`, package `exports`). Route
 diagnostics use the project's default mode from `lumiose({ mode })`.
 
+For `@lumiose/ui`, the check reports a part passed to an island outside its Root
+([LUM4012](../errors/LUM4012.md)) and warns when a page uses components without
+structural CSS ([LUM3022](../errors/LUM3022.md)).
+
 With `--format json`, the report is
 `{ command, ok, diagnostics: [...], summary: { errors, warnings, hints, files } }`.
 Each JSON diagnostic has `source` (`ts`, `lumiose`, `oxlint`, `stylelint`), `code`, `severity`,
@@ -313,7 +317,7 @@ lumiose fmt src/components --check
 
 Projects that run the tools themselves add Lumiose through plugins. The lint rules are thin
 adapters over the compiler: they report its `LUMxxxx` diagnostics (with help, the docs topic and
-fixes), so every tool agrees with `lumiose check`. Project-wide checks (`LUM4003`, `LUM3012`) and the
+fixes), so every tool agrees with `lumiose check`. Project-wide checks (`LUM4003`, `LUM3012`, `LUM3022`) and the
 style diagnostics of `$` constants imported from other modules need the whole project: run
 `lumiose check` for those.
 

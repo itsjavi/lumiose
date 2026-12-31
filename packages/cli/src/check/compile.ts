@@ -14,6 +14,8 @@ import type { DiagnosticProvider, FileDiagnostics } from "./index.ts";
 import { scanServerRoutes, serverRouteFiles } from "@lumiose/vite/internal/server-routes.ts";
 import { routeOptions } from "../project.ts";
 import { projectDiagnostics, type CompiledSource } from "./project-checks.ts";
+import { UI_ENTRY, uiUsage } from "./ui.ts";
+import { uiStyleDiagnostics } from "./ui-styles.ts";
 import { ModuleHost } from "./modules.ts";
 import { listFiles, loadCompiler, SOURCE_DIR } from "./shadow.ts";
 
@@ -26,6 +28,8 @@ const MAX_ROUNDS = 32;
 export interface CompileDiagnosticsOptions {
   /** The project root (island refs are root-relative). */
   root?: string;
+  /** Offset-preserving TSX when the caller already scanned the file. */
+  masked?: string | undefined;
   /** Diagnostics already reported for this text (its scan's); not repeated. */
   reported?: readonly CompilerDiagnostic[];
   /**
@@ -93,7 +97,7 @@ async function compileChecked(
   text: string,
   filename: string,
   options: CompileDiagnosticsOptions,
-): Promise<{ result: CompileResult; diagnostics: CompilerDiagnostic[] }> {
+): Promise<{ result: CompileResult; diagnostics: CompilerDiagnostic[]; components?: Set<string> }> {
   const compileOptions: CompileOptions = {
     target: "client",
     sourceMap: false,
@@ -118,6 +122,12 @@ async function compileChecked(
       !reported.has(diagnosticKey(diagnostic)) &&
       !(clientOnly && diagnostic.code === "LUM4004"),
   );
+  if (result.meta.imports?.some(({ specifier }) => UI_ENTRY.test(specifier))) {
+    const masked = options.masked ?? (await loadCompiler()).scan(text, filename).masked;
+    const usage = await uiUsage(masked);
+    diagnostics.push(...usage.diagnostics);
+    return { result, diagnostics, components: usage.components };
+  }
   return { result, diagnostics };
 }
 
@@ -138,14 +148,21 @@ export const compilerDiagnostics: DiagnosticProvider = async ({
       file: file.source,
       text: file.text,
       reported: file.scan.diagnostics,
+      masked: file.scan.masked,
     })),
     ...(await Promise.all(
-      tsx.map(async (file) => ({ file, text: await readFile(file, "utf8"), reported: [] })),
+      tsx.map(async (file) => ({
+        file,
+        text: await readFile(file, "utf8"),
+        reported: [],
+        masked: undefined,
+      })),
     )),
   ];
   const modules = new ModuleHost({ root, ...(project === undefined ? {} : { project }) });
   const results: FileDiagnostics[] = [];
   const compiled = new Map<string, CompiledSource>();
+  const components = new Map<string, Set<string>>();
   const serverRoutes = manifest === undefined ? new Set() : serverRouteFiles(root, manifest);
   // `spa` routes rendered as client shells (`ssr = false`) never load on the server.
   const clientOnly = new Set(
@@ -153,21 +170,26 @@ export const compilerDiagnostics: DiagnosticProvider = async ({
       .filter((route) => route.kind === "page" && !route.ssr)
       .map((route) => join(root, route.file).replaceAll("\\", "/")),
   );
-  for (const { file, text, reported } of sources) {
+  for (const { file, text, reported, masked } of sources) {
     const path = resolve(root, file);
     const key = path.replaceAll("\\", "/");
     const checked = await compileChecked(text, path, {
       root,
       reported,
+      masked,
       modules,
       serverRoute: serverRoutes.has(key),
       clientOnly: clientOnly.has(key),
     });
-    compiled.set(resolve(root, file), { text, result: checked.result });
+    compiled.set(path, { text, result: checked.result });
+    if (checked.components?.size) components.set(path, checked.components);
     if (checked.diagnostics.length > 0) results.push({ file, diagnostics: checked.diagnostics });
   }
-  // LUM4003 and LUM3012 need the whole project (./project-checks.ts).
-  for (const found of await projectDiagnostics(root, compiled, modules)) {
+  const projectResults = await projectDiagnostics(root, compiled, modules);
+  if (manifest && components.size) {
+    projectResults.push(...(await uiStyleDiagnostics(manifest, compiled, components, modules)));
+  }
+  for (const found of projectResults) {
     const existing = results.find((entry) => resolve(root, entry.file) === found.file);
     if (existing === undefined) results.push(found);
     else existing.diagnostics = [...existing.diagnostics, ...found.diagnostics];

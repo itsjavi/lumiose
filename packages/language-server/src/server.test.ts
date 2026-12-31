@@ -428,6 +428,23 @@ describe("language server (pull diagnostics)", () => {
     ]);
   });
 
+  it("reports a UI part in an island slot in the open buffer", async () => {
+    const path = "src/Slot.stsx";
+    const text = [
+      'import { Menu } from "@lumiose/ui/menu";',
+      "export const Actions = (props: { children: JSX.Element }) => <Menu.Root>{props.children}</Menu.Root>;",
+      "export const Page = () => <Actions client:load><Menu.Item /></Actions>;",
+    ].join("\n");
+    await server.open(path, text);
+    const report = await server.request<FullDocumentDiagnosticReport>(
+      "textDocument/diagnostic",
+      doc(path),
+    );
+    expect(report.items.filter((d) => d.source === "lumiose")).toMatchObject([
+      { code: "LUM4012", severity: 1, range: rangeOf(text, "Menu.Item") },
+    ]);
+  });
+
   it("reports LUM4002 only on islands and preserves plain prop errors (.stsx and .tsx)", async () => {
     const islands = [
       "interface CounterProps { start?: number; onDone?: (value: string) => void }",
