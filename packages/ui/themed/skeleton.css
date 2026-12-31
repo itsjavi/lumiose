@@ -1,0 +1,37 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Loading skeleton: pulses only when motion is not reduced. */
+  .lu-skeleton {
+    box-sizing: border-box;
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-block-size: 1rem;
+    border-radius: var(--lu-radius);
+    background: var(--lu-muted);
+  }
+  .lu-skeleton[data-shape="circle"] {
+    border-radius: 50%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lu-skeleton {
+      animation: lu-skeleton-pulse 1.5s ease-in-out infinite;
+    }
+  }
+  @keyframes lu-skeleton-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.4;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .lu-skeleton {
+      border: 1px dashed CanvasText;
+    }
+  }
+}

@@ -45,6 +45,62 @@
         { "path": "themed/badge.tsx", "type": "registry:ui" },
         { "path": "themed/badge.css", "type": "registry:ui" }
       ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Keyboard shortcuts",
+      "description": "A key hint or a group of keys for a shortcut.",
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        { "path": "themed/kbd.tsx", "type": "registry:ui" },
+        { "path": "themed/kbd.css", "type": "registry:ui" }
+      ]
+    },
+    {
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "Button Group",
+      "description": "A labelled row or column of joined buttons.",
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        { "path": "themed/button-group.tsx", "type": "registry:ui" },
+        { "path": "themed/button-group.css", "type": "registry:ui" }
+      ]
+    },
+    {
+      "name": "label",
+      "type": "registry:ui",
+      "title": "Label",
+      "description": "A standalone form control label.",
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        { "path": "themed/label.tsx", "type": "registry:ui" },
+        { "path": "themed/label.css", "type": "registry:ui" }
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "A data table in a labelled, keyboard-scrollable region.",
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        { "path": "themed/table.tsx", "type": "registry:ui" },
+        { "path": "themed/table.css", "type": "registry:ui" }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "A labelled loading status with decorative placeholders.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        { "path": "themed/skeleton.tsx", "type": "registry:ui" },
+        { "path": "themed/skeleton.css", "type": "registry:ui" }
+      ]
     }
   ]
 }

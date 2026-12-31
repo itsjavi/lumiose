@@ -383,6 +383,18 @@ test("demos keep the default theme's look, not the site's styles", async ({ page
   expect(await background()).toBe("");
 });
 
+test("the themed guide renders the copied table and a single loading status", async ({ page }) => {
+  await page.goto("/ui/themed-components/");
+  const table = page.getByRole("region", { name: "Recent invoices" });
+  await expect(table.getByRole("table")).toBeVisible();
+  await expect(table).toHaveAttribute("tabindex", "0");
+  const account = page.getByRole("status", { name: "Loading account" });
+  await expect(account).toBeVisible();
+  await expect(account).toHaveAttribute("aria-busy", "true");
+  await expect(account.locator('.lu-skeleton[aria-hidden="true"]')).toHaveCount(3);
+  await expect(account.locator('[data-shape="circle"]')).toHaveCSS("border-radius", "50%");
+});
+
 test("the theming page shows every --lu- property in light and dark", async ({ page }) => {
   await page.goto("/ui/theming");
   const table = page.getByRole("region", { name: "Table: Property, Light, Dark" });

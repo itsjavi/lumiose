@@ -8480,6 +8480,264 @@
         "withoutIsland": "No",
         "bindings": []
       }
+    },
+    {
+      "name": "Card",
+      "aliases": [],
+      "topic": "ui/themed-components",
+      "summary": "lumiose ui add card",
+      "imports": ["import { Card } from \"#/components/ui/card.tsx\";"],
+      "parts": [
+        { "name": "Card.Root", "renders": "div", "elementProps": "HTMLDivElement" },
+        { "name": "Card.Header", "renders": "header", "elementProps": "HTMLElement" },
+        { "name": "Card.Title", "renders": "h3", "elementProps": "HTMLHeadingElement" },
+        { "name": "Card.Description", "renders": "p", "elementProps": "HTMLParagraphElement" },
+        { "name": "Card.Content", "renders": "div", "elementProps": "HTMLDivElement" },
+        { "name": "Card.Footer", "renders": "footer", "elementProps": "HTMLElement" }
+      ],
+      "props": [],
+      "events": [],
+      "styling": ["lu-card"],
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Yes",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
+    },
+    {
+      "name": "Badge",
+      "aliases": [],
+      "topic": "ui/themed-components",
+      "summary": "lumiose ui add badge",
+      "imports": ["import { Badge } from \"#/components/ui/badge.tsx\";"],
+      "parts": [{ "name": "Badge", "renders": "span", "elementProps": "HTMLSpanElement" }],
+      "props": [
+        {
+          "part": "Badge",
+          "name": "variant",
+          "type": "BadgeVariant",
+          "required": false,
+          "description": "The look: `\"secondary\"`, `\"outline\"` or `\"destructive\"`. Omit it for the filled badge."
+        }
+      ],
+      "events": [],
+      "styling": ["lu-badge", "data-variant"],
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Yes",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
+    },
+    {
+      "name": "Kbd",
+      "aliases": [],
+      "topic": "ui/themed-components",
+      "summary": "lumiose ui add kbd",
+      "imports": ["import { Kbd } from \"#/components/ui/kbd.tsx\";"],
+      "parts": [{ "name": "Kbd", "renders": "kbd", "elementProps": "HTMLElement" }],
+      "props": [],
+      "events": [],
+      "styling": ["lu-kbd"],
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Yes",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
+    },
+    {
+      "name": "KbdGroup",
+      "aliases": [],
+      "topic": "ui/themed-components",
+      "summary": "lumiose ui add kbd",
+      "imports": ["import { KbdGroup } from \"#/components/ui/kbd.tsx\";"],
+      "parts": [{ "name": "KbdGroup", "renders": "span", "elementProps": "HTMLSpanElement" }],
+      "props": [],
+      "events": [],
+      "styling": ["lu-kbd-group"],
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Yes",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
+    },
+    {
+      "name": "ButtonGroup",
+      "aliases": ["button-group"],
+      "topic": "ui/themed-components",
+      "summary": "lumiose ui add button-group",
+      "imports": ["import { ButtonGroup } from \"#/components/ui/button-group.tsx\";"],
+      "parts": [
+        {
+          "name": "ButtonGroup",
+          "renders": "div role=\"group\" (requires aria-label or aria-labelledby)",
+          "elementProps": "HTMLDivElement"
+        }
+      ],
+      "props": [
+        {
+          "part": "ButtonGroup",
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name. Required unless aria-labelledby points to a visible label."
+        },
+        {
+          "part": "ButtonGroup",
+          "name": "aria-labelledby",
+          "type": "string",
+          "required": false,
+          "description": "ID of the visible label. Required unless aria-label supplies the name."
+        },
+        {
+          "part": "ButtonGroup",
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false,
+          "description": "Join the buttons in a row (the default) or a column."
+        }
+      ],
+      "events": [],
+      "styling": ["lu-button-group", "data-orientation"],
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Yes",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
+    },
+    {
+      "name": "Label",
+      "aliases": [],
+      "topic": "ui/themed-components",
+      "summary": "lumiose ui add label",
+      "imports": ["import { Label } from \"#/components/ui/label.tsx\";"],
+      "parts": [{ "name": "Label", "renders": "label", "elementProps": "HTMLLabelElement" }],
+      "props": [
+        {
+          "part": "Label",
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Dim the label. Disable the associated control separately."
+        }
+      ],
+      "events": [],
+      "styling": ["lu-label", "data-disabled"],
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Yes",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
+    },
+    {
+      "name": "Table",
+      "aliases": [],
+      "topic": "ui/themed-components",
+      "summary": "lumiose ui add table",
+      "imports": ["import { Table } from \"#/components/ui/table.tsx\";"],
+      "parts": [
+        {
+          "name": "Table.Root",
+          "renders": "table inside a focusable region (requires aria-label or aria-labelledby)",
+          "elementProps": "HTMLDivElement"
+        },
+        { "name": "Table.Row", "renders": "tr", "elementProps": "HTMLTableRowElement" },
+        { "name": "Table.Head", "renders": "th", "elementProps": "HTMLTableCellElement" },
+        { "name": "Table.Cell", "renders": "td", "elementProps": "HTMLTableCellElement" }
+      ],
+      "props": [
+        {
+          "part": "Table.Root",
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "description": "Accessible name. Required unless aria-labelledby points to a visible label."
+        },
+        {
+          "part": "Table.Root",
+          "name": "aria-labelledby",
+          "type": "string",
+          "required": false,
+          "description": "ID of the visible label. Required unless aria-label supplies the name."
+        },
+        {
+          "part": "Table.Row",
+          "name": "selected",
+          "type": "boolean",
+          "required": false,
+          "description": "Highlight the row in the table body."
+        },
+        {
+          "part": "Table.Head",
+          "name": "align",
+          "type": "\"center\" | \"end\" | \"start\"",
+          "required": false,
+          "description": "Align the cell contents relative to the writing direction."
+        },
+        {
+          "part": "Table.Cell",
+          "name": "align",
+          "type": "\"center\" | \"end\" | \"start\"",
+          "required": false,
+          "description": "Align the cell contents relative to the writing direction."
+        }
+      ],
+      "events": [],
+      "styling": ["lu-table", "data-selected", "data-align"],
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Yes",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
+    },
+    {
+      "name": "Skeleton",
+      "aliases": [],
+      "topic": "ui/themed-components",
+      "summary": "lumiose ui add skeleton",
+      "imports": ["import { Skeleton } from \"#/components/ui/skeleton.tsx\";"],
+      "parts": [
+        {
+          "name": "Skeleton.Root",
+          "renders": "div role=\"status\" aria-busy=\"true\" with a localized name",
+          "elementProps": "HTMLDivElement"
+        },
+        {
+          "name": "Skeleton.Item",
+          "renders": "div aria-hidden=\"true\"",
+          "elementProps": "HTMLDivElement"
+        }
+      ],
+      "props": [
+        {
+          "part": "Skeleton.Item",
+          "name": "shape",
+          "type": "\"circle\"",
+          "required": false,
+          "description": "Round a square placeholder into a circle. Omit for a rectangle."
+        },
+        {
+          "part": "Skeleton.Item",
+          "name": "children",
+          "type": "undefined",
+          "required": false,
+          "description": "Placeholders are decorative and empty."
+        }
+      ],
+      "events": [],
+      "styling": ["lu-skeleton", "data-shape"],
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Yes",
+        "withoutIsland": "Yes",
+        "bindings": []
+      }
     }
   ],
   "theme": {

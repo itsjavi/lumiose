@@ -1,0 +1,72 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Button group: joined borders with logical radii, RTL-safe overlap and focus z-index stacking. */
+  .lu-button-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    isolation: isolate;
+    max-inline-size: 100%;
+  }
+  .lu-button-group > :where(*) {
+    border-radius: 0;
+  }
+  .lu-button-group:not([data-orientation="vertical"]) > :where(:first-child) {
+    border-start-start-radius: calc(var(--lu-radius) - 2px);
+    border-end-start-radius: calc(var(--lu-radius) - 2px);
+  }
+  .lu-button-group:not([data-orientation="vertical"]) > :where(:last-child) {
+    border-start-end-radius: calc(var(--lu-radius) - 2px);
+    border-end-end-radius: calc(var(--lu-radius) - 2px);
+  }
+  .lu-button-group:not([data-orientation="vertical"]) > :where(:not(:first-child)) {
+    margin-inline-start: -1px;
+  }
+  .lu-button-group:not([data-orientation="vertical"])
+    > :where([data-variant="primary"], [data-variant="destructive"])
+    + :where([data-variant="primary"]) {
+    border-inline-start-color: var(--lu-primary-foreground);
+  }
+  .lu-button-group:not([data-orientation="vertical"])
+    > :where([data-variant="primary"], [data-variant="destructive"])
+    + :where([data-variant="destructive"]) {
+    border-inline-start-color: var(--lu-destructive-foreground);
+  }
+  .lu-button-group[data-orientation="vertical"] {
+    flex-direction: column;
+  }
+  .lu-button-group[data-orientation="vertical"] > :where(:first-child) {
+    border-start-start-radius: calc(var(--lu-radius) - 2px);
+    border-start-end-radius: calc(var(--lu-radius) - 2px);
+  }
+  .lu-button-group[data-orientation="vertical"] > :where(:last-child) {
+    border-end-start-radius: calc(var(--lu-radius) - 2px);
+    border-end-end-radius: calc(var(--lu-radius) - 2px);
+  }
+  .lu-button-group[data-orientation="vertical"] > :where(:not(:first-child)) {
+    margin-block-start: -1px;
+  }
+  .lu-button-group[data-orientation="vertical"]
+    > :where([data-variant="primary"], [data-variant="destructive"])
+    + :where([data-variant="primary"]) {
+    border-block-start-color: var(--lu-primary-foreground);
+  }
+  .lu-button-group[data-orientation="vertical"]
+    > :where([data-variant="primary"], [data-variant="destructive"])
+    + :where([data-variant="destructive"]) {
+    border-block-start-color: var(--lu-destructive-foreground);
+  }
+  .lu-button-group > :where(:hover, :active) {
+    position: relative;
+    z-index: 1;
+  }
+  .lu-button-group > :where([aria-pressed="true"], [aria-current]) {
+    position: relative;
+    z-index: 2;
+  }
+  .lu-button-group > :where(:focus-visible, :focus-within) {
+    position: relative;
+    z-index: 3;
+  }
+}

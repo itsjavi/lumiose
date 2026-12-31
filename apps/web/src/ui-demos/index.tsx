@@ -96,6 +96,11 @@ import { Project } from "./tabs-2.tsx";
 import { Release } from "./tabs-3.tsx";
 import { AutoResizeNote } from "./textarea-1.tsx";
 import { FeedbackField } from "./textarea-2.tsx";
+import { SearchShortcut } from "./themed-components-1.tsx";
+import { TimeRange } from "./themed-components-2.tsx";
+import { Receipts } from "./themed-components-3.tsx";
+import { RecentInvoices } from "./themed-components-4.tsx";
+import { LoadingAccount } from "./themed-components-5.tsx";
 import { DeploymentCard } from "./theming-1.tsx";
 import { StatusBadges } from "./theming-2.tsx";
 import { ShortcutHints } from "./theming-3.tsx";
@@ -311,6 +316,16 @@ function demoById(id: string) {
       return <AutoResizeNote client:visible />;
     case "textarea-2":
       return <FeedbackField />;
+    case "themed-components-1":
+      return <SearchShortcut />;
+    case "themed-components-2":
+      return <TimeRange />;
+    case "themed-components-3":
+      return <Receipts />;
+    case "themed-components-4":
+      return <RecentInvoices />;
+    case "themed-components-5":
+      return <LoadingAccount />;
     case "theming-1":
       return <DeploymentCard />;
     case "theming-2":

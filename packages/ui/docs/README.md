@@ -79,9 +79,9 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 
 ### Themed components
 
-`lumiose ui add button card` copies the default theme's components into your app, as
-shadcn/ui does: each puts the theme's class on the right part and takes a typed `variant`, and the
-files are yours to edit ([Themed components](themed-components.md)).
+The [themed components](themed-components.md) include Card, Badge, Kbd, KbdGroup, ButtonGroup,
+Label, Table and Skeleton. Run `lumiose ui add card table skeleton` to copy those three into
+your app. They apply the theme’s classes and accessibility attributes, and you own the files.
 
 ## Components
 

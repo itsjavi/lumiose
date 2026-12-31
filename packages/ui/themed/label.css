@@ -1,0 +1,19 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Standalone label */
+  .lu-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--lu-foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+  .lu-label:is([data-disabled], [aria-disabled="true"]),
+  .lu-label:has(:disabled) {
+    color: var(--lu-muted-foreground);
+    cursor: not-allowed;
+  }
+}

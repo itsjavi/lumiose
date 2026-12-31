@@ -3,12 +3,13 @@ id: TASK-663.1
 title: >-
   Themed pattern components: Card, Badge, Kbd, KbdGroup, ButtonGroup, Label,
   Table and Skeleton
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-30T23:36:21Z'
-updated_date: '2026-12-31T11:43:18Z'
+updated_date: '2026-12-31T19:58:10Z'
 field_updated_at:
-  content: '2026-12-31T11:43:18.776Z'
+  content: '2026-12-31T19:58:10.331Z'
+  status: '2026-12-31T19:58:10.331Z'
 labels:
   - ui
   - dx
@@ -29,6 +30,11 @@ ordinal: 656000
 workflow_history:
   - at: '2026-12-30T23:36:24Z'
     status: To Do
+  - at: '2026-12-31T19:55:45Z'
+    checked: {ac: [1, 2, 3, 4, 5]}
+  - at: '2026-12-31T19:58:10Z'
+    from: To Do
+    status: Done
 ---
 
 ## Description
@@ -39,9 +45,25 @@ decision-93: these exist only as theme classes on hand-written HTML, missing fro
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each pattern has a themed component in the copy-in layer
-- [ ] #2 Table renders its labelled, focusable scroll region and requires a label
-- [ ] #3 Skeleton renders `aria-hidden` inside a busy status, as theming.md prescribes
-- [ ] #4 Badge and the other variant styles take a typed `variant`
-- [ ] #5 The README, llms.txt and the MCP index list them
+- [x] #1 Each pattern has a themed component in the copy-in layer
+- [x] #2 Table renders its labelled, focusable scroll region and requires a label
+- [x] #3 Skeleton renders `aria-hidden` inside a busy status, as theming.md prescribes
+- [x] #4 Badge and the other variant styles take a typed `variant`
+- [x] #5 The README, llms.txt and the MCP index list them
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Added Kbd and KbdGroup together, ButtonGroup, Label, Table and Skeleton to the copy-in registry alongside Card and Badge. The package README, docs index, llms.txt and MCP catalog list all eight patterns. The live examples are in the Themed components guide since the gallery indexes only headless component pages.
+
+A scratch app accepted the copies from lumiose ui add. Omitting the name on Table.Root or ButtonGroup produced TS2322. Adding aria-label or aria-labelledby passed lumiose check. Chromium verified keyboard scrolling at 320 px without page overflow or JavaScript. Theme rules hash remains e7733e210ff2873914976925d620036f4ac88d5de1dd64468651d746e8e0ccf8. UI, CLI, site and fixture type checks passed, as did the UI tests, targeted CLI and MCP tests, site tests, theme and docs checks, and Chromium checks in development and production. No manual screen reader pass.
+
+Fixture screenshots in [light](../assets/task-663-1-light.png), [dark](../assets/task-663-1-dark.png), [forced colours](../assets/task-663-1-forced.png) and [at 390 px](../assets/task-663-1-mobile.png).
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Card, Badge, Kbd with KbdGroup, ButtonGroup, Label, Table and Skeleton are themed copy-in components with typed variant props, listed in the README, llms.txt, the MCP catalog and registry.json. Table.Root requires an accessible name and renders a focusable, labelled scroll region; ButtonGroup requires a name and takes orientation; their CSS moved from default.rest.css into themed/*.css. themed-components.md has five live demos. Checked: UI typecheck, 1,350 UI tests, apps/web and CLI tests, lumiose check; the agent ran the Chromium pattern checks and took light, dark, forced-colours and 390 px screenshots (backlog/assets/task-663-1-*.png). Not checked: manual screen readers, Firefox and WebKit.
+<!-- SECTION:FINAL_SUMMARY:END -->

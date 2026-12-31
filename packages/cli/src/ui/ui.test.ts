@@ -173,14 +173,27 @@ describe("lumiose ui add", () => {
     expect((await run(root, "ui", "add", "badge")).code).toBe(0);
     const { code, json } = await runJson(root, "ui", "add", "--all");
     expect(code).toBe(0);
+    const files = registrySnapshot("1.2.3")["registry.json"].items.flatMap((item) =>
+      item.files.map((file) => file.path.replace("themed/", "")),
+    );
     expect(json.files.map((file: { file: string }) => file.file)).toEqual(
-      ["tokens.css", "button.tsx", "button.css", "card.tsx", "card.css", "badge.tsx", "badge.css"]
-        .map((file) => `src/components/ui/${file}`)
-        .concat("src/components/ui/ui.css"),
+      [...files, "ui.css"].map((file) => `src/components/ui/${file}`),
     );
-    expect(read(root, "src/components/ui/ui.css")).toMatch(
-      /@import "\.\/tokens\.css";\n@import "\.\/button\.css";\n@import "\.\/card\.css";\n@import "\.\/badge\.css";\n$/,
+    expect(read(root, "src/components/ui/ui.css").match(/^@import .+$/gm)).toEqual(
+      files.filter((file) => file.endsWith(".css")).map((file) => `@import "./${file}";`),
     );
+  });
+
+  it("copies both key hints and the loading, table and form patterns", async () => {
+    const root = project();
+    const names = ["kbd", "table", "skeleton", "button-group", "label"];
+    const { code } = await run(root, "ui", "add", ...names);
+    expect(code).toBe(0);
+    for (const name of names) {
+      for (const file of [name + ".tsx", name + ".css"]) {
+        expect(read(root, `src/components/ui/${file}`)).toBe(themed(file));
+      }
+    }
   });
 
   it("reports unknown names with the closest ones and writes nothing", async () => {
@@ -299,19 +312,26 @@ describe("lumiose ui list", () => {
     const { code, json } = await runJson(root, "ui", "list");
     expect(code).toBe(0);
     expect(json).toMatchObject({ command: "ui list", ok: true, dir: "src/components/ui" });
+    expect(json.items.map((item: { name: string }) => item.name)).toEqual(
+      registrySnapshot("1.2.3")["registry.json"].items.map((item) => item.name),
+    );
+    expect(json.items).toContainEqual(
+      expect.objectContaining({ name: "tokens", status: "installed" }),
+    );
+    expect(json.items).toContainEqual(
+      expect.objectContaining({
+        name: "button",
+        status: "modified",
+        files: ["button.tsx", "button.css"],
+        dependencies: ["tokens"],
+      }),
+    );
     expect(
-      json.items.map(({ name, status }: { name: string; status: string }) => [name, status]),
-    ).toEqual([
-      ["tokens", "installed"],
-      ["button", "modified"],
-      ["card", "missing"],
-      ["badge", "missing"],
-    ]);
-    expect(json.items[1]).toMatchObject({
-      files: ["button.tsx", "button.css"],
-      dependencies: ["tokens"],
-    });
-    expect((await run(root, "ui", "list")).stdout).toMatch(/^ {2}card {4}missing {4}A surface/m);
+      json.items
+        .filter((item: { name: string }) => !["tokens", "button"].includes(item.name))
+        .every((item: { status: string }) => item.status === "missing"),
+    ).toBe(true);
+    expect((await run(root, "ui", "list")).stdout).toMatch(/^ {2}card +missing +A surface/m);
   });
 });
 

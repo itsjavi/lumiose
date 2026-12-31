@@ -1,9 +1,6 @@
 # Themed components
 
-> `lumiose ui add` copies the default theme's components into your app: each puts the theme's class on the right part and takes a typed `variant`. They are your code to edit.
-
-**Status:** in development. Button, Card and Badge are available. The other components follow,
-and until then they take the theme's classes by hand ([Theming](theming.md#the-default-theme)).
+> `lumiose ui add` copies themed components into your app, including Card, Badge, Kbd, KbdGroup, ButtonGroup, Label, Table and Skeleton. You own the files and can edit them.
 
 ## Add components
 
@@ -52,8 +49,8 @@ import "#/components/ui/ui.css";
 
 ## Use them
 
-Import a component from `#/components/ui/`. It has the parts and props of the `@lumiose/ui`
-component it wraps, plus the theme's class and `variant`.
+Import a component from `#/components/ui/`. Button wraps the headless Button and adds a typed
+`variant`. Card and the other patterns below render native elements directly.
 
 ```tsx
 import { Button } from "#/components/ui/button.tsx";
@@ -96,12 +93,136 @@ Leave `variant` out for the plain look. A value the theme has no style for, such
 
 ## The components
 
-| Name     | Files                      | Exports                                                                             | Props beyond the wrapped element's                                                     |
-| -------- | -------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `tokens` | `tokens.css`               | —                                                                                   | The palette, the page colours, the icons, the item geometry. Every other item needs it |
-| `button` | `button.tsx`, `button.css` | `Button`, `ButtonProps`, `ButtonVariant`                                            | `variant`: `"primary"`, `"destructive"`; the rest are [Button](button.md)'s props      |
-| `card`   | `card.tsx`, `card.css`     | `Card.Root`, `.Header`, `.Title` (an `<h3>`), `.Description`, `.Content`, `.Footer` | None. The header and the footer have `role="none"`, so they are not landmarks          |
-| `badge`  | `badge.tsx`, `badge.css`   | `Badge`, `BadgeProps`, `BadgeVariant`                                               | `variant`: `"secondary"`, `"outline"`, `"destructive"`                                 |
+| Name           | Files                                  | Exports                                                                             | Props beyond the wrapped element's                                                                          |
+| -------------- | -------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `tokens`       | `tokens.css`                           | —                                                                                   | The palette, the page colours, the icons, the item geometry. Every other item needs it                      |
+| `button`       | `button.tsx`, `button.css`             | `Button`, `ButtonProps`, `ButtonVariant`                                            | `variant`: `"primary"`, `"destructive"`; the rest are [Button](button.md)'s props                           |
+| `card`         | `card.tsx`, `card.css`                 | `Card.Root`, `.Header`, `.Title` (an `<h3>`), `.Description`, `.Content`, `.Footer` | None. The header and the footer have `role="none"`, so they are not landmarks                               |
+| `badge`        | `badge.tsx`, `badge.css`               | `Badge`, `BadgeProps`, `BadgeVariant`                                               | `variant`: `"secondary"`, `"outline"`, `"destructive"`                                                      |
+| `kbd`          | `kbd.tsx`, `kbd.css`                   | `Kbd`, `KbdGroup`                                                                   | None                                                                                                        |
+| `button-group` | `button-group.tsx`, `button-group.css` | `ButtonGroup`                                                                       | Required name. `orientation` accepts `"horizontal"` or `"vertical"`                                         |
+| `label`        | `label.tsx`, `label.css`               | `Label`                                                                             | `disabled` dims the label                                                                                   |
+| `table`        | `table.tsx`, `table.css`               | `Table.Root`, `.Row`, `.Head`, `.Cell`                                              | Required name on Root. `selected` on Row. `align` on Head and Cell accepts `"start"`, `"center"` or `"end"` |
+| `skeleton`     | `skeleton.tsx`, `skeleton.css`         | `Skeleton.Root`, `.Item`                                                            | `shape="circle"` on Item. Omit for a rectangle                                                              |
+
+### Keyboard shortcuts
+
+`lumiose ui add kbd` installs both parts. Put separators between the keys if you want them.
+
+```tsx check
+import { Kbd, KbdGroup } from "#/components/ui/kbd.tsx";
+
+export function SearchShortcut() {
+  return (
+    <KbdGroup>
+      <Kbd>Ctrl</Kbd>+<Kbd>K</Kbd>
+    </KbdGroup>
+  );
+}
+```
+
+### Button group
+
+Add `button-group` and `button`. Name the group with `aria-label` or `aria-labelledby`.
+Set `orientation="vertical"` to stack the buttons.
+
+```tsx check
+import { Button } from "#/components/ui/button.tsx";
+import { ButtonGroup } from "#/components/ui/button-group.tsx";
+
+export function TimeRange() {
+  return (
+    <ButtonGroup aria-label="Time range">
+      <Button>Day</Button>
+      <Button>Week</Button>
+      <Button>Month</Button>
+    </ButtonGroup>
+  );
+}
+```
+
+### Label
+
+Wrap a control or point `for` at its ID. On a separate label, `disabled` dims the text.
+Disable the control itself too.
+
+```tsx check
+import { Label } from "#/components/ui/label.tsx";
+
+export function Receipts() {
+  return (
+    <Label>
+      <input type="checkbox" /> Include receipts
+    </Label>
+  );
+}
+```
+
+### Table
+
+`Table.Root` renders a table inside a focusable scroll region. Name the region with
+`aria-label` or `aria-labelledby` so keyboard users know what they can scroll.
+Use native row groups and captions inside the root.
+
+```tsx check
+import { Table } from "#/components/ui/table.tsx";
+
+export function RecentInvoices() {
+  return (
+    <Table.Root aria-label="Recent invoices">
+      <thead>
+        <Table.Row>
+          <Table.Head scope="col">Invoice</Table.Head>
+          <Table.Head scope="col" align="end">
+            Amount
+          </Table.Head>
+        </Table.Row>
+      </thead>
+      <tbody>
+        <Table.Row selected>
+          <Table.Head scope="row">INV-003</Table.Head>
+          <Table.Cell align="end">$250.00</Table.Cell>
+        </Table.Row>
+      </tbody>
+    </Table.Root>
+  );
+}
+```
+
+### Skeleton
+
+Keep all the empty `Skeleton.Item` placeholders inside one `Skeleton.Root`. It marks the
+status busy and hides each item from assistive technology. Replace the whole root when
+the content arrives.
+
+```tsx check
+import { Skeleton } from "#/components/ui/skeleton.tsx";
+
+export function LoadingAccount() {
+  return (
+    <Skeleton.Root
+      aria-label="Loading account"
+      style={{
+        display: "grid",
+        "grid-template-columns": "3rem 1fr",
+        "align-items": "center",
+        gap: "0.875rem",
+        "inline-size": "min(19rem, 100%)",
+      }}
+    >
+      <Skeleton.Item shape="circle" style={{ "block-size": "3rem" }} />
+      <div style={{ display: "grid", gap: "0.5rem" }}>
+        <Skeleton.Item style={{ "inline-size": "65%" }} />
+        <Skeleton.Item />
+      </div>
+    </Skeleton.Root>
+  );
+}
+```
+
+> **Accessible name:** Omit `aria-label` and `aria-labelledby` for “Loading” in the page’s
+> language, or set `lang` on the root. The placeholders stay still with reduced motion
+> and have dashed outlines in forced colours.
 
 ## Make them yours
 
@@ -172,8 +293,8 @@ its CSS import into `ui.css`. You can also use `npx shadcn add @lumiose/button` 
 ## Headless or themed
 
 The `@lumiose/ui` components are headless: no look, and the same parts whether you style them
-yourself or not. The themed components are those parts with the default theme's class and a typed
-`variant`, in files you own.
+yourself or not. The themed files add the default theme's classes and typed props.
+Patterns such as Table and Skeleton live entirely in those files.
 
 `@lumiose/ui/themes/default.css` is still available: one stylesheet with every class of the
 theme, which you put on the parts by hand ([Theming](theming.md#the-default-theme)). It has the

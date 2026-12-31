@@ -1,0 +1,104 @@
+import { Title } from "lumiose";
+import { Badge } from "../../../../../packages/ui/themed/badge.tsx";
+import { Button } from "../../../../../packages/ui/themed/button.tsx";
+import { ButtonGroup } from "../../../../../packages/ui/themed/button-group.tsx";
+import { Kbd, KbdGroup } from "../../../../../packages/ui/themed/kbd.tsx";
+import { Label } from "../../../../../packages/ui/themed/label.tsx";
+import { Skeleton } from "../../../../../packages/ui/themed/skeleton.tsx";
+import { Table } from "../../../../../packages/ui/themed/table.tsx";
+
+export default function Patterns() {
+  return (
+    <>
+      <Title>Themed patterns</Title>
+      <h1>Billing</h1>
+      <div class="billing">
+        <h2>Account</h2>
+        <Skeleton.Root aria-label="Loading account" class="profile">
+          <Skeleton.Item shape="circle" style={{ "inline-size": "3rem", "block-size": "3rem" }} />
+          <div class="lines">
+            <Skeleton.Item style={{ "inline-size": "65%" }} />
+            <Skeleton.Item />
+          </div>
+        </Skeleton.Root>
+        <h2 id="invoices">Invoices</h2>
+        <Table.Root aria-labelledby="invoices">
+          <thead>
+            <Table.Row>
+              <Table.Head scope="col">Invoice</Table.Head>
+              <Table.Head scope="col">Issued</Table.Head>
+              <Table.Head scope="col">Status</Table.Head>
+              <Table.Head scope="col" align="end">
+                Amount
+              </Table.Head>
+            </Table.Row>
+          </thead>
+          <tbody>
+            <Table.Row selected>
+              <Table.Head scope="row">INV-003</Table.Head>
+              <Table.Cell>12 March</Table.Cell>
+              <Table.Cell>
+                <Badge variant="outline">Due</Badge>
+              </Table.Cell>
+              <Table.Cell align="end">$250.00</Table.Cell>
+            </Table.Row>
+            <Table.Row>
+              <Table.Head scope="row">INV-002</Table.Head>
+              <Table.Cell>12 February</Table.Cell>
+              <Table.Cell>
+                <Badge>Paid</Badge>
+              </Table.Cell>
+              <Table.Cell align="end">$125.00</Table.Cell>
+            </Table.Row>
+          </tbody>
+        </Table.Root>
+        <div class="actions">
+          <Label>
+            <input type="checkbox" /> Include receipts
+          </Label>
+          <ButtonGroup aria-label="Invoice actions">
+            <Button>Download</Button>
+            <Button>
+              Print{" "}
+              <KbdGroup>
+                <Kbd>Ctrl</Kbd>
+                <Kbd>P</Kbd>
+              </KbdGroup>
+            </Button>
+          </ButtonGroup>
+        </div>
+      </div>
+    </>
+  );
+}
+
+<style>
+  .billing {
+    max-inline-size: 40rem;
+  }
+  h2 {
+    margin-block: 1.75rem 0.75rem;
+    font-size: 1rem;
+  }
+  .billing :global(.profile) {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+  .lines {
+    display: grid;
+    gap: 0.5rem;
+    inline-size: min(60%, 15rem);
+  }
+  .billing :global(table) {
+    white-space: nowrap;
+  }
+  .actions {
+    margin-block-start: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+</style>

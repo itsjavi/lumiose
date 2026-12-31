@@ -34,6 +34,9 @@ The package ships its `.tsx` and `.css` sources, which the app's Lumiose compile
 server and the browser. Docs ship with it, for this version: `docs/` (`docs/llms.txt` indexes them;
 in a project, `node_modules/@lumiose/ui/docs/`), and `lumiose docs ui` prints them.
 
+[Themed components](docs/themed-components.md) include Card, Badge, Kbd, KbdGroup, ButtonGroup,
+Label, Table and Skeleton. Run `lumiose ui add card table skeleton` to copy those three into your app.
+
 - [Test an app with Playwright](docs/testing.md) using the experimental `@lumiose/ui/testing` entry.
 - `pnpm --filter @lumiose/ui test`: unit tests (server rendering and the DOM, Vitest).
 - `pnpm --filter @lumiose/ui size`: JavaScript and CSS per component.

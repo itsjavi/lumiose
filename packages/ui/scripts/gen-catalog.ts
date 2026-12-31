@@ -111,6 +111,65 @@ function componentOf(
   return component;
 }
 
+// The copy-in patterns have one shared guide and no headless export. Describe their native
+// elements here and read their props from the same files lumiose ui add copies.
+const patterns: Record<
+  string,
+  { file: string; renders: Record<string, string>; hooks?: string[] }
+> = {
+  Card: {
+    file: "card",
+    renders: {
+      Root: "div",
+      Header: "header",
+      Title: "h3",
+      Description: "p",
+      Content: "div",
+      Footer: "footer",
+    },
+  },
+  Badge: { file: "badge", renders: { Badge: "span" }, hooks: ["data-variant"] },
+  Kbd: { file: "kbd", renders: { Kbd: "kbd" } },
+  KbdGroup: { file: "kbd", renders: { KbdGroup: "span" } },
+  ButtonGroup: {
+    file: "button-group",
+    renders: { ButtonGroup: 'div role="group" (requires aria-label or aria-labelledby)' },
+    hooks: ["data-orientation"],
+  },
+  Label: { file: "label", renders: { Label: "label" }, hooks: ["data-disabled"] },
+  Table: {
+    file: "table",
+    renders: {
+      Root: "table inside a focusable region (requires aria-label or aria-labelledby)",
+      Row: "tr",
+      Head: "th",
+      Cell: "td",
+    },
+    hooks: ["data-selected", "data-align"],
+  },
+  Skeleton: {
+    file: "skeleton",
+    renders: {
+      Root: 'div role="status" aria-busy="true" with a localized name',
+      Item: 'div aria-hidden="true"',
+    },
+    hooks: ["data-shape"],
+  },
+};
+
+function addParts(checker: Checker, target: TsSymbol, name: string, parts: Map<string, Type>) {
+  const type = checker.getTypeOfSymbol(target);
+  const flat = type.getCallSignatures().length > 0;
+  for (const member of flat ? [target] : type.getProperties()) {
+    // Namespace objects also expose helpers such as Toast.createToastManager.
+    if (!flat && !/^[A-Z]/.test(member.name)) continue;
+    const signature = checker.getTypeOfSymbol(member).getCallSignatures()[0];
+    if (!signature) continue;
+    const part = flat ? name : `${name}.${member.name}`;
+    parts.set(part, checker.getTypeOfSymbol(signature.getParameters()[0]!));
+  }
+}
+
 export function generateUiCatalog(docs: readonly Doc[]): UiCatalog {
   const pages = uiMarkdownCatalog(docs);
   const config = join(ui, "tsconfig.json");
@@ -131,19 +190,11 @@ export function generateUiCatalog(docs: readonly Doc[]): UiCatalog {
       const page = pages.components.find(
         (candidate) => candidate.name === name || candidate.aliases.includes(name),
       );
-      const type = checker.getTypeOfSymbol(target);
-      const flat = type.getCallSignatures().length > 0;
-      for (const member of flat ? [target] : type.getProperties()) {
-        // Namespace objects also expose helpers such as Toast.createToastManager.
-        if (!flat && !/^[A-Z]/.test(member.name)) continue;
-        const signature = checker.getTypeOfSymbol(member).getCallSignatures()[0];
-        if (!signature) continue;
-        if (!page) throw new Error(`No component page for ${name}`);
-        const parts = byPage.get(page) ?? new Map<string, Type>();
-        const part = flat ? name : `${name}.${member.name}`;
-        parts.set(part, checker.getTypeOfSymbol(signature.getParameters()[0]!));
-        byPage.set(page, parts);
-      }
+      const parts = (page && byPage.get(page)) ?? new Map<string, Type>();
+      addParts(checker, target, name, parts);
+      if (parts.size === 0) continue;
+      if (!page) throw new Error(`No component page for ${name}`);
+      byPage.set(page, parts);
     }
     const components = pages.components.map((page) => {
       const parts = byPage.get(page);
@@ -156,6 +207,37 @@ export function generateUiCatalog(docs: readonly Doc[]): UiCatalog {
       component.capabilities = { serverRendered, withoutJavaScript, withoutIsland, bindings };
       return component;
     });
+    const themed = api.getCanonicalFileName(join(ui, "themed/").replaceAll("\\", "/"));
+    for (const [name, { file, renders, hooks = [] }] of Object.entries(patterns)) {
+      const source = program.getSourceFile(join(ui, "themed", file + ".tsx"))!;
+      const target = checker
+        .getExportsOfModule(checker.getSymbolAtLocation(source)!)
+        .find((s) => s.name === name);
+      if (!target) throw new Error(`Missing themed export ${name} in ${file}.tsx`);
+      const parts = new Map<string, Type>();
+      addParts(checker, target, name, parts);
+      const page: UiComponent = {
+        name,
+        aliases: name === "ButtonGroup" ? [file] : [],
+        topic: "ui/themed-components",
+        summary: `lumiose ui add ${file}`,
+        imports: [`import { ${name} } from "#/components/ui/${file}.tsx";`],
+        parts: Object.entries(renders).map(([part, element]) => ({
+          name: part === name ? name : `${name}.${part}`,
+          renders: element,
+        })),
+        props: [],
+        events: [],
+        styling: [`lu-${name === "KbdGroup" ? "kbd-group" : file}`, ...hooks],
+        capabilities: {
+          serverRendered: true,
+          withoutJavaScript: "Yes",
+          withoutIsland: "Yes",
+          bindings: [],
+        },
+      };
+      components.push(componentOf(page, parts, checker, themed));
+    }
     return { components, theme: pages.theme };
   } finally {
     api.close();

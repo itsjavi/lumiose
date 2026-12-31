@@ -289,7 +289,24 @@ describe("@lumiose/ui docs contract", () => {
 
   it("gives the MCP catalog the parts and styling hooks of every component page", () => {
     const catalog = installed.components;
-    expect(catalog.length).toBe(docs.filter(isComponentPage).length);
+    const patterns = catalog.filter((entry) => entry.topic === "ui/themed-components");
+    expect(catalog.length - patterns.length).toBe(docs.filter(isComponentPage).length);
+    expect(patterns.map((entry) => entry.name).toSorted()).toEqual([
+      "Badge",
+      "ButtonGroup",
+      "Card",
+      "Kbd",
+      "KbdGroup",
+      "Label",
+      "Skeleton",
+      "Table",
+    ]);
+    for (const { name, imports } of patterns) {
+      expect(llms).toContain(name);
+      expect(imports).toEqual([
+        `import { ${name} } from "#/components/ui/${name === "KbdGroup" ? "kbd" : kebab(name)}.tsx";`,
+      ]);
+    }
     for (const component of catalog) {
       expect(component.parts.length, `${component.topic} parts`).toBeGreaterThan(0);
       for (const prop of component.props) {

@@ -1,0 +1,99 @@
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Table: works either on a scroll wrapper around `<table>` or directly on `<table>`. */
+  :not(table).lu-table {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius);
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+  }
+  :not(table).lu-table:focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: -2px;
+  }
+  :is(table.lu-table, .lu-table > :where(table)) {
+    inline-size: 100%;
+    border-collapse: collapse;
+    background: var(--lu-background);
+    color: var(--lu-foreground);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  :is(table.lu-table, .lu-table > :where(table)) :where(caption) {
+    padding: 0.625rem 0.75rem;
+    border-block-end: 1px solid var(--lu-border);
+    color: var(--lu-muted-foreground);
+    font-size: 0.8125rem;
+    text-align: start;
+    caption-side: top;
+  }
+  :is(table.lu-table, .lu-table > :where(table)) :where(thead th) {
+    padding: 0.625rem 0.75rem;
+    border-block-end: 1px solid var(--lu-input);
+    background: var(--lu-muted);
+    color: var(--lu-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: start;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  :is(table.lu-table, .lu-table > :where(table)) :where(tbody tr) {
+    border-block-end: 1px solid var(--lu-border);
+  }
+  :not(table).lu-table > :where(table) :where(tbody tr:last-child) {
+    border-block-end: 0;
+  }
+  :is(table.lu-table, .lu-table > :where(table)) :where(tbody tr:hover) {
+    background: var(--lu-muted);
+  }
+  :is(table.lu-table, .lu-table > :where(table))
+    :where(tbody tr:is([data-selected], [aria-selected="true"])) {
+    background: var(--lu-secondary);
+  }
+  :is(table.lu-table, .lu-table > :where(table))
+    :where(tbody tr:is([data-selected], [aria-selected="true"]) > :is(th, td):first-child) {
+    border-inline-start: 3px solid var(--lu-primary);
+  }
+  :is(table.lu-table, .lu-table > :where(table)) :where(tbody th, tbody td) {
+    padding: 0.625rem 0.75rem;
+    text-align: start;
+    vertical-align: middle;
+  }
+  :is(table.lu-table, .lu-table > :where(table)) :where(tbody th) {
+    font-weight: 500;
+  }
+  :is(table.lu-table, .lu-table > :where(table)) :where(tfoot tr) {
+    border-block-start: 1px solid var(--lu-input);
+    background: var(--lu-muted);
+    font-weight: 600;
+  }
+  :is(table.lu-table, .lu-table > :where(table)) :where(tfoot th, tfoot td) {
+    padding: 0.625rem 0.75rem;
+    text-align: start;
+    vertical-align: middle;
+  }
+  :is(table.lu-table, .lu-table > :where(table)) :where([data-align="start"]) {
+    text-align: start;
+  }
+  :is(table.lu-table, .lu-table > :where(table)) :where([data-align="center"]) {
+    text-align: center;
+  }
+  :is(table.lu-table, .lu-table > :where(table)) :where([data-align="end"], [data-numeric]) {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (forced-colors: active) {
+    :is(table.lu-table, .lu-table > :where(table))
+      :where(tbody tr:is([data-selected], [aria-selected="true"]) > :is(th, td):first-child) {
+      border-inline-start-color: Highlight;
+    }
+  }
+}

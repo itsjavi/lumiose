@@ -299,8 +299,9 @@ draws with a colour, in a `@media (forced-colors: active)` block.
 
 ## Structural classes
 
-Common HTML patterns without JavaScript behaviour ship as CSS-only classes in `default.css`, in the
-same `lu.theme` layer. Use them directly on semantic elements with no component import.
+[Themed components](themed-components.md#the-components) apply these classes and set the
+accessibility attributes for you. The examples below show the equivalent HTML patterns with
+`default.css` in the same `lu.theme` layer.
 
 ### Card
 
@@ -359,6 +360,7 @@ export function StatusBadges() {
 
 ### Keyboard shortcuts
 
+[Kbd and KbdGroup](themed-components.md#keyboard-shortcuts) share the `kbd` files.
 Put `lu-kbd` on a `<kbd>` element for a single key hint, or wrap a combination in `lu-kbd-group`
 (direct `<kbd>` children inherit the keycap style).
 
@@ -392,6 +394,7 @@ export function ShortcutHints() {
 
 ### Button group
 
+[ButtonGroup](themed-components.md#button-group) requires a name and handles orientation.
 Wrap `lu-button` controls in `lu-button-group` to collapse shared borders, raise the focused
 control's ring above its neighbours, and mirror radii cleanly in right-to-left layouts. Set
 `data-orientation="vertical"` to stack vertically.
@@ -433,6 +436,7 @@ export function ViewButtonGroup() {
 
 ### Label
 
+[Label](themed-components.md#label) takes a `disabled` flag.
 Use `lu-label` for standalone labels outside `Field.Root`, or around inline controls such as a
 checkbox. Disabled labels (`data-disabled`, `aria-disabled="true"`, or a `:disabled` child) dim
 automatically.
@@ -460,6 +464,7 @@ export function StandaloneLabel() {
 
 ### Table
 
+[Table.Root](themed-components.md#table) provides the labelled, focusable scroll region.
 Put `lu-table` on a focusable scroll wrapper around `<table>` (or directly on `<table>`) for header,
 row, caption, footer, hover and selected-row (`data-selected`) styles with horizontal
 overflow at narrow viewports. Set `data-align="center"` or `data-align="end"` on cells for logical
@@ -523,6 +528,7 @@ export function InvoiceTable() {
 
 ### Skeleton
 
+[Skeleton.Root and Skeleton.Item](themed-components.md#skeleton) supply the busy status and hide its placeholders.
 Mark loading placeholders `aria-hidden="true"` with `lu-skeleton` inside a labelled `aria-busy`
 status container. The pulse animation runs only when `prefers-reduced-motion: no-preference` holds,
 and forced colours draw a dashed placeholder outline.

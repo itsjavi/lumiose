@@ -8,7 +8,7 @@
 // puts it at `src/x.stsx`, so examples can import each other and route files get route types
 // (`file=routes/blog/[slug].stsx`).
 import { realpathSync } from "node:fs";
-import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -112,6 +112,14 @@ describe("docs examples", () => {
       await mkdir(dirname(join(root, "node_modules", name)), { recursive: true });
       await symlink(dir, join(root, "node_modules", name), "junction");
     }
+    // Give the guide examples the same local copies and import alias as lumiose ui add.
+    await cp(join(here, "../../../ui/themed"), join(root, "src/components/ui"), {
+      recursive: true,
+    });
+    await writeFile(
+      join(root, "package.json"),
+      JSON.stringify({ type: "module", imports: { "#/*": "./src/*" } }),
+    );
     await writeFile(join(root, "tsconfig.json"), JSON.stringify(tsconfigTemplate(), null, 2));
     for (const example of examples) {
       const path = join(root, example.file);

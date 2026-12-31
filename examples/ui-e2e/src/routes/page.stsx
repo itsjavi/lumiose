@@ -145,6 +145,9 @@ export default function Home() {
           <a href="/virtualizer/components/cards">measured cards</a>),{" "}
           <a href="/virtual-pickers">virtual pickers</a>
         </li>
+        <li>
+          <a href="/patterns">Themed patterns</a>
+        </li>
       </ul>
     </article>
   );

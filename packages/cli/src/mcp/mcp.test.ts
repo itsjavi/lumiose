@@ -170,6 +170,17 @@ describe("lumiose mcp", () => {
     expect(catalog.available).toBe(true);
     expect(catalog).not.toHaveProperty("theme");
     for (const entry of catalog.components) expect(entry.capabilities, entry.topic).toBeDefined();
+    expect(catalog.components.find((c) => c.name === "Skeleton")).toMatchObject({
+      topic: "ui/themed-components",
+      summary: "lumiose ui add skeleton",
+    });
+    const skeleton = await callJson("ui_components", { name: "Skeleton" });
+    expect(skeleton.component).toMatchObject({
+      imports: ['import { Skeleton } from "#/components/ui/skeleton.tsx";'],
+      props: expect.arrayContaining([
+        expect.objectContaining({ part: "Skeleton.Item", name: "shape", type: '"circle"' }),
+      ]),
+    });
     expect(catalog.components.find((c) => c.name === "Toggle")?.capabilities).toMatchObject({
       withoutIsland: "In a group only",
       bindings: ["pressed"],

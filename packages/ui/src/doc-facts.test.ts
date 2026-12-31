@@ -68,6 +68,8 @@ it("lists exactly the exported two-way prop and callback pairs on their parts", 
       bindings.push(!member || member === "Root" ? name : member + "." + name);
     }
     expect(capabilities?.bindings.toSorted(), topic).toEqual(bindings.toSorted());
+    // The copy-in patterns share one guide and have no headless inventory row.
+    if (topic === "ui/themed-components") continue;
     expect(inventory(topic).bindings.toSorted(), topic).toEqual(bindings.toSorted());
   }
 });

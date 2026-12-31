@@ -114,10 +114,15 @@ export function uiDemoFiles(pages: Record<string, string>): Map<string, string> 
 
   const files = new Map<string, string>();
   for (const demo of demos) {
+    // Resolve the app's copy-in imports to the same files the CLI would copy.
+    const code = demo.code.replaceAll(
+      'from "#/components/ui/',
+      'from "../../../../packages/ui/themed/',
+    );
     files.set(
       `${demo.id}.tsx`,
       `// Generated from packages/ui/docs/${demo.page}.md by apps/web/scripts/ui-demos.ts: do not edit.\n` +
-        `// Change the example there and run \`${GENERATE}\`.\n${demo.code}\n`,
+        `// Change the example there and run \`${GENERATE}\`.\n${code}\n`,
     );
   }
   const index = [

@@ -3228,6 +3228,9 @@
       :where(tbody tr:is([data-selected], [aria-selected="true"]) > :is(th, td):first-child) {
       border-inline-start-color: Highlight;
     }
+  }
+
+  @media (forced-colors: active) {
     .lu-skeleton {
       border: 1px dashed CanvasText;
     }
