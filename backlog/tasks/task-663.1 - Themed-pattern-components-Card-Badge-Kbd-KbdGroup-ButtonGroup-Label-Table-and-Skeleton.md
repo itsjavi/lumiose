@@ -6,10 +6,10 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-12-30T23:36:21Z'
-updated_date: '2026-12-31T21:33:24Z'
+updated_date: '2026-12-31T22:14:18Z'
 field_updated_at:
   status: '2026-12-31T19:58:10.331Z'
-  content: '2026-12-31T21:33:24.576Z'
+  content: '2026-12-31T22:14:18.940Z'
 labels:
   - ui
   - dx
@@ -74,6 +74,8 @@ The default Paid badge in the unselected invoice row used HighlightText on Highl
 Forced colours at 320px [before](../assets/ci-fix-patterns-320-forced-before.png) and [after](../assets/ci-fix-patterns-320-forced-after.png), with the whole table in view [before](../assets/ci-fix-patterns-320-wide-forced-before.png) and [after](../assets/ci-fix-patterns-320-wide-forced-after.png).
 
 The patterns suite passed in Linux Chromium dev and build, Firefox and WebKit. The generated theme, UI checks and pnpm check passed.
+
+User approval, 2026-12-31: the new props of the pattern components are accepted as built: ButtonGroup `orientation`, Label `disabled`, Table.Row `selected`, Table.Head and Table.Cell `align`, and Skeleton.Item `shape="circle"`.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
