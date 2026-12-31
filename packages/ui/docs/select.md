@@ -52,7 +52,8 @@ the options' text.
 
 Every other `<select>` prop passes through: `id`, `autocomplete`, `form`, `class`, `aria-*`, event
 handlers. Name it with a `<label for>` pointing at its `id`, or `aria-label`, or put it in a
-[Field](field.md) with a `Field.Label`: it takes the field's id, name and ARIA references.
+[Field](field.md) with a `Field.Label`. The label points at the `id` you give `Select.Root` or
+the one Field generates. The select also takes the field's name and ARIA references.
 
 ### Select.Item
 

@@ -28,7 +28,8 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Root's `id`, or an
 `aria-label` / `aria-labelledby` on `Root` or `Trigger`. When none of those is provided, the input
-falls back to a localized `"Choose color"` label from `lang`.
+falls back to a localized `"Choose color"` label from `lang`. Inside a Field, the server uses
+`title` for that fallback so a later `Field.Label` can still name the input.
 
 ## API
 

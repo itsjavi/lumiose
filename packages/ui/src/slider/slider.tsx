@@ -6,7 +6,13 @@
 // `--lu-slider-end` and the value text current. The `value` prop drives the thumbs when it changes;
 // their `input` and `change` events report back through `onValueChange` and `onValueCommitted`.
 import { createContext, effect, onCleanup, ref, signal, untrack, useContext, useId } from "lumiose";
-import { controlId, describedBy, useField, useFormValues } from "../field/context.ts";
+import {
+  controlId,
+  useFieldControl,
+  describedBy,
+  useField,
+  useFormValues,
+} from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { withStyle } from "../placement/placement.ts";
 import { percent } from "../progress/value.ts";
@@ -211,6 +217,7 @@ function Root<V extends SliderValue = number>({
     const host = element();
     if (host?.isConnected) host.value = next;
   });
+  if (field) useFieldControl(field, () => controlId(field));
   const context: SliderContextValue = {
     id,
     labelId: `${id}-label`,

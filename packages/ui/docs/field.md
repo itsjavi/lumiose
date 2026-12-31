@@ -1,6 +1,6 @@
 # Field
 
-> A form field: a label, a native control, a description and its errors, wired with `for`, `aria-describedby` and `aria-invalid`, after Base UI's Field. Validation is the browser's constraint validation (`required`, `type`, `pattern`, `minlength`…); a 1.7 kB script shows it in the field's Error parts at the right time, instead of the browser's bubble, and focuses the first invalid field on submit. A Form's server errors render in the HTML, so they work without JavaScript. In an island, `validate` adds checks of your own, async ones included, and `Field.Validity` renders from the field's validity.
+> A form field: a label, a native control, a description and its errors, wired with `for`, `aria-describedby` and `aria-invalid`, after Base UI's Field. Validation is the browser's constraint validation (`required`, `type`, `pattern`, `minlength`…); a 2.05 kB script shows it in the field's Error parts at the right time, instead of the browser's bubble, and focuses the first invalid field on submit. A Form's server errors render in the HTML, so they work without JavaScript. In an island, `validate` adds checks of your own, async ones included, and `Field.Validity` renders from the field's validity.
 
 ```ts
 import { Field } from "@lumiose/ui"; // or "@lumiose/ui/field"
@@ -24,7 +24,7 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Root`        | `<lu-field>`, a block around the other parts, with `validation-mode`.                                                                        |
 | `Label`       | `<label for="…">`, pointing at the control.                                                                                                  |
-| `Control`     | `<input>`: [Input](input.md), with the field's `id`, `name`, `aria-describedby` and `aria-invalid`.                                          |
+| `Control`     | `<input>`: [Input](input.md), with its own or a generated `id`, plus the field's `name`, `aria-describedby` and `aria-invalid`.              |
 | `Description` | `<p>` that describes the control; several get ids of their own, and the control is described by each.                                        |
 | `Error`       | `<output hidden>`: without children, the field's message (`for` the control); with children, your message. Shown while the field is invalid. |
 | `Validity`    | No element: what its function child returns for the field's validity, in an island.                                                          |
@@ -102,7 +102,12 @@ the unchecked state (or the server's error) once.
 ### The other parts
 
 `Label` and `Description` take the props of the element they render (`class`, `style`, `aria-*`)
-and pass them through; their `id` and `for` stay the field's.
+and pass them through. Field generates their ids. `Field.Label` and a `Field.Error` without
+children point at the control's `id`, whether you set it or let Field generate it.
+
+> **Without JavaScript** keep `Field.Label` and `Field.Error` directly inside `Field.Root` or
+> put them after the control. If a wrapper renders them before a control with a custom `id`,
+> the label still names the control, but clicking it moves focus only after the script runs.
 
 **Differences from Base UI's Field.** The control is native and so is validation: `validate`
 returns one message (not a list) and gets no other form values, and there is no `dirty`, `touched`,
@@ -122,7 +127,13 @@ export function EmailField() {
     <form method="post">
       <Field.Root name="email" validationMode="onBlur" class="lu-field">
         <Field.Label>Email</Field.Label>
-        <Field.Control type="email" required autocomplete="email" class="lu-input" />
+        <Field.Control
+          id="invite-email"
+          type="email"
+          required
+          autocomplete="email"
+          class="lu-input"
+        />
         <Field.Description>We never share it.</Field.Description>
         <Field.Error match="valueMissing">Enter your email.</Field.Error>
         <Field.Error match="typeMismatch">Enter an email like ada@example.com.</Field.Error>
@@ -254,7 +265,7 @@ the message Error's id (`Field.Error` without children or `match`) even when the
 Errors with children or a `match`. Give a field that must read well without JavaScript a message
 Error, and its Descriptions before the control.
 
-A page that renders a `Field` loads a 1.7 kB (brotli) script once, without the Lumiose runtime; an
+A page that renders a `Field` loads a 2.05 kB (brotli) script once, without the Lumiose runtime; an
 island loads the same module. On a submit attempt (a submit button, Enter in a field, `requestSubmit()` or
 the form's `reportValidity()`; a silent `checkValidity()` changes nothing) it cancels the browser's
 `invalid` bubble for fields that have an Error part for the problem and shows it there instead (the

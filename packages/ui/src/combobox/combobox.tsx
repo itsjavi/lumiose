@@ -23,7 +23,7 @@ import type {
   ComboboxOpenChangeDetail,
 } from "./combobox.script.ts";
 import comboboxScript from "./combobox.script.ts?client";
-import { controlId, describedBy, labelledBy, useField, useFormValues } from "../field/context.ts";
+import { useInputId, describedBy, labelledBy, useField, useFormValues } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { anchorName, placement, withStyle, type PlacementProps } from "../placement/placement.ts";
 import { ComboboxContext, register, useCombobox, type ComboboxContextValue } from "./context.ts";
@@ -241,7 +241,7 @@ function Root<Multiple extends boolean | undefined = false>({
   );
   const context: ComboboxContextValue = {
     id,
-    inputId: field ? controlId(field) : `${id}-input`,
+    inputId: useInputId(field, undefined, id),
     selected,
     multiple: () => multiple === true,
     disabled: () => disabled === true || field?.disabled() === true,

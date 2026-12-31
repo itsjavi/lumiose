@@ -7,9 +7,15 @@
 // keyboard activation and screen-reader semantics, and keeps exactly one tab stop. Without
 // JavaScript, the real `<input type="color">` stays visible (`opacity: 1`) and the decorative
 // swatch stays hidden.
-import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
+import { createContext, effect, isServer, ref, signal, untrack, useContext, useId } from "lumiose";
 import { batched } from "../batched.ts";
-import { controlId, describedBy, useField, useFormValues } from "../field/context.ts";
+import {
+  controlLabel,
+  useInputId,
+  describedBy,
+  useField,
+  useFormValues,
+} from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { colorFieldLabels } from "../locale/labels.ts";
 import { notInside } from "../not-inside.ts";
@@ -195,7 +201,11 @@ function Root({
     },
   );
 
-  const inputId = untrack(() => id ?? (field ? controlId(field) : `${generated}-input`));
+  const inputId = useInputId(
+    field,
+    untrack(() => id),
+    generated,
+  );
   const datalistId = `${inputId}-presets`;
   const hasPresets = () => !list && presets !== undefined && presets.length > 0;
 
@@ -265,14 +275,16 @@ function Root({
 
 function Trigger({ children, ...rest }: ColorFieldTriggerProps) {
   const cf = useColorField("Trigger");
+  const owner = useField();
   const explicitLabel = () =>
     typeof rest["aria-label"] === "string" ? rest["aria-label"] : cf.rootAriaLabel();
   const explicitLabelledBy = () =>
     typeof rest["aria-labelledby"] === "string" ? rest["aria-labelledby"] : cf.rootAriaLabelledBy();
   const useFallbackLabel = () =>
     explicitLabel() === undefined && explicitLabelledBy() === undefined && !cf.hasFieldLabel();
-  const resolvedAriaLabel = () =>
-    explicitLabel() ?? (useFallbackLabel() ? colorFieldLabels(cf.lang()).choose : undefined);
+  // A later native label takes precedence over title, but would lose to an aria-label.
+  const fallback = () => (useFallbackLabel() ? colorFieldLabels(cf.lang()).choose : undefined);
+  const titleFallback = isServer && owner !== undefined;
   const mergedDescribedBy = () => {
     const own = rest["aria-describedby"] ?? cf.rootAriaDescribedBy();
     return cf.describedBy(own);
@@ -304,11 +316,15 @@ function Trigger({ children, ...rest }: ColorFieldTriggerProps) {
         list={cf.list()}
         required={cf.required()}
         disabled={cf.disabled() || undefined}
-        aria-label={resolvedAriaLabel()}
-        aria-labelledby={explicitLabelledBy()}
+        title={titleFallback ? fallback() : undefined}
+        aria-label={explicitLabel() ?? (titleFallback ? undefined : fallback())}
+        aria-labelledby={controlLabel(owner, cf.inputId, {
+          "aria-label": explicitLabel(),
+          "aria-labelledby": explicitLabelledBy(),
+        })}
         aria-describedby={mergedDescribedBy()}
         aria-invalid={rest["aria-invalid"] ?? (cf.invalid() ? "true" : undefined)}
-        data-default-label={useFallbackLabel() ? "" : undefined}
+        data-default-label={useFallbackLabel() ? (titleFallback ? "title" : "") : undefined}
       />
       {children ?? <span aria-hidden="true" data-swatch="" />}
     </span>

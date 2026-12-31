@@ -5,7 +5,7 @@
 // checkbox.script.ts adds read-only.
 import { ref, untrack } from "lumiose";
 import checkboxScript from "../checkbox/checkbox.script.ts?client";
-import { fieldProps, useField, useFormValues } from "../field/context.ts";
+import { useFieldProps, useField, useFormValues } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { batched } from "../batched.ts";
 
@@ -51,6 +51,7 @@ function Root({
 }: SwitchRootProps) {
   checkboxScript();
   const field = useField();
+  const fieldProps = useFieldProps(field, rest);
   // A failed submission's values (a Form's `values`): on when they hold its value (TASK-430).
   const sent = useFormValues(
     untrack(() => rest.name ?? field?.name()),
@@ -63,7 +64,7 @@ function Root({
   return (
     <input
       {...rest}
-      {...fieldProps(field, rest)}
+      {...fieldProps()}
       ref={(element: HTMLInputElement) => {
         input(element);
         rest.ref?.(element);

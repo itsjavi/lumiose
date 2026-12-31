@@ -22,7 +22,7 @@ import {
 import type { ComboboxElement, ComboboxOpenChangeDetail } from "../combobox/combobox.script.ts";
 import comboboxScript from "../combobox/combobox.script.ts?client";
 import { ComboboxContext, type ComboboxContextValue } from "../combobox/context.ts";
-import { controlId, useField, useFormValues } from "../field/context.ts";
+import { useInputId, useField, useFormValues } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { batched } from "../batched.ts";
 
@@ -142,7 +142,7 @@ function Root({
   );
   const context: ComboboxContextValue = {
     id,
-    inputId: field ? controlId(field) : `${id}-input`,
+    inputId: useInputId(field, undefined, id),
     selected: () => [],
     multiple: () => false,
     disabled: () => disabled === true || field?.disabled() === true,

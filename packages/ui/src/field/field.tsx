@@ -19,6 +19,7 @@ import {
 } from "lumiose";
 import {
   controlId,
+  targetId,
   errorId,
   FieldContext,
   nextIndex,
@@ -207,6 +208,7 @@ function Root({
     disabled: () => disabled === true,
     invalid: () => invalid === true || messages().length > 0,
     messages,
+    control: signal<(() => string | undefined) | undefined>(undefined),
     descriptions: signal(0),
     rendered: new Map(),
     labels: signal(0),
@@ -246,8 +248,11 @@ function Root({
     return target;
   };
   const primaryControl = (): HTMLInputElement | null => {
-    const byId = document.getElementById(controlId(field)) as HTMLInputElement | null;
-    if (byId) return byId;
+    const control = field.control();
+    if (!control) return null;
+    const target = control();
+    const byId = target ? (document.getElementById(target) as HTMLInputElement | null) : null;
+    if (byId && fieldOf(byId) === host()) return byId;
     const root = host();
     if (!root?.isConnected) return null;
     const radios = [...root.querySelectorAll<HTMLInputElement>("input[type=radio]")].filter(
@@ -402,6 +407,13 @@ function Root({
     });
   });
 
+  // Evaluate the children once under the provider. A wrapper can already have joined
+  // a label into its HTML, so pass any remaining correction to the standalone script.
+  let content: JSX.Element;
+  const serverTarget = () => {
+    content = linkParts(field, children);
+    return field.links?.size ? (targetId(field) ?? "") : undefined;
+  };
   return (
     <FieldContext value={field}>
       <lu-field
@@ -411,6 +423,7 @@ function Root({
           rest.ref?.(element);
         }}
         id={id}
+        data-field-target={isServer ? serverTarget() : undefined}
         validation-mode={validationMode ?? form?.validationMode()}
         on:input={batched((event: Event) => {
           run(event.target, validationDebounceTime);
@@ -422,7 +435,7 @@ function Root({
         })}
         on:focusout={batched((event: Event) => snapshot(event.target))}
       >
-        {children}
+        {isServer ? content : children}
       </lu-field>
     </FieldContext>
   );
@@ -439,6 +452,31 @@ function useFieldPart(part: string): FieldContextValue {
   return field;
 }
 
+// Server siblings are rendered into an array before the template joins them. If a later
+// control changed the target, refresh just the earlier label/output shells by identity.
+// Children are memoized by the compiler. No HTML parsing, promises or extra island boundaries.
+function LinkedPart({ field, render }: { field: FieldContextValue; render: () => JSX.Element }) {
+  const part = render();
+  if (isServer && !field.control()) (field.links ??= new Map()).set(part, render);
+  return part;
+}
+
+function linkParts(field: FieldContextValue, children: JSX.Element): JSX.Element {
+  const links = field.links;
+  if (!links || targetId(field) === controlId(field)) {
+    field.links = undefined;
+    return children;
+  }
+  const link = (part: JSX.Element): JSX.Element => {
+    if (Array.isArray(part)) return part.map(link);
+    const render = links.get(part);
+    if (!render) return part;
+    links.delete(part);
+    return render();
+  };
+  return link(children);
+}
+
 function Label({ children, ...rest }: FieldLabelProps) {
   const field = useFieldPart("Label");
   // Counted as Description is, for the group controls it names (TASK-439).
@@ -453,9 +491,14 @@ function Label({ children, ...rest }: FieldLabelProps) {
   if (isServer) register();
   else onMount(register);
   return (
-    <label {...rest} id={`${field.id}-label`} for={controlId(field)}>
-      {children}
-    </label>
+    <LinkedPart
+      field={field}
+      render={() => (
+        <label {...rest} id={`${field.id}-label`} for={targetId(field)}>
+          {children}
+        </label>
+      )}
+    />
   );
 }
 
@@ -496,18 +539,24 @@ function ErrorPart({ match, children, ...rest }: FieldErrorProps) {
   }`;
   const index = nextIndex(field, kind);
   const id = () => numbered(kind, index);
+  // An empty for is an empty list for a group. Its presence still identifies a message to the script.
   return (
-    // Not a live region: the control's description says it, without re-announcing each keystroke
-    // (TASK-439, M31).
-    <output
-      aria-live="off"
-      {...rest}
-      id={id()}
-      for={message() ? controlId(field) : undefined}
-      hidden={!visible()}
-    >
-      {message() ? field.messages().join(" ") : children}
-    </output>
+    <LinkedPart
+      field={field}
+      render={() => (
+        // Not a live region: the control's description says it, without re-announcing each keystroke
+        // (TASK-439, M31).
+        <output
+          aria-live="off"
+          {...rest}
+          id={id()}
+          for={message() ? (targetId(field) ?? "") : undefined}
+          hidden={!visible()}
+        >
+          {message() ? field.messages().join(" ") : children}
+        </output>
+      )}
+    />
   );
 }
 

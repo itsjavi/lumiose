@@ -8,7 +8,13 @@
 // button labels.
 import { createContext, effect, isServer, ref, signal, untrack, useContext, useId } from "lumiose";
 import { batched } from "../batched.ts";
-import { controlId, describedBy, useField, useFormValues } from "../field/context.ts";
+import {
+  controlLabel,
+  useInputId,
+  describedBy,
+  useField,
+  useFormValues,
+} from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { editableLabels } from "../locale/labels.ts";
 import { notInside } from "../not-inside.ts";
@@ -274,7 +280,11 @@ function Root({
 
   const context: EditableContextValue = {
     rootId: generated,
-    inputId: untrack(() => id ?? (field ? controlId(field) : `${generated}-input`)),
+    inputId: useInputId(
+      field,
+      untrack(() => id),
+      generated,
+    ),
     initialValue,
     controlledValue: () => value,
     value: () => value ?? currentValue(),
@@ -394,6 +404,7 @@ function Preview({ children, ...rest }: EditablePreviewProps) {
 }
 
 function InputPart(props: EditableInputProps) {
+  const owner = useField();
   const editable = useEditable("Input");
   const currentValue = () => {
     const controlled = editable.controlledValue();
@@ -415,6 +426,7 @@ function InputPart(props: EditableInputProps) {
       disabled={props.disabled || editable.disabled() || undefined}
       placeholder={props.placeholder ?? editable.placeholder()}
       maxlength={props.maxlength ?? editable.maxLength()}
+      aria-labelledby={controlLabel(owner, editable.inputId, props)}
       aria-describedby={editable.describedBy(props["aria-describedby"])}
       aria-invalid={props["aria-invalid"] ?? (editable.invalid() || undefined)}
       data-input=""
@@ -428,6 +440,7 @@ function InputPart(props: EditableInputProps) {
 }
 
 function TextareaPart(props: EditableTextareaProps) {
+  const owner = useField();
   const editable = useEditable("Textarea");
   const textarea = ref<HTMLTextAreaElement>();
   // HTML strips one leading newline right after `<textarea>`: preserve a leading newline in SSR.
@@ -458,6 +471,7 @@ function TextareaPart(props: EditableTextareaProps) {
       disabled={props.disabled || editable.disabled() || undefined}
       placeholder={props.placeholder ?? editable.placeholder()}
       maxlength={props.maxlength ?? editable.maxLength()}
+      aria-labelledby={controlLabel(owner, editable.inputId, props)}
       aria-describedby={editable.describedBy(props["aria-describedby"])}
       aria-invalid={props["aria-invalid"] ?? (editable.invalid() || undefined)}
       data-input=""

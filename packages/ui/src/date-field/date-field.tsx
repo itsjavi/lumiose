@@ -7,7 +7,13 @@
 // localized trigger labels synced dynamically.
 import { createContext, ref, untrack, useContext, useId } from "lumiose";
 import { batched } from "../batched.ts";
-import { controlId, describedBy, useField, useFormValues } from "../field/context.ts";
+import {
+  controlLabel,
+  useInputId,
+  describedBy,
+  useField,
+  useFormValues,
+} from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { dateFieldLabels } from "../locale/labels.ts";
 import { notInside } from "../not-inside.ts";
@@ -150,7 +156,11 @@ function Root({
   const field = useField();
 
   const context: DateFieldContextValue = {
-    inputId: untrack(() => id ?? (field ? controlId(field) : `${generated}-input`)),
+    inputId: useInputId(
+      field,
+      untrack(() => id),
+      generated,
+    ),
     type: () => type ?? "date",
     name: () => name ?? field?.name(),
     form: () => form,
@@ -183,6 +193,7 @@ function Root({
 }
 
 function Input({ value, defaultValue, onValueChange, ...rest }: DateFieldInputProps) {
+  const owner = useField();
   const field = useDateField("Input");
   const sent = useFormValues(
     untrack(() => field.name()),
@@ -207,6 +218,7 @@ function Input({ value, defaultValue, onValueChange, ...rest }: DateFieldInputPr
       max={field.max()}
       step={field.step()}
       disabled={rest.disabled || field.disabled() || undefined}
+      aria-labelledby={controlLabel(owner, field.inputId, rest)}
       aria-describedby={field.describedBy(rest["aria-describedby"])}
       aria-invalid={rest["aria-invalid"] ?? (field.invalid() || undefined)}
       value={value !== undefined ? value : untrack(() => sent?.[0] ?? defaultValue)}

@@ -5,7 +5,7 @@
 // name. checkbox.script.ts (decision-63) adds the indeterminate state of server HTML, the parent
 // checkbox of a group and read-only.
 import { effect, isServer, ref, untrack, useContext } from "lumiose";
-import { fieldProps, useField, useFormValues } from "../field/context.ts";
+import { useFieldProps, useField, useFormValues } from "../field/context.ts";
 import checkboxScript from "./checkbox.script.ts?client";
 import { CheckboxGroupContext, optionId, type CheckboxGroupContextValue } from "./context.ts";
 import { afterFormReset, onFormReset } from "../form/reset.ts";
@@ -75,6 +75,7 @@ function Root({
   checkboxScript();
   const field = useField();
   const group = useContext(CheckboxGroupContext);
+  const fieldProps = useFieldProps(group ? undefined : field, rest);
   // A failed submission's values (a Form's `values`): checked when they hold its value (TASK-430).
   const sent =
     group || parent
@@ -119,7 +120,7 @@ function Root({
     <input
       {...rest}
       // In a group the group takes the field's id and ARIA references (TASK-439, M25).
-      {...(group ? {} : fieldProps(field, rest))}
+      {...fieldProps()}
       ref={(element: HTMLInputElement) => {
         input(element);
         rest.ref?.(element);

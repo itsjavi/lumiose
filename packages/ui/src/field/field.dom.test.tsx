@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
-import { flush } from "lumiose";
+import { flush, signal } from "lumiose";
 import { render } from "lumiose/dom";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import { DateField } from "../date-field/date-field.tsx";
 import { NumberField } from "../number-field/number-field.tsx";
 import { Radio, RadioGroup } from "../radio-group/radio-group.tsx";
 import { Field } from "./field.tsx";
@@ -43,6 +44,7 @@ it("passes the RadioGroup value to validate and clears earlier errors on previou
   flush();
   const [bad, good] = container.querySelectorAll<HTMLInputElement>("input[type=radio]");
   expect(seen).toEqual(["bad"]);
+  expect(container.querySelector("label")!.hasAttribute("for")).toBe(false);
   expect(bad!.validity.valid).toBe(false);
   expect(bad!.validationMessage).toBe("Pick another option");
 
@@ -172,4 +174,59 @@ it("reports range errors from a formatted NumberField with allowOutOfRange on th
   expect(error.hidden).toBe(true);
   expect(visible.hasAttribute("aria-invalid")).toBe(false);
   expect(validity()).toBe("false:true");
+});
+
+it("follows a live id and validates the control on mount", () => {
+  const id = signal<string | undefined>("contact");
+  const container = document.body.appendChild(document.createElement("div"));
+  dispose = render(
+    () => (
+      <Field.Root validate={() => "Check email"}>
+        <Field.Label>Email</Field.Label>
+        <Field.Control id={id()} />
+        <Field.Error />
+      </Field.Root>
+    ),
+    container,
+  );
+  flush();
+  const field = container.querySelector("lu-field")!;
+  const input = container.querySelector("input")!;
+  expect(input.validationMessage).toBe("Check email");
+  for (const value of ["contact", "work", undefined]) {
+    id.set(value);
+    flush();
+    expect(input.id).toBe(value ?? `${field.id}-control`);
+    expect(container.querySelector("label")!.htmlFor).toBe(input.id);
+    expect(container.querySelector("output")!.getAttribute("for")).toBe(input.id);
+  }
+});
+
+it("retargets a later label when the compound control is replaced", () => {
+  const date = signal(true);
+  const container = document.body.appendChild(document.createElement("div"));
+  dispose = render(
+    () => (
+      <Field.Root>
+        <Field.Error />
+        {date() ? (
+          <DateField.Root id="start">
+            <DateField.Input />
+          </DateField.Root>
+        ) : (
+          <Field.Control />
+        )}
+        <Field.Label>Start</Field.Label>
+      </Field.Root>
+    ),
+    container,
+  );
+  for (const value of [true, false, true]) {
+    date.set(value);
+    flush();
+    const id = container.querySelector("input")!.id;
+    expect(id).toBe(value ? "start" : `${container.querySelector("lu-field")!.id}-control`);
+    expect(container.querySelector("label")!.htmlFor).toBe(id);
+    expect(container.querySelector("output")!.getAttribute("for")).toBe(id);
+  }
 });

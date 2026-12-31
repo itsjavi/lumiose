@@ -134,9 +134,13 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 ## Ids
 
 The parts connect themselves by id (`for`, `aria-labelledby`, `aria-controls`, `popovertarget`,
-`commandfor`), which they generate. A server renders a page once, in order: a part can take an
-`id` of yours only where nothing before it in the page points at it, and the parts after it then
-point at yours.
+`commandfor`), which they generate by default. Some parts keep their generated id because
+an earlier part already points at it when the server renders the page.
+
+In a [Field](field.md), `Field.Label` and the message `Field.Error` point at the control's
+`id`. Set it on `Field.Control`, `Input` or `Select.Root`, or leave it out for a generated id.
+Date Field, Color Field, Number Field, Password Field and OTP Field take the input's `id` on
+their `Root`.
 
 - **Your `id` names it**: the triggers of Accordion, Collapsible, Menu (and submenus) and Navigation
   Menu; Tabs' tabs; Combobox's `Label` and `Item`s; the `Title` and `Description` of a Dialog,
@@ -147,9 +151,8 @@ point at yours.
 - **It keeps its generated id**, because a part before it points at it: the popups of Dialog,
   Drawer, Popover, Tooltip, Preview Card and Menu; Navigation Menu's `Content`; the panels of Tabs,
   Accordion and Collapsible; Combobox's `Input`, `List` and `Popup`; a Slider's thumbs and the
-  tracks of Progress and Meter (their `Label` points at them); a Field's control (`Field.Label`).
-  Combobox's and Field's `Root` keep theirs too: their scripts find the parts by it. A Number
-  Field or an OTP Field takes the input's `id` on its `Root`.
+  tracks of Progress and Meter (their `Label` points at them). Combobox's and Field's `Root`
+  keep theirs too because their scripts find the parts by it.
 
 To reach a popup or a panel from elsewhere (a `commandfor`, a `#hash` link), point at a part that
 takes your `id`, such as a tab, or read the generated id from the rendered page.

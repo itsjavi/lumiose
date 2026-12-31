@@ -2,7 +2,7 @@
 // references from the Field around it, after Base UI's Input (Field.Control). Everything else is
 // the platform's: types, constraints, autofill, forms.
 import { ref, untrack } from "lumiose";
-import { fieldProps, useField, useFormValues } from "../field/context.ts";
+import { useFieldProps, useField, useFormValues } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { batched } from "../batched.ts";
 
@@ -43,6 +43,7 @@ const UNFILLED = /^\s*(password|file|hidden|submit|reset|button|image|checkbox|r
 
 export function Input({ value, defaultValue, onValueChange, ...rest }: InputProps) {
   const field = useField();
+  const fieldProps = useFieldProps(field, rest);
   // The value a failed submission sent back (a Form's `values`) replaces the default (TASK-430).
   const sent = UNFILLED.test(String(untrack(() => rest.type) ?? ""))
     ? undefined
@@ -56,7 +57,7 @@ export function Input({ value, defaultValue, onValueChange, ...rest }: InputProp
   return (
     <input
       {...rest}
-      {...fieldProps(field, rest)}
+      {...fieldProps()}
       ref={(element: HTMLInputElement) => {
         input(element);
         rest.ref?.(element);

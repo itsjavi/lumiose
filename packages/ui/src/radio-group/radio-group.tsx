@@ -5,7 +5,13 @@
 // names the group. checkbox.script.ts adds read-only.
 import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
 import checkboxScript from "../checkbox/checkbox.script.ts?client";
-import { describedBy, labelledBy, useField, useFormValues } from "../field/context.ts";
+import {
+  describedBy,
+  labelledBy,
+  useField,
+  useFieldControl,
+  useFormValues,
+} from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { batched } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
@@ -72,6 +78,7 @@ export function RadioGroup({
 }: RadioGroupProps) {
   checkboxScript();
   const field = useField();
+  useFieldControl(field, () => undefined);
   const id = useId();
   // A failed submission's values (a Form's `values`) replace the default (TASK-430).
   const sent = useFormValues(

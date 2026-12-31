@@ -83,7 +83,8 @@ current angle, kept live by `<lu-angle-slider>`'s script.
 `MarkerGroup` take `<div>` props. `Thumb` takes `<div>` props except `role` and the slider value
 bounds. `Input` takes `<input>` props except the type, value, bounds, step, name, form, id, and
 required attributes owned by `Root`. Inside a [Field](field.md), `AngleSlider` takes the field's
-control id, label, name, description, error, disabled, and invalid states automatically.
+label, name, description, error, disabled, and invalid states automatically. The field's label
+points at the `id` you give `Root` or the one Field generates.
 
 ## Example
 

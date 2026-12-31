@@ -16,7 +16,7 @@
 // select.script.ts removes the attribute from a customizable select's items as it takes focus.
 import { createContext, effect, ref, signal, untrack, useContext, type Signal } from "lumiose";
 import selectScript from "./select.script.ts?client";
-import { fieldProps, useField, useFormValues } from "../field/context.ts";
+import { useFieldProps, useField, useFormValues } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { batched } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
@@ -123,11 +123,12 @@ function Root({ value, defaultValue, onValueChange, children, ...rest }: SelectR
   if (onValueChange) onFormReset(select, () => select()!.value, onValueChange);
   // Inside a Field: the field's id, name and ARIA references (TASK-365).
   const field = useField();
+  const fieldProps = useFieldProps(field, rest);
   return (
     <SelectContext value={context}>
       <select
         {...rest}
-        {...fieldProps(field, rest)}
+        {...fieldProps()}
         ref={(element: HTMLSelectElement) => {
           select(element);
           rest.ref?.(element);

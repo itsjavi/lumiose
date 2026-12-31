@@ -19,7 +19,13 @@ import {
   useId,
   type Signal,
 } from "lumiose";
-import { controlId, describedBy, useField, useFormValues } from "../field/context.ts";
+import {
+  controlLabel,
+  useInputId,
+  describedBy,
+  useField,
+  useFormValues,
+} from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { formatNumber, formatter, parseNumber } from "./format.ts";
 import type { NumberFieldElement } from "./number-field.script.ts";
@@ -248,7 +254,11 @@ function Root({
   });
   const context: NumberFieldContextValue = {
     // Ids do not change.
-    inputId: untrack(() => id ?? (field ? controlId(field) : `${generated}-input`)),
+    inputId: useInputId(
+      field,
+      untrack(() => id),
+      generated,
+    ),
     value: current,
     min: () => min,
     max: () => max,
@@ -360,6 +370,7 @@ function Input(props: NumberFieldInputProps) {
       spellcheck={false}
       aria-invalid={owner?.invalid() ? "true" : undefined}
       {...props}
+      aria-labelledby={controlLabel(owner, field.inputId, props)}
       aria-describedby={describedBy(owner, props["aria-describedby"])}
       {...spin()}
       type={formatted ? "text" : "number"}

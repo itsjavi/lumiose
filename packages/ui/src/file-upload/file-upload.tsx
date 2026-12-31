@@ -5,7 +5,7 @@
 // `maxFileSize` / `maxFiles` validation, `DataTransfer` syncing back to the native input on drops,
 // removals and Clear, auto-list rendering on server pages, and Field integration.
 import { createContext, effect, ref, untrack, useContext, useId } from "lumiose";
-import { controlId, describedBy, useField } from "../field/context.ts";
+import { controlLabel, useInputId, describedBy, useField } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { batched } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
@@ -232,7 +232,11 @@ function Root({
   }
 
   const context: FileUploadContextValue = {
-    inputId: untrack(() => id ?? (field ? controlId(field) : `${generated}-input`)),
+    inputId: useInputId(
+      field,
+      untrack(() => id),
+      generated,
+    ),
     name: () => name ?? field?.name(),
     form: () => form,
     accept: () => accept,
@@ -316,6 +320,7 @@ function Input(props: FileUploadInputProps) {
     <input
       aria-invalid={field?.invalid() ? "true" : undefined}
       {...props}
+      aria-labelledby={controlLabel(field, upload.inputId, props)}
       aria-describedby={describedBy(field, props["aria-describedby"])}
       type="file"
       id={upload.inputId}

@@ -5,7 +5,13 @@
 import { effect, ref, signal, untrack, useId } from "lumiose";
 import checkboxScript from "../checkbox/checkbox.script.ts?client";
 import { CheckboxGroupContext } from "../checkbox/context.ts";
-import { describedBy, labelledBy, useField, useFormValues } from "../field/context.ts";
+import {
+  describedBy,
+  labelledBy,
+  useField,
+  useFieldControl,
+  useFormValues,
+} from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { batched } from "../batched.ts";
 
@@ -58,6 +64,7 @@ export function CheckboxGroup({
   checkboxScript();
   // In a field, the group takes the field's wiring, not each checkbox (TASK-439, M25).
   const field = useField();
+  useFieldControl(field, () => undefined);
   // A failed submission's values (a Form's `values`) replace the default (TASK-430).
   const sent = useFormValues(
     untrack(() => name ?? field?.name()),

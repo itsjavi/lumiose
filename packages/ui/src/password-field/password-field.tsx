@@ -7,7 +7,7 @@
 // Honors Form's never-refill rule: it never reads `useFormValues`.
 import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
 import { batched } from "../batched.ts";
-import { controlId, describedBy, useField } from "../field/context.ts";
+import { controlLabel, useInputId, describedBy, useField } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { passwordLabels } from "../locale/labels.ts";
 import { notInside } from "../not-inside.ts";
@@ -154,7 +154,11 @@ function Root({
   });
 
   const context: PasswordFieldContextValue = {
-    inputId: untrack(() => id ?? (field ? controlId(field) : `${generated}-input`)),
+    inputId: useInputId(
+      field,
+      untrack(() => id),
+      generated,
+    ),
     visible: () => visible ?? current(),
     name: () => name ?? field?.name(),
     form: () => form,
@@ -193,6 +197,7 @@ function Root({
 }
 
 function Input({ value, defaultValue, onValueChange, ...rest }: PasswordFieldInputProps) {
+  const owner = useField();
   const field = usePasswordField("Input");
   const input = ref<HTMLInputElement>();
   if (onValueChange) onFormReset(input, () => input()!.value, onValueChange);
@@ -213,6 +218,7 @@ function Input({ value, defaultValue, onValueChange, ...rest }: PasswordFieldInp
       required={field.required()}
       readonly={field.readOnly()}
       disabled={rest.disabled || field.disabled() || undefined}
+      aria-labelledby={controlLabel(owner, field.inputId, rest)}
       aria-describedby={field.describedBy(rest["aria-describedby"])}
       aria-invalid={rest["aria-invalid"] ?? (field.invalid() || undefined)}
       value={value !== undefined ? value : untrack(() => defaultValue)}

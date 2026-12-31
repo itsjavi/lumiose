@@ -8,7 +8,7 @@
 // `value` prop drives it when it changes; the input's `input` events and the element's
 // `valuecomplete` and `valueinvalid` report back.
 import { createContext, effect, ref, untrack, useContext, useId } from "lumiose";
-import { controlId, describedBy, useField } from "../field/context.ts";
+import { controlLabel, useInputId, describedBy, useField } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import type { OTPFieldElement, OTPFieldValueDetail } from "./otp-field.script.ts";
 import otpFieldScript from "./otp-field.script.ts?client";
@@ -210,7 +210,11 @@ function Root({
     );
   }
   const context: OTPFieldContextValue = {
-    inputId: untrack(() => id ?? (field ? controlId(field) : `${generated}-input`)),
+    inputId: useInputId(
+      field,
+      untrack(() => id),
+      generated,
+    ),
     length: () => length,
     initial: untrack(() => value ?? defaultValue ?? ""),
     validationType: type,
@@ -265,6 +269,7 @@ function Input(props: OTPFieldInputProps) {
       autocapitalize="off"
       aria-invalid={field?.invalid() ? "true" : undefined}
       {...props}
+      aria-labelledby={controlLabel(field, otp.inputId, props)}
       aria-describedby={describedBy(field, props["aria-describedby"])}
       // Masked, a password: assistive technology does not speak the code (TASK-440, M33).
       type={otp.mask() ? "password" : "text"}

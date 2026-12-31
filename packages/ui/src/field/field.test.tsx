@@ -158,6 +158,7 @@ describe("Field around a Checkbox Group or Radio Group", () => {
       </Form>
     ));
     const root = attrs(html, "lu-field");
+    expect(attrs(html, "label")).not.toHaveProperty("for");
     expect(attrs(html, "fieldset")).toMatchObject({
       role: "group",
       "aria-labelledby": `${root.id}-label`,
@@ -186,10 +187,20 @@ describe("Field around a Checkbox Group or Radio Group", () => {
       </Field.Root>
     ));
     const root = attrs(html, "lu-field");
+    expect(attrs(html, "label")).not.toHaveProperty("for");
     expect(attrs(html, "fieldset")).toMatchObject({
       role: "radiogroup",
       "aria-labelledby": `${root.id}-label`,
     });
+    const after = await renderToString(() => (
+      <Field.Root name="size">
+        <RadioGroup>
+          <Radio.Root value="s" />
+        </RadioGroup>
+        <Field.Label>Size</Field.Label>
+      </Field.Root>
+    ));
+    expect(attrs(after, "label")).not.toHaveProperty("for");
     const legend = await renderToString(() => (
       <Field.Root name="size">
         <RadioGroup>

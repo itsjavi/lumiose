@@ -186,6 +186,16 @@ function render(field: HTMLElement): void {
 /** Takes a field over the first time the script meets it: its server errors and descriptions. */
 function meet(field: HTMLElement): void {
   if (server.has(field)) return;
+  // A wrapper may have serialized a label or message before the field knew its control id.
+  const target = field.getAttribute("data-field-target");
+  if (target !== null) {
+    const label = document.getElementById(`${field.id}-label`);
+    if (target) label?.setAttribute("for", target);
+    else label?.removeAttribute("for");
+    for (const error of errors(field)) {
+      if (error.hasAttribute("for")) error.setAttribute("for", target);
+    }
+  }
   server.set(
     field,
     errors(field).some((error) => !error.hidden && matchOf(field, error) !== "always"),
