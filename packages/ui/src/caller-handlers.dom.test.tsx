@@ -233,13 +233,13 @@ describe("a caller's native handler on a part", () => {
   });
 
   it("calls a caller's handler with the element as `this`", () => {
-    let self: unknown;
+    const selves: unknown[] = [];
     let target: unknown;
     const container = mount(() => (
       <Input
         aria-label="Name"
         on:input={function (this: unknown, event) {
-          self = this;
+          selves.push(this);
           target = event.currentTarget;
         }}
       />
@@ -247,7 +247,7 @@ describe("a caller's native handler on a part", () => {
     const input = container.querySelector("input")!;
     edit(input, "Ada");
     expect(target).toBe(input);
-    expect(self).toBe(input);
+    expect(selves).toEqual([input]);
   });
 
   it("throws both errors when the caller's handler and the part's own throw", () => {

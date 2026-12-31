@@ -18,7 +18,7 @@ export const batched =
  *
  * The part's own always runs, also when the caller's throws, so the part's state follows the
  * element. Errors still propagate: the one that threw, or an `AggregateError` with the caller's
- * error first and the part's second when both throw.
+ * error first and the part's second when both throw (its `cause` is the part's).
  */
 export function chained<E>(
   caller: ((event: E) => void) | undefined,
@@ -38,7 +38,9 @@ export function chained<E>(
         own.call(this, event);
       } catch (thrown) {
         if (failed) {
-          throw new AggregateError([error, thrown], "A caller's handler and the part's own threw");
+          throw new AggregateError([error, thrown], "A caller's handler and the part's own threw", {
+            cause: thrown,
+          });
         }
         throw thrown;
       }
