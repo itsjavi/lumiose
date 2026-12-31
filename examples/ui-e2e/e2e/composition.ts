@@ -22,7 +22,7 @@ export function composition(
             // notification waits for the next one. The measured Command grid settles over two
             // frames because rows are placed in the frame they are measured in (decision-84,
             // TASK-687); WebKit reports the notice as an error, Chromium doesn't.
-            if (/^ResizeObserver loop/.test(error.message)) return;
+            if (error.message.startsWith("ResizeObserver loop")) return;
             errors.push(error.message);
           });
           page.on("console", (message) => {
