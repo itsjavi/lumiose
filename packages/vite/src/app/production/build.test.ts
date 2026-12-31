@@ -18,6 +18,7 @@ import { pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { createLogger } from "vite";
 import { STYLESHEETS_LOADED } from "lumiose/internal/app/server/stylesheets.ts";
+import * as precompress from "./precompress.ts";
 import { build, BuildError, type BuildOptions } from "./build.ts";
 import { PrerenderError, type ServerEntryModule } from "./prerender.ts";
 
@@ -885,6 +886,26 @@ export default function Home() {
     // Every route is prerendered: no dist/server (TASK-125).
     expect(result.serverEntry).toBeUndefined();
     expect(existsSync(join(root, "dist/server"))).toBe(false);
+  });
+
+  it("removes unused entries before precompression starts (TASK-693)", async () => {
+    const root = project({
+      "src/routes/page.stsx": styled("Home"),
+    });
+    // Inspect the assets at the start of compression. Waiting for ENOENT depends on whether
+    // the compressor opens a chunk before the build removes it.
+    const { startPrecompress } = precompress;
+    const files: string[] = [];
+    const spy = vi.spyOn(precompress, "startPrecompress").mockImplementation((dir, early) => {
+      files.push(...readdirSync(join(dir, "assets")));
+      return startPrecompress(dir, early);
+    });
+    try {
+      await build({ root, ...quiet() });
+      expect(files).toEqual([expect.stringMatching(/\.css$/)]);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("keeps dist/server for form actions, and writes lumiose({ headers }) to _headers (TASK-125)", async () => {

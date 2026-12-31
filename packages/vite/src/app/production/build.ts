@@ -154,10 +154,11 @@ export async function build(options: BuildOptions = {}): Promise<BuildResult> {
   const client = builder.environments.client!;
   const clientDir = resolve(root, client.config.build.outDir);
   const clientOutput = await builder.build(client);
-  // The client build's files named by content hash do not change: they compress meanwhile.
+  Object.assign(state, await islandUrls(clientOutput, root, clientDir, client.config.base));
+  // islandUrls removes unused entries. Only now can compression read the hashed files
+  // without racing those removals.
   const precompression =
     state.platformStaticFiles === true ? undefined : startPrecompress(clientDir, state.hashedFiles);
-  Object.assign(state, await islandUrls(clientOutput, root, clientDir, client.config.base));
   // Island refs, including those of linked packages and bare specifiers (TASK-98).
   for (const [module, fileName] of Object.entries(state.islandChunks)) {
     state.islands[module] = client.config.base + fileName;

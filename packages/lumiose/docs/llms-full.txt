@@ -12369,6 +12369,18 @@ A file may export many components.
 
 Props are the single parameter, a plain interface; `children?: JSX.Element` for content.
 
+Give a quoted prop a local name when you destructure it. The other props stay in `rest`.
+
+```tsx check
+export function Search({
+  "aria-label": label = "Search",
+  "on:input": onInput,
+  ...rest
+}: JSX.IntrinsicElements["input"]) {
+  return <input {...rest} type="search" aria-label={label} on:input={onInput} />;
+}
+```
+
 The compiler keeps props reactive, even when you destructure them: `({ title, count = 0 })` is
 rewritten to reads of `props.title` and `props.count`, so a parent passing a signal value keeps
 the child up to date. `...rest` stays reactive too. Destructuring the props object at the top of

@@ -24,6 +24,31 @@ export async function Counter({ start = 0 }: { start?: number }) {
 "#;
 
 #[test]
+fn quoted_props_keep_bracket_access_on_both_targets() {
+    let source = r#"export function Part({ "on:x": h = noop, "a\"b": label, "": empty }) {
+  return <Child handler={h} label={label} empty={empty} />;
+}"#;
+    for target in [Target::Client, Target::Server] {
+        let options = CompileOptions {
+            target,
+            ..CompileOptions::default()
+        };
+        let result = compile(source, "/src/part.tsx", &options);
+        assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+        let code = result.code;
+        assert!(
+            code.contains(r#"props["on:x"] === void 0 ? noop : props["on:x"]"#),
+            "{code}"
+        );
+        assert!(
+            code.contains(r#"props["a\"b"]"#) || code.contains(r#"props['a"b']"#),
+            "{code}"
+        );
+        assert!(code.contains(r#"props[""]"#), "{code}");
+    }
+}
+
+#[test]
 fn server_target_imports_lumiose_server() {
     let options = CompileOptions {
         target: Target::Server,

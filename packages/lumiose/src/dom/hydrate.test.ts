@@ -140,6 +140,32 @@ afterEach(() => {
 });
 
 describe("hydrate", () => {
+  it("keeps quoted props live through destructuring and hydration (TASK-691)", async () => {
+    const { client, server } = await load(`
+      import { signal } from "lumiose";
+      function Part({ "on:input": onInput, "aria-label": label = "Search", "data-x": x, ...rest }) {
+        return <input {...rest} aria-label={label} title={x} on:input={onInput} />;
+      }
+      export function Search() {
+        const label = signal<string | undefined>(undefined);
+        return <Part name="query" data-x="Hint" aria-label={label()}
+          on:input={(event) => label.set(event.currentTarget.value)} />;
+      }`);
+    await serve(server, [["Search", {}]]);
+    const input = document.querySelector("input")!;
+    expect(input.name).toBe("query");
+    expect(input.title).toBe("Hint");
+    expect(input.hasAttribute("data-x")).toBe(false);
+    expect(input.getAttribute("aria-label")).toBe("Search");
+    await hydrateAll(client);
+    expect(document.querySelector("input")).toBe(input);
+    input.value = "Updated";
+    input.dispatchEvent(new Event("input"));
+    flush();
+    expect(input.getAttribute("aria-label")).toBe("Updated");
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it("claims class-scoped elements without a mismatch (decision-85)", async () => {
     const { client, server } = await load(
       `
