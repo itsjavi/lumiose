@@ -139,7 +139,16 @@ fn asset_path(url: &str) -> Option<(&str, &str)> {
         && path != "."
         && path != ".."
         && !path.ends_with('/');
-    relative.then_some((path, fragment))
+    if !relative {
+        return None;
+    }
+    // Reject paths whose percent-decoded form introduces Vite specifier delimiters (`?`, `#`) or
+    // absolute/root prefixes (`/` or `\`), since `specifier()` percent-decodes before adding `?url`.
+    let decoded = percent_decode(path);
+    if decoded.starts_with(['/', '\\']) || decoded.contains(['?', '#']) {
+        return None;
+    }
+    Some((path, fragment))
 }
 
 /// Whether a link's path names a file to download or open, not a page (no extension, `.html`,
@@ -236,6 +245,10 @@ mod tests {
             "docs/",
             ".",
             "..",
+            "./a%3fb.png",
+            "./a%23b.png",
+            "%2flogo.svg",
+            "%5clogo.svg",
         ] {
             assert_eq!(asset_path(url), None, "{url}");
         }
