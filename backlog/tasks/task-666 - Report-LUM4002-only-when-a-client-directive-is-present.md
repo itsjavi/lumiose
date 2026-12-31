@@ -1,12 +1,13 @@
 ---
 id: TASK-666
 title: 'Report LUM4002 only when a client: directive is present'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-30T23:36:29Z'
-updated_date: '2026-12-30T23:38:46Z'
+updated_date: '2026-12-31T00:45:56Z'
 field_updated_at:
-  content: '2026-12-30T23:38:46.161Z'
+  content: '2026-12-31T00:45:56.901Z'
+  status: '2026-12-31T00:45:56.901Z'
 labels:
   - compiler
   - diagnostics
@@ -23,6 +24,9 @@ ordinal: 659000
 workflow_history:
   - at: '2026-12-30T23:36:31Z'
     status: To Do
+  - at: '2026-12-31T00:45:56Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -37,3 +41,9 @@ A wrong callback type on a component without a `client:*` directive, such as `<S
 - [ ] #2 With a directive, LUM4002 still reports unserializable props
 - [ ] #3 A test covers both
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Reproduce the four JSX prop cases in the CLI. Try narrowing the JSX union first, then guard diagnostic mapping in the CLI and editor if needed. Verify the cases in a real app, update the error page and run targeted checks.
+<!-- SECTION:PLAN:END -->
