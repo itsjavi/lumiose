@@ -30,16 +30,16 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 </Autocomplete.Root>
 ```
 
-| Part                  | Renders                                                                             |
-| --------------------- | ----------------------------------------------------------------------------------- |
-| `Root`                | `<lu-combobox free>`: the element, with no box; `inline` with inline completion     |
-| `Label`               | `<label for>` the input                                                             |
-| `Input`               | `<input role="combobox" aria-autocomplete name value>`: the form control            |
-| `Clear`, `Trigger`    | `<button tabindex="-1">`: empty the text, or open and close the suggestions         |
-| `Popup`, `List`       | `<div popover>` around the `<div role="listbox">`, or the listbox as the popup      |
-| `Item`                | `<div role="option" data-value>`: a suggestion; its `value` is the text it fills in |
-| `Group`, `GroupLabel` | `<div role="group">` named by its `<div role="presentation">`                       |
-| `Empty`, `Status`     | `<div role="status">`: shown when nothing matches, or a message you update          |
+| Part                  | Renders                                                                         |
+| --------------------- | ------------------------------------------------------------------------------- |
+| `Root`                | `<lu-combobox free>`: the element, with no box; `inline` with inline completion |
+| `Label`               | `<label for>` the input                                                         |
+| `Input`               | `<input role="combobox" aria-autocomplete name value>`: the form control        |
+| `Clear`, `Trigger`    | `<button tabindex="-1">`: empty the text, or open and close the suggestions     |
+| `Popup`, `List`       | Optional `<div popover>` around a `<div role="listbox">` or `<div role="grid">` |
+| `Item`                | `<div role="option" data-value>` or `role="gridcell"` in a grid                 |
+| `Group`, `GroupLabel` | `<div role="group">` named by its `<div role="presentation">`                   |
+| `Empty`, `Status`     | `<div role="status">`: shown when nothing matches, or a message you update      |
 
 The parts are [Combobox](combobox.md)'s, under this Root: their props and styling hooks are the
 same.
@@ -140,7 +140,9 @@ keeps filtered suggestions hidden.
 | Escape                | Open: closes the suggestions and keeps the typed text (taking back an inline completion). Closed: clears the text, as Base UI's; closed and empty, it goes on to the page. |
 | Tab                   | Closes the suggestions and moves on, keeping the text.                                                                                                                     |
 
-Focus stays in the input: the highlight moves through `aria-activedescendant`.
+The input and trigger point to the same `List` with `aria-controls`. Their `aria-haspopup`
+matches its role, `listbox` by default or `grid` with [Virtual Grid](virtual-grid.md). Focus stays
+in the input while `aria-activedescendant` tracks the highlighted suggestion or grid cell.
 
 ## Without JavaScript, and the element's script
 

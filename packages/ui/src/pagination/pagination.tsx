@@ -6,11 +6,14 @@
 // type="button">` when `href` is omitted (natively `disabled` when disabled), Previous and Next
 // wrap Link with default labels and `rel="prev"` / `rel="next"`, and Ellipsis is a hidden gap
 // indicator. Zero client JavaScript and no core CSS of its own.
-import { Dynamic } from "lumiose";
+import { paginationLabel, stepsLabels } from "../locale/labels.ts";
+import { labelLanguage } from "../locale/language.ts";
+import { createContext, Dynamic, useContext } from "lumiose";
+import type { Without } from "../without.ts";
 
 /**
- * `Pagination.Root` renders a `<nav>` landmark with `aria-label="Pagination"` by default (omitted
- * when `aria-labelledby` is provided).
+ * `Pagination.Root` renders a `<nav>` landmark named in the page's language ("Pagination" in
+ * English). Set `lang` to override it, or supply `aria-label` or `aria-labelledby` for a custom name.
  */
 export type PaginationRootProps = JSX.IntrinsicElements["nav"];
 
@@ -25,7 +28,7 @@ export type PaginationItemProps = JSX.IntrinsicElements["li"];
  * `aria-disabled="true"` when `disabled`) or a `<button type="button">` when `href` is omitted
  * (natively `disabled` when `disabled`).
  */
-export type PaginationLinkProps = Omit<JSX.IntrinsicElements["a"], symbol> & {
+export type PaginationLinkProps = Without<JSX.IntrinsicElements["a"], symbol> & {
   /** The control for the current page: sets `aria-current="page"` and `data-active`. */
   active?: boolean;
   /**
@@ -36,14 +39,14 @@ export type PaginationLinkProps = Omit<JSX.IntrinsicElements["a"], symbol> & {
 };
 
 /**
- * `Pagination.Previous` renders the previous-page link or button, defaulting its text to
- * `"Previous"` and setting `rel="prev"` on active anchor links.
+ * `Pagination.Previous` renders the previous-page link or button, with a localized default label
+ * ("Previous" in English) and `rel="prev"` on active anchor links.
  */
 export type PaginationPreviousProps = Omit<PaginationLinkProps, "active">;
 
 /**
- * `Pagination.Next` renders the next-page link or button, defaulting its text to `"Next"` and
- * setting `rel="next"` on active anchor links.
+ * `Pagination.Next` renders the next-page link or button, with a localized default label
+ * ("Next" in English) and `rel="next"` on active anchor links.
  */
 export type PaginationNextProps = Omit<PaginationLinkProps, "active">;
 
@@ -54,15 +57,22 @@ export type PaginationNextProps = Omit<PaginationLinkProps, "active">;
  */
 export type PaginationEllipsisProps = JSX.IntrinsicElements["span"];
 
+const PaginationLanguage = createContext<() => string | undefined>();
+
 // Children are rendered explicitly: a spread does not pass them on (TASK-347).
 function Root({ children, ...rest }: PaginationRootProps) {
   return (
-    <nav
-      {...rest}
-      aria-label={rest["aria-label"] ?? (rest["aria-labelledby"] ? undefined : "Pagination")}
-    >
-      {children}
-    </nav>
+    <PaginationLanguage value={() => rest.lang}>
+      <nav
+        {...rest}
+        aria-label={
+          rest["aria-label"] ??
+          (rest["aria-labelledby"] ? undefined : paginationLabel(labelLanguage(rest.lang)))
+        }
+      >
+        {children}
+      </nav>
+    </PaginationLanguage>
   );
 }
 
@@ -111,6 +121,7 @@ function Link({ href, active, disabled, children, onClick, ...rest }: Pagination
 }
 
 function Previous({ children, rel, href, disabled, ...rest }: PaginationPreviousProps) {
+  const rootLang = useContext(PaginationLanguage);
   return (
     <Link
       {...rest}
@@ -119,12 +130,13 @@ function Previous({ children, rel, href, disabled, ...rest }: PaginationPrevious
       rel={href !== undefined && !disabled ? (rel ?? "prev") : rel}
       data-action="previous"
     >
-      {children ?? "Previous"}
+      {children ?? stepsLabels(labelLanguage(rest.lang ?? rootLang?.())).previous}
     </Link>
   );
 }
 
 function Next({ children, rel, href, disabled, ...rest }: PaginationNextProps) {
+  const rootLang = useContext(PaginationLanguage);
   return (
     <Link
       {...rest}
@@ -133,7 +145,7 @@ function Next({ children, rel, href, disabled, ...rest }: PaginationNextProps) {
       rel={href !== undefined && !disabled ? (rel ?? "next") : rel}
       data-action="next"
     >
-      {children ?? "Next"}
+      {children ?? stepsLabels(labelLanguage(rest.lang ?? rootLang?.())).next}
     </Link>
   );
 }

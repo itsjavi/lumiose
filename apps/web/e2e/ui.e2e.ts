@@ -1,8 +1,9 @@
 // The /ui section (TASK-387, TASK-614): @lumiose/ui's docs from packages/ui/docs, with live demos on
 // the default theme. The index is a gallery of every component, live, each cell linking to its page;
-// a component page shows its preview, then its usage beside its props. Server-rendered demos work
-// without JavaScript, island demos hydrate, the site's theme toggle drives them, the site's styles
-// stay out of them, and the old /docs/ui URLs redirect.
+// a component page shows its preview, then its usage beside its props. Each live example switches
+// between its preview and its code, and an "On this page" nav lists the examples and the sections
+// (TASK-672). Server-rendered demos work without JavaScript, island demos hydrate, the site's theme
+// toggle drives them, the site's styles stay out of them, and the old /docs/ui URLs redirect.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
@@ -185,20 +186,122 @@ test("a component page shows the preview first, then usage beside the props", as
   }
 });
 
-test("usage and props sit side by side on a wide screen and stack on a phone", async ({ page }) => {
+test("usage and props sit side by side in a wide body and stack beside the rail or on a phone", async ({
+  page,
+}) => {
   const boxes = async () => {
     const usage = (await page.locator(".two .usage").boundingBox())!;
     const props = (await page.locator(".two .props").boundingBox())!;
     return { usage, props };
   };
-  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.setViewportSize({ width: 1180, height: 900 });
   await page.goto("/ui/tabs");
   const wide = await boxes();
   expect(wide.props.x).toBeGreaterThan(wide.usage.x + wide.usage.width);
   expect(Math.abs(wide.props.y - wide.usage.y)).toBeLessThan(4);
+  // From 1280 px the "On this page" rail takes its share of the width: the props go below.
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const narrow = await boxes();
+    expect(narrow.props.y, `${width}`).toBeGreaterThan(narrow.usage.y + narrow.usage.height);
+  }
+});
+
+test("each live example switches between its preview and its code, with the keyboard too", async ({
+  page,
+}) => {
+  await page.goto("/ui/dialog");
+  for (const example of [page.locator("#live"), page.locator("#demo-dialog-2")]) {
+    const views = example.getByRole("tablist");
+    await expect(views).toHaveAccessibleName(/ example$/);
+    const previewTab = views.getByRole("tab", { name: "Preview" });
+    const codeTab = views.getByRole("tab", { name: "Code" });
+    // The preview first; the code one arrow key away, and back.
+    await expect(previewTab).toHaveAttribute("aria-selected", "true");
+    await expect(example.locator(".preview")).toBeVisible();
+    await expect(example.locator("pre")).toBeHidden();
+    await previewTab.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(codeTab).toBeFocused();
+    await expect(codeTab).toHaveAttribute("aria-selected", "true");
+    await expect(example.getByRole("tabpanel", { name: "Code" })).toBeVisible();
+    await expect(example.locator("pre code")).toContainText("export function");
+    await expect(example.locator(".preview")).toBeHidden();
+    await page.keyboard.press("ArrowLeft");
+    await expect(previewTab).toHaveAttribute("aria-selected", "true");
+    await expect(example.getByRole("tabpanel", { name: "Preview" })).toBeVisible();
+    // A click works as well; the copy button, in the bar, copies in either view.
+    await codeTab.click();
+    await expect(example.locator("pre")).toBeVisible();
+    await expect(example.getByRole("button", { name: /^Copy code: / })).toBeVisible();
+    await previewTab.click();
+  }
+  // The demo at the top is the first example, whose place in the page points back to it.
+  await expect(page.locator("#live pre code")).toContainText("export function DeleteProject");
+});
+
+test("without JavaScript an example shows its preview and then its code", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/ui/dialog");
+  const example = page.locator("#demo-dialog-2");
+  await expect(example.locator(".preview")).toBeVisible();
+  await expect(example.locator("pre code")).toBeVisible();
+  await expect(example.getByRole("tab", { name: "Code" })).toBeHidden();
+  const sheet = (await example.locator(".preview").boundingBox())!;
+  const code = (await example.locator("pre").boundingBox())!;
+  expect(code.y).toBeGreaterThanOrEqual(sheet.y + sheet.height);
+  await context.close();
+});
+
+test("the On this page nav lists the examples and sections, stays in view, and folds on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/ui/dialog");
+  const nav = page.getByRole("navigation", { name: "On this page" });
+  const examples = nav.getByRole("group", { name: "Examples" }).getByRole("link");
+  await expect(examples).toHaveText(["Delete project", "Edit profile"]);
+  await expect(examples.first()).toHaveAttribute("href", "#live");
+  await expect(examples.nth(1)).toHaveAttribute("href", "#demo-dialog-2");
+  const sections = nav.getByRole("group", { name: "Sections" }).getByRole("link");
+  const headings = await page
+    .locator(".prose > .chunk h2[id]")
+    .evaluateAll((all) => all.map((heading) => `#${heading.id}`));
+  expect(await sections.evaluateAll((all) => all.map((link) => link.getAttribute("href")))).toEqual(
+    headings,
+  );
+  // A rail beside the article, in view after a long scroll, marking the section being read.
+  await expect(nav.getByRole("link", { name: "Anatomy" })).toBeVisible();
+  const article = (await page.locator("article.component .body").boundingBox())!;
+  const rail = (await nav.boundingBox())!;
+  expect(rail.x).toBeGreaterThanOrEqual(article.x + article.width);
+  await nav.getByRole("link", { name: "Styling" }).click();
+  await expect(page).toHaveURL(/#styling$/);
+  await expect(nav.getByRole("link", { name: "Styling" })).toHaveAttribute(
+    "aria-current",
+    "location",
+  );
+  const after = (await nav.boundingBox())!;
+  expect(after.y).toBeGreaterThanOrEqual(0);
+  expect(after.y).toBeLessThan(200);
+  await nav.getByRole("link", { name: "Edit profile" }).click();
+  await expect(nav.getByRole("link", { name: "Edit profile" })).toHaveAttribute(
+    "aria-current",
+    "location",
+  );
+  // A phone: a closed disclosure after the head, which a followed link closes.
   await page.setViewportSize({ width: 390, height: 844 });
-  const narrow = await boxes();
-  expect(narrow.props.y).toBeGreaterThan(narrow.usage.y + narrow.usage.height);
+  await page.goto("/ui/dialog");
+  const summary = nav.locator("summary");
+  await expect(summary).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Anatomy" })).toBeHidden();
+  const head = (await page.locator("article.component .head").boundingBox())!;
+  expect((await summary.boundingBox())!.y).toBeGreaterThan(head.y + head.height - 1);
+  await summary.click();
+  await nav.getByRole("link", { name: "API" }).click();
+  await expect(page).toHaveURL(/#api$/);
+  await expect(nav.getByRole("link", { name: "API" })).toBeHidden();
 });
 
 test("server-rendered demos work without JavaScript", async ({ browser }) => {

@@ -2,12 +2,13 @@
 // is `separator`, horizontal by default; a vertical one gets `aria-orientation="vertical"`. Both
 // carry `data-orientation`. No script. An `<hr>` is flow content: it cannot go inside a `<p>`, a
 // `<span>` or a `<button>`.
+import type { Without } from "../without.ts";
 
 /** Which way a separator runs. */
 export type SeparatorOrientation = "horizontal" | "vertical";
 
 /** A native `<hr>`, with every native prop (`class`, `style`, `id`, `aria-*`, `data-*`, …). */
-export type SeparatorProps = Omit<JSX.IntrinsicElements["hr"], "children"> & {
+export type SeparatorProps = Without<JSX.IntrinsicElements["hr"], "children"> & {
   /**
    * Which way the separator runs: `"vertical"` between the items of a row, such as a toolbar's.
    * Default `"horizontal"`.

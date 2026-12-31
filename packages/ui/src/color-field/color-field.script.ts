@@ -190,13 +190,14 @@ export class ColorFieldElement extends HTMLElement {
   #syncLabel(): void {
     const input = this.input;
     if (!input || !input.hasAttribute("data-default-label")) return;
+    // The server used title for the fallback until a possible later Field.Label was known.
+    if (input.getAttribute("data-default-label") === "title") input.removeAttribute("title");
     const hasExplicitLabel = hasAssociatedLabel(input) || input.hasAttribute("aria-labelledby");
     if (hasExplicitLabel) {
       input.removeAttribute("aria-label");
     } else {
-      const lang =
-        this.closest("[lang]")?.getAttribute("lang") ?? document.documentElement.lang ?? undefined;
-      input.setAttribute("aria-label", colorFieldLabels(lang || undefined).choose);
+      const lang = this.getAttribute("lang") ?? undefined;
+      input.setAttribute("aria-label", colorFieldLabels(lang).choose);
     }
   }
 

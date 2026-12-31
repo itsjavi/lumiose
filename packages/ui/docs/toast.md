@@ -97,9 +97,12 @@ handlers, `ref`) and passes them through. Your props override the defaults (`rol
 `type`). A `Root`'s `id` names the toast's element, and its `Close` points at it (see
 [Ids](README.md#ids)); `command` and `commandfor` stay the parts' own, since they connect them.
 
-- **`Viewport`**: rename the region with `aria-label`; keep the hotkey in it.
+- **`Viewport`** uses the page's language for the region name. Override it with `lang`
+  or supply an `aria-label` that includes the F6 hotkey.
 - **`Root`**: the script fires a cancelable `close` event on it when a toast should close (a close
-  button, Escape, a swipe, its timer); a managed toast handles it through its manager.
+  button, Escape, a swipe, its timer); a managed toast handles it through its manager. An
+  `on:close` that calls `event.preventDefault()` keeps the toast open, with its timer stopped,
+  until the next close.
 - **`Close`**: name it, with text or `aria-label`.
 
 **Differences from Base UI's Toast.** Each toast is a live region (`role="status"` or
@@ -266,15 +269,16 @@ and back when it closes or leaves the page.
 
 ## Keyboard and focus
 
-| Key       | Does                                                                 |
-| --------- | -------------------------------------------------------------------- |
-| F6        | Focuses the toasts' region, when a toast shows.                      |
-| Tab       | Moves through the toasts' buttons.                                   |
-| Escape    | In a toast: closes it. On the region: returns focus to where it was. |
-| Shift+Tab | On the region: returns focus to where it was.                        |
+| Key       | Does                                                                                                            |
+| --------- | --------------------------------------------------------------------------------------------------------------- |
+| F6        | Focuses the toasts' region when a toast shows, or returns focus to where it was when already inside the region. |
+| Tab       | Moves through the toasts' buttons.                                                                              |
+| Escape    | In a toast: closes it. On the region: returns focus to where it was.                                            |
+| Shift+Tab | On the region: returns focus to where it was.                                                                   |
 
-- **When the focused toast closes**, focus moves to the next toast's first button, or back to
-  where it was before it entered the region (F6, Tab or a click).
+- **When the focused toast closes**, keyboard dismissal moves focus to the next toast's first
+  button (or back to where it was before entering the region); closing with a pointer returns focus
+  to where it was instead of jumping into the next toast.
 - **Timers pause** while the pointer is over the region, while keyboard focus is in it, while the
   window is in the background and while the page is hidden; they resume with the time that was
   left. A press that focuses a toast pauses it only while the pointer stays, as in Base UI.

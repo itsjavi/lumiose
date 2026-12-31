@@ -1,5 +1,5 @@
-// A live @lumiose/ui demo on the site (TASK-614): the box a demo renders in, on the /ui gallery, at
-// the top of a component page and above an example's code. The site's base styles are unlayered,
+// A live @lumiose/ui demo on the site (TASK-614): the box a demo renders in, on the /ui gallery and
+// in the Preview view of a component page's examples (UiExample). The site's base styles are unlayered,
 // so they would win over the theme's layered rules: inside a preview they step back to the theme
 // (lu.theme, lu.core) and the browser's defaults, and the components look as the default theme
 // draws them, in the site's light or dark scheme.

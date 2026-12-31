@@ -30,7 +30,8 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `value`           | `string`                     |         | Its identity in a Toggle Group's `value`.                               |
 
 Every other native button prop passes through: `disabled`, `id`, `class`, `aria-label`, `aria-*`,
-`onClick` (`type` is always `"button"`).
+`onClick` (`type` is always `"button"`). An `on:click` you pass runs before the press; outside a
+group, `event.preventDefault()` in it cancels the press.
 
 **Differences from Base UI's Toggle.** No `nativeButton` or `render`. `onPressedChange` gets the new
 state only; in a group, a `pressedchange` listener can cancel the press with

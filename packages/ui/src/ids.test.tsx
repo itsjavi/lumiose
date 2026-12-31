@@ -26,6 +26,7 @@ describe("a caller's id on the server (TASK-441 M39)", () => {
         <Accordion.Root>
           <Accordion.Item value="shipping">
             <Accordion.Trigger id="faq-shipping">Shipping</Accordion.Trigger>
+            {/* @ts-expect-error: an untyped caller cannot override the generated id */}
             <Accordion.Panel id="ignored-panel">Two days.</Accordion.Panel>
           </Accordion.Item>
         </Accordion.Root>

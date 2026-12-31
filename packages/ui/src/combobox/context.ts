@@ -1,11 +1,13 @@
 // The context the Combobox parts share, with Autocomplete's Root (TASK-377): the same parts work
 // under either Root, which says how the input behaves.
 import { createContext, onCleanup, useContext, type Signal } from "lumiose";
+import type { createPickerList } from "../virtualizer/option-list-context.ts";
 import { notInside } from "../not-inside.ts";
 
 export interface ComboboxContextValue {
   /** The element's id; the parts' ids and the anchor name derive from it. */
   id: string;
+  list: ReturnType<typeof createPickerList>;
   /** The input's id, which a Label points at: the Field's control id inside a Field. */
   inputId: string;
   /** The selected values, as the element last reported them (none in an Autocomplete). */

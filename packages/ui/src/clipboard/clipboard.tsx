@@ -5,12 +5,14 @@
 // (clipboard.script.ts, decision-63) manages `data-copied` / `data-failed` feedback for `timeout`
 // ms without disabling the trigger, emits `statuschange`, and announces localized status text in
 // an external `role="status"` live region.
+import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { clipboardLabels } from "../locale/labels.ts";
 import { notInside } from "../not-inside.ts";
 import type { ClipboardElement, ClipboardStatusChangeDetail } from "./clipboard.script.ts";
 import clipboardScript from "./clipboard.script.ts?client";
+import type { Without } from "../without.ts";
 
 export type { ClipboardStatusChangeDetail } from "./clipboard.script.ts";
 
@@ -45,7 +47,7 @@ type ElementProps = {
  * `Clipboard.Root` renders `<lu-clipboard>` around the clipboard parts. `bind:value={signal}`
  * stands in for `value` and `onValueChange`.
  */
-export interface ClipboardRootProps extends Omit<ElementProps, "children" | "id"> {
+export interface ClipboardRootProps extends Without<ElementProps, "children" | "id"> {
   /** Sets the copyable text when it changes. Pair with `onValueChange` (or use `bind:value`). */
   value?: string;
   /** Initial copyable text when `value` is left out. */
@@ -58,7 +60,10 @@ export interface ClipboardRootProps extends Omit<ElementProps, "children" | "id"
   timeout?: number;
   /** Called when copy feedback changes between idle, copied, and failed. */
   onStatusChange?: (details: ClipboardStatusChangeDetail) => void;
-  /** BCP 47 language tag used for default localized copy, copied, and copy-failed labels. */
+  /**
+   * BCP 47 language tag used for default localized copy, copied, and copy-failed labels.
+   * Defaults to the page's language.
+   */
   lang?: string;
   /** The `Clipboard.Input`'s id, for `<label for>` and `Clipboard.Label`. Default: generated. */
   id?: string;
@@ -76,10 +81,10 @@ export type ClipboardControlProps = JSX.IntrinsicElements["div"];
  * A readonly `<input type="text">` showing the copyable value so users can still select and copy
  * manually without JavaScript. Pass `readonly={false}` to make it editable.
  */
-export type ClipboardInputProps = Omit<JSX.IntrinsicElements["input"], "type" | "value" | "id">;
+export type ClipboardInputProps = Without<JSX.IntrinsicElements["input"], "type" | "value" | "id">;
 
 /** A `<span>` displaying the current copyable value. */
-export type ClipboardValueProps = Omit<JSX.IntrinsicElements["span"], "children"> & {
+export type ClipboardValueProps = Without<JSX.IntrinsicElements["span"], "children"> & {
   /** Optional custom content or render function receiving the current value. */
   children?: JSX.Element | ((value: string) => JSX.Element);
 };
@@ -163,7 +168,7 @@ function Root({
       onValueChange?.(next);
     },
     target: () => target,
-    lang: () => lang,
+    lang: () => labelLanguage(lang),
   };
 
   return (
@@ -176,7 +181,7 @@ function Root({
         value={target === undefined ? context.value() : undefined}
         target={target}
         timeout={timeout}
-        on:statuschange={batched((event: Event) => {
+        on:statuschange={chained(rest["on:statuschange"], (event: Event) => {
           const detail = (event as CustomEvent<ClipboardStatusChangeDetail>).detail;
           if (detail) onStatusChange?.(detail);
         })}
@@ -224,7 +229,7 @@ function Input(props: ClipboardInputProps) {
       id={clipboard.inputId}
       data-input=""
       value={clipboard.value()}
-      on:input={batched((event: Event) => {
+      on:input={chained(props["on:input"], (event: Event) => {
         clipboard.setValue((event.currentTarget as HTMLInputElement).value);
       })}
     />

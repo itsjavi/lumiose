@@ -4,7 +4,9 @@
 // `ResizeObserver`, `IntersectionObserver` off-screen pause, `Marquee.Toggle` click + `paused`
 // property + `pausedchange` event + localized labels (no `aria-pressed`), `pauseOnInteraction`
 // (hover & focus-within ignoring Toggle), finite `loopCount` + `loopcomplete` event + replay,
-// and `prefers-reduced-motion: reduce` toggling.
+// and `prefers-reduced-motion: reduce` toggling. TASK-662: `pauseOnClick` (clicks and taps on the
+// strip, not on interactive content, drags or double-clicks), the focus-revealed Pause/Play button,
+// and the seek that keeps a keyboard-focused element in view.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "./marquee.script.ts";
 import type { MarqueeElement, MarqueePausedChangeDetail } from "./marquee.script.ts";
@@ -43,6 +45,36 @@ function mockSize(el: HTMLElement, width: number, height: number) {
       y: 0,
       toJSON: () => ({}),
     }) as DOMRect;
+}
+
+function click(target: Element, init: MouseEventInit = {}) {
+  target.dispatchEvent(
+    new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1, ...init }),
+  );
+}
+
+function press(target: Element, x: number, y: number) {
+  // happy-dom has no PointerEvent constructor everywhere: a MouseEvent carries the coordinates.
+  target.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, clientX: x, clientY: y }));
+}
+
+function rect(left: number, top: number, width: number, height: number): DOMRect {
+  return {
+    left,
+    top,
+    width,
+    height,
+    right: left + width,
+    bottom: top + height,
+    x: left,
+    y: top,
+    toJSON: () => ({}),
+  } as DOMRect;
+}
+
+function focus(link: HTMLElement) {
+  link.focus();
+  link.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
 }
 
 async function mount(html: string): Promise<MarqueeElement> {
@@ -375,5 +407,302 @@ describe("<lu-marquee>", () => {
     expect(el.getAttribute("data-orientation")).toBe("horizontal");
     expect(el.getAttribute("data-side")).toBe("end");
     expect(el.style.getPropertyValue("--lu-marquee-duration")).toBe("12s");
+  });
+
+  describe("pauseOnClick", () => {
+    const STRIP = `
+      <lu-marquee>
+        <button type="button" data-focus-toggle aria-label="Pause"></button>
+        <div data-viewport>
+          <div data-content>
+            <div data-item id="text">News</div>
+            <div data-item><a id="link" href="#a"><span id="inner">Alpha</span></a></div>
+            <div data-item><button id="button" type="button">Beta</button></div>
+            <div data-item><span id="role" role="button">Gamma</span></div>
+            <div data-item><label id="label">Label <input id="input" /></label></div>
+            <div data-item><span id="tabindex" tabindex="0">Delta</span></div>
+            <div data-item><span id="editable" contenteditable="true">Edit</span></div>
+            <div data-item><span id="plain-editable" contenteditable="false">Plain</span></div>
+          </div>
+        </div>
+      </lu-marquee>
+    `;
+
+    it("toggles a lasting pause on a click on the strip and emits pausedchange", async () => {
+      const el = await mount(STRIP);
+      const changes: boolean[] = [];
+      el.addEventListener("pausedchange", (event) => {
+        changes.push((event as CustomEvent<MarqueePausedChangeDetail>).detail.paused);
+      });
+      const text = el.querySelector("#text")!;
+
+      click(text);
+      expect(el.paused).toBe(true);
+      expect(el.hasAttribute("data-user-paused")).toBe(true);
+      expect(el.hasAttribute("data-paused")).toBe(true);
+      expect(el.querySelector("[data-focus-toggle]")!.getAttribute("aria-label")).toBe("Play");
+
+      // Clicks on an inert clone (the copy users see) count too.
+      const clone = el.querySelector("[data-clone] [data-item]")!;
+      click(clone);
+      expect(el.paused).toBe(false);
+      expect(el.hasAttribute("data-paused")).toBe(false);
+      expect(el.querySelector("[data-focus-toggle]")!.getAttribute("aria-label")).toBe("Pause");
+      expect(changes).toEqual([true, false]);
+    });
+
+    it("leaves clicks on links, buttons and other interactive content alone", async () => {
+      const el = await mount(STRIP);
+      for (const id of [
+        "link",
+        "inner",
+        "button",
+        "role",
+        "label",
+        "input",
+        "tabindex",
+        "editable",
+      ]) {
+        click(el.querySelector(`#${id}`)!);
+        expect(el.paused, id).toBe(false);
+      }
+      // Inert clones take no events: a click on a clone's link reaches the viewport. It still
+      // leaves the pause alone.
+      const cloneLink = el.querySelector<HTMLElement>("[data-clone] a")!;
+      cloneLink.getBoundingClientRect = () =>
+        ({ left: 100, right: 160, top: 0, bottom: 30, width: 60, height: 30 }) as DOMRect;
+      click(el.viewport!, { clientX: 120, clientY: 10 });
+      expect(el.paused).toBe(false);
+
+      // contenteditable="false" is not editable: it toggles.
+      click(el.querySelector("#plain-editable")!);
+      expect(el.paused).toBe(true);
+    });
+
+    it("ignores drags, the second click of a double-click, other buttons and prevented clicks", async () => {
+      const el = await mount(STRIP);
+      const text = el.querySelector("#text")!;
+
+      press(text, 10, 10);
+      click(text, { clientX: 40, clientY: 12 });
+      expect(el.paused).toBe(false);
+
+      // A small wobble is still a click.
+      press(text, 10, 10);
+      click(text, { clientX: 14, clientY: 12 });
+      expect(el.paused).toBe(true);
+
+      click(text, { detail: 2 });
+      expect(el.paused).toBe(true);
+      click(text, { button: 1 });
+      expect(el.paused).toBe(true);
+
+      text.addEventListener("click", (event) => event.preventDefault(), { once: true });
+      click(text);
+      expect(el.paused).toBe(true);
+    });
+
+    it("only counts clicks inside Viewport", async () => {
+      const el = await mount(`
+        <lu-marquee>
+          <span id="outside">Caption</span>
+          <div data-viewport><div data-content><div data-item>One</div></div></div>
+        </lu-marquee>
+      `);
+      click(el.querySelector("#outside")!);
+      expect(el.paused).toBe(false);
+    });
+
+    it("does nothing with pause-on-click=false or under reduced motion", async () => {
+      const el = await mount(STRIP.replace("<lu-marquee>", '<lu-marquee pause-on-click="false">'));
+      expect(el.pauseOnClick).toBe(false);
+      click(el.querySelector("#text")!);
+      expect(el.paused).toBe(false);
+
+      el.pauseOnClick = true;
+      expect(el.hasAttribute("pause-on-click")).toBe(false);
+      setReducedMotion(true);
+      click(el.querySelector("#text")!);
+      expect(el.paused).toBe(false);
+
+      setReducedMotion(false);
+      click(el.querySelector("#text")!);
+      expect(el.paused).toBe(true);
+    });
+
+    it("resumes from the controlled paused attribute like Marquee.Toggle does", async () => {
+      const el = await mount(STRIP.replace("<lu-marquee>", "<lu-marquee paused>"));
+      const changes: boolean[] = [];
+      el.addEventListener("pausedchange", (event) => {
+        changes.push((event as CustomEvent<MarqueePausedChangeDetail>).detail.paused);
+      });
+      expect(el.paused).toBe(true);
+      click(el.querySelector("#text")!);
+      expect(el.paused).toBe(false);
+      expect(changes).toEqual([false]);
+    });
+
+    it("moves at once when a click resumes it under the pointer, and hover pauses again after leaving", async () => {
+      const el = await mount(STRIP);
+      const text = el.querySelector("#text")!;
+      el.dispatchEvent(new MouseEvent("mouseenter"));
+      expect(el.hasAttribute("data-paused")).toBe(true);
+
+      click(text);
+      expect(el.hasAttribute("data-user-paused")).toBe(true);
+      click(text);
+      expect(el.hasAttribute("data-user-paused")).toBe(false);
+      expect(el.hasAttribute("data-paused")).toBe(false);
+      text.dispatchEvent(new MouseEvent("pointerover", { bubbles: true }));
+      expect(el.hasAttribute("data-paused")).toBe(false);
+
+      el.dispatchEvent(new MouseEvent("mouseleave"));
+      el.dispatchEvent(new MouseEvent("mouseenter"));
+      expect(el.hasAttribute("data-paused")).toBe(true);
+    });
+
+    it("toggles from the focus-revealed button, whose focus does not pause the strip", async () => {
+      document.documentElement.lang = "es";
+      try {
+        const el = await mount(STRIP);
+        const button = el.querySelector<HTMLButtonElement>("[data-focus-toggle]")!;
+        expect(button.getAttribute("aria-label")).toBe("Pausar");
+
+        button.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+        expect(el.hasAttribute("data-paused")).toBe(false);
+
+        click(button);
+        expect(el.paused).toBe(true);
+        expect(button.getAttribute("aria-label")).toBe("Reproducir");
+        expect(button.hasAttribute("aria-pressed")).toBe(false);
+        click(button);
+        expect(el.paused).toBe(false);
+        expect(button.getAttribute("aria-label")).toBe("Pausar");
+      } finally {
+        document.documentElement.lang = "";
+      }
+    });
+  });
+
+  describe("keeping a focused element in view", () => {
+    interface FakeTiming {
+      duration: number;
+      progress: number;
+      currentIteration: number;
+      direction: PlaybackDirection;
+      delay: number;
+    }
+
+    async function setup(options: {
+      side?: string;
+      name?: string;
+      timing?: Partial<FakeTiming>;
+      linkRect: DOMRect;
+      edges?: boolean;
+    }) {
+      const vertical = options.side === "top" || options.side === "bottom";
+      const el = await mount(`
+        <lu-marquee${options.side ? ` side="${options.side}"` : ""}>
+          ${options.edges ? '<div data-edge data-side="start"></div>' : ""}
+          <div data-viewport>
+            <div data-content>
+              <div data-item><a id="link" href="#a">Alpha</a></div>
+            </div>
+          </div>
+          ${options.edges ? '<div data-edge data-side="end"></div>' : ""}
+        </lu-marquee>
+      `);
+      const primary = el.content!;
+      const viewport = el.viewport!;
+      const link = el.querySelector<HTMLAnchorElement>("#link")!;
+      Object.defineProperty(primary, "offsetWidth", { value: 600 });
+      Object.defineProperty(primary, "offsetHeight", { value: 600 });
+      viewport.getBoundingClientRect = () =>
+        vertical ? rect(0, 0, 200, 300) : rect(0, 0, 300, 40);
+      link.getBoundingClientRect = () => options.linkRect;
+      if (options.edges) {
+        const [start, end] = el.querySelectorAll<HTMLElement>("lu-marquee > [data-edge]");
+        start!.getBoundingClientRect = () => (vertical ? rect(0, 0, 200, 40) : rect(0, 0, 40, 40));
+        end!.getBoundingClientRect = () =>
+          vertical ? rect(0, 260, 200, 40) : rect(260, 0, 40, 40);
+      }
+      const timing: FakeTiming = {
+        duration: 12000,
+        progress: 0.8,
+        currentIteration: 3,
+        direction: "normal",
+        delay: 0,
+        ...options.timing,
+      };
+      const animations: { currentTime: number | null }[] = [];
+      for (const track of el.querySelectorAll<HTMLElement>("[data-content]")) {
+        const animation = {
+          animationName: options.name ?? "lu-marquee-x",
+          currentTime: null as number | null,
+          effect: { target: track, getComputedTiming: () => timing },
+        };
+        animations.push(animation);
+        track.getAnimations = () => [animation as unknown as Animation];
+      }
+      return { el, link, animations };
+    }
+
+    it("seeks a paused strip so a focused link outside the viewport shows (doc-14 finding 4)", async () => {
+      const { el, link, animations } = await setup({ linkRect: rect(-330, 0, 100, 40) });
+      focus(link);
+      expect(el.hasAttribute("data-paused")).toBe(true);
+      // Shift +330 px of a 600 px track: progress 0.8 -> 0.25, iteration 3 of 12 s.
+      expect(animations.map((a) => a.currentTime)).toEqual([39000, 39000]);
+    });
+
+    it("keeps clear of the edge fades", async () => {
+      const { link, animations } = await setup({ linkRect: rect(-330, 0, 100, 40), edges: true });
+      focus(link);
+      // Shift +370 px: progress 0.8 -> 0.18333.
+      expect(animations[0]!.currentTime).toBeCloseTo(38200, 0);
+    });
+
+    it("leaves a link that is already in view alone", async () => {
+      const { link, animations } = await setup({ linkRect: rect(100, 0, 100, 40) });
+      focus(link);
+      expect(animations[0]!.currentTime).toBeNull();
+    });
+
+    it("handles reverse, right-to-left and vertical loops", async () => {
+      const reverse = await setup({
+        linkRect: rect(-330, 0, 100, 40),
+        timing: { direction: "reverse" },
+      });
+      focus(reverse.link);
+      // Same progress 0.25, counted from the end of the iteration.
+      expect(reverse.animations[0]!.currentTime).toBe(36000 + 9000);
+
+      const rtl = await setup({ linkRect: rect(400, 0, 100, 40), name: "lu-marquee-x-rtl" });
+      focus(rtl.link);
+      // Shift -200 px toward +100%: progress 0.8 -> 0.4667.
+      expect(rtl.animations[0]!.currentTime).toBeCloseTo(41600, 0);
+
+      const vertical = await setup({
+        side: "top",
+        linkRect: rect(0, 320, 200, 40),
+        name: "lu-marquee-y",
+      });
+      focus(vertical.link);
+      // Shift -60 px: progress 0.8 -> 0.9.
+      expect(vertical.animations[0]!.currentTime).toBeCloseTo(36000 + 10800, 0);
+    });
+
+    it("never seeks past the iteration, and leaves a running strip alone", async () => {
+      const edge = await setup({ linkRect: rect(-30, 0, 100, 40), timing: { progress: 0.01 } });
+      focus(edge.link);
+      // Would need progress < 0: stays at this iteration's start.
+      expect(edge.animations[0]!.currentTime).toBe(36000);
+
+      const running = await setup({ linkRect: rect(-330, 0, 100, 40) });
+      running.el.pauseOnInteraction = false;
+      focus(running.link);
+      expect(running.el.hasAttribute("data-paused")).toBe(false);
+      expect(running.animations[0]!.currentTime).toBeNull();
+    });
   });
 });

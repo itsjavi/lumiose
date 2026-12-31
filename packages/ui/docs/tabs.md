@@ -1,6 +1,6 @@
 # Tabs
 
-> A tab list and the panel of the selected tab, after the WAI-ARIA tabs pattern: the server HTML holds the whole state (roles, `aria-selected`, the roving tab stop, the hidden panels), and `<lu-tabs>`, a 1.2 kB light-DOM element, adds the arrow keys and the selection. Manual or automatic activation, horizontal or vertical, right-to-left aware, with an optional indicator that slides to the selected tab; `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
+> A tab list and the panel of the selected tab, after the WAI-ARIA tabs pattern: the server HTML holds the whole state (roles, `aria-selected`, the roving tab stop, the hidden panels), and `<lu-tabs>`, a 1.29 kB light-DOM element, adds the arrow keys and the selection. Manual or automatic activation, horizontal or vertical, right-to-left aware, with an optional indicator that slides to the selected tab; `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
 
 ```ts
 import { Tabs } from "@lumiose/ui"; // or "@lumiose/ui/tabs"
@@ -230,11 +230,18 @@ The [WAI-ARIA tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/):
   never selected.
 - The arrow keys do nothing while an input method is composing, or with Alt, Ctrl or Meta held.
 
+When a form's first invalid control is in a hidden panel, [Field](field.md) selects its
+tab before moving focus to the control. This updates `bind:value`. A disabled tab stays
+disabled, so keep required controls out of its panel.
+
+Without JavaScript the form can still fail validation, but Tabs cannot switch panels.
+Keep required controls visible or put each panel's form on a separate page.
+
 ## Without JavaScript, and the element's script
 
 The server HTML is complete: the selected tab, its panel and the tab stop are right before any
 script loads, and the panels of the other tabs are `hidden`. Selecting another tab needs
-`<lu-tabs>`' script, a 1.2 kB (brotli) module that a page rendering `Tabs` loads once, without
+`<lu-tabs>`' script, a 1.29 kB (brotli) module that a page rendering `Tabs` loads once, without
 the Lumiose runtime; an island loads the same module. A `Tabs.Indicator` is placed by CSS alone until then; the
 script makes it follow a new selection. `value`, `onValueChange` and `bind:value` need the
 component to run in an island.

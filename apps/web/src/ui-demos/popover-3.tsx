@@ -21,7 +21,7 @@ export function HoverAndModal() {
           <label>
             Name <input class="lu-input" value="report.pdf" />
           </label>
-          <footer>
+          <footer role="none">
             <Popover.Close class="lu-button">Done</Popover.Close>
           </footer>
         </Popover.Popup>

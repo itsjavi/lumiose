@@ -5,8 +5,10 @@
 // data attributes and CSS variables, and follows appended or resized content when `stickToBottom`
 // is set. The Viewport scrolls natively, is focusable while it overflows (keyboard scrolling) and
 // traps nothing; without JavaScript its native scrollbars show.
+import { jumpToBottomLabel } from "../locale/labels.ts";
+import { labelLanguage } from "../locale/language.ts";
 import { createContext, untrack, useContext, useId } from "lumiose";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 import scrollAreaScript from "./scroll-area.script.ts?client";
 import type {
@@ -87,13 +89,17 @@ export type ScrollAreaCornerProps = JSX.IntrinsicElements["div"];
 /**
  * A `<button>` that scrolls the viewport to the bottom and re-engages `stickToBottom`
  * (`command="--scroll-to-bottom"`). Hidden automatically while `data-at-bottom` is set on
- * `ScrollArea.Root`. Named `"Jump to bottom"` when left empty for an icon.
+ * `ScrollArea.Root`. An empty button uses the page's language (`"Jump to bottom"` in English).
  */
 export type ScrollAreaJumpToBottomProps = JSX.IntrinsicElements["button"];
 
-const ScrollAreaContext = createContext<{ id: string }>();
+interface ScrollAreaContextValue {
+  id: string;
+  lang: () => string | undefined;
+}
+const ScrollAreaContext = createContext<ScrollAreaContextValue>();
 
-function useScrollArea(): { id: string } {
+function useScrollArea(): ScrollAreaContextValue {
   const context = useContext(ScrollAreaContext);
   if (!context) throw notInside("ScrollArea.JumpToBottom", "<ScrollArea.Root>");
   return context;
@@ -113,7 +119,7 @@ function Root({
   const id = untrack(() => rest.id) ?? generated;
   const initialAtBottom = untrack(() => (stickToBottom ? "" : undefined));
   return (
-    <ScrollAreaContext value={{ id }}>
+    <ScrollAreaContext value={{ id, lang: () => rest.lang }}>
       <lu-scroll-area
         {...rest}
         id={id}
@@ -121,8 +127,10 @@ function Root({
         stick-to-bottom={stickToBottom ? "" : undefined}
         stick-threshold={stickThreshold}
         data-at-bottom={initialAtBottom}
-        on:atbottomchange={batched((event: CustomEvent<ScrollAreaAtBottomChangeDetail>) =>
-          onAtBottomChange?.(event.detail.atBottom),
+        on:atbottomchange={chained(
+          rest["on:atbottomchange"],
+          (event: CustomEvent<ScrollAreaAtBottomChangeDetail>) =>
+            onAtBottomChange?.(event.detail.atBottom),
         )}
       >
         {children}
@@ -170,7 +178,11 @@ function JumpToBottom({ children, ...rest }: ScrollAreaJumpToBottomProps) {
   return (
     <button
       type="button"
-      aria-label={children === undefined ? "Jump to bottom" : undefined}
+      aria-label={
+        children === undefined
+          ? jumpToBottomLabel(labelLanguage(rest.lang ?? area.lang()))
+          : undefined
+      }
       {...rest}
       data-jump-to-bottom=""
       command="--scroll-to-bottom"

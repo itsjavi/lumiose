@@ -22,6 +22,7 @@
 //   them, and they place it where anchor positioning is missing.
 //
 // It must not import `lumiose`: server-rendered pages load it without the runtime.
+import type { RevealEvent } from "../field/reveal.ts";
 
 const enabled = (tab: HTMLElement) => tab.getAttribute("aria-disabled") !== "true";
 
@@ -66,6 +67,7 @@ export class LuTabs extends HTMLElement {
   connectedCallback() {
     this.addEventListener("keydown", this.#onKeyDown);
     this.addEventListener("click", this.#onClick);
+    this.addEventListener("lu-field-reveal", this.#onReveal);
     this.addEventListener("focusin", this.#onFocusIn);
     // Server HTML may select a disabled tab or leave the tab stop elsewhere: fix it once the
     // element's content is parsed.
@@ -77,6 +79,7 @@ export class LuTabs extends HTMLElement {
   disconnectedCallback() {
     this.removeEventListener("keydown", this.#onKeyDown);
     this.removeEventListener("click", this.#onClick);
+    this.removeEventListener("lu-field-reveal", this.#onReveal);
     this.removeEventListener("focusin", this.#onFocusIn);
     this.#resize?.disconnect();
     this.#mutation?.disconnect();
@@ -93,8 +96,10 @@ export class LuTabs extends HTMLElement {
     const selected = tabs.find(
       (tab) => tab.getAttribute("aria-selected") === "true" && enabled(tab),
     );
-    this.#select(selected ?? tabs.find(enabled), true);
+    const chosen = selected ?? tabs.find(enabled);
+    this.#select(chosen, true);
     const list = this.list;
+    if (list && chosen) this.#scrollTabIntoView(list, chosen);
     if (list && this.#indicator() && !this.#resize) {
       // The tabs' sizes change with fonts, text and the viewport, and an island may select a tab
       // or add one by rendering: the indicator follows.
@@ -126,6 +131,26 @@ export class LuTabs extends HTMLElement {
       }
     }
     this.#measure();
+  }
+
+  /** Scrolls `tab` into view inside a scrollable `list` without moving the outer page. */
+  #scrollTabIntoView(list: HTMLElement, tab: HTMLElement) {
+    const vertical = list.getAttribute("aria-orientation") === "vertical";
+    if (vertical) {
+      if (list.scrollHeight <= list.clientHeight + 1) return;
+      const outer = list.getBoundingClientRect();
+      const inner = tab.getBoundingClientRect();
+      if (outer.height <= 0 || inner.height <= 0) return;
+      if (inner.top < outer.top) list.scrollTop += inner.top - outer.top;
+      else if (inner.bottom > outer.bottom) list.scrollTop += inner.bottom - outer.bottom;
+    } else {
+      if (list.scrollWidth <= list.clientWidth + 1) return;
+      const outer = list.getBoundingClientRect();
+      const inner = tab.getBoundingClientRect();
+      if (outer.width <= 0 || inner.width <= 0) return;
+      if (inner.left < outer.left) list.scrollLeft += inner.left - outer.left;
+      else if (inner.right > outer.right) list.scrollLeft += inner.right - outer.right;
+    }
   }
 
   #indicator(): HTMLElement | null {
@@ -190,6 +215,14 @@ export class LuTabs extends HTMLElement {
     const tab = (event.target as Element).closest?.<HTMLElement>("[role=tab]");
     return tab && tab.closest("lu-tabs") === this && this.tabs.includes(tab) ? tab : undefined;
   }
+
+  #onReveal = (event: RevealEvent) => {
+    const target = event.target as Node;
+    const tab = this.tabs.find((item) => this.#panelOf(item)?.contains(target));
+    if (tab && tab.getAttribute("aria-selected") !== "true") {
+      event.registerPanel?.(this, () => this.#select(tab, true));
+    }
+  };
 
   #onClick = (event: MouseEvent) => {
     const tab = this.#tabOf(event);

@@ -99,6 +99,7 @@ describe("docs", () => {
     // The guides: the virtualizer's primitive is one (decision-84), its components are components.
     expect(uiNav()[0]!.pages.map((page) => page.path)).toEqual([
       "",
+      "accessibility",
       "installation",
       "theming",
       "virtualizer",

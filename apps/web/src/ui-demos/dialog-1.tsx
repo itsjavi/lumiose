@@ -9,7 +9,7 @@ export function DeleteProject() {
       <Dialog.Popup class="lu-dialog">
         <Dialog.Title>Delete project?</Dialog.Title>
         <Dialog.Description>This removes the project and its deployments.</Dialog.Description>
-        <footer>
+        <footer role="none">
           <Dialog.Close class="lu-button" value="cancel">
             Cancel
           </Dialog.Close>

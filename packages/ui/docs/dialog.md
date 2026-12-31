@@ -60,7 +60,8 @@ its triggers point at (see [Ids](README.md#ids)), and `command` and `commandfor`
   is open, the trigger is inert.
 - **`Popup`**: `closedby` is `"any"` for a dialog (Escape or a click outside closes it) and
   `"closerequest"` for an alert dialog (Escape only); pass `closedby="none"` to allow neither. Native
-  events work as on a `<dialog>`: `on:close` runs after any close, and
+  events work as on a `<dialog>`: an `on:toggle` runs before `Root`'s `onOpenChange`, `on:close`
+  runs after any close, and
   `event.currentTarget.returnValue` holds the value of the `Close` that closed it (it is unchanged
   after Escape). To keep a dialog open (unsaved changes, say), use `closedby="none"` while it must
   stay, not `preventDefault()` on its `cancel` event: browsers let a page cancel only the first of
@@ -92,7 +93,7 @@ export function DeleteProject() {
       <Dialog.Popup class="lu-dialog">
         <Dialog.Title>Delete project?</Dialog.Title>
         <Dialog.Description>This removes the project and its deployments.</Dialog.Description>
-        <footer>
+        <footer role="none">
           <Dialog.Close class="lu-button" value="cancel">
             Cancel
           </Dialog.Close>
@@ -129,7 +130,7 @@ export function EditProfile() {
         >
           <Dialog.Title>Edit profile</Dialog.Title>
           <Dialog.Description>Your name as others see it.</Dialog.Description>
-          <footer>
+          <footer role="none">
             <Dialog.Close class="lu-button" data-variant="primary" value="save">
               Save
             </Dialog.Close>
@@ -146,7 +147,7 @@ export function EditProfile() {
 
 **With the default theme**, put `lu-dialog` on `Popup` and `lu-button` on the buttons
 (`data-variant="primary"` or `"destructive"` for filled ones). `lu-dialog` also styles the backdrop,
-the title, the description and a `<footer>` for the buttons, and fades and zooms the dialog in and
+the title, the description and a `<footer role="none">` for the buttons, and fades and zooms the dialog in and
 out. Its colours come from the theme's `--lu-` properties ([UI components](README.md#the-default-theme)).
 
 **With your own CSS**, style the parts through `class` and the dialog's native state: `dialog[open]`,

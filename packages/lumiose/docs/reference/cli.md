@@ -161,6 +161,10 @@ compiler diagnostics for `.stsx` and `.tsx` files (such as `LUM1006` for a `<sty
 like TypeScript resolves them (relative paths, tsconfig `paths`, package `exports`). Route
 diagnostics use the project's default mode from `lumiose({ mode })`.
 
+For `@lumiose/ui`, the check reports a part passed to an island outside its Root
+([LUM4012](../errors/LUM4012.md)) and warns when a page uses components without
+structural CSS ([LUM3022](../errors/LUM3022.md)).
+
 With `--format json`, the report is
 `{ command, ok, diagnostics: [...], summary: { errors, warnings, hints, files } }`.
 Each JSON diagnostic has `source` (`ts`, `lumiose`, `oxlint`, `stylelint`), `code`, `severity`,
@@ -313,7 +317,7 @@ lumiose fmt src/components --check
 
 Projects that run the tools themselves add Lumiose through plugins. The lint rules are thin
 adapters over the compiler: they report its `LUMxxxx` diagnostics (with help, the docs topic and
-fixes), so every tool agrees with `lumiose check`. Project-wide checks (`LUM4003`, `LUM3012`) and the
+fixes), so every tool agrees with `lumiose check`. Project-wide checks (`LUM4003`, `LUM3012`, `LUM3022`) and the
 style diagnostics of `$` constants imported from other modules need the whole project: run
 `lumiose check` for those.
 
@@ -421,7 +425,8 @@ that references `@AGENTS.md`, the `lumiose` skill (`.claude/skills/lumiose/SKILL
 `*.stsx linguist-language=TSX` line in `.gitattributes`, and a `tsconfig.json` that extends
 `.lumiose/tsconfig.generated.json` when the project has none (an existing one is left alone).
 When `package.json` depends on `@lumiose/ui`, the Lumiose section gets a UI part (its docs, the
-`ui_components` tool, composing parts, `bind:`, styling and the accessibility rules) and the
+`ui_components` tool, composing parts, the island boundary, the CSS import, the theme's classes
+and the accessibility rules) and the
 `lumiose-ui` skill (`.claude/skills/lumiose-ui/SKILL.md`) is written too; once the dependency is
 gone, the next run drops the UI part. Re-running it updates only those parts. The Markdown it
 writes is already formatted as oxfmt formats it, so running oxfmt over the project does not make
@@ -450,8 +455,10 @@ lumiose agents init --format json   # { files: [{ file, action: "created" | "upd
 ## lumiose mcp
 
 Starts the MCP server on stdio for coding agents: the tools `docs_search`, `docs_get`, `check`,
-`routes`, `components`, `compile`, `render`, `dev_logs` and `ui_components` (the `@lumiose/ui`
-components, when installed), and the docs and the route manifest as resources. It runs until the client disconnects. See [MCP server](mcp.md).
+`routes`, `components`, `compile`, `render`, `dev_logs` and `ui_components`, and the docs and the
+route manifest as resources. With `@lumiose/ui` installed, call `ui_components()` for the index,
+then `ui_components({ name: "Dialog" })` for one component. The server runs until the client
+disconnects. See [MCP server](mcp.md).
 
 ```sh
 lumiose mcp [options]

@@ -3,11 +3,11 @@
 // (toolbar.script.ts) moves focus between the items with the arrow keys, Home and End, following
 // the orientation and the direction. The items are native: Button is a `<button>` that stays
 // focusable when disabled (`aria-disabled`), Link an `<a>`, Input an `<input>`; a ToggleGroup's
-// toggles inside a toolbar are its items too. In the server HTML every item is a tab stop, so all
-// are reachable before the script (or without it); the script makes them one (TASK-437 M12).
+// toggles inside a toolbar are its items too. The script combines the server's individual tab
+// stops into one (TASK-437 M12).
 // `disabled` reaches every item but links: Menu and Popover triggers and Toggles render
 // `aria-disabled`, and button.script.ts cancels their clicks (TASK-437 M13).
-import { useContext } from "lumiose";
+import { isServer, useContext } from "lumiose";
 import { Button, type ButtonProps } from "../button/button.tsx";
 import buttonScript from "../button/button.script.ts?client";
 import { Separator, type SeparatorProps } from "../separator/separator.tsx";
@@ -47,9 +47,9 @@ export type ToolbarButtonProps = ButtonProps;
 /** An `<a>` item. */
 export type ToolbarLinkProps = JSX.IntrinsicElements["a"];
 
-/** An `<input>` item: Left and Right move its caret, and focus moves on at its start or end. */
+/** A native input. Left and Right move on at a text boundary or when the caret cannot be read. */
 export type ToolbarInputProps = JSX.IntrinsicElements["input"] & {
-  /** Disabled, it stays focusable (`aria-disabled` and read-only). Default `true`. */
+  /** Keeps a disabled input focusable. Checkboxes and radios need the script for this. Default `true`. */
   focusableWhenDisabled?: boolean;
 };
 
@@ -120,12 +120,15 @@ function Input({ disabled, focusableWhenDisabled, ...rest }: ToolbarInputProps) 
   const toolbar = useToolbar("Input");
   const off = () => disabled === true || toolbar.disabled();
   const soft = () => off() && focusableWhenDisabled !== false;
+  // Only release the native lock once the toolbar can cancel a toggle. These types ignore readonly.
+  const toggle = () => soft() && /^(checkbox|radio)$/i.test(rest.type ?? "");
   return (
     <input
       {...rest}
-      disabled={off() && !soft()}
-      readonly={soft() || rest.readonly}
+      disabled={off() && (!soft() || (isServer && toggle()))}
+      readonly={(soft() && !toggle()) || rest.readonly}
       aria-disabled={soft() ? "true" : rest["aria-disabled"]}
+      data-lu-disabled={toggle() ? "" : undefined}
       data-orientation={toolbar.orientation()}
     />
   );

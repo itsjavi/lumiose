@@ -103,14 +103,14 @@ function setup<T extends Element>(view: () => JSX.Element, selector: string): T 
 }
 
 describe("virtualized pickers (TASK-639)", () => {
-  it("Combobox + VirtualList: 10k items, getItemLabel, aria-setsize/posinset, PageDown/End/Home, active pinning", async () => {
-    const getItemLabel = vi.fn((val: string) => {
+  it("Combobox + VirtualList: 10k items, itemToStringLabel, aria-setsize/posinset, PageDown/End/Home, active pinning", async () => {
+    const itemToStringLabel = vi.fn((val: string) => {
       const idx = Number(val.replace("item-", ""));
       return Number.isFinite(idx) && ITEMS_10K[idx] ? ITEMS_10K[idx]!.label : undefined;
     });
     const el = setup<ComboboxElement>(
       () => (
-        <Combobox.Root value="item-9500" filter="none" getItemLabel={getItemLabel}>
+        <Combobox.Root value="item-9500" filter="none" itemToStringLabel={itemToStringLabel}>
           <Combobox.Label>Pick one</Combobox.Label>
           <Combobox.Input />
           <Combobox.List>
@@ -126,12 +126,13 @@ describe("virtualized pickers (TASK-639)", () => {
     flush();
 
     // Selected label resolved even though item-9500 is NOT in the mounted window.
-    expect(getItemLabel).toHaveBeenCalledWith("item-9500");
+    expect(itemToStringLabel).toHaveBeenCalledWith("item-9500");
     expect(el.input!.value).toBe("Option 9500");
 
     const list = el.listbox!;
     expect(list.hasAttribute("data-virtual")).toBe(true);
     expect(list.getAttribute("role")).toBe("listbox");
+    expect(el.input!.getAttribute("aria-haspopup")).toBe("listbox");
     const ctrl = getVirtualController(list)!;
     expect(ctrl.count()).toBe(10_000);
     expect(ctrl.columns()).toBe(1);
@@ -167,6 +168,43 @@ describe("virtualized pickers (TASK-639)", () => {
     expect(ctrl.activeIndex()).toBe(0);
   });
 
+  it.each([Combobox, Autocomplete])(
+    "matches both controls to a grid inside Popup (%#)",
+    async (Picker) => {
+      const el = setup<ComboboxElement>(
+        () => (
+          <Picker.Root>
+            <Picker.Input />
+            <Picker.Trigger>Toggle</Picker.Trigger>
+            <Picker.Popup>
+              <Picker.List>
+                <VirtualGrid
+                  items={["A", "B"]}
+                  itemKey={(item) => item}
+                  columns={2}
+                  size={32}
+                  initial={2}
+                >
+                  {(cell) => <Picker.Item value={cell.item}>{cell.item}</Picker.Item>}
+                </VirtualGrid>
+              </Picker.List>
+            </Picker.Popup>
+          </Picker.Root>
+        ),
+        "lu-combobox",
+      );
+      await tick();
+      flush();
+      const grid = el.listbox!;
+      expect(grid.getAttribute("role")).toBe("grid");
+      for (const control of [el.input!, el.querySelector("button")!]) {
+        expect(control.getAttribute("aria-haspopup")).toBe("grid");
+        expect(control.getAttribute("aria-controls")).toBe(grid.id);
+      }
+      expect(grid.querySelector('div[role="row"] [role="gridcell"]')).not.toBeNull();
+    },
+  );
+
   it("Command + VirtualGrid: grid ARIA roles/counts and 2D Arrow navigation", async () => {
     const onSelect = vi.fn();
     const el = setup<CommandElement>(
@@ -193,9 +231,12 @@ describe("virtualized pickers (TASK-639)", () => {
 
     const list = el.list!;
     expect(list.getAttribute("role")).toBe("grid");
+    expect(el.input!.getAttribute("aria-haspopup")).toBe("grid");
+    expect(el.input!.getAttribute("aria-controls")).toBe(list.id);
     expect(list.getAttribute("aria-rowcount")).toBe("25");
     expect(list.getAttribute("aria-colcount")).toBe("4");
-    expect(list.querySelectorAll('[role="row"]').length).toBeGreaterThan(0);
+    expect(list.querySelectorAll('div[role="row"]').length).toBeGreaterThan(0);
+    expect(list.querySelector('li[role="row"]')).toBeNull();
     const firstCell = list.querySelector('[role="gridcell"]')!;
     expect(firstCell.getAttribute("aria-colindex")).toBe("1");
 

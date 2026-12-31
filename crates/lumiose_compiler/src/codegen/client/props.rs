@@ -15,15 +15,30 @@ use super::{Codegen, ComponentCtx, clone_expression};
 use crate::analyze::{Component, property_key_name};
 use crate::codegen::ast::Ast;
 
-/// How a destructured prop is read: `props.key1.key2…`, each step with an optional default.
+#[derive(Clone)]
+struct PropKey {
+    name: String,
+    quoted: bool,
+}
+
+impl PropKey {
+    fn from_key(key: &PropertyKey<'_>) -> Option<Self> {
+        Some(Self {
+            name: property_key_name(key)?.to_owned(),
+            quoted: !matches!(key, PropertyKey::StaticIdentifier(_)),
+        })
+    }
+}
+
+/// How a destructured prop is read: `props.key1["key-2"]…`, each step with an optional default.
 pub struct PropPath<'a> {
-    segments: Vec<(String, Option<Expression<'a>>)>,
+    segments: Vec<(PropKey, Option<Expression<'a>>)>,
 }
 
 impl PropPath<'_> {
     /// The prop it reads (`class` for `{ class: cls }`).
     pub fn first_key(&self) -> Option<&str> {
-        self.segments.first().map(|(key, _)| key.as_str())
+        self.segments.first().map(|(key, _)| key.name.as_str())
     }
 }
 
@@ -272,8 +287,7 @@ impl<'a> Codegen<'a, '_> {
             .iter()
             .rposition(|c| c.props.contains_key(&symbol))?;
         let props_name = self.components[component].props_name.clone();
-        let segments: Vec<(String, Option<Expression<'a>>)> = self.components[component].props
-            [&symbol]
+        let segments = self.components[component].props[&symbol]
             .segments
             .iter()
             .map(|(key, default)| {
@@ -289,12 +303,17 @@ impl<'a> Codegen<'a, '_> {
     fn prop_access(
         &mut self,
         props_name: &str,
-        segments: Vec<(String, Option<Expression<'a>>)>,
+        segments: Vec<(PropKey, Option<Expression<'a>>)>,
         span: Span,
     ) -> Expression<'a> {
         let mut expr = self.ast.ident(span, props_name);
         for (key, default) in segments {
-            let member = self.ast.member(span, expr, &key);
+            let member = if key.quoted {
+                self.ast
+                    .computed_member(span, expr, self.ast.string(span, &key.name))
+            } else {
+                self.ast.member(span, expr, &key.name)
+            };
             expr = match default {
                 None => member,
                 Some(default) => {
@@ -322,10 +341,10 @@ fn collect_pattern<'a>(ast: &Ast<'a>, pattern: ObjectPattern<'a>) -> Collected<'
         rest_symbol: None,
     };
     for property in pattern.properties {
-        let Some(key) = property_key_name(&property.key).map(str::to_owned) else {
+        let Some(key) = PropKey::from_key(&property.key) else {
             continue;
         };
-        collected.keys.push(key.clone());
+        collected.keys.push(key.name.clone());
         collect(ast, vec![], key, property.value, &mut collected.props);
     }
     if let Some(rest) = pattern.rest
@@ -355,8 +374,8 @@ fn nested_ok(pattern: &BindingPattern<'_>) -> bool {
 
 fn collect<'a>(
     ast: &Ast<'a>,
-    prefix: Vec<(String, Option<Expression<'a>>)>,
-    key: String,
+    prefix: Vec<(PropKey, Option<Expression<'a>>)>,
+    key: PropKey,
     pattern: BindingPattern<'a>,
     out: &mut HashMap<SymbolId, PropPath<'a>>,
 ) {
@@ -377,7 +396,7 @@ fn collect<'a>(
         }
         BindingPattern::ObjectPattern(object) => {
             for property in object.unbox().properties {
-                let Some(key) = property_key_name(&property.key).map(str::to_owned) else {
+                let Some(key) = PropKey::from_key(&property.key) else {
                     continue;
                 };
                 let prefix = segments

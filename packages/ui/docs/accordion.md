@@ -178,6 +178,10 @@ Base UI 1.6 (no arrow-key roving focus, so arrow keys keep their native scrollin
 - **Disabled triggers** get `aria-disabled="true"` and `tabindex="-1"`, so Tab skips them and
   Enter/Space do not toggle them.
 
+On submit, [Field](field.md) opens the item that contains the first invalid control
+before focusing it. The usual single-item rule and `bind:value` still apply. Without
+JavaScript, keep required controls visible so users can find the error.
+
 ## Without JavaScript, and the element's script
 
 Opening and closing, one open item at a time (the `name` group), find-in-page and links into a
@@ -186,7 +190,7 @@ loads, and with none. Disabled triggers ignore the pointer through CSS. `value`,
 and `bind:value` need the component to run in an island.
 
 A page that renders an `Accordion` loads its script once, with the panel and animation modules it
-shares with Collapsible: under 1 kB (brotli) without the Lumiose runtime; an island loads the same
+shares with Collapsible: 1.02 kB (brotli) without the Lumiose runtime; an island loads the same
 modules. It defines `<lu-accordion>` and sets the panels' animation hooks (shared with
 [Collapsible](collapsible.md)); a disabled trigger does not toggle, also from the keyboard.
 

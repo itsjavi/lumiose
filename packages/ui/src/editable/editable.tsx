@@ -6,15 +6,22 @@
 // Enter / Cmd+Enter / Ctrl+Enter commit, Escape dialog isolation + focus restoration,
 // pointerdown-guarded Cancel/Submit blur handling, `autoResize`, Field/Form wiring, and localized
 // button labels.
+import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, isServer, ref, signal, untrack, useContext, useId } from "lumiose";
-import { batched } from "../batched.ts";
-import { controlId, describedBy, useField, useFormValues } from "../field/context.ts";
+import { chained } from "../batched.ts";
+import {
+  controlLabel,
+  useInputId,
+  describedBy,
+  useField,
+  useFormValues,
+} from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { editableLabels } from "../locale/labels.ts";
 import { notInside } from "../not-inside.ts";
 import type {
   EditableActivationMode,
-  EditableEditChangeDetail,
+  EditableEditingChangeDetail,
   EditableElement,
   EditableSubmitMode,
   EditableValueEventDetail,
@@ -23,11 +30,12 @@ import editableScript from "./editable.script.ts?client";
 
 export type {
   EditableActivationMode,
-  EditableEditChangeDetail,
+  EditableEditingChangeDetail,
   EditableElement,
   EditableSubmitMode,
   EditableValueEventDetail,
 } from "./editable.script.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -35,7 +43,7 @@ declare module "lumiose/jsx-runtime" {
       /**
        * Editable's element, rendered by `Editable.Root`. Properties `value`, `editing`,
        * `activationMode`, `submitMode`, `selectOnFocus`, `autoResize`, `placeholder`; events
-       * `editchange`, `valuecommit`, `valuerevert`; and state attributes `data-editing`,
+       * `editingchange`, `valuecommitted`, `valuerevert`; and state attributes `data-editing`,
        * `data-disabled`, `data-readonly`, `data-invalid`, `data-empty`.
        */
       "lu-editable": JSX.HTMLProps<EditableElement> & {
@@ -63,25 +71,23 @@ type ElementProps = {
 /**
  * `Editable.Root` renders `<lu-editable>` around the editable parts. `bind:value={signal}` stands
  * in for `value` and `onValueChange`; `bind:editing={signal}` stands in for `editing` and
- * `onEditChange`.
+ * `onEditingChange`.
  */
-export interface EditableRootProps extends Omit<ElementProps, "children" | "id" | "lang"> {
+export interface EditableRootProps extends Without<ElementProps, "children" | "id" | "lang"> {
   /** Sets the text value when it changes. Pair with `onValueChange` (or use `bind:value`). */
   value?: string;
   /** Initial text value when `value` is left out; a form reset returns to it. */
   defaultValue?: string;
   /** Called with the new value on every edit, revert, or form reset. */
   onValueChange?: (value: string) => void;
-  /** Controls whether the field is in edit mode. Pair with `onEditChange` (or use `bind:editing`). */
+  /** Controls whether the field is in edit mode. Pair with `onEditingChange` (or use `bind:editing`). */
   editing?: boolean;
   /** Whether the field starts in edit mode when `editing` is left out. Default `false`. */
   defaultEditing?: boolean;
-  /** Called whenever edit mode is entered or exited (`editchange` DOM event). */
-  onEditChange?: (editing: boolean) => void;
-  /** Alias for `onEditChange` used by `bind:editing={signal}`. */
+  /** Called whenever edit mode is entered or exited (`editingchange` DOM event). */
   onEditingChange?: (editing: boolean) => void;
-  /** Called with the committed value when editing is submitted (`valuecommit` DOM event). */
-  onValueCommit?: (value: string) => void;
+  /** Called with the committed value when editing is submitted (`valuecommitted` DOM event). */
+  onValueCommitted?: (value: string) => void;
   /** Called with the restored value when editing is cancelled (`valuerevert` DOM event). */
   onValueRevert?: (value: string) => void;
   /**
@@ -95,7 +101,7 @@ export interface EditableRootProps extends Omit<ElementProps, "children" | "id" 
   selectOnFocus?: boolean;
   /** Grows and shrinks `Input`/`Textarea` to fit content (`field-sizing: content` with fallback). */
   autoResize?: boolean;
-  /** Placeholder text shown in `Preview` (with `data-placeholder-shown`) and on the input when empty. */
+  /** Placeholder text shown in `Preview` (with `data-placeholder`) and on the input when empty. */
   placeholder?: string;
   /** Maximum number of characters allowed in `Editable.Input` or `Editable.Textarea`. */
   maxLength?: number;
@@ -111,7 +117,10 @@ export interface EditableRootProps extends Omit<ElementProps, "children" | "id" 
   form?: string;
   /** The input/textarea `id`, for `<label for>` and `Editable.Label`. Default: generated, or the Field's. */
   id?: string;
-  /** BCP 47 language tag used for default localized Edit, Save, and Cancel button labels. */
+  /**
+   * BCP 47 language tag used for default localized Edit, Save, and Cancel button labels.
+   * Defaults to the page's language.
+   */
   lang?: string;
   /** The `Editable` parts (`Label`, `Area`, `Preview`, `Input` or `Textarea`, `Control`, triggers). */
   children?: JSX.Element;
@@ -125,7 +134,8 @@ export type EditableAreaProps = JSX.IntrinsicElements["div"];
 
 /**
  * A `<span data-preview>` displaying the resting value or `placeholder` (with
- * `data-placeholder-shown`). Focusable with `tabindex="0"` when activatable.
+ * `data-placeholder`). Without an `EditTrigger`, an activatable preview becomes a
+ * `role="button"` tab stop named by the label and the value; with one, it leaves the tab order.
  */
 export type EditablePreviewProps = JSX.IntrinsicElements["span"];
 
@@ -152,7 +162,8 @@ export type EditableTextareaProps = Omit<
 export type EditableControlProps = JSX.IntrinsicElements["div"];
 
 /**
- * A `<button type="button">` that enters edit mode. Leave empty to paint the default theme's
+ * A `<button type="button">` that enters edit mode, and the field's keyboard entry point at rest:
+ * its name is "Edit" plus the field's label. Leave empty to paint the default theme's
  * `--lu-icon-pencil` mask with a localized `"Edit"` `aria-label`.
  */
 export type EditableEditTriggerProps = JSX.IntrinsicElements["button"];
@@ -206,9 +217,8 @@ function Root({
   onValueChange,
   editing,
   defaultEditing,
-  onEditChange,
   onEditingChange,
-  onValueCommit,
+  onValueCommitted,
   onValueRevert,
   activationMode,
   submitMode,
@@ -274,7 +284,11 @@ function Root({
 
   const context: EditableContextValue = {
     rootId: generated,
-    inputId: untrack(() => id ?? (field ? controlId(field) : `${generated}-input`)),
+    inputId: useInputId(
+      field,
+      untrack(() => id),
+      generated,
+    ),
     initialValue,
     controlledValue: () => value,
     value: () => value ?? currentValue(),
@@ -293,7 +307,7 @@ function Root({
     required: () => required,
     name: () => name ?? field?.name(),
     form: () => form,
-    lang: () => lang,
+    lang: () => labelLanguage(lang),
     invalid: () => field?.invalid() === true,
     describedBy: (own) => describedBy(field, own),
     registerInput: (element) => {
@@ -322,20 +336,19 @@ function Root({
         data-readonly={context.readOnly() ? "" : undefined}
         data-invalid={context.invalid() ? "" : undefined}
         data-empty={context.value().length === 0 ? "" : undefined}
-        on:editchange={batched((event: Event) => {
-          const detail = (event as CustomEvent<EditableEditChangeDetail>).detail;
+        on:editingchange={chained(rest["on:editingchange"], (event: Event) => {
+          const detail = (event as CustomEvent<EditableEditingChangeDetail>).detail;
           if (!detail) return;
           if (detail.editing === untrack(currentEditing)) return;
           currentEditing.set(detail.editing);
-          onEditChange?.(detail.editing);
           onEditingChange?.(detail.editing);
         })}
-        on:valuecommit={batched((event: Event) => {
+        on:valuecommitted={chained(rest["on:valuecommitted"], (event: Event) => {
           const detail = (event as CustomEvent<EditableValueEventDetail>).detail;
           if (!detail) return;
-          onValueCommit?.(detail.value);
+          onValueCommitted?.(detail.value);
         })}
-        on:valuerevert={batched((event: Event) => {
+        on:valuerevert={chained(rest["on:valuerevert"], (event: Event) => {
           const detail = (event as CustomEvent<EditableValueEventDetail>).detail;
           if (!detail) return;
           if (detail.value !== untrack(currentValue)) {
@@ -346,6 +359,10 @@ function Root({
         })}
       >
         {children}
+        {/* Describes a `role="button"` Preview as editable (TASK-660); the script localizes it. */}
+        <span hidden data-hint="" id={`${generated}-hint`}>
+          {editableLabels(context.lang()).edit}
+        </span>
       </lu-editable>
     </EditableContext>
   );
@@ -377,16 +394,16 @@ function Area({ children, ...rest }: EditableAreaProps) {
 function Preview({ children, ...rest }: EditablePreviewProps) {
   const editable = useEditable("Preview");
   const isEmpty = () => editable.value().length === 0;
-  const canFocus = () =>
-    !editable.disabled() && !editable.readOnly() && editable.activationMode() !== "none";
   const display = () => (isEmpty() ? (editable.placeholder() ?? "") : editable.value());
+  // The client script owns `tabindex`, `role`, `aria-labelledby` and `aria-describedby`: they
+  // depend on whether an EditTrigger is rendered (TASK-660). Without JavaScript it is hidden.
   return (
     <span
       {...rest}
+      id={rest.id ?? `${editable.rootId}-preview`}
       data-preview=""
-      data-placeholder-shown={isEmpty() ? "" : undefined}
+      data-placeholder={isEmpty() ? "" : undefined}
       data-custom-content={children !== undefined ? "" : undefined}
-      tabindex={rest.tabindex ?? (canFocus() ? 0 : undefined)}
     >
       {children !== undefined ? children : display()}
     </span>
@@ -394,6 +411,7 @@ function Preview({ children, ...rest }: EditablePreviewProps) {
 }
 
 function InputPart(props: EditableInputProps) {
+  const owner = useField();
   const editable = useEditable("Input");
   const currentValue = () => {
     const controlled = editable.controlledValue();
@@ -415,12 +433,13 @@ function InputPart(props: EditableInputProps) {
       disabled={props.disabled || editable.disabled() || undefined}
       placeholder={props.placeholder ?? editable.placeholder()}
       maxlength={props.maxlength ?? editable.maxLength()}
+      aria-labelledby={controlLabel(owner, editable.inputId, props)}
       aria-describedby={editable.describedBy(props["aria-describedby"])}
       aria-invalid={props["aria-invalid"] ?? (editable.invalid() || undefined)}
       data-input=""
       data-auto-resize={editable.autoResize() ? "" : undefined}
       value={currentValue()}
-      on:input={batched((event: Event) => {
+      on:input={chained(props["on:input"], (event: Event) => {
         editable.setValue((event.currentTarget as HTMLInputElement).value);
       })}
     />
@@ -428,6 +447,7 @@ function InputPart(props: EditableInputProps) {
 }
 
 function TextareaPart(props: EditableTextareaProps) {
+  const owner = useField();
   const editable = useEditable("Textarea");
   const textarea = ref<HTMLTextAreaElement>();
   // HTML strips one leading newline right after `<textarea>`: preserve a leading newline in SSR.
@@ -458,11 +478,12 @@ function TextareaPart(props: EditableTextareaProps) {
       disabled={props.disabled || editable.disabled() || undefined}
       placeholder={props.placeholder ?? editable.placeholder()}
       maxlength={props.maxlength ?? editable.maxLength()}
+      aria-labelledby={controlLabel(owner, editable.inputId, props)}
       aria-describedby={editable.describedBy(props["aria-describedby"])}
       aria-invalid={props["aria-invalid"] ?? (editable.invalid() || undefined)}
       data-input=""
       data-auto-resize={editable.autoResize() ? "" : undefined}
-      on:input={batched((event: Event) => {
+      on:input={chained(props["on:input"], (event: Event) => {
         editable.setValue((event.currentTarget as HTMLTextAreaElement).value);
       })}
     >
@@ -493,6 +514,7 @@ function EditTrigger({ children, ...rest }: EditableEditTriggerProps) {
     <button
       type="button"
       {...rest}
+      id={rest.id ?? `${editable.rootId}-edit`}
       data-action="edit"
       aria-label={rest["aria-label"] ?? label()}
       data-custom-label={custom() ? "" : undefined}
@@ -543,7 +565,7 @@ function CancelTrigger({ children, ...rest }: EditableCancelTriggerProps) {
 
 /**
  * An inline text editing primitive supporting single-line (`Editable.Input`) and multiline
- * (`Editable.Textarea`) editing. Displays a focusable preview at rest and swaps to the native
+ * (`Editable.Textarea`) editing. Displays a preview at rest and swaps to the native
  * control on click, double-click, focus, keyboard `Enter`/`Space`, or `Editable.EditTrigger`.
  * Without JavaScript, the native `<input>` or `<textarea>` renders directly so forms still edit
  * and submit.

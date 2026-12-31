@@ -110,15 +110,23 @@ ships, `packages/ui/docs`, in the order of `packages/ui/docs/llms.txt`. Nothing 
   the `llms.txt` Components section, running that page's first live demo, with a footer that
   links to the page. The README follows the grid. `src/content/ui-gallery.ts` builds the cells
   and fails the build when a component page has no live demo.
-- **Component pages.** A page of the Components section shows its first demo as a large preview,
-  then its usage beside its props, then the page as written. `ui-gallery.ts` reads the three
-  from the template every component page follows: usage is the import block before the first
-  section plus the Anatomy snippet, and the props are the first table of the API section. The
-  guides (Installation, Theming, Virtualizer) render as docs pages.
+- **Component pages.** A page of the Components section shows its first example large, then its
+  usage beside its props (when the body is wide enough), then the page as written. `ui-gallery.ts`
+  reads the three from the template every component page follows: usage is the import block
+  before the first section plus the Anatomy snippet, and the props are the first table of the API
+  section. The guides (Installation, Theming, Virtualizer) render as docs pages.
+- **On this page.** A component page's navigation (`src/islands/OnThisPage.stsx`, TASK-672) lists
+  its live examples, then its `##` sections, in page order. From 1280 px it is a rail beside the
+  article that stays in view and marks the example and the section being read; below, a closed
+  disclosure after the head. An example takes its name from the `###` heading it opens, else from
+  its component (`DeleteProject` reads "Delete project"), so name example components for what they
+  show.
 - **Live demos.** Every ` ```tsx check ` example (the ones the docs tests type-check) that
-  exports one component without props is also a live demo. It is shown above its code, except
-  the page's first one, which runs at the top instead: a component rendered twice would repeat its
-  ids. `scripts/ui-demos.ts` writes the examples to
+  exports one component without props is also a live demo. It has a Preview/Code switch
+  (`src/components/UiExample.stsx`): the preview first, the code one click or arrow key away, and
+  both, one after the other, without JavaScript. The page's first example runs at the top
+  instead, and its place in the page shows the code and points there: a component rendered twice
+  would repeat its ids. `scripts/ui-demos.ts` writes the examples to
   `src/ui-demos/` (generated, committed), with `UiDemo`, which renders them by id. An example
   is server-rendered, so it works without JavaScript as far as its component does. It is an
   island (`client:visible`) when it uses signals, `bind:`, `on:` or an event prop.

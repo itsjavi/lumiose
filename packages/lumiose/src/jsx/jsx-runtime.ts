@@ -260,6 +260,11 @@ interface NotSerializable<What extends string> {
   readonly "~lumiose": `LUM4002: ${What} cannot be an island prop (not serializable)`;
 }
 
+/** Name the union so TypeScript can print the component's props without expanding both branches. */
+type ComponentProps<P> =
+  | ((P | RequiredBindings<P>) & ComponentBindings<P> & JSX.NoIslandDirectives)
+  | (JSX.IslandProps<P> & JSX.IslandDirectives);
+
 // ---- JSX namespace -----------------------------------------------------------------------------------
 
 export declare namespace JSX {
@@ -293,8 +298,7 @@ export declare namespace JSX {
     ? P // an intrinsic element (TypeScript calls this for its contextual types too)
     : [P] extends [IslandProps<P>]
       ? P & IslandDirectives
-      : | ((P | RequiredBindings<P>) & ComponentBindings<P> & NoIslandDirectives)
-        | (IslandProps<P> & IslandDirectives);
+      : ComponentProps<P>;
 
   /** The island directives (decision-9, spec §7.2). Island props must be serializable. */
   export interface IslandDirectives {

@@ -1,41 +1,30 @@
 // Generated from packages/ui/docs/marquee.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
 import { Marquee } from "@lumiose/ui";
-import { signal } from "lumiose";
 
-const UPDATES = [
-  "EU-Central: 99.99% uptime",
-  "US-East: latency 14 ms",
-  "AP-Tokyo: deploy v2.8 live",
+const NEWS = [
+  { title: "Release 2.8", href: "#release" },
+  { title: "Status page", href: "#status" },
+  { title: "Roadmap", href: "#roadmap" },
 ];
 
-export function StatusTickerMarquee() {
-  const paused = signal(false);
+export function NewsMarquee() {
   return (
-    <div style={{ display: "grid", gap: "0.5rem", "inline-size": "min(20rem, 100%)" }}>
-      <Marquee.Root
-        side="top"
-        speed={30}
-        spacing="0.5rem"
-        autoFill
-        bind:paused={paused}
-        class="lu-marquee"
-        style={{ "block-size": "6.5rem" }}
-      >
+    <div style={{ "inline-size": "min(22rem, 100%)" }}>
+      <Marquee.Root speed={40} class="lu-marquee">
         <Marquee.Edge side="start" />
         <Marquee.Viewport>
           <Marquee.Content>
-            {UPDATES.map((line) => (
-              <Marquee.Item>{line}</Marquee.Item>
+            <Marquee.Item>News:</Marquee.Item>
+            {NEWS.map((item) => (
+              <Marquee.Item>
+                <a href={item.href}>{item.title}</a>
+              </Marquee.Item>
             ))}
           </Marquee.Content>
         </Marquee.Viewport>
         <Marquee.Edge side="end" />
-        <Marquee.Toggle />
       </Marquee.Root>
-      <p style={{ margin: 0, "font-size": "0.8125rem" }}>
-        State: {paused() ? "Paused" : "Running"}
-      </p>
     </div>
   );
 }

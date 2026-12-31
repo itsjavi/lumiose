@@ -4,9 +4,9 @@ title: 'Combobox: render the selected label and a hidden value on the server'
 status: To Do
 assignee: []
 created_date: '2026-12-30T23:37:15Z'
-updated_date: '2026-12-30T23:38:58Z'
+updated_date: '2026-12-31T13:16:55Z'
 field_updated_at:
-  content: '2026-12-30T23:38:58.658Z'
+  content: '2026-12-31T13:16:55.788Z'
 labels:
   - ui
   - forms
@@ -39,3 +39,9 @@ decision-103 reopens decision-62's limit: without JavaScript the input is empty 
 - [ ] #3 The element removes the hidden input when it upgrades, so the value is never sent twice
 - [ ] #4 combobox.md's Without JavaScript section matches
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Since TASK-665, Combobox's `getItemLabel` is named `itemToStringLabel` (Base UI's name); the server-rendered label uses it.
+<!-- SECTION:NOTES:END -->

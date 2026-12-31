@@ -7,8 +7,9 @@
 import { createContext, effect, ref, useContext, useId } from "lumiose";
 import { anchorName, placement, withStyle, type PlacementProps } from "../placement/placement.ts";
 import previewCardScript from "./preview-card.script.ts?client";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 /**
  * `PreviewCard.Root` renders no element: it holds the ids its parts share. `bind:open={signal}`
@@ -32,7 +33,7 @@ export type PreviewCardTriggerProps = JSX.IntrinsicElements["a"] & {
 };
 
 /** The card: a `<div popover="manual">` placed next to the link. */
-export type PreviewCardPopupProps = JSX.IntrinsicElements["div"] & PlacementProps;
+export type PreviewCardPopupProps = Without<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
 
 interface PreviewCardContextValue {
   id: string;
@@ -108,7 +109,9 @@ function Popup({
       id={card.popupId}
       popover="manual"
       data-preview-card-popup=""
-      on:toggle={batched((event: ToggleEvent) => card.onToggle(event.newState === "open"))}
+      on:toggle={chained(rest["on:toggle"], (event: ToggleEvent) =>
+        card.onToggle(event.newState === "open"),
+      )}
     >
       {children}
     </div>

@@ -8,12 +8,13 @@
 // `value` prop drives it when it changes; the input's `input` events and the element's
 // `valuecomplete` and `valueinvalid` report back.
 import { createContext, effect, ref, untrack, useContext, useId } from "lumiose";
-import { controlId, describedBy, useField } from "../field/context.ts";
+import { controlLabel, useInputId, describedBy, useField } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import type { OTPFieldElement, OTPFieldValueDetail } from "./otp-field.script.ts";
 import otpFieldScript from "./otp-field.script.ts?client";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -117,7 +118,7 @@ export type OTPFieldInputProps = Omit<
 >;
 
 /** A `<div aria-hidden="true">` that shows one character of the code, the next in order. */
-export type OTPFieldSlotProps = Omit<JSX.IntrinsicElements["div"], "children">;
+export type OTPFieldSlotProps = Without<JSX.IntrinsicElements["div"], "children">;
 
 /** A `<div aria-hidden="true">` between slots: a dash, a gap. */
 export type OTPFieldSeparatorProps = JSX.IntrinsicElements["div"] & {
@@ -210,7 +211,11 @@ function Root({
     );
   }
   const context: OTPFieldContextValue = {
-    inputId: untrack(() => id ?? (field ? controlId(field) : `${generated}-input`)),
+    inputId: useInputId(
+      field,
+      untrack(() => id),
+      generated,
+    ),
     length: () => length,
     initial: untrack(() => value ?? defaultValue ?? ""),
     validationType: type,
@@ -236,18 +241,20 @@ function Root({
         validation-type={type()}
         mask={mask}
         auto-submit={autoSubmit}
-        on:input={batched((event: Event) => {
+        on:input={chained(rest["on:input"], (event: Event) => {
           const input = element()?.input;
           // A composition reports once committed (the element fires `input` then, TASK-432).
           if (input && event.target === input && !(event as InputEvent).isComposing) {
             onValueChange?.(input.value);
           }
         })}
-        on:valuecomplete={batched((event: CustomEvent<OTPFieldValueDetail>) =>
-          onValueComplete?.(event.detail.value),
+        on:valuecomplete={chained(
+          rest["on:valuecomplete"],
+          (event: CustomEvent<OTPFieldValueDetail>) => onValueComplete?.(event.detail.value),
         )}
-        on:valueinvalid={batched((event: CustomEvent<OTPFieldValueDetail>) =>
-          onValueInvalid?.(event.detail.value),
+        on:valueinvalid={chained(
+          rest["on:valueinvalid"],
+          (event: CustomEvent<OTPFieldValueDetail>) => onValueInvalid?.(event.detail.value),
         )}
       >
         {children}
@@ -265,6 +272,7 @@ function Input(props: OTPFieldInputProps) {
       autocapitalize="off"
       aria-invalid={field?.invalid() ? "true" : undefined}
       {...props}
+      aria-labelledby={controlLabel(field, otp.inputId, props)}
       aria-describedby={describedBy(field, props["aria-describedby"])}
       // Masked, a password: assistive technology does not speak the code (TASK-440, M33).
       type={otp.mask() ? "password" : "text"}

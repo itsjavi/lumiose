@@ -62,13 +62,39 @@ test.describe("without JavaScript", () => {
     await expect(input).toHaveAttribute("type", "number");
     await expect(input).toHaveValue("45");
 
+    const bearing = page.getByRole("spinbutton", { name: "Bearing" });
+    await expect(bearing).toHaveAttribute("max", "352");
+    await expect(bearing).toHaveValue("0");
+    await expect(bearing).toHaveJSProperty("validationMessage", "");
     await input.fill("135");
     await page.getByRole("button", { name: "Apply" }).click();
     await expect(page).toHaveURL(/rotation=135/);
+    await expect(page).toHaveURL(/bearing=0/);
   });
 });
 
 test.describe("Angle Slider", () => {
+  test("an 11-degree dial upgrades and resets to the valid server value", async ({ page }) => {
+    await page.goto("/angle-slider");
+    const dial = page.getByTestId("bearing-dial");
+    const input = dial.locator("input");
+    const thumb = dial.getByRole("slider", { name: "Bearing" });
+    await expect(input).toHaveAttribute("value", "0");
+    await expect(input).toHaveValue("0");
+    await expect(thumb).toHaveAttribute("aria-valuenow", "0");
+    await expect(thumb).toHaveAttribute("aria-valuemax", "352");
+    await thumb.press("ArrowLeft");
+    await expect(input).toHaveValue("352");
+    await thumb.press("ArrowRight");
+    await expect(input).toHaveValue("0");
+    await thumb.press("End");
+    await expect(input).toHaveValue("352");
+    await expect(input).toHaveJSProperty("validationMessage", "");
+    await page.getByRole("button", { name: "Reset" }).click();
+    await expect(input).toHaveValue("0");
+    await expect(thumb).toHaveAttribute("aria-valuenow", "0");
+  });
+
   test("single-pointer clicks and drags across all quadrants update value, --lu-angle, markers, and output", async ({
     page,
   }) => {

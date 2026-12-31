@@ -1,6 +1,6 @@
 # Input Group
 
-> A single bordered frame around an [Input](input.md), a `<textarea>`, or inline [Button](button.md)s, with leading, trailing, or block-aligned addons (icons, text, keyboard hints, toolbars). Focus, invalid, and disabled states live on the outer frame with no nested borders. A 0.9 kB script transfers clicks on non-interactive addons to the text control without stealing clicks from buttons.
+> A single bordered frame around an [Input](input.md), a `<textarea>`, or inline [Button](button.md)s, with leading, trailing, or block-aligned addons (icons, text, keyboard hints, toolbars). Focus, invalid, and disabled states live on the outer frame with no nested borders. A 0.82 kB script transfers clicks on non-interactive addons to the text control without stealing clicks from buttons.
 
 ```ts
 import { InputGroup } from "@lumiose/ui"; // or "@lumiose/ui/input-group"
@@ -162,8 +162,8 @@ element.
 
 Layout, ordering, focus framing (`:has(:focus-visible)`), invalid styling
 (`:has([aria-invalid="true"])`), disabled styling, and native form submission all work without
-JavaScript. The client script adds only pointer click focus transfer on non-interactive addons
-and dynamic `data-invalid` / `data-disabled` synchronization when controls change after load.
+JavaScript. The client script registers `<lu-input-group>`. Each group handles clicks on non-interactive addons
+and updates `data-invalid` and `data-disabled` when its controls change.
 
 ## Browser support
 

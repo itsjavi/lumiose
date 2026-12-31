@@ -65,10 +65,14 @@ Every other prop passes through to `<lu-splitter>`: `id`, `class`, `style`, `dir
 | `disabled` | `boolean` | `false`   | Disables resizing on this handle and removes it from the tab order.      |
 | `children` | `Element` | grip mark | Optional custom handle content; omitted, the default theme draws a grip. |
 
-`ResizeTrigger` takes `<div>` props except `role`. Set `aria-label` (or `aria-labelledby`) to
-describe which panel it resizes; otherwise it defaults to `"Resize"`. Its `aria-orientation` is
-perpendicular to `Root`'s `orientation`: `"vertical"` for side-by-side panels and `"horizontal"`
-for stacked panels.
+`ResizeTrigger` takes `<div>` props except `role`. Its default name uses the preceding panel's
+`aria-labelledby` or `aria-label` (for example, “Resize Sidebar”). An unnamed panel gets its
+position instead (“Resize panel 1”). The action and fallback name use the page's language.
+Override it with `lang` on `Root` or the handle, or set `aria-label` or `aria-labelledby` on
+the handle to supply the whole name.
+
+The handle's `aria-orientation` is perpendicular to `Root`'s `orientation`. It is `"vertical"`
+for side-by-side panels and `"horizontal"` for stacked panels.
 
 ### Splitter.CollapseTrigger
 
@@ -79,7 +83,8 @@ for stacked panels.
 
 `CollapseTrigger` takes `<button>` props except `type`. It can be placed inside the target panel,
 inside another panel, inside `Splitter.Root`, or elsewhere on the page. When `children` and
-`aria-label`/`aria-labelledby` are omitted, it defaults `aria-label` to `"Toggle panel"`.
+`aria-label`/`aria-labelledby` are omitted, the label uses the page's language (`"Toggle panel"` in
+English). Set `lang` on `Root` or the button to override it.
 
 ### Events
 
@@ -139,7 +144,43 @@ selection on resize triggers, and sets `col-resize` / `row-resize` cursors.
 | Enter                              | Toggles collapse on the adjacent collapsible panel (preferring the preceding panel).  |
 | Space / Enter (on CollapseTrigger) | Toggles the targeted panel between collapsed and its last expanded size.              |
 
-Dragging is always paired with keyboard resizing (WCAG 2.5.7).
+### Resize without dragging
+
+To meet [WCAG 2.5.7](accessibility.md#known-gaps), give people a way to resize with taps
+or clicks. In an island, these buttons change the sidebar by one percentage point.
+`bind:sizes` keeps them in sync with dragging and the arrow keys.
+
+```tsx check
+import { Splitter } from "@lumiose/ui";
+import { signal } from "lumiose";
+
+export function ResizeSidebar() {
+  const sizes = signal([40, 60]);
+  const width = () => sizes()[0]!;
+  function resize(by: number) {
+    const next = Math.max(25, Math.min(60, width() + by));
+    sizes.set([next, 100 - next]);
+  }
+
+  return (
+    <>
+      <Splitter.Root bind:sizes={sizes} class="lu-splitter">
+        <Splitter.Panel role="group" aria-label="Sidebar" minSize={25} maxSize={60}>
+          Sidebar
+        </Splitter.Panel>
+        <Splitter.ResizeTrigger />
+        <Splitter.Panel>Main content</Splitter.Panel>
+      </Splitter.Root>
+      <button type="button" class="lu-button" disabled={width() <= 25} onClick={() => resize(-1)}>
+        Narrow sidebar
+      </button>
+      <button type="button" class="lu-button" disabled={width() >= 60} onClick={() => resize(1)}>
+        Widen sidebar
+      </button>
+    </>
+  );
+}
+```
 
 ## Without JavaScript
 

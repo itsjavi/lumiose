@@ -15,6 +15,25 @@ const tabindexes = (html: string) =>
   [...html.matchAll(/<(button|a|input)\b([^>]*)>/g)].map((m) => attrs(`<x${m[2]}>`, "x").tabindex);
 
 describe("Toolbar on the server", () => {
+  it("natively disables checkboxes and radios until the script can guard activation", async () => {
+    const html = await renderToString(() => (
+      <Toolbar.Root aria-label="Settings" disabled>
+        <Toolbar.Input type="checkbox" />
+        <Toolbar.Input type="radio" focusableWhenDisabled={false} />
+      </Toolbar.Root>
+    ));
+    const checkbox = attrs(html, "input");
+    expect(checkbox).toMatchObject({
+      disabled: "",
+      "aria-disabled": "true",
+      "data-lu-disabled": "",
+    });
+    expect(checkbox).not.toHaveProperty("readonly");
+    const radio = attrs(html, "input", (a) => a.type === "radio");
+    expect(radio).toHaveProperty("disabled");
+    expect(radio).not.toHaveProperty("data-lu-disabled");
+  });
+
   it("is a toolbar whose items are all tab stops before its script runs, toggles included", async () => {
     const html = await renderToString(() => (
       <Toolbar.Root aria-label="Formatting">

@@ -9,9 +9,8 @@ import { dateFieldLabels } from "../locale/labels.ts";
 const TAG = "lu-date-field";
 
 function resolveLabel(host: HTMLElement, input: HTMLInputElement | null): string {
-  const lang =
-    host.closest("[lang]")?.getAttribute("lang") ?? document.documentElement.lang ?? undefined;
-  const labels = dateFieldLabels(lang || undefined);
+  const lang = host.getAttribute("lang") ?? undefined;
+  const labels = dateFieldLabels(lang);
   const type = (
     input?.getAttribute("type") ??
     host.getAttribute("data-type") ??

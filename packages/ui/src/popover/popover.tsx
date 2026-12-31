@@ -27,8 +27,9 @@ import { anchorName, placement, withStyle, type PlacementProps } from "../placem
 import popoverScript from "./popover.script.ts?client";
 import popoverHoverScript from "./popover-hover.script.ts?client";
 import { OUTSIDE_TOOLBAR, ToolbarContext } from "../toolbar/context.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 /**
  * `Popover.Root` renders no element: it holds the ids its parts share. `bind:open={signal}`
@@ -71,7 +72,7 @@ export type PopoverTriggerProps = JSX.IntrinsicElements["button"] & {
   closeDelay?: number;
 };
 /** The popup: a `<div popover role="dialog">` (a modal `<dialog>`), placed next to the trigger. */
-export type PopoverPopupProps = JSX.IntrinsicElements["div"] & PlacementProps;
+export type PopoverPopupProps = Without<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
 /** The `<h2>` that names the popover. */
 export type PopoverTitleProps = JSX.IntrinsicElements["h2"];
 /** The `<p>` that describes the popover. */
@@ -237,7 +238,7 @@ function Popup({
       ref={attach}
       id={popover.popupId}
       closedby="any"
-      on:toggle={batched(toggle)}
+      on:toggle={chained((rest as JSX.IntrinsicElements["dialog"])["on:toggle"], toggle)}
     >
       {isServer ? content : inside()}
     </dialog>
@@ -256,7 +257,7 @@ function Popup({
       id={popover.popupId}
       popover="auto"
       data-trap-focus={popover.trapFocus ? "" : undefined}
-      on:toggle={batched(toggle)}
+      on:toggle={chained(rest["on:toggle"], toggle)}
     >
       {isServer ? content : inside()}
     </div>

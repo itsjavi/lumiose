@@ -152,9 +152,21 @@ new list primitives such as `Command` and `InlineAutocomplete`) share one visual
 
 ## 7. Component naming, demos, and the `/ui` gallery
 
+### Public names (decision-62, decision-95)
+
 - **Name components for how developers use them.** Name a multi-item control as a group when a
   single instance makes no sense on its own (`Radio Group`, not `Radio`). Keep
   `packages/cli/src/docs/ui.test.ts` aligned when one page documents multiple exports.
+- Use Base UI's names and conventions wherever it has an equivalent, including
+  `onValueCommitted`, `loopFocus`, and `closeOnClick`. Give each API one name without aliases.
+- Derive a custom element event from the callback by removing `on` and lowercasing the rest
+  (`onEditingChange` → `editingchange`). Keep native events such as `input` and `change` on
+  native-like form controls.
+- Expose state flags as boolean `data-*` attributes. For example, a step carries exactly one of
+  `data-complete`, `data-current`, and `data-incomplete`. Omit a flag when it is false.
+
+### Demos and gallery
+
 - **Label above or leading the demo.** In galleries and specimen views, place the component title
   and link above (or leading) its preview stage — never underneath in a shared-border grid where it
   reads as the heading of the next row.

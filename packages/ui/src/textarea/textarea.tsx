@@ -3,9 +3,9 @@
 // after a failed action, follows a native form reset, and supports `bind:value` and optional
 // `autoResize` (`field-sizing: content` with a minimal progressive fallback script).
 import { effect, isServer, ref, untrack } from "lumiose";
-import { fieldProps, useField, useFormValues } from "../field/context.ts";
+import { useFieldProps, useField, useFormValues } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import textareaScript from "./textarea.script.ts?client";
 
 const px = (value: string) => Number.parseFloat(value) || 0;
@@ -88,6 +88,7 @@ export function Textarea({
   ...rest
 }: TextareaProps) {
   const field = useField();
+  const fieldProps = useFieldProps(field, rest);
   // The value a failed submission sent back (a Form's `values`) replaces the default (TASK-430).
   const sent = useFormValues(
     untrack(() => rest.name ?? field?.name()),
@@ -127,13 +128,13 @@ export function Textarea({
   return (
     <textarea
       {...rest}
-      {...fieldProps(field, rest)}
+      {...fieldProps()}
       data-auto-resize={auto()}
       ref={(element: HTMLTextAreaElement) => {
         textarea(element);
         rest.ref?.(element);
       }}
-      on:input={batched((event: Event) =>
+      on:input={chained(rest["on:input"], (event: Event) =>
         onValueChange?.((event.currentTarget as HTMLTextAreaElement).value),
       )}
     >

@@ -16,6 +16,11 @@ export interface CodeBlockProps {
   highlight?: Highlighter;
   /** Shows the copy button. Default true. */
   copy?: boolean;
+  /**
+   * Draws the frame: the border and the title bar with the copy button. Default true. Without it the
+   * code sits in a box that the page frames, with its own copy button.
+   */
+  frame?: boolean;
   class?: JSX.ClassValue;
 }
 
@@ -23,7 +28,15 @@ export function CodeBlock(props: CodeBlockProps) {
   const lang = () => props.lang ?? "text";
   const html = () => (props.highlight ?? escapeHtml)(props.code.replace(/\n$/, ""), lang());
 
-  return (
+  const pre = () => (
+    <pre tabindex="0">
+      <code class={`language-${lang()}`} innerHTML={html()} />
+    </pre>
+  );
+
+  return props.frame === false ? (
+    <div class={["code", "bare", props.class]}>{pre()}</div>
+  ) : (
     <figure class={["code", props.class]}>
       <figcaption class="bar">
         <span class={{ title: true, lang: props.title === undefined }}>
@@ -31,9 +44,7 @@ export function CodeBlock(props: CodeBlockProps) {
         </span>
         {props.copy !== false && <CopyButton client:visible text={props.code} />}
       </figcaption>
-      <pre tabindex="0">
-        <code class={`language-${lang()}`} innerHTML={html()} />
-      </pre>
+      {pre()}
     </figure>
   );
 }
@@ -45,6 +56,10 @@ export function CodeBlock(props: CodeBlockProps) {
     border-radius: $radius.lg;
     background: $color.codeBg;
     overflow: hidden;
+  }
+  .code.bare {
+    margin: 0;
+    border: 0;
   }
   .bar {
     display: flex;

@@ -4,9 +4,11 @@
 // constant-speed compositor scrolling (`ResizeObserver`), `aria-hidden="true"` + `inert` clones,
 // `autoFill`, off-screen pausing (`IntersectionObserver`), hover/focus-within interaction pause,
 // finite `loopCount` completion, `prefers-reduced-motion: reduce` fallback, and WCAG 2.2.2
-// Pause/Play toggle control.
+// Pause/Play toggle control. TASK-662 (decision-99): `pauseOnClick` pauses on a click or tap, and
+// without `Marquee.Toggle` Root renders a Pause/Play button that shows only while it has focus.
+import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, ref, signal, untrack, useContext } from "lumiose";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { marqueeLabels } from "../locale/labels.ts";
 import { notInside } from "../not-inside.ts";
 import { withStyle } from "../placement/placement.ts";
@@ -26,13 +28,15 @@ export type {
   MarqueePausedChangeDetail,
   MarqueeSide,
 } from "./marquee.script.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
     interface IntrinsicElements {
       /**
        * Marquee's element, rendered by `Marquee.Root`. Properties `side`, `speed`, `spacing`,
-       * `autoFill`, `reverse`, `paused`, `pauseOnInteraction`, `loopCount`; events `pausedchange`,
+       * `autoFill`, `reverse`, `paused`, `pauseOnInteraction`, `pauseOnClick`, `loopCount`; events
+       * `pausedchange`,
        * `loopcomplete`; CSS custom properties `--lu-marquee-spacing`, `--lu-marquee-duration`,
        * `--lu-marquee-loops`; and state attributes `data-orientation`, `data-side`, `data-reverse`,
        * `data-paused`, `data-user-paused`, `data-reduced-motion`, `data-complete`.
@@ -45,6 +49,7 @@ declare module "lumiose/jsx-runtime" {
         reverse?: string;
         paused?: boolean;
         "pause-on-interaction"?: string;
+        "pause-on-click"?: string;
         "loop-count"?: string;
       };
     }
@@ -65,7 +70,7 @@ type ElementProps = {
  * `Marquee.Root` renders `<lu-marquee>` around `Viewport`, `Content`, `Item`, optional `Edge`
  * masks, and `Toggle`. `bind:paused={signal}` stands in for `paused` and `onPausedChange`.
  */
-export interface MarqueeRootProps extends Omit<ElementProps, "children" | "lang"> {
+export interface MarqueeRootProps extends Without<ElementProps, "children" | "lang"> {
   /**
    * Direction the marquee scrolls toward: `"start"` (default, inline-start in LTR/RTL),
    * `"end"` (inline-end), `"top"`, or `"bottom"`. Vertical sides set `data-orientation="vertical"`.
@@ -87,11 +92,20 @@ export interface MarqueeRootProps extends Omit<ElementProps, "children" | "lang"
   onPausedChange?: (paused: boolean) => void;
   /** Pauses while hovered or focused inside the viewport. Default `true`. */
   pauseOnInteraction?: boolean;
+  /**
+   * A click or tap on the strip, outside links, buttons and other interactive content, pauses
+   * or resumes it until the next one. Without `Marquee.Toggle`, Root also renders a Pause/Play
+   * button that keyboard users reach first and that shows only while it has focus. Default `true`.
+   */
+  pauseOnClick?: boolean;
   /** Number of loop iterations before stopping (`0` = infinite). Default `0`. */
   loopCount?: number;
   /** Called when a finite `loopCount` finishes (`loopcomplete` DOM event). */
   onLoopComplete?: () => void;
-  /** BCP 47 language tag used for default localized Pause/Play toggle labels. */
+  /**
+   * BCP 47 language tag used for default localized Pause/Play toggle labels.
+   * Defaults to the page's language.
+   */
   lang?: string;
   /** The `Marquee` parts (`Viewport`, `Content`, `Item`, `Edge`, `Toggle`). */
   children?: JSX.Element;
@@ -116,7 +130,7 @@ export type MarqueeItemProps = JSX.IntrinsicElements["div"];
  * A decorative edge fade mask (`<div data-edge="" data-side={side} aria-hidden="true">`) aligned
  * to the viewport's logical start or end edge.
  */
-export type MarqueeEdgeProps = Omit<JSX.IntrinsicElements["div"], "aria-hidden"> & {
+export type MarqueeEdgeProps = Without<JSX.IntrinsicElements["div"], "aria-hidden"> & {
   /** Which logical edge to mask: `"start"` or `"end"`. */
   side: MarqueeEdgeSide;
 };
@@ -162,6 +176,7 @@ function Root({
   defaultPaused,
   onPausedChange,
   pauseOnInteraction,
+  pauseOnClick,
   loopCount,
   onLoopComplete,
   lang,
@@ -190,7 +205,7 @@ function Root({
     side: resolvedSide,
     orientation: resolvedOrientation,
     paused: isPaused,
-    lang: () => lang,
+    lang: () => labelLanguage(lang),
   };
 
   const loops = () =>
@@ -223,23 +238,34 @@ function Root({
         reverse={reverse ? "" : undefined}
         paused={isPaused() || undefined}
         pause-on-interaction={pauseOnInteraction === false ? "false" : undefined}
+        pause-on-click={pauseOnClick === false ? "false" : undefined}
         loop-count={loops()}
         data-orientation={resolvedOrientation()}
         data-side={resolvedSide()}
         data-reverse={reverse ? "" : undefined}
         data-paused={isPaused() ? "" : undefined}
         data-user-paused={isPaused() ? "" : undefined}
-        on:pausedchange={batched((event: Event) => {
+        on:pausedchange={chained(rest["on:pausedchange"], (event: Event) => {
           const detail = (event as CustomEvent<MarqueePausedChangeDetail>).detail;
           if (!detail) return;
           if (detail.paused === untrack(currentPaused)) return;
           currentPaused.set(detail.paused);
           onPausedChange?.(detail.paused);
         })}
-        on:loopcomplete={batched(() => {
+        on:loopcomplete={chained(rest["on:loopcomplete"], () => {
           onLoopComplete?.();
         })}
       >
+        {pauseOnClick === false ? null : (
+          // First in the tab order, clipped until focused; an author's Toggle hides it (CSS).
+          <button
+            type="button"
+            data-focus-toggle=""
+            aria-label={
+              isPaused() ? marqueeLabels(context.lang()).play : marqueeLabels(context.lang()).pause
+            }
+          />
+        )}
         {children}
       </lu-marquee>
     </MarqueeContext>

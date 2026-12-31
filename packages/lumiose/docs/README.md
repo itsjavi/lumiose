@@ -83,7 +83,7 @@ mistakes** and **Related**.
 
 ## UI
 
-- [UI components](https://lumiose.dev/ui/llms.txt): `@lumiose/ui`, accessible and unstyled primitives on native elements, server-rendered without hydration, with the optional default theme. Its docs ship in its own package and match its own version: `node_modules/@lumiose/ui/docs/llms.txt` indexes them, and in a project that depends on it `lumiose docs ui` and `lumiose docs dialog` print them and the MCP server's `ui_components` tool lists the components.
+- [UI components](https://lumiose.dev/ui/llms.txt): `@lumiose/ui`, accessible and unstyled primitives on native elements, server-rendered without hydration, with the optional default theme. Its docs ship in its own package and match its own version: `node_modules/@lumiose/ui/docs/llms.txt` indexes them, and in a project that depends on it `lumiose docs ui` and `lumiose docs dialog` print them. With the MCP server, call `ui_components()` for the index, then `ui_components({ name: "Dialog" })` for one component.
 
 ## Deploy
 

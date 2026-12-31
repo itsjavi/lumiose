@@ -42,7 +42,7 @@ Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Roo
 | `min`      | `string`                                                    |          | Earliest allowed value in the input type's native ISO format.            |
 | `max`      | `string`                                                    |          | Latest allowed value in the input type's native ISO format.              |
 | `step`     | `number \| string`                                          |          | Native step interval (seconds, days, or `"any"`).                        |
-| `lang`     | `string`                                                    |          | BCP 47 language tag for default localized picker trigger labels.         |
+| `lang`     | `string`                                                    | page     | BCP 47 tag. Picker button labels use the page's language by default.     |
 
 ### DateField.Input
 

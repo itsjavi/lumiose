@@ -8,8 +8,9 @@
 import { createContext, effect, ref, useContext, useId } from "lumiose";
 import { anchorName, placement, withStyle, type PlacementProps } from "../placement/placement.ts";
 import tooltipScript from "./tooltip.script.ts?client";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 /**
  * `Tooltip.Root` renders no element: it holds the ids its parts share. `bind:open={signal}`
@@ -50,7 +51,7 @@ export type TooltipTriggerProps = JSX.IntrinsicElements["button"] & {
  * The tip: a `<span popover role="tooltip">`, placed next to the trigger. A `<span>`, so it may sit
  * next to a trigger inside a paragraph.
  */
-export type TooltipPopupProps = JSX.IntrinsicElements["span"] & PlacementProps;
+export type TooltipPopupProps = Without<JSX.IntrinsicElements["span"], "id"> & PlacementProps;
 
 interface TooltipContextValue {
   id: string;
@@ -135,7 +136,7 @@ function Popup({
       }}
       id={tooltip.popupId}
       popover="hint"
-      on:toggle={batched((event: ToggleEvent) =>
+      on:toggle={chained(rest["on:toggle"], (event: ToggleEvent) =>
         tooltip.props.onOpenChange?.(event.newState === "open"),
       )}
     >

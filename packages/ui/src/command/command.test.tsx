@@ -34,6 +34,7 @@ describe("Command (SSR)", () => {
     expect(html).toContain('role="combobox"');
     expect(html).toContain('aria-autocomplete="list"');
     expect(html).toContain('aria-expanded="true"');
+    expect(html).toContain('aria-haspopup="listbox"');
     expect(html).toContain('value="fi"');
     expect(html).toContain('role="listbox"');
     expect(html).toContain('role="group"');
@@ -44,12 +45,30 @@ describe("Command (SSR)", () => {
     expect(html).toContain('aria-hidden="true"');
     expect(html).toContain('role="option"');
     expect(html).toContain('href="/settings"');
-    expect(html).toContain('tabindex="-1"');
+    expect(html).not.toContain("tabindex");
     expect(html).toContain('data-value="/settings"');
     expect(html).toContain('aria-disabled="true"');
     expect(html).toContain('data-separator=""');
     expect(html).toMatch(/<div[^>]*id="[^"]*-empty"[^>]*role="status"[^>]*hidden/);
   });
+
+  it.each([true, false])(
+    "omits disabled destinations (root disabled: %s)",
+    async (rootDisabled) => {
+      const html = await renderToString(() => (
+        <Command.Root disabled={rootDisabled}>
+          <Command.List>
+            <Command.LinkItem href="#no" value="custom" disabled={!rootDisabled}>
+              Unavailable
+            </Command.LinkItem>
+          </Command.List>
+        </Command.Root>
+      ));
+      expect(html).not.toContain("href=");
+      expect(html).toContain('aria-disabled="true"');
+      expect(html).toContain('data-value="custom"');
+    },
+  );
 
   it("renders popover-triggered mode with progressive popovertarget and anchor wiring", async () => {
     const html = await renderToString(() => (
@@ -106,17 +125,25 @@ describe("Command (SSR)", () => {
     expect(labelled).not.toContain("aria-labelledby=");
   });
 
-  it("supports filter modes and loop=false", async () => {
+  it("supports filter modes and loopFocus=false", async () => {
     const html = await renderToString(() => (
-      <Command.Root filter="none" loop={false} disabled>
+      <Command.Root filter="none" loopFocus={false} disabled>
         <Command.Input aria-label="Search" />
         <Command.List>
-          <Command.Item value="one">One</Command.Item>
+          <Command.Item value="one" closeOnClick={false}>
+            One
+          </Command.Item>
+          <Command.LinkItem href="/two" closeOnClick={false}>
+            Two
+          </Command.LinkItem>
         </Command.List>
       </Command.Root>
     ));
     expect(html).toContain('filter="none"');
-    expect(html).toContain('loop="false"');
+    expect(html).toContain('data-loop-focus="false"');
+    expect(html).not.toContain(" loop=");
+    expect(html.match(/data-close-on-click="false"/g)).toHaveLength(2);
+    expect(html).not.toContain("data-close-on-select");
     expect(html).toContain("disabled");
   });
 
@@ -135,7 +162,9 @@ describe("Command (SSR)", () => {
     expect(commandHtml).toMatch(/role="?grid"?/);
     expect(commandHtml).toContain('aria-rowcount="3"');
     expect(commandHtml).toContain('aria-colcount="4"');
-    expect(commandHtml).toMatch(/role="?row"?/);
+    expect(commandHtml).toContain('aria-haspopup="grid"');
+    expect(commandHtml).toMatch(/<div[^>]*role="?row"?/);
+    expect(commandHtml).not.toMatch(/<li[^>]*role="?row"?/);
     expect(commandHtml).toMatch(/role="?gridcell"?/);
     expect(commandHtml).not.toMatch(/role="?listbox"?/);
 
@@ -143,6 +172,7 @@ describe("Command (SSR)", () => {
       <Combobox.Root filter="none">
         <Combobox.Label>Pick icon</Combobox.Label>
         <Combobox.Input />
+        <Combobox.Trigger aria-label="Toggle grid" />
         <Combobox.List>
           <VirtualGrid items={items} itemKey={(item) => item.id} columns={4} size={40} initial={8}>
             {(cell) => <Combobox.Item value={cell.item.id}>{cell.item.label}</Combobox.Item>}
@@ -151,6 +181,7 @@ describe("Command (SSR)", () => {
       </Combobox.Root>
     ));
     expect(comboboxHtml).toMatch(/role="?grid"?/);
+    expect(comboboxHtml.match(/aria-haspopup="grid"/g)).toHaveLength(2);
     expect(comboboxHtml).toContain('aria-rowcount="3"');
     expect(comboboxHtml).toContain('aria-colcount="4"');
     expect(comboboxHtml).not.toMatch(/role="?listbox"?/);

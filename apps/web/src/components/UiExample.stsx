@@ -1,0 +1,180 @@
+// A live example of a /ui page (TASK-672, decision-97): a Preview/Code switch over the example's
+// demo and its code, as other UI libraries' sites show them. The switch is @lumiose/ui's Tabs (the
+// APG tabs pattern: the server HTML holds the state, `<lu-tabs>`' small script adds the clicks and
+// the arrow keys, which select as they move), with the preview selected, so a page loads as before and nothing moves when the
+// script arrives. The copy button sits in the bar, for both views. Without scripting, the tabs step
+// aside and the code follows the preview.
+import { CodeBlock, CopyButton } from "@lumiose/site-kit";
+import { highlight } from "@lumiose/site-kit/highlight";
+import { bp, color, label, motion, space, text } from "@lumiose/site-kit/tokens";
+import { Tabs } from "@lumiose/ui";
+import "@lumiose/ui/tabs.css";
+import { UiPreview } from "./UiPreview.stsx";
+
+export interface UiExampleProps {
+  /** The demo's id (`dialog-1`). */
+  demo: string;
+  /** The example's name, for the switch's and the copy button's names ("Delete project"). */
+  name: string;
+  code: string;
+  lang: string;
+  /** A file name for the bar, instead of the language. */
+  title?: string;
+  /** The figure's id, the target of the page's links to it. */
+  id: string;
+  /** The page's first example, at its top: a larger stage. */
+  hero?: boolean;
+  /** A line below the example. */
+  caption?: JSX.Element;
+  /** The live demo. */
+  children?: JSX.Element;
+}
+
+export function UiExample(props: UiExampleProps) {
+  return (
+    <figure class={{ example: true, demo: !props.hero, hero: props.hero === true }} id={props.id}>
+      <Tabs.Root defaultValue="preview" class="switch">
+        <div class="bar">
+          <Tabs.List class="views" aria-label={`${props.name} example`} activateOnFocus>
+            <Tabs.Tab class="view" value="preview">
+              Preview
+            </Tabs.Tab>
+            <Tabs.Tab class="view" value="code">
+              Code
+            </Tabs.Tab>
+          </Tabs.List>
+          <span class={{ lang: true, file: props.title !== undefined }}>
+            {props.title ?? props.lang}
+          </span>
+          <CopyButton client:visible text={props.code} label={`Copy code: ${props.name}`} />
+        </div>
+        <Tabs.Panel class="panel stage" value="preview">
+          <UiPreview id={props.demo}>{props.children}</UiPreview>
+        </Tabs.Panel>
+        {/* The code's box is the tab stop (it scrolls sideways), not the panel. */}
+        <Tabs.Panel class="panel source" value="code" tabindex={-1}>
+          <CodeBlock code={props.code} lang={props.lang} highlight={highlight} frame={false} />
+        </Tabs.Panel>
+      </Tabs.Root>
+      {props.caption !== undefined && <figcaption class="note">{props.caption}</figcaption>}
+    </figure>
+  );
+}
+
+<style>
+  .example {
+    min-inline-size: 0;
+    margin-block: $space.lg;
+    border: 1px solid $color.border;
+  }
+  .example.hero {
+    margin-block: $space.lg 0;
+  }
+
+  /* The bar: the two views on the left, the language and the copy button on the right. */
+  .bar {
+    display: flex;
+    align-items: stretch;
+    gap: $space.sm;
+    min-block-size: 2.5rem;
+    padding-inline-end: $space.xxs;
+    border-block-end: 1px solid $color.border;
+    background: $color.codeBg;
+  }
+  .bar :deep(.views) {
+    display: flex;
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .bar :deep(.view) {
+    padding: 0 $space.md;
+    border: 0;
+    background: transparent;
+    color: $color.muted;
+    font-family: $label.font;
+    font-size: $label.size;
+    letter-spacing: $label.tracking;
+    text-transform: $label.transform;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color $motion.fast $motion.ease;
+  }
+  .bar :deep(.view:hover) {
+    color: $color.text;
+  }
+  .bar :deep(.view:focus-visible) {
+    outline-offset: -3px;
+  }
+  /* The selected view: the text colour and a line in it below, not colour alone. */
+  .bar :deep(.view[aria-selected="true"]) {
+    box-shadow: inset 0 -2px $color.text;
+    color: $color.text;
+  }
+  .lang {
+    align-self: center;
+    color: $color.muted;
+    font-family: $label.font;
+    font-size: $label.size;
+    letter-spacing: $label.tracking;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .lang.file {
+    text-transform: none;
+  }
+  /* A phone keeps the views and the copy button: the language goes. */
+  @media (width < $bp.sm) {
+    .lang {
+      display: none;
+    }
+  }
+  .bar :deep(.copy) {
+    align-self: center;
+  }
+
+  /* The views. The preview is a sheet of the theme's background; the hero's is dotted. */
+  .example :deep(.stage) {
+    display: grid;
+    place-items: center;
+    min-block-size: 9rem;
+    padding: $space.xl $space.lg;
+    background: var(--lu-background);
+  }
+  .example :deep(.stage:focus-visible),
+  .example :deep(.source pre:focus-visible) {
+    outline-offset: -2px;
+  }
+  .hero :deep(.stage) {
+    min-block-size: 18.75rem;
+    padding: $space.xxl $space.md $space.xl;
+    background-image: radial-gradient($color.border 1px, transparent 1px);
+    background-size: 1.25rem 1.25rem;
+  }
+  @media (width >= $bp.md) {
+    .hero :deep(.stage) {
+      padding-inline: $space.lg;
+    }
+  }
+  .example :deep(.source) {
+    background: $color.codeBg;
+  }
+  .note {
+    padding: $space.xs $space.md;
+    border-block-start: 1px solid $color.border;
+    color: $color.muted;
+    font-size: $text.sm;
+  }
+
+  /* Without scripting the tabs cannot switch and the copy button cannot copy: both views show, the
+     code below the preview. */
+  @media (scripting: none) {
+    .bar :deep(:is(.views, .copy)) {
+      visibility: hidden;
+    }
+    /* The site's base stylesheet hides `[hidden]` with `!important`. */
+    .example :deep(.source[hidden]) {
+      display: block !important;
+      border-block-start: 1px solid $color.border;
+    }
+  }
+</style>

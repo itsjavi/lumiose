@@ -1,7 +1,15 @@
 // The context a Field gives the control inside it (Input, Checkbox, Switch, Radio, Select): the
 // control takes the field's id, name, disabled state and ARIA references unless its own props set
 // them. The Form's context gives the fields its server errors and default validation mode.
-import { createContext, untrack, useContext, type Signal } from "lumiose";
+import {
+  createContext,
+  isServer,
+  onCleanup,
+  onMount,
+  untrack,
+  useContext,
+  type Signal,
+} from "lumiose";
 
 /** When a field shows its validation errors (Base UI's modes). */
 export type ValidationMode = "onSubmit" | "onBlur" | "onChange";
@@ -65,6 +73,10 @@ export interface FieldValidityState {
 export interface FieldContextValue {
   /** The `lu-field`'s id; the parts' ids derive from it. */
   id: string;
+  /** The control's live id getter. A group registers a getter returning no id. */
+  control: Signal<(() => string | undefined) | undefined>;
+  /** Server parts that can precede the control in the field's children. */
+  links?: Map<JSX.Element, () => JSX.Element>;
   name: () => string | undefined;
   disabled: () => boolean;
   /** Invalid from the server (the Form's errors) or the `invalid` prop. */
@@ -88,6 +100,38 @@ export const FieldContext = createContext<FieldContextValue>();
 
 /** The id of the field's control, which its Label points at. */
 export const controlId = (field: FieldContextValue) => `${field.id}-control`;
+
+/** Resolve the label and message target, including ids that change in an island. */
+export function targetId(field: FieldContextValue) {
+  const control = field.control();
+  return control ? control() : controlId(field);
+}
+
+/** Register once per component, outside the reactive attribute bindings. */
+export function useFieldControl(
+  field: FieldContextValue | undefined,
+  id: () => string | undefined,
+) {
+  if (!field) return;
+  if (isServer) field.control.set(id);
+  else {
+    onMount(() => field.control.set(id));
+    onCleanup(() => {
+      if (field.control.peek() === id) field.control.set(undefined);
+    });
+  }
+}
+
+/** Compound controls take the input id on Root and share it with their parts. */
+export function useInputId(
+  field: FieldContextValue | undefined,
+  own: string | undefined,
+  generated: string,
+) {
+  const id = own ?? (field ? controlId(field) : `${generated}-input`);
+  useFieldControl(field, () => id);
+  return id;
+}
 
 /** The field's error slot: the `Field.Error` without `match`, which shows the field's message. */
 export const errorId = (field: FieldContextValue) => `${field.id}-error`;
@@ -139,28 +183,48 @@ export const useField = () => useContext(FieldContext);
  * A control's wiring from its field, for the props the control was given: its own `id`, `name`,
  * `disabled` and `aria-invalid` win, while `aria-describedby` merges with the field's ids.
  */
-export function fieldProps(
+export function useFieldProps(
   field: FieldContextValue | undefined,
   own: {
     id?: string;
     name?: string;
     disabled?: boolean;
+    "aria-label"?: string | number | boolean;
+    "aria-labelledby"?: string | number | boolean;
     "aria-describedby"?: string | number | boolean;
     "aria-invalid"?: string | number | boolean;
   },
-): {
+): () => {
   id?: string;
   name?: string;
   disabled?: boolean;
+  "aria-labelledby"?: string | number | boolean;
   "aria-describedby"?: string | number | boolean;
   "aria-invalid"?: string | number | boolean;
 } {
-  if (!field) return {};
-  return {
-    id: own.id ?? controlId(field),
+  if (!field) return () => ({});
+  const id = () => own.id ?? controlId(field);
+  useFieldControl(field, id);
+  return () => ({
+    id: id(),
+    "aria-labelledby": controlLabel(field, id(), own),
     name: own.name ?? field.name(),
     disabled: own.disabled || field.disabled() || undefined,
     "aria-describedby": describedBy(field, own["aria-describedby"]),
     "aria-invalid": own["aria-invalid"] ?? (field.invalid() || undefined),
-  };
+  });
+}
+
+/** A label already serialized inside another element cannot change its server-side for. */
+export function controlLabel(
+  field: FieldContextValue | undefined,
+  id: string,
+  own: { [key: `aria-${string}`]: string | number | boolean | undefined },
+) {
+  return (
+    own["aria-labelledby"] ??
+    (isServer && field && !own["aria-label"] && id !== controlId(field)
+      ? labelledBy(field)
+      : undefined)
+  );
 }

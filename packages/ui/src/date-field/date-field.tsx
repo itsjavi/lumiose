@@ -5,9 +5,16 @@
 // (date-field.script.ts, decision-63) focuses the input and calls `input.showPicker()` inside a
 // `try/catch`, and keeps `data-type`, `data-disabled`, `data-readonly`, `data-invalid`, and
 // localized trigger labels synced dynamically.
+import { labelLanguage } from "../locale/language.ts";
 import { createContext, ref, untrack, useContext, useId } from "lumiose";
-import { batched } from "../batched.ts";
-import { controlId, describedBy, useField, useFormValues } from "../field/context.ts";
+import { chained } from "../batched.ts";
+import {
+  controlLabel,
+  useInputId,
+  describedBy,
+  useField,
+  useFormValues,
+} from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { dateFieldLabels } from "../locale/labels.ts";
 import { notInside } from "../not-inside.ts";
@@ -65,7 +72,10 @@ export interface DateFieldRootProps extends Omit<
   max?: string;
   /** Granularity interval for the native input (seconds for `time`/`datetime-local`, days for `date`, or `"any"`). */
   step?: number | string;
-  /** BCP 47 language tag used for the default localized picker trigger label. */
+  /**
+   * BCP 47 language tag used for the default localized picker trigger label.
+   * Defaults to the page's language.
+   */
   lang?: string;
   /** The `DateField.Input` and `DateField.Trigger` parts. */
   children?: JSX.Element;
@@ -150,7 +160,11 @@ function Root({
   const field = useField();
 
   const context: DateFieldContextValue = {
-    inputId: untrack(() => id ?? (field ? controlId(field) : `${generated}-input`)),
+    inputId: useInputId(
+      field,
+      untrack(() => id),
+      generated,
+    ),
     type: () => type ?? "date",
     name: () => name ?? field?.name(),
     form: () => form,
@@ -160,7 +174,7 @@ function Root({
     min: () => min,
     max: () => max,
     step: () => step,
-    lang: () => lang,
+    lang: () => labelLanguage(lang),
     invalid: () => field?.invalid() === true,
     describedBy: (own) => describedBy(field, own),
   };
@@ -183,6 +197,7 @@ function Root({
 }
 
 function Input({ value, defaultValue, onValueChange, ...rest }: DateFieldInputProps) {
+  const owner = useField();
   const field = useDateField("Input");
   const sent = useFormValues(
     untrack(() => field.name()),
@@ -207,10 +222,11 @@ function Input({ value, defaultValue, onValueChange, ...rest }: DateFieldInputPr
       max={field.max()}
       step={field.step()}
       disabled={rest.disabled || field.disabled() || undefined}
+      aria-labelledby={controlLabel(owner, field.inputId, rest)}
       aria-describedby={field.describedBy(rest["aria-describedby"])}
       aria-invalid={rest["aria-invalid"] ?? (field.invalid() || undefined)}
       value={value !== undefined ? value : untrack(() => sent?.[0] ?? defaultValue)}
-      on:input={batched((event: Event) =>
+      on:input={chained(rest["on:input"], (event: Event) =>
         onValueChange?.((event.currentTarget as HTMLInputElement).value),
       )}
     />

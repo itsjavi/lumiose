@@ -4,6 +4,7 @@
 // label click focusing thumb, disabled/readonly/invalid & `<fieldset disabled>` sync, and form
 // reset.
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { lastStep } from "./format.ts";
 import type { AngleSliderElement } from "./angle-slider.script.ts";
 
 beforeAll(async () => {
@@ -59,7 +60,7 @@ function mount({
           role="slider"
           tabindex="${disabled ? -1 : 0}"
           aria-valuemin="0"
-          aria-valuemax="${360 - step}"
+          aria-valuemax="${lastStep(step)}"
           aria-valuenow="${value}"
           aria-valuetext="${value}°"
           aria-labelledby="lbl"
@@ -82,7 +83,7 @@ function mount({
         id="inp"
         name="angle"
         min="0"
-        max="${360 - step}"
+        max="${lastStep(step)}"
         step="${step}"
         value="${value}"
         ${disabled ? "disabled" : ""}
@@ -270,6 +271,26 @@ describe("<lu-angle-slider> client script", () => {
     await new Promise((resolve) => queueMicrotask(() => resolve(undefined)));
     expect(fs.hasAttribute("data-disabled")).toBe(false);
     expect(fs.thumb!.tabIndex).toBe(0);
+  });
+
+  it.each([
+    [11, 352],
+    [7, 357],
+    [0.7, 359.8],
+  ])("wraps both ways and restores the last tick on reset with step %s", async (step, last) => {
+    const el = mount({ value: last, step, withForm: true });
+    const thumb = el.thumb!;
+    expect(thumb.getAttribute("aria-valuemax")).toBe(String(last));
+    key(thumb, "ArrowRight");
+    expect(el.value).toBe(0);
+    key(thumb, "ArrowLeft");
+    expect(el.value).toBe(last);
+    key(thumb, "Home");
+    el.input!.form!.reset();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(el.value).toBe(last);
+    expect(el.input!.value).toBe(String(last));
+    expect(thumb.getAttribute("aria-valuenow")).toBe(String(last));
   });
 
   it("restores angle, CSS variable, markers, and Value output on native form reset", async () => {

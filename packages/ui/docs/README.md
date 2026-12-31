@@ -9,10 +9,12 @@ table below lists them as they land.
 These pages ship in the package, in `node_modules/@lumiose/ui/docs`, so they match the installed
 version, and the Lumiose site renders them with a live demo of each example at
 [lumiose.dev/ui](https://lumiose.dev/ui/). Start with [Installation](installation.md)
-and [Theming](theming.md). For coding agents, `llms.txt` indexes them and `llms-full.txt` holds them all;
-`lumiose docs ui` and `lumiose docs dialog` print them; the MCP server's `ui_components` tool lists
-every component's parts, props, events and styling hooks; and `lumiose agents init` adds a UI
-section to `AGENTS.md` and the `lumiose-ui` skill. Every component page has the same sections:
+and [Theming](theming.md). For coding agents, `llms.txt` indexes them and `llms-full.txt` holds them all.
+Run `lumiose docs ui` for the index or `lumiose docs dialog` for one page. With the MCP server,
+call `ui_components()` for export names, summaries and topics, then
+`ui_components({ name: "Dialog" })` for its imports, parts, props, events and styling hooks.
+Run `lumiose agents init` to add a UI section to `AGENTS.md` and the `lumiose-ui` skill.
+Every component page has the same sections:
 Anatomy, API, Example, Styling, Keyboard and focus, Without JavaScript, Browser support and Related.
 
 ## Approach
@@ -29,27 +31,31 @@ Anatomy, API, Example, Styling, Keyboard and focus, Without JavaScript, Browser 
   small script closes the gap, such as Dialog's right-click and touch handling. The component
   still works without it; a page that renders the component loads it once, without the island
   runtime.
-- **Parts.** Each component is a set of parts named as in Base UI (`Dialog.Root`,
-  `Dialog.Trigger`, `Dialog.Popup`, …). Every part that renders an element takes that element's
-  props (`class`, `style`, `aria-*`, events) and passes them through. A part finds its `Root`
+- **Parts.** Each component is a set of parts named as in Base UI (`Dialog.Root`, `Dialog.Trigger`,
+  `Dialog.Popup`, …). Every part that renders an element takes that element's props (`class`,
+  `style`, `aria-*`, events) and passes them through. A native handler you pass for an event the
+  part listens to as well (`on:input`, `on:change`, `on:toggle`, …) runs first, then the part's own,
+  which calls the component's callback: both run once, in one batch. A delegated one (`onInput`)
+  runs later, when the event reaches the document, in a batch of its own. A part finds its `Root`
   through context, so a `Root` and its parts render on the same side of an island boundary, even
   where the JSX nests them. A part the page passes to an island as a slot (children or a JSX prop)
-  renders in the page, outside the `Root` the island renders, and the server throws "Combobox
-  parts must be inside <Combobox.Root>"; an island inside a `Root` the page renders does not see
-  that `Root` either. Pass the data as props and render the `Root` and its parts inside the
-  island ([Islands](https://lumiose.dev/docs/concepts/islands/)).
+  renders in the page, outside the `Root` the island renders, and the server throws "Combobox parts
+  must be inside <Combobox.Root>"; an island inside a `Root` the page renders does not see that
+  `Root` either. Pass the data as props and render the `Root` and its parts inside the island
+  ([Islands](https://lumiose.dev/docs/concepts/islands/)).
 - **Signals.** A component's state is a prop and a callback: `open` with `onOpenChange`, `checked`
   with `onCheckedChange`, `value` with `onValueChange`. Pass a signal's value and write it back in
   the callback to keep both in sync, or leave both out and the element keeps its own state. Custom
   elements report changes with lowercase DOM events, like native ones: `openchange`,
   `checkedchange` and `change`. The callbacks run inside `batch()`, as event handlers do: what
   they write renders together, and the DOM is current as soon as the event returns.
-- **Keyboard contracts.** Every component follows its WAI-ARIA Authoring Practices pattern, and
-  its end-to-end tests check the keyboard paths.
-- **WCAG 2.2 AA.** Every component meets it: the components own semantics, keyboard and
-  behaviour, and the default theme owns the visual criteria (contrast, non-text contrast, focus
-  visible, target size). Each component's end-to-end tests run axe with the WCAG A and AA rules,
-  closed and open, in light and dark, and check reflow at 320 CSS pixels and text spacing.
+- **Keyboard contracts.** Each component follows its WAI-ARIA Authoring Practices pattern, and
+  its end-to-end tests check the keys in its Keyboard and focus table.
+- **A WCAG 2.2 AA target.** The components own semantics, keyboard and behaviour, and the default
+  theme owns the visual criteria (contrast, non-text contrast, focus visible, target size). They
+  are tested with axe and the keyboard in Chromium, and in Playwright's Firefox and WebKit when the
+  UI changes; no screen-reader pass is recorded yet. [Accessibility](accessibility.md) has the
+  dated coverage matrix and the known gaps.
 
 This is the approach of [Timeless](https://timeless.build), ported to Lumiose.
 
@@ -131,9 +137,15 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 ## Ids
 
 The parts connect themselves by id (`for`, `aria-labelledby`, `aria-controls`, `popovertarget`,
-`commandfor`), which they generate. A server renders a page once, in order: a part can take an
-`id` of yours only where nothing before it in the page points at it, and the parts after it then
-point at yours.
+`commandfor`), which they generate by default. Some parts keep their generated id because
+an earlier part already points at it when the server renders the page.
+
+In a [Field](field.md), `Field.Label` and the message `Field.Error` point at the control's
+`id`. Set it on `Field.Control`, `Input`, `Textarea`, `Select.Root`, `Switch.Root` or
+`Checkbox.Root`, or leave it out for a generated id. Angle Slider, Color Field, Date Field,
+Clipboard, Editable, File Upload, Number Field, OTP Field and Password Field take the input's `id` on
+their `Root`. Inside a Field, Slider's first thumb and the inputs of Combobox and Autocomplete
+keep the id Field generates.
 
 - **Your `id` names it**: the triggers of Accordion, Collapsible, Menu (and submenus) and Navigation
   Menu; Tabs' tabs; Combobox's `Label` and `Item`s; the `Title` and `Description` of a Dialog,
@@ -141,12 +153,15 @@ point at yours.
   Toast's `Root`; the
   `Label` of a Slider, Progress or Meter; and the elements that nothing points at (a Slider's
   `Root`, a Tabs or Accordion `Root`, a Toolbar, a Tooltip's trigger).
-- **It keeps its generated id**, because a part before it points at it: the popups of Dialog,
-  Drawer, Popover, Tooltip, Preview Card and Menu; Navigation Menu's `Content`; the panels of Tabs,
-  Accordion and Collapsible; Combobox's `Input`, `List` and `Popup`; a Slider's thumbs and the
-  tracks of Progress and Meter (their `Label` points at them); a Field's control (`Field.Label`).
-  Combobox's and Field's `Root` keep theirs too: their scripts find the parts by it. A Number
-  Field or an OTP Field takes the input's `id` on its `Root`.
+- **These parts generate their own id and omit `id` from their props.**
+  - The `Popup` of Dialog, Drawer, Popover, Tooltip, Preview Card, Menu and Context Menu,
+    and Navigation Menu's `Content`.
+  - The `Panel` of Tabs, Accordion and Collapsible, Slider's `Thumb` and the `Track` of
+    Progress and Meter.
+  - Field's `Root`, `Label`, `Description` and `Error`.
+  - The `Root`, `Popup` and `Empty` of Combobox, Autocomplete, Inline Autocomplete and Command.
+    Combobox and Autocomplete also generate ids for `Input`, `List` and `GroupLabel`,
+    Inline Autocomplete for `GroupLabel`, Command for `List` and Combobox for `Chips`.
 
 To reach a popup or a panel from elsewhere (a `commandfor`, a `#hash` link), point at a part that
 takes your `id`, such as a tab, or read the generated id from the rendered page.
@@ -175,25 +190,52 @@ logical properties.
 
 ## Localisation
 
-Labels and messages come from your markup, with English defaults to override for another
-language (TASK-456):
+Built-in labels use the page's `<html lang>` on the server and in islands. Set `lang` on
+one component to override the page, or supply your own text to override the translation.
 
-| Default                                              | Where                                                     | Override                                      |
-| ---------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------- |
-| "Notifications (F6)"                                 | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`              |
-| "Remove"                                             | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips`             |
-| "Increase", "Decrease"                               | [Number Field](number-field.md)'s step buttons            | `aria-label` on each button                   |
-| "Loading"                                            | [Spinner](spinner.md), the default status label           | `label` (or `lang`) on `Spinner`              |
-| "Breadcrumb"                                         | [Breadcrumb](breadcrumb.md)`.Root`, the landmark's name   | `aria-label` on `Breadcrumb.Root`             |
-| "Pagination"                                         | [Pagination](pagination.md)`.Root`, the landmark's name   | `aria-label` on `Pagination.Root`             |
-| "Previous", "Next"                                   | [Pagination](pagination.md)`.Previous` and `.Next` labels | Children on `Pagination.Previous` / `.Next`   |
-| "Show password", "Hide password"                     | [Password Field](password-field.md)'s toggle button label | `showLabel`/`hideLabel` (or `lang`)           |
-| "Choose date", "Choose date and time", "Choose time" | [Date Field](date-field.md)'s picker trigger label        | `aria-label` (or `lang`)                      |
-| "Copy", "Copied", "Copy failed"                      | [Clipboard](clipboard.md)'s trigger and status labels     | `aria-label` / `Clipboard.Status` (or `lang`) |
-| "Choose color"                                       | [Color Field](color-field.md)'s fallback input label      | `Field.Label` / `aria-label` (or `lang`)      |
-| "Edit", "Save", "Cancel"                             | [Editable](editable.md)'s action button labels            | `aria-label` / children (or `lang`)           |
-| "Completed", "Previous", "Next"                      | [Steps](steps.md)' completed status and nav button labels | `aria-label` / children (or `lang`)           |
-| "Pause", "Play"                                      | [Marquee](marquee.md)`.Toggle`'s pause/play button labels | `pauseLabel` / `playLabel` (or `lang`)        |
+```tsx check
+import { Spinner } from "@lumiose/ui";
+
+export function Loading() {
+  return (
+    <>
+      <Spinner />
+      <Spinner lang="fr" />
+      <Spinner label="Buscando…" />
+    </>
+  );
+}
+```
+
+On a page with `<html lang="es">`, the three status labels are "Cargando", "Chargement"
+and "Buscando…". Lumiose sets the document language from the route locale when you configure
+`i18n`. Otherwise it uses the `lang` in `src/document.stsx`. The default document uses English.
+
+The first part of the language tag selects the translation, so `es-MX` uses `es`.
+The supported languages are `en`, `es`, `fr`, `de`, `it`, `pt`, `ja`, `ko`, `zh` and `ar`.
+Missing and unsupported languages fall back to English. For components with multiple parts,
+set `lang` on `Root`, or on `Toast.Viewport` for the notifications region.
+
+| English default                                      | Where                                                     | Override                                    |
+| ---------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
+| "Notifications (F6)"                                 | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`            |
+| "Remove"                                             | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips`           |
+| "Remove"                                             | [File Upload](file-upload.md) before each file name       | `removeLabel` on `FileUpload.Root`          |
+| "Jump to bottom"                                     | [Scroll Area](scroll-area.md)`.JumpToBottom`              | `aria-label` or children                    |
+| "Toggle panel"                                       | [Splitter](splitter.md)`.CollapseTrigger`                 | `aria-label`, `aria-labelledby` or children |
+| "Increase", "Decrease"                               | [Number Field](number-field.md)'s step buttons            | `aria-label` on each button                 |
+| "Loading"                                            | [Spinner](spinner.md), the default status label           | `label` on `Spinner`                        |
+| "Breadcrumb"                                         | [Breadcrumb](breadcrumb.md)`.Root`, the landmark's name   | `aria-label` on `Breadcrumb.Root`           |
+| "Pagination"                                         | [Pagination](pagination.md)`.Root`, the landmark's name   | `aria-label` on `Pagination.Root`           |
+| "Previous", "Next"                                   | [Pagination](pagination.md)`.Previous` and `.Next` labels | Children on `Pagination.Previous` / `.Next` |
+| "Show password", "Hide password"                     | [Password Field](password-field.md)'s toggle button label | `showLabel`/`hideLabel`                     |
+| "Choose date", "Choose date and time", "Choose time" | [Date Field](date-field.md)'s picker trigger label        | `aria-label`                                |
+| "Copy", "Copied", "Copy failed"                      | [Clipboard](clipboard.md)'s trigger and status labels     | `aria-label` / `Clipboard.Status`           |
+| "Choose color"                                       | [Color Field](color-field.md)'s fallback input label      | `Field.Label` / `aria-label`                |
+| "Edit", "Save", "Cancel"                             | [Editable](editable.md)'s action button labels            | `aria-label` / children                     |
+| "Completed", "Previous", "Next"                      | [Steps](steps.md)' completed status and nav button labels | `aria-label` / children                     |
+| "Resize Sidebar", "Resize panel 1"                   | [Splitter](splitter.md) resize handles                    | `aria-label` / `aria-labelledby`            |
+| "Pause", "Play"                                      | [Marquee](marquee.md)`.Toggle`'s pause/play button labels | `pauseLabel` / `playLabel`                  |
 
 Validation messages are the browser's, in its language; a Field's `validate` and a form action's
 errors are yours.

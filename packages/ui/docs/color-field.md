@@ -28,7 +28,8 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Root's `id`, or an
 `aria-label` / `aria-labelledby` on `Root` or `Trigger`. When none of those is provided, the input
-falls back to a localized `"Choose color"` label from `lang`.
+falls back to a localized `"Choose color"` label from `lang`. Inside a Field, the server uses
+`title` for that fallback so a later `Field.Label` can still name the input.
 
 ## API
 
@@ -49,7 +50,7 @@ falls back to a localized `"Choose color"` label from `lang`.
 | `presets`          | `readonly string[]`              |             | Renders a `<datalist id="${id}-presets">` linked via `list` (when no `list`). |
 | `alpha`            | `boolean`                        | `false`     | Forward-compatible WHATWG `<input type="color" alpha>` attribute.             |
 | `colorspace`       | `"limited-srgb" \| "display-p3"` |             | Forward-compatible WHATWG `<input type="color" colorspace="…">` attribute.    |
-| `lang`             | `string`                         |             | BCP 47 language tag for the fallback `"Choose color"` `aria-label`.           |
+| `lang`             | `string`                         | page        | BCP 47 tag. The "Choose color" label uses the page's language by default.     |
 
 ### ColorField.Trigger
 

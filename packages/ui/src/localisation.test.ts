@@ -7,25 +7,42 @@ import { describe, expect, it } from "vitest";
 const root = join(import.meta.dirname, "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 
-const DEFAULTS: [text: string, source: string][] = [
-  ["Notifications (F6)", "src/toast/toast.tsx"],
-  ["Remove", "src/combobox/combobox.script.ts"],
-  ["Increase", "src/number-field/number-field.tsx"],
-  ["Decrease", "src/number-field/number-field.tsx"],
-  ["Loading", "src/locale/labels.ts"],
-  ["Breadcrumb", "src/breadcrumb/breadcrumb.tsx"],
-  ["Pagination", "src/pagination/pagination.tsx"],
-  ["Previous", "src/pagination/pagination.tsx"],
-  ["Next", "src/pagination/pagination.tsx"],
-  ["Show password", "src/locale/labels.ts"],
-  ["Hide password", "src/locale/labels.ts"],
+const DEFAULTS = [
+  "Notifications (F6)",
+  "Remove",
+  "Increase",
+  "Decrease",
+  "Loading",
+  "Breadcrumb",
+  "Pagination",
+  "Previous",
+  "Next",
+  "Show password",
+  "Hide password",
+  "Choose date",
+  "Choose date and time",
+  "Choose time",
+  "Choose color",
+  "Copy",
+  "Copied",
+  "Copy failed",
+  "Edit",
+  "Save",
+  "Cancel",
+  "Completed",
+  "Pause",
+  "Play",
+  "Jump to bottom",
+  "Toggle panel",
 ];
 
 describe("English defaults", () => {
   const localisation = read("docs/README.md").split("## Localisation")[1]!.split("\n## ")[0]!;
 
-  it.each(DEFAULTS)("%s is a default of %s, listed in the docs", (text, source) => {
-    expect(read(source)).toContain(`"${text}"`);
+  const labels = read("src/locale/labels.ts");
+
+  it.each(DEFAULTS)("%s is in the label table and the docs", (text) => {
+    expect(labels).toContain(`"${text}"`);
     expect(localisation).toContain(`"${text}"`);
   });
 });

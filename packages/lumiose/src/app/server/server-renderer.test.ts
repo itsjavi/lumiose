@@ -1,6 +1,7 @@
 // End-to-end: the fetch handler with the default renderer (lumiose/server's renderToStream) and
 // hand-compiled server components (contract doc-2 §5), inside the default and custom documents.
 import { describe, expect, it, vi } from "vitest";
+import { readContext } from "../../core/owner.ts";
 import { createContext, useContext } from "../../core/server.ts";
 import { $await, $leave, createComponent, insert, island, ssr, text } from "../../server/index.ts";
 import { ErrorBoundary, Meta, Suspense, Title } from "../../server/components.ts";
@@ -125,6 +126,16 @@ function CustomDocument(props: Props) {
   });
 }
 
+const documentLang = () => readContext(Symbol.for("lumiose.documentLanguage"), "missing");
+async function LateLanguage() {
+  try {
+    (await $await(() => sleep(1), 0))();
+    return island("/src/Labels.tsx#Labels", documentLang, {}, "load");
+  } finally {
+    $leave();
+  }
+}
+
 async function ThemedPage() {
   try {
     (await $await(() => sleep(1), 0))();
@@ -202,6 +213,36 @@ describe("default server renderer", () => {
       '<!doctype html><html lang="es"><head><title>Themed</title><meta name="theme-color" content="#000">' +
         '<link rel="stylesheet" href="/a.css"></head><body class="dark"><h1>dark</h1></body></html>',
     );
+  });
+
+  it("reads a static document language in the layout and a streamed island", async () => {
+    const { fetch } = app(
+      {
+        "src/document.stsx": {
+          default: (props: Props) =>
+            ssr(
+              [
+                '<html data-note="a lang=de > b" lang=es-MX><head>',
+                "</head><body>",
+                "</body></html>",
+              ],
+              insert(props.head),
+              insert(props.body),
+            ),
+        },
+        "src/routes/layout.stsx": {
+          default: (props: Props) =>
+            ssr(["<main>", "", "</main>"], text(documentLang()), insert(props.children)),
+        },
+        "src/routes/page.stsx": {
+          default: () => suspense(() => createComponent(LateLanguage, {})),
+        },
+      },
+      { document: "src/document.stsx" },
+    );
+    const html = await (await fetch("/")).text();
+    expect(html).toContain("<main>es-MX");
+    expect(html).toContain("<!--l:0-->es-MX<!--/l:0-->");
   });
 
   it("streams inside the custom document's body", async () => {

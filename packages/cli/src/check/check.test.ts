@@ -282,6 +282,128 @@ describe.skipIf(!binding)("syncShadows", () => {
 });
 
 describe.skipIf(!binding)("lumiose check", () => {
+  it("reports UI parts in island slots unless a matching Root renders in the page", async () => {
+    const root = await project("valid");
+    await symlink(join(packageDir, "../ui"), join(root, "node_modules/@lumiose/ui"), "junction");
+    const file = "src/routes/page.stsx";
+    const text = `
+      import { Menu, Menu as Actions } from "@lumiose/ui";
+      import { Tabs as T } from "@lumiose/ui/tabs";
+      import * as UI from "@lumiose/ui";
+      import "@lumiose/ui/styles.css";
+      export function ActionsMenu(props: { children?: JSX.Element; icon?: JSX.Element; items?: string[] }) {
+        return <Menu.Root><Menu.Popup>{props.children}{props.icon}
+          {props.items?.map(item => <Menu.Item>{item}</Menu.Item>)}
+        </Menu.Popup></Menu.Root>;
+      }
+      export default function Page() {
+        return <main>
+          <style>main { color: red; }</style>
+          <ActionsMenu client:load>📁<Menu.Item>Open</Menu.Item></ActionsMenu>
+          <Menu.Root><ActionsMenu icon={<T.Tab value="one" />} client:idle /></Menu.Root>
+          <ActionsMenu client:visible><><UI.Menu.Item /></></ActionsMenu>
+          <ActionsMenu client:load items={["Open"]} />
+          <Menu.Root><ActionsMenu client:idle><Actions.Item /></ActionsMenu></Menu.Root>
+          <ActionsMenu client:load><Actions.Root><Menu.Item /></Actions.Root></ActionsMenu>
+          <ActionsMenu><Actions.Item /></ActionsMenu>
+        </main>;
+      }`;
+    await writeFile(join(root, file), text);
+    const { exitCode, report } = await checkJson(root);
+    expect(exitCode).toBe(1);
+    expect(report.diagnostics).toEqual([
+      expect.objectContaining({
+        ...errorAt(file, text, "LUM4012", "Menu.Item>Open", "Menu.Item"),
+        message:
+          "<Menu.Item> is passed into the island <ActionsMenu client:load>, so it renders in the page, outside the <Menu.Root> that the island renders.",
+        help: "pass the items to the island as data, and render <Menu.Root> and its parts inside the island.",
+        docs: "errors/LUM4012",
+      }),
+      expect.objectContaining({
+        ...errorAt(file, text, "LUM4012", "T.Tab", "T.Tab"),
+        message: expect.stringContaining(
+          "<T.Tab> is passed into the island <ActionsMenu client:idle>",
+        ),
+        help: expect.stringContaining("<T.Root>"),
+      }),
+      lumioseAt(file, "LUM4012", text, "UI.Menu.Item"),
+    ]);
+    expect(formatHuman(report)).toContain("docs: lumiose explain LUM4012");
+  });
+
+  it("warns once per page missing UI styles across layouts and static imports", async () => {
+    const root = await project("valid");
+    await symlink(join(packageDir, "../ui"), join(root, "node_modules/@lumiose/ui"), "junction");
+    async function add(file: string, text: string) {
+      const path = join(root, "src", file);
+      await mkdir(dirname(path), { recursive: true });
+      await writeFile(path, text);
+    }
+    await add(
+      "components/View.tsx",
+      `
+      import { Dialog as Modal } from "@lumiose/ui/dialog";
+      import * as UI from "@lumiose/ui";
+      export const View = () => <Modal.Root><UI.Tabs.Root /></Modal.Root>;
+    `,
+    );
+    await add("components/index.ts", 'export { View } from "./View.tsx";');
+    const page = 'import { View } from "../../components"; export default () => <View />;';
+    await add("routes/missing/page.stsx", page);
+    await add(
+      "routes/missing/layout.stsx",
+      `
+      import "@lumiose/ui/themes/default.css";
+      import "./theme.css";
+      export default (props: { children: JSX.Element }) => <main>{props.children}</main>;
+    `,
+    );
+    await add("routes/missing/theme.css", '/* @import "@lumiose/ui/styles.css"; */');
+    await add("routes/one/page.stsx", 'import "@lumiose/ui/dialog.css";' + page);
+    await add("routes/both/page.stsx", page);
+    await add(
+      "routes/both/layout.tsx",
+      `
+      import "./app.css";
+      export default (props: { children: JSX.Element }) => <main>{props.children}</main>;
+    `,
+    );
+    await add("routes/both/app.css", '@import "base.css";');
+    await add("routes/both/base.css", '@import url("@lumiose/ui/styles.css");');
+    await add(
+      "routes/plain/page.stsx",
+      `
+      import { Dialog } from "@lumiose/ui";
+      export const available = !!Dialog;
+      export default () => <p>Plain page</p>;
+    `,
+    );
+    const { exitCode, report } = await checkJson(root);
+    expect(exitCode).toBe(0);
+    expect(report.diagnostics).toMatchObject([
+      {
+        file: "src/routes/missing/page.stsx",
+        source: "lumiose",
+        code: "LUM3022",
+        severity: "warning",
+        message:
+          "this page renders @lumiose/ui components (Dialog, Tabs), but no @lumiose/ui structural CSS reaches it, so popups and panels won't be positioned or hidden.",
+        help: 'import "@lumiose/ui/styles.css" once in the root layout (src/routes/layout.stsx).',
+        docs: "errors/LUM3022",
+      },
+    ]);
+    expect(formatHuman(report)).toContain("docs: lumiose explain LUM3022");
+
+    await add(
+      "routes/layout.stsx",
+      `
+      import "@lumiose/ui/styles.css";
+      export default (props: { children: JSX.Element }) => <main>{props.children}</main>;
+    `,
+    );
+    expect((await checkJson(root)).report.diagnostics).toEqual([]);
+  });
+
   it("passes a valid project: exit 0, no diagnostics, typegen ran", async () => {
     const root = await project("valid");
     const { exitCode, report } = await checkJson(root);

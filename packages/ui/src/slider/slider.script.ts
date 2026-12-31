@@ -41,7 +41,11 @@ const number = (value: string | null, fallback: number) => {
   return Number.isFinite(parsed) ? parsed : fallback;
 };
 
+const clean = (n: number) => Number(n.toPrecision(15));
+
 export class SliderElement extends HTMLElement {
+  #constraints = new MutationObserver(() => this.#sync());
+
   /** The thumb a press on the track is dragging, until the press ends. */
   #dragging: HTMLInputElement | undefined;
   /** A thumb the pointer drags itself (the native drag), until the press ends. */
@@ -83,6 +87,17 @@ export class SliderElement extends HTMLElement {
     this.addEventListener("keydown", this.#onKeyDown);
     this.addEventListener("pointerdown", this.#onPress);
     document.addEventListener("reset", this.#onReset, true);
+    // An island can change the range or collision mode without moving a thumb.
+    this.#constraints.observe(this, {
+      subtree: true,
+      attributeFilter: [
+        "min",
+        "max",
+        "step",
+        "thumb-collision-behavior",
+        "min-steps-between-values",
+      ],
+    });
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", () => this.#sync(), { once: true });
     } else queueMicrotask(() => this.#sync());
@@ -94,45 +109,63 @@ export class SliderElement extends HTMLElement {
     this.removeEventListener("keydown", this.#onKeyDown);
     this.removeEventListener("pointerdown", this.#onPress);
     document.removeEventListener("reset", this.#onReset, true);
+    this.#constraints.disconnect();
   }
 
   #range(thumb: HTMLInputElement) {
     const min = number(thumb.min, 0);
     const max = number(thumb.max, 100);
-    const step = thumb.step === "any" ? 1 : number(thumb.step, 1);
-    return { min, max, step };
+    const step = number(thumb.step, 1);
+    return { min, max, step: step > 0 ? step : 1 };
+  }
+
+  // The range inputs span the whole track, even when only part of it is reachable.
+  // Pushing needs room for every subsequent thumb. Swap hands the drag to a different
+  // thumb, so each thumb's own keyboard limits are the same as for "none".
+  #bounds(thumbs: HTMLInputElement[], i: number, push: boolean) {
+    const { min, max, step } = this.#range(thumbs[i]!);
+    const gap = number(this.getAttribute("min-steps-between-values"), 0) * step;
+    const previous = thumbs[i - 1];
+    const next = thumbs[i + 1];
+    // The last tick can fall short of max. Discard noise such as 0.3 / 0.1 = 2.999… .
+    const last = min + Math.floor(clean((max - min) / step)) * step;
+    return {
+      low: clean(!push && previous ? previous.valueAsNumber + gap : min + i * gap),
+      high: clean(!push && next ? next.valueAsNumber - gap : last - (thumbs.length - 1 - i) * gap),
+      gap,
+    };
+  }
+
+  #push(): boolean {
+    const mode = this.getAttribute("thumb-collision-behavior");
+    return mode !== "none" && mode !== "swap";
   }
 
   /** Keeps two thumbs or more in order and apart, moving the others (push) or `moved` (none). */
   #constrain(moved: HTMLInputElement): void {
     const thumbs = this.thumbs;
     if (thumbs.length < 2) return;
-    const mode = this.getAttribute("thumb-collision-behavior");
-    if (mode === "swap" && (this.#pressed || this.#dragging)) return this.#swap(moved);
+    if (
+      this.getAttribute("thumb-collision-behavior") === "swap" &&
+      (this.#pressed || this.#dragging)
+    ) {
+      return this.#swap(moved);
+    }
     const i = thumbs.indexOf(moved);
-    const { step } = this.#range(moved);
-    const gap = number(this.getAttribute("min-steps-between-values"), 0) * step;
-    const push = mode !== "none" && mode !== "swap";
-    // Toward the end: each next thumb at least `gap` above the one before.
+    const push = this.#push();
+    const { low, high, gap } = this.#bounds(thumbs, i, push);
+    if (moved.valueAsNumber < low) moved.value = String(low);
+    else if (moved.valueAsNumber > high) moved.value = String(high);
+    if (!push) return;
     for (let j = i + 1; j < thumbs.length; j++) {
       const floor = thumbs[j - 1]!.valueAsNumber + gap;
       if (thumbs[j]!.valueAsNumber >= floor) break;
-      if (push) thumbs[j]!.value = String(floor);
-      if (!push || thumbs[j]!.valueAsNumber < floor) {
-        // It could not move (or must not): the moved thumb stops below it.
-        moved.value = String(thumbs[j]!.valueAsNumber - gap * (j - i));
-        break;
-      }
+      thumbs[j]!.value = String(floor);
     }
-    // Toward the start.
     for (let j = i - 1; j >= 0; j--) {
       const ceiling = thumbs[j + 1]!.valueAsNumber - gap;
       if (thumbs[j]!.valueAsNumber <= ceiling) break;
-      if (push) thumbs[j]!.value = String(ceiling);
-      if (!push || thumbs[j]!.valueAsNumber > ceiling) {
-        moved.value = String(thumbs[j]!.valueAsNumber + gap * (i - j));
-        break;
-      }
+      thumbs[j]!.value = String(ceiling);
     }
   }
 
@@ -177,6 +210,15 @@ export class SliderElement extends HTMLElement {
     const { min, max } = this.#range(thumbs[0]!);
     const at = (value: number) => (max > min ? ((value - min) / (max - min)) * 100 : 0);
     const values = thumbs.map((thumb) => thumb.valueAsNumber);
+    if (thumbs.length > 1) {
+      const push = this.#push();
+      thumbs.forEach((thumb, i) => {
+        const { low, high } = this.#bounds(thumbs, i, push);
+        // A pointer swap can leave less than the keyboard gap. Include the current value.
+        thumb.setAttribute("aria-valuemin", String(Math.min(low, values[i]!)));
+        thumb.setAttribute("aria-valuemax", String(Math.max(high, values[i]!)));
+      });
+    }
     const start = values.length > 1 ? at(values[0]!) : 0;
     const end = at(values.at(-1)!);
     this.style.setProperty("--lu-slider-start", `${start}%`);
@@ -245,18 +287,8 @@ export class SliderElement extends HTMLElement {
       // To the end of the range, or to the neighbouring thumb, never past or pushing it.
       const thumbs = this.thumbs;
       const i = thumbs.indexOf(thumb);
-      const { min, max, step } = this.#range(thumb);
-      const gap = number(this.getAttribute("min-steps-between-values"), 0) * step;
-      const previous = thumbs[i - 1];
-      const next = thumbs[i + 1];
-      const to =
-        event.key === "Home"
-          ? previous
-            ? previous.valueAsNumber + gap
-            : min
-          : next
-            ? next.valueAsNumber - gap
-            : max;
+      const { low, high } = this.#bounds(thumbs, i, false);
+      const to = event.key === "Home" ? low : high;
       event.preventDefault();
       this.#move(thumb, to, true);
       return;

@@ -111,7 +111,7 @@ export function Notifications() {
       <Popover.Popup class="lu-popover" align="start">
         <Popover.Title>Notifications</Popover.Title>
         <Popover.Description>You are all caught up.</Popover.Description>
-        <footer>
+        <footer role="none">
           <Popover.Close class="lu-button">Close</Popover.Close>
         </footer>
       </Popover.Popup>
@@ -168,7 +168,7 @@ export function HoverAndModal() {
           <label>
             Name <input class="lu-input" value="report.pdf" />
           </label>
-          <footer>
+          <footer role="none">
             <Popover.Close class="lu-button">Done</Popover.Close>
           </footer>
         </Popover.Popup>
@@ -181,7 +181,7 @@ export function HoverAndModal() {
 ## Styling
 
 **With the default theme**, put `lu-popover` on `Popup`: a surface with the title, the
-description and a `<footer>` styled, a 4px gap to the trigger, and a fade. Its colours come from the
+description and a `<footer role="none">` styled, a 4px gap to the trigger, and a fade. Its colours come from the
 theme's `--lu-` properties ([UI components](README.md#the-default-theme)).
 
 **With your own CSS**, style the popup through `class` and its state: `:popover-open` (`[open]`

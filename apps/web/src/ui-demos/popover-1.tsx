@@ -9,7 +9,7 @@ export function Notifications() {
       <Popover.Popup class="lu-popover" align="start">
         <Popover.Title>Notifications</Popover.Title>
         <Popover.Description>You are all caught up.</Popover.Description>
-        <footer>
+        <footer role="none">
           <Popover.Close class="lu-button">Close</Popover.Close>
         </footer>
       </Popover.Popup>

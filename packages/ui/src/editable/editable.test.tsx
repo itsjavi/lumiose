@@ -10,7 +10,7 @@ import { attrs } from "../test/html.ts";
 import { Editable } from "./editable.tsx";
 
 describe("Editable on the server", () => {
-  it("renders a wired label, focusable preview, native input, and localized icon triggers", async () => {
+  it("renders a wired label, a preview whose semantics the script sets, native input, and localized icon triggers", async () => {
     const html = await renderToString(() => (
       <Editable.Root
         defaultValue="Project roadmap"
@@ -50,11 +50,16 @@ describe("Editable on the server", () => {
       for: `${root.id}-input`,
       "data-label": "",
     });
-    expect(preview).toMatchObject({
-      "data-preview": "",
-      tabindex: "0",
+    // Hidden without JavaScript; the client script decides its tab stop and role (TASK-660).
+    expect(preview).toMatchObject({ "data-preview": "", id: `${root.id}-preview` });
+    expect(preview).not.toHaveProperty("tabindex");
+    expect(preview).not.toHaveProperty("role");
+    expect(preview).not.toHaveProperty("data-placeholder");
+    expect(attrs(html, "span", (a) => "data-hint" in a)).toMatchObject({
+      hidden: "",
+      id: `${root.id}-hint`,
     });
-    expect(preview).not.toHaveProperty("data-placeholder-shown");
+    expect(html).toMatch(/data-hint="" id="[^"]+">Edit<\/span>/);
     expect(html).toContain(">Project roadmap</span>");
     expect(input).toMatchObject({
       type: "text",
@@ -65,12 +70,12 @@ describe("Editable on the server", () => {
       maxlength: "80",
       "data-input": "",
     });
-    expect(editBtn).toMatchObject({ type: "button", "aria-label": "Edit" });
+    expect(editBtn).toMatchObject({ type: "button", id: `${root.id}-edit`, "aria-label": "Edit" });
     expect(submitBtn).toMatchObject({ type: "button", "aria-label": "Save" });
     expect(cancelBtn).toMatchObject({ type: "button", "aria-label": "Cancel" });
   });
 
-  it("renders placeholder with data-placeholder-shown when empty and supports Editable.Textarea + autoResize", async () => {
+  it("renders placeholder with data-placeholder when empty and supports Editable.Textarea + autoResize", async () => {
     const html = await renderToString(() => (
       <Editable.Root
         defaultValue=""
@@ -108,11 +113,10 @@ describe("Editable on the server", () => {
       "auto-resize": "",
       lang: "es",
     });
-    expect(preview).toMatchObject({
-      "data-placeholder-shown": "",
-      tabindex: "0",
-    });
+    expect(preview).toMatchObject({ "data-placeholder": "" });
+    expect(preview).not.toHaveProperty("data-placeholder-shown");
     expect(html).toContain(">Add notes</span>");
+    expect(html).toMatch(/data-hint="" id="[^"]+">Editar<\/span>/);
     expect(textarea).toMatchObject({
       "data-input": "",
       "data-auto-resize": "",
@@ -172,7 +176,7 @@ describe("Editable on the server", () => {
     expect(html).toContain(">Refilled heading</span>");
   });
 
-  it("removes preview tabindex and disables triggers when disabled, readOnly, or activationMode='none'", async () => {
+  it("renders no preview tabindex and disables triggers when disabled, readOnly, or activationMode='none'", async () => {
     const disabledHtml = await renderToString(() => (
       <Editable.Root defaultValue="Locked" disabled>
         <Editable.Area>

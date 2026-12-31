@@ -14,6 +14,7 @@ import {
   formatAngle,
   lastStep,
   markerState,
+  moveAngle,
   normalizeAngle,
   normalizeLargeStep,
   normalizeStep,
@@ -521,17 +522,17 @@ export class AngleSliderElement extends HTMLElement {
     switch (event.key) {
       case "ArrowRight":
       case "ArrowUp":
-        next = normalizeAngle(this.#value + (event.shiftKey ? largeStep : step), step);
+        next = moveAngle(this.#value, event.shiftKey ? largeStep : step, step);
         break;
       case "ArrowLeft":
       case "ArrowDown":
-        next = normalizeAngle(this.#value - (event.shiftKey ? largeStep : step), step);
+        next = moveAngle(this.#value, event.shiftKey ? -largeStep : -step, step);
         break;
       case "PageUp":
-        next = normalizeAngle(this.#value + largeStep, step);
+        next = moveAngle(this.#value, largeStep, step);
         break;
       case "PageDown":
-        next = normalizeAngle(this.#value - largeStep, step);
+        next = moveAngle(this.#value, -largeStep, step);
         break;
       case "Home":
         next = 0;

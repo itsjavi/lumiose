@@ -4,9 +4,9 @@ title: 'UI component pages: examples first, API last'
 status: To Do
 assignee: []
 created_date: '2026-12-30T23:36:41Z'
-updated_date: '2026-12-30T23:38:49Z'
+updated_date: '2026-12-31T13:00:43Z'
 field_updated_at:
-  content: '2026-12-30T23:38:49.177Z'
+  content: '2026-12-31T13:00:43.707Z'
 labels:
   - ui
   - docs
@@ -41,3 +41,9 @@ decision-97 amends decision-64's section order. Today the first runnable example
 - [ ] #4 The docs test checks the new order, and llms.txt summaries are one sentence
 - [ ] #5 apps/web/CONTRIBUTING.md describes the component-page order
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Also finishes TASK-673 AC #1: component pages and examples show the one `@lumiose/ui/styles.css` setup, with per-component CSS entries as a documented option (decision-96).
+<!-- SECTION:NOTES:END -->

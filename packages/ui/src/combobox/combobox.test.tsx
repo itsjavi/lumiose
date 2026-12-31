@@ -46,6 +46,7 @@ describe("Combobox on the server", () => {
       role: "combobox",
       autocomplete: "off",
       "aria-autocomplete": "list",
+      "aria-haspopup": "listbox",
       "aria-expanded": "false",
       "aria-controls": list.id,
       // The element has no role: the input carries `required` for assistive technology.

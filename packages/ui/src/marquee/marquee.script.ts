@@ -5,12 +5,56 @@
 // (excluding `Marquee.Toggle` so toggling Play/Pause responds immediately), finite `loopCount`
 // with `loopcomplete` event, localized `Marquee.Toggle` Pause/Play labels (without `aria-pressed`),
 // and full `prefers-reduced-motion: reduce` support (stops animation, removes clones, enables
-// native scrolling). Must not import `lumiose`: server-rendered pages load it without the runtime.
+// native scrolling). TASK-662 (decision-99): `pauseOnClick` toggles the pause on a click or tap
+// outside interactive content, the focus-revealed Pause button toggles it like `Marquee.Toggle`,
+// and keyboard focus on an element of a paused strip seeks the loop so the element is in view.
+// Must not import `lumiose`: server-rendered pages load it without the runtime.
 import { marqueeLabels } from "../locale/labels.ts";
 
 const TAG = "lu-marquee";
 const DEFAULT_SPEED = 50;
 const MAX_CLONES = 32;
+/** The author's `Marquee.Toggle` and the focus-revealed button Root renders without one. */
+const TOGGLES = "button[data-toggle], button[data-focus-toggle]";
+/** A pointer that moved this far between press and release was dragging or scrolling. */
+const DRAG_DISTANCE = 8;
+/** Content inside the strip whose clicks keep their own meaning (`pauseOnClick` skips them). */
+const INTERACTIVE = [
+  "a[href]",
+  "area[href]",
+  "button",
+  "input",
+  "select",
+  "textarea",
+  "label",
+  "summary",
+  "details",
+  "iframe",
+  "audio[controls]",
+  "video[controls]",
+  "[contenteditable]:not([contenteditable='false'])",
+  "[tabindex]",
+  "[draggable='true']",
+  ...[
+    "button",
+    "link",
+    "checkbox",
+    "radio",
+    "switch",
+    "tab",
+    "menuitem",
+    "menuitemcheckbox",
+    "menuitemradio",
+    "option",
+    "slider",
+    "spinbutton",
+    "textbox",
+    "combobox",
+    "searchbox",
+    "treeitem",
+    "gridcell",
+  ].map((role) => `[role='${role}']`),
+].join(", ");
 
 /** Direction the marquee scrolls toward (logical inline sides for RTL, or vertical sides). */
 export type MarqueeSide = "start" | "end" | "top" | "bottom";
@@ -50,9 +94,8 @@ function parseLoopCount(raw: string | null): number {
 }
 
 function resolveLabels(host: HTMLElement): { pause: string; play: string } {
-  const lang =
-    host.closest("[lang]")?.getAttribute("lang") ?? document.documentElement.lang ?? undefined;
-  return marqueeLabels(lang || undefined);
+  const lang = host.getAttribute("lang") ?? undefined;
+  return marqueeLabels(lang);
 }
 
 function hasAccessibleText(node: Node): boolean {
@@ -75,6 +118,15 @@ function hasAccessibleText(node: Node): boolean {
     if (hasAccessibleText(child)) return true;
   }
   return false;
+}
+
+function safeMatches(element: Element, selector: string): boolean {
+  try {
+    return element.matches(selector);
+  } catch {
+    // An engine without the selector: treat the focus as keyboard focus.
+    return true;
+  }
 }
 
 function createClone(primary: HTMLElement): HTMLElement {
@@ -107,13 +159,17 @@ export class MarqueeElement extends HTMLElement {
     "reverse",
     "paused",
     "pause-on-interaction",
+    "pause-on-click",
     "loop-count",
     "lang",
   ];
 
   #userPaused = false;
   #hoverPaused = false;
+  /** Set by a click that resumed the strip: hover can't pause it again until the pointer leaves. */
+  #hoverSuppressed = false;
   #focusPaused = false;
+  #pointerDown: { x: number; y: number } | null = null;
   #offscreen = false;
   #reducedMotion = false;
   #completed = false;
@@ -226,6 +282,16 @@ export class MarqueeElement extends HTMLElement {
     }
   }
 
+  /** Whether a click or tap on the strip toggles the pause. Default `true`. */
+  get pauseOnClick(): boolean {
+    return this.getAttribute("pause-on-click") !== "false";
+  }
+
+  set pauseOnClick(next: boolean) {
+    if (next) this.removeAttribute("pause-on-click");
+    else this.setAttribute("pause-on-click", "false");
+  }
+
   /** Number of loops before stopping (`0` = infinite). Default `0`. */
   get loopCount(): number {
     return parseLoopCount(this.getAttribute("loop-count"));
@@ -248,6 +314,7 @@ export class MarqueeElement extends HTMLElement {
 
   connectedCallback(): void {
     this.addEventListener("click", this.#onClick);
+    this.addEventListener("pointerdown", this.#onPointerDown);
     this.addEventListener("mouseenter", this.#onMouseEnter);
     this.addEventListener("mouseleave", this.#onMouseLeave);
     this.addEventListener("pointerover", this.#onPointerOver);
@@ -267,6 +334,7 @@ export class MarqueeElement extends HTMLElement {
 
   disconnectedCallback(): void {
     this.removeEventListener("click", this.#onClick);
+    this.removeEventListener("pointerdown", this.#onPointerDown);
     this.removeEventListener("mouseenter", this.#onMouseEnter);
     this.removeEventListener("mouseleave", this.#onMouseLeave);
     this.removeEventListener("pointerover", this.#onPointerOver);
@@ -283,7 +351,9 @@ export class MarqueeElement extends HTMLElement {
     this.#observedPrimary = null;
     this.#observedViewport = null;
     this.#hoverPaused = false;
+    this.#hoverSuppressed = false;
     this.#focusPaused = false;
+    this.#pointerDown = null;
     this.#offscreen = false;
     this.#settled = false;
   }
@@ -418,7 +488,7 @@ export class MarqueeElement extends HTMLElement {
   #syncToggleLabels(): void {
     const labels = resolveLabels(this);
     const paused = this.#userPaused;
-    for (const button of this.#own<HTMLButtonElement>("button[data-toggle]")) {
+    for (const button of this.#own<HTMLButtonElement>(TOGGLES)) {
       // Never set aria-pressed when the accessible name swaps between Pause and Play (WCAG 2.2.2).
       if (button.hasAttribute("aria-pressed")) button.removeAttribute("aria-pressed");
       if (button.hasAttribute("data-custom-label") || button.hasAttribute("aria-labelledby")) {
@@ -587,20 +657,73 @@ export class MarqueeElement extends HTMLElement {
 
   #isInsideToggle(target: EventTarget | null): boolean {
     if (!(target instanceof Element)) return false;
-    const toggle = target.closest("button[data-toggle]");
+    const toggle = target.closest(TOGGLES);
     return toggle !== null && toggle.closest(TAG) === this;
   }
 
-  #onClick = (event: MouseEvent): void => {
-    if (event.defaultPrevented || !(event.target instanceof Element)) return;
-    const button = event.target.closest<HTMLButtonElement>("button[data-toggle]");
-    if (!button || button.closest(TAG) !== this || button.disabled) return;
-    this.#hoverPaused = false;
-    this.toggle();
+  #onPointerDown = (event: PointerEvent): void => {
+    this.#pointerDown = { x: event.clientX, y: event.clientY };
   };
 
+  #onClick = (event: MouseEvent): void => {
+    if (event.defaultPrevented || !(event.target instanceof Element)) return;
+    const down = this.#pointerDown;
+    this.#pointerDown = null;
+    const button = event.target.closest<HTMLButtonElement>(TOGGLES);
+    if (button) {
+      if (button.closest(TAG) !== this || button.disabled) return;
+      this.#hoverPaused = false;
+      this.toggle();
+      return;
+    }
+    if (!this.#clickToggles(event, down)) return;
+    this.toggle();
+    if (!this.#userPaused && this.#hoverPaused) {
+      // Resuming while the pointer is still over the strip: let it move until the pointer leaves.
+      this.#hoverPaused = false;
+      this.#hoverSuppressed = true;
+      this.#syncPausedState();
+    }
+  };
+
+  /** Whether a click on the strip itself (not a Toggle) toggles the pause (`pauseOnClick`). */
+  #clickToggles(event: MouseEvent, down: { x: number; y: number } | null): boolean {
+    if (!this.pauseOnClick || this.#reducedMotion || event.button !== 0) return false;
+    // The second click of a double-click selects a word: leave the first click's pause alone.
+    if (event.detail > 1) return false;
+    const viewport = this.viewport;
+    const target = event.target as Element;
+    if (!viewport?.contains(target)) return false;
+    const interactive = target.closest(INTERACTIVE);
+    if (interactive && viewport.contains(interactive)) return false;
+    if (this.#overCloneControl(event.clientX, event.clientY)) return false;
+    if (down && Math.hypot(event.clientX - down.x, event.clientY - down.y) > DRAG_DISTANCE) {
+      return false;
+    }
+    const selection = document.getSelection?.();
+    if (selection && !selection.isCollapsed && viewport.contains(selection.anchorNode)) {
+      return false;
+    }
+    return true;
+  }
+
+  /**
+   * Whether a point is over a link or other control in an inert clone. Clicks there reach the
+   * viewport (inert content takes no events), yet the user aimed at a link: leave the pause alone.
+   */
+  #overCloneControl(x: number, y: number): boolean {
+    for (const clone of this.#clones()) {
+      for (const control of clone.querySelectorAll(INTERACTIVE)) {
+        const box = control.getBoundingClientRect();
+        if (box.width <= 0 || box.height <= 0) continue;
+        if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) return true;
+      }
+    }
+    return false;
+  }
+
   #onMouseEnter = (event: MouseEvent): void => {
-    if (!this.pauseOnInteraction) return;
+    if (!this.pauseOnInteraction || this.#hoverSuppressed) return;
     if (this.#isInsideToggle(event.target)) return;
     if (this.#own<HTMLButtonElement>("button[data-toggle]").some((btn) => btn.matches(":hover"))) {
       return;
@@ -611,7 +734,7 @@ export class MarqueeElement extends HTMLElement {
 
   #onPointerOver = (event: PointerEvent): void => {
     if (!this.pauseOnInteraction) return;
-    if (event.pointerType === "touch") return;
+    if (event.pointerType === "touch" || this.#hoverSuppressed) return;
     const next = !this.#isInsideToggle(event.target);
     if (next !== this.#hoverPaused) {
       this.#hoverPaused = next;
@@ -620,20 +743,128 @@ export class MarqueeElement extends HTMLElement {
   };
 
   #onMouseLeave = (): void => {
+    this.#hoverSuppressed = false;
     if (!this.#hoverPaused) return;
     this.#hoverPaused = false;
     this.#syncPausedState();
   };
 
   #onFocusIn = (event: FocusEvent): void => {
-    if (!this.pauseOnInteraction) return;
-    if (!(event.target instanceof Element) || event.target.closest(TAG) !== this) return;
-    const next = !this.#isInsideToggle(event.target);
-    if (next !== this.#focusPaused) {
-      this.#focusPaused = next;
-      this.#syncPausedState();
+    const target = event.target;
+    if (!(target instanceof Element) || target.closest(TAG) !== this) return;
+    if (this.pauseOnInteraction) {
+      const next = !this.#isInsideToggle(target);
+      if (next !== this.#focusPaused) {
+        this.#focusPaused = next;
+        this.#syncPausedState();
+      }
     }
+    this.#revealFocused(target);
   };
+
+  /**
+   * Keeps a keyboard-focused element inside a paused strip in view (doc-14 finding 4). Focus
+   * cannot reach the inert clones, so when the focused original sits outside the viewport (or
+   * under an edge fade), the loop's CSS animations seek by the smallest shift that brings it in.
+   * Pointer focus is left alone: a click lands on what the user can already see.
+   */
+  #revealFocused(target: Element): void {
+    if (!this.hasAttribute("data-paused") || this.#reducedMotion || this.#completed) return;
+    const primary = this.content;
+    const viewport = this.viewport;
+    if (!primary || !viewport || !primary.contains(target)) return;
+    if (!safeMatches(target, ":focus-visible")) return;
+    const reveal = () => {
+      if (document.activeElement !== target || !this.hasAttribute("data-paused")) return;
+      // Focus scrolls the clipped viewport toward the element; the loop expects it unscrolled.
+      viewport.scrollLeft = 0;
+      viewport.scrollTop = 0;
+      this.#seekToShow(target, primary, viewport);
+    };
+    reveal();
+    // Some engines scroll the focused element into view after `focusin`: check once more.
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(reveal);
+  }
+
+  #seekToShow(target: Element, primary: HTMLElement, viewport: HTMLElement): void {
+    const animations = this.#loopAnimations();
+    const lead = animations.find(
+      (animation) => (animation.effect as KeyframeEffect | null)?.target === primary,
+    );
+    const timing = lead?.effect?.getComputedTiming();
+    const duration = Number(timing?.duration);
+    const progress = timing?.progress;
+    if (!lead || !timing || !(duration > 0) || progress === null || progress === undefined) return;
+
+    const vertical = orientationOf(this.side) === "vertical";
+    const size = vertical ? primary.offsetHeight : primary.offsetWidth;
+    if (!(size > 0)) return;
+    // `lu-marquee-x` and `lu-marquee-y` translate toward -100%, `lu-marquee-x-rtl` toward +100%.
+    const sign = (lead as CSSAnimation).animationName === "lu-marquee-x-rtl" ? 1 : -1;
+
+    const box = target.getBoundingClientRect();
+    const view = viewport.getBoundingClientRect();
+    const [low, high] = vertical ? [view.top, view.bottom] : [view.left, view.right];
+    const [boxLow, boxHigh] = vertical ? [box.top, box.bottom] : [box.left, box.right];
+    const [lowInset, highInset] = this.#edgeInsets(view, vertical);
+    // Keep clear of the edge fades when the element fits between them.
+    const fits = boxHigh - boxLow <= high - low - lowInset - highInset;
+    const minLow = low + (fits ? lowInset : 0);
+    const maxHigh = high - (fits ? highInset : 0);
+    // The smallest shift (in px along the axis) that brings the element in.
+    let shift = 0;
+    if (boxHigh - boxLow > maxHigh - minLow) {
+      // Too big to fit: show its logical start.
+      shift = !vertical && sign === 1 ? maxHigh - boxHigh : minLow - boxLow;
+    } else if (boxLow < minLow) {
+      shift = minLow - boxLow;
+    } else if (boxHigh > maxHigh) {
+      shift = maxHigh - boxHigh;
+    }
+    if (Math.abs(shift) < 0.5) return;
+
+    // The track's offset is sign * size * progress, so a shift is a change in progress.
+    const nextProgress = Math.min(Math.max(progress + shift / (sign * size), 0), 1);
+    const iteration = Math.max(0, Math.floor(timing.currentIteration ?? 0));
+    const reverse =
+      timing.direction === "reverse" ||
+      (timing.direction === "alternate" && iteration % 2 === 1) ||
+      (timing.direction === "alternate-reverse" && iteration % 2 === 0);
+    // Stay inside this iteration: its end is the next one's start, the other end of the loop.
+    const local = Math.min((reverse ? 1 - nextProgress : nextProgress) * duration, duration - 1);
+    const delay = Number(timing.delay) || 0;
+    const time = delay + iteration * duration + local;
+    for (const animation of animations) animation.currentTime = time;
+  }
+
+  /** How far the visible `Marquee.Edge` fades reach into the viewport from its low and high side. */
+  #edgeInsets(view: DOMRect, vertical: boolean): [number, number] {
+    let low = 0;
+    let high = 0;
+    const [viewLow, viewHigh] = vertical ? [view.top, view.bottom] : [view.left, view.right];
+    const middle = (viewLow + viewHigh) / 2;
+    for (const edge of this.#own<HTMLElement>("[data-edge]")) {
+      if (edge.closest("[data-clone]")) continue;
+      const rect = edge.getBoundingClientRect();
+      const [edgeLow, edgeHigh] = vertical ? [rect.top, rect.bottom] : [rect.left, rect.right];
+      if (edgeHigh <= viewLow || edgeLow >= viewHigh || edgeHigh - edgeLow <= 0) continue;
+      if ((edgeLow + edgeHigh) / 2 < middle) low = Math.max(low, edgeHigh - viewLow);
+      else high = Math.max(high, viewHigh - edgeLow);
+    }
+    return [low, high];
+  }
+
+  /** The `lu-marquee-*` loop animations of every track (primary and clones). */
+  #loopAnimations(): Animation[] {
+    const out: Animation[] = [];
+    for (const track of this.#own<HTMLElement>("[data-content]")) {
+      for (const animation of track.getAnimations?.() ?? []) {
+        const name = (animation as CSSAnimation).animationName;
+        if (typeof name === "string" && name.startsWith("lu-marquee-")) out.push(animation);
+      }
+    }
+    return out;
+  }
 
   #onFocusOut = (event: FocusEvent): void => {
     const related = event.relatedTarget;

@@ -21,8 +21,9 @@ import type { MenuCheckedChangeDetail, MenuElement, MenuOpenChangeDetail } from 
 import menuScript from "./menu.script.ts?client";
 import { anchorName, placement, withStyle, type Align, type Side } from "../placement/placement.ts";
 import { OUTSIDE_TOOLBAR, ToolbarContext } from "../toolbar/context.ts";
-import { batched } from "../batched.ts";
+import { batched, chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -69,7 +70,7 @@ export type MenuTriggerProps = JSX.IntrinsicElements["button"];
  * The `<div role="menu" popover>` of items, placed next to its trigger by CSS anchor positioning
  * and labelled by the trigger.
  */
-export type MenuPopupProps = JSX.IntrinsicElements["div"] & {
+export type MenuPopupProps = Without<JSX.IntrinsicElements["div"], "id"> & {
   /**
    * The trigger's side the popup goes on: `"bottom"` (default for a menu), `"top"`, `"left"`,
    * `"right"`, `"inline-start"` or `"inline-end"` (default for a submenu). It flips to the other
@@ -100,7 +101,7 @@ interface ItemProps {
  * A `<button role="menuitem">`: a command. Running it closes the menu and returns focus to the
  * trigger before its `onClick` runs.
  */
-export type MenuItemProps = Omit<JSX.IntrinsicElements["button"], "disabled"> & ItemProps;
+export type MenuItemProps = Without<JSX.IntrinsicElements["button"], "disabled"> & ItemProps;
 
 /** An `<a role="menuitem">`: a link. A Ctrl, Cmd or Shift click or a download leaves the menu open. */
 export type MenuLinkItemProps = JSX.IntrinsicElements["a"] & Omit<ItemProps, "disabled">;
@@ -146,7 +147,7 @@ export type MenuRadioGroupProps = BindableProps<"div"> & {
 };
 
 /** A `<button role="menuitemradio">` with `aria-checked`, inside a `RadioGroup`. */
-export type MenuRadioItemProps = Omit<JSX.IntrinsicElements["button"], "disabled" | "value"> &
+export type MenuRadioItemProps = Without<JSX.IntrinsicElements["button"], "disabled" | "value"> &
   ItemProps & {
     /** The value its `RadioGroup` takes when it is checked. */
     value: string;
@@ -159,7 +160,7 @@ export type MenuSeparatorProps = JSX.IntrinsicElements["div"];
  * The `<button role="menuitem" aria-haspopup="menu">` that opens a submenu: an item of the parent
  * `Popup`, inside its `SubmenuRoot`.
  */
-export type MenuSubmenuTriggerProps = Omit<JSX.IntrinsicElements["button"], "disabled"> &
+export type MenuSubmenuTriggerProps = Without<JSX.IntrinsicElements["button"], "disabled"> &
   Omit<ItemProps, "closeOnClick">;
 
 /** The ids and counts Menu's parts share; ContextMenu provides it too, to reuse the parts. */
@@ -383,8 +384,9 @@ function CheckboxItem({
       {...rest}
       role="menuitemcheckbox"
       aria-checked={checked ?? defaultChecked ?? false}
-      on:checkedchange={batched((event: CustomEvent<MenuCheckedChangeDetail>) =>
-        onCheckedChange?.(event.detail.checked),
+      on:checkedchange={chained(
+        rest["on:checkedchange"],
+        (event: CustomEvent<MenuCheckedChangeDetail>) => onCheckedChange?.(event.detail.checked),
       )}
     >
       {children}
@@ -450,12 +452,15 @@ function RadioGroup({
         <GroupElement
           {...rest}
           group={group}
-          on:checkedchange={batched((event: CustomEvent<MenuCheckedChangeDetail>) => {
-            const item = event.target as HTMLButtonElement;
-            if (item.getAttribute("role") === "menuitemradio" && event.detail.checked) {
-              onValueChange?.(item.value);
-            }
-          })}
+          on:checkedchange={chained(
+            rest["on:checkedchange"],
+            (event: CustomEvent<MenuCheckedChangeDetail>) => {
+              const item = event.target as HTMLButtonElement;
+              if (item.getAttribute("role") === "menuitemradio" && event.detail.checked) {
+                onValueChange?.(item.value);
+              }
+            },
+          )}
         >
           {children}
         </GroupElement>

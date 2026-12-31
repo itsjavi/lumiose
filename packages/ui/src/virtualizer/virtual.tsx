@@ -24,6 +24,7 @@ export type {
   VirtualizerScrollOptions,
   VirtualizerValue,
 } from "./virtualizer.ts";
+import type { Without } from "../without.ts";
 
 /** What the children function gets: the item and its index, read like props (getters). */
 export interface VirtualItem<T> {
@@ -118,7 +119,7 @@ const styled = (style: unknown, own: Record<string, string | undefined>) =>
   style !== null && typeof style === "object" ? { ...style, ...own } : own;
 
 /** `VirtualList`'s props: a `<ul>`'s, and the shared ones. */
-export type VirtualListProps<T> = Omit<JSX.IntrinsicElements["ul"], symbol | "children"> &
+export type VirtualListProps<T> = Without<JSX.IntrinsicElements["ul"], symbol | "children"> &
   VirtualProps<T> & {
     /** The px between rows. */
     gap?: number;
@@ -253,7 +254,7 @@ export function VirtualList<T>({
 }
 
 /** `VirtualGrid`'s props: a `<ul>`'s, and the shared ones. */
-export type VirtualGridProps<T> = Omit<JSX.IntrinsicElements["ul"], symbol | "children"> &
+export type VirtualGridProps<T> = Without<JSX.IntrinsicElements["ul"], symbol | "children"> &
   VirtualProps<T> & {
     /** Items per row; or leave it out and give `minItemWidth`. */
     columns?: number;
@@ -370,8 +371,7 @@ export function VirtualGrid<T>({
         {grid.rows().map((row) => (
           <li
             key={`row-${row}`}
-            role="row"
-            aria-rowindex={row + 1}
+            role="none"
             data-row={row}
             style={
               grid.mounted()
@@ -382,42 +382,46 @@ export function VirtualGrid<T>({
                     right: "0",
                     height: measure ? undefined : px(grid.size(row)),
                     transform: `translateY(${px(grid.start(row))})`,
-                    display: "grid",
-                    "grid-template-columns": `repeat(${grid.columns()}, minmax(0, 1fr))`,
-                    "column-gap": px(columnGap ?? gap ?? 0),
                   }
-                : {
-                    display: "grid",
-                    "grid-template-columns": `repeat(${grid.columns()}, minmax(0, 1fr))`,
-                    "column-gap": px(columnGap ?? gap ?? 0),
-                  }
+                : undefined
             }
           >
-            {rowItems(row).map((item, col) => {
-              const index = () => row * grid.columns() + col;
-              return (
-                <div
-                  key={itemKey(item)}
-                  role="none"
-                  style={{
-                    "min-inline-size": "0",
-                    "block-size": "100%",
-                  }}
-                >
-                  <VirtualOptionItemContext
-                    value={{
-                      index,
-                      count: () => items.length,
-                      mode: "grid",
-                      rowIndex: () => row + 1,
-                      colIndex: () => col + 1,
+            <div
+              role="row"
+              aria-rowindex={row + 1}
+              style={{
+                display: "grid",
+                "block-size": "100%",
+                "grid-template-columns": `repeat(${grid.columns()}, minmax(0, 1fr))`,
+                "column-gap": px(columnGap ?? gap ?? 0),
+              }}
+            >
+              {rowItems(row).map((item, col) => {
+                const index = () => row * grid.columns() + col;
+                return (
+                  <div
+                    key={itemKey(item)}
+                    role="none"
+                    style={{
+                      "min-inline-size": "0",
+                      "block-size": "100%",
                     }}
                   >
-                    {untrack(() => children(rowOf(() => item, index)))}
-                  </VirtualOptionItemContext>
-                </div>
-              );
-            })}
+                    <VirtualOptionItemContext
+                      value={{
+                        index,
+                        count: () => items.length,
+                        mode: "grid",
+                        rowIndex: () => row + 1,
+                        colIndex: () => col + 1,
+                      }}
+                    >
+                      {untrack(() => children(rowOf(() => item, index)))}
+                    </VirtualOptionItemContext>
+                  </div>
+                );
+              })}
+            </div>
           </li>
         ))}
       </ul>
@@ -466,7 +470,7 @@ export function VirtualGrid<T>({
 }
 
 /** `VirtualTable`'s props: a `<table>`'s, and the shared ones. */
-export type VirtualTableProps<T> = Omit<JSX.IntrinsicElements["table"], symbol | "children"> &
+export type VirtualTableProps<T> = Without<JSX.IntrinsicElements["table"], symbol | "children"> &
   VirtualProps<T> & {
     /** What comes before the body: `<caption>`, `<colgroup>`, `<thead>`. */
     head?: JSX.Element;

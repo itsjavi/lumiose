@@ -189,6 +189,37 @@ describe("agent files", () => {
     ]) {
       expect(content[UI_SKILL_FILE], topic).toContain(topic);
     }
+    // TASK-654: the skill loads for forms and every component family, and covers the mistakes
+    // agents make: the island boundary, the one CSS import, the theme's class table, Field and
+    // Form, and where each component's no-JS limits are.
+    const description = /^description: (.*)$/m.exec(content[UI_SKILL_FILE]!)![1]!;
+    for (const word of ["form", "field", "slider", "toolbar", "virtual list", "card"]) {
+      expect(description, word).toContain(word);
+    }
+    for (const topic of [
+      'import "@lumiose/ui/styles.css"',
+      "must be inside <Menu.Root>",
+      "<ActionsMenu client:load>",
+      'items={["Rename", "Delete"]}',
+      "ui/theming",
+      "lu-card",
+      "Field.Root",
+      "values={failed?.values}",
+      '"Without JavaScript"',
+      "Ids section",
+      // TASK-655: a target, how it is tested, and where the coverage matrix is (decision-98).
+      "targets WCAG 2.2 AA",
+      "axe",
+      "ui/accessibility",
+    ]) {
+      expect(content[UI_SKILL_FILE], topic).toContain(topic);
+    }
+    for (const text of [content[UI_SKILL_FILE]!, content["AGENTS.md"]!]) {
+      expect(text).not.toMatch(/do not set `id`/i);
+      expect(text).not.toMatch(/the components work without an island/);
+    }
+    expect(content["AGENTS.md"]).toContain("same side of an island boundary");
+    expect(content["AGENTS.md"]).toContain('import "@lumiose/ui/styles.css"');
     // Without the dependency: no UI part, no skill.
     const plain = planAgentFiles(() => undefined, { name: "shop" });
     expect(plain[0]!.content).not.toContain("@lumiose/ui");

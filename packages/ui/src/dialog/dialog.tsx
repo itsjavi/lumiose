@@ -16,8 +16,9 @@ import {
   type Signal,
 } from "lumiose";
 import dialogScript from "./dialog.script.ts?client";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 /**
  * `Dialog.Root` renders no element: it holds the dialog's state and the ids its parts share.
@@ -44,7 +45,7 @@ export interface DialogRootProps {
 /** A `<button>` that opens the dialog (`command="show-modal"`). */
 export type DialogTriggerProps = JSX.IntrinsicElements["button"];
 /** The `<dialog>`. `closedby` defaults to `"any"`, or `"closerequest"` for an alert dialog. */
-export type DialogPopupProps = JSX.IntrinsicElements["dialog"];
+export type DialogPopupProps = Without<JSX.IntrinsicElements["dialog"], "id">;
 /** The `<h2>` that names the dialog. */
 export type DialogTitleProps = JSX.IntrinsicElements["h2"];
 /** The `<p>` that describes the dialog. */
@@ -150,7 +151,9 @@ function Popup({ children, ref: forwarded, ...rest }: DialogPopupProps) {
         forwarded?.(element);
       }}
       id={dialog.popupId}
-      on:toggle={batched((event: ToggleEvent) => dialog.onToggle(event.newState === "open"))}
+      on:toggle={chained(rest["on:toggle"], (event: ToggleEvent) =>
+        dialog.onToggle(event.newState === "open"),
+      )}
     >
       {isServer ? content : children}
     </dialog>

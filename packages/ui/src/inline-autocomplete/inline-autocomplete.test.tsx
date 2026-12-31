@@ -62,11 +62,11 @@ describe("InlineAutocomplete on the server", () => {
       "auto-highlight": "false",
       limit: "5",
     });
+    expect(area).not.toHaveProperty("role");
+    expect(area).not.toHaveProperty("aria-expanded");
+    expect(area).not.toHaveProperty("aria-haspopup");
     expect(area).toMatchObject({
-      role: "combobox",
       "aria-autocomplete": "list",
-      "aria-expanded": "false",
-      "aria-haspopup": "listbox",
       "aria-controls": list.id,
       "aria-invalid": "true",
       "data-inline-control": "",
@@ -99,6 +99,11 @@ describe("InlineAutocomplete on the server", () => {
         </InlineAutocomplete.Popup>
       </InlineAutocomplete.Root>
     ));
+    expect(attrs(multi, "input")).toMatchObject({
+      role: "combobox",
+      "aria-expanded": "false",
+      "aria-haspopup": "listbox",
+    });
     const lists = [...multi.matchAll(/<div\b[^>]*role="?listbox"?[^>]*>/g)].map((m) =>
       attrs(m[0], "div"),
     );

@@ -14,9 +14,10 @@ import { VirtualGrid } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
 </VirtualGrid>
 ```
 
-| Part          | Renders                                                                                                    |
-| ------------- | ---------------------------------------------------------------------------------------------------------- |
-| `VirtualGrid` | `<ul>`, `total()` tall once mounted; an `<li data-row aria-posinset aria-setsize>` per cell, a column wide |
+| Part                     | Renders                                                                                                    |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Standalone `VirtualGrid` | `<ul>`, `total()` tall once mounted; an `<li data-row aria-posinset aria-setsize>` per cell, a column wide |
+| Inside a picker          | A presentational `<ul>` and `<li data-row>` around each `<div role="row">` of grid cells                   |
 
 ## API
 
@@ -172,14 +173,16 @@ Mounted, the `<ul>` gets `data-mounted`, `position: relative` and its total heig
 a fixed `size` the row's height. Give the content `block-size: 100%` to fill a fixed cell. The cells
 are the component's elements: reach them from the grid's class with `:deep()`
 (`.entries :deep(li)`); `[data-row]` is each cell's row. Inside `Combobox.List`,
-`Autocomplete.List`, or `Command.List`, the grid switches the container to `role="grid"` with
-`aria-rowcount`/`aria-colcount`, renders `role="row"` wrappers with `aria-rowindex`, sets
+`Autocomplete.List`, or `Command.List`, the picker list takes `role="grid"` with `aria-rowcount` and
+`aria-colcount`. The grid renders `<div role="row">` wrappers with `aria-rowindex`, sets
 `role="gridcell"` and `aria-colindex` on items, pins the active row, and supports 2D arrow and
 `PageUp`/`PageDown` navigation (use `filter="none"` / `mode="none"` for 10,000+ items).
 
 ## Keyboard and focus
 
-Cells are in DOM order, row by row, so Tab moves through them and the window follows. The row of
+In a picker, focus stays in the input. Arrow keys move the highlight between grid cells.
+In a standalone grid, cells are in DOM order, row by row, so Tab moves through focusable
+content and the window follows. The row of
 the focused cell stays rendered while the grid scrolls away (`keepFocused`, on by default, decision-84). Cells are keyed by
 the record, so focus and state stay with their record through a filter, a sort or a refetch.
 

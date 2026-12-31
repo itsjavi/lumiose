@@ -16,6 +16,7 @@ export function Typed() {
         reverse
         bind:paused={paused}
         pauseOnInteraction
+        pauseOnClick={false}
         loopCount={3}
         lang="en"
         onLoopComplete={() => {}}

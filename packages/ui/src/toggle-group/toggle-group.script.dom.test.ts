@@ -66,6 +66,26 @@ it("lets a pressedchange listener cancel a press", () => {
   expect(changes).not.toHaveBeenCalled();
 });
 
+it("asks every toggle a switch changes before changing any, and keeps all on a no (TASK-652)", () => {
+  const group = mount({ pressed: ["a"] });
+  const changes = vi.fn();
+  group.addEventListener("valuechange", changes);
+  const asked: string[] = [];
+  group.addEventListener("pressedchange", (event) => {
+    const target = event.target as HTMLButtonElement;
+    asked.push(
+      `${target.value} ${(event as CustomEvent).detail.pressed} ${target.getAttribute("aria-pressed")}`,
+    );
+    if (target.value === "a") event.preventDefault();
+  });
+  item("b").click();
+  // B was asked while nothing had changed yet; A's no keeps both as they were.
+  expect(asked).toEqual(["b true false", "a false true"]);
+  expect(group.value).toEqual(["a"]);
+  expect(item("b").getAttribute("aria-pressed")).toBe("false");
+  expect(changes).not.toHaveBeenCalled();
+});
+
 it("sets the value without events, and keeps one tab stop on a pressed toggle", async () => {
   const group = mount();
   await settle();

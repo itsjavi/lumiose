@@ -148,3 +148,39 @@ test.describe("WCAG 2.2 AA with the default theme", () => {
     expect(outline).toBe("2px solid");
   });
 });
+
+test("Field and InputGroup follow the disabled fieldset they are connected to", async ({
+  page,
+}) => {
+  await page.goto("/input-group");
+  await page.evaluate(async () => {
+    await Promise.all(
+      ["lu-field", "lu-input-group"].map((name) => customElements.whenDefined(name)),
+    );
+    const outer = document.createElement("fieldset");
+    outer.id = "outer";
+    outer.innerHTML = `<fieldset><lu-field id="dynamic" validation-mode="onChange">
+      <lu-input-group><input id="name" required aria-label="Name"></lu-input-group>
+      <output id="dynamic-error" for="name" hidden></output>
+    </lu-field></fieldset>`;
+    document.body.append(outer);
+  });
+  const field = page.locator("#dynamic");
+  const input = field.locator("input");
+  const group = field.locator("lu-input-group");
+  const error = field.locator("output");
+  await input.fill("a");
+  await input.clear();
+  await expect(error).toBeVisible();
+  await expect(group).toHaveAttribute("data-invalid", "");
+  await page.locator("#outer").evaluate((outer) => outer.setAttribute("disabled", ""));
+  await expect(error).toBeHidden();
+  await expect(group).toHaveAttribute("data-disabled", "");
+  await expect(group).not.toHaveAttribute("data-invalid", "");
+  await field.evaluate((element) => document.body.append(element));
+  await expect(group).not.toHaveAttribute("data-disabled", "");
+  await input.fill("b");
+  await input.clear();
+  await expect(error).toBeVisible();
+  await expect(group).toHaveAttribute("data-invalid", "");
+});

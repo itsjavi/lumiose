@@ -4,10 +4,12 @@
 // (file-upload.script.ts) adds drag-and-drop (`data-dragging`), client-side `accept` /
 // `maxFileSize` / `maxFiles` validation, `DataTransfer` syncing back to the native input on drops,
 // removals and Clear, auto-list rendering on server pages, and Field integration.
+import { removeLabel as defaultRemoveLabel } from "../locale/labels.ts";
+import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, ref, untrack, useContext, useId } from "lumiose";
-import { controlId, describedBy, useField } from "../field/context.ts";
+import { controlLabel, useInputId, describedBy, useField } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
 import type {
   FileUploadElement,
@@ -17,6 +19,7 @@ import type {
   FileUploadRejectionCode,
 } from "./file-upload.script.ts";
 import fileUploadScript from "./file-upload.script.ts?client";
+import type { Without } from "../without.ts";
 
 export type { FileUploadRejection, FileUploadRejectionCode };
 
@@ -57,7 +60,7 @@ type ElementProps = {
  * `FileUpload.Root` renders `<lu-file-upload>` around the dropzone, trigger, native file input,
  * file list and clear button. `bind:files={signal}` stands in for `files` and `onFilesChange`.
  */
-export interface FileUploadRootProps extends Omit<ElementProps, "children" | "id"> {
+export interface FileUploadRootProps extends Without<ElementProps, "children" | "id"> {
   /** The accepted files when controlled from an island. Pair with `onFilesChange` or `bind:files`. */
   files?: readonly File[];
   /** Called whenever the accepted files list changes (picking, dropping, removing or clearing). */
@@ -86,7 +89,10 @@ export interface FileUploadRootProps extends Omit<ElementProps, "children" | "id
   disabled?: boolean;
   /** Hints mobile browsers to capture media directly (`"user"` or `"environment"`). */
   capture?: "user" | "environment" | boolean;
-  /** Accessible label prefix for remove buttons (before the file name). Default `"Remove"`. */
+  /**
+   * Accessible label prefix for remove buttons (before the file name).
+   * Defaults to the page's language (`"Remove"` in English).
+   */
   removeLabel?: string;
   /** The parts: `Dropzone`, `Trigger`, `Input`, `List`, `Clear`. */
   children?: JSX.Element;
@@ -232,7 +238,11 @@ function Root({
   }
 
   const context: FileUploadContextValue = {
-    inputId: untrack(() => id ?? (field ? controlId(field) : `${generated}-input`)),
+    inputId: useInputId(
+      field,
+      untrack(() => id),
+      generated,
+    ),
     name: () => name ?? field?.name(),
     form: () => form,
     accept: () => accept,
@@ -240,7 +250,7 @@ function Root({
     required: () => required,
     disabled: isDisabled,
     capture: () => capture,
-    removeLabel: () => removeLabel ?? "Remove",
+    removeLabel: () => removeLabel ?? defaultRemoveLabel(labelLanguage(rest.lang)),
     initialEmpty: untrack(() => !files || files.length === 0),
   };
 
@@ -258,14 +268,16 @@ function Root({
         data-invalid={field?.invalid() ? "" : undefined}
         data-empty={context.initialEmpty ? "" : undefined}
         data-remove-label={removeLabel}
-        on:fileschange={batched((event: CustomEvent<FileUploadFilesDetail>) =>
-          onFilesChange?.(event.detail.files),
+        on:fileschange={chained(
+          rest["on:fileschange"],
+          (event: CustomEvent<FileUploadFilesDetail>) => onFilesChange?.(event.detail.files),
         )}
-        on:fileaccept={batched((event: CustomEvent<FileUploadFilesDetail>) =>
+        on:fileaccept={chained(rest["on:fileaccept"], (event: CustomEvent<FileUploadFilesDetail>) =>
           onFileAccept?.(event.detail.files),
         )}
-        on:filereject={batched((event: CustomEvent<FileUploadRejectDetail>) =>
-          onFileReject?.(event.detail.rejections),
+        on:filereject={chained(
+          rest["on:filereject"],
+          (event: CustomEvent<FileUploadRejectDetail>) => onFileReject?.(event.detail.rejections),
         )}
       >
         {children}
@@ -316,6 +328,7 @@ function Input(props: FileUploadInputProps) {
     <input
       aria-invalid={field?.invalid() ? "true" : undefined}
       {...props}
+      aria-labelledby={controlLabel(field, upload.inputId, props)}
       aria-describedby={describedBy(field, props["aria-describedby"])}
       type="file"
       id={upload.inputId}

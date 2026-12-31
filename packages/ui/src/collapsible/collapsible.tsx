@@ -6,8 +6,9 @@
 // trigger. Ported from Timeless's approach (https://timeless.build).
 import { createContext, effect, ref, untrack, useContext, useId } from "lumiose";
 import collapsibleScript from "./collapsible.script.ts?client";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 /**
  * The `<details>` props Root passes on (`class`, `style`, `name`, `data-*`, `aria-*`, events),
@@ -43,7 +44,7 @@ export interface CollapsibleRootProps extends Omit<DetailsProps, "open" | "child
 /** The `<summary>` that opens and closes the panel: the first child of `Collapsible.Root`. */
 export type CollapsibleTriggerProps = JSX.IntrinsicElements["summary"];
 /** The `<div>` that the trigger shows and hides. */
-export type CollapsiblePanelProps = JSX.IntrinsicElements["div"];
+export type CollapsiblePanelProps = Without<JSX.IntrinsicElements["div"], "id">;
 
 interface CollapsibleContextValue {
   triggerId: string;
@@ -98,7 +99,7 @@ function Root({
           forwarded?.(element);
         }}
         open={shown}
-        on:toggle={batched((event: ToggleEvent) => {
+        on:toggle={chained(rest["on:toggle"], (event: ToggleEvent) => {
           const now = event.newState === "open";
           if (now === shown) return;
           shown = now;

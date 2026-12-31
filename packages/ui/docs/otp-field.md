@@ -58,7 +58,8 @@ Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Roo
 `Input` takes `<input>` props except the code's own (`type`, `value`, `name`, `maxlength`,
 `pattern`, `inputmode`, `autocomplete`, …: the Root's); `placeholder` and `aria-label` pass
 through. `Slot` and `Separator` take `<div>` props. Inside a [Field](field.md), the input takes the
-field's id, name, description and error.
+field's name, description and error. The label points at the `id` you give `Root` or the one
+Field generates.
 
 **One input, not one per character.** Base UI renders an input per slot. Here one input holds the
 code: autofill of an SMS code works natively (it fills one field), a paste or Backspace needs no

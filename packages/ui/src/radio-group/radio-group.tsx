@@ -5,10 +5,17 @@
 // names the group. checkbox.script.ts adds read-only.
 import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
 import checkboxScript from "../checkbox/checkbox.script.ts?client";
-import { describedBy, labelledBy, useField, useFormValues } from "../field/context.ts";
+import {
+  describedBy,
+  labelledBy,
+  useField,
+  useFieldControl,
+  useFormValues,
+} from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
-import { batched } from "../batched.ts";
+import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 interface RadioGroupContextValue {
   name: () => string;
@@ -19,7 +26,7 @@ interface RadioGroupContextValue {
 const RadioGroupContext = createContext<RadioGroupContextValue>();
 
 /** The fieldset props RadioGroup passes through, without the brand of intrinsic elements' props. */
-type FieldsetProps = Omit<JSX.IntrinsicElements["fieldset"], symbol>;
+type FieldsetProps = Without<JSX.IntrinsicElements["fieldset"], symbol>;
 
 /**
  * `RadioGroup` renders a `<fieldset role="radiogroup">`; name it with a `Fieldset.Legend` inside.
@@ -72,6 +79,7 @@ export function RadioGroup({
 }: RadioGroupProps) {
   checkboxScript();
   const field = useField();
+  useFieldControl(field, () => undefined);
   const id = useId();
   // A failed submission's values (a Form's `values`) replace the default (TASK-430).
   const sent = useFormValues(
@@ -123,7 +131,7 @@ export function RadioGroup({
         role="radiogroup"
         aria-required={required ? "true" : undefined}
         aria-readonly={readOnly ? "true" : undefined}
-        on:change={batched((event: Event) => {
+        on:change={chained(rest["on:change"], (event: Event) => {
           const radio = event.target as HTMLInputElement;
           if (radio.type !== "radio" || !radio.checked) return;
           selected.set(radio.value);

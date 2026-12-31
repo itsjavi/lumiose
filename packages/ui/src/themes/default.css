@@ -1,10 +1,10 @@
 /*
  * @lumiose/ui's default theme (decision-62): opt-in, for demos, getting started and the docs. It
- * styles the classes below, which you put on the parts through their `class` prop, and nothing
- * else. Every colour, radius and ring comes from a `--lu-` custom property named as in shadcn/ui,
- * with light and dark values that follow the page's `color-scheme`. All of it sits in the
- * `lu.theme` layer, above `lu.core`: any app CSS outside layers wins, so set a property on `:root`
- * (or any subtree) to restyle everything.
+ * styles the classes below, which you put on the parts through their `class` prop, and the page's
+ * background and text colour, and nothing else. Every colour, radius and ring comes from a `--lu-`
+ * custom property named as in shadcn/ui, with light and dark values that follow the page's
+ * `color-scheme`. All of it sits in the `lu.theme` layer, above `lu.core`: any app CSS outside
+ * layers wins, so set a property on `:root` (or any subtree) to restyle everything.
  *
  * The look has no opinions (decision-90): black, white and greys, square corners, no shadows, and
  * a layer told from the page by an edge in its text colour. --lu-accent is the one colour, a
@@ -140,6 +140,16 @@
     --lu-input: light-dark(#000, #fff);
     --lu-ring: light-dark(#000, #fff);
     --lu-radius: 0;
+  }
+
+  /*
+   * The page takes the theme's colours (decision-102), so dark mode shows `--lu-background` behind
+   * every surface instead of the browser's canvas, and muted text keeps the contrast the theme was
+   * measured against. App CSS outside the layers wins: set `background` and `color` on `:root`.
+   */
+  :root {
+    background: var(--lu-background);
+    color: var(--lu-foreground);
   }
 
   /*
@@ -3102,11 +3112,11 @@
     background: var(--lu-muted);
   }
   :is(table.lu-table, .lu-table > :where(table))
-    :where(tbody tr:is([data-state="selected"], [aria-selected="true"])) {
+    :where(tbody tr:is([data-selected], [aria-selected="true"])) {
     background: var(--lu-secondary);
   }
   :is(table.lu-table, .lu-table > :where(table))
-    :where(tbody tr:is([data-state="selected"], [aria-selected="true"]) > :is(th, td):first-child) {
+    :where(tbody tr:is([data-selected], [aria-selected="true"]) > :is(th, td):first-child) {
     border-inline-start: 3px solid var(--lu-primary);
   }
   :is(table.lu-table, .lu-table > :where(table)) :where(tbody th, tbody td) {
@@ -3194,9 +3204,7 @@
       outline-color: CanvasText;
     }
     :is(table.lu-table, .lu-table > :where(table))
-      :where(
-        tbody tr:is([data-state="selected"], [aria-selected="true"]) > :is(th, td):first-child
-      ) {
+      :where(tbody tr:is([data-selected], [aria-selected="true"]) > :is(th, td):first-child) {
       border-inline-start-color: Highlight;
     }
     .lu-skeleton {
@@ -4996,12 +5004,32 @@
     :where([data-preview]) {
     cursor: text;
   }
+  /*
+   * The editing cue (TASK-660): hovering an activatable preview draws the frame its input will
+   * have (`--lu-input`, 3:1), so the change is a shape, not only a tint. A preview that is its own
+   * button (no EditTrigger) also shows the pencil on hover and keyboard focus, in space reserved
+   * at the inline end so nothing reflows.
+   */
   .lu-editable:not([data-disabled], [data-readonly], [activation-mode="none"])
     :where([data-preview]:hover) {
-    border-color: var(--lu-border);
+    border-color: var(--lu-input);
     background: var(--lu-muted);
   }
-  .lu-editable :where([data-preview][data-placeholder-shown]) {
+  .lu-editable :where([data-preview][role="button"]) {
+    position: relative;
+    padding-inline-end: 2.125rem;
+  }
+  .lu-editable :where([data-preview][role="button"]:is(:hover, :focus-visible))::after {
+    content: "";
+    position: absolute;
+    inset-block-start: calc(0.375rem + (1.5em - 0.875rem) / 2);
+    inset-inline-end: 0.75rem;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    background: currentColor;
+    mask: var(--lu-icon-pencil) center / contain no-repeat;
+  }
+  .lu-editable :where([data-preview][data-placeholder]) {
     color: var(--lu-muted-foreground);
   }
   .lu-editable :where([data-preview]:focus-visible) {
@@ -5131,9 +5159,18 @@
     .lu-editable :where(button[data-action="submit"]:focus-visible) {
       outline-color: CanvasText;
     }
-    .lu-editable :where(button[data-action]:empty)::before {
+    .lu-editable :where(button[data-action]:empty)::before,
+    .lu-editable :where([data-preview][role="button"])::after {
       forced-color-adjust: none;
       background: currentColor;
+    }
+    /* A transparent border would be forced to CanvasText, and every preview would look framed. */
+    .lu-editable :where([data-preview]) {
+      border-color: Canvas;
+    }
+    .lu-editable:not([data-disabled], [data-readonly], [activation-mode="none"])
+      :where([data-preview]:hover) {
+      border-color: CanvasText;
     }
     .lu-editable:is([data-invalid], :has([aria-invalid="true"]))
       :where([data-preview], [data-input]) {
@@ -5512,10 +5549,10 @@
   .lu-steps :where(button[data-prev]:empty, button[data-next]:empty) {
     padding: 0;
   }
-  .lu-steps :where(button[data-prev]:hover:not(:disabled)) {
+  .lu-steps :where(button[data-prev]:hover:not(:disabled, [aria-disabled="true"])) {
     background: var(--lu-muted);
   }
-  .lu-steps :where(button[data-prev]:active:not(:disabled)) {
+  .lu-steps :where(button[data-prev]:active:not(:disabled, [aria-disabled="true"])) {
     background: var(--lu-border);
   }
   .lu-steps :where(button[data-next]) {
@@ -5523,18 +5560,20 @@
     background: var(--lu-primary);
     color: var(--lu-primary-foreground);
   }
-  .lu-steps :where(button[data-next]:hover:not(:disabled)) {
+  .lu-steps :where(button[data-next]:hover:not(:disabled, [aria-disabled="true"])) {
     background: color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground));
   }
-  .lu-steps :where(button[data-next]:active:not(:disabled)) {
+  .lu-steps :where(button[data-next]:active:not(:disabled, [aria-disabled="true"])) {
     background: color-mix(in srgb, var(--lu-primary) 72%, var(--lu-primary-foreground));
   }
   .lu-steps :where(button[data-prev], button[data-next]):focus-visible {
     outline: 2px solid var(--lu-ring);
     outline-offset: 2px;
   }
-  .lu-steps :where(button[data-prev], button[data-next]):disabled {
-    opacity: 0.5;
+  .lu-steps :where(button[data-prev], button[data-next]):is(:disabled, [aria-disabled="true"]) {
+    color: var(--lu-muted-foreground);
+    background: var(--lu-muted);
+    border-color: var(--lu-border);
     cursor: not-allowed;
   }
   .lu-steps :where(button[data-prev]:empty, button[data-next]:empty)::before {
@@ -5618,8 +5657,7 @@
     .lu-steps :where(button[data-next]:focus-visible) {
       outline-color: CanvasText;
     }
-    .lu-steps :where(button[data-prev], button[data-next]):disabled {
-      opacity: 1;
+    .lu-steps :where(button[data-prev], button[data-next]):is(:disabled, [aria-disabled="true"]) {
       border-style: dashed;
       border-color: GrayText;
       background: Canvas;
@@ -5681,7 +5719,7 @@
   .lu-marquee[data-orientation="vertical"] :where([data-edge][data-side="end"]) {
     background: linear-gradient(to top, var(--lu-background), transparent);
   }
-  .lu-marquee :where(button[data-toggle]) {
+  .lu-marquee :where(button[data-toggle], button[data-focus-toggle]) {
     gap: 0.375rem;
     min-inline-size: 2.25rem;
     min-block-size: 2.25rem;
@@ -5700,13 +5738,17 @@
   .lu-marquee :where(button[data-toggle]:empty) {
     padding: 0;
   }
-  .lu-marquee :where(button[data-toggle]:hover:not(:disabled)) {
+  /* The focus-revealed button names its action in text, since it appears without warning. */
+  .lu-marquee :where(button[data-focus-toggle])::after {
+    content: attr(aria-label);
+  }
+  .lu-marquee :where(button[data-toggle], button[data-focus-toggle]):where(:hover:not(:disabled)) {
     background: var(--lu-muted);
   }
-  .lu-marquee :where(button[data-toggle]:active:not(:disabled)) {
+  .lu-marquee :where(button[data-toggle], button[data-focus-toggle]):where(:active:not(:disabled)) {
     background: var(--lu-border);
   }
-  .lu-marquee :where(button[data-toggle]:focus-visible) {
+  .lu-marquee :where(button[data-toggle], button[data-focus-toggle]):where(:focus-visible) {
     outline: 2px solid var(--lu-ring);
     outline-offset: 2px;
   }
@@ -5714,18 +5756,19 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
-  .lu-marquee :where(button[data-toggle]:empty)::before {
+  .lu-marquee :where(button[data-toggle]:empty, button[data-focus-toggle])::before {
     content: "";
     inline-size: 1rem;
     block-size: 1rem;
     background: currentColor;
     mask: var(--lu-icon-pause) center / contain no-repeat;
   }
-  .lu-marquee[data-user-paused] :where(button[data-toggle]:empty)::before {
+  .lu-marquee[data-user-paused]
+    :where(button[data-toggle]:empty, button[data-focus-toggle])::before {
     mask: var(--lu-icon-play) center / contain no-repeat;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .lu-marquee :where(button[data-toggle]) {
+    .lu-marquee :where(button[data-toggle], button[data-focus-toggle]) {
       transition:
         background-color 150ms ease,
         border-color 150ms ease;
@@ -5735,15 +5778,15 @@
     .lu-marquee :where([data-edge]) {
       display: none;
     }
-    .lu-marquee :where(button[data-toggle]) {
+    .lu-marquee :where(button[data-toggle], button[data-focus-toggle]) {
       border-color: ButtonText;
       background: Canvas;
       color: ButtonText;
     }
-    .lu-marquee :where(button[data-toggle]:focus-visible) {
+    .lu-marquee :where(button[data-toggle], button[data-focus-toggle]):where(:focus-visible) {
       outline-color: Highlight;
     }
-    .lu-marquee :where(button[data-toggle]:empty)::before {
+    .lu-marquee :where(button[data-toggle]:empty, button[data-focus-toggle])::before {
       forced-color-adjust: none;
       background: currentColor;
     }

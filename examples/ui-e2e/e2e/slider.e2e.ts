@@ -5,7 +5,15 @@
 // the sync with signals in an island and WCAG 2.2 AA with the default theme (doc-9 sections 1, 14
 // and 17; 2.5.7: every drag has a keyboard alternative).
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { axe, clipped, lastNavLink, SCHEMES, smallTargets, TEXT_SPACING } from "./a11y.ts";
+import {
+  axe,
+  axProperty,
+  clipped,
+  lastNavLink,
+  SCHEMES,
+  smallTargets,
+  TEXT_SPACING,
+} from "./a11y.ts";
 
 /** Lumiose's console warnings (LUM codes), such as a hydration that fell back to rendering. */
 const lumioseWarnings = (page: Page) => {
@@ -130,6 +138,39 @@ test.describe("Slider", () => {
     await expect(thumb(page, "Opening hours, end")).toHaveValue("17");
     await page.keyboard.press("PageDown");
     await expect(opens).toHaveValue("7");
+  });
+
+  test("the accessibility tree follows the reachable range while the track stays full width", async ({
+    page,
+    browserName,
+  }) => {
+    await page.goto("/slider");
+    const start = thumb(page, "Opening hours, start");
+    const end = thumb(page, "Opening hours, end");
+    async function checkBounds(input: Locator, low: number, high: number) {
+      await expect(input).toHaveAttribute("aria-valuemin", String(low));
+      await expect(input).toHaveAttribute("aria-valuemax", String(high));
+      if (browserName === "chromium") {
+        expect(await axProperty(input, "valuemin")).toBe(low);
+        expect(await axProperty(input, "valuemax")).toBe(high);
+      }
+    }
+    await checkBounds(start, 0, 17);
+    await checkBounds(end, 9, 24);
+    await checkBounds(thumb(page, "Minimum price"), 0, 95);
+    await checkBounds(thumb(page, "Maximum price"), 5, 100);
+    await checkBounds(thumb(page, "Youngest age"), 0, 60);
+    await start.press("End");
+    await start.press("ArrowRight");
+    await expect(start).toHaveValue("17");
+    await checkBounds(end, 17, 24);
+    await end.press("ArrowRight");
+    await checkBounds(start, 0, 18);
+    await expect(start).toHaveAttribute("max", "24");
+    await expect(end).toHaveAttribute("min", "0");
+    await page.getByRole("button", { name: "Reset" }).click();
+    await checkBounds(start, 0, 17);
+    await checkBounds(end, 9, 24);
   });
 
   test("a press on a range's track moves the nearest thumb there, and focuses it", async ({

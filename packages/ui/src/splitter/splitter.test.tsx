@@ -95,7 +95,7 @@ describe("Splitter on the server", () => {
     });
     expect(attrs(html, "div", (a) => a.role === "separator")).toMatchObject({
       "aria-orientation": "horizontal",
-      "aria-label": "Resize",
+      "aria-label": "Resize panel 1",
       "aria-valuenow": "0",
       "aria-valuemin": "0",
       "aria-valuemax": "100",
@@ -107,6 +107,38 @@ describe("Splitter on the server", () => {
       "aria-label": "Toggle panel",
       "data-collapsed": "",
     });
+  });
+
+  it("names handles for the preceding panel, in the handle or root language", async () => {
+    const html = await renderToString(() => (
+      <Splitter.Root lang="es-ES">
+        <Splitter.Panel role="group" aria-label="Archivos" />
+        <Splitter.ResizeTrigger />
+        <Splitter.Panel role="group" aria-labelledby="main title" />
+        <Splitter.ResizeTrigger id="grip" lang="ko" />
+        <Splitter.Panel />
+        <Splitter.ResizeTrigger lang="unknown" />
+        <Splitter.Panel role="group" aria-labelledby="title" />
+        <Splitter.ResizeTrigger aria-label="Custom" />
+        <Splitter.Panel role="group" aria-label="Logs" />
+        <Splitter.ResizeTrigger aria-labelledby="own" />
+        <Splitter.Panel />
+      </Splitter.Root>
+    ));
+    const handles = [...html.matchAll(/<div\b[^>]*role="separator"[^>]*>/g)].map(([tag]) =>
+      attrs(tag, "div"),
+    );
+    expect(handles[0]).toMatchObject({ "aria-label": "Cambiar tamaño de Archivos" });
+    expect(handles[1]).toMatchObject({
+      id: "grip",
+      "aria-label": "크기 조절",
+      "aria-labelledby": "main title grip",
+    });
+    expect(handles[2]).toMatchObject({ "aria-label": "Resize panel 3" });
+    expect(handles[3]).toMatchObject({ "aria-label": "Custom" });
+    expect(handles[3]).not.toHaveProperty("aria-labelledby");
+    expect(handles[4]).toMatchObject({ "aria-labelledby": "own" });
+    expect(handles[4]).not.toHaveProperty("aria-label");
   });
 
   it("keeps non-zero collapsedSize visible (not inert)", async () => {

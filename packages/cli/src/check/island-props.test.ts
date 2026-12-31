@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import { main } from "../main.ts";
 import { islandPropProblem, islandPropRange, tsconfigTemplate, type CheckReport } from "./index.ts";
+import { islandSites } from "./island-sites.ts";
 import { SourceText } from "./text.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -40,6 +41,18 @@ describe("islandPropProblem", () => {
   });
 });
 
+describe("islandSites", () => {
+  it("matches the directive to its own tag and props, including nested elements", () => {
+    const text = '<Outer label="client:load" icon={<Inner run={fn} client:idle />} save={fn} />';
+    const sites = islandSites(text);
+    expect(sites.get(text.indexOf("Outer"))).toBe(false);
+    expect(sites.get(text.indexOf("save"))).toBe(false);
+    expect(sites.get(text.indexOf("Inner"))).toBe(true);
+    expect(sites.get(text.indexOf("run"))).toBe(true);
+    expect(sites.get(text.indexOf("fn"))).toBeUndefined();
+  });
+});
+
 describe("islandPropRange", () => {
   it("finds the attribute on the element, skipping attribute values", () => {
     const text = '<A b={<A onDone={x} />} c="onDone=" onDone={() => {}} />';
@@ -51,7 +64,7 @@ describe("islandPropRange", () => {
 });
 
 describe.skipIf(!binding)("lumiose check: LUM4002", () => {
-  it("reports non-serializable island props on the prop, in .stsx and .tsx files", async () => {
+  it("reports LUM4002 only with a client directive and keeps plain prop errors in TypeScript", async () => {
     root = await realpath(await mkdtemp(join(tmpdir(), "lumiose-check-islands-")));
     await cp(join(here, "__fixtures__/islands/src"), join(root, "src"), { recursive: true });
     await mkdir(join(root, "node_modules"));
@@ -90,6 +103,25 @@ describe.skipIf(!binding)("lumiose check: LUM4002", () => {
         docs: "errors/LUM4002",
       }),
       expect.objectContaining({
+        ...(await at("src/components/Select.tsx", "onValueChange={(v: number)", "onValueChange")),
+        source: "ts",
+        code: "TS2322",
+        message: expect.stringContaining("Type 'string' is not assignable to type 'number'"),
+      }),
+      expect.objectContaining({
+        ...(await at("src/components/Select.tsx", "unknownProp=", "unknownProp")),
+        source: "ts",
+        code: "TS2322",
+        message: expect.stringMatching(
+          /Property 'unknownProp' does not exist on type '.*SelectRootProps/,
+        ),
+      }),
+      expect.objectContaining({
+        ...(await at("src/components/Select.tsx", "onValueChange={(v: string)", "onValueChange")),
+        code: "LUM4002",
+        message: expect.stringContaining("Island prop `onValueChange` is not serializable"),
+      }),
+      expect.objectContaining({
         ...(await at("src/components/Toolbar.stsx", "onClick={save} />\n      <Picker", "onClick")),
         code: "LUM4002",
         message:
@@ -102,6 +134,9 @@ describe.skipIf(!binding)("lumiose check: LUM4002", () => {
         message: expect.stringContaining("`tool.use` is a function"),
       }),
     ]);
+    for (const diagnostic of report.diagnostics.filter((d) => d.source === "ts")) {
+      expect(diagnostic.message).not.toMatch(/NotSerializable|IslandProps|IslandDirectives/);
+    }
     expect(exitCode).toBe(1);
   });
 });

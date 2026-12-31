@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
-import { flush } from "lumiose";
+import { flush, signal } from "lumiose";
 import { render } from "lumiose/dom";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import { DateField } from "../date-field/date-field.tsx";
 import { NumberField } from "../number-field/number-field.tsx";
 import { Radio, RadioGroup } from "../radio-group/radio-group.tsx";
 import { Field } from "./field.tsx";
@@ -43,6 +44,7 @@ it("passes the RadioGroup value to validate and clears earlier errors on previou
   flush();
   const [bad, good] = container.querySelectorAll<HTMLInputElement>("input[type=radio]");
   expect(seen).toEqual(["bad"]);
+  expect(container.querySelector("label")!.hasAttribute("for")).toBe(false);
   expect(bad!.validity.valid).toBe(false);
   expect(bad!.validationMessage).toBe("Pick another option");
 
@@ -172,4 +174,103 @@ it("reports range errors from a formatted NumberField with allowOutOfRange on th
   expect(error.hidden).toBe(true);
   expect(visible.hasAttribute("aria-invalid")).toBe(false);
   expect(validity()).toBe("false:true");
+});
+
+it("follows a live id and validates the control on mount", () => {
+  const id = signal<string | undefined>("contact");
+  const container = document.body.appendChild(document.createElement("div"));
+  dispose = render(
+    () => (
+      <Field.Root validate={() => "Check email"}>
+        <Field.Label>Email</Field.Label>
+        <Field.Control id={id()} />
+        <Field.Error />
+      </Field.Root>
+    ),
+    container,
+  );
+  flush();
+  const field = container.querySelector("lu-field")!;
+  const input = container.querySelector("input")!;
+  expect(input.validationMessage).toBe("Check email");
+  for (const value of ["contact", "work", undefined]) {
+    id.set(value);
+    flush();
+    expect(input.id).toBe(value ?? `${field.id}-control`);
+    expect(container.querySelector("label")!.htmlFor).toBe(input.id);
+    expect(container.querySelector("output")!.getAttribute("for")).toBe(input.id);
+  }
+});
+
+it("retargets a later label when the compound control is replaced", () => {
+  const date = signal(true);
+  const container = document.body.appendChild(document.createElement("div"));
+  dispose = render(
+    () => (
+      <Field.Root>
+        <Field.Error />
+        {date() ? (
+          <DateField.Root id="start">
+            <DateField.Input />
+          </DateField.Root>
+        ) : (
+          <Field.Control />
+        )}
+        <Field.Label>Start</Field.Label>
+      </Field.Root>
+    ),
+    container,
+  );
+  for (const value of [true, false, true]) {
+    date.set(value);
+    flush();
+    const id = container.querySelector("input")!.id;
+    expect(id).toBe(value ? "start" : `${container.querySelector("lu-field")!.id}-control`);
+    expect(container.querySelector("label")!.htmlFor).toBe(id);
+    expect(container.querySelector("output")!.getAttribute("for")).toBe(id);
+  }
+});
+
+it("validates plain native radios on mount and reset without an adapter", async () => {
+  const container = document.body.appendChild(document.createElement("div"));
+  dispose = render(
+    () => (
+      <form>
+        <Field.Root validate={() => "Pick one"}>
+          <input type="radio" name="size" value="s" />
+          <input type="radio" name="size" value="m" />
+        </Field.Root>
+      </form>
+    ),
+    container,
+  );
+  flush();
+  const first = container.querySelector("input")!;
+  expect(first.validationMessage).toBe("Pick one");
+  first.setCustomValidity("");
+  container.querySelector("form")!.reset();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(first.validationMessage).toBe("Pick one");
+});
+
+it.each([false, true])("repairs async targets on upgrade (streamed: %s)", async (streamed) => {
+  document.body.innerHTML = `<lu-field id="f" data-field-target="">
+    <label id="f-label" for="f-control">Country</label>
+    <div></div>
+    <output id="f-error" for="f-control" hidden></output>
+  </lu-field>`;
+  const field = document.querySelector("lu-field")!;
+  const insert = () => {
+    field.querySelector("div")!.innerHTML =
+      '<select id="country" aria-labelledby="f-label"></select>';
+  };
+  if (!streamed) insert();
+  field.dispatchEvent(new CustomEvent("validitychange"));
+  if (streamed) {
+    insert();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  expect(field.querySelector("label")!.htmlFor).toBe("country");
+  expect(field.querySelector("output")!.getAttribute("for")).toBe("country");
+  expect(field.querySelector("select")!.hasAttribute("aria-labelledby")).toBe(false);
 });
