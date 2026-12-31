@@ -14,6 +14,7 @@ import type { OTPFieldElement, OTPFieldValueDetail } from "./otp-field.script.ts
 import otpFieldScript from "./otp-field.script.ts?client";
 import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -117,7 +118,7 @@ export type OTPFieldInputProps = Omit<
 >;
 
 /** A `<div aria-hidden="true">` that shows one character of the code, the next in order. */
-export type OTPFieldSlotProps = Omit<JSX.IntrinsicElements["div"], "children">;
+export type OTPFieldSlotProps = Without<JSX.IntrinsicElements["div"], "children">;
 
 /** A `<div aria-hidden="true">` between slots: a dash, a gap. */
 export type OTPFieldSeparatorProps = JSX.IntrinsicElements["div"] & {

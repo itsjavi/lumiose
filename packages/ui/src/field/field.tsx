@@ -35,6 +35,7 @@ import { listenToForm, reportValidity } from "../form/native.ts";
 import { Input, type InputProps } from "../input/input.tsx";
 import { batched, chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -65,7 +66,7 @@ export type FieldErrorMatch = Exclude<keyof ValidityState, "valid">;
  * `Field.Root` renders `<lu-field>`, a block around the label, the control, the description and
  * the errors.
  */
-export type FieldRootProps = Omit<JSX.HTMLProps<HTMLElement>, "id"> & {
+export type FieldRootProps = Without<JSX.HTMLProps<HTMLElement>, "id"> & {
   /**
    * The control's `name` (unless it has its own), and the key of the field's server errors in the
    * Form's `errors`.
@@ -100,13 +101,13 @@ export type FieldRootProps = Omit<JSX.HTMLProps<HTMLElement>, "id"> & {
 };
 
 /** The `<label>` of the field's control. */
-export type FieldLabelProps = Omit<JSX.IntrinsicElements["label"], "id">;
+export type FieldLabelProps = Without<JSX.IntrinsicElements["label"], "id">;
 
 /** The field's `<input>`: `Input`, with every native prop. */
 export type FieldControlProps = InputProps;
 
 /** A `<p>` that describes the control; the control's `aria-describedby` names it. */
-export type FieldDescriptionProps = Omit<JSX.IntrinsicElements["p"], "id">;
+export type FieldDescriptionProps = Without<JSX.IntrinsicElements["p"], "id">;
 
 /**
  * Renders what `children` returns for the field's validity, again whenever it changes: an edit, a
@@ -123,7 +124,7 @@ export type FieldValidityProps = {
  * message (`<output for>` the control): a server error, or the browser's (or `validate`'s) message
  * for the problem. With children it shows them.
  */
-export type FieldErrorProps = Omit<JSX.HTMLProps<HTMLElement>, "id"> & {
+export type FieldErrorProps = Without<JSX.HTMLProps<HTMLElement>, "id"> & {
   /**
    * When it shows: for any problem (left out), only for one `ValidityState` problem
    * (`"valueMissing"`, `"typeMismatch"`, …), or always (`true`).

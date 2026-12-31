@@ -8,6 +8,7 @@ import { createContext, effect, ref, untrack, useContext, useId } from "lumiose"
 import collapsibleScript from "./collapsible.script.ts?client";
 import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 /**
  * The `<details>` props Root passes on (`class`, `style`, `name`, `data-*`, `aria-*`, events),
@@ -43,7 +44,7 @@ export interface CollapsibleRootProps extends Omit<DetailsProps, "open" | "child
 /** The `<summary>` that opens and closes the panel: the first child of `Collapsible.Root`. */
 export type CollapsibleTriggerProps = JSX.IntrinsicElements["summary"];
 /** The `<div>` that the trigger shows and hides. */
-export type CollapsiblePanelProps = Omit<JSX.IntrinsicElements["div"], "id">;
+export type CollapsiblePanelProps = Without<JSX.IntrinsicElements["div"], "id">;
 
 interface CollapsibleContextValue {
   triggerId: string;

@@ -10,6 +10,7 @@ import { anchorName, placement, withStyle, type PlacementProps } from "../placem
 import tooltipScript from "./tooltip.script.ts?client";
 import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 /**
  * `Tooltip.Root` renders no element: it holds the ids its parts share. `bind:open={signal}`
@@ -50,7 +51,7 @@ export type TooltipTriggerProps = JSX.IntrinsicElements["button"] & {
  * The tip: a `<span popover role="tooltip">`, placed next to the trigger. A `<span>`, so it may sit
  * next to a trigger inside a paragraph.
  */
-export type TooltipPopupProps = Omit<JSX.IntrinsicElements["span"], "id"> & PlacementProps;
+export type TooltipPopupProps = Without<JSX.IntrinsicElements["span"], "id"> & PlacementProps;
 
 interface TooltipContextValue {
   id: string;

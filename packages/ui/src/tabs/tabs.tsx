@@ -21,6 +21,7 @@ import defineTabs from "./tabs.script.ts?client";
 import type { LuTabs } from "./tabs.script.ts";
 import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -48,7 +49,7 @@ type ElementProps = {
  * `Tabs.Root` renders `<lu-tabs>`, with the element props it is given. `bind:value={signal}`
  * stands in for `value` and `onValueChange`.
  */
-export interface TabsRootProps extends Omit<ElementProps, "children"> {
+export interface TabsRootProps extends Without<ElementProps, "children"> {
   /**
    * Selects the tab with this value when it changes. Pair it with `onValueChange` to keep a signal
    * in sync; leave both out and the tabs keep their own state.
@@ -73,7 +74,7 @@ export type TabsListProps = JSX.IntrinsicElements["div"] & {
 };
 
 /** A `<button role="tab">`, paired with the `Tabs.Panel` of the same `value`. */
-export type TabsTabProps = Omit<JSX.IntrinsicElements["button"], "value"> & {
+export type TabsTabProps = Without<JSX.IntrinsicElements["button"], "value"> & {
   /** Identifies the tab and its panel. */
   value: string;
   /** Takes focus but cannot be selected. */
@@ -81,7 +82,7 @@ export type TabsTabProps = Omit<JSX.IntrinsicElements["button"], "value"> & {
 };
 
 /** A `<div role="tabpanel">`, shown while the tab of the same `value` is selected. */
-export type TabsPanelProps = Omit<JSX.IntrinsicElements["div"], "id"> & {
+export type TabsPanelProps = Without<JSX.IntrinsicElements["div"], "id"> & {
   /** The value of the tab that shows the panel. */
   value: string;
 };
@@ -91,7 +92,7 @@ export type TabsPanelProps = Omit<JSX.IntrinsicElements["div"], "id"> & {
  * box, placed from the server HTML on: style it as an underline or a highlight that slides from
  * tab to tab.
  */
-export type TabsIndicatorProps = Omit<JSX.IntrinsicElements["span"], "children">;
+export type TabsIndicatorProps = Without<JSX.IntrinsicElements["span"], "children">;
 
 interface TabRecord {
   value: string;

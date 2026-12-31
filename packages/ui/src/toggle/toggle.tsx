@@ -6,12 +6,13 @@ import { effect, onCleanup, signal, untrack, useContext } from "lumiose";
 import { ToolbarContext } from "../toolbar/context.ts";
 import { ToggleGroupContext, type ToggleRecord } from "./context.ts";
 import { chained } from "../batched.ts";
+import type { Without } from "../without.ts";
 
 /**
  * The button props Toggle passes through, without the brand of intrinsic elements' props, so that
  * `bind:pressed` applies to it.
  */
-type ButtonProps = Omit<JSX.IntrinsicElements["button"], symbol | "value" | "type">;
+type ButtonProps = Without<JSX.IntrinsicElements["button"], symbol | "value" | "type">;
 
 /**
  * A `<button type="button" aria-pressed>`. `bind:pressed={signal}` stands in for `pressed` and

@@ -11,6 +11,7 @@ import { createContext, useContext, useId } from "lumiose";
 import { withStyle } from "../placement/placement.ts";
 import { formatValue, percent } from "./value.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 interface ProgressContextValue {
   id: string;
@@ -50,7 +51,7 @@ export type ProgressLabelProps = JSX.IntrinsicElements["label"];
  * The progress bar: a native `<progress>`, styled with `appearance: none` and its
  * `::-webkit-progress-value` and `::-moz-progress-bar` pseudo-elements, or `--lu-value`.
  */
-export type ProgressTrackProps = Omit<JSX.IntrinsicElements["progress"], "id" | "value" | "max">;
+export type ProgressTrackProps = Without<JSX.IntrinsicElements["progress"], "id" | "value" | "max">;
 
 /**
  * The circular progress container (`<div data-circle="">`): holds the SVG ring parts, an optional
@@ -74,7 +75,7 @@ export type ProgressCircleTrackProps = JSX.IntrinsicElements["circle"];
 export type ProgressCircleRangeProps = JSX.IntrinsicElements["circle"];
 
 /** A `<span>` with the formatted value. */
-export type ProgressValueProps = Omit<JSX.IntrinsicElements["span"], "children"> & {
+export type ProgressValueProps = Without<JSX.IntrinsicElements["span"], "children"> & {
   /** Renders the value your way, from the formatted value and the number. */
   children?: (formattedValue: string, value: number | null) => JSX.Element;
 };

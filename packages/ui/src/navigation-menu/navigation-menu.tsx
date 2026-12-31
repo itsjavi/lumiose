@@ -17,6 +17,7 @@ import type {
 } from "./navigation-menu.script.ts";
 import { batched } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -40,7 +41,7 @@ export type NavigationMenuOrientation = "horizontal" | "vertical";
  * `NavigationMenu.Root` renders a `<nav>` (a `<div>` inside another navigation menu's content)
  * inside `<lu-navigation-menu>`. `bind:value={signal}` stands in for `value` and `onValueChange`.
  */
-export type NavigationMenuRootProps = Omit<JSX.IntrinsicElements["nav"], symbol> & {
+export type NavigationMenuRootProps = Without<JSX.IntrinsicElements["nav"], symbol> & {
   /**
    * The `value` of the item whose content is open, or `null` for none; opens or closes them when it
    * changes, in the browser. Pair it with `onValueChange`; leave both out and the menu keeps its own
@@ -78,7 +79,7 @@ export type NavigationMenuTriggerProps = JSX.IntrinsicElements["button"];
 export type NavigationMenuIconProps = JSX.IntrinsicElements["span"];
 
 /** The `<div popover="auto">` of an item's links, placed next to its trigger. */
-export type NavigationMenuContentProps = Omit<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
+export type NavigationMenuContentProps = Without<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
 
 /** An `<a>`: a link in the list or in a content. */
 export type NavigationMenuLinkProps = JSX.IntrinsicElements["a"] & {

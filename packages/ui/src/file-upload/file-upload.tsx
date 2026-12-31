@@ -17,6 +17,7 @@ import type {
   FileUploadRejectionCode,
 } from "./file-upload.script.ts";
 import fileUploadScript from "./file-upload.script.ts?client";
+import type { Without } from "../without.ts";
 
 export type { FileUploadRejection, FileUploadRejectionCode };
 
@@ -57,7 +58,7 @@ type ElementProps = {
  * `FileUpload.Root` renders `<lu-file-upload>` around the dropzone, trigger, native file input,
  * file list and clear button. `bind:files={signal}` stands in for `files` and `onFilesChange`.
  */
-export interface FileUploadRootProps extends Omit<ElementProps, "children" | "id"> {
+export interface FileUploadRootProps extends Without<ElementProps, "children" | "id"> {
   /** The accepted files when controlled from an island. Pair with `onFilesChange` or `bind:files`. */
   files?: readonly File[];
   /** Called whenever the accepted files list changes (picking, dropping, removing or clearing). */

@@ -15,6 +15,7 @@ import {
 import { onFormReset } from "../form/reset.ts";
 import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 interface RadioGroupContextValue {
   name: () => string;
@@ -25,7 +26,7 @@ interface RadioGroupContextValue {
 const RadioGroupContext = createContext<RadioGroupContextValue>();
 
 /** The fieldset props RadioGroup passes through, without the brand of intrinsic elements' props. */
-type FieldsetProps = Omit<JSX.IntrinsicElements["fieldset"], symbol>;
+type FieldsetProps = Without<JSX.IntrinsicElements["fieldset"], symbol>;
 
 /**
  * `RadioGroup` renders a `<fieldset role="radiogroup">`; name it with a `Fieldset.Legend` inside.

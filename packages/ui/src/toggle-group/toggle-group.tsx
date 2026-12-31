@@ -12,6 +12,7 @@ import {
 import type { ToggleGroupElement } from "./toggle-group.script.ts";
 import toggleGroupScript from "./toggle-group.script.ts?client";
 import { chained } from "../batched.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -39,7 +40,7 @@ type ElementProps = {
  * `ToggleGroup` renders `<lu-toggle-group role="group">`. Name it with `aria-label` or
  * `aria-labelledby`. `bind:value={signal}` stands in for `value` and `onValueChange`.
  */
-export interface ToggleGroupProps extends Omit<ElementProps, "children"> {
+export interface ToggleGroupProps extends Without<ElementProps, "children"> {
   /**
    * The pressed toggles. Pair it with `onValueChange`, which updates it: the toggles show `value`
    * again after each press, so one that `onValueChange` does not take is undone.

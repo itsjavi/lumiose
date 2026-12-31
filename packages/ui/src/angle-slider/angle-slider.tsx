@@ -22,6 +22,7 @@ import { withStyle } from "../placement/placement.ts";
 import type { AngleSliderElement } from "./angle-slider.script.ts";
 import angleSliderScript from "./angle-slider.script.ts?client";
 import { formatAngle, lastStep, markerState, normalizeAngle, normalizeStep } from "./format.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -123,7 +124,7 @@ export type AngleSliderMarkerProps = JSX.IntrinsicElements["div"] & {
  * An `<output aria-live="off" data-value="">` displaying the formatted angle (not a live region:
  * the `role="slider"` thumb announces its value). Kept live by the client script on server pages.
  */
-export type AngleSliderValueProps = Omit<JSX.IntrinsicElements["output"], "children"> & {
+export type AngleSliderValueProps = Without<JSX.IntrinsicElements["output"], "children"> & {
   /** Renders the angle your way, from the formatted text and the numeric degree value. */
   children?: (formattedValue: string, value: number) => JSX.Element;
 };

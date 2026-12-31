@@ -13,6 +13,7 @@ import { passwordLabels } from "../locale/labels.ts";
 import { notInside } from "../not-inside.ts";
 import type { PasswordFieldElement } from "./password-field.script.ts";
 import passwordFieldScript from "./password-field.script.ts?client";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -51,7 +52,7 @@ type BindableProps<Tag extends keyof JSX.IntrinsicElements, Omitted extends stri
  * `PasswordField.Root` renders `<lu-password-field>` around `PasswordField.Input` and
  * `PasswordField.Toggle`. `bind:visible={signal}` stands in for `visible` and `onVisibleChange`.
  */
-export interface PasswordFieldRootProps extends Omit<ElementProps, "children" | "id"> {
+export interface PasswordFieldRootProps extends Without<ElementProps, "children" | "id"> {
   /** Shows (`true`) or masks (`false`) the password when it changes. Pair with `onVisibleChange`. */
   visible?: boolean;
   /** Whether the password starts revealed when `visible` is left out. Default `false`. */

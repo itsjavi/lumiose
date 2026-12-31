@@ -34,6 +34,7 @@ export type {
   EditableSubmitMode,
   EditableValueEventDetail,
 } from "./editable.script.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -71,7 +72,7 @@ type ElementProps = {
  * in for `value` and `onValueChange`; `bind:editing={signal}` stands in for `editing` and
  * `onEditChange`.
  */
-export interface EditableRootProps extends Omit<ElementProps, "children" | "id" | "lang"> {
+export interface EditableRootProps extends Without<ElementProps, "children" | "id" | "lang"> {
   /** Sets the text value when it changes. Pair with `onValueChange` (or use `bind:value`). */
   value?: string;
   /** Initial text value when `value` is left out; a form reset returns to it. */

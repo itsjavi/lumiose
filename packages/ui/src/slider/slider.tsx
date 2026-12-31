@@ -21,6 +21,7 @@ import type { SliderElement } from "./slider.script.ts";
 import sliderScript from "./slider.script.ts?client";
 import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -115,7 +116,7 @@ export interface SliderRootProps<V extends SliderValue = number> extends Omit<
 export type SliderLabelProps = JSX.IntrinsicElements["label"];
 
 /** An `<output>` with the values as text. */
-export type SliderValueProps = Omit<JSX.IntrinsicElements["output"], "children"> & {
+export type SliderValueProps = Without<JSX.IntrinsicElements["output"], "children"> & {
   /** Renders the values your way, from the formatted values and the numbers. */
   children?: (formattedValues: string[], values: number[]) => JSX.Element;
 };

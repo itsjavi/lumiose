@@ -125,6 +125,20 @@ export function Typed() {
   );
 }
 
+// Parts that drop props (`id`, `type`, …) keep the element's typed `on:` handlers: `Omit` would
+// fold them into the `on:${string}` signature and lose `event.currentTarget`'s type.
+export function TypedHandlers() {
+  return (
+    <>
+      <Dialog.Popup on:close={(event) => event.currentTarget.returnValue} />
+      <Combobox.Input on:input={(event) => event.currentTarget.value} />
+      <Tabs.Panel value="a" on:focus={(event) => event.currentTarget.tabIndex} />
+      <Field.Label on:click={(event) => event.currentTarget.htmlFor} />
+    </>
+  );
+}
+
 it("checks which parts accept an id", () => {
   expect(typeof Typed).toBe("function");
+  expect(typeof TypedHandlers).toBe("function");
 });

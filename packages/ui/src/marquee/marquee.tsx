@@ -27,6 +27,7 @@ export type {
   MarqueePausedChangeDetail,
   MarqueeSide,
 } from "./marquee.script.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -68,7 +69,7 @@ type ElementProps = {
  * `Marquee.Root` renders `<lu-marquee>` around `Viewport`, `Content`, `Item`, optional `Edge`
  * masks, and `Toggle`. `bind:paused={signal}` stands in for `paused` and `onPausedChange`.
  */
-export interface MarqueeRootProps extends Omit<ElementProps, "children" | "lang"> {
+export interface MarqueeRootProps extends Without<ElementProps, "children" | "lang"> {
   /**
    * Direction the marquee scrolls toward: `"start"` (default, inline-start in LTR/RTL),
    * `"end"` (inline-end), `"top"`, or `"bottom"`. Vertical sides set `data-orientation="vertical"`.
@@ -125,7 +126,7 @@ export type MarqueeItemProps = JSX.IntrinsicElements["div"];
  * A decorative edge fade mask (`<div data-edge="" data-side={side} aria-hidden="true">`) aligned
  * to the viewport's logical start or end edge.
  */
-export type MarqueeEdgeProps = Omit<JSX.IntrinsicElements["div"], "aria-hidden"> & {
+export type MarqueeEdgeProps = Without<JSX.IntrinsicElements["div"], "aria-hidden"> & {
   /** Which logical edge to mask: `"start"` or `"end"`. */
   side: MarqueeEdgeSide;
 };

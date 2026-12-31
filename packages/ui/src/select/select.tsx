@@ -20,6 +20,7 @@ import { useFieldProps, useField, useFormValues } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -67,13 +68,13 @@ export interface SelectRootProps extends Omit<
  * else (an icon). It must be the select's first child. Browsers without customizable select show
  * their own control instead.
  */
-export type SelectTriggerProps = Omit<JSX.IntrinsicElements["button"], "type">;
+export type SelectTriggerProps = Without<JSX.IntrinsicElements["button"], "type">;
 
 /** `<selectedcontent>`: a copy of the selected option's content, inside the `Trigger`. */
-export type SelectValueProps = Omit<JSX.IntrinsicElements["selectedcontent"], "children">;
+export type SelectValueProps = Without<JSX.IntrinsicElements["selectedcontent"], "children">;
 
 /** An `<option>`. */
-export type SelectItemProps = Omit<JSX.IntrinsicElements["option"], "value" | "selected"> & {
+export type SelectItemProps = Without<JSX.IntrinsicElements["option"], "value" | "selected"> & {
   /** The value the select takes, and submits, when the option is selected. */
   value: string;
   /**

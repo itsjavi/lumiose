@@ -33,6 +33,7 @@ export type {
   StepsItemState,
   StepsOrientation,
 } from "./steps.script.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -66,7 +67,7 @@ type ElementProps = {
  * `Steps.Root` renders `<lu-steps>` around the step list, content panels, and optional navigation
  * triggers. `bind:step={signal}` stands in for `step` and `onStepChange`.
  */
-export interface StepsRootProps extends Omit<ElementProps, "children" | "lang"> {
+export interface StepsRootProps extends Without<ElementProps, "children" | "lang"> {
   /**
    * Controlled 0-based active step index (`0..count`, where `step === count` completes every step
    * and reveals `Steps.CompletedContent`). Pair with `onStepChange` (or use `bind:step`).

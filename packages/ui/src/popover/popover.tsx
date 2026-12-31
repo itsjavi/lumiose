@@ -29,6 +29,7 @@ import popoverHoverScript from "./popover-hover.script.ts?client";
 import { OUTSIDE_TOOLBAR, ToolbarContext } from "../toolbar/context.ts";
 import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 /**
  * `Popover.Root` renders no element: it holds the ids its parts share. `bind:open={signal}`
@@ -71,7 +72,7 @@ export type PopoverTriggerProps = JSX.IntrinsicElements["button"] & {
   closeDelay?: number;
 };
 /** The popup: a `<div popover role="dialog">` (a modal `<dialog>`), placed next to the trigger. */
-export type PopoverPopupProps = Omit<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
+export type PopoverPopupProps = Without<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
 /** The `<h2>` that names the popover. */
 export type PopoverTitleProps = JSX.IntrinsicElements["h2"];
 /** The `<p>` that describes the popover. */

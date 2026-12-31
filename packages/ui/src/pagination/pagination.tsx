@@ -7,6 +7,7 @@
 // wrap Link with default labels and `rel="prev"` / `rel="next"`, and Ellipsis is a hidden gap
 // indicator. Zero client JavaScript and no core CSS of its own.
 import { Dynamic } from "lumiose";
+import type { Without } from "../without.ts";
 
 /**
  * `Pagination.Root` renders a `<nav>` landmark with `aria-label="Pagination"` by default (omitted
@@ -25,7 +26,7 @@ export type PaginationItemProps = JSX.IntrinsicElements["li"];
  * `aria-disabled="true"` when `disabled`) or a `<button type="button">` when `href` is omitted
  * (natively `disabled` when `disabled`).
  */
-export type PaginationLinkProps = Omit<JSX.IntrinsicElements["a"], symbol> & {
+export type PaginationLinkProps = Without<JSX.IntrinsicElements["a"], symbol> & {
   /** The control for the current page: sets `aria-current="page"` and `data-active`. */
   active?: boolean;
   /**

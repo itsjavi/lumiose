@@ -14,9 +14,10 @@ import {
 } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { chained } from "../batched.ts";
+import type { Without } from "../without.ts";
 
 /** The fieldset props CheckboxGroup passes through, without the brand of intrinsic elements' props. */
-type FieldsetProps = Omit<JSX.IntrinsicElements["fieldset"], symbol>;
+type FieldsetProps = Without<JSX.IntrinsicElements["fieldset"], symbol>;
 
 /**
  * `CheckboxGroup` renders a `<fieldset>`; name it with a `Fieldset.Legend` inside.

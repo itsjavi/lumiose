@@ -36,6 +36,7 @@ import {
   VirtualOptionListContext,
   type VirtualListRegistration,
 } from "../virtualizer/option-list-context.ts";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -140,7 +141,7 @@ export type ComboboxLabelProps = JSX.IntrinsicElements["label"];
  * The `<input role="combobox">` the user types in. It shows the selected option's label, filters
  * the options and keeps focus while the arrows move through them.
  */
-export type ComboboxInputProps = Omit<JSX.IntrinsicElements["input"], "id" | "type" | "value">;
+export type ComboboxInputProps = Without<JSX.IntrinsicElements["input"], "id" | "type" | "value">;
 
 /**
  * A `<button>` that opens and closes the popup (`command="--toggle"`), out of the tab order: name
@@ -158,13 +159,13 @@ export type ComboboxClearProps = JSX.IntrinsicElements["button"];
  * A `<div popover>` around the `List`, for an empty state, a status or anything else beside the
  * options. Without it, the `List` is the popup. Placed next to the input.
  */
-export type ComboboxPopupProps = Omit<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
+export type ComboboxPopupProps = Without<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
 
 /** The `<div role="listbox">` of options: the popup itself, unless it is inside a `Popup`. */
-export type ComboboxListProps = Omit<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
+export type ComboboxListProps = Without<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
 
 /** A `<div role="option">`. */
-export type ComboboxItemProps = Omit<JSX.IntrinsicElements["div"], "value"> & {
+export type ComboboxItemProps = Without<JSX.IntrinsicElements["div"], "value"> & {
   /** The value the combobox takes, and submits, when the option is chosen. */
   value: string;
   /** The text the input shows and typing matches, when the option's text content is not it. */
@@ -177,13 +178,13 @@ export type ComboboxItemProps = Omit<JSX.IntrinsicElements["div"], "value"> & {
 export type ComboboxGroupProps = JSX.IntrinsicElements["div"];
 
 /** A `<div role="presentation">` that names its group. */
-export type ComboboxGroupLabelProps = Omit<JSX.IntrinsicElements["div"], "id">;
+export type ComboboxGroupLabelProps = Without<JSX.IntrinsicElements["div"], "id">;
 
 /**
  * A `<div role="status">` shown instead of the options when none matches the text; the popup stays
  * open to show it. Put it in a `Popup`, next to the `List`.
  */
-export type ComboboxEmptyProps = Omit<JSX.IntrinsicElements["div"], "id">;
+export type ComboboxEmptyProps = Without<JSX.IntrinsicElements["div"], "id">;
 
 /**
  * A `<div role="status">` whose text changes are announced, for a loading or result-count
@@ -195,7 +196,7 @@ export type ComboboxStatusProps = JSX.IntrinsicElements["div"];
  * The `<div role="list">` of selected values, with `multiple`: the script renders a chip for each
  * one, a `<span role="listitem">` with the label and a remove button.
  */
-export type ComboboxChipsProps = Omit<JSX.IntrinsicElements["div"], "id" | "children"> & {
+export type ComboboxChipsProps = Without<JSX.IntrinsicElements["div"], "id" | "children"> & {
   /** The remove buttons' name, before the value's label. Default `"Remove"`. */
   removeLabel?: string;
 };

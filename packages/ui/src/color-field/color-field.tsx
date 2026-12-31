@@ -22,6 +22,7 @@ import { notInside } from "../not-inside.ts";
 import { withStyle } from "../placement/placement.ts";
 import type { ColorFieldElement } from "./color-field.script.ts";
 import colorFieldScript from "./color-field.script.ts?client";
+import type { Without } from "../without.ts";
 
 declare module "lumiose/jsx-runtime" {
   namespace JSX {
@@ -107,7 +108,7 @@ export type ColorFieldTriggerProps = JSX.IntrinsicElements["span"];
  * Decorative `<span aria-hidden="true" data-swatch="" />` painted with `var(--lu-color)` (and an
  * optional subtle checkerboard underneath when `alpha` is enabled).
  */
-export type ColorFieldSwatchProps = Omit<JSX.IntrinsicElements["span"], "children"> & {
+export type ColorFieldSwatchProps = Without<JSX.IntrinsicElements["span"], "children"> & {
   /** Swatch is decorative and accepts no children. */
   children?: never;
 };
@@ -117,7 +118,7 @@ export type ColorFieldSwatchProps = Omit<JSX.IntrinsicElements["span"], "childre
  * region: `<input type="color">` already announces its value). Kept updated by the client script
  * on server pages too.
  */
-export type ColorFieldValueProps = Omit<JSX.IntrinsicElements["output"], "children"> & {
+export type ColorFieldValueProps = Without<JSX.IntrinsicElements["output"], "children"> & {
   /** Renders the current color string your way. */
   children?: (value: string) => JSX.Element;
 };

@@ -34,6 +34,7 @@ import {
   VirtualOptionListContext,
   type VirtualListRegistration,
 } from "../virtualizer/option-list-context.ts";
+import type { Without } from "../without.ts";
 
 export type { CommandFilterFn, CommandFilterItem, CommandFilterMode };
 
@@ -67,7 +68,7 @@ type ElementProps = {
  * `Command.Trigger` and `Command.Popup` for popover mode, or place inside `Dialog.Popup` for a
  * modal command palette. `bind:value` syncs the search query; `bind:open` syncs popover state.
  */
-export interface CommandRootProps extends Omit<ElementProps, "id" | "children" | "onSelect"> {
+export interface CommandRootProps extends Without<ElementProps, "id" | "children" | "onSelect"> {
   /** Controlled search query text. Pair with `onValueChange` (or use `bind:value`). */
   value?: string;
   /** Initial search query text when `value` is omitted. */
@@ -97,16 +98,16 @@ export interface CommandRootProps extends Omit<ElementProps, "id" | "children" |
 export type CommandTriggerProps = JSX.IntrinsicElements["button"];
 
 /** A `<div popover role="dialog">` anchored to `Command.Trigger` for popover mode. */
-export type CommandPopupProps = Omit<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
+export type CommandPopupProps = Without<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
 
 /** The `<input role="combobox">` that filters the command list and holds keyboard focus. */
-export type CommandInputProps = Omit<JSX.IntrinsicElements["input"], "type" | "value">;
+export type CommandInputProps = Without<JSX.IntrinsicElements["input"], "type" | "value">;
 
 /** The `<div role="listbox">` container for groups, items, link items, and separators. */
-export type CommandListProps = Omit<JSX.IntrinsicElements["div"], "id">;
+export type CommandListProps = Without<JSX.IntrinsicElements["div"], "id">;
 
 /** A `<div role="status">` shown automatically when no items match the current query. */
-export type CommandEmptyProps = Omit<JSX.IntrinsicElements["div"], "id">;
+export type CommandEmptyProps = Without<JSX.IntrinsicElements["div"], "id">;
 
 /** A `<div role="status">` for loading or result-count announcements. */
 export type CommandStatusProps = JSX.IntrinsicElements["div"];
@@ -118,7 +119,7 @@ export type CommandGroupProps = JSX.IntrinsicElements["div"];
 export type CommandGroupLabelProps = JSX.IntrinsicElements["div"];
 
 /** An interactive action item (`<div role="option">`). */
-export type CommandItemProps = Omit<JSX.IntrinsicElements["div"], "onSelect"> & {
+export type CommandItemProps = Without<JSX.IntrinsicElements["div"], "onSelect"> & {
   /** Unique identifier passed to `onSelect` and matched when filtering. */
   value: string;
   /** Display label used for filtering when the visible text differs. */
@@ -134,7 +135,7 @@ export type CommandItemProps = Omit<JSX.IntrinsicElements["div"], "onSelect"> & 
 };
 
 /** A navigation link item (`<a role="option">`). Modified clicks keep the popover open. */
-export type CommandLinkItemProps = Omit<JSX.IntrinsicElements["a"], "onSelect"> & {
+export type CommandLinkItemProps = Without<JSX.IntrinsicElements["a"], "onSelect"> & {
   /** Optional identifier passed to `onSelect`; defaults to `href`. */
   value?: string;
   /** Display label used for filtering when the visible text differs. */

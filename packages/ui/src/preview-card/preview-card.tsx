@@ -9,6 +9,7 @@ import { anchorName, placement, withStyle, type PlacementProps } from "../placem
 import previewCardScript from "./preview-card.script.ts?client";
 import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 /**
  * `PreviewCard.Root` renders no element: it holds the ids its parts share. `bind:open={signal}`
@@ -32,7 +33,7 @@ export type PreviewCardTriggerProps = JSX.IntrinsicElements["a"] & {
 };
 
 /** The card: a `<div popover="manual">` placed next to the link. */
-export type PreviewCardPopupProps = Omit<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
+export type PreviewCardPopupProps = Without<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
 
 interface PreviewCardContextValue {
   id: string;

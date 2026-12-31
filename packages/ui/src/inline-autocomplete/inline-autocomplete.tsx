@@ -31,6 +31,7 @@ import { labelledBy, useField } from "../field/context.ts";
 import { withStyle, type PlacementProps } from "../placement/placement.ts";
 import { chained } from "../batched.ts";
 import { notInside } from "../not-inside.ts";
+import type { Without } from "../without.ts";
 
 export type {
   InlineAutocompleteElement,
@@ -93,7 +94,7 @@ type ElementProps = {
  * `InlineAutocomplete.Root` renders `<lu-inline-autocomplete>` around the control and popup.
  * `bind:open={signal}` stands in for `open` and `onOpenChange`.
  */
-export interface InlineAutocompleteRootProps extends Omit<ElementProps, "id"> {
+export interface InlineAutocompleteRootProps extends Without<ElementProps, "id"> {
   /** Trigger strings that open the popup before the caret (e.g. `["@", "/", "$"]`). Default `["@"]`. */
   triggers?: readonly string[];
   /**
@@ -138,7 +139,7 @@ export type InlineAutocompleteTextareaProps = TextareaProps;
  * A `<div popover="manual">` around `List`, for an `Empty` state or `Status` alongside the
  * suggestions. Placed near the active caret.
  */
-export type InlineAutocompletePopupProps = Omit<JSX.IntrinsicElements["div"], "id"> &
+export type InlineAutocompletePopupProps = Without<JSX.IntrinsicElements["div"], "id"> &
   PlacementProps;
 
 /**
@@ -161,10 +162,10 @@ export type InlineAutocompleteGroupProps = JSX.IntrinsicElements["div"] & {
 };
 
 /** A `<div role="presentation">` that labels its `InlineAutocomplete.Group`. */
-export type InlineAutocompleteGroupLabelProps = Omit<JSX.IntrinsicElements["div"], "id">;
+export type InlineAutocompleteGroupLabelProps = Without<JSX.IntrinsicElements["div"], "id">;
 
 /** A suggestion (`<div role="option">`): its `value` replaces `<trigger><query>` when chosen. */
-export type InlineAutocompleteItemProps = Omit<JSX.IntrinsicElements["div"], "value"> & {
+export type InlineAutocompleteItemProps = Without<JSX.IntrinsicElements["div"], "value"> & {
   /** Text inserted in place of `<trigger><query>` when selected (e.g. `"@ada"` or `"/help"`). */
   value: string;
   /** Display/match label when the option's text content differs or includes icons. */
@@ -176,7 +177,7 @@ export type InlineAutocompleteItemProps = Omit<JSX.IntrinsicElements["div"], "va
 };
 
 /** A `<div role="status">` shown when zero items match while the popup is open. */
-export type InlineAutocompleteEmptyProps = Omit<JSX.IntrinsicElements["div"], "id">;
+export type InlineAutocompleteEmptyProps = Without<JSX.IntrinsicElements["div"], "id">;
 
 /** A `<div role="status">` for loading or result-count messages inside `Popup`. */
 export type InlineAutocompleteStatusProps = JSX.IntrinsicElements["div"];
