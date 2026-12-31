@@ -6,10 +6,10 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-12-31T13:30:40Z'
-updated_date: '2026-12-31T19:45:13Z'
+updated_date: '2026-12-31T21:33:23Z'
 field_updated_at:
   status: '2026-12-31T19:45:13.834Z'
-  content: '2026-12-31T19:45:13.834Z'
+  content: '2026-12-31T21:33:23.685Z'
 labels:
   - ui
   - a11y
@@ -21,6 +21,14 @@ documentation:
   - doc-16
 decisions:
   - decision-107
+modified_files:
+  - packages/ui/themed/file-upload.css
+  - packages/ui/themed/password-field.css
+  - packages/ui/docs/file-upload.md
+  - packages/ui/docs/password-field.md
+  - packages/ui/src/themes/default.css
+  - packages/ui/src/themes/theme.test.ts
+  - packages/ui/docs/llms-full.txt
 priority: high
 type: task
 ordinal: 688000
@@ -161,6 +169,18 @@ Recommendation — keep the native `<img>` and the separate `Avatar.Fallback`. T
 - A cacheable PNG shared by the image and objects made one server request and none on a second same-origin page. Failed object requests could repeat. Cache reuse in this test does not guarantee request coalescing for other headers or origins.
 - In a disposable Lumiose island with scripts held until the fallback appeared, both engines reused the server object node with no hydration warning. Its earlier failure was missed by the island, and it lacks the image's `complete` and `naturalWidth` checks. Changing `data` to a working PNG data URL left Chromium showing initials. WebKit loaded it but did not report the next failure to the island, despite showing the fallback again. The native image recovered and reported the next failure in both. The existing sibling-based API and status script cannot simply swap tags.
 - Firefox could not start a local test profile. The recommendation rests on the two tested engines and the [HTML object fallback rules](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#the-object-element).
+
+### Linux browser follow-up
+
+Firefox reserved 304px in a 288px Avatar picker because the transparent native filename still occupied space. After upgrade the wrapping filename takes over. The theme now gives the native text zero font size while keeping the button at 14px. The picker measures 288px in both directions with a 320px viewport. Without JavaScript the native filename remains visible and both inputs accept a file.
+
+- FileUpload at 320px in forced colours [before](../assets/ci-fix-file-upload-320-forced-before.png) and [after](../assets/ci-fix-file-upload-320-forced-after.png), with RTL text spacing [before](../assets/ci-fix-file-upload-320-rtl-before.png) and [after](../assets/ci-fix-file-upload-320-rtl-after.png).
+
+In Chromium the masked eye icons changed how text on the half-opacity disabled input was antialiased. Showing and hiding the icons reproduced the change without running the upgrade. Dimming the text colour instead left every RGB channel of the input identical across the two renders in light and dark. The parity comparison and thresholds are unchanged.
+
+- PasswordField at 320px in light mode [before](../assets/ci-fix-password-field-320-light-before.png) and [after](../assets/ci-fix-password-field-320-light-after.png), in forced colours [before](../assets/ci-fix-password-field-320-forced-before.png) and [after](../assets/ci-fix-password-field-320-forced-after.png).
+
+FileUpload, PasswordField and reflow passed in Linux Chromium dev and build, Firefox and WebKit. All 115 build parity cases passed in Chromium. The parity suite requires Chromium layout shift entries. Axe could not determine the background behind overlapping picker controls. Computed colours for the trigger, file button and readout gave 21:1 in light and dark in all three engines. The UI checks and pnpm check passed.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

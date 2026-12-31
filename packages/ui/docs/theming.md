@@ -336,8 +336,9 @@ export function DeploymentCard() {
 
 ### Badge
 
-`lu-badge` distinguishes its four variants by fill, surface and border weight — never hue alone —
-so they remain distinct in monochrome and forced colours.
+`lu-badge` distinguishes its four variants by fill, surface and border weight so they remain
+distinct in monochrome and forced colours. In forced colours the filled badge uses `Canvas`
+text on a `CanvasText` background.
 
 ```tsx check
 export function StatusBadges() {

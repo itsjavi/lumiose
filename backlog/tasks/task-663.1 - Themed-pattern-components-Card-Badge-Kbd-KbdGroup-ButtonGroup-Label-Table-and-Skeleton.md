@@ -6,10 +6,10 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-12-30T23:36:21Z'
-updated_date: '2026-12-31T19:58:10Z'
+updated_date: '2026-12-31T21:33:24Z'
 field_updated_at:
-  content: '2026-12-31T19:58:10.331Z'
   status: '2026-12-31T19:58:10.331Z'
+  content: '2026-12-31T21:33:24.576Z'
 labels:
   - ui
   - dx
@@ -23,6 +23,12 @@ documentation:
 decisions:
   - decision-93
   - decision-106
+modified_files:
+  - packages/ui/themed/badge.css
+  - packages/ui/docs/theming.md
+  - packages/ui/src/themes/default.css
+  - packages/ui/src/themes/theme.test.ts
+  - packages/ui/docs/llms-full.txt
 parent_task_id: TASK-663
 priority: medium
 type: feature
@@ -60,6 +66,14 @@ Added Kbd and KbdGroup together, ButtonGroup, Label, Table and Skeleton to the c
 A scratch app accepted the copies from lumiose ui add. Omitting the name on Table.Root or ButtonGroup produced TS2322. Adding aria-label or aria-labelledby passed lumiose check. Chromium verified keyboard scrolling at 320 px without page overflow or JavaScript. Theme rules hash remains e7733e210ff2873914976925d620036f4ac88d5de1dd64468651d746e8e0ccf8. UI, CLI, site and fixture type checks passed, as did the UI tests, targeted CLI and MCP tests, site tests, theme and docs checks, and Chromium checks in development and production. No manual screen reader pass.
 
 Fixture screenshots in [light](../assets/task-663-1-light.png), [dark](../assets/task-663-1-dark.png), [forced colours](../assets/task-663-1-forced.png) and [at 390 px](../assets/task-663-1-mobile.png).
+
+### Linux browser follow-up
+
+The default Paid badge in the unselected invoice row used HighlightText on Highlight. In forced colours this gave 2.94:1 in Firefox and 3.77:1 in WebKit. Inverting Canvas and CanvasText preserves the filled variant and gives 21:1 in all three Linux browsers under emulation. The selected row and its outlined Due badge keep their own styles.
+
+Forced colours at 320px [before](../assets/ci-fix-patterns-320-forced-before.png) and [after](../assets/ci-fix-patterns-320-forced-after.png), with the whole table in view [before](../assets/ci-fix-patterns-320-wide-forced-before.png) and [after](../assets/ci-fix-patterns-320-wide-forced-after.png).
+
+The patterns suite passed in Linux Chromium dev and build, Firefox and WebKit. The generated theme, UI checks and pnpm check passed.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

@@ -3250,11 +3250,13 @@
   }
 
   @media (forced-colors: active) {
+    /* A status isn't a selection. Invert the canvas pair to keep the filled
+       variant legible even when Highlight has low contrast with HighlightText. */
     .lu-badge {
       forced-color-adjust: none;
-      border-color: Highlight;
-      background: Highlight;
-      color: HighlightText;
+      border-color: CanvasText;
+      background: CanvasText;
+      color: Canvas;
     }
     .lu-badge[data-variant="secondary"] {
       border-style: dashed;
@@ -4045,6 +4047,11 @@
   .lu-file-upload :where(input[type="file"]) {
     font: inherit;
   }
+  /* Firefox reserves space for the native filename even when it's transparent.
+     Once the wrapping readout takes over, only the button needs a font size. */
+  .lu-file-upload:defined:not(:has([data-trigger])) :where(input[type="file"]) {
+    font-size: 0;
+  }
   .lu-file-upload :where(input[type="file"])::file-selector-button {
     min-block-size: 2.25rem;
     border: 1px solid var(--lu-input);
@@ -4052,6 +4059,7 @@
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
+    font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
   }
@@ -4269,7 +4277,10 @@
     box-shadow: none;
   }
   .lu-password-field > :where(input):disabled {
-    opacity: 0.5;
+    /* Dim the text directly. With opacity on the input, Chromium changes how
+       it antialiases password dots when the masked toggle icons appear. */
+    opacity: 1;
+    color: color-mix(in srgb, currentColor 50%, transparent);
   }
   .lu-password-field > :where(button[data-action="toggle"]) {
     min-inline-size: 2.25rem;

@@ -2276,8 +2276,9 @@ export function DeploymentCard() {
 
 ### Badge
 
-`lu-badge` distinguishes its four variants by fill, surface and border weight — never hue alone —
-so they remain distinct in monochrome and forced colours.
+`lu-badge` distinguishes its four variants by fill, surface and border weight so they remain
+distinct in monochrome and forced colours. In forced colours the filled badge uses `Canvas`
+text on a `CanvasText` background.
 
 ```tsx check
 export function StatusBadges() {
@@ -7130,7 +7131,8 @@ The browser shows filenames alongside the picker, even with just a dropzone. The
 takes clicks and focus over any trigger. Clear stays hidden.
 
 The [script](how-it-works.md#lu-file-upload) adds drag and drop, checks type, size
-and count and keeps the file list in sync. Set `lang` on `Root` or `Input` to change
+and count and keeps the file list in sync. The filename beside the picker wraps on
+narrow screens. Set `lang` on `Root` or `Input` to change
 the page language used for filenames and “No file chosen”.
 
 > **Browser support:** `DataTransfer` is supported across current Chromium, Firefox, and Safari releases. In browsers or
@@ -9616,7 +9618,7 @@ when masked and `--lu-icon-eye-off` when revealed, both in `currentColor` even i
 The [theme](themed-components.md#import-uicss) uses `lu-password-field` on `Root` for one `1px solid var(--lu-input)` frame
 like [Input Group](input-group.md). Input focus thickens it to 2px (`outline-offset: -1px`).
 Toggle focus rings only the button. Invalid fields get a 2px edge and disabled fields
-use `--lu-muted`. Forced colours use `2px solid Highlight` for errors and dashed
+use dimmed text on `--lu-muted`. Forced colours use `2px solid Highlight` for errors and dashed
 borders for disabled fields.
 
 ## Keyboard and focus

@@ -96,7 +96,7 @@ when masked and `--lu-icon-eye-off` when revealed, both in `currentColor` even i
 The [theme](themed-components.md#import-uicss) uses `lu-password-field` on `Root` for one `1px solid var(--lu-input)` frame
 like [Input Group](input-group.md). Input focus thickens it to 2px (`outline-offset: -1px`).
 Toggle focus rings only the button. Invalid fields get a 2px edge and disabled fields
-use `--lu-muted`. Forced colours use `2px solid Highlight` for errors and dashed
+use dimmed text on `--lu-muted`. Forced colours use `2px solid Highlight` for errors and dashed
 borders for disabled fields.
 
 ## Keyboard and focus

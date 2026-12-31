@@ -71,6 +71,11 @@
   .lu-file-upload :where(input[type="file"]) {
     font: inherit;
   }
+  /* Firefox reserves space for the native filename even when it's transparent.
+     Once the wrapping readout takes over, only the button needs a font size. */
+  .lu-file-upload:defined:not(:has([data-trigger])) :where(input[type="file"]) {
+    font-size: 0;
+  }
   .lu-file-upload :where(input[type="file"])::file-selector-button {
     min-block-size: 2.25rem;
     border: 1px solid var(--lu-input);
@@ -78,6 +83,7 @@
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
+    font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
   }

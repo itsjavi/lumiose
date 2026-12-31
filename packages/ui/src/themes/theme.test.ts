@@ -17,7 +17,7 @@ const css = readFileSync(DEFAULT_THEME_FILE, "utf8");
 // renames and TASK-695's AngleSlider readout since): the same rules, in the same order in each
 // layer and at-rule. A deliberate change to the theme's rules updates it:
 // `node packages/ui/scripts/theme.ts --rules-hash packages/ui/src/themes/default.css`.
-const RULES = "e7733e210ff2873914976925d620036f4ac88d5de1dd64468651d746e8e0ccf8";
+const RULES = "8b1dc3dee7b692b6f33c1763db9227a115d8c81e8cf9f6032ffab0b715a30ec6";
 
 describe("themes/default.css", () => {
   it("is current: run `pnpm --filter @lumiose/ui theme:gen`", () => {

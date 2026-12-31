@@ -119,7 +119,8 @@ The browser shows filenames alongside the picker, even with just a dropzone. The
 takes clicks and focus over any trigger. Clear stays hidden.
 
 The [script](how-it-works.md#lu-file-upload) adds drag and drop, checks type, size
-and count and keeps the file list in sync. Set `lang` on `Root` or `Input` to change
+and count and keeps the file list in sync. The filename beside the picker wraps on
+narrow screens. Set `lang` on `Root` or `Input` to change
 the page language used for filenames and “No file chosen”.
 
 > **Browser support:** `DataTransfer` is supported across current Chromium, Firefox, and Safari releases. In browsers or
