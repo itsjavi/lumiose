@@ -4,9 +4,9 @@ title: 'Marquee: pause on click or touch, and keep a focused link visible'
 status: To Do
 assignee: []
 created_date: '2026-12-30T23:36:17Z'
-updated_date: '2026-12-31T00:09:40Z'
+updated_date: '2026-12-31T00:43:18Z'
 field_updated_at:
-  content: '2026-12-31T00:09:40.455Z'
+  content: '2026-12-31T00:43:18.223Z'
 labels:
   - ui
   - a11y
@@ -56,4 +56,14 @@ Asked 2026-12-30T23:37:47Z
 Answered 2026-12-31T00:09:40Z
 
 > User, 2026-12-30: name it `pauseOnClick` (a new boolean; `pauseOnInteraction` stays as is). Keyboard users get a Pause/Play button that Marquee renders visually hidden until it receives keyboard focus, like a skip link; an author's own `Marquee.Toggle` replaces it.
+
+### Q2
+
+Asked 2026-12-31T00:43:17Z
+
+> What should `pauseOnClick` default to?
+
+Answered 2026-12-31T00:43:18Z
+
+> User, 2026-12-31: `true`, so every Marquee meets WCAG 2.2.2 without setup; authors who turn it off take on that duty.
 <!-- SECTION:QUESTIONS:END -->
