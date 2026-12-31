@@ -22,6 +22,22 @@ const area = (page: Page, name: string) =>
 const scrollbar = (page: Page, name: string, orientation = "vertical") =>
   area(page, name).locator(`[data-scrollbar][data-orientation="${orientation}"]`);
 const scrollTop = (viewport: Locator) => viewport.evaluate((el) => el.scrollTop);
+/**
+ * Waits until the viewport's position holds still and returns it. The browser animates key and
+ * wheel scrolls, even under reduced motion, and a jump during one ends where the animation does.
+ */
+async function settled(viewport: Locator): Promise<number> {
+  let last = -1;
+  await expect
+    .poll(async () => {
+      const top = await scrollTop(viewport);
+      const done = top === last;
+      last = top;
+      return done;
+    })
+    .toBe(true);
+  return last;
+}
 /** The thumb's offset along its scrollbar, from its `transform`. */
 const offset = (page: Page, name: string, orientation = "vertical") =>
   scrollbar(page, name, orientation)
@@ -289,16 +305,7 @@ test.describe("in an island", () => {
 
     // Appended content does not yank the user back to the bottom while paused. Wait for smooth
     // wheel momentum (WebKit) to settle before recording `pausedTop`.
-    let settled = -1;
-    await expect
-      .poll(async () => {
-        const top = await scrollTop(log);
-        const done = top === settled;
-        settled = top;
-        return done;
-      })
-      .toBe(true);
-    const pausedTop = settled;
+    const pausedTop = await settled(log);
     await page.getByTestId("append-log").click();
     await expect(log.getByText("Log line 30")).toBeAttached();
     expect(await scrollTop(log)).toBe(pausedTop);
@@ -318,6 +325,7 @@ test.describe("in an island", () => {
     await log.focus();
     await page.keyboard.press("PageUp");
     await expect(logArea).not.toHaveAttribute("data-at-bottom");
+    await settled(log);
     await page.getByTestId("external-jump").click();
     await expect.poll(distanceFromBottom).toBeLessThanOrEqual(1);
     await expect(logArea).toHaveAttribute("data-at-bottom", "");
@@ -339,6 +347,7 @@ test.describe("in an island", () => {
     await log.focus();
     await page.keyboard.press("Home");
     await expect.poll(() => scrollTop(log)).toBe(0);
+    await settled(log);
     await expect(logArea).not.toHaveAttribute("data-at-bottom");
     await jump.click();
     expect(
