@@ -255,8 +255,9 @@ impl Emitter {
             ..
         } = &node.data
         {
-            // A template's content (a web component's shadow DOM) is left as it is.
-            Some(serialize_children(contents, 0))
+            // A template's content (a web component's shadow DOM) is left as it is; in Markdown,
+            // `<script>` elements inside templates are still stripped.
+            Some(serialize_children(contents, 0, self.markdown))
         } else if html && RAW_TEXT.contains(&local) {
             let mut text = String::new();
             node.text_content(&mut text);
@@ -380,13 +381,13 @@ fn is_jsx_attribute(name: &str) -> bool {
 }
 
 /// The HTML serialization of `node`'s children (a template's content).
-fn serialize_children(node: &Handle, depth: usize) -> String {
+fn serialize_children(node: &Handle, depth: usize, strip_scripts: bool) -> String {
     let mut out = String::new();
-    serialize_into(&mut out, node, depth);
+    serialize_into(&mut out, node, depth, strip_scripts);
     out
 }
 
-fn serialize_into(out: &mut String, node: &Handle, depth: usize) {
+fn serialize_into(out: &mut String, node: &Handle, depth: usize, strip_scripts: bool) {
     if depth > MAX_DEPTH {
         return;
     }
@@ -403,6 +404,9 @@ fn serialize_into(out: &mut String, node: &Handle, depth: usize) {
                 template,
                 ..
             } => {
+                if strip_scripts && &*name.local == "script" {
+                    continue;
+                }
                 let _ = write!(out, "<{}", qualified(name.prefix.as_deref(), &name.local));
                 for attr in attrs.borrow().iter() {
                     let _ = write!(
@@ -417,7 +421,12 @@ fn serialize_into(out: &mut String, node: &Handle, depth: usize) {
                 if name.ns == ns!(html) && VOID.contains(&&*name.local) {
                     continue;
                 }
-                serialize_into(out, template.as_ref().unwrap_or(child), depth + 1);
+                serialize_into(
+                    out,
+                    template.as_ref().unwrap_or(child),
+                    depth + 1,
+                    strip_scripts,
+                );
                 let _ = write!(out, "</{}>", qualified(name.prefix.as_deref(), &name.local));
             }
             Data::Document | Data::Inert => {}

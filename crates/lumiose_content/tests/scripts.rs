@@ -56,3 +56,25 @@ fn html_files_keep_their_scripts() {
     assert!(component.diagnostics.is_empty());
     assert_eq!(component.scripts.len(), 1);
 }
+
+#[test]
+fn reports_and_strips_scripts_after_comment_like_attributes_and_in_templates() {
+    for source in [
+        r#"<div data-x="<!--"><script>alert(1)</script></div>"#,
+        r#"<template data-x="<!--"><script>alert(1)</script></template>"#,
+        r#"<template><script>alert(1)</script><p>ok</p></template>"#,
+    ] {
+        let found = reported(source);
+        assert_eq!(found.len(), 1, "{source}: {found:?}");
+        assert_eq!(found[0], (source.find("<script>").unwrap(), "<script"));
+        let component = markdown(source, "a.md");
+        assert!(component.scripts.is_empty());
+        assert!(
+            !component.source.to_lowercase().contains("script"),
+            "{source}: {}",
+            component.source
+        );
+    }
+    // `<script` inside a quoted attribute value is not a script tag.
+    assert!(reported(r#"<div title="<script>">ok</div>"#).is_empty());
+}

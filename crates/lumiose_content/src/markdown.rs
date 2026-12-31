@@ -69,9 +69,11 @@ pub(crate) fn to_html(body: &str) -> (String, Vec<usize>) {
     (html, scripts)
 }
 
-/// The offsets of the `<script` start tags in raw HTML, outside comments and script contents.
+/// The offsets of the `<script` start tags in raw HTML, outside comments, quoted attribute values,
+/// and script contents.
 fn script_tags(html: &str) -> Vec<usize> {
     let lower = html.to_ascii_lowercase();
+    let bytes = lower.as_bytes();
     let mut tags = Vec::new();
     let mut at = 0;
     while let Some(found) = lower[at..].find('<') {
@@ -87,6 +89,28 @@ fn script_tags(html: &str) -> Vec<usize> {
             at = rest
                 .find("</script")
                 .map_or(lower.len(), |end| start + end + 8);
+        } else if rest
+            .as_bytes()
+            .get(1)
+            .is_some_and(|b| b.is_ascii_alphabetic() || *b == b'/')
+        {
+            // Advance past this tag's `>` outside quoted attribute values so `<!--` or `<script`
+            // inside an attribute cannot hide or imitate a real `<script>` tag.
+            let mut i = start + 2;
+            let mut quote = None;
+            while i < bytes.len() {
+                match (quote, bytes[i]) {
+                    (None, b'"' | b'\'') => quote = Some(bytes[i]),
+                    (Some(q), b) if b == q => quote = None,
+                    (None, b'>') => {
+                        i += 1;
+                        break;
+                    }
+                    _ => {}
+                }
+                i += 1;
+            }
+            at = i;
         } else {
             at = start + 1;
         }
