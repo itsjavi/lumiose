@@ -8,15 +8,18 @@
 npx lumiose ui add switch
 ```
 
+Add `label` with `npx lumiose ui add label` to space the text beside the switch.
+
 ```tsx check
+import { Label } from "#/components/ui/label.tsx";
 import { Switch } from "#/components/ui/switch.tsx";
 
 export function EmailUpdates() {
   return (
-    <label>
+    <Label>
       <Switch.Root name="updates" defaultChecked />
       Email updates
-    </label>
+    </Label>
   );
 }
 ```
@@ -27,6 +30,7 @@ export function EmailUpdates() {
 ### Follow a setting in an island
 
 ```tsx check
+import { Label } from "#/components/ui/label.tsx";
 import { Switch } from "#/components/ui/switch.tsx";
 import { signal } from "lumiose";
 
@@ -34,10 +38,10 @@ export function AirplaneMode() {
   const on = signal(false);
   return (
     <div>
-      <label>
+      <Label>
         <Switch.Root name="airplane" bind:checked={on} />
         Airplane mode
-      </label>
+      </Label>
       <p>{on() ? "Radios off." : "Radios on."}</p>
     </div>
   );
