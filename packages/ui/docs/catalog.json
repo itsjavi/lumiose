@@ -214,7 +214,7 @@
       "name": "AngleSlider",
       "aliases": ["Angle Slider", "angle-slider"],
       "topic": "ui/angle-slider",
-      "summary": "A rotary angle dial (clockwise from `0°` at 12 o'clock, in steps of `1°` by default). The server draws the dial at its value, and `AngleSlider.Input`, a native `<input type=\"number\" min=\"0\">`, shows the value and edits it, so the dial looks the same with and without JavaScript and forms stay editable and submittable. Once its script runs, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the input in sync for form submission and reset.",
+      "summary": "Use the dial to choose an angle clockwise from 0° at twelve o’clock. You can also type the number of degrees.",
       "imports": [
         "import { AngleSlider } from \"@lumiose/ui\"; // or \"@lumiose/ui/angle-slider\""
       ],
@@ -401,25 +401,25 @@
         }
       ],
       "styling": [
-        "lu-angle-slider",
-        "--lu-angle-slider-size",
-        "--lu-input",
-        "--lu-primary",
-        "[data-control]",
-        "--lu-muted",
-        "[data-label]",
         "[data-thumb]",
-        "[data-marker-group]",
         "[data-marker]",
+        "--lu-angle",
+        "--lu-marker-value",
+        "[data-control]",
+        "[data-label]",
+        "[data-marker-group]",
         "[data-value]",
         "[data-input]",
         "[data-disabled]",
         "[data-readonly]",
         "[data-invalid]",
         "[data-dragging]",
-        "--lu-angle",
-        "--lu-marker-value",
-        ":defined"
+        ":defined",
+        "lu-angle-slider",
+        "--lu-angle-slider-size",
+        "--lu-input",
+        "--lu-primary",
+        "--lu-muted"
       ],
       "indexSummary": "A rotary angle picker.",
       "capabilities": {
@@ -898,7 +898,7 @@
       "name": "Checkbox",
       "aliases": ["checkbox"],
       "topic": "ui/checkbox",
-      "summary": "A native `<input type=\"checkbox\">`, after Base UI's Checkbox: Space and a label click toggle it, the form submits its value when checked, reset and `required` work, in server HTML and without JavaScript. `indeterminate`, `readOnly`, the parent checkbox of a Checkbox Group and `bind:checked` come on top, with a script shared with Radio Group and Switch.",
+      "summary": "Use a checkbox to confirm a choice or opt in. A form submits its value when checked.",
       "imports": ["import { Checkbox } from \"@lumiose/ui\"; // or \"@lumiose/ui/checkbox\""],
       "parts": [
         {
@@ -975,15 +975,15 @@
         }
       ],
       "styling": [
-        "lu-checkbox",
-        "::before",
         ":checked",
         ":indeterminate",
         "[data-indeterminate]",
         ":disabled",
         ":focus-visible",
         "[aria-readonly=\"true\"]",
-        "[aria-invalid=\"true\"]"
+        "[aria-invalid=\"true\"]",
+        "lu-checkbox",
+        "::before"
       ],
       "indexSummary": "A native checkbox.",
       "capabilities": {
@@ -997,7 +997,7 @@
       "name": "CheckboxGroup",
       "aliases": ["Checkbox Group", "checkbox-group"],
       "topic": "ui/checkbox-group",
-      "summary": "A group of checkboxes with one value, the list of the checked ones, after Base UI's CheckboxGroup: a native `<fieldset>` whose checkboxes share a name, so the form submits each checked value and a disabled group disables them all, without JavaScript. A parent checkbox checks them all and shows checked, mixed or unchecked as they are; `bind:value` keeps a signal in sync.",
+      "summary": "Use a checkbox group to let people select several values under one name. A parent checkbox can select them all.",
       "imports": [
         "import { CheckboxGroup, Checkbox, Fieldset } from \"@lumiose/ui\"; // or \"@lumiose/ui/checkbox-group\", \"@lumiose/ui/checkbox\" and \"@lumiose/ui/fieldset\""
       ],
@@ -1327,7 +1327,7 @@
       "name": "ColorField",
       "aliases": ["Color Field", "color-field"],
       "topic": "ui/color-field",
-      "summary": "A cross-browser native `<input type=\"color\">` swatch trigger. Once upgraded, the real native color input stretches transparently over `ColorField.Trigger` so clicks and taps open the OS color picker across Chrome, Firefox, macOS Safari, and iOS Safari with one tab stop and exact popover anchoring — no `showPicker()` needed. Without JavaScript it renders the visible native `<input type=\"color\">` and hides the decorative swatch. Supports `presets` (`<datalist>`), forward-compatible `alpha` and `colorspace`, and Field / Form integration.",
+      "summary": "Use a colour swatch to open the system colour picker. Offer presets or pair it with an editable hex code.",
       "imports": ["import { ColorField } from \"@lumiose/ui\"; // or \"@lumiose/ui/color-field\""],
       "parts": [
         {
@@ -1489,16 +1489,16 @@
         }
       ],
       "styling": [
-        "lu-color-field",
         "[data-trigger]",
+        ":defined",
         "[data-swatch]",
-        ".lu-color-field",
         "[data-value]",
         "[data-disabled]",
         "[data-invalid]",
         "[data-alpha]",
+        "lu-color-field",
         "--lu-color",
-        ":defined"
+        ".lu-color-field"
       ],
       "indexSummary": "A native color picker.",
       "capabilities": {
@@ -2474,7 +2474,7 @@
       "name": "DateField",
       "aliases": ["Date Field", "date-field"],
       "topic": "ui/date-field",
-      "summary": "A visible, keyboard-typeable native `<input type=\"date\">`, `\"datetime-local\"`, `\"time\"`, `\"month\"`, or `\"week\"` paired with a progressive picker trigger button inside one outer frame (matching Password Field geometry). Without JavaScript it renders the standard native input with its browser picker indicator while keeping the custom trigger hidden. A lightweight client script focuses the input and calls `input.showPicker()`, and keeps `data-type`, `data-disabled`, `data-readonly`, `data-invalid`, and localized trigger labels in sync.",
+      "summary": "Use a date field to type a date or time or choose one from the browser’s picker. It also supports months and weeks.",
       "imports": ["import { DateField } from \"@lumiose/ui\"; // or \"@lumiose/ui/date-field\""],
       "parts": [
         {
@@ -2611,17 +2611,18 @@
         }
       ],
       "styling": [
-        "lu-date-field",
-        "--lu-icon-calendar",
-        "--lu-icon-clock",
-        "data-type=\"time\"",
-        "--lu-muted",
+        ":defined",
+        "::-webkit-calendar-picker-indicator",
+        "[data-type]",
         "[data-invalid]",
         "[data-disabled]",
         "[data-readonly]",
         "button[data-action=\"picker\"]",
-        ":defined",
-        "::-webkit-calendar-picker-indicator"
+        "--lu-icon-calendar",
+        "data-type=\"time\"",
+        "--lu-icon-clock",
+        "lu-date-field",
+        "--lu-muted"
       ],
       "indexSummary": "A date or time picker.",
       "capabilities": {
@@ -2839,7 +2840,7 @@
       "name": "Editable",
       "aliases": ["editable"],
       "topic": "ui/editable",
-      "summary": "Inline text editing for single-line (`Editable.Input`) and multiline (`Editable.Textarea`) values. Shows a preview at rest and swaps to the native form control on click, double-click, focus, keyboard `Enter`/`Space`, or `Editable.EditTrigger`. Without JavaScript, the native `<input>` or `<textarea>` renders directly so forms remain editable and submittable.",
+      "summary": "Use Editable to edit a title or a multiline note in place. Save the change or cancel to restore the previous text.",
       "imports": ["import { Editable } from \"@lumiose/ui\"; // or \"@lumiose/ui/editable\""],
       "parts": [
         {
@@ -3079,15 +3080,10 @@
         }
       ],
       "styling": [
-        "lu-editable",
-        "--lu-input",
-        "--lu-muted",
-        "--lu-icon-pencil",
-        "--lu-icon-check",
-        "--lu-icon-x",
-        "--lu-primary",
-        "--lu-primary-foreground",
+        ":not(:defined)",
+        ":defined",
         "[data-editing]",
+        "[data-auto-resize]",
         "[data-disabled]",
         "[data-readonly]",
         "[data-invalid]",
@@ -3101,9 +3097,14 @@
         "button[data-action=\"edit\"]",
         "button[data-action=\"submit\"]",
         "button[data-action=\"cancel\"]",
-        ":not(:defined)",
-        ":defined",
-        "[data-auto-resize]"
+        "lu-editable",
+        "--lu-input",
+        "--lu-muted",
+        "--lu-icon-pencil",
+        "--lu-icon-check",
+        "--lu-icon-x",
+        "--lu-primary",
+        "--lu-primary-foreground"
       ],
       "indexSummary": "An inline editor.",
       "capabilities": {
@@ -3117,7 +3118,7 @@
       "name": "Field",
       "aliases": ["field"],
       "topic": "ui/field",
-      "summary": "A form field: a label, a description, a native control and its errors, wired with `for`, `aria-describedby` and `aria-invalid`, after Base UI's Field. Validation is the browser's constraint validation (`required`, `type`, `pattern`, `minlength`…); a script shows it in the field's Error parts at the right time, instead of the browser's bubble, and focuses the first invalid field on submit. A Form's server errors render in the HTML, so they work without JavaScript. In an island, `validate` adds checks of your own, async ones included, and `Field.Validity` renders from the field's validity.",
+      "summary": "Use Field to connect a control to its label, description and validation messages. Show errors on submit, on blur or as the user types.",
       "imports": ["import { Field } from \"@lumiose/ui\"; // or \"@lumiose/ui/field\""],
       "parts": [
         {
@@ -3239,18 +3240,18 @@
         }
       ],
       "styling": [
-        "lu-field",
-        "lu-input",
-        "--lu-destructive",
-        "[aria-invalid=\"true\"]",
-        ":user-invalid",
         ":invalid",
+        ":user-invalid",
         ":focus-visible",
         ":disabled",
+        "[aria-invalid=\"true\"]",
         ":has([aria-invalid=\"true\"])",
         ":focus-within",
         "[data-validating]",
-        "[hidden]"
+        "[hidden]",
+        "lu-field",
+        "lu-input",
+        "--lu-destructive"
       ],
       "indexSummary": "A labelled form control.",
       "capabilities": {
@@ -3264,7 +3265,7 @@
       "name": "Fieldset",
       "aliases": ["fieldset"],
       "topic": "ui/fieldset",
-      "summary": "A group of related fields with a caption: a native `<fieldset>` and `<legend>`, after Base UI's Fieldset. The browser names the group by its legend and disables every control inside a disabled fieldset, with no JavaScript and no CSS of its own. The legend also names a Checkbox Group or a Radio Group.",
+      "summary": "Use a fieldset to give related controls a shared caption or disable them together.",
       "imports": ["import { Fieldset } from \"@lumiose/ui\"; // or \"@lumiose/ui/fieldset\""],
       "parts": [
         {
@@ -3280,7 +3281,7 @@
       ],
       "props": [],
       "events": [],
-      "styling": ["lu-fieldset", ":disabled", "fieldset:disabled"],
+      "styling": ["fieldset:disabled", ":disabled", "lu-fieldset"],
       "indexSummary": "A group of controls.",
       "capabilities": {
         "serverRendered": true,
@@ -3293,7 +3294,7 @@
       "name": "FileUpload",
       "aliases": ["File Upload", "file-upload"],
       "topic": "ui/file-upload",
-      "summary": "A dropzone and file picker built on a real native `<input type=\"file\">`. Without JavaScript, the native input stays visible and submits in `<form enctype=\"multipart/form-data\">`. A script adds drag-and-drop (`data-dragging`), client-side `accept`, `maxFileSize`, and `maxFiles` validation, and `DataTransfer` syncing so removals and clears update the native `FileList`.",
+      "summary": "Use File Upload to pick files or drop them into a form. Limit their type, size and number, then let people review and remove files before submitting.",
       "imports": ["import { FileUpload } from \"@lumiose/ui\"; // or \"@lumiose/ui/file-upload\""],
       "parts": [
         {
@@ -3489,14 +3490,15 @@
         }
       ],
       "styling": [
-        "lu-file-upload",
-        "data-dragging",
-        "data-invalid",
-        "--lu-icon-x",
         "[data-dragging]",
         "[data-invalid]",
         "[data-disabled]",
-        "[data-empty]"
+        "[data-empty]",
+        "lu-file-upload",
+        "lu-button",
+        "data-dragging",
+        "data-invalid",
+        "--lu-icon-x"
       ],
       "indexSummary": "A file picker and dropzone.",
       "capabilities": {
@@ -3510,7 +3512,7 @@
       "name": "Form",
       "aliases": ["form"],
       "topic": "ui/form",
-      "summary": "A native `<form>` that hands its fields the server's errors, after Base UI's Form. Pass the data a form action gives `fail()` as `errors`, and each Field shows the message for its `name`, in the HTML the server renders back (no JavaScript needed) or, with `submit()`, in an island. Submission, validation and the first invalid field's focus are the platform's and Field's.",
+      "summary": "Use Form to show server errors beside the fields they belong to and refill the form after a failed submission.",
       "imports": ["import { Form } from \"@lumiose/ui\"; // or \"@lumiose/ui/form\""],
       "parts": [
         {
@@ -3922,7 +3924,7 @@
       "name": "Input",
       "aliases": ["input"],
       "topic": "ui/input",
-      "summary": "A native `<input>`, after Base UI's Input: every type, constraint and autofill the browser has, plus `onValueChange` and `bind:value`. Inside a Field (as `Field.Control`) it takes the field's name and ARIA references and gets an id if you omit it. No script, no CSS of its own.",
+      "summary": "Use Input for a single line of text, a search box or another native input type.",
       "imports": ["import { Input } from \"@lumiose/ui\"; // or \"@lumiose/ui/input\""],
       "parts": [
         {
@@ -3964,13 +3966,13 @@
         }
       ],
       "styling": [
-        "lu-input",
         ":focus-visible",
         ":disabled",
         ":read-only",
         ":placeholder-shown",
         ":user-invalid",
-        "[aria-invalid=\"true\"]"
+        "[aria-invalid=\"true\"]",
+        "lu-input"
       ],
       "indexSummary": "A native text input.",
       "capabilities": {
@@ -3984,7 +3986,7 @@
       "name": "InputGroup",
       "aliases": ["Input Group", "input-group"],
       "topic": "ui/input-group",
-      "summary": "A single bordered frame around an Input, a `<textarea>`, or inline Buttons, with leading, trailing, or block-aligned addons (icons, text, keyboard hints, toolbars). Focus, invalid, and disabled states live on the outer frame with no nested borders. A script transfers clicks on non-interactive addons to the text control without stealing clicks from buttons.",
+      "summary": "Use an input group to put an icon, a keyboard hint or an action in the same frame as a text field.",
       "imports": ["import { InputGroup } from \"@lumiose/ui\"; // or \"@lumiose/ui/input-group\""],
       "parts": [
         {
@@ -4009,6 +4011,11 @@
       ],
       "events": [],
       "styling": [
+        "data-align",
+        "[data-align=\"inline-start\"]",
+        "[data-align=\"inline-end\"]",
+        "[data-align=\"block-start\"]",
+        "[data-align=\"block-end\"]",
         "lu-input-group",
         ".lu-input",
         ".lu-textarea",
@@ -4016,12 +4023,7 @@
         "[data-invalid]",
         ":has([aria-invalid=\"true\"])",
         "[data-disabled]",
-        "--lu-muted",
-        "[data-align=\"inline-start\"]",
-        "[data-align=\"inline-end\"]",
-        "[data-align=\"block-start\"]",
-        "[data-align=\"block-end\"]",
-        "data-align"
+        "--lu-muted"
       ],
       "indexSummary": "A control with addons.",
       "capabilities": {
@@ -4924,7 +4926,7 @@
       "name": "NumberField",
       "aliases": ["Number Field", "number-field"],
       "topic": "ui/number-field",
-      "summary": "A number input with buttons to step it, after Base UI's NumberField and the APG spinbutton. Without `format` it is a native `<input type=\"number\">`, which steps, validates and submits without JavaScript; with `format` (`Intl.NumberFormat` options: a currency, a percentage, grouping) it shows the formatted number, reads what is typed back in the same locale, and a hidden input submits the number. A script adds Page Up and Page Down, Home and End, press-and-hold buttons, a scrub area, the wheel when asked, and commit-time clamping. `bind:value` keeps a signal in sync.",
+      "summary": "Use a number field to type a value or adjust it in steps. Format prices, percentages and grouped numbers for a locale.",
       "imports": [
         "import { NumberField } from \"@lumiose/ui\"; // or \"@lumiose/ui/number-field\""
       ],
@@ -5158,16 +5160,16 @@
         }
       ],
       "styling": [
-        "lu-number-field",
+        ":defined",
+        "[data-scrub]",
         ":focus-visible",
         ":disabled",
         "[data-action=\"increment\"]",
         "[data-action=\"decrement\"]",
-        "[data-icons]",
         "[data-buttons]",
-        "[data-scrub]",
+        "[data-icons]",
         "[data-scrubbing]",
-        ":defined"
+        "lu-number-field"
       ],
       "indexSummary": "A numeric input.",
       "capabilities": {
@@ -5181,7 +5183,7 @@
       "name": "OTPField",
       "aliases": ["OTP Field", "otp-field"],
       "topic": "ui/otp-field",
-      "summary": "A one-time code input, after Base UI's OTPField: one native `<input>` shown as one slot per character. SMS autofill (`autocomplete=\"one-time-code\"`), paste, Backspace, the arrow keys, `maxlength`, `pattern`, `required` and the form's value are the platform's, without JavaScript too, and assistive technology meets one labelled text field. A script updates the slots, keeps the code to the allowed characters, and reports completion. `bind:value` keeps a signal in sync.",
+      "summary": "Use OTP Field to enter a one-time code by typing, pasting or accepting an SMS suggestion. Screen readers announce one labelled field.",
       "imports": ["import { OTPField } from \"@lumiose/ui\"; // or \"@lumiose/ui/otp-field\""],
       "parts": [
         {
@@ -5372,14 +5374,14 @@
         }
       ],
       "styling": [
-        "lu-otp-field",
         "[data-slot]",
         "[data-filled]",
         "[data-active]",
         "[data-orientation]",
         "[data-complete]",
         "[data-focused]",
-        ":has(input:disabled)"
+        ":has(input:disabled)",
+        "lu-otp-field"
       ],
       "indexSummary": "A one-time code input.",
       "capabilities": {
@@ -5488,7 +5490,7 @@
       "name": "PasswordField",
       "aliases": ["Password Field", "password-field"],
       "topic": "ui/password-field",
-      "summary": "A native `<input type=\"password\">` with a progressive visibility toggle button inside one outer frame (matching Input Group geometry). Without JavaScript it renders a plain masked password input with the toggle hidden. A script toggles visibility while preserving focus and caret/selection range, updates `aria-pressed` and localized Show/Hide labels, and reverts to `type=\"password\"` on form submit. Never refilled by Form `values`.",
+      "summary": "Use a password field to let someone reveal or hide a password while typing. Submitting the form hides it again.",
       "imports": [
         "import { PasswordField } from \"@lumiose/ui\"; // or \"@lumiose/ui/password-field\""
       ],
@@ -5640,15 +5642,15 @@
         }
       ],
       "styling": [
-        "lu-password-field",
-        "--lu-icon-eye",
-        "--lu-icon-eye-off",
-        "--lu-muted",
+        ":defined",
         "[data-visible]",
         "[data-invalid]",
         "[data-disabled]",
         "button[data-action=\"toggle\"][aria-pressed=\"true\"]",
-        ":defined"
+        "--lu-icon-eye",
+        "--lu-icon-eye-off",
+        "lu-password-field",
+        "--lu-muted"
       ],
       "indexSummary": "A password with a reveal button.",
       "capabilities": {
@@ -6057,7 +6059,7 @@
       "name": "RadioGroup",
       "aliases": ["Radio Group", "radio-group", "Radio"],
       "topic": "ui/radio-group",
-      "summary": "A group of radios with one value, after Base UI's RadioGroup and Radio: native radios in a `<fieldset role=\"radiogroup\">`. The browser gives the group one tab stop, arrow keys that move and select (skipping disabled radios), `required`, submission and reset, in server HTML and without JavaScript; a legend names the group. `bind:value` keeps a signal in sync.",
+      "summary": "Use a radio group to choose one option from a list. A legend names the group.",
       "imports": [
         "import { Radio, RadioGroup, Fieldset } from \"@lumiose/ui\"; // or \"@lumiose/ui/radio-group\" and \"@lumiose/ui/fieldset\""
       ],
@@ -6134,13 +6136,13 @@
         }
       ],
       "styling": [
-        "lu-fieldset",
-        "lu-radio",
+        "[role=\"radiogroup\"]",
+        "[aria-invalid=\"true\"]",
         ":checked",
         ":disabled",
         ":focus-visible",
-        "[role=\"radiogroup\"]",
-        "[aria-invalid=\"true\"]"
+        "lu-fieldset",
+        "lu-radio"
       ],
       "indexSummary": "A group of radios.",
       "capabilities": {
@@ -6437,7 +6439,7 @@
       "name": "Slider",
       "aliases": ["slider"],
       "topic": "ui/slider",
-      "summary": "A value picked within a range by dragging or with the keys, or a range with two thumbs, after Base UI's Slider. Each thumb is a native `<input type=\"range\">`, so it drags, takes the arrow keys, Home and End, follows the text direction and submits with its form, in server HTML and without JavaScript. A script adds Page Up and Page Down, keeps a range's thumbs in order, moves the nearest thumb on a press on the track and keeps the value text current. `bind:value` keeps a signal in sync.",
+      "summary": "Use a slider to pick a value along a track or set both ends of a range.",
       "imports": ["import { Slider } from \"@lumiose/ui\"; // or \"@lumiose/ui/slider\""],
       "parts": [
         {
@@ -6635,17 +6637,17 @@
         }
       ],
       "styling": [
-        "lu-slider",
-        "--lu-input",
-        "--lu-slider-thumb-size",
         "::-webkit-slider-thumb",
         "::-moz-range-thumb",
         "[data-orientation=\"vertical\"]",
         ":disabled",
         ":focus-visible",
+        "--lu-slider-thumb-size",
         "--lu-slider-start",
         "--lu-slider-end",
-        "data-thumb-alignment"
+        "data-thumb-alignment",
+        "lu-slider",
+        "--lu-input"
       ],
       "indexSummary": "One or more range thumbs.",
       "capabilities": {
@@ -7350,7 +7352,7 @@
       "name": "Textarea",
       "aliases": ["textarea"],
       "topic": "ui/textarea",
-      "summary": "A native `<textarea>` with Field wiring, Form refill, `onValueChange`, `bind:value` and optional `autoResize` using CSS `field-sizing: content` with a minimal progressive-enhancement fallback.",
+      "summary": "Use Textarea for several lines of text. Set `autoResize` to grow and shrink with the content.",
       "imports": ["import { Textarea } from \"@lumiose/ui\"; // or \"@lumiose/ui/textarea\""],
       "parts": [
         {
@@ -7399,7 +7401,6 @@
         }
       ],
       "styling": [
-        "lu-textarea",
         ":focus-visible",
         ":disabled",
         ":read-only",
@@ -7407,7 +7408,8 @@
         ":user-invalid",
         "[aria-invalid=\"true\"]",
         "[data-auto-resize]",
-        "textarea[data-auto-resize]"
+        "textarea[data-auto-resize]",
+        "lu-textarea"
       ],
       "indexSummary": "A multiline text field.",
       "capabilities": {
@@ -7542,7 +7544,7 @@
       "name": "Toggle",
       "aliases": ["toggle"],
       "topic": "ui/toggle",
-      "summary": "A two-state button (bold, mute, pin), after Base UI's Toggle: a native `<button type=\"button\" aria-pressed>`. Its label stays the same; `aria-pressed` tells pressed from not. On its own the component presses it, in an island, and `bind:pressed` keeps a signal in sync; inside a Toggle Group the group presses it, on server pages too.",
+      "summary": "Use a toggle button for an action with two states, such as pin, bold or mute. Keep its label the same in both states.",
       "imports": ["import { Toggle } from \"@lumiose/ui\"; // or \"@lumiose/ui/toggle\""],
       "parts": [
         {
@@ -7590,7 +7592,7 @@
           "description": "Called after the user presses or releases it."
         }
       ],
-      "styling": ["lu-toggle", "[aria-pressed=\"true\"]", ":hover", ":focus-visible", ":disabled"],
+      "styling": ["[aria-pressed=\"true\"]", ":hover", ":focus-visible", ":disabled", "lu-toggle"],
       "indexSummary": "A pressed-state button.",
       "capabilities": {
         "serverRendered": true,
@@ -7603,7 +7605,7 @@
       "name": "ToggleGroup",
       "aliases": ["Toggle Group", "toggle-group"],
       "topic": "ui/toggle-group",
-      "summary": "A set of Toggles with one value, after Base UI's ToggleGroup: text alignment (one pressed at a time) or text style (several). `<lu-toggle-group role=\"group\">` presses its toggles and gives the group one tab stop that the arrow keys, Home and End move, following the orientation and the direction, on server pages and in islands. `bind:value` keeps a signal in sync.",
+      "summary": "Group toggle buttons to choose one text alignment or apply several text styles at once.",
       "imports": [
         "import { Toggle, ToggleGroup } from \"@lumiose/ui\"; // or \"@lumiose/ui/toggle\" and \"@lumiose/ui/toggle-group\""
       ],
@@ -7682,14 +7684,14 @@
         }
       ],
       "styling": [
-        "lu-toggle-group",
-        "lu-toggle",
-        "data-orientation=\"vertical\"",
         "[data-orientation]",
         "[multiple]",
         "[aria-pressed=\"true\"]",
         ":focus-visible",
-        ":disabled"
+        ":disabled",
+        "lu-toggle-group",
+        "lu-toggle",
+        "data-orientation=\"vertical\""
       ],
       "indexSummary": "A set of toggle buttons.",
       "capabilities": {
@@ -8586,6 +8588,7 @@
   "theme": {
     "layers": ["lu.core", "lu.theme"],
     "properties": [
+      "--lu-angle",
       "--lu-color",
       "--lu-accent",
       "--lu-card",

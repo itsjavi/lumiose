@@ -1,6 +1,6 @@
 // Generated from packages/ui/docs/toggle.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Toggle } from "@lumiose/ui";
+import { Toggle } from "../../../../packages/ui/themed/toggle.tsx";
 import { signal } from "lumiose";
 
 export function PinToggle() {
@@ -14,9 +14,7 @@ export function PinToggle() {
         "inline-size": "13.5rem",
       }}
     >
-      <Toggle bind:pressed={pinned} class="lu-toggle">
-        Pin
-      </Toggle>
+      <Toggle bind:pressed={pinned}>Pin</Toggle>
       <span>{pinned() ? "Pinned to the top." : "Not pinned."}</span>
     </div>
   );

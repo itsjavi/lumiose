@@ -43,7 +43,7 @@ import { NavigationDrawer } from "./drawer-2.tsx";
 import { InlineTitleEditable } from "./editable-1.tsx";
 import { MultilineNotesEditable } from "./editable-2.tsx";
 import { EmailField } from "./field-1.tsx";
-import { HandleField } from "./field-3.tsx";
+import { HandleField } from "./field-2.tsx";
 import { AddressFields } from "./fieldset-1.tsx";
 import { AttachmentUpload } from "./file-upload-1.tsx";
 import { SignupForm } from "./form-1.tsx";
@@ -211,8 +211,8 @@ function demoById(id: string) {
     case "editable-2":
       return <MultilineNotesEditable />;
     case "field-1":
-      return <EmailField client:visible />;
-    case "field-3":
+      return <EmailField />;
+    case "field-2":
       return <HandleField client:visible />;
     case "fieldset-1":
       return <AddressFields />;

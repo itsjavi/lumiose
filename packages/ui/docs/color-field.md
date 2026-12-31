@@ -1,16 +1,18 @@
 # Color Field
 
-> A cross-browser native `<input type="color">` swatch trigger. Once upgraded, the real native color input stretches transparently over `ColorField.Trigger` so clicks and taps open the OS color picker across Chrome, Firefox, macOS Safari, and iOS Safari with one tab stop and exact popover anchoring — no `showPicker()` needed. Without JavaScript it renders the visible native `<input type="color">` and hides the decorative swatch. Supports `presets` (`<datalist>`), forward-compatible `alpha` and `colorspace`, and [Field](field.md) / [Form](form.md) integration.
+> Use a colour swatch to open the system colour picker. Offer presets or pair it with an editable hex code.
 
 ## Examples
 
-### Swatch pill with presets
+```sh
+npx lumiose ui add color-field
+```
 
-A color field inside a [Field](field.md) showing the swatch and live hex value with native
-`<datalist>` presets:
+Add the label with `npx lumiose ui add field`.
 
 ```tsx check
-import { ColorField, Field } from "@lumiose/ui";
+import { ColorField } from "#/components/ui/color-field.tsx";
+import { Field } from "#/components/ui/field.tsx";
 import { signal } from "lumiose";
 
 const BRAND_PRESETS = ["#000000", "#2563eb", "#16a34a", "#f5a300", "#dc2626"];
@@ -19,9 +21,9 @@ export function AccentColorField() {
   const accent = signal("#2563eb");
   return (
     <div style={{ "inline-size": "14rem", "max-inline-size": "100%" }}>
-      <Field.Root name="accent" class="lu-field">
+      <Field.Root name="accent">
         <Field.Label>Accent color</Field.Label>
-        <ColorField.Root bind:value={accent} presets={BRAND_PRESETS} class="lu-color-field">
+        <ColorField.Root bind:value={accent} presets={BRAND_PRESETS}>
           <ColorField.Trigger>
             <ColorField.Swatch />
             <ColorField.Value />
@@ -33,23 +35,17 @@ export function AccentColorField() {
 }
 ```
 
-### Standalone swatch and alpha / Display P3 passthrough
+### Add transparency and Display P3
 
-Leave `ColorField.Trigger` empty for a compact square swatch button, or opt into WHATWG `alpha`
-and `colorspace="display-p3"` attributes:
+Leave `Trigger` empty for a square swatch. The second field requests alpha and a wider gamut.
 
 ```tsx check
-import { ColorField } from "@lumiose/ui";
+import { ColorField } from "#/components/ui/color-field.tsx";
 
 export function SwatchVariants() {
   return (
     <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.75rem", "align-items": "center" }}>
-      <ColorField.Root
-        name="surface"
-        defaultValue="#f5a300"
-        aria-label="Surface color"
-        class="lu-color-field"
-      >
+      <ColorField.Root name="surface" defaultValue="#f5a300" aria-label="Surface color">
         <ColorField.Trigger />
       </ColorField.Root>
       <ColorField.Root
@@ -58,7 +54,6 @@ export function SwatchVariants() {
         alpha
         colorspace="display-p3"
         aria-label="Overlay color"
-        class="lu-color-field"
       >
         <ColorField.Trigger>
           <ColorField.Swatch />
@@ -70,13 +65,16 @@ export function SwatchVariants() {
 }
 ```
 
-### Composed inside Input Group with an editable hex Input
+### Type a hex code
 
-Compose `ColorField` with an [Input](input.md) inside [Input Group](input-group.md) when users
-should be able to both pick visually and type a hex code:
+Add `npx lumiose ui add input input-group label`. Keep a separate draft so typing
+a partial code leaves the swatch at the last valid colour.
 
 ```tsx check
-import { ColorField, Input, InputGroup } from "@lumiose/ui";
+import { ColorField } from "#/components/ui/color-field.tsx";
+import { Input } from "#/components/ui/input.tsx";
+import { Label } from "#/components/ui/label.tsx";
+import { InputGroup } from "#/components/ui/input-group.tsx";
 import { signal } from "lumiose";
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -103,17 +101,10 @@ export function HexColorInputGroup() {
         "max-inline-size": "100%",
       }}
     >
-      <label class="lu-label" for="brand-color-hex">
-        Brand color
-      </label>
-      <InputGroup.Root class="lu-input-group">
+      <Label for="brand-color-hex">Brand color</Label>
+      <InputGroup.Root>
         <InputGroup.Addon align="inline-start">
-          <ColorField.Root
-            value={color()}
-            onValueChange={onPick}
-            aria-label="Pick brand color"
-            class="lu-color-field"
-          >
+          <ColorField.Root value={color()} onValueChange={onPick} aria-label="Pick brand color">
             <ColorField.Trigger />
           </ColorField.Root>
         </InputGroup.Addon>
@@ -149,10 +140,9 @@ export function HexColorInputGroup() {
 | `Swatch`  | `<span aria-hidden="true" data-swatch="" />`, painted with `var(--lu-color)`.                                    |
 | `Value`   | `<output aria-live="off" data-value="">` displaying the current color string (not a live region).                |
 
-Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Root's `id`, or an
-`aria-label` / `aria-labelledby` on `Root` or `Trigger`. When none of those is provided, the input
-falls back to a localized `"Choose color"` label from `lang`. Inside a Field, the server uses
-`title` for that fallback so a later `Field.Label` can still name the input.
+Use `Field.Label`, a label pointing at the root id or `aria-label` / `aria-labelledby`
+on `Root` or `Trigger`. The fallback is “Choose color” in the language of `lang`.
+Inside Field it uses `title` on the server so a later label can still name the input.
 
 ## Headless
 
@@ -161,55 +151,31 @@ import { ColorField } from "@lumiose/ui"; // or "@lumiose/ui/color-field"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/color-field.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/color-field.css` entry positions `[data-trigger]` in `lu.core`.
+The swatch appears at `:defined`. Style `[data-swatch]`, `[data-value]`, `[data-disabled]`, `[data-invalid]` and `[data-alpha]`.
 
-**With the default theme**, put `lu-color-field` on `Root`: a `2.25rem` (`36px`) bordered trigger
-(`1px solid var(--lu-input)`) holding a `1.5rem` swatch filled with `var(--lu-color)` and a subtle
-inner hairline so `#ffffff` and `#000000` remain distinct in both light and dark modes. Adding
-`ColorField.Value` inside `Trigger` turns it into a compact pill with monospace `tabular-nums`
-text. Focusing the input draws a `2px` ring (`outline-offset: 2px`) on `[data-trigger]` with no
-nested ring on the input. Under `forced-colors: active`, `forced-color-adjust: none` applies only
-to `[data-swatch]` so the picked color stays visible while the border (`ButtonText`) and focus
-ring (`Highlight`) follow system colors. Inside `.lu-input-group > [data-align]`, `.lu-color-field`
-switches to a compact borderless trigger (`1.75rem` / `28px` target) with its own inward focus
-ring.
+The [theme](themed-components.md#import-uicss) uses `lu-color-field` on `Root` for a 2.25rem (36px) trigger with a
+`1px solid var(--lu-input)` edge. The 1.5rem swatch uses `--lu-color` and an inner
+hairline to distinguish black and white in either theme. `Value` adds monospace
+tabular digits in a pill.
 
-**With your own CSS**, give `Root` a `class` and style it through its parts and state attributes:
-
-- `[data-trigger]`, `[data-swatch]`, `[data-value]`
-- `[data-disabled]`, `[data-invalid]`, `[data-alpha]`
-- `--lu-color` on `Root` (kept current on `input`, `change`, `.value`, and form reset)
-
-`@lumiose/ui/color-field.css` sits in `@layer lu.core`: it positions `[data-trigger]`, overlays
-`<input type="color">` transparently once `Root` is `:defined`, and hides `[data-swatch]`
-before then.
+`[data-trigger]:has(> input:focus-visible)` draws one 2px ring offset by 2px.
+Inside `.lu-input-group > [data-align]` the `.lu-color-field` trigger is borderless with a 1.75rem
+(28px) target and inward ring. Forced colours use `ButtonText` and `Highlight` for
+border and focus. Only the swatch has `forced-color-adjust: none`.
 
 ## Keyboard and focus
 
-One tab stop: the native `<input type="color">` inside `ColorField.Trigger`. `Space` or `Enter`
-opens the browser's color picker natively, and focus stays cleanly visible via
-`[data-trigger]:has(> input:focus-visible)`.
-
-WebKit leaves native color inputs out of the Tab order, even with `tabindex`, while buttons and
-selects stay in it. In WebKit-based browsers Tab can therefore skip the trigger. When keyboard
-users must set the value there, pair it with an editable hex input, as in
-[Composed inside Input Group](#composed-inside-input-group-with-an-editable-hex-input).
+The native input is the only tab stop. Space or Enter opens the picker.
+WebKit can skip colour inputs even with `tabindex`, unlike buttons and selects.
+Provide a [hex input](#type-a-hex-code) for keyboard access there.
 
 ## Without JavaScript
 
-Before the script runs (or with JavaScript disabled), `[data-swatch]` is hidden and
-the real `<input type="color">` stays visible (`opacity: 1`), so picking a color, preset
-`<datalist>` swatches, form submission and reset all work without JavaScript. The default theme
-draws that input as the swatch, in its place and size, so the field looks the same before and
-after the upgrade. `ColorField.Value` shows the server's value until the script runs: it does not
-follow a color picked without JavaScript.
-
-A color input always has a value (by default `#000000`). Even with `required`, the browser
-cannot tell whether someone chose a color or left the default in place.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-color-field).
+The visible input replaces the decorative swatch at the same size until
+[upgrade](how-it-works.md#lu-color-field). The input supports picking a color, `<datalist>` presets,
+submission and reset. `Value` keeps the server text. A colour always has a value, initially
+`#000000`, so `required` cannot detect an explicit choice.
 
 > **Browser support:**
 >
@@ -248,17 +214,13 @@ frameworks: [How it works](how-it-works.md#lu-color-field).
 
 ### ColorField.Trigger
 
-`<span data-trigger="">` wrapping the overlaid `<input type="color">` and its visual swatch. Pass
-no children to render a default `ColorField.Swatch`, or pass `ColorField.Swatch` (optionally with
-`ColorField.Value`) to build a swatch-and-value pill. `aria-label`, `aria-labelledby`, and
-`aria-describedby` forward directly to the `<input type="color">`. Never nest a `<button>` inside
-or around `Trigger`.
+Omit children for `Swatch` alone or include `Swatch` and `Value` together. `aria-label`,
+`aria-labelledby` and `aria-describedby` reach the native input. Never nest a button
+inside or around `Trigger`.
 
 ### ColorField.Swatch
 
-`<span aria-hidden="true" data-swatch="" />` painted with `var(--lu-color)` and an optional subtle
-checkerboard underneath when `alpha` is enabled. Every native `<span>` prop passes through except
-`children`.
+Takes span props except `children`. With `alpha`, a checkerboard can show through the swatch.
 
 ### ColorField.Value
 

@@ -1,15 +1,15 @@
 # Angle Slider
 
-> A rotary angle dial (clockwise from `0°` at 12 o'clock, in steps of `1°` by default). The server draws the dial at its value, and `AngleSlider.Input`, a native `<input type="number" min="0">`, shows the value and edits it, so the dial looks the same with and without JavaScript and forms stay editable and submittable. Once its script runs, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the input in sync for form submission and reset.
+> Use the dial to choose an angle clockwise from 0° at twelve o’clock. You can also type the number of degrees.
 
 ## Examples
 
-### Interactive rotation dial
-
-A rotation dial with 45° tick markers and `bind:value`:
+```sh
+npx lumiose ui add angle-slider
+```
 
 ```tsx check
-import { AngleSlider } from "@lumiose/ui";
+import { AngleSlider } from "#/components/ui/angle-slider.tsx";
 import { signal } from "lumiose";
 
 const MARKERS = [0, 45, 90, 135, 180, 225, 270, 315];
@@ -18,7 +18,7 @@ export function RotationAngleDial() {
   const angle = signal(45);
   return (
     <div style={{ "inline-size": "12rem", "max-inline-size": "100%" }}>
-      <AngleSlider.Root name="rotation" bind:value={angle} step={5} class="lu-angle-slider">
+      <AngleSlider.Root name="rotation" bind:value={angle} step={5}>
         <AngleSlider.Label>Rotation</AngleSlider.Label>
         <AngleSlider.Value />
         <AngleSlider.Control>
@@ -36,19 +36,20 @@ export function RotationAngleDial() {
 }
 ```
 
-### Inside a Field with 15° steps
+### Turn in 15° steps
 
-Composed inside a [Field](field.md) so `Field.Label` names the dial and focuses `Thumb` on click:
+Add the label with `npx lumiose ui add field`.
 
 ```tsx check
-import { AngleSlider, Field } from "@lumiose/ui";
+import { AngleSlider } from "#/components/ui/angle-slider.tsx";
+import { Field } from "#/components/ui/field.tsx";
 
 export function GradientAnglePicker() {
   return (
     <div style={{ "inline-size": "12rem", "max-inline-size": "100%" }}>
-      <Field.Root name="gradientAngle" class="lu-field">
+      <Field.Root name="gradientAngle">
         <Field.Label>Gradient angle</Field.Label>
-        <AngleSlider.Root defaultValue={135} step={15} largeStep={45} class="lu-angle-slider">
+        <AngleSlider.Root defaultValue={135} step={15} largeStep={45}>
           <AngleSlider.Value />
           <AngleSlider.Control>
             <AngleSlider.Thumb />
@@ -103,69 +104,44 @@ import { AngleSlider } from "@lumiose/ui"; // or "@lumiose/ui/angle-slider"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/angle-slider.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/angle-slider.css` entry in `lu.core` rotates `[data-thumb]`
+and `[data-marker]` using `--lu-angle` and `--lu-marker-value`. Only `[data-control]`
+gets `touch-action: none`. Style `[data-label]`, `[data-marker-group]`, `[data-value]`,
+and `[data-input]`. Target `[data-disabled]`, `[data-readonly]`, `[data-invalid]`
+and `[data-dragging]` on `Root`. The dial accepts pointer input after `:defined`.
 
-**With the default theme**, put `lu-angle-slider` on `Root`: a `5rem` (`80px`) circular dial
-(`--lu-angle-slider-size`) edged in `--lu-input`, a rotating indicator arm and pivot dot in
-`--lu-primary`, tick markers that darken under the value and lengthen at the exact value, and a
-circular `2px` focus ring (`outline-offset: 2px`) around `[data-control]` when `Thumb` is focused.
-`Input` is a compact `1.75rem` (`28px`) number field at the end of the label's row (centred above
-the dial without a `Label`), without spin buttons, that thickens its border when focused. Beside
-an `Input`, the theme doesn't draw `Value`: without JavaScript it couldn't follow what people type.
-Invalid dials use a `2px` edge, read-only dials use a dotted ring on `--lu-muted`, and disabled
-dials (or an input disabled by a `<fieldset disabled>`) use a dashed ring. Under
-`forced-colors: active`, the arm, pivot, and ticks re-establish contrast with `CanvasText`,
-`Highlight`, and `GrayText`.
+The [theme](themed-components.md#import-uicss) uses `lu-angle-slider` on `Root`. The 5rem (80px) dial uses
+`--lu-angle-slider-size`, a `--lu-input` edge and a `--lu-primary` arm and pivot.
+Ticks darken below the angle and lengthen at it. Thumb focus rings the dial
+with a 2px outline offset by 2px.
 
-**With your own CSS**, give `Root` a `class` and style it through its parts, attributes, and
-custom properties:
-
-- `[data-label]`, `[data-control]`, `[data-thumb]`, `[data-marker-group]`, `[data-marker]`,
-  `[data-value]`, `[data-input]`
-- `[data-disabled]`, `[data-readonly]`, `[data-invalid]`, `[data-dragging]`
-- `[data-marker][data-state="at-value" | "under-value" | "over-value"]`
-- `--lu-angle` on `Root` and `--lu-marker-value` on each `[data-marker]`
-
-`@lumiose/ui/angle-slider.css` sits in `@layer lu.core`: before `:defined` it sets
-`visibility: hidden` on `[data-thumb]` (its pseudo-elements and children stay visible) and
-`pointer-events: none` on `[data-control]`; it sets `touch-action: none` on `[data-control]` only,
-and rotates `[data-thumb]` and `[data-marker]` via `--lu-angle` and `--lu-marker-value`.
+- The 1.75rem (28px) editor sits at the label's end or centred above the dial.
+  It hides spinners and thickens its border on focus. The theme hides `Value` beside
+  it because static text cannot follow edits.
+- Invalid dials have a 2px edge, read-only a dotted ring on `--lu-muted` and disabled
+  a dashed ring, including inside disabled fieldsets. Forced colours use `CanvasText`,
+  `Highlight` and `GrayText` for the arm, pivot and ticks.
 
 ## Keyboard and focus
 
-| Key                                                 | Does                                                                 |
-| --------------------------------------------------- | -------------------------------------------------------------------- |
-| Tab                                                 | Focuses `AngleSlider.Thumb` (`role="slider"`), not the input.        |
-| Arrow Right / Arrow Up                              | Moves clockwise one step, wrapping to `0°`.                          |
-| Arrow Left / Arrow Down                             | Moves back one step, wrapping to the last step.                      |
-| Page Up / Shift + Arrow Right / Shift + Arrow Up    | Increases by `largeStep` clockwise (rounded to whole steps).         |
-| Page Down / Shift + Arrow Left / Shift + Arrow Down | Decreases by `largeStep` counter-clockwise (rounded to whole steps). |
-| Home                                                | Jumps to `0°`.                                                       |
-| End                                                 | Jumps to the highest step below `360°` (`359°` at `step=1`).         |
+Tab and either label focus the thumb. Click anywhere on the dial to set the angle
+without dragging (WCAG 2.5.1 and 2.5.7). Click the number to edit it. Assistive
+technology then announces the input instead. The dial snaps as you type and the
+editor shows the snapped value when you finish.
 
-Single-pointer clicks anywhere on `Control` jump directly to that angle without requiring a drag
-(WCAG 2.5.1, 2.5.7). Clicking `AngleSlider.Label` or a surrounding `Field.Label` focuses `Thumb`.
-After upgrade, Tab reaches the thumb. Clicking the number lets you type a value. While the
-input has focus, assistive technology announces it in place of the thumb. The dial follows
-the nearest step as you type. The input shows the snapped value when you finish editing.
+- Right and Up turn clockwise. Left and Down turn back. Both directions wrap.
+- Page Up, Page Down or Shift with arrows use `largeStep` rounded to whole steps.
+- Home goes to 0°. End and the input's `max` use the last step below 360°.
+  Steps of 1°, 15°, 11° and 0.5° give 359°, 345°, 352° and 359.5° respectively.
+  Rounding beyond the last step wraps to 0°, even for `defaultValue={359}` at `step={11}`.
 
 ## Without JavaScript
 
-The server renders the upgraded look: the dial at its value (`--lu-angle`, each marker's
-`data-state`) and the input with the value, so the page looks the same before and after
-its script runs and the upgrade shifts nothing. Until then, `Thumb` is hidden from
-the keyboard and assistive technology, and the dial ignores the pointer: the input, named by the
-label, is the control. People type a value or step it with the arrow keys, submit the form and
-reset it. The dial shows the server's value until the script loads; then it follows the input.
-
-The number input’s `max` and the dial’s End key use the largest multiple of `step` below `360°`.
-That’s `359°` by default, `345°` for `step={15}`, `352°` for `step={11}` and `359.5°` for
-`step={0.5}`. A value that rounds past the last step wraps to `0°`, so `defaultValue={359}`
-with `step={11}` starts at `0°` with or without JavaScript.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-angle-slider).
+People type a value or step it with the arrow keys in the labelled number input.
+Forms still submit and reset.
+The dial and ticks show the server value. The thumb stays outside keyboard navigation
+and the accessibility tree. The [script](how-it-works.md#lu-angle-slider) enables
+pointer and keyboard control and follows edits without shifting the layout.
 
 > **Browser support:**
 >

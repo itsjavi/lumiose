@@ -1,24 +1,27 @@
 # Password Field
 
-> A native `<input type="password">` with a progressive visibility toggle button inside one outer frame (matching [Input Group](input-group.md) geometry). Without JavaScript it renders a plain masked password input with the toggle hidden. A script toggles visibility while preserving focus and caret/selection range, updates `aria-pressed` and localized Show/Hide labels, and reverts to `type="password"` on form submit. Never refilled by [Form](form.md) `values`.
+> Use a password field to let someone reveal or hide a password while typing. Submitting the form hides it again.
 
 ## Examples
 
-### Sign-in password field
+```sh
+npx lumiose ui add password-field
+```
 
-A password field inside a [Field](field.md) with validation and reactive `bind:value`:
+Add the label with `npx lumiose ui add field`.
 
 ```tsx check
-import { Field, PasswordField } from "@lumiose/ui";
+import { Field } from "#/components/ui/field.tsx";
+import { PasswordField } from "#/components/ui/password-field.tsx";
 import { signal } from "lumiose";
 
 export function SignInPasswordField() {
   const password = signal("");
   return (
     <div style={{ "inline-size": "16rem", "max-inline-size": "100%" }}>
-      <Field.Root name="password" class="lu-field">
+      <Field.Root name="password">
         <Field.Label>Password</Field.Label>
-        <PasswordField.Root required class="lu-password-field">
+        <PasswordField.Root required>
           <PasswordField.Input
             autocomplete="current-password"
             placeholder="Enter password"
@@ -33,12 +36,10 @@ export function SignInPasswordField() {
 }
 ```
 
-### Custom toggle text and controlled visibility
-
-An island that controls visibility with `bind:visible` and replaces the default eye icon with text:
+### Show the visibility state with text
 
 ```tsx check
-import { PasswordField } from "@lumiose/ui";
+import { PasswordField } from "#/components/ui/password-field.tsx";
 import { signal } from "lumiose";
 
 export function ApiSecretField() {
@@ -48,7 +49,7 @@ export function ApiSecretField() {
     <div
       style={{ display: "grid", gap: "0.5rem", "inline-size": "18rem", "max-inline-size": "100%" }}
     >
-      <PasswordField.Root bind:visible={revealed} class="lu-password-field">
+      <PasswordField.Root bind:visible={revealed}>
         <PasswordField.Input aria-label="API secret" bind:value={secret} />
         <PasswordField.Toggle>{revealed() ? "Hide" : "Show"}</PasswordField.Toggle>
       </PasswordField.Root>
@@ -85,42 +86,29 @@ import { PasswordField } from "@lumiose/ui"; // or "@lumiose/ui/password-field"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/password-field.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/password-field.css` entry in `lu.core` keeps the input
+shrinkable (`min-inline-size: 0`) in a flex row and hides the toggle until `:defined`.
 
-**With the default theme**, put `lu-password-field` on `Root`: one `1px solid var(--lu-input)`
-frame with no nested border or focus ring on the input. Focusing the input thickens the outer edge
-to `2px` (`outline-offset: -1px`); focusing the toggle rings only the button. An empty toggle draws
-`--lu-icon-eye` when masked and `--lu-icon-eye-off` when revealed, both on `currentColor` so light,
-dark, and `forced-colors: active` stay crisp. Invalid state draws a `2px` frame (and
-`2px solid Highlight` in forced colors); disabled state shifts the frame surface to `--lu-muted`
-and uses a dashed border in forced colors.
+Style `[data-visible]`, `[data-invalid]`, `[data-disabled]` and
+`button[data-action="toggle"][aria-pressed="true"]`. Empty toggles use `--lu-icon-eye`
+when masked and `--lu-icon-eye-off` when revealed, both in `currentColor` even in forced colours.
 
-**With your own CSS**, give `Root` a `class` and style it through its state attributes:
-
-- `[data-visible]`, `[data-invalid]`, `[data-disabled]`
-- `button[data-action="toggle"][aria-pressed="true"]`
-- `--lu-icon-eye` and `--lu-icon-eye-off` to override the default theme masks
-
-`@lumiose/ui/password-field.css` sits in `@layer lu.core`: it lays out the input and toggle in a
-flex row, keeps the input shrinkable (`min-inline-size: 0`), and hides the toggle until
-`Root` is `:defined`.
+The [theme](themed-components.md#import-uicss) uses `lu-password-field` on `Root` for one `1px solid var(--lu-input)` frame
+like [Input Group](input-group.md). Input focus thickens it to 2px (`outline-offset: -1px`).
+Toggle focus rings only the button. Invalid fields get a 2px edge and disabled fields
+use `--lu-muted`. Forced colours use `2px solid Highlight` for errors and dashed
+borders for disabled fields.
 
 ## Keyboard and focus
 
-Two tab stops: the password input and the toggle button. Activating the toggle with a mouse keeps
-focus in the input and preserves the caret/selection range across the `type` switch; activating it
-with Enter or Space flips visibility and `aria-pressed` while keeping focus on the toggle button.
-Submitting the enclosing form automatically reverts the input back to `type="password"`.
+Tab stops on the input and toggle. Mouse clicks keep input focus and selection.
+Enter or Space changes visibility and `aria-pressed` while focus stays on the button.
 
 ## Without JavaScript
 
-Without JavaScript, `Root` renders a plain masked `<input type="password">` that
-works natively with autofill, constraint validation, and form submission. The toggle button stays
-hidden (`visibility: hidden; pointer-events: none`) so users never see or tab to an inert control.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-password-field).
+The plain masked input supports autofill, validation and submission.
+Until the [script](how-it-works.md#lu-password-field) runs the toggle stays hidden
+and unfocusable (`visibility: hidden` and `pointer-events: none`).
 
 > **Script:** 2.73 kB Brotli.
 

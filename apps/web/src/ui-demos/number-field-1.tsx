@@ -1,6 +1,6 @@
 // Generated from packages/ui/docs/number-field.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { NumberField } from "@lumiose/ui";
+import { NumberField } from "../../../../packages/ui/themed/number-field.tsx";
 import { signal } from "lumiose";
 
 export function PriceField() {
@@ -13,7 +13,6 @@ export function PriceField() {
       min={0}
       step={0.5}
       format={{ style: "currency", currency: "EUR" }}
-      class="lu-number-field"
     >
       <NumberField.ScrubArea>
         <label for="price">Price</label>

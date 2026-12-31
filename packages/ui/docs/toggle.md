@@ -1,11 +1,15 @@
 # Toggle
 
-> A two-state button (bold, mute, pin), after Base UI's Toggle: a native `<button type="button" aria-pressed>`. Its label stays the same; `aria-pressed` tells pressed from not. On its own the component presses it, in an island, and `bind:pressed` keeps a signal in sync; inside a [Toggle Group](toggle-group.md) the group presses it, on server pages too.
+> Use a toggle button for an action with two states, such as pin, bold or mute. Keep its label the same in both states.
 
 ## Examples
 
+```sh
+npx lumiose ui add toggle
+```
+
 ```tsx check
-import { Toggle } from "@lumiose/ui";
+import { Toggle } from "#/components/ui/toggle.tsx";
 import { signal } from "lumiose";
 
 export function PinToggle() {
@@ -19,9 +23,7 @@ export function PinToggle() {
         "inline-size": "13.5rem",
       }}
     >
-      <Toggle bind:pressed={pinned} class="lu-toggle">
-        Pin
-      </Toggle>
+      <Toggle bind:pressed={pinned}>Pin</Toggle>
       <span>{pinned() ? "Pinned to the top." : "Not pinned."}</span>
     </div>
   );
@@ -47,32 +49,22 @@ import { Toggle } from "@lumiose/ui"; // or "@lumiose/ui/toggle"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
-For the optional default theme, see [Theming](theming.md).
+Per-component CSS is optional. Toggle needs no structural rules.
 
-**With the default theme**, put `lu-toggle` on it: a bordered 36px button that, pressed, inverts
-to the primary fill and foreground colour, matching filled buttons and open triggers.
-
-**With your own CSS**, style the button and its state: `[aria-pressed="true"]`, `:hover`,
-`:focus-visible`, `:disabled`.
-
-Toggle ships no stylesheet: it needs none to work.
+Style `[aria-pressed="true"]`, `:hover`, `:focus-visible` and `:disabled`.
+The [theme](themed-components.md#import-uicss) uses `lu-toggle` for a bordered 36px button. Pressing it inverts the
+colours to match filled buttons and open triggers.
 
 ## Keyboard and focus
 
-| Key           | Does                         |
-| ------------- | ---------------------------- |
-| Enter / Space | Presses or releases it.      |
-| Tab           | Moves on: one tab stop each. |
-
-In a Toggle Group, the group's arrow keys move between the toggles instead.
+Tab stops once per button. Enter or Space presses or releases it.
+In a Toggle Group, use the group's arrow keys.
 
 ## Without JavaScript
 
-A native button with its state in `aria-pressed` from the server. On its own, a Toggle is pressed
-by the component, so it needs an island (its state is for your code anyway); in a Toggle Group the
-group's script presses it on server pages too. For a value a form submits, use a
-[Checkbox](checkbox.md) or a [Switch](switch.md).
+Server HTML shows `aria-pressed`. Changing it needs an island for a standalone toggle.
+A [Toggle Group](toggle-group.md) handles presses on server pages with its own script.
+For form submission use [Checkbox](checkbox.md) or [Switch](switch.md).
 
 > **Browser support:** `aria-pressed` on a native button: every browser and screen reader.
 

@@ -1,23 +1,25 @@
 # Input Group
 
-> A single bordered frame around an [Input](input.md), a `<textarea>`, or inline [Button](button.md)s, with leading, trailing, or block-aligned addons (icons, text, keyboard hints, toolbars). Focus, invalid, and disabled states live on the outer frame with no nested borders. A script transfers clicks on non-interactive addons to the text control without stealing clicks from buttons.
+> Use an input group to put an icon, a keyboard hint or an action in the same frame as a text field.
 
 ## Examples
 
-### DocsSearch-style input with icon and keyboard hint
+```sh
+npx lumiose ui add input-group
+```
 
-A search field with a leading icon and a trailing `<kbd>` hint in one frame, styled without
-JavaScript focus handling:
+Add the search input with `npx lumiose ui add input`.
 
 ```tsx check
-import { Input, InputGroup } from "@lumiose/ui";
+import { Input } from "#/components/ui/input.tsx";
+import { InputGroup } from "#/components/ui/input-group.tsx";
 import { signal } from "lumiose";
 
 export function DocsSearchField() {
   const query = signal("");
   return (
     <search style={{ "inline-size": "16rem", "max-inline-size": "100%" }}>
-      <InputGroup.Root class="lu-input-group">
+      <InputGroup.Root>
         <InputGroup.Addon align="inline-start">
           <svg
             viewBox="0 0 24 24"
@@ -46,12 +48,14 @@ export function DocsSearchField() {
 }
 ```
 
-### Textarea with a block-end toolbar
+### Count characters below a message
 
-A message composer with a live character count and a submit button inside a `block-end` addon:
+Add the toolbar controls with `npx lumiose ui add textarea button`.
 
 ```tsx check
-import { Button, InputGroup } from "@lumiose/ui";
+import { Textarea } from "#/components/ui/textarea.tsx";
+import { Button } from "#/components/ui/button.tsx";
+import { InputGroup } from "#/components/ui/input-group.tsx";
 import { signal } from "lumiose";
 
 const MAX = 280;
@@ -61,24 +65,21 @@ export function MessageComposer() {
   const count = () => message().length;
   return (
     <div style={{ "inline-size": "20rem", "max-inline-size": "100%" }}>
-      <InputGroup.Root class="lu-input-group">
-        <textarea
+      <InputGroup.Root>
+        <Textarea
           name="message"
           rows={3}
           maxlength={MAX}
           placeholder="Write a note…"
           aria-label="Note"
-          value={message()}
-          on:input={(event: Event) =>
-            message.set((event.currentTarget as HTMLTextAreaElement).value)
-          }
+          bind:value={message}
         />
         <InputGroup.Addon align="block-end" style={{ "justify-content": "space-between" }}>
           <span>
             {count()} / {MAX}
           </span>
-          <Button type="button" class="lu-button" data-variant="primary">
-            Send
+          <Button type="button" variant="primary" onClick={() => message.set("")}>
+            Clear
           </Button>
         </InputGroup.Addon>
       </InputGroup.Root>
@@ -112,46 +113,31 @@ import { InputGroup } from "@lumiose/ui"; // or "@lumiose/ui/input-group"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/input-group.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/input-group.css` entry uses flex in `lu.core`.
+The `data-align` attribute orders addons. Style `[data-align="inline-start"]` and
+`[data-align="inline-end"]` beside the control, `[data-align="block-start"]` and
+`[data-align="block-end"]` on full-width rows. Controls shrink with `min-inline-size: 0` down to a 320px layout.
 
-**With the default theme**, put `lu-input-group` on `Root`: one `1px solid var(--lu-input)`
-frame with no nested borders or focus rings on inner `input`, `textarea`, `.lu-input`, or
-`.lu-textarea` controls. Focusing the text control thickens the outer edge to `2px` via
-`:has(:focus-visible)` (`outline-offset: -1px`, zero layout shift). Focusing an interactive button
-inside an addon rings that button alone. Invalid state (`[data-invalid]` or
-`:has([aria-invalid="true"])`) draws a `2px` frame; disabled state (`[data-disabled]` or a
-disabled primary control) shifts the group surface to `--lu-muted` and dims the disabled control
-while keeping addon text at AA contrast.
+The [theme](themed-components.md#import-uicss) uses `lu-input-group` on `Root` for one `1px solid var(--lu-input)` frame.
+Inner `input`, `textarea`, `.lu-input` and `.lu-textarea` have no border or ring.
 
-**With your own CSS**, give `Root` a `class` and style it through its state attributes:
-
-- `[data-align="inline-start"]`, `[data-align="inline-end"]`, `[data-align="block-start"]`,
-  `[data-align="block-end"]`
-- `[data-invalid]` and `[data-disabled]`
-- `:has(:focus-visible)` for focus framing
-
-`@lumiose/ui/input-group.css` sits in `@layer lu.core`: it sets flex layout, orders addons by
-`data-align`, wraps `block-start` and `block-end` addons onto full-width rows, and keeps inner
-controls shrinkable (`min-inline-size: 0`) so groups reflow cleanly down to `320px`.
+- `:has(:focus-visible)` thickens the frame to 2px for text focus without moving it
+  (`outline-offset: -1px`). An addon button gets its own ring instead.
+- `[data-invalid]` or `:has([aria-invalid="true"])` draws a 2px frame.
+- `[data-disabled]` or a disabled primary control sets a `--lu-muted` background.
+  Only the control dims so addon text keeps AA contrast.
 
 ## Keyboard and focus
 
-The inner text control and any interactive addon controls keep their native tab order and keys.
-Clicking non-interactive addon content (icons, prefixes, suffixes, `<kbd>` hints, empty addon
-space) focuses the text control without blurring an already-focused field. Clicking buttons,
-links, or other interactive elements inside an addon leaves focus and click handling with that
-element.
+Controls keep native keys and tab order. Clicking a prefix, suffix, icon, hint or blank
+addon space focuses the text control without blurring it first. Buttons and links
+keep their own clicks and focus.
 
 ## Without JavaScript
 
-Layout, ordering, focus framing (`:has(:focus-visible)`), invalid styling
-(`:has([aria-invalid="true"])`), disabled styling, and native form submission all work without
-JavaScript. With the client script, each group handles clicks on non-interactive addons
-and updates `data-invalid` and `data-disabled` when its controls change.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-input-group).
+Layout, addon order, focus and state styles and native form submission all work.
+The [script](how-it-works.md#lu-input-group) redirects addon clicks and updates
+`data-invalid` and `data-disabled` as controls change.
 
 > **Script:** 0.82 kB Brotli.
 

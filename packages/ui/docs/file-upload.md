@@ -1,11 +1,15 @@
 # File Upload
 
-> A dropzone and file picker built on a real native `<input type="file">`. Without JavaScript, the native input stays visible and submits in `<form enctype="multipart/form-data">`. A script adds drag-and-drop (`data-dragging`), client-side `accept`, `maxFileSize`, and `maxFiles` validation, and `DataTransfer` syncing so removals and clears update the native `FileList`.
+> Use File Upload to pick files or drop them into a form. Limit their type, size and number, then let people review and remove files before submitting.
 
 ## Examples
 
+```sh
+npx lumiose ui add file-upload
+```
+
 ```tsx check
-import { FileUpload } from "@lumiose/ui";
+import { FileUpload } from "#/components/ui/file-upload.tsx";
 import { signal } from "lumiose";
 
 export function AttachmentUpload() {
@@ -21,14 +25,14 @@ export function AttachmentUpload() {
       maxFiles={3}
       bind:files={files}
       onFileReject={(rejections) => {
-        message.set(rejections.map((r) => `${r.file.name}: ${r.errors.join(", ")}`).join("; "));
+        const reasons = rejections.map(({ file, errors }) => `${file.name}: ${errors.join(", ")}`);
+        message.set(reasons.join("; "));
       }}
       onFileAccept={() => message.set("")}
-      class="lu-file-upload"
     >
       <FileUpload.Dropzone>
         <p>Drop images or PDFs (max 2 MB, up to 3)</p>
-        <FileUpload.Trigger class="lu-button">Choose files</FileUpload.Trigger>
+        <FileUpload.Trigger variant="primary">Choose files</FileUpload.Trigger>
       </FileUpload.Dropzone>
       <FileUpload.Input aria-label="Attachments" />
       <FileUpload.List>
@@ -40,7 +44,7 @@ export function AttachmentUpload() {
           </FileUpload.Item>
         ))}
       </FileUpload.List>
-      <FileUpload.Clear class="lu-button">Clear all</FileUpload.Clear>
+      <FileUpload.Clear>Clear all</FileUpload.Clear>
       {message() && <p role="alert">{message()}</p>}
     </FileUpload.Root>
   );
@@ -87,48 +91,36 @@ import { FileUpload } from "@lumiose/ui"; // or "@lumiose/ui/file-upload"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/file-upload.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/file-upload.css` entry overlays the native input on the
+trigger until upgrade. Put `Trigger` directly before `Input` or inside the preceding
+`Dropzone` to share the row. Omit it to keep the native picker.
 
-**With the default theme**, put `lu-file-upload` on `Root`. The dropzone uses a dashed border at
-rest, switches to a solid doubled border and muted fill while dragging (`data-dragging`), and adds a
-4px logical-start bar when invalid (`data-invalid`) so state never depends on hue alone. Empty
-`ItemRemove` buttons show a 14px close mask (`--lu-icon-x`) inside a 28px target.
+Style `[data-dragging]`, `[data-invalid]`, `[data-disabled]` and `[data-empty]` on `Root`.
+Give individual parts a `class` or use the attributes in Anatomy.
 
-**With your own CSS**, style `Root` with `[data-dragging]`, `[data-invalid]`, `[data-disabled]`,
-and `[data-empty]`, and use your own classes on `Dropzone`, `Trigger`, `Clear`, `List`, `Item`,
-`ItemName`, `ItemSize`, and `ItemRemove`.
-
-`@lumiose/ui/file-upload.css` places the native input over the trigger until the script loads.
-Put `Trigger` just before `Input` or directly inside the preceding `Dropzone` to share the row.
-Without a trigger, the native picker stays available.
+The [theme](themed-components.md#import-uicss) uses `lu-file-upload` on `Root` and `lu-button` on `Trigger` and `Clear`.
+With `data-dragging` the dashed dropzone border doubles and turns solid over a muted fill.
+With `data-invalid` a 4px bar appears at the inline start. Empty remove buttons use a 14px
+`--lu-icon-x` mask in a 28px target.
 
 ## Keyboard and focus
 
-| Key / Action   | Does                                                                                          |
-| -------------- | --------------------------------------------------------------------------------------------- |
-| Tab            | Moves to the trigger or buttonless dropzone, visible native picker, remove buttons and Clear. |
-| Enter / Space  | Opens the file picker when focus is on a buttonless `Dropzone` or `Trigger`.                  |
-| Remove / Clear | Removes the item(s), syncs the native `FileList`, and keeps focus inside the group.           |
-
-When an item is removed, focus moves to the next remaining remove button, or back to the trigger or
-dropzone once the list is empty.
+Tab reaches the trigger or buttonless dropzone, visible native picker, remove buttons
+and Clear. Enter or Space opens the picker from either trigger or dropzone.
+Removal focuses the next remove button. Emptying the list returns focus to the
+trigger or dropzone.
 
 ## Without JavaScript, and the element's script
 
-Without JavaScript, `Clear` stays hidden and the native `<input type="file">` stays
-visible with its `id`, `name`, `accept`, `multiple`, `required`, `disabled`, and `Field` attributes,
-so standard `<form enctype="multipart/form-data">` submissions and browser validation work as usual.
-The picker and filename share one row, even with just a dropzone. The browser supplies the
-filename text. When you include a `Trigger`, the native input takes focus and clicks over the
-same button face until the script makes the trigger interactive.
-The script shows the chosen names or “No file chosen” in the page's language. Set `lang` on
-`Root` or `Input` to change that language.
+The visible file input keeps its id, name, `accept`, `multiple`, `required`, `disabled`
+and Field attributes. Submissions with `<form enctype="multipart/form-data">` and
+browser validation work as usual.
+The browser shows filenames alongside the picker, even with just a dropzone. The input
+takes clicks and focus over any trigger. Clear stays hidden.
 
-The script upgrades the markup in place: it handles drag-and-drop without child-element
-flicker, validates `accept`, `maxFileSize`, and `maxFiles`, syncs accepted and remaining files back
-to `input.files` via `DataTransfer`, mirrors `Field` state, populates empty `List` elements on
-server pages, and resets cleanly on form reset.
+The [script](how-it-works.md#lu-file-upload) adds drag and drop, checks type, size
+and count and keeps the file list in sync. Set `lang` on `Root` or `Input` to change
+the page language used for filenames and “No file chosen”.
 
 > **Browser support:** `DataTransfer` is supported across current Chromium, Firefox, and Safari releases. In browsers or
 > test environments without writable `input.files`, the accepted file list and callbacks still update
@@ -138,7 +130,7 @@ server pages, and resets cleanly on form reset.
 
 - [Field](field.md): label, description, and validation errors for the file input.
 - [Form](form.md): submitting multipart forms and resetting controls.
-- [Button](button.md): styling `Trigger` and `Clear` with `lu-button`.
+- [Button](button.md): themed trigger and clear button variants.
 
 ## API
 
@@ -167,6 +159,8 @@ or set `removeLabel` for your own wording.
 
 ### The other parts
 
+The themed `Trigger` and `Clear` also accept `variant="primary"` or `"destructive"`.
+
 `Dropzone` takes `<div>` props. `Trigger`, `Clear`, and `ItemRemove` take `<button>` props. `Input`
 takes `<input>` props except the ones `Root` owns (`type`, `value`, `id`, `name`, `form`, `accept`,
 `multiple`, `required`, `capture`). `List` takes `<ul>` props; leaving it empty populates rows
@@ -180,6 +174,5 @@ Inside a [Field](field.md), `Input` inherits `id`, `name`, `disabled`, `aria-des
 ### Validation and events
 
 Each rejected entry in `FileUploadRejection` has `{ file: File, errors: FileUploadRejectionCode[] }`
-where codes are `"file-invalid-type"`, `"file-too-large"`, and `"too-many-files"`. The element
-`Root` renders fires them as DOM events too, and takes the invoker commands `--open` and `--clear`
-([How it works](how-it-works.md#lu-file-upload)).
+where codes are `"file-invalid-type"`, `"file-too-large"`, and `"too-many-files"`. See
+[How it works](how-it-works.md#lu-file-upload) for DOM events and invoker commands.

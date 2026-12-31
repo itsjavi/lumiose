@@ -1,6 +1,6 @@
 // Generated from packages/ui/docs/slider.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Slider } from "@lumiose/ui";
+import { Slider } from "../../../../packages/ui/themed/slider.tsx";
 import { signal } from "lumiose";
 
 export function PriceRange() {
@@ -11,7 +11,6 @@ export function PriceRange() {
       bind:value={price}
       minStepsBetweenValues={5}
       format={{ style: "currency", currency: "EUR", maximumFractionDigits: 0 }}
-      class="lu-slider"
     >
       <Slider.Label>Price</Slider.Label>
       <Slider.Value />

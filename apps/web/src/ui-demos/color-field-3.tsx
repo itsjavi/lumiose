@@ -1,6 +1,9 @@
 // Generated from packages/ui/docs/color-field.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { ColorField, Input, InputGroup } from "@lumiose/ui";
+import { ColorField } from "../../../../packages/ui/themed/color-field.tsx";
+import { Input } from "../../../../packages/ui/themed/input.tsx";
+import { Label } from "../../../../packages/ui/themed/label.tsx";
+import { InputGroup } from "../../../../packages/ui/themed/input-group.tsx";
 import { signal } from "lumiose";
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -27,17 +30,10 @@ export function HexColorInputGroup() {
         "max-inline-size": "100%",
       }}
     >
-      <label class="lu-label" for="brand-color-hex">
-        Brand color
-      </label>
-      <InputGroup.Root class="lu-input-group">
+      <Label for="brand-color-hex">Brand color</Label>
+      <InputGroup.Root>
         <InputGroup.Addon align="inline-start">
-          <ColorField.Root
-            value={color()}
-            onValueChange={onPick}
-            aria-label="Pick brand color"
-            class="lu-color-field"
-          >
+          <ColorField.Root value={color()} onValueChange={onPick} aria-label="Pick brand color">
             <ColorField.Trigger />
           </ColorField.Root>
         </InputGroup.Addon>

@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-30T23:36:41Z'
-updated_date: '2026-12-31T20:44:26Z'
+updated_date: '2026-12-31T20:45:37Z'
 field_updated_at:
   status: '2026-12-31T20:11:41.396Z'
   assignee: '2026-12-31T20:11:41.396Z'
-  content: '2026-12-31T20:44:26.904Z'
+  content: '2026-12-31T20:45:37.715Z'
 labels:
   - ui
   - docs
@@ -121,6 +121,10 @@ modified_files:
   - backlog/assets/task-671-switch-dark.png
   - backlog/assets/task-671-switch-light.png
   - backlog/assets/task-671-switch-mobile.png
+  - backlog/assets/task-671-field-light.png
+  - backlog/assets/task-671-field-mobile.png
+  - backlog/assets/task-671-radio-group-light.png
+  - backlog/assets/task-671-radio-group-mobile.png
 priority: medium
 type: docs
 ordinal: 664000
@@ -181,4 +185,13 @@ Menu [light](../assets/task-671-menu-light.png), [390 px](../assets/task-671-men
 Combobox [light](../assets/task-671-combobox-light.png), [390 px](../assets/task-671-combobox-mobile.png).
 
 UI and web type checks, UI and framework docs checks, formatting and pnpm check passed. The UI fallback evidence test passed after restoring its phrases. Four CLI tests needed permission to bind to localhost and passed with it. The full run passed 3,857 Vitest cases with one expected failure and two skips, 54 script tests, size and Rust checks.
+
+Phase B, form fields. Converted field, number-field, slider, angle-slider, color-field, date-field, otp-field, password-field, input, textarea, input-group, checkbox, checkbox-group, radio-group, fieldset, form, file-upload, editable, toggle and toggle-group. The 20 pages went from 22,911 to 17,255 words including code and tables. Form stays headless. The other 19 use copy-in components. Removed only these 20 PENDING entries and kept the full API, imports and original styling hooks in the regenerated catalog.
+
+The generated demos, UI and web type checks, 1,388 UI tests, 222 web and CLI tests, all three package docs checks and formatting passed. The full pnpm check passed with 3,852 Vitest cases, one expected failure, two skips, 54 script tests, size and Rust checks. After the final prose and selector edits, regenerated the docs and demos, checked UI docs and formatting, and compared the catalog entries again.
+
+Checked the first live demo on all 20 pages at 390px without horizontal page overflow. Verified invalid email focus and message, checkbox toggling, shipping selection and toggle group selection. Field opens at the top after moving the duplicate server error example to a link to Form. The themed Label gives Checkbox an 8px gap. Checkbox Group and Radio Group get 4px from Fieldset. Switch has 0px because the plain label supplies no gap and the JSX line break leaves no whitespace. The themed Label would address it in the Switch example, outside this group. No theme or component changes. The coordinator runs the web Playwright suite. Server stopped.
+
+Field [light](../assets/task-671-field-light.png) and [390px](../assets/task-671-field-mobile.png).
+Radio Group [light](../assets/task-671-radio-group-light.png) and [390px](../assets/task-671-radio-group-mobile.png).
 <!-- SECTION:NOTES:END -->

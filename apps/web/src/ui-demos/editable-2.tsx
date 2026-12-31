@@ -1,6 +1,6 @@
 // Generated from packages/ui/docs/editable.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Editable } from "@lumiose/ui";
+import { Editable } from "../../../../packages/ui/themed/editable.tsx";
 
 export function MultilineNotesEditable() {
   return (
@@ -9,7 +9,6 @@ export function MultilineNotesEditable() {
         defaultValue={"First line of notes\nSecond line of details"}
         placeholder="Add release notes"
         autoResize
-        class="lu-editable"
       >
         <Editable.Label>Release notes</Editable.Label>
         <Editable.Area>

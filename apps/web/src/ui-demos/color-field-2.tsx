@@ -1,16 +1,11 @@
 // Generated from packages/ui/docs/color-field.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { ColorField } from "@lumiose/ui";
+import { ColorField } from "../../../../packages/ui/themed/color-field.tsx";
 
 export function SwatchVariants() {
   return (
     <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.75rem", "align-items": "center" }}>
-      <ColorField.Root
-        name="surface"
-        defaultValue="#f5a300"
-        aria-label="Surface color"
-        class="lu-color-field"
-      >
+      <ColorField.Root name="surface" defaultValue="#f5a300" aria-label="Surface color">
         <ColorField.Trigger />
       </ColorField.Root>
       <ColorField.Root
@@ -19,7 +14,6 @@ export function SwatchVariants() {
         alpha
         colorspace="display-p3"
         aria-label="Overlay color"
-        class="lu-color-field"
       >
         <ColorField.Trigger>
           <ColorField.Swatch />

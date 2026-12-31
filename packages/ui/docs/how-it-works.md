@@ -141,6 +141,11 @@ Rendered by [`AngleSlider.Root`](angle-slider.md).
 | ------- | -------- | ------------------------------------------------------------------ |
 | `value` | property | The angle in degrees, from 0 up to 360. Setting it fires no event. |
 
+Before `:defined` the control ignores pointers (`pointer-events: none`). The thumb uses
+`visibility: hidden` but its children and pseudo-elements stay visible. The server sets
+`--lu-angle` and each marker's `data-state`. The script captures the pointer for drags
+and synchronizes the input, output, angle and markers, including on reset.
+
 ### lu-avatar
 
 `AvatarElement` and `AvatarElementEventMap`.
@@ -178,6 +183,11 @@ Rendered by [`ColorField.Root`](color-field.md).
 | `value` | property | The colour. Setting it updates the input, `--lu-color` and `ColorField.Value`, and fires no event. |
 
 The native `<input type="color">` inside it fires `input` and `change` as the user picks.
+
+Before `:defined` the native input has `opacity: 1` and the swatch is hidden.
+Afterwards the transparent input covers the trigger, anchoring the native picker
+to clicks and taps without `showPicker()`, including in macOS and iOS Safari.
+Input, change, property writes and form reset keep `--lu-color` current.
 
 ### lu-combobox
 
@@ -253,6 +263,14 @@ items, submenus and dismissal.
 Rendered by [`DateField.Root`](date-field.md). No properties or events of its own: the native
 `<input>` holds the value and fires `input` and `change`.
 
+The script keeps `data-type`, `data-disabled`, `data-readonly`, `data-invalid` and the
+localized button label current. Focusing the input before `showPicker()` follows native
+indicator behaviour without a hidden shadow DOM tab stop. In Safari a click closing
+an open picker grants no activation for `showPicker()`, so the trigger clicks the
+input instead. Firefox's own labelled picker button cannot be hidden with CSS.
+It remains a tab stop in place of the custom trigger. After `:defined` a custom
+trigger hides `::-webkit-calendar-picker-indicator` where available.
+
 ### lu-editable
 
 `EditableElement` and `EditableElementEventMap`.
@@ -270,6 +288,11 @@ Rendered by [`Editable.Root`](editable.md).
 | `editingchange`                                                              | event    | `detail.editing`, when it enters or leaves edit mode.            |
 | `valuecommitted`, `valuerevert`                                              | event    | `detail.value`, when an edit is committed or cancelled.          |
 
+The editor ignores submit keys during composition (`isComposing` or `keyCode === 229`).
+Escape calls `preventDefault()` and `stopPropagation()`, then returns focus to Edit or
+the preview button with `preventScroll: true`. The script guards Save and Cancel
+against premature blur commits in macOS Safari and Firefox.
+
 ### lu-field
 
 `FieldElement` and `FieldElementEventMap`.
@@ -279,6 +302,22 @@ its errors (`onSubmit`, `onBlur` or `onChange`). When a form action's errors arr
 island, `Field.Root` fires `validitychange` on it with the messages (`detail.errors`), and the
 script shows them as the server's. When an async `validate` settles, `Field.Root` fires
 `validitychange` on the control.
+
+The control's `validitychange` does not bubble. The script shows the latest verdict or
+action errors, including repeated messages. The server links descriptions even through
+wrappers and async components. A group's `aria-labelledby` works with the label on either
+side. Invalid controls reference the server error id even if all Error parts have children
+or a `match`. The script tracks the visible errors and descriptions as they stream through
+`<Suspense>`. When a control replaces a fallback it updates the label and message
+to point at the new control's id.
+
+A submit button, Enter, `requestSubmit()` and `reportValidity()` trigger validation.
+The script suppresses the browser's `invalid` bubble for matching Error parts, shows the
+native or custom message there and prevents later controls outside fields from opening
+another bubble. Silent `checkValidity()` fires the same events but leaves focus and errors
+alone. The script sees clicks and Enter directly. It wraps `HTMLFormElement.prototype.requestSubmit`
+and `reportValidity` once to mark submission during each call, preserving `this`, arguments,
+return values and exceptions.
 
 ### lu-file-upload
 
@@ -298,6 +337,11 @@ Rendered by [`FileUpload.Root`](file-upload.md).
 | `filereject`   | event    | `detail.rejections`, the files it refused, each with `{ file, errors }`.   |
 
 It also takes the invoker commands `--open` and `--clear`.
+
+The element upgrades in place and keeps `data-dragging` steady across children.
+It checks `accept`, `maxFileSize` and `maxFiles` and copies accepted or remaining files
+to `input.files` with `DataTransfer`, including after removal and clearing. It mirrors
+Field state, populates empty lists on server pages and follows form reset.
 
 ### lu-inline-autocomplete
 
@@ -402,6 +446,12 @@ Rendered by [`NumberField.Root`](number-field.md).
 
 The input people type in fires `input` and `change`, for the keys and the buttons too.
 
+The script moves the name of a formatted input to the hidden control and keeps its
+number, `aria-valuenow` and `aria-valuetext` current. It sets `step="any"` on the native
+number input so Alt steps, Home, End and clamped values can submit. The visually
+hidden validator for `format` with `allowOutOfRange` also uses `step="any"` and keeps
+`min` and `max`.
+
 ### lu-otp-field
 
 `OTPFieldElement` and `OTPFieldElementEventMap`.
@@ -414,6 +464,9 @@ Rendered by [`OTPField.Root`](otp-field.md).
 | `valuecomplete` | event    | `detail.value`, when every slot is filled.                                         |
 | `valueinvalid`  | event    | `detail.value`, the input it refused.                                              |
 
+The element reads text entered before upgrade and keeps the slots in sync with
+the single input. Pressing a slot moves the caret there.
+
 ### lu-password-field
 
 `PasswordFieldElement` and `PasswordFieldElementEventMap`.
@@ -424,6 +477,10 @@ Rendered by [`PasswordField.Root`](password-field.md).
 | --------------- | -------- | ---------------------------------------------------- |
 | `visible`       | property | Whether the password shows as text.                  |
 | `visiblechange` | event    | `detail.visible`, when the toggle shows or hides it. |
+
+The script changes the input type while preserving the caret or selection. It updates
+`aria-pressed` and the localized Show and Hide labels, and restores `type="password"`
+when the form submits.
 
 ### lu-scroll-area
 
@@ -451,6 +508,16 @@ Rendered by [`Slider.Root`](slider.md).
 | `value` | property | The value, or the values with two thumbs or more. Setting it moves the thumbs, and fires no event. |
 
 A thumb the user moves fires `input` and `change`, which bubble.
+
+After upgrade `aria-valuemin` and `aria-valuemax` report keyboard limits. They follow
+neighbours for `none` and `swap`, and allow for every gap with `push`. Native bounds
+span the track. A blocked move emits neither event. The script updates `aria-valuetext`,
+the indicator and the output even after reset. In swap mode a native drag retains its
+original thumb, which stays put as it passes the value on.
+
+With `edge` the track joins the centres of the end thumbs inside the input. With
+`center` the track spans the control and the inputs extend half a thumb beyond each
+end. The theme insets the control by that amount to keep thumbs inside the slider.
 
 ### lu-splitter
 
@@ -528,6 +595,12 @@ Rendered by [`ToggleGroup`](toggle-group.md).
 | `multiple`      | property                                  | Whether several toggles can be pressed; reflects the `multiple` attribute.                             |
 | `valuechange`   | event                                     | After the user presses or releases a toggle.                                                           |
 | `pressedchange` | event, on the toggle, bubbles, cancelable | `detail.pressed`, before a press changes the toggle; `event.preventDefault()` cancels the whole press. |
+
+Before any button changes, each affected toggle emits `pressedchange`. In a single-selection
+group, cancelling the release of the old toggle also prevents pressing the new one.
+
+When the tab stop disappears or becomes disabled, or the group becomes enabled, the first
+pressed button takes focus on entry. If none is pressed, the first enabled one does.
 
 ### lu-toolbar
 

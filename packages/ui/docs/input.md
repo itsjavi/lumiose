@@ -1,13 +1,15 @@
 # Input
 
-> A native `<input>`, after Base UI's Input: every type, constraint and autofill the browser has, plus `onValueChange` and `bind:value`. Inside a [Field](field.md) (as `Field.Control`) it takes the field's name and ARIA references and gets an id if you omit it. No script, no CSS of its own.
+> Use Input for a single line of text, a search box or another native input type.
 
 ## Examples
 
-A search box in an island, bound to a signal:
+```sh
+npx lumiose ui add input
+```
 
 ```tsx check
-import { Input } from "@lumiose/ui";
+import { Input } from "#/components/ui/input.tsx";
 import { signal } from "lumiose";
 
 const BOOKS = ["Dune", "Emma", "Ulysses", "Middlemarch"];
@@ -22,7 +24,6 @@ export function BookSearch() {
         placeholder="Search books"
         aria-label="Search books"
         bind:value={query}
-        class="lu-input"
         style={{ "inline-size": "100%" }}
       />
       <p>{found().join(", ") || "No books."}</p>
@@ -48,26 +49,21 @@ import { Input } from "@lumiose/ui"; // or "@lumiose/ui/input"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
-For the optional default theme, see [Theming](theming.md).
+Per-component CSS is optional. Input needs no structural rules.
 
-**With the default theme**, put `lu-input` on it: a bordered field, a muted placeholder, and an
-edge twice as thick while it has focus (the focus ring, drawn over the border) or with
-`aria-invalid="true"`.
-
-**With your own CSS**, style the `input` and its state: `:focus-visible`, `:disabled`,
-`:read-only`, `:placeholder-shown`, `:user-invalid`, `[aria-invalid="true"]`.
-
-Input ships no stylesheet: it needs none to work.
+Style `:focus-visible`, `:disabled`, `:read-only`, `:placeholder-shown`,
+`:user-invalid` and `[aria-invalid="true"]`.
+The [theme](themed-components.md#import-uicss) uses `lu-input` for a bordered field with a muted placeholder.
+Focus and invalid states double the edge thickness over the border.
 
 ## Keyboard and focus
 
-The browser's text-field keyboard. One tab stop.
+Tab stops once. The browser handles editing.
 
 ## Without JavaScript
 
-A native input: typing, autofill, validation and submission work with no script. `value`,
-`onValueChange` and `bind:value` need the component to run in an island.
+Native typing, autofill, validation and submission work. Reactive `value`,
+`onValueChange` and `bind:value` need an island.
 
 > **Browser support:** Every browser; input types and constraints as the browser supports them.
 

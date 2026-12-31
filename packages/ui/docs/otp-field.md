@@ -1,26 +1,26 @@
 # OTP Field
 
-> A one-time code input, after Base UI's OTPField: one native `<input>` shown as one slot per character. SMS autofill (`autocomplete="one-time-code"`), paste, Backspace, the arrow keys, `maxlength`, `pattern`, `required` and the form's value are the platform's, without JavaScript too, and assistive technology meets one labelled text field. A script updates the slots, keeps the code to the allowed characters, and reports completion. `bind:value` keeps a signal in sync.
+> Use OTP Field to enter a one-time code by typing, pasting or accepting an SMS suggestion. Screen readers announce one labelled field.
 
 ## Examples
 
+```sh
+npx lumiose ui add otp-field
+```
+
+Add the submit button with `npx lumiose ui add button`.
+
 ```tsx check
-import { OTPField } from "@lumiose/ui";
+import { OTPField } from "#/components/ui/otp-field.tsx";
+import { Button } from "#/components/ui/button.tsx";
 import { signal } from "lumiose";
 
 export function VerifyCode() {
   const code = signal("");
   return (
-    <form method="post">
+    <form method="post" style={{ display: "grid", gap: "0.75rem" }}>
       <label for="code">Verification code</label>
-      <OTPField.Root
-        id="code"
-        name="code"
-        length={6}
-        required
-        bind:value={code}
-        class="lu-otp-field"
-      >
+      <OTPField.Root id="code" name="code" length={6} required bind:value={code}>
         <OTPField.Input />
         <OTPField.Slot />
         <OTPField.Slot />
@@ -30,9 +30,9 @@ export function VerifyCode() {
         <OTPField.Slot />
         <OTPField.Slot />
       </OTPField.Root>
-      <button type="submit" class="lu-button" disabled={code().length < 6}>
+      <Button type="submit" variant="primary" disabled={code().length < 6}>
         Verify
-      </button>
+      </Button>
     </form>
   );
 }
@@ -67,52 +67,35 @@ import { OTPField } from "@lumiose/ui"; // or "@lumiose/ui/otp-field"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/otp-field.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/otp-field.css` (0.22 kB brotli) overlays the input on
+the slots, which size the row. Style `[data-slot]`, `[data-filled]`, `[data-active]`,
+`[data-orientation]` on separators and `[data-complete]`, `[data-focused]` and
+`:has(input:disabled)` on `Root`.
 
-**With the default theme**, put `lu-otp-field` on `Root`: a 2.5rem box per character (they shrink
-on narrow screens), the caret's box with an edge twice as thick while the field has focus and a blinking caret in it
-(still where motion is reduced), and a short dash for a separator.
-
-**With your own CSS**, style the slots through `[data-slot]`, `[data-filled]` and `[data-active]`,
-the separator through `[data-orientation]`, and the root through `[data-complete]`,
-`[data-focused]` and `:has(input:disabled)`.
-
-`@lumiose/ui/otp-field.css` (0.22 kB brotli) lays the input over the slots. The slots
-set the size of the row even while the native editor covers them.
+The [theme](themed-components.md#import-uicss) uses `lu-otp-field` for 2.5rem boxes that shrink on narrow screens and
+a short dash between groups. The focused slot has a double-thick edge and a
+blinking caret that stays still with reduced motion.
 
 ## Keyboard and focus
 
-| Key                | Does                                                                                                               |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| A character        | Fills the caret's slot, typing over its character (the ringed slot), as in Base UI. Refused characters do nothing. |
-| Backspace / Delete | Deletes the character before or after the caret, as in any text field.                                             |
-| Arrow Left / Right | Moves the caret, and the ringed slot, one slot.                                                                    |
-| Home / End         | The first slot, or after the last character.                                                                       |
-| Tab                | Moves on: one tab stop.                                                                                            |
+Tab stops once. Click a slot or move with Left and Right. Home and End go to
+the start or past the final character. Typing replaces the active character as
+in Base UI. Backspace deletes before the caret and Delete after it.
 
-A paste fills every slot from the caret, its spaces and dashes dropped, even past what
-`maxlength` would cut. An IME composition (Chinese, Japanese, full-width digits) shows in the
-slots as it is; only the committed text is kept to the allowed characters, completes the field and
-auto-submits.
+Paste fills from the caret, stripping spaces and dashes before `maxlength` applies.
+Invalid characters have no effect. IME composition displays as typed. Only committed
+text is filtered, checked for completion and eligible for auto-submit.
 
 ## Without JavaScript, and the element's script
 
-The server shows the slots and separators at their final size. Focus reveals the native input
-over the row. Typing, paste, SMS autofill, `pattern` and `required` validation, reset and submission
-work without JavaScript. With `mask`, the input is a password field. The native editor stays
-visible after an edit or autofill so you can still see the current value or its dots.
+The server fills the slots at their final size. Focus reveals the native input over
+them. It stays visible after editing or autofill, showing dots for `mask`. Typing,
+paste, arrows, Backspace, SMS autofill, length, pattern and required checks, submission
+and reset work. The [script](how-it-works.md#lu-otp-field) filters text, updates slots
+even after reset, reports completion and handles auto-submit.
 
-The script shows the code in the slots, including text entered before it ran.
-It cleans the value as it changes, fires `valueinvalid` for refused input and `valuecomplete` for
-a completed code, handles auto-submit and updates the slots on reset.
-
-A numeric code (`validationType="numeric"`, the default) renders `dir="ltr"` on the Root: its
-slots run left to right in a right-to-left page too, as digits read there. Other codes follow the
-page; pass `dir` to choose.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-otp-field).
+Numeric codes use `dir="ltr"` even on RTL pages. Other codes follow the page unless
+you set `dir`.
 
 > **Script:** 1.55 kB Brotli.
 
@@ -156,12 +139,6 @@ frameworks: [How it works](how-it-works.md#lu-otp-field).
 through. `Slot` and `Separator` take `<div>` props. Inside a [Field](field.md), the input takes the
 field's name, description and error. The label points at the `id` you give `Root` or the one
 Field generates.
-
-**One input, not one per character.** Base UI renders an input per slot. Here one input holds the
-code: autofill of an SMS code works natively (it fills one field), a paste or Backspace needs no
-script, the browser validates the whole code (`pattern`, `minlength`) and submits it, and a screen
-reader meets one field named once instead of six. The server fills the slots with the initial code.
-The script keeps them in sync and moves the caret to the slot you press.
 
 **Differences from Base UI's OTPField.** `Slot` replaces the per-character `Input`s; the
 `Separator` is visual (`aria-hidden`). `normalizeValue` (`(text) => text.toUpperCase()`, say)

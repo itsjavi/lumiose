@@ -1,13 +1,15 @@
 # Slider
 
-> A value picked within a range by dragging or with the keys, or a range with two thumbs, after Base UI's Slider. Each thumb is a native `<input type="range">`, so it drags, takes the arrow keys, Home and End, follows the text direction and submits with its form, in server HTML and without JavaScript. A script adds Page Up and Page Down, keeps a range's thumbs in order, moves the nearest thumb on a press on the track and keeps the value text current. `bind:value` keeps a signal in sync.
+> Use a slider to pick a value along a track or set both ends of a range.
 
 ## Examples
 
-A price range, in an island:
+```sh
+npx lumiose ui add slider
+```
 
 ```tsx check
-import { Slider } from "@lumiose/ui";
+import { Slider } from "#/components/ui/slider.tsx";
 import { signal } from "lumiose";
 
 export function PriceRange() {
@@ -18,7 +20,6 @@ export function PriceRange() {
       bind:value={price}
       minStepsBetweenValues={5}
       format={{ style: "currency", currency: "EUR", maximumFractionDigits: 0 }}
-      class="lu-slider"
     >
       <Slider.Label>Price</Slider.Label>
       <Slider.Value />
@@ -66,54 +67,36 @@ import { Slider } from "@lumiose/ui"; // or "@lumiose/ui/slider"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/slider.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/slider.css` (0.39 kB brotli) stacks inputs over the track.
+Only the thumbs of a range take pointer input. Style `::-webkit-slider-thumb`,
+`::-moz-range-thumb`, `[data-orientation="vertical"]`, `:disabled` and `:focus-visible`.
+With a Track, `appearance: none` makes native tracks transparent.
 
-**With the default theme**, put `lu-slider` on `Root`: the label and the value on a row above a 24px
-tall control, an 8px track edged in `--lu-input`, the selected part in the primary colour,
-and 24px square thumbs (`--lu-slider-thumb-size`) with a focus ring around the thumb. Vertical
-sliders are 10rem tall. A center-aligned control is inset by half a thumb, so its thumbs overhang
-it inside the slider's box.
+Set `--lu-slider-thumb-size` on `Root` so `--lu-slider-start` and `--lu-slider-end`
+align the indicator with thumb centres. Otherwise it can miss by half a thumb.
+`data-thumb-alignment` controls [track geometry](how-it-works.md#lu-slider).
 
-**With your own CSS**, style the parts through `class`, the thumbs' pseudo-elements
-(`::-webkit-slider-thumb`, `::-moz-range-thumb`), `[data-orientation="vertical"]`, `:disabled`,
-`:focus-visible`, and the Indicator through `--lu-slider-start` and `--lu-slider-end`. Over a Track,
-the thumbs' own tracks are transparent (`appearance: none`). Set `--lu-slider-thumb-size` to your
-thumbs' size on the Root, so the track lines up with their centres.
-
-`@lumiose/ui/slider.css` (0.39 kB brotli) stacks the track and thumbs, spans the thumbs over the
-control and the Indicator over the selected part, lines the track up with the thumbs' centres
-(`--lu-slider-thumb-size`, `data-thumb-alignment`), writes vertical thumbs bottom to top and lets
-only the thumbs of a range take the pointer.
+The [theme](themed-components.md#import-uicss) uses `lu-slider` for a label and value above a 24px control. The 8px track
+has a `--lu-input` edge and primary fill. Square 24px thumbs have focus rings.
+Vertical sliders are 10rem tall.
 
 ## Keyboard and focus
 
-| Key                     | Does                                                                                           |
-| ----------------------- | ---------------------------------------------------------------------------------------------- |
-| Tab                     | Moves between the thumbs, then on: one tab stop per thumb.                                     |
-| Arrow Right / Arrow Up  | One step up (Arrow Left goes up right to left).                                                |
-| Arrow Left / Arrow Down | One step down (Arrow Right goes down right to left).                                           |
-| Page Up / Page Down     | `largeStep` up or down.                                                                        |
-| Shift + an arrow        | `largeStep` in that direction.                                                                 |
-| Home / End              | The minimum or the maximum; in a range, at most the neighbouring thumb, which they never push. |
+Tab stops on each thumb. Press the track to move and focus the nearest thumb.
+Keys offer an alternative to dragging (WCAG 2.5.7).
 
-Every drag has these keys as its alternative (WCAG 2.5.7). A press on a range's track moves the
-nearest thumb there and focuses it; a press on a single slider's track moves its thumb.
+- Right and Up increase one step. Left and Down decrease. Left and Right swap in RTL.
+- Shift with an arrow or Page Up and Page Down use `largeStep`.
+- Home and End go to the limits without pushing a neighbour.
 
 ## Without JavaScript, and the element's script
 
-The thumbs are native range inputs: dragging, the arrows, Home, End, right to left, vertical,
-submission, `disabled` and reset work with no script, and the server HTML has the Indicator's
-custom properties and the value text. The script adds Page Up and Page
-Down, runs the arrow keys the same in every browser (WebKit's native range does not mirror them
-right to left), stops Home and End at a range's neighbouring thumb, keeps a range's thumbs in order and apart (or swaps them), moves the nearest thumb
-on a press on its track, and keeps the Indicator, `aria-valuetext` and the Value text current (also
-after a form reset).
-Without it, a range's thumbs can cross, and the Value text and the Indicator stay where the server
-put them.
+Native range inputs support dragging, arrows, Home, End, RTL, vertical orientation,
+submission, disabling and reset. WebKit leaves horizontal arrows unchanged in RTL.
+Without the script a range's thumbs can cross. The indicator and value text stay at their initial values.
 
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-slider).
+The [script](how-it-works.md#lu-slider) updates both, normalizes arrows, adds page keys,
+handles track presses and enforces thumb order and spacing.
 
 > **Script:** 2.21 kB Brotli.
 
@@ -130,61 +113,46 @@ frameworks: [How it works](how-it-works.md#lu-slider).
 
 ### Slider.Root
 
-| Prop                     | Type                             | Default        |                                                                                                                                                                 |
-| ------------------------ | -------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`                  | `number \| number[]`             |                | Moves the thumbs when it changes (an array: one value per thumb). Pair it with `onValueChange`.                                                                 |
-| `defaultValue`           | `number \| number[]`             | `min`          | The value at first; a form reset goes back to it.                                                                                                               |
-| `onValueChange`          | `(value) => void`                |                | Called with the new value as a thumb moves.                                                                                                                     |
-| `onValueCommitted`       | `(value) => void`                |                | Called when a move ends: a release, a key press.                                                                                                                |
-| `bind:value`             | `Signal<number \| number[]>`     |                | Stands in for `value` and `onValueChange`.                                                                                                                      |
-| `min`                    | `number`                         | `0`            | The smallest value.                                                                                                                                             |
-| `max`                    | `number`                         | `100`          | The largest value.                                                                                                                                              |
-| `step`                   | `number`                         | `1`            | The step of the arrow keys; values snap to it.                                                                                                                  |
-| `largeStep`              | `number`                         | `10`           | The step of Page Up, Page Down and Shift with an arrow key.                                                                                                     |
-| `minStepsBetweenValues`  | `number`                         | `0`            | With several thumbs: how many steps apart they stay.                                                                                                            |
-| `thumbCollisionBehavior` | `"push"` \| `"swap"` \| `"none"` | `"push"`       | With several thumbs: a thumb moved into another pushes it along, swaps places with it (a drag), or stops at it.                                                 |
-| `thumbAlignment`         | `"edge"` \| `"center"`           | `"edge"`       | The thumbs stop inside the control at its ends, or with their centre on its ends (overhanging it).                                                              |
-| `orientation`            | `"horizontal"` \| `"vertical"`   | `"horizontal"` | Vertical sliders run bottom to top.                                                                                                                             |
-| `disabled`               | `boolean`                        | `false`        | Disables every thumb.                                                                                                                                           |
-| `name`                   | `string`                         |                | The thumbs submit their values under it, one entry each.                                                                                                        |
-| `form`                   | `string`                         |                | The id of a form the thumbs belong to, when they are outside it.                                                                                                |
-| `format`                 | `Intl.NumberFormatOptions`       | plain numbers  | How the values are written; with it, each thumb's `aria-valuetext` is its formatted value. Options or a `locale` the browser refuses fall back to its defaults. |
-| `locale`                 | `string`                         | the browser's  | The locale of the formatted values (the server's in server HTML).                                                                                               |
+| Prop                     | Type                             | Default        |                                                                                      |
+| ------------------------ | -------------------------------- | -------------- | ------------------------------------------------------------------------------------ |
+| `value`                  | `number \| number[]`             |                | Current number or one per thumb. Pair with `onValueChange`.                          |
+| `defaultValue`           | `number \| number[]`             | `min`          | Initial and reset value.                                                             |
+| `onValueChange`          | `(value) => void`                |                | Called with the new value as a thumb moves.                                          |
+| `onValueCommitted`       | `(value) => void`                |                | Called when a move ends: a release, a key press.                                     |
+| `bind:value`             | `Signal<number \| number[]>`     |                | Stands in for `value` and `onValueChange`.                                           |
+| `min`                    | `number`                         | `0`            | The smallest value.                                                                  |
+| `max`                    | `number`                         | `100`          | The largest value.                                                                   |
+| `step`                   | `number`                         | `1`            | The step of the arrow keys; values snap to it.                                       |
+| `largeStep`              | `number`                         | `10`           | The step of Page Up, Page Down and Shift with an arrow key.                          |
+| `minStepsBetweenValues`  | `number`                         | `0`            | Minimum gap in steps.                                                                |
+| `thumbCollisionBehavior` | `"push"` \| `"swap"` \| `"none"` | `"push"`       | Push neighbours, swap during dragging or stop at contact.                            |
+| `thumbAlignment`         | `"edge"` \| `"center"`           | `"edge"`       | Keep thumbs inside the control or centre them over its ends.                         |
+| `orientation`            | `"horizontal"` \| `"vertical"`   | `"horizontal"` | Vertical sliders run bottom to top.                                                  |
+| `disabled`               | `boolean`                        | `false`        | Disables every thumb.                                                                |
+| `name`                   | `string`                         |                | The thumbs submit their values under it, one entry each.                             |
+| `form`                   | `string`                         |                | The id of a form the thumbs belong to, when they are outside it.                     |
+| `format`                 | `Intl.NumberFormatOptions`       | plain numbers  | Formats values and `aria-valuetext`. Invalid options or locale use browser defaults. |
+| `locale`                 | `string`                         | the browser's  | Formatting locale. Server HTML defaults to the server locale.                        |
 
 The value's type follows `value`, `defaultValue` or `bind:value`: a number for one thumb, a
 `number[]` for a range. Every other prop passes through to `<lu-slider>`: `id`, `class`, `style`.
 
 ### The other parts
 
-`Label` takes `<label>` props, its `id` among them, which the `Control` and the thumbs point at. `Value` takes `<output>` props, and its `children` may be a function
-`(formattedValues, values) => JSX.Element` (then it has no `for`, and you render its text). `Control`,
-`Track` and `Indicator` take `<div>` props. `Thumb` takes `<input>` props except the range's own
-(`aria-label`, `aria-valuetext`, `disabled`, `class`). A thumb keeps its own `id`, which the
-`Label` and the `Value` before it point at (in a Field, the first thumb's is the field's control;
-see [Ids](README.md#ids)). Give each thumb of a range an
-`aria-label` with the label's text in it ("Minimum price" under "Price"), so speech users can say
-what they see (WCAG 2.5.3); the Label names the range's group (`Control`), so screen readers
-announce "Price, group" before the thumbs. Inside a Field, the first thumb takes the field's id,
-name, description and error.
+- `Label` takes native label props. Its id names `Control` and the thumbs. Give each
+  range thumb an `aria-label` containing the visible label, such as “Minimum price”
+  for “Price” (WCAG 2.5.3). Screen readers announce “Price, group” first.
+- `Value` takes output props. With `children={(formattedValues, values) => …}`,
+  you render the text and it omits `for`.
+- `Control`, `Track` and `Indicator` take div props.
+- `Thumb` takes input props such as `aria-label`, `aria-valuetext`, `disabled` and
+  `class` except those the range owns. Earlier labels and outputs reference its
+  [id](README.md#ids). The first thumb takes a Field's id, name, description and error.
 
-- **`thumbCollisionBehavior="swap"`.** A thumb dragged past another (with the pointer, or a press
-  on the track) trades places with it: the values stay in order, the other thumb takes the
-  dragged value and focus, and the drag goes on with it. A native drag keeps its own thumb, so
-  that thumb stays put and hands its value on. The keys stop at the other thumb, as with
-  `"none"`, and `minStepsBetweenValues` applies to keys only.
-- **Reachable limits.** Once the slider upgrades, each thumb reports its keyboard limits through
-  `aria-valuemin` and `aria-valuemax`. With `"none"` and `"swap"`, the limits follow the neighbouring
-  thumbs. With `"push"`, they leave room for the minimum gap between all thumbs. The native
-  `min` and `max` still span the whole track.
-- **Blocked moves.** A move that changes no value, such as a thumb pushed against its neighbour
-  with `"none"`, fires no `input` or `change`, so `onValueChange` and `onValueCommitted` do not
-  run.
-- **`thumbAlignment` and `--lu-slider-thumb-size`.** A native thumb stays inside its input. With
-  the thumbs' size in `--lu-slider-thumb-size` (the default theme sets it), slider.css runs the
-  track between the thumbs' centres at the ends, so the Indicator ends at a thumb's centre
-  whatever the value (`"edge"`); with `"center"` the inputs outgrow the control by half a thumb
-  at each end, so the thumbs' centres reach its ends and the track spans it. Without the
-  variable, the Indicator can end up to half a thumb from its centre.
+With `thumbCollisionBehavior="swap"`, dragging past a neighbour or pressing the track
+hands the value and focus to that neighbour. Values stay ordered. Keys stop at the
+neighbour as with `"none"`. Only keys enforce `minStepsBetweenValues` in swap mode.
+[Blocked moves](how-it-works.md#lu-slider) call neither callback.
 
 **Differences from Base UI's Slider.** Thumbs are the range inputs themselves, so there is no hidden
 input, no `inputRef` and no `getAriaLabel` (use `aria-label` on each Thumb). `thumbAlignment`

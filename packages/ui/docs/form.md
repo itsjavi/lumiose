@@ -1,10 +1,8 @@
 # Form
 
-> A native `<form>` that hands its fields the server's errors, after Base UI's Form. Pass the data a form action gives `fail()` as `errors`, and each [Field](field.md) shows the message for its `name`, in the HTML the server renders back (no JavaScript needed) or, with `submit()`, in an island. Submission, validation and the first invalid field's focus are the platform's and Field's.
+> Use Form to show server errors beside the fields they belong to and refill the form after a failed submission.
 
 ## Examples
-
-A sign-up page whose action checks the username on the server:
 
 ```tsx check
 import { Field, Form } from "@lumiose/ui";
@@ -15,9 +13,10 @@ export const actions = {
     const form = await ctx.formData();
     const username = String(form.get("username") ?? "");
     if (username === "admin") {
-      // The errors, and the fields to fill in again (never a password): the form renders back
-      // filled in.
-      return fail(400, { errors: { username: "That username is taken." }, values: { username } });
+      return fail(400, {
+        errors: { username: "That username is taken." },
+        values: { username },
+      });
     }
     return { welcome: username };
   },
@@ -27,28 +26,30 @@ export function SignupForm() {
   const result = actionData<typeof actions>();
   const failed = result && "errors" in result ? result : undefined;
   return (
-    <Form method="post" action="?/signup" errors={failed?.errors} values={failed?.values}>
-      <Field.Root name="username" class="lu-field">
+    <Form
+      method="post"
+      action="?/signup"
+      errors={failed?.errors}
+      values={failed?.values}
+      style={{ display: "grid", gap: "0.75rem" }}
+    >
+      <Field.Root name="username" style={{ display: "grid", gap: "0.5rem" }}>
         <Field.Label>Username</Field.Label>
-        <Field.Control required minlength={3} autocomplete="username" class="lu-input" />
+        <Field.Control required minlength={3} autocomplete="username" />
         <Field.Error />
       </Field.Root>
-      <button class="lu-button" data-variant="primary">
-        Sign up
-      </button>
+      <button type="submit">Sign up</button>
     </Form>
   );
 }
 ```
 
-Only the keys of `errors` that name a field and hold a string or an array of strings become
-errors, so `errors={result}` also works for an action that fails with the errors alone. The
-`values` reach the browser with the page, so send back the fields to fill in by name, as above. The
-submitted `FormData` works too (its text entries; files are left out), but it carries every field,
-a password included: Form never fills a password field, yet the password would sit in the page's
-HTML. In development, Lumiose warns when a `FormData` it serializes carries a name that looks
-secret. In an island, add `onSubmit={submit}` and the errors arrive without a page load; the
-controls keep what the user typed anyway.
+Only matching field names with a string or string array count. Use `errors={result}`
+if the action returns just the errors.
+
+> **Privacy:** Return only the fields to refill. Serialized `FormData` includes every text
+> entry in the page HTML, even passwords that Form skips, and omits files.
+> Development warns about names that look secret.
 
 ## Anatomy
 
@@ -69,28 +70,25 @@ import { Form } from "@lumiose/ui"; // or "@lumiose/ui/form"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
-
-Form adds nothing to style: style the `form` and its state, `form:invalid` (a field is invalid)
-and `form:has(:user-invalid)` (one the user touched is), and its fields
-([Field](field.md#headless)). Form ships no stylesheet.
-
-**A form reset** (a `type="reset"` button, `form.reset()`) puts every control back to its default
-and reports it: `onValueChange` / `onCheckedChange` get the reset value a moment later, when it
-differs, so `bind:` signals in an island follow the form (the platform fires no `input` or
-`change` for a reset).
+Per-component CSS is optional. Form has no stylesheet or theme class.
+Style `form:invalid` for any invalid field, `form:has(:user-invalid)` for one the user
+has touched and [Field](field.md#headless) for individual controls.
 
 ## Keyboard and focus
 
-The platform's: Enter in a text field submits the form. On a submit attempt with invalid fields,
-nothing is sent, the fields show their errors, and the first invalid control takes focus (Field's
-script; without it, the browser focuses it and shows its bubble).
+Enter in a text field submits. Invalid fields block submission. Field shows their
+errors and focuses the first invalid control. Without the script the browser focuses it
+and shows its own message.
+
+A reset button or `form.reset()` restores defaults. Native reset fires neither `input` nor
+`change`. Controls report changed values shortly afterwards through `onValueChange` or
+`onCheckedChange` so `bind:` signals follow the reset.
 
 ## Without JavaScript
 
-A native form posts to its action and the page renders back with `actionData()`, so the server's
-errors show in their fields with no script, and with `values` the controls show what was
-submitted. The browser validates the fields before it posts.
+The browser validates before posting. With `actionData()` the server's errors show
+beside the fields and `values` restores submitted text. In an island, `onSubmit={submit}` delivers errors without a page
+load and controls keep their text.
 
 > **Browser support:** Every browser. Field's script needs the `invalid` event and constraint validation, which every
 > supported browser has.
@@ -106,11 +104,11 @@ submitted. The browser validates the fields before it posts.
 
 ### Form
 
-| Prop             | Type                                                              | Default      |                                                                                                                                            |
-| ---------------- | ----------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `errors`         | `object`                                                          |              | The server's errors by field name: a message or several for each `Field.Root` `name`, such as `actionData()` after a `fail()`.             |
-| `validationMode` | `"onSubmit" \| "onBlur" \| "onChange"`                            | `"onSubmit"` | When the fields show their errors, unless a field sets its own.                                                                            |
-| `values`         | `FormData`, `URLSearchParams` or `{ [name]: string \| string[] }` |              | The values to fill the controls with after a failed submission, by name, such as the record of fields an action passes back with `fail()`. |
+| Prop             | Type                                                              | Default      |                                                                                          |
+| ---------------- | ----------------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------- |
+| `errors`         | `object`                                                          |              | Message or messages per `Field.Root` name, typically from `actionData()` after `fail()`. |
+| `validationMode` | `"onSubmit" \| "onBlur" \| "onChange"`                            | `"onSubmit"` | Default error timing unless overridden per field.                                        |
+| `values`         | `FormData`, `URLSearchParams` or `{ [name]: string \| string[] }` |              | Submitted values to restore by name after a failed action.                               |
 
 Every other `<form>` prop passes through: `method`, `action`, `onSubmit` (Lumiose's `submit`),
 `novalidate`, `class`.

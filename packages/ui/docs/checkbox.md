@@ -1,25 +1,30 @@
 # Checkbox
 
-> A native `<input type="checkbox">`, after Base UI's Checkbox: Space and a label click toggle it, the form submits its value when checked, reset and `required` work, in server HTML and without JavaScript. `indeterminate`, `readOnly`, the parent checkbox of a [Checkbox Group](checkbox-group.md) and `bind:checked` come on top, with a script shared with Radio Group and Switch.
+> Use a checkbox to confirm a choice or opt in. A form submits its value when checked.
 
 ## Examples
 
-In an island, bound to a signal:
+```sh
+npx lumiose ui add checkbox
+```
+
+Add `label` with `npx lumiose ui add label` to space the text beside the box.
 
 ```tsx check
-import { Checkbox } from "@lumiose/ui";
+import { Checkbox } from "#/components/ui/checkbox.tsx";
+import { Label } from "#/components/ui/label.tsx";
 import { signal } from "lumiose";
 
 export function NewsletterOptIn() {
   const subscribed = signal(false);
   return (
-    <p>
-      <label>
-        <Checkbox.Root name="newsletter" bind:checked={subscribed} class="lu-checkbox" /> Send me
-        the newsletter
-      </label>{" "}
-      {subscribed() ? "Thanks!" : ""}
-    </p>
+    <div>
+      <Label>
+        <Checkbox.Root name="newsletter" bind:checked={subscribed} />
+        Send me the newsletter
+      </Label>
+      <p>{subscribed() ? "Subscribed." : "Unsubscribed."}</p>
+    </div>
   );
 }
 ```
@@ -45,60 +50,29 @@ import { Checkbox } from "@lumiose/ui"; // or "@lumiose/ui/checkbox"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
-For the optional default theme, see [Theming](theming.md).
+Per-component CSS is optional. Checkbox needs no structural rules.
 
-**With the default theme**, put `lu-checkbox` on `Root`: an 18px box drawn by `::before` inside a
-24px target, a ✓ when checked and a dash when indeterminate (a symbol, not only a colour), the
-box filled with the primary colour for both, a focus ring around the target, an edge twice as thick
-with `aria-invalid="true"`.
+Style `:checked`, `:indeterminate`, `[data-indeterminate]` before the script runs, `:disabled`,
+`:focus-visible`, `[aria-readonly="true"]` and `[aria-invalid="true"]`.
 
-**With your own CSS**, style the input and its state: `:checked`, `:indeterminate` (and
-`[data-indeterminate]` before the script runs), `:disabled`, `:focus-visible`,
-`[aria-readonly="true"]`, `[aria-invalid="true"]`.
-
-```css
-.checkbox {
-  appearance: none;
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
-  border: 1px solid #85858e;
-  border-radius: 0.25rem;
-}
-.checkbox:checked {
-  background: #2563eb;
-}
-.checkbox:checked::before {
-  content: "✓" / "";
-  color: #fff;
-}
-```
-
-Checkbox ships no stylesheet: it needs none to work.
+The [theme](themed-components.md#import-uicss) uses `lu-checkbox` on `Root`. Inside a 24px focus ring, `::before` draws an 18px
+box. A check or dash on the primary fill marks checked or mixed. Invalid boxes have a
+double-thick edge.
 
 ## Keyboard and focus
 
-| Key   | Does                                                   |
-| ----- | ------------------------------------------------------ |
-| Space | Toggles it (not when read-only).                       |
-| Tab   | Moves to the next control: a checkbox is one tab stop. |
-
-Enter does not toggle it. A click on its label toggles it too.
+Tab stops once. Space or a label click toggles the box unless read-only. Enter leaves it unchanged.
 
 ## Without JavaScript, and the client script
 
-A native checkbox: toggling, submission, `required`, reset and `disabled` (its own or a fieldset's)
-work with no script.
+Native toggling, submission, `required`, reset and `disabled` (including a fieldset's) work.
+A mixed box looks unchecked outside the theme and a read-only one toggles.
+Treat missing values as unchecked on the server.
 
-A page that renders a Checkbox, Checkbox Group, Radio Group or Switch loads one
-script once, without the Lumiose runtime; an island loads the same module. It turns server HTML's
-`data-indeterminate` into the `indeterminate` property (which has no attribute), makes read-only
-inputs ignore clicks, Space and the label, runs the parent checkbox of a group and a [Radio
-Group](radio-group.md)'s arrow keys, and adds an
-unchecked box's `uncheckedValue` (`data-unchecked-value`) to its form's data (the `formdata`
-event, so it comes after the form's other values; a disabled box submits nothing). Without it, an
-indeterminate box shows unchecked (the theme still draws it mixed), a read-only one toggles, and
-an unchecked one submits nothing: treat a missing value as unchecked on the server too.
+Checkbox, Checkbox Group, Radio Group and Switch share one script per page, including in
+islands, without the Lumiose runtime. It sets the attribute-less `indeterminate` property,
+blocks read-only changes and handles parent boxes and radio arrows. On `formdata` it appends
+`data-unchecked-value` for unchecked boxes after other values. Disabled boxes submit nothing.
 
 > **Script:** 1.09 kB Brotli.
 
@@ -135,5 +109,4 @@ takes its `checked` state and `name` from the group.
 
 **Differences from Base UI's Checkbox.** The box is the native input, so there is no
 `Checkbox.Indicator`: draw the box and its mark with `appearance: none` and `::before` (as the
-default theme does). There is no `nativeButton` or `inputRef`. `uncheckedValue` needs the client
-script: without it an unchecked box submits nothing, as a native one does.
+default theme does). There is no `nativeButton` or `inputRef`.

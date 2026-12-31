@@ -1,43 +1,39 @@
 # Date Field
 
-> A visible, keyboard-typeable native `<input type="date">`, `"datetime-local"`, `"time"`, `"month"`, or `"week"` paired with a progressive picker trigger button inside one outer frame (matching [Password Field](password-field.md) geometry). Without JavaScript it renders the standard native input with its browser picker indicator while keeping the custom trigger hidden. A lightweight client script focuses the input and calls `input.showPicker()`, and keeps `data-type`, `data-disabled`, `data-readonly`, `data-invalid`, and localized trigger labels in sync.
+> Use a date field to type a date or time or choose one from the browser’s picker. It also supports months and weeks.
 
 ## Examples
 
-### Date, date-time, and time fields
+```sh
+npx lumiose ui add date-field
+```
 
-Three temporal types inside [Field](field.md) wrappers with consistent single-frame triggers:
+Add the label with `npx lumiose ui add field`.
 
 ```tsx check
-import { DateField, Field } from "@lumiose/ui";
+import { DateField } from "#/components/ui/date-field.tsx";
+import { Field } from "#/components/ui/field.tsx";
 
 export function ScheduleDateFields() {
   return (
-    <div
-      style={{
-        display: "grid",
-        gap: "0.75rem",
-        "inline-size": "18rem",
-        "max-inline-size": "100%",
-      }}
-    >
-      <Field.Root name="date" class="lu-field">
+    <div style={{ display: "grid", gap: "0.75rem", "inline-size": "min(18rem, 100%)" }}>
+      <Field.Root name="date">
         <Field.Label>Date</Field.Label>
-        <DateField.Root type="date" class="lu-date-field">
+        <DateField.Root type="date">
           <DateField.Input defaultValue="2026-05-01" />
           <DateField.Trigger />
         </DateField.Root>
       </Field.Root>
-      <Field.Root name="startsAt" class="lu-field">
+      <Field.Root name="startsAt">
         <Field.Label>Date and time</Field.Label>
-        <DateField.Root type="datetime-local" class="lu-date-field">
+        <DateField.Root type="datetime-local">
           <DateField.Input defaultValue="2026-05-01T09:30" />
           <DateField.Trigger />
         </DateField.Root>
       </Field.Root>
-      <Field.Root name="time" class="lu-field">
+      <Field.Root name="time">
         <Field.Label>Time</Field.Label>
-        <DateField.Root type="time" class="lu-date-field">
+        <DateField.Root type="time">
           <DateField.Input defaultValue="09:30" />
           <DateField.Trigger />
         </DateField.Root>
@@ -47,28 +43,20 @@ export function ScheduleDateFields() {
 }
 ```
 
-### Bound value in an island
-
-Sync a date field with a signal using `bind:value`:
+### Limit the release date to one year
 
 ```tsx check
-import { DateField, Field } from "@lumiose/ui";
+import { DateField } from "#/components/ui/date-field.tsx";
+import { Field } from "#/components/ui/field.tsx";
 import { signal } from "lumiose";
 
 export function BoundDateField() {
   const deadline = signal("2026-06-15");
   return (
-    <div
-      style={{
-        display: "grid",
-        gap: "0.5rem",
-        "inline-size": "18rem",
-        "max-inline-size": "100%",
-      }}
-    >
-      <Field.Root name="deadline" class="lu-field">
+    <div style={{ display: "grid", gap: "0.5rem", "inline-size": "min(18rem, 100%)" }}>
+      <Field.Root name="deadline">
         <Field.Label>Release date</Field.Label>
-        <DateField.Root min="2026-01-01" max="2026-12-31" class="lu-date-field">
+        <DateField.Root min="2026-01-01" max="2026-12-31">
           <DateField.Input bind:value={deadline} />
           <DateField.Trigger />
         </DateField.Root>
@@ -104,52 +92,32 @@ import { DateField } from "@lumiose/ui"; // or "@lumiose/ui/date-field"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/date-field.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/date-field.css` entry in `lu.core` lays out a flex row,
+keeps the input shrinkable (`min-inline-size: 0`) and hides the trigger until `:defined`.
+Where supported it then hides `::-webkit-calendar-picker-indicator` if a trigger is present.
 
-**With the default theme**, put `lu-date-field` on `Root`: one `1px solid var(--lu-input)` frame
-with no nested border or focus ring on the input. Focusing the input thickens the outer frame to
-`2px` (`outline-offset: -1px`); focusing the trigger rings only the button. An empty trigger draws
-`--lu-icon-calendar` by default and `--lu-icon-clock` when `data-type="time"`, painted on
-`currentColor` with `forced-color-adjust: none` in `forced-colors: active`. Invalid state draws a
-`2px` frame (`2px solid Highlight` in forced colors); disabled state shifts the surface to
-`--lu-muted` with a dashed border in forced colors.
+Style `[data-type]`, `[data-invalid]`, `[data-disabled]`, `[data-readonly]` and
+`button[data-action="picker"]`. Empty triggers use `--lu-icon-calendar` or, for
+`data-type="time"`, `--lu-icon-clock`. Masks use `currentColor` with
+`forced-color-adjust: none` in forced colours.
 
-**With your own CSS**, give `Root` a `class` and style it through its state attributes:
-
-- `[data-type="date" | "datetime-local" | "time" | "month" | "week"]`
-- `[data-invalid]`, `[data-disabled]`, `[data-readonly]`
-- `button[data-action="picker"]`
-- `--lu-icon-calendar` and `--lu-icon-clock` to override the default theme masks
-
-`@lumiose/ui/date-field.css` sits in `@layer lu.core`: it lays out the input and trigger in a flex
-row, keeps the input shrinkable (`min-inline-size: 0`), hides the trigger until `Root`
-is `:defined`, and hides `::-webkit-calendar-picker-indicator` once defined when a custom trigger is
-present. Firefox draws its own picker button inside the input, a labelled tab stop that opens the
-same picker, and no CSS hides it, so there the stylesheet hides the trigger instead. Safari on
-macOS draws no picker icon in the input, so it shows only the trigger.
+The [theme](themed-components.md#import-uicss) uses `lu-date-field` on `Root` for one `1px solid var(--lu-input)` frame
+like [Password Field](password-field.md). Input focus thickens it to 2px
+(`outline-offset: -1px`). Trigger focus rings only the button. Invalid fields have a
+2px edge and disabled fields use `--lu-muted`. Forced colours use `2px solid Highlight`
+for errors and dashed borders for disabled fields.
 
 ## Keyboard and focus
 
-The native `<input>` stays visible and directly keyboard-typeable (no hidden shadow-DOM tab traps).
-Users can type dates directly into the native segments or tab to `DateField.Trigger` and press
-Enter or Space to open the browser picker. The trigger moves focus to the input first, as the
-browser's own indicator does, so the picker closes when focus leaves the field (Safari closes it
-only then) and focus is on the field when it closes. Safari grants no user activation to a click
-that closes an open picker, and so refuses `showPicker()` for it: there the trigger clicks the input
-instead, which opens the picker as a click on the field does. In Firefox, the browser's own picker
-button inside the input takes the trigger's place. When `DateField.Root` is `disabled` or
-`readOnly`, the trigger button is disabled and skipped in the tab order.
+Type in the native segments or Tab to the trigger and press Enter or Space.
+The [trigger](how-it-works.md#lu-date-field) focuses the input first. Focus returns
+there when the picker closes. Leaving the field closes it, the only way in Safari.
+Disabled and read-only fields skip the trigger.
 
 ## Without JavaScript
 
-Without JavaScript, `Root` renders the plain native `<input>` with the browser's own
-picker indicator, validation, and form submission. The custom trigger stays hidden until the
-script runs. The default theme places Chromium's native picker icon in the space reserved for
-the trigger, so the input keeps its width. Firefox keeps its own picker button throughout.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-date-field).
+The input keeps its native picker indicator, validation, and form submission. The custom trigger stays hidden.
+The theme reserves its space for Chromium's native icon so the input keeps its width.
 
 > **Browser support:**
 >

@@ -1,29 +1,32 @@
 # Radio Group
 
-> A group of radios with one value, after Base UI's RadioGroup and Radio: native radios in a `<fieldset role="radiogroup">`. The browser gives the group one tab stop, arrow keys that move and select (skipping disabled radios), `required`, submission and reset, in server HTML and without JavaScript; a legend names the group. `bind:value` keeps a signal in sync.
+> Use a radio group to choose one option from a list. A legend names the group.
 
 ## Examples
 
-In an island, bound to a signal:
+```sh
+npx lumiose ui add radio-group
+```
 
 ```tsx check
-import { Fieldset, Radio, RadioGroup } from "@lumiose/ui";
+import { Fieldset } from "#/components/ui/fieldset.tsx";
+import { Radio, RadioGroup } from "#/components/ui/radio-group.tsx";
 import { signal } from "lumiose";
 
 export function ShippingChoice() {
   const speed = signal("standard");
   return (
     <div style={{ display: "grid", gap: "0.75rem", "inline-size": "13rem" }}>
-      <RadioGroup name="shipping" bind:value={speed} class="lu-fieldset">
+      <RadioGroup name="shipping" bind:value={speed}>
         <Fieldset.Legend>Shipping</Fieldset.Legend>
         <label>
-          <Radio.Root value="standard" class="lu-radio" /> Standard
+          <Radio.Root value="standard" /> Standard
         </label>
         <label>
-          <Radio.Root value="express" class="lu-radio" /> Express
+          <Radio.Root value="express" /> Express
         </label>
         <label>
-          <Radio.Root value="drone" disabled class="lu-radio" /> Drone (soon)
+          <Radio.Root value="drone" disabled /> Drone (soon)
         </label>
       </RadioGroup>
       <p>Arrives {speed() === "express" ? "tomorrow" : "in three days"}.</p>
@@ -55,36 +58,26 @@ import { Radio, RadioGroup, Fieldset } from "@lumiose/ui"; // or "@lumiose/ui/ra
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
-For the optional default theme, see [Theming](theming.md).
+Per-component CSS is optional. Radio Group needs no structural rules.
 
-**With the default theme**, put `lu-fieldset` on the group and `lu-radio` on each radio: an 18px
-circle in a 24px target, a thick primary ring when checked (a shape, not only a colour), a focus
-ring around the target.
+Style `[role="radiogroup"]`, `[aria-invalid="true"]` and each radio's `:checked`,
+`:disabled` and `:focus-visible` states.
 
-**With your own CSS**, style the inputs and their state: `:checked`, `:disabled`,
-`:focus-visible`; the group: `[role="radiogroup"]`, `[aria-invalid="true"]`.
-
-Radio Group ships no stylesheet: it needs none to work.
+The [theme](themed-components.md#import-uicss) uses `lu-fieldset` on the group and `lu-radio` on each radio. A thick primary
+ring marks the checked 18px circle. A focus ring surrounds the 24px target.
 
 ## Keyboard and focus
 
-| Key                     | Does                                                                              |
-| ----------------------- | --------------------------------------------------------------------------------- |
-| Tab                     | Into the group, on the checked radio (or the first, from either side); out of it. |
-| Arrow Down, Arrow Right | Checks the next enabled radio, around at the end.                                 |
-| Arrow Up, Arrow Left    | Checks the previous enabled radio, around at the start.                           |
-| Space                   | Checks the focused radio.                                                         |
-
-Enter does not check a radio. Read-only radios move focus but do not change. Right to left, Arrow
-Left checks the next radio and Arrow Right the previous one.
+Tab enters from either direction on the checked radio or the first enabled one, then leaves.
+Space selects. Enter leaves the selection unchanged. Down and Right select the next enabled
+radio, Up and Left the previous one. Arrows wrap and Left and Right swap in RTL.
+Read-only radios move focus without changing selection.
 
 ## Without JavaScript, and the client script
 
-Native radios: the roving tab stop, the arrow keys, `required`, submission and reset work with no
-script. The shared checkbox script ([Checkbox](checkbox.md#without-javascript-and-the-client-script)) adds read-only, and runs the
-arrow keys itself so that every browser follows the table above: without it, WebKit's native
-radios stop at the ends and keep Left and Right as they are right to left.
+Native radios support one tab stop, arrows, `required`, submission and reset.
+The [shared script](checkbox.md#without-javascript-and-the-client-script) adds `readOnly`
+and consistent arrows. Without it, WebKit stops at the ends and keeps Left and Right in RTL.
 
 > **Script:** 1.09 kB Brotli.
 

@@ -1,13 +1,14 @@
 // Generated from packages/ui/docs/input-group.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Input, InputGroup } from "@lumiose/ui";
+import { Input } from "../../../../packages/ui/themed/input.tsx";
+import { InputGroup } from "../../../../packages/ui/themed/input-group.tsx";
 import { signal } from "lumiose";
 
 export function DocsSearchField() {
   const query = signal("");
   return (
     <search style={{ "inline-size": "16rem", "max-inline-size": "100%" }}>
-      <InputGroup.Root class="lu-input-group">
+      <InputGroup.Root>
         <InputGroup.Addon align="inline-start">
           <svg
             viewBox="0 0 24 24"

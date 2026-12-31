@@ -1,23 +1,30 @@
 # Fieldset
 
-> A group of related fields with a caption: a native `<fieldset>` and `<legend>`, after Base UI's Fieldset. The browser names the group by its legend and disables every control inside a disabled fieldset, with no JavaScript and no CSS of its own. The legend also names a Checkbox Group or a Radio Group.
+> Use a fieldset to give related controls a shared caption or disable them together.
 
 ## Examples
 
+```sh
+npx lumiose ui add fieldset
+```
+
+Add the fields with `npx lumiose ui add field`.
+
 ```tsx check
-import { Field, Fieldset } from "@lumiose/ui";
+import { Field } from "#/components/ui/field.tsx";
+import { Fieldset } from "#/components/ui/fieldset.tsx";
 
 export function AddressFields() {
   return (
-    <Fieldset.Root class="lu-fieldset">
+    <Fieldset.Root>
       <Fieldset.Legend>Shipping address</Fieldset.Legend>
-      <Field.Root name="street" class="lu-field">
+      <Field.Root name="street">
         <Field.Label>Street</Field.Label>
-        <Field.Control autocomplete="street-address" class="lu-input" />
+        <Field.Control autocomplete="street-address" />
       </Field.Root>
-      <Field.Root name="city" class="lu-field">
+      <Field.Root name="city">
         <Field.Label>City</Field.Label>
-        <Field.Control autocomplete="address-level2" class="lu-input" />
+        <Field.Control autocomplete="address-level2" />
       </Field.Root>
     </Fieldset.Root>
   );
@@ -44,26 +51,22 @@ import { Fieldset } from "@lumiose/ui"; // or "@lumiose/ui/fieldset"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
-For the optional default theme, see [Theming](theming.md).
+Per-component CSS is optional. Fieldset needs no structural rules.
 
-**With the default theme**, put `lu-fieldset` on `Root`: no border or padding, the legend
-semi-bold, the fields in a column.
+Style `fieldset`, `legend`, `fieldset:disabled` and `:disabled` on its controls.
+The minimum width defaults to the content width. Use `min-inline-size: 0` to let it shrink.
 
-**With your own CSS**, style the `fieldset` and `legend`, and `:disabled` (`fieldset:disabled`
-matches a disabled fieldset; its controls match `:disabled`). A fieldset's minimum width defaults
-to its content's: set `min-inline-size: 0` to let it shrink.
-
-Fieldset ships no stylesheet: it needs none to work.
+The [theme](themed-components.md#import-uicss) uses `lu-fieldset` on `Root` to stack fields below a semibold legend
+with no border or padding.
 
 ## Keyboard and focus
 
-The controls' own. A fieldset is not focusable; a disabled fieldset takes its controls out of the
-tab order. Screen readers announce the legend when focus enters the group.
+The fieldset itself takes no focus. Screen readers announce the legend on entry.
+Disabled controls leave the tab order. Other controls keep their own keys.
 
 ## Without JavaScript
 
-Everything is native: the group, its name, and `disabled`, in server HTML. No script.
+The browser handles the group, its name, and `disabled` without a script.
 
 > **Browser support:** `<fieldset>`, `<legend>` and `fieldset[disabled]`: every browser.
 

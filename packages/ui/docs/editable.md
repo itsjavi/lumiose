@@ -1,25 +1,20 @@
 # Editable
 
-> Inline text editing for single-line (`Editable.Input`) and multiline (`Editable.Textarea`) values. Shows a preview at rest and swaps to the native form control on click, double-click, focus, keyboard `Enter`/`Space`, or `Editable.EditTrigger`. Without JavaScript, the native `<input>` or `<textarea>` renders directly so forms remain editable and submittable.
+> Use Editable to edit a title or a multiline note in place. Save the change or cancel to restore the previous text.
 
 ## Examples
 
-### Single-line inline edit
-
-Click the title, press `Enter` or `Space` when focused, or activate the edit button. Press `Enter`
-or click Save to commit, and `Escape` or Cancel to revert:
+```sh
+npx lumiose ui add editable
+```
 
 ```tsx check
-import { Editable } from "@lumiose/ui";
+import { Editable } from "#/components/ui/editable.tsx";
 
 export function InlineTitleEditable() {
   return (
     <div style={{ "inline-size": "18rem", "max-inline-size": "100%" }}>
-      <Editable.Root
-        defaultValue="Q4 Launch Plan"
-        placeholder="Untitled document"
-        class="lu-editable"
-      >
+      <Editable.Root defaultValue="Q4 Launch Plan" placeholder="Untitled document">
         <Editable.Label>Document title</Editable.Label>
         <Editable.Area>
           <Editable.Preview />
@@ -36,13 +31,12 @@ export function InlineTitleEditable() {
 }
 ```
 
-### Multiline notes with auto-resize
+### Grow a note as you type
 
-Use `Editable.Textarea` with `autoResize` for multiline notes. `Enter` inserts a new line; press
-`Cmd+Enter` or `Ctrl+Enter` (or click Save) to commit without vertical layout jump:
+Press Enter for a new line. Save with Cmd+Enter or Ctrl+Enter.
 
 ```tsx check
-import { Editable } from "@lumiose/ui";
+import { Editable } from "#/components/ui/editable.tsx";
 
 export function MultilineNotesEditable() {
   return (
@@ -51,7 +45,6 @@ export function MultilineNotesEditable() {
         defaultValue={"First line of notes\nSecond line of details"}
         placeholder="Add release notes"
         autoResize
-        class="lu-editable"
       >
         <Editable.Label>Release notes</Editable.Label>
         <Editable.Area>
@@ -106,74 +99,48 @@ import { Editable } from "@lumiose/ui"; // or "@lumiose/ui/editable"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/editable.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/editable.css` entry in `lu.core` switches parts with
+`:not(:defined)`, `:defined` and `[data-editing]`. It enables `field-sizing: content`
+for `[data-auto-resize]`. Style the parts by their attributes.
 
-**With the default theme**, put `lu-editable` on `Editable.Root`:
+- Root states include `[data-disabled]`, `[data-readonly]`, `[data-invalid]` and `[data-empty]`.
+- Target `[data-label]`, `[data-area]`, `[data-preview]`, `[data-placeholder]`, `[data-input]`
+  and `[data-control]`.
+- Select `button[data-action="edit"]`, `button[data-action="submit"]` or `button[data-action="cancel"]`.
 
-- `Editable.Preview` matches the font, line height, and padding of `Editable.Input` and
-  `Editable.Textarea` so switching into edit mode causes minimal layout jump.
-- Hovering an activatable preview draws the frame its input will have (`--lu-input`) on a
-  `--lu-muted` surface. A preview that is its own button (no `EditTrigger`) also shows the
-  `--lu-icon-pencil` at its inline end on hover and keyboard focus, in space it keeps free so the
-  text never moves. In `forced-colors: active` the frame is `CanvasText` and the pencil keeps
-  `currentColor`.
-- Focused `Input`, `Textarea`, and `Preview` thicken their own frame (`outline-offset: -1px`),
-  matching [Input](input.md) and [Textarea](textarea.md).
-- Action buttons are `36px` tall (`>= 24×24px` targets). Empty triggers paint `--lu-icon-pencil`,
-  `--lu-icon-check`, and `--lu-icon-x` onto `currentColor` (`forced-color-adjust: none` in
-  `forced-colors: active`). `SubmitTrigger` uses the inverted primary surface (`--lu-primary` /
-  `--lu-primary-foreground`) so Save and Cancel stay distinct in monochrome and forced colours.
+The [theme](themed-components.md#import-uicss) uses `lu-editable` on `Root`. The preview and editor share font, line height
+and padding. Focus thickens the frame with `outline-offset: -1px`.
 
-**With your own CSS**, give `Editable.Root` a `class` and style it through its state attributes
-and part hooks:
-
-- `[data-editing]`, `[data-disabled]`, `[data-readonly]`, `[data-invalid]`, `[data-empty]`
-- `[data-label]`, `[data-area]`, `[data-preview]`, `[data-preview][role="button"]` (the preview is
-  the field's button), `[data-placeholder]`, `[data-input]`,
-  `[data-control]`, `button[data-action="edit"]`, `button[data-action="submit"]`,
-  `button[data-action="cancel"]`
-- `--lu-icon-pencil`, `--lu-icon-check`, and `--lu-icon-x` to override the default theme masks
-
-`@lumiose/ui/editable.css` sits in `@layer lu.core`: it toggles visibility between `:not(:defined)`
-(no-JS native control), resting `:defined`, and `[data-editing]`, and enables
-`field-sizing: content` under `[data-auto-resize]`.
+- Hovering an editable preview shows a `--lu-input` frame on `--lu-muted`.
+  `[data-preview][role="button"]` reserves space at the inline end for a pencil
+  on hover or focus. Forced colours use `CanvasText` with a `currentColor` pencil.
+- Buttons are 36px tall with at least 24 × 24px targets. Empty buttons use
+  `--lu-icon-pencil`, `--lu-icon-check` and `--lu-icon-x` masks in `currentColor`
+  with `forced-color-adjust: none`. Save inverts `--lu-primary` and
+  `--lu-primary-foreground` to distinguish it from Cancel even in monochrome.
 
 ## Keyboard and focus
 
-- **Resting, with `EditTrigger`:** the Edit button is the field's one tab stop, named "Edit" plus
-  the label. `Preview` leaves the tab order and has no role: it reads as the value. A pointer
-  still enters edit mode from it, as `activationMode` says (`"focus"` takes a click, since the
-  preview can't take focus).
-- **Resting, without `EditTrigger`:** `Preview` is the tab stop: a `role="button"` named by the
-  label and the value ("Meeting name Weekly sync"), described as "Edit" (localized) and by the
-  field's description and error. `Enter` or `Space` enters edit mode in every `activationMode`
-  but `"none"`, including `"dblclick"` (WCAG 2.1.1), and so does a screen reader's activation.
-- **Not editable:** with `activationMode="none"`, `readOnly` or `disabled`, `Preview` is plain text
-  with no tab stop. `"none"` leaves `EditTrigger` as the only way in.
-- `tabindex`, `role`, `aria-label`, `aria-labelledby` or `aria-describedby` you pass to `Preview`
-  stay as you set them.
-- **Editing:** Focus moves into `Input` or `Textarea` (selecting text when `selectOnFocus` is
-  `true`). For `Editable.Input`, `Enter` commits when `submitMode` is `"enter"` or `"both"`. For
-  `Editable.Textarea`, plain `Enter` inserts a newline while `Cmd+Enter` or `Ctrl+Enter` commits.
-  IME composition (`isComposing` or `keyCode === 229`) is respected so committing an IME candidate
-  never submits prematurely.
-- **Cancel & dialog isolation:** While editing, `Escape` calls `preventDefault()` and
-  `stopPropagation()` so an enclosing `<dialog>` stays open, reverts to the pre-edit value, and
-  returns focus to the field's tab stop (`EditTrigger`, or the button `Preview`) with
-  `preventScroll: true`. Saving with `Enter` returns focus there too. Clicking `CancelTrigger`
-  or `SubmitTrigger` is guarded against premature blur commits across macOS Safari and Firefox.
+With `EditTrigger`, Tab stops on Edit. The preview reads as text without a role
+but accepts pointer activation. In `focus` mode click it. With `activationMode="none"`
+only Edit works. Disabled and read-only previews are plain text.
+
+Without Edit, an active preview is the tab stop. Its description includes the localized
+Edit hint, field description and error. Enter, Space and screen reader activation work
+even in `dblclick` mode (WCAG 2.1.1). Explicit `tabindex`, `role`, `aria-label`,
+`aria-labelledby` and `aria-describedby` take precedence.
+
+Editing focuses the control and selects its text by default. In `enter` or `both` mode
+Enter saves a single line. Use Cmd+Enter or Ctrl+Enter for multiple lines.
+Selecting an IME candidate never submits. Escape restores the original text and
+leaves enclosing dialogs open. Keyboard save and cancel return focus to the tab stop
+without scrolling.
 
 ## Without JavaScript
 
-Before the script runs (or with JavaScript disabled), `@lumiose/ui/editable.css` hides
-`Preview`, `EditTrigger`, `SubmitTrigger`, and `CancelTrigger` and displays `Editable.Input` or
-`Editable.Textarea` directly so forms always remain editable and submittable. The actions keep
-their space. The default theme gives the native editor the preview’s resting appearance until
-you hover over it or focus it.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-editable).
+Forms remain editable and submittable through the native input or textarea. The preview and buttons
+stay hidden with space reserved for actions. The theme matches the resting preview
+until hover or focus. See [How it works](how-it-works.md#lu-editable) for events.
 
 > **Browser support:**
 >
@@ -190,31 +157,31 @@ frameworks: [How it works](how-it-works.md#lu-editable).
 
 ### Editable.Root
 
-| Prop               | Type                                         | Default   |                                                                                                        |
-| ------------------ | -------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------ |
-| `value`            | `string`                                     |           | Sets the text value when it changes. Pair with `onValueChange`.                                        |
-| `defaultValue`     | `string`                                     | `""`      | Initial text value when `value` is left out; a form reset returns to it.                               |
-| `onValueChange`    | `(value: string) => void`                    |           | Called on every edit, revert, or form reset.                                                           |
-| `bind:value`       | `Signal<string>`                             |           | Stands in for `value` and `onValueChange`.                                                             |
-| `editing`          | `boolean`                                    |           | Controls edit mode (`true` = editing, `false` = preview). Pair with `onEditingChange`.                 |
-| `defaultEditing`   | `boolean`                                    | `false`   | Whether the field starts in edit mode when `editing` is left out.                                      |
-| `onEditingChange`  | `(editing: boolean) => void`                 |           | Called when entering or exiting edit mode (`editingchange` DOM event).                                 |
-| `bind:editing`     | `Signal<boolean>`                            |           | Stands in for `editing` and `onEditingChange`.                                                         |
-| `onValueCommitted` | `(value: string) => void`                    |           | Called when an edit is committed (`valuecommitted` DOM event).                                         |
-| `onValueRevert`    | `(value: string) => void`                    |           | Called when an edit is cancelled (`valuerevert` DOM event).                                            |
-| `activationMode`   | `"click" \| "dblclick" \| "focus" \| "none"` | `"click"` | How `Preview` enters edit mode. `Enter`/`Space` on focused `Preview` always activates unless `"none"`. |
-| `submitMode`       | `"both" \| "enter" \| "blur" \| "none"`      | `"both"`  | How edits commit (`Enter` / `Cmd+Enter` / `Ctrl+Enter`, blur outside, both, or triggers only).         |
-| `selectOnFocus`    | `boolean`                                    | `true`    | Selects the input text when entering edit mode.                                                        |
-| `autoResize`       | `boolean`                                    | `false`   | Sizes `Input` or `Textarea` to fit content (`field-sizing: content` with JS fallback).                 |
-| `placeholder`      | `string`                                     |           | Placeholder text shown in `Preview` (`data-placeholder`) and on the control when empty.                |
-| `maxLength`        | `number`                                     |           | Maximum character length on `Input` or `Textarea`.                                                     |
-| `disabled`         | `boolean`                                    | `false`   | Disables editing and form submission. Inherits from `Field.Root` and `<fieldset disabled>`.            |
-| `readOnly`         | `boolean`                                    | `false`   | Keeps the value readable and submittable without allowing edits.                                       |
-| `required`         | `boolean`                                    | `false`   | Marks `Input` or `Textarea` as required for native form validation.                                    |
-| `name`             | `string`                                     |           | Form field name. Overrides an enclosing `Field.Root`.                                                  |
-| `form`             | `string`                                     |           | Associates the control with a `<form>` by `id`.                                                        |
-| `id`               | `string`                                     |           | `id` for `Input`/`Textarea` and `Editable.Label`'s `for`. Overrides an enclosing `Field.Root`.         |
-| `lang`             | `string`                                     | page      | BCP 47 tag. Edit, Save and Cancel labels use the page's language by default.                           |
+| Prop               | Type                                         | Default   |                                                                                                |
+| ------------------ | -------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------- |
+| `value`            | `string`                                     |           | Current text. Pair with `onValueChange`.                                                       |
+| `defaultValue`     | `string`                                     | `""`      | Initial and reset text.                                                                        |
+| `onValueChange`    | `(value: string) => void`                    |           | Called on every edit, revert, or form reset.                                                   |
+| `bind:value`       | `Signal<string>`                             |           | Stands in for `value` and `onValueChange`.                                                     |
+| `editing`          | `boolean`                                    |           | Show the editor when true. Pair with `onEditingChange`.                                        |
+| `defaultEditing`   | `boolean`                                    | `false`   | Start in edit mode when uncontrolled.                                                          |
+| `onEditingChange`  | `(editing: boolean) => void`                 |           | Called when entering or exiting edit mode.                                                     |
+| `bind:editing`     | `Signal<boolean>`                            |           | Stands in for `editing` and `onEditingChange`.                                                 |
+| `onValueCommitted` | `(value: string) => void`                    |           | Called when an edit is committed.                                                              |
+| `onValueRevert`    | `(value: string) => void`                    |           | Called when an edit is cancelled.                                                              |
+| `activationMode`   | `"click" \| "dblclick" \| "focus" \| "none"` | `"click"` | How to activate the preview. Keyboard activation works except with `"none"`.                   |
+| `submitMode`       | `"both" \| "enter" \| "blur" \| "none"`      | `"both"`  | Save by keyboard, on blur outside, either way or only with triggers.                           |
+| `selectOnFocus`    | `boolean`                                    | `true`    | Selects the input text when entering edit mode.                                                |
+| `autoResize`       | `boolean`                                    | `false`   | Fit the editor to its content using CSS with a script fallback.                                |
+| `placeholder`      | `string`                                     |           | Empty text for the preview and control.                                                        |
+| `maxLength`        | `number`                                     |           | Maximum character length on `Input` or `Textarea`.                                             |
+| `disabled`         | `boolean`                                    | `false`   | Disables editing and form submission. Inherits from `Field.Root` and `<fieldset disabled>`.    |
+| `readOnly`         | `boolean`                                    | `false`   | Keeps the value readable and submittable without allowing edits.                               |
+| `required`         | `boolean`                                    | `false`   | Marks `Input` or `Textarea` as required for native form validation.                            |
+| `name`             | `string`                                     |           | Form field name. Overrides an enclosing `Field.Root`.                                          |
+| `form`             | `string`                                     |           | Associates the control with a `<form>` by `id`.                                                |
+| `id`               | `string`                                     |           | `id` for `Input`/`Textarea` and `Editable.Label`'s `for`. Overrides an enclosing `Field.Root`. |
+| `lang`             | `string`                                     | page      | BCP 47 tag. Edit, Save and Cancel labels use the page's language by default.                   |
 
 ### Editable.Input and Editable.Textarea
 
@@ -225,9 +192,7 @@ prop passes through except the ones owned by `Root` (`value`, `id`, `name`, `for
 
 ### Editable.EditTrigger, Editable.SubmitTrigger and Editable.CancelTrigger
 
-Native `<button type="button">` elements. Leave children empty to paint the default theme's
-`--lu-icon-pencil`, `--lu-icon-check`, and `--lu-icon-x` SVG masks and apply localized default
-`aria-label` text (`"Edit"`, `"Save"`, `"Cancel"`). Pass custom text or icon children to override.
-`EditTrigger` adds the field's label to its name (`aria-labelledby` pointing at itself and the
-label), so "Edit" reads as "Edit Document title", or "Rename Document title" with `Rename` as its
-text. An `aria-label` or `aria-labelledby` you pass replaces both.
+Empty buttons use the theme's icons and localized Edit, Save and Cancel labels.
+Pass text or an icon to replace them. `EditTrigger` names itself and the label
+through `aria-labelledby`, so “Rename” becomes “Rename Document title”.
+An `aria-label` or `aria-labelledby` you pass replaces both.

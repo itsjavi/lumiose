@@ -23,56 +23,56 @@ Find the Lumiose docs in `node_modules/lumiose/docs/llms.txt`.
 
 - [Accordion](accordion.md): A stack of items whose triggers show and hide their panels, after the WAI-ARIA accordion pattern: each item is a native `<details>`, one open at a time through the browser's exclusive group (`name`) or several, so it works in server HTML with no JavaScript and find-in-page opens the item it lands in.
 - [Alert](alert.md): A persistent inline status banner or callout: `role="status"` (`live="polite"`, the default), `role="alert"` (`live="assertive"`), or `role="note"` (`live="off"`).
-- [Angle Slider](angle-slider.md): A rotary angle dial (clockwise from `0°` at 12 o'clock, in steps of `1°` by default).
+- [Angle Slider](angle-slider.md): Use the dial to choose an angle clockwise from 0° at twelve o’clock.
 - [Autocomplete](autocomplete.md): Autocomplete suggests completions for free text such as a search query, tag or address.
 - [Avatar](avatar.md): A person's picture with a fallback, such as their initials, after Base UI's Avatar: the image loads in the server HTML and shows once it has loaded, the fallback shows until then, after an optional delay, and when the image fails.
 - [Breadcrumb](breadcrumb.md): A trail of links showing the current page's location, after the WAI-ARIA breadcrumb pattern: a `<nav aria-label="Breadcrumb">` landmark around an ordered `<ol>` list, with `aria-current="page"` on the current page and `aria-hidden="true"` separators that mirror right to left.
 - [Button](button.md): A native `<button>`, after Base UI's Button.
-- [Checkbox](checkbox.md): A native `<input type="checkbox">`, after Base UI's Checkbox: Space and a label click toggle it, the form submits its value when checked, reset and `required` work, in server HTML and without JavaScript.
-- [Checkbox Group](checkbox-group.md): A group of checkboxes with one value, the list of the checked ones, after Base UI's CheckboxGroup: a native `<fieldset>` whose checkboxes share a name, so the form submits each checked value and a disabled group disables them all, without JavaScript.
+- [Checkbox](checkbox.md): Use a checkbox to confirm a choice or opt in.
+- [Checkbox Group](checkbox-group.md): Use a checkbox group to let people select several values under one name.
 - [Clipboard](clipboard.md): Copies a string `value` or a `target` element's text to the clipboard with timed feedback and accessible `role="status"` announcements.
 - [Collapsible](collapsible.md): A panel that its trigger shows and hides: a native `<details>` whose `<summary>` is the trigger, so it works in server HTML with no JavaScript, keeps the browser's keyboard handling, and opens when find-in-page or a link lands inside it.
-- [Color Field](color-field.md): A cross-browser native `<input type="color">` swatch trigger.
+- [Color Field](color-field.md): Use a colour swatch to open the system colour picker.
 - [Combobox](combobox.md): Combobox lets people search a list and choose one or more options.
 - [Command](command.md): Command lets people search actions and links and run them from the keyboard.
 - [Context Menu](context-menu.md): Context Menu offers actions for the item you right-click or long-press.
-- [Date Field](date-field.md): A visible, keyboard-typeable native `<input type="date">`, `"datetime-local"`, `"time"`, `"month"`, or `"week"` paired with a progressive picker trigger button inside one outer frame (matching Password Field geometry).
+- [Date Field](date-field.md): Use a date field to type a date or time or choose one from the browser’s picker.
 - [Dialog](dialog.md): Dialog opens a modal window and keeps focus inside it.
 - [Drawer](drawer.md): Drawer slides a modal panel in from a window edge.
-- [Editable](editable.md): Inline text editing for single-line (`Editable.Input`) and multiline (`Editable.Textarea`) values.
-- [Field](field.md): A form field: a label, a description, a native control and its errors, wired with `for`, `aria-describedby` and `aria-invalid`, after Base UI's Field.
-- [Fieldset](fieldset.md): A group of related fields with a caption: a native `<fieldset>` and `<legend>`, after Base UI's Fieldset.
-- [File Upload](file-upload.md): A dropzone and file picker built on a real native `<input type="file">`.
-- [Form](form.md): A native `<form>` that hands its fields the server's errors, after Base UI's Form.
+- [Editable](editable.md): Use Editable to edit a title or a multiline note in place.
+- [Field](field.md): Use Field to connect a control to its label, description and validation messages.
+- [Fieldset](fieldset.md): Use a fieldset to give related controls a shared caption or disable them together.
+- [File Upload](file-upload.md): Use File Upload to pick files or drop them into a form.
+- [Form](form.md): Use Form to show server errors beside the fields they belong to and refill the form after a failed submission.
 - [Inline Autocomplete](inline-autocomplete.md): Inline Autocomplete suggests mentions, commands or variables at the text cursor.
-- [Input](input.md): A native `<input>`, after Base UI's Input: every type, constraint and autofill the browser has, plus `onValueChange` and `bind:value`.
-- [Input Group](input-group.md): A single bordered frame around an Input, a `<textarea>`, or inline Buttons, with leading, trailing, or block-aligned addons (icons, text, keyboard hints, toolbars).
+- [Input](input.md): Use Input for a single line of text, a search box or another native input type.
+- [Input Group](input-group.md): Use an input group to put an icon, a keyboard hint or an action in the same frame as a text field.
 - [Marquee](marquee.md): Accessible infinite-scroll strip for logo rows, tickers, and announcements.
 - [Menu](menu.md): Menu opens a list of actions and links from a button.
 - [Menubar](menubar.md): Menubar groups application menus such as File, Edit and View into one tab stop.
 - [Meter](meter.md): A measurement within a known range (storage used, a password's strength, a rating), after Base UI's Meter: a native `<meter>` (with its value, range and `aria-valuetext`), labelled, with the value as text (a percentage of the range by default, or your `Intl.NumberFormat` options).
 - [Navigation Menu](navigation-menu.md): Navigation Menu groups site links into panels.
-- [Number Field](number-field.md): A number input with buttons to step it, after Base UI's NumberField and the APG spinbutton.
-- [OTP Field](otp-field.md): A one-time code input, after Base UI's OTPField: one native `<input>` shown as one slot per character.
+- [Number Field](number-field.md): Use a number field to type a value or adjust it in steps.
+- [OTP Field](otp-field.md): Use OTP Field to enter a one-time code by typing, pasting or accepting an SMS suggestion.
 - [Pagination](pagination.md): Page-to-page navigation in a `<nav aria-label="Pagination">` landmark: server-first `<a href>` links with `aria-current="page"` and accessible disabled states that cannot navigate without JavaScript, or interactive `<button>` controls in islands when `href` is omitted.
-- [Password Field](password-field.md): A native `<input type="password">` with a progressive visibility toggle button inside one outer frame (matching Input Group geometry).
+- [Password Field](password-field.md): Use a password field to let someone reveal or hide a password while typing.
 - [Popover](popover.md): Popover opens a panel next to a button and keeps the rest of the page usable.
 - [Preview Card](preview-card.md): Preview Card shows a link’s destination on hover or keyboard focus.
 - [Progress](progress.md): A task's progress, linear (`Progress.Track`) or circular (`Progress.Circle`, `Progress.CircleTrack`, `Progress.CircleRange`): backed by a native `<progress>` (with its value and `aria-valuetext`), labelled, with the value as text (a percentage by default, or your `Intl.NumberFormat` options).
-- [Radio Group](radio-group.md): A group of radios with one value, after Base UI's RadioGroup and Radio: native radios in a `<fieldset role="radiogroup">`.
+- [Radio Group](radio-group.md): Use a radio group to choose one option from a list.
 - [Scroll Area](scroll-area.md): A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea.
 - [Select](select.md): Select lets people choose one value from a list.
 - [Separator](separator.md): A native `<hr>` between groups of content, after Base UI's Separator: announced as a separator, horizontal by default, or vertical between the items of a row with `aria-orientation="vertical"`.
-- [Slider](slider.md): A value picked within a range by dragging or with the keys, or a range with two thumbs, after Base UI's Slider.
+- [Slider](slider.md): Use a slider to pick a value along a track or set both ends of a range.
 - [Spinner](spinner.md): An accessible inline loading indicator: `<span role="status">` with a localized default label, reduced-motion fallback, and forced-colours visibility.
 - [Splitter](splitter.md): Resizable and collapsible side panels following the WAI-ARIA APG Window Splitter pattern.
 - [Steps](steps.md): Horizontal and vertical multi-step progress and wizard primitive.
 - [Switch](switch.md): Switch turns a setting on or off.
 - [Tabs](tabs.md): Use tabs to show one panel at a time.
-- [Textarea](textarea.md): A native `<textarea>` with Field wiring, Form refill, `onValueChange`, `bind:value` and optional `autoResize` using CSS `field-sizing: content` with a minimal progressive-enhancement fallback.
+- [Textarea](textarea.md): Use Textarea for several lines of text.
 - [Toast](toast.md): Short notices in a region of their own, after Base UI's toast: server HTML renders them (a form action's result), and islands add, update and close them through a toast manager.
-- [Toggle](toggle.md): A two-state button (bold, mute, pin), after Base UI's Toggle: a native `<button type="button" aria-pressed>`.
-- [Toggle Group](toggle-group.md): A set of Toggles with one value, after Base UI's ToggleGroup: text alignment (one pressed at a time) or text style (several).
+- [Toggle](toggle.md): Use a toggle button for an action with two states, such as pin, bold or mute.
+- [Toggle Group](toggle-group.md): Group toggle buttons to choose one text alignment or apply several text styles at once.
 - [Toolbar](toolbar.md): A toolbar groups native buttons, links, inputs and Toggle Group toggles into one tab stop.
 - [Tooltip](tooltip.md): Tooltip describes a control on hover or keyboard focus.
 - [Virtual Grid](virtual-grid.md): A long grid that renders only the rows near the viewport, in islands: a `<ul>` of `<li>` cells placed in rows of as many columns as the width fits (`minItemWidth`, like CSS's `auto-fill`) or of `columns`, by createVirtualizer.
