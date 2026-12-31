@@ -1,0 +1,47 @@
+---
+id: TASK-697
+title: Add a reusable Empty state to @lumiose/ui
+status: To Do
+assignee: []
+created_date: '2026-12-31T14:37:58Z'
+updated_date: '2026-12-31T14:38:22Z'
+field_updated_at:
+  content: '2026-12-31T14:38:22.108Z'
+labels:
+  - ui
+dependencies: []
+references:
+  - https://ui.shadcn.com/docs/components/empty
+documentation:
+  - packages/ui/DESIGN.md
+decisions:
+  - decision-93
+type: feature
+ordinal: 690000
+workflow_history:
+  - at: '2026-12-31T14:38:01Z'
+    status: To Do
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Pages and collections need a place to explain why there is no content and what someone can do next. The existing Empty parts in Combobox, Autocomplete and Command are tied to their own results.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 An empty collection can show a title, optional description, optional media and an optional action outside a picker.
+- [ ] #2 A text-only example and an example with a keyboard-accessible action work at narrow widths and in RTL.
+- [ ] #3 Package docs, the UI gallery and accessibility tests cover the component.
+<!-- AC:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-31T14:38:22Z
+
+> Should Empty be a themed copy-in component only, like Card and Skeleton (suggested for a presentational pattern), or also ship as a headless primitive?
+<!-- SECTION:QUESTIONS:END -->
