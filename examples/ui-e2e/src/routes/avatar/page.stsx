@@ -5,7 +5,7 @@ import { portrait } from "../../portrait.ts";
 // Server-rendered, no island: each Avatar stacks its image over its fallback, and `<lu-avatar>`
 // follows the image's loading status. An image that loads, one that fails (`/avatars/missing.jpg`
 // does not exist), one that the tests slow down (`/avatars/slow.svg`), behind a delayed fallback,
-// and one with no image. Default theme.
+// one with no source and one with no image. Default theme.
 export default function AvatarPage() {
   return (
     <>
@@ -33,6 +33,14 @@ export default function AvatarPage() {
             <Avatar.Image src="/avatars/slow.svg" alt="Alan Turing" />
             <Avatar.Fallback role="img" aria-label="Alan Turing" delay={600}>
               AT
+            </Avatar.Fallback>
+          </Avatar.Root>
+        </li>
+        <li>
+          <Avatar.Root class="lu-avatar" data-testid="no-source">
+            <Avatar.Image alt="Mary Jackson" width={40} height={40} />
+            <Avatar.Fallback role="img" aria-label="Mary Jackson">
+              MJ
             </Avatar.Fallback>
           </Avatar.Root>
         </li>

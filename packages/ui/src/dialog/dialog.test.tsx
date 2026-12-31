@@ -62,6 +62,15 @@ describe("Dialog on the server", () => {
     expect(dialog).not.toHaveProperty("open");
   });
 
+  it("leaves an initially open modal closed until hydration", async () => {
+    const html = await renderToString(() => (
+      <Dialog.Root open>
+        <Dialog.Popup aria-label="Settings" />
+      </Dialog.Root>
+    ));
+    expect(attrs(html, "dialog")).not.toHaveProperty("open");
+  });
+
   it("renders a plain dialog without a role and closes it on any light dismiss", async () => {
     const html = await renderToString(() => (
       <Dialog.Root>

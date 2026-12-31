@@ -190,6 +190,10 @@ export class FileUploadElement extends HTMLElement {
     this.addEventListener("command", this.#onCommand);
     document.addEventListener("reset", this.#onReset, true);
     const settle = () => {
+      for (const trigger of this.#own<HTMLElement>("[data-native-trigger]")) {
+        trigger.removeAttribute("inert");
+        trigger.removeAttribute("data-native-trigger");
+      }
       this.#observeInput();
       const input = this.input;
       if (input?.files && input.files.length > 0 && this.#files.length === 0) {
@@ -379,6 +383,8 @@ export class FileUploadElement extends HTMLElement {
     this.#syncAutoList();
     const empty = this.#files.length === 0;
     this.toggleAttribute("data-empty", empty);
+    const selected = this.input?.closest("[data-picker]")?.querySelector("[data-selected]");
+    if (selected) selected.textContent = this.#files.map((file) => file.name).join(", ");
     for (const clear of this.#own<HTMLElement>("[data-clear]")) clear.hidden = empty;
     this.#syncFieldState();
   }
@@ -622,7 +628,7 @@ export class FileUploadElement extends HTMLElement {
   #onInvalid = (event: Event) => {
     const input = this.input;
     if (!input || event.target !== input) return;
-    // The native file input is `display: none` when a dropzone/trigger stands in for it:
+    // The native file input is `display: none` when a trigger stands in for it:
     // prevent Chrome's "not focusable" console error and move focus to the visible control.
     const hidden = getComputedStyle(input).display === "none";
     if (hidden && !event.defaultPrevented) event.preventDefault();

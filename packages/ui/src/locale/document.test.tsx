@@ -55,6 +55,7 @@ describe("component labels in a Spanish document", () => {
           <Editable.CancelTrigger />
         </Editable.Root>
         <FileUpload.Root>
+          <FileUpload.Input />
           <FileUpload.Item>
             <FileUpload.ItemRemove />
           </FileUpload.Item>
@@ -78,6 +79,7 @@ describe("component labels in a Spanish document", () => {
         </Steps.Root>
       </>
     ));
+    expect(body).toContain("Ningún archivo seleccionado");
     for (const label of [
       "Copiar",
       "Elegir color",

@@ -14,6 +14,7 @@ import {
   jumpToBottomLabel,
   loadingLabel,
   marqueeLabels,
+  noFileLabel,
   notificationsLabel,
   numberFieldLabels,
   paginationLabel,
@@ -41,6 +42,7 @@ describe("locale label helpers", () => {
       expect(breadcrumbLabel(fallback)).toBe("Breadcrumb");
       expect(paginationLabel(fallback)).toBe("Pagination");
       expect(notificationsLabel(fallback)).toBe("Notifications (F6)");
+      expect(noFileLabel(fallback)).toBe("No file chosen");
       expect(removeLabel(fallback)).toBe("Remove");
       expect(numberFieldLabels(fallback)).toEqual({ increase: "Increase", decrease: "Decrease" });
       expect(jumpToBottomLabel(fallback)).toBe("Jump to bottom");
@@ -82,6 +84,7 @@ describe("locale label helpers", () => {
           breadcrumb: breadcrumbLabel(lang),
           pagination: paginationLabel(lang),
           notifications: notificationsLabel(lang),
+          noFile: noFileLabel(lang),
           remove: removeLabel(lang),
           jump: jumpToBottomLabel(lang),
           toggle: togglePanelLabel(lang),
@@ -114,6 +117,7 @@ describe("locale label helpers", () => {
         expect(paginationLabel(lang)).not.toBe(paginationLabel("en"));
       }
       expect(breadcrumbLabel(lang)).not.toBe(breadcrumbLabel("en"));
+      expect(noFileLabel(lang)).not.toBe(noFileLabel("en"));
       expect(removeLabel(lang)).not.toBe(removeLabel("en"));
       expect(jumpToBottomLabel(lang)).not.toBe(jumpToBottomLabel("en"));
       expect(togglePanelLabel(lang)).not.toBe(togglePanelLabel("en"));

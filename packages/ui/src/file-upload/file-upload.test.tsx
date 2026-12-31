@@ -43,13 +43,29 @@ describe("FileUpload server rendering", () => {
     expect("required" in input).toBe(true);
     expect(input["aria-label"]).toBe("Documents");
 
+    expect(html).toContain("No file chosen");
     const list = attrs(html, "ul");
     expect("data-auto-list" in list).toBe(true);
     expect("hidden" in list).toBe(true);
 
     const clear = attrs(html, "button", (a) => "data-clear" in a);
     expect("hidden" in clear).toBe(true);
-    expect(attrs(html, "button", (a) => "data-trigger" in a).type).toBe("button");
+    expect(attrs(html, "button", (a) => "data-trigger" in a)).toMatchObject({
+      type: "button",
+      inert: "",
+      "data-native-trigger": "",
+    });
+  });
+
+  it("reserves a localized filename even without a trigger", async () => {
+    const html = await renderToString(() => (
+      <FileUpload.Root lang="fr-CA">
+        <FileUpload.Dropzone>Déposer</FileUpload.Dropzone>
+        <FileUpload.Input aria-label="Document" />
+      </FileUpload.Root>
+    ));
+    expect(html).toContain("Aucun fichier sélectionné");
+    expect(attrs(html, "bdi", (a) => "data-selected" in a)).toBeDefined();
   });
 
   it("integrates with FieldContext and Form server errors", async () => {

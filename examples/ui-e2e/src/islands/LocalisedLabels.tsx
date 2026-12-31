@@ -6,7 +6,7 @@ export function LocalisedLabels() {
   const french = signal(false);
   effect(() => ready.set(true));
   return (
-    <section>
+    <section data-ready={ready() ? "" : undefined}>
       <Spinner class="lu-spinner" data-testid="default" />
       <Spinner class="lu-spinner" data-testid="override" lang="fr" />
       <Spinner class="lu-spinner" data-testid="unknown" lang="zz" />
@@ -16,7 +16,7 @@ export function LocalisedLabels() {
             <Pagination.Previous disabled />
           </Pagination.Item>
           <Pagination.Item>
-            <Pagination.Next disabled={!ready()} onClick={() => french.set(!french())} />
+            <Pagination.Next onClick={() => french.set(!french())} />
           </Pagination.Item>
         </Pagination.List>
       </Pagination.Root>

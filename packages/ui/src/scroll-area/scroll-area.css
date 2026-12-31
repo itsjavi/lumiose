@@ -20,6 +20,25 @@
     inline-size: 100%;
     overflow: auto;
   }
+  /* Set the initial scroll position only. The last line can be inside a single tall
+     Content, and normal scrolling must remain free of snap points. */
+  @supports (scroll-initial-target: nearest) {
+    lu-scroll-area[stick-to-bottom] > [data-viewport]::after {
+      content: "";
+      display: block;
+      scroll-initial-target: nearest;
+      scroll-snap-align: end start;
+    }
+  }
+  /* WebKit can align overflowing blocks to the end, but uses negative scrollTop there.
+     Keep the usual top origin for the script, including browser-restored offsets. */
+  @media (scripting: none) {
+    @supports not (scroll-initial-target: nearest) {
+      lu-scroll-area[stick-to-bottom] > [data-viewport] {
+        align-content: end;
+      }
+    }
+  }
   /* The Content grows with what it holds, so wide content scrolls sideways instead of spilling. */
   lu-scroll-area [data-viewport] > * {
     min-inline-size: fit-content;

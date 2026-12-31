@@ -40,6 +40,31 @@ async function mount(html: string): Promise<FileUploadElement> {
 }
 
 describe("<lu-file-upload>", () => {
+  it("activates only a trigger made inert for the native picker", async () => {
+    const root = await mount(`<lu-file-upload>
+      <button data-trigger inert data-native-trigger>Choose</button>
+      <button data-trigger inert>Unavailable</button>
+      <input type="file">
+    </lu-file-upload>`);
+    const [picker, unavailable] = root.querySelectorAll("button");
+    expect(picker!.hasAttribute("inert")).toBe(false);
+    expect(unavailable!.hasAttribute("inert")).toBe(true);
+  });
+
+  it("keeps the picker row in sync without a list or trigger", async () => {
+    const root = await mount(`<lu-file-upload multiple>
+      <span data-picker><input type="file"><span data-selected></span></span>
+    </lu-file-upload>`);
+    const selected = root.querySelector("[data-selected]")!;
+    root.files = [makeFile("a.txt", 1), makeFile("<b>.txt", 2)];
+    expect(selected.textContent).toBe("a.txt, <b>.txt");
+    expect(selected.childElementCount).toBe(0);
+    root.removeFile(0);
+    expect(selected.textContent).toBe("<b>.txt");
+    root.clear();
+    expect(selected.textContent).toBe("");
+  });
+
   it("names removal buttons in the document language unless overridden", async () => {
     document.documentElement.lang = "es";
     try {

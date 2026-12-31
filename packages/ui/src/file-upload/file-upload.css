@@ -1,24 +1,84 @@
-/*
- * The CSS FileUpload needs to work, and nothing else (decision-62). Without JavaScript
- * (`:not(:defined)`), the native `<input type="file">` stays visible and directly usable in forms
- * while the script-driven trigger and clear buttons stay hidden. Once `<lu-file-upload>` upgrades
- * (`:defined`), the native file input hides whenever a Dropzone or Trigger stands in for it.
- * It sits in the `lu.core` layer, below `lu.theme`, so any app CSS wins.
- */
+/* FileUpload: the native picker and the enhanced picker share one row. */
 @layer lu.core, lu.theme;
 
 @layer lu.core {
   lu-file-upload {
     display: grid;
     position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    --lu-picker-width: 8rem;
+    --lu-picker-gap: 0.5rem;
   }
-  /* Without the script, buttons that need it stay hidden so only the working native input shows. */
-  lu-file-upload:not(:defined) [data-trigger],
-  lu-file-upload:not(:defined) [data-clear] {
+  /* A Trigger can sit alongside Input, or inside the preceding dropzone. Share
+     its row with the picker without moving controls on upgrade. */
+  lu-file-upload:has(> [data-trigger]) > :is([data-trigger], [data-picker]) {
+    grid-area: 1 / 1;
+  }
+  lu-file-upload > [data-dropzone]:has(> [data-trigger]) {
+    display: grid;
+    grid-area: 1 / 1 / 3;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+  }
+  lu-file-upload > [data-dropzone]:has(> [data-trigger]) > [data-trigger],
+  lu-file-upload > [data-dropzone]:has(> [data-trigger]) ~ [data-picker] {
+    grid-area: 2 / 1;
+  }
+  lu-file-upload [data-trigger] {
+    justify-self: start;
+    align-self: center;
+    box-sizing: border-box;
+    inline-size: min(var(--lu-picker-width), 50%);
+  }
+  lu-file-upload [data-picker] {
+    display: grid;
+    align-items: center;
+    min-inline-size: 0;
+    pointer-events: none;
+  }
+  lu-file-upload [data-picker] > * {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+  }
+  lu-file-upload input[type="file"] {
+    box-sizing: border-box;
+    inline-size: 100%;
+    pointer-events: auto;
+  }
+  lu-file-upload input[type="file"]::file-selector-button {
+    box-sizing: border-box;
+    inline-size: min(var(--lu-picker-width), 50%);
+    margin-inline: 0 var(--lu-picker-gap);
+  }
+  lu-file-upload [data-filename] {
+    margin-inline-start: calc(min(var(--lu-picker-width), 50%) + var(--lu-picker-gap));
+    overflow-wrap: anywhere;
+  }
+  /* The native input covers the inert trigger until upgrade. Only the button face
+     underneath shows through, so even a custom trigger keeps its text and styling. */
+  lu-file-upload:not(:defined):has(> [data-trigger], > [data-dropzone] > [data-trigger])
+    input[type="file"]::file-selector-button {
+    opacity: 0;
+  }
+  lu-file-upload:not(:defined) [data-picker] {
+    z-index: 1;
+  }
+  lu-file-upload:not(:defined) [data-filename] {
+    visibility: hidden;
+  }
+  lu-file-upload [data-clear][hidden],
+  lu-file-upload:not(:defined) [data-clear],
+  lu-file-upload:not([data-empty]) [data-filename] > [data-placeholder],
+  lu-file-upload:defined:has([data-trigger]) input[type="file"] {
     display: none !important;
   }
-  /* Once defined, hide the native file input whenever a dropzone or trigger drives it. */
-  lu-file-upload:defined:has([data-dropzone], [data-trigger]) input[type="file"] {
-    display: none;
+  /* Without a trigger keep the native button, with the same filename readout. */
+  lu-file-upload:defined:not(:has([data-trigger])) input[type="file"] {
+    color: transparent;
+    forced-color-adjust: none;
+  }
+  lu-file-upload:defined:not(:has([data-trigger])) input[type="file"]::file-selector-button {
+    color: ButtonText;
+    forced-color-adjust: auto;
   }
 }

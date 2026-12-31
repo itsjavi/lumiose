@@ -1,6 +1,6 @@
 // Avatar (TASK-374): `<lu-avatar>` stacks the image over the fallback and follows the image's
 // loading status (`data-loading`, `data-error`, `data-loaded`); the fallback shows until the image
-// has loaded, after its delay, with no layout shift; without JavaScript the image alone shows. In an
+// has loaded, after its delay, with no layout shift; without JavaScript a source shows the image alone. In an
 // island the status follows a signal. WCAG 2.2 AA with the default theme (doc-9 sections 1, 17).
 import { expect, test, type Page } from "@playwright/test";
 import { axe, clipped, SCHEMES, TEXT_SPACING } from "./a11y.ts";
@@ -29,6 +29,32 @@ async function slowImage(page: Page, ms: number) {
 
 const avatar = (page: Page, id: string) => page.getByTestId(id);
 
+for (const javaScriptEnabled of [false, true]) {
+  test.describe(javaScriptEnabled ? "upgraded" : "server HTML", () => {
+    test.use({ javaScriptEnabled });
+
+    test("a missing source shows just the named initials in the same box", async ({ page }) => {
+      await page.goto("/avatar");
+      const root = avatar(page, "no-source");
+      await expect(root.locator("img")).toHaveAttribute("data-error");
+      await expect(root.locator("img")).toBeHidden();
+      await expect(root.getByRole("img", { name: "Mary Jackson" })).toHaveText("MJ");
+      expect(await root.boundingBox()).toMatchObject({ width: 40, height: 40 });
+      if (javaScriptEnabled) {
+        const source = await avatar(page, "loaded")
+          .locator("img")
+          .evaluate((image: HTMLImageElement) => image.src);
+        await root.locator("img").evaluate((image: HTMLImageElement, src) => {
+          image.src = src;
+        }, source);
+        await expect(root).toHaveAttribute("data-loaded");
+        await expect(root.getByText("MJ")).toBeHidden();
+        expect(await root.boundingBox()).toMatchObject({ width: 40, height: 40 });
+      }
+    });
+  });
+}
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
@@ -54,8 +80,8 @@ test.describe("without JavaScript", () => {
 
   test("each avatar with an image is named once (TASK-445 L8)", async ({ page }) => {
     await page.goto("/avatar");
-    // Three avatars with an image and a fallback named like it: three images, not six.
-    await expect(page.getByRole("list", { name: "Reviewers" }).getByRole("img")).toHaveCount(3);
+    // Each named image or fallback contributes one name.
+    await expect(page.getByRole("list", { name: "Reviewers" }).getByRole("img")).toHaveCount(4);
     await expect(avatar(page, "loaded").locator("[data-fallback]")).toBeHidden();
     // An avatar without an image still shows its fallback.
     await expect(avatar(page, "none").getByText("KJ")).toBeVisible();

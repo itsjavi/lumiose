@@ -1,6 +1,6 @@
 # Scroll Area
 
-> A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. A 3.05 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.
+> A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. A 3.11 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.
 
 ```ts
 import { ScrollArea } from "@lumiose/ui"; // or "@lumiose/ui/scroll-area"
@@ -200,7 +200,7 @@ opacity and translate transitions respect `prefers-reduced-motion: reduce`.
 `[data-jump-to-bottom]` and the overflow attributes and custom properties above; a fade at an
 edge reads `--lu-scroll-area-overflow-y-end`.
 
-`@lumiose/ui/scroll-area.css` (0.43 kB brotli) fills the root with the viewport, hides the native
+`@lumiose/ui/scroll-area.css` (0.51 kB brotli) fills the root with the viewport, hides the native
 scrollbar once the script runs (`:defined`) and the custom ones until then, places the scrollbars
 over the edges leaving room for the corner, places `JumpToBottom` over the bottom edge without
 layout shift, and sizes the thumbs from the custom properties.
@@ -222,9 +222,13 @@ returns focus to the viewport so it is never lost when the button hides.
 
 The viewport scrolls with its native scrollbars, from the keyboard too. It keeps its
 `tabindex="0"` then, so an area that does not overflow is a tab stop with nothing to scroll: one
-reason to name it. `JumpToBottom` stays hidden until the script runs. With `stickToBottom`,
-the viewport starts at the top and scrolls to the latest content on upgrade. The script
-hides the native scrollbars and runs the custom ones: thumbs sized and moved on every scroll and
+reason to name it. `JumpToBottom` stays hidden until the script runs.
+
+With `stickToBottom`, the viewport starts at the last line where the browser supports
+[initial scrolling](#browser-support). Other browsers start at the top. The script scrolls
+to the end if needed and preserves a position restored on Back or Forward.
+
+The script hides the native scrollbars and runs the custom ones: thumbs sized and moved on every scroll and
 resize (a ResizeObserver follows content that grows), dragging and track presses, the wheel over
 a scrollbar (which scrolls the viewport, and the page once the viewport is at its end), hover and
 scrolling states, the overflow attributes and variables, the corner, right to left, and
@@ -233,9 +237,15 @@ immediately on wheel, touch, keyboard or thumb scrolling upward).
 
 ## Browser support
 
+Chrome and Edge 133 and later use
+[`scroll-initial-target`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-initial-target)
+to start at the end. Without JavaScript, browsers that align overflowing content to the end,
+including WebKit 26.6, also start there. With JavaScript, Firefox and Safari scroll to the end
+on upgrade.
+
 `scrollbar-width: none` and `::-webkit-scrollbar`, ResizeObserver, MutationObserver and pointer
-capture: every supported browser. Invoker commands (`command="--scroll-to-bottom"`) fall back to a
-click listener where `HTMLButtonElement.prototype.command` is unavailable.
+capture work in every supported browser. Invoker commands (`command="--scroll-to-bottom"`) fall
+back to a click listener where `HTMLButtonElement.prototype.command` is unavailable.
 
 ## Related
 

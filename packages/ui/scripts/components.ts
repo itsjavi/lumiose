@@ -54,8 +54,8 @@ export const components: Record<string, Entry> = {
   },
   avatar: {
     summary: "An image with a fallback.",
-    withoutJavaScript: "Image alone if supplied",
-    evidence: "shows the image alone",
+    withoutJavaScript: "Image, or fallback without a source",
+    evidence: "shows the fallback",
     withoutIsland: "Yes",
     bindings: [],
     section: "API",
@@ -179,7 +179,7 @@ export const components: Record<string, Entry> = {
   },
   dialog: {
     summary: "A modal or alert dialog.",
-    withoutJavaScript: "Open and close with invoker support",
+    withoutJavaScript: "Invokers work. Initial open waits for hydration",
     evidence: "the close buttons, Escape",
     withoutIsland: "Yes",
     bindings: ["open"],
@@ -233,7 +233,7 @@ export const components: Record<string, Entry> = {
   },
   "file-upload": {
     summary: "A file picker and dropzone.",
-    withoutJavaScript: "Native file picker and multipart upload",
+    withoutJavaScript: "Native picker, filename and multipart upload",
     evidence: "browser validation work as usual",
     withoutIsland: "Yes",
     bindings: ["files"],
@@ -423,7 +423,7 @@ export const components: Record<string, Entry> = {
   },
   "scroll-area": {
     summary: "A scrollable region.",
-    withoutJavaScript: "Native scrolling and scrollbars",
+    withoutJavaScript: "Native scrolling. Start at the end where supported",
     evidence: "scrolls with its native scrollbars",
     withoutIsland: "Yes",
     bindings: [],

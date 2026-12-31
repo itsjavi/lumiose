@@ -51,6 +51,11 @@ only that window is available to keyboard and screen-reader users. Provide a lin
 paginated view when every item must be reachable. Virtual pickers keep focus on the input
 while the script moves the highlight.
 
+The [file picker](file-upload.md) keeps a labelled native control and a filename row.
+An [avatar](avatar.md) without a source shows its fallback, with one accessible name.
+[Scroll Area](scroll-area.md) keeps reading order when it opens on the last line.
+An initially open [dialog](dialog.md) waits for hydration so it opens as a modal.
+
 ## Known gaps
 
 Open on 2026-12-31, found by reviews that the automated checks missed:

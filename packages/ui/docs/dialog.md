@@ -228,7 +228,8 @@ The browser's modal dialog provides the
 The trigger, the close buttons, Escape and the click outside are HTML features: a dialog in a
 server-rendered page works before any script loads, and with none. `open`, `onOpenChange`,
 `bind:open` and a live `aria-expanded` need the component to run in the browser, in an island.
-If `open` starts as `true`, the dialog stays closed until the island loads and opens it as a modal.
+If `open` starts as `true`, the dialog stays closed until the island opens it as a modal.
+The HTML `open` attribute alone would leave the rest of the page interactive.
 
 Where the native element falls short of Base UI's dialog, a small script closes the gap: a page
 that renders a `Dialog` loads it once, as a 1.66 kB (brotli) module without the Lumiose runtime, and

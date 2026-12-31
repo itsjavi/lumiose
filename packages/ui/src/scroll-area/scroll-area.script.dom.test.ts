@@ -33,6 +33,7 @@ function metrics(el: HTMLElement, state: { scrollHeight: number; clientHeight: n
 }
 
 async function setup(options: {
+  initialTop?: number;
   stickToBottom?: boolean;
   stickThreshold?: number;
   scrollHeight?: number;
@@ -52,6 +53,7 @@ async function setup(options: {
   const viewport = document.createElement("div");
   viewport.setAttribute("data-viewport", "");
   metrics(viewport, state);
+  viewport.scrollTop = options.initialTop ?? 0;
 
   const calls: (ScrollToOptions | undefined)[] = [];
   viewport.scrollTo = ((arg?: ScrollToOptions | number, y?: number) => {
@@ -100,6 +102,30 @@ function touch(y: number): Touch {
 }
 
 describe("ScrollArea stick-to-bottom", () => {
+  it.each([0, 83, 295])(
+    "preserves a history position of %i through the first append",
+    async (initialTop) => {
+      vi.spyOn(performance, "getEntriesByType").mockReturnValue([
+        { type: "back_forward" } as PerformanceNavigationTiming,
+      ]);
+      const { viewport, calls, append } = await setup({ stickToBottom: true, initialTop });
+      append("More");
+      await Promise.resolve();
+      expect(viewport.scrollTop).toBe(initialTop);
+      expect(calls).toEqual([]);
+    },
+  );
+
+  it("respects a scroll before upgrade and follows an existing end position", async () => {
+    for (const initialTop of [83, 300]) {
+      const { viewport, calls, append } = await setup({ stickToBottom: true, initialTop });
+      expect(calls).toEqual([]);
+      append("More");
+      await Promise.resolve();
+      expect(viewport.scrollTop).toBe(initialTop === 300 ? 340 : initialTop);
+    }
+  });
+
   it("pins to the bottom on mount and follows appended content", async () => {
     const { root, viewport, append, events } = await setup({
       stickToBottom: true,

@@ -55,27 +55,15 @@ const ACCEPTED = [
   {
     name: "lu-avatar",
     paths: ["/avatar"],
-    reason: "Avatar — a missing image gives way to the fallback.",
+    // Only the two deliberate network failures. A missing src must already show initials.
+    instances: ["missing", "slow"],
+    reason: "Avatar — only the script can replace a failed image request with initials.",
   },
   {
     name: "lu-dialog",
     paths: ["/dialog/initial"],
-    reason: "Dialog open on load — the island opens a modal on hydration.",
-  },
-  {
-    name: "lu-file-upload",
-    paths: ["/file-upload", "/file-upload/island"],
-    reason: "FileUpload — the native file chooser gives way to the dropzone or trigger.",
-  },
-  {
-    name: "lu-pagination",
-    paths: ["/localisation/es", "/localisation/zz"],
-    reason: "Pagination — the fixture enables Next to signal that the island is ready.",
-  },
-  {
-    name: "lu-scroll-area",
-    paths: ["/scroll-area/island"],
-    reason: "ScrollArea — stickToBottom scrolls to the latest message on mount.",
+    reason:
+      "Dialog intentionally stays closed until hydration. HTML open alone would be non-modal.",
   },
 ];
 
@@ -599,7 +587,13 @@ for (const path of PAGES) {
           const root = server.byKey.get(id);
           const name = root?.name ?? id;
           const where = `${path} [${scheme}] ${name} ${root?.label ?? ""}#${id}`;
-          const known = ACCEPTED.find((entry) => entry.name === name && entry.paths.includes(path));
+          const known = ACCEPTED.find(
+            (entry) =>
+              entry.name === name &&
+              entry.paths.includes(path) &&
+              (!entry.instances ||
+                entry.instances.some((testId) => root?.label.includes(`[data-testid=${testId}]`))),
+          );
           const detail = `${where}: ${differences.join("; ")}`;
           if (known) accepted.push(`${detail} (TASK-695, ${known.reason})`);
           else failures.push(detail);

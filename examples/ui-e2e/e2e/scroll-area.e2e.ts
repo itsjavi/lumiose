@@ -40,6 +40,24 @@ async function ready(page: Page) {
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
+  test("stickToBottom starts on the last line without reversing the log", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(
+      browserName === "firefox",
+      "Firefox lacks scroll-initial-target and no-script evaluation",
+    );
+    await page.goto("/scroll-area/island");
+    const log = region(page, "Live log");
+    await expect(log.locator("li").first()).toHaveText("Log line 1");
+    await expect(log.locator("li").last()).toBeInViewport();
+    await expect(log.locator("li").first()).not.toBeInViewport();
+    await log.focus();
+    await page.keyboard.press("Home");
+    await expect(log.locator("li").first()).toBeInViewport();
+  });
+
   test("the viewport scrolls natively, with its native scrollbar, from the keyboard too", async ({
     page,
   }) => {
@@ -210,6 +228,30 @@ test.describe("in an island", () => {
     }).toPass();
     await expect(scrollbar(page, "Messages")).not.toHaveAttribute("hidden");
     expect(warnings).toEqual([]);
+  });
+
+  test("a scroll before upgrade stays paused when the log grows", async ({ page }) => {
+    let release!: () => void;
+    const scripts = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/*", async (route) => {
+      if (route.request().resourceType() === "script") await scripts;
+      await route.continue();
+    });
+    await page.goto("/scroll-area/island", { waitUntil: "commit" });
+    const log = region(page, "Live log");
+    try {
+      await expect(log.locator("li").last()).toBeAttached();
+      await log.evaluate((el) => {
+        el.scrollTop = 90;
+      });
+    } finally {
+      release();
+    }
+    await page.waitForLoadState("load");
+    await expect(area(page, "Live log")).toHaveAttribute("data-has-overflow-y", "");
+    await page.getByTestId("append-log").click();
+    await expect(log.getByText("Log line 25")).toBeAttached();
+    expect(await scrollTop(log)).toBe(90);
   });
 
   test("stickToBottom follows appended content, pauses on scroll up, and resumes via JumpToBottom", async ({

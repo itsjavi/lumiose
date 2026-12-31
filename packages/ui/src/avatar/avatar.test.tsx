@@ -25,6 +25,28 @@ describe("Avatar on the server", () => {
     expect(html).toMatch(/<span data-fallback>AL<\/span><\/lu-avatar>$/);
   });
 
+  it.each([undefined, "", "  "])(
+    "shows the fallback for src=%j without losing the image box",
+    async (src) => {
+      const html = await renderToString(() => (
+        <Avatar.Root>
+          <Avatar.Image src={src} alt="Ada" width={40} height={40} />
+          <Avatar.Fallback>AL</Avatar.Fallback>
+        </Avatar.Root>
+      ));
+      const image = attrs(html, "img");
+      expect(image).toMatchObject({ "data-error": "", width: "40", height: "40" });
+      expect(image).not.toHaveProperty("data-loading");
+      expect(html).toContain("<span data-fallback>AL</span>");
+    },
+  );
+
+  it("keeps a srcset-only image loading", async () => {
+    const html = await renderToString(() => <Avatar.Image srcset="/ada.jpg 1x" alt="Ada" />);
+    expect(attrs(html, "img")).toHaveProperty("data-loading");
+    expect(attrs(html, "img")).not.toHaveProperty("data-error");
+  });
+
   it("delays the fallback through a CSS variable, in front of the caller's style", async () => {
     const html = await renderToString(() => (
       <Avatar.Root>

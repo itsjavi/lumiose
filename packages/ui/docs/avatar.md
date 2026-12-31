@@ -1,6 +1,6 @@
 # Avatar
 
-> A person's picture with a fallback, such as their initials, after Base UI's Avatar: the image loads in the server HTML and shows once it has loaded, the fallback shows until then, after an optional delay, and when the image fails. Both sit in one cell, so neither moves the other. A 0.50 kB script follows the image's loading status; without JavaScript an avatar with an image shows the image alone.
+> A person's picture with a fallback, such as their initials, after Base UI's Avatar: the image loads in the server HTML and shows once it has loaded, the fallback shows until then, after an optional delay, and when the image fails. Both sit in one cell, so neither moves the other. A 0.51 kB script follows the image's loading status; without JavaScript an avatar with a source shows the image alone.
 
 ```ts
 import { Avatar } from "@lumiose/ui"; // or "@lumiose/ui/avatar"
@@ -32,7 +32,7 @@ place.
 
 | Prop                    | Type                                                 | Default |                                                                                                                                           |
 | ----------------------- | ---------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `onLoadingStatusChange` | `(status: "loading" \| "loaded" \| "error") => void` |         | Called when the loading status changes; `"error"` also when there is no `src`. An island hears the status the image had when it hydrated. |
+| `onLoadingStatusChange` | `(status: "loading" \| "loaded" \| "error") => void` |         | Called when the loading status changes; `"error"` also when there is no `src` or `srcset`. An island hears the status the image had when it hydrated. |
 
 Every native `<img>` prop passes through: `src`, `srcset`, `sizes`, `alt`, `width`, `height`,
 `loading`, `decoding`, `fetchpriority`. A new `src` or `srcset` starts over at `"loading"`.
@@ -52,7 +52,7 @@ property ([How it works](how-it-works.md#lu-avatar)).
 
 **Differences from Base UI's Avatar.** The image is always in the page, as with Base UI's
 `keepMounted`: it starts loading with the server HTML, supports `loading="lazy"`, and shows without
-JavaScript. A missing `src` is `"error"`, not `"idle"`. No `render`.
+JavaScript. Without either `src` or `srcset`, the status is `"error"`. No `render`.
 
 ## Example
 
@@ -175,13 +175,13 @@ An avatar takes no focus and has no keys. Name it once:
 
 ## Without JavaScript, and the client script
 
-The image and the fallback are in the server HTML. Without JavaScript nothing tells a failed image
-from a loaded one, so an avatar with an image shows the image alone (the browser's broken-image box
-when it fails) and hides its fallback, from sight and from assistive technology, which would name
-the avatar twice; an avatar without an image shows its fallback.
+The server shows the fallback when you omit `Image` or supply neither `src` nor `srcset`.
+An image without a source keeps its dimensions and starts with `data-error`.
+With a source, only the image is visible and named. If the request fails, the browser shows its
+broken-image indication. Switching to initials after a failed request needs the script.
 `onLoadingStatusChange` needs the component to run in an island.
 
-A page that renders an `Avatar` loads a 0.50 kB (brotli) script, without the Lumiose runtime; an
+A page that renders an `Avatar` loads a 0.51 kB (brotli) script, without the Lumiose runtime; an
 island loads the same module. The script reads the image's state when it connects (a cached image shows
 at once), then follows its `load` and `error` events and changes to its `src` and `srcset`. An
 image that is complete without a size (an SVG without intrinsic dimensions, or a broken image) is

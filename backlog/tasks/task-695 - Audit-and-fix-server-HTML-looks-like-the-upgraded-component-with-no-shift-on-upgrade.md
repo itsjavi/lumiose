@@ -3,13 +3,13 @@ id: TASK-695
 title: >-
   Audit and fix: server HTML looks like the upgraded component, with no shift on
   upgrade
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-31T13:30:40Z'
-updated_date: '2026-12-31T19:37:07Z'
+updated_date: '2026-12-31T19:45:13Z'
 field_updated_at:
-  status: '2026-12-31T13:35:28.313Z'
-  content: '2026-12-31T19:37:07.478Z'
+  status: '2026-12-31T19:45:13.834Z'
+  content: '2026-12-31T19:45:13.834Z'
 labels:
   - ui
   - a11y
@@ -32,6 +32,10 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T16:46:17Z'
     checked: {ac: [2, 3, 4]}
+  - at: '2026-12-31T19:45:13Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1]}
 ---
 
 ## Description
@@ -42,7 +46,7 @@ decision-107 (user, 2026-12-31): with JavaScript disabled, a component should lo
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 An e2e check covers every component fixture page in light and dark: the render with JavaScript disabled matches the initial render after upgrade within a stated tolerance, and the upgrade records no layout shift
+- [x] #1 An e2e check covers every component fixture page in light and dark: the render with JavaScript disabled matches the initial render after upgrade within a stated tolerance, and the upgrade records no layout shift
 - [x] #2 Every mismatch is fixed, or listed on this task with a proposed fix and a question where the fix changes behaviour or public API
 - [x] #3 AngleSlider renders its dial at its value on the server and stays usable without JavaScript
 - [x] #4 packages/ui/DESIGN.md states the rule, and each component page's Without JavaScript section matches
@@ -146,7 +150,24 @@ Production screenshots match byte for byte in each pair.
 - Command [without JS](../assets/task-695-virtual-command-no-js.png) · [upgraded](../assets/task-695-virtual-command-js.png)
 
 Virtual components on main: VirtualList, VirtualGrid, VirtualTable and the virtual pickers server-render an initial window and reserve the estimated range by default (900 px initial viewport, 400 px for pickers, 1,024 px estimated grid width, at most 256 items before whole-row rounding; the existing initial/size/measure/column/gap props still override; no new public API). /virtual-pickers keeps 370 px and /virtualizer/components/cells 9,640 px through the upgrade with 0 layout shift; all six virtual routes pass parity with no accepted differences. Integrated without d86a2f4e (its offscreen virtual Combobox label overlapped TASK-685 on main). Checked after rebase: 1,325 UI tests, virtual-pickers, parity and Combobox e2e (157 passed).
+
+### Q1.4 — Avatar fallback experiment (disposable, no object shipped)
+
+Recommendation — keep the native `<img>` and the separate `Avatar.Fallback`. The server can show initials immediately when both `src` and `srcset` are absent. Keep the script for failures after the response. A no-script network failure still shows the browser's image error. Reconsider `<object>` only as a separate, explicitly approved trade-off.
+
+- In Playwright Chromium 153 and WebKit 26.6, with and without JavaScript, a selected `<picture><source>` returning 404 never fetched the good `<img src>` alternative. The browser selects a candidate before fetching it. A failed request does not trigger a second choice. See [HTML image selection](https://html.spec.whatwg.org/multipage/embedded-content.html#the-picture-element).
+- A 40 × 40 `<object data type="image/png">` hid its initials for a valid PNG and showed them for a 404 in both engines. Chromium’s accessibility tree exposed `<img alt>` as a named image, but an object with `aria-label` as a named PluginObject. Adding `role="img"` gave it the image role. The fallback text was also in the tree on failure. A design would need a single name on the wrapper and decorative initials hidden from assistive technology. No manual screen-reader test.
+- Both engines lacked `srcset`, `sizes`, `loading`, `decoding` and `decode()` on objects. Objects can embed documents, and [object-src](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/object) applies independently of img-src. With object-src 'none' and img-src 'self', Chromium showed the initials and WebKit left no visible fallback text. Keep restrictive CSP intact.
+- A cacheable PNG shared by the image and objects made one server request and none on a second same-origin page. Failed object requests could repeat. Cache reuse in this test does not guarantee request coalescing for other headers or origins.
+- In a disposable Lumiose island with scripts held until the fallback appeared, both engines reused the server object node with no hydration warning. Its earlier failure was missed by the island, and it lacks the image's `complete` and `naturalWidth` checks. Changing `data` to a working PNG data URL left Chromium showing initials. WebKit loaded it but did not report the next failure to the island, despite showing the fallback again. The native image recovered and reported the next failure in both. The existing sibling-based API and status script cannot simply swap tags.
+- Firefox could not start a local test profile. The recommendation rests on the two tested engines and the [HTML object fallback rules](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#the-object-element).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Every component on main looks like its upgraded initial state without JavaScript, and no page shifts on upgrade: examples/ui-e2e/e2e/no-js-parity.e2e.ts renders all 114 fixture routes with JavaScript off and after upgrade, in light and dark, dev and build (228 cases), comparing geometry (1 px), pixels (40 RGB levels within 1 px, at most 0.1% or 4 pixels) and layout shift (0.001). Fixed: AngleSlider (dial drawn on the server, the number input as its readout), ColorField, DateField, Steps, Marquee, Editable, NumberField, disabled checkbox/radio, Combobox (TASK-685), OTP Field (slot row, native editor on focus), FileUpload (one picker and filename row), Avatar (initials without a source), ScrollArea (starts at the end via CSS, respects restored scroll), the virtual components (initial window and estimated size by default), and the localisation fixture's readiness signal. Two accepted differences remain, each documented: an initially open Dialog waits for hydration so it opens modal (the user's choice), and an Avatar image that fails over the network can only be replaced by the script (the <object> alternative was evaluated and not adopted: notes). DESIGN.md states the rule. Not checked: Firefox, real Safari, screen readers.
+<!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Questions & answers
 

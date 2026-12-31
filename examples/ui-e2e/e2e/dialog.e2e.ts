@@ -33,6 +33,14 @@ const rootWidth = (page: Page) =>
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
+  test("an initially open modal stays closed without hydration", async ({ page }) => {
+    await page.goto("/dialog/initial");
+    const dialog = page.locator("dialog");
+    await expect(dialog).toHaveCount(1);
+    await expect(dialog).not.toHaveAttribute("open");
+    await expect(dialog).toBeHidden();
+  });
+
   test("the alert dialog opens from the server HTML and closes with Escape", async ({ page }) => {
     await page.goto("/dialog");
     const trigger = page.getByRole("button", { name: "Delete project…" });

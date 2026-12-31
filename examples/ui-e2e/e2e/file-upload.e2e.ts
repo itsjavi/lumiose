@@ -23,19 +23,47 @@ async function ready(page: Page) {
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("the native file input stays visible and buttons stay hidden", async ({ page }) => {
+  test("the labelled native input takes clicks over the trigger and on its own", async ({
+    page,
+  }) => {
     await page.goto("/file-upload");
     const input = page.getByLabel("Documents");
     await expect(input).toBeVisible();
     await expect(input).toHaveAttribute("type", "file");
     await expect(input).toHaveAttribute("accept", ".pdf,image/png");
     await expect(input).toHaveAttribute("multiple", "");
-    await expect(page.getByRole("button", { name: "Choose files" })).toBeHidden();
+    await expect(page.locator("[data-trigger]")).toHaveAttribute("inert", "");
     await expect(page.getByRole("button", { name: "Clear all" })).toBeHidden();
+    for (const picker of [input, page.getByLabel("Avatar")]) {
+      const [chooser] = await Promise.all([
+        page.waitForEvent("filechooser"),
+        picker.click({ position: { x: 25, y: 15 } }),
+      ]);
+      await chooser.setFiles({ name: "photo.png", mimeType: "image/png", buffer: Buffer.alloc(1) });
+      await expect(picker).toHaveValue(/photo\.png$/);
+    }
   });
 });
 
 test.describe("FileUpload", () => {
+  test("both picker rows keep their names through a selection and reset", async ({ page }) => {
+    await ready(page);
+    for (const root of await page.locator("lu-file-upload").all()) {
+      const name = root.locator("[data-filename]");
+      await expect(name).toHaveText("No file chosen");
+      await expect(name).toBeVisible();
+      const picker = root.locator('input[type="file"]:visible, [data-trigger]:visible');
+      const [chooser] = await Promise.all([
+        page.waitForEvent("filechooser"),
+        picker.click({ position: { x: 25, y: 15 } }),
+      ]);
+      await chooser.setFiles({ name: "photo.png", mimeType: "image/png", buffer: Buffer.alloc(1) });
+      await expect(name).toHaveText("photo.png", { useInnerText: true });
+      await root.evaluate((el) => el.closest("form")!.reset());
+      await expect(name).toHaveText("No file chosen");
+    }
+  });
+
   test("validates accept/maxFileSize/maxFiles, syncs DataTransfer on remove and clear, and restores focus", async ({
     page,
   }) => {
@@ -56,6 +84,7 @@ test.describe("FileUpload", () => {
       [...(el.files ?? [])].map((f) => f.name),
     );
     expect(syncedNames).toEqual(["ok.png", "spec.pdf"]);
+    await expect(root.locator("[data-selected]")).toHaveText("ok.png, spec.pdf");
 
     // Removing the first file updates input.files via DataTransfer.
     await root.getByRole("button", { name: "Remove ok.png" }).click();
@@ -64,6 +93,7 @@ test.describe("FileUpload", () => {
       [...(el.files ?? [])].map((f) => f.name),
     );
     expect(afterRemove).toEqual(["spec.pdf"]);
+    await expect(root.locator("[data-selected]")).toHaveText("spec.pdf");
 
     // Clearing removes the remaining file and restores focus to the trigger.
     await root.getByRole("button", { name: "Clear all" }).click();
@@ -72,6 +102,7 @@ test.describe("FileUpload", () => {
     await expect(root.getByRole("button", { name: "Choose files" })).toBeFocused();
     const afterClear = await input.evaluate((el: HTMLInputElement) => el.files?.length ?? 0);
     expect(afterClear).toBe(0);
+    await expect(root.locator("[data-placeholder]")).toBeVisible();
   });
 
   test("toggles data-dragging on dragenter/dragleave and accepts dropped files", async ({
@@ -93,6 +124,7 @@ test.describe("FileUpload", () => {
     await zone.dispatchEvent("drop", { dataTransfer: dt });
     await expect(zone).not.toHaveAttribute("data-dragging");
     await expect(root.locator("[data-item-name]")).toHaveText(["dropped.pdf"]);
+    await expect(root.locator("[data-selected]")).toHaveText("dropped.pdf");
   });
 
   test("Field shows required error and buttonless dropzone is keyboard focusable", async ({
@@ -124,6 +156,7 @@ test.describe("in an island", () => {
       { name: "big.txt", mimeType: "text/plain", buffer: Buffer.alloc(2000) },
     ]);
 
+    await expect(root.locator("[data-selected]")).toHaveText("photo.png");
     await expect(state).toContainText("files: photo.png");
     await expect(state).toContainText("accepted: photo.png");
     await expect(state).toContainText("rejected: big.txt:file-invalid-type+file-too-large");

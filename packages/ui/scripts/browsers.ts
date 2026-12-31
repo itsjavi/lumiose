@@ -116,6 +116,15 @@ ${anchors} (elsewhere the script places the popups).`,
   ${fixedAnchorBug} places a popup whose trigger is in a fixed box (a dialog, another popover) a page
   scroll away on a scrolled page: there the script places it too.
 - Safari and Firefox do not follow a trigger moved by a CSS \`transform\`.`,
+  "scroll-area": `Chrome and Edge 133 and later use
+[\`scroll-initial-target\`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-initial-target)
+to start at the end. Without JavaScript, browsers that align overflowing content to the end,
+including WebKit 26.6, also start there. With JavaScript, Firefox and Safari scroll to the end
+on upgrade.
+
+\`scrollbar-width: none\` and \`::-webkit-scrollbar\`, ResizeObserver, MutationObserver and pointer
+capture work in every supported browser. Invoker commands (\`command="--scroll-to-bottom"\`) fall
+back to a click listener where \`HTMLButtonElement.prototype.command\` is unavailable.`,
   select: `- **Customizable select** (\`appearance: base-select\`, \`::picker(select)\`, \`<selectedcontent>\`, a
   \`<button>\` and rich content inside \`<select>\`): ${customSelect} (the end-to-end
   tests run it in Chromium and WebKit 26.6). Firefox has none yet: it shows its classic select,

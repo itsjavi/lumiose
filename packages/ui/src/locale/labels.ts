@@ -9,6 +9,23 @@ function lookup<T>(table: Readonly<Record<string, T>>, lang?: string): T {
   return Object.hasOwn(table, primary) ? table[primary]! : table["en"]!;
 }
 
+const NO_FILE_BY_LANG: Readonly<Record<string, string>> = {
+  en: "No file chosen",
+  es: "Ningún archivo seleccionado",
+  fr: "Aucun fichier sélectionné",
+  de: "Keine Datei ausgewählt",
+  it: "Nessun file selezionato",
+  pt: "Nenhum arquivo selecionado",
+  ja: "ファイルが選択されていません",
+  ko: "선택된 파일 없음",
+  zh: "未选择文件",
+  ar: "لم يتم اختيار ملف",
+};
+
+export function noFileLabel(lang?: string): string {
+  return lookup(NO_FILE_BY_LANG, lang);
+}
+
 /** Default English accessible label announced by `Spinner` when `label` is omitted. */
 export const DEFAULT_LOADING_LABEL = "Loading";
 

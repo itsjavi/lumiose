@@ -232,6 +232,7 @@ set `lang` on `Root`, or on `Toast.Viewport` for the notifications region.
 | ---------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
 | "Notifications (F6)"                                 | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`            |
 | "Remove"                                             | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips`           |
+| "No file chosen"                                     | [File Upload](file-upload.md) when empty                  | `lang` on `FileUpload.Root`                 |
 | "Remove"                                             | [File Upload](file-upload.md) before each file name       | `removeLabel` on `FileUpload.Root`          |
 | "Jump to bottom"                                     | [Scroll Area](scroll-area.md)`.JumpToBottom`              | `aria-label` or children                    |
 | "Toggle panel"                                       | [Splitter](splitter.md)`.CollapseTrigger`                 | `aria-label`, `aria-labelledby` or children |

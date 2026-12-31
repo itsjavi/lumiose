@@ -738,7 +738,7 @@
       "name": "Avatar",
       "aliases": ["avatar"],
       "topic": "ui/avatar",
-      "summary": "A person's picture with a fallback, such as their initials, after Base UI's Avatar: the image loads in the server HTML and shows once it has loaded, the fallback shows until then, after an optional delay, and when the image fails. Both sit in one cell, so neither moves the other. A 0.50 kB script follows the image's loading status; without JavaScript an avatar with an image shows the image alone.",
+      "summary": "A person's picture with a fallback, such as their initials, after Base UI's Avatar: the image loads in the server HTML and shows once it has loaded, the fallback shows until then, after an optional delay, and when the image fails. Both sit in one cell, so neither moves the other. A 0.51 kB script follows the image's loading status; without JavaScript an avatar with a source shows the image alone.",
       "imports": [
         "import { Avatar } from \"@lumiose/ui\"; // or \"@lumiose/ui/avatar\"",
         "import \"@lumiose/ui/avatar.css\"; // stacks the image over the fallback; hides each in turn",
@@ -799,7 +799,7 @@
       "indexSummary": "An image with a fallback.",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Image alone if supplied",
+        "withoutJavaScript": "Image, or fallback without a source",
         "withoutIsland": "Yes",
         "bindings": []
       }
@@ -2774,7 +2774,7 @@
       "indexSummary": "A modal or alert dialog.",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Open and close with invoker support",
+        "withoutJavaScript": "Invokers work. Initial open waits for hydration",
         "withoutIsland": "Yes",
         "bindings": ["open"]
       }
@@ -3374,12 +3374,12 @@
         },
         {
           "name": "FileUpload.Trigger",
-          "renders": "`<button type=\"button\" data-trigger>`: opens the native file picker; hidden without JavaScript",
+          "renders": "`<button type=\"button\" data-trigger>`: opens the native file picker; the input handles clicks without JavaScript",
           "elementProps": "HTMLButtonElement"
         },
         {
           "name": "FileUpload.Input",
-          "renders": "`<input type=\"file\">`: native control, hidden once upgraded alongside a `Dropzone` or `Trigger`",
+          "renders": "`<input type=\"file\">`: native control, hidden once upgraded alongside a `Trigger`",
           "elementProps": "HTMLInputElement"
         },
         {
@@ -3562,13 +3562,12 @@
         "[data-dragging]",
         "[data-invalid]",
         "[data-disabled]",
-        "[data-empty]",
-        ":defined"
+        "[data-empty]"
       ],
       "indexSummary": "A file picker and dropzone.",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Native file picker and multipart upload",
+        "withoutJavaScript": "Native picker, filename and multipart upload",
         "withoutIsland": "Yes",
         "bindings": ["files"]
       }
@@ -6264,7 +6263,7 @@
       "name": "ScrollArea",
       "aliases": ["Scroll Area", "scroll-area"],
       "topic": "ui/scroll-area",
-      "summary": "A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. A 3.05 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.",
+      "summary": "A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. A 3.11 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.",
       "imports": [
         "import { ScrollArea } from \"@lumiose/ui\"; // or \"@lumiose/ui/scroll-area\"",
         "import \"@lumiose/ui/scroll-area.css\"; // or \"@lumiose/ui/styles.css\" for every component",
@@ -6379,7 +6378,7 @@
       "indexSummary": "A scrollable region.",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Native scrolling and scrollbars",
+        "withoutJavaScript": "Native scrolling. Start at the end where supported",
         "withoutIsland": "Yes",
         "bindings": []
       }

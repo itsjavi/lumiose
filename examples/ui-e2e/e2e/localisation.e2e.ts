@@ -44,7 +44,10 @@ for (const javaScriptEnabled of [false, true]) {
         await page.goto(`/localisation/${labels.lang}`);
         await expect(page.locator("html")).toHaveAttribute("lang", labels.lang);
         const next = page.locator('[data-action="next"]');
-        if (javaScriptEnabled) await expect(next).toBeEnabled();
+        const island = page.locator("section").filter({ has: next }).last();
+        if (javaScriptEnabled) await expect(island).toHaveAttribute("data-ready", "");
+        else await expect(island).not.toHaveAttribute("data-ready");
+        await expect(next).toBeEnabled();
         await expect(page.getByTestId("default")).toHaveText(labels.loading);
         await expect(page.getByTestId("override")).toHaveText("Chargement");
         await expect(page.getByTestId("unknown")).toHaveText("Loading");

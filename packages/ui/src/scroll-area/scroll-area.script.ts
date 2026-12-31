@@ -141,8 +141,17 @@ export class ScrollAreaElement extends HTMLElement {
       const viewport = this.viewport;
       if (viewport) {
         if (this.stickToBottom) {
-          this.#stuck = true;
-          this.#followBottom();
+          // Respect an earlier scroll, including a history entry restored at the very top.
+          // Re-reading the position also keeps the first resize from undoing restoration.
+          const navigation = performance.getEntriesByType("navigation")[0] as
+            | PerformanceNavigationTiming
+            | undefined;
+          const distance = viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop;
+          this.#stuck = distance <= 1;
+          if (!this.#stuck && viewport.scrollTop === 0 && navigation?.type !== "back_forward") {
+            this.#stuck = true;
+            this.#followBottom();
+          }
         }
         this.#lastScrollTop = viewport.scrollTop;
         this.#lastScrollHeight = viewport.scrollHeight;

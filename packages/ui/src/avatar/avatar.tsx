@@ -4,7 +4,7 @@
 // server HTML, loading at once (or lazily), hidden while it loads and after it fails; Fallback
 // renders a `<span>` (initials, an icon), shown until the image has loaded, after an optional
 // delay. Without JavaScript the image covers the fallback once it loads.
-import { onMount, ref } from "lumiose";
+import { onMount, ref, untrack } from "lumiose";
 import { withStyle } from "../placement/placement.ts";
 import avatarScript from "./avatar.script.ts?client";
 import type {
@@ -54,6 +54,8 @@ function Root({ children, ...rest }: AvatarRootProps) {
  */
 function Image({ onLoadingStatusChange, ...rest }: AvatarImageProps) {
   const image = ref<HTMLImageElement>();
+  // The script owns subsequent transitions, including a new source in an island.
+  const hasSource = untrack(() => Boolean(rest.src?.trim() || rest.srcset?.trim()));
   let reported: AvatarLoadingStatus | undefined;
   const report = (status: AvatarLoadingStatus | undefined) => {
     if (status === undefined || status === reported) return;
@@ -66,7 +68,8 @@ function Image({ onLoadingStatusChange, ...rest }: AvatarImageProps) {
     <img
       {...rest}
       ref={image}
-      data-loading
+      data-loading={hasSource ? "" : undefined}
+      data-error={hasSource ? undefined : ""}
       on:loadingstatuschange={chained(
         rest["on:loadingstatuschange"],
         (event: CustomEvent<AvatarLoadingStatusChangeDetail>) => report(event.detail.status),

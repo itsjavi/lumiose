@@ -10,6 +10,7 @@ const read = (path: string) => readFileSync(join(root, path), "utf8");
 const DEFAULTS = [
   "Notifications (F6)",
   "Remove",
+  "No file chosen",
   "Increase",
   "Decrease",
   "Loading",

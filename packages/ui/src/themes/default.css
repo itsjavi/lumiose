@@ -3970,11 +3970,39 @@
     color: var(--lu-muted-foreground);
     font-size: 0.875rem;
   }
-  .lu-file-upload:not(:defined) :where(input[type="file"]) {
-    max-inline-size: 100%;
+  .lu-file-upload :where([data-dropzone]:has(> [data-trigger])) {
+    display: grid;
+    row-gap: inherit;
+  }
+  .lu-file-upload :where([data-dropzone]:has(> [data-trigger]) ~ [data-picker]) {
+    margin-inline: calc(1rem + 1px);
+    margin-block-end: calc(1.25rem + 1px);
+  }
+  .lu-file-upload :where([data-picker]) {
+    min-block-size: 2.25rem;
+  }
+  .lu-file-upload :where(input[type="file"]) {
+    font: inherit;
+  }
+  .lu-file-upload :where(input[type="file"])::file-selector-button {
+    min-block-size: 2.25rem;
+    border: 1px solid var(--lu-input);
+    border-radius: calc(var(--lu-radius) - 2px);
+    background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
-    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .lu-file-upload :where(input[type="file"]):not(:disabled):hover::file-selector-button {
+    background: var(--lu-muted);
+  }
+  .lu-file-upload :where(input[type="file"]):disabled {
+    opacity: 0.5;
+  }
+  .lu-file-upload :where(input[type="file"]):focus-visible {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: 2px;
   }
   .lu-file-upload :where([data-list]) {
     display: grid;

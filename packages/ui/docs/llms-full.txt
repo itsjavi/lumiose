@@ -244,6 +244,7 @@ set `lang` on `Root`, or on `Toast.Viewport` for the notifications region.
 | ---------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
 | "Notifications (F6)"                                 | [Toast](toast.md)`.Viewport`, the landmark's name         | `aria-label` on `Toast.Viewport`            |
 | "Remove"                                             | [Combobox](combobox.md)`.Chips`, before each chip's label | `removeLabel` on `Combobox.Chips`           |
+| "No file chosen"                                     | [File Upload](file-upload.md) when empty                  | `lang` on `FileUpload.Root`                 |
 | "Remove"                                             | [File Upload](file-upload.md) before each file name       | `removeLabel` on `FileUpload.Root`          |
 | "Jump to bottom"                                     | [Scroll Area](scroll-area.md)`.JumpToBottom`              | `aria-label` or children                    |
 | "Toggle panel"                                       | [Splitter](splitter.md)`.CollapseTrigger`                 | `aria-label`, `aria-labelledby` or children |
@@ -339,6 +340,11 @@ reserve the estimated scroll range and render the first window by default. Witho
 only that window is available to keyboard and screen-reader users. Provide a link to a full or
 paginated view when every item must be reachable. Virtual pickers keep focus on the input
 while the script moves the highlight.
+
+The [file picker](file-upload.md) keeps a labelled native control and a filename row.
+An [avatar](avatar.md) without a source shows its fallback, with one accessible name.
+[Scroll Area](scroll-area.md) keeps reading order when it opens on the last line.
+An initially open [dialog](dialog.md) waits for hydration so it opens as a modal.
 
 ## Known gaps
 
@@ -848,7 +854,7 @@ a long list and choose a different value without an island.
 | [Alert](alert.md#without-javascript)                                           | Yes         | The full banner and its role                            | Yes                               | —                                                                      |
 | [Angle Slider](angle-slider.md#without-javascript)                             | Yes         | The dial shows its value; type, step and submit degrees | Yes                               | `value`                                                                |
 | [Autocomplete](autocomplete.md#without-javascript-and-the-elements-script)     | Yes         | Submits typed text without suggestions                  | Yes, except virtual views         | `value`, `open`                                                        |
-| [Avatar](avatar.md#without-javascript-and-the-client-script)                   | Yes         | Image alone if supplied                                 | Yes                               | —                                                                      |
+| [Avatar](avatar.md#without-javascript-and-the-client-script)                   | Yes         | Image, or fallback without a source                     | Yes                               | —                                                                      |
 | [Breadcrumb](breadcrumb.md#without-javascript)                                 | Yes         | Links and current page                                  | Yes                               | —                                                                      |
 | [Button](button.md#without-javascript-and-the-client-script)                   | Yes         | Submit and reset. Focusable disabled buttons can act    | Yes                               | —                                                                      |
 | [Checkbox](checkbox.md#without-javascript-and-the-client-script)               | Yes         | Toggles and submits. Read-only needs JS                 | Yes                               | `checked`                                                              |
@@ -860,12 +866,12 @@ a long list and choose a different value without an island.
 | [Command](command.md#without-javascript)                                       | Yes         | Popup and links only                                    | Filtering and links               | `value`, `open`                                                        |
 | [Context Menu](context-menu.md#without-javascript-and-the-client-script)       | Yes         | Browser menu only                                       | Navigation and selection          | `open`, `CheckboxItem.checked`, `RadioGroup.value`, `SubmenuRoot.open` |
 | [Date Field](date-field.md#without-javascript)                                 | Yes         | Native picker and submission                            | Yes                               | `Input.value`                                                          |
-| [Dialog](dialog.md#without-javascript-and-the-client-script)                   | Yes         | Open and close with invoker support                     | Yes                               | `open`                                                                 |
+| [Dialog](dialog.md#without-javascript-and-the-client-script)                   | Yes         | Invokers work. Initial open waits for hydration         | Yes                               | `open`                                                                 |
 | [Drawer](drawer.md#without-javascript-and-the-client-script)                   | Yes         | Dialog controls with invokers. No swipe                 | Yes                               | `open`                                                                 |
 | [Editable](editable.md#without-javascript)                                     | Yes         | Edit and submit directly                                | Yes                               | `value`, `editing`                                                     |
 | [Field](field.md#without-javascript-and-the-fields-script)                     | Yes         | Native validation and server errors                     | Built-in checks and inline errors | `Control.value`                                                        |
 | [Fieldset](fieldset.md#without-javascript)                                     | Yes         | Legend and disabled state                               | Yes                               | —                                                                      |
-| [File Upload](file-upload.md#without-javascript-and-the-elements-script)       | Yes         | Native file picker and multipart upload                 | Yes                               | `files`                                                                |
+| [File Upload](file-upload.md#without-javascript-and-the-elements-script)       | Yes         | Native picker, filename and multipart upload            | Yes                               | `files`                                                                |
 | [Form](form.md#without-javascript)                                             | Yes         | Post, show errors and refill                            | Yes                               | —                                                                      |
 | [Inline Autocomplete](inline-autocomplete.md#without-javascript)               | Yes         | Text submits without suggestions                        | Yes                               | `open`, `Input.value`, `Textarea.value`                                |
 | [Input](input.md#without-javascript)                                           | Yes         | Type, validate and submit                               | Yes                               | `value`                                                                |
@@ -883,7 +889,7 @@ a long list and choose a different value without an island.
 | [Preview Card](preview-card.md#without-javascript-and-the-client-script)       | Yes         | Link works. No preview                                  | Yes                               | `open`                                                                 |
 | [Progress](progress.md#without-javascript)                                     | Yes         | Initial bar or circle                                   | Yes                               | —                                                                      |
 | [Radio Group](radio-group.md#without-javascript-and-the-client-script)         | Yes         | Native choice and submission. Read-only needs JS        | Yes                               | `value`                                                                |
-| [Scroll Area](scroll-area.md#without-javascript-and-the-elements-script)       | Yes         | Native scrolling and scrollbars                         | Yes                               | —                                                                      |
+| [Scroll Area](scroll-area.md#without-javascript-and-the-elements-script)       | Yes         | Native scrolling. Start at the end where supported      | Yes                               | —                                                                      |
 | [Select](select.md#without-javascript-and-the-client-script)                   | Yes         | Pick, validate, reset and submit                        | Yes                               | `value`                                                                |
 | [Separator](separator.md#without-javascript-and-the-client-script)             | Yes         | Full divider                                            | Yes                               | —                                                                      |
 | [Slider](slider.md#without-javascript-and-the-elements-script)                 | Yes         | Ranges submit. Thumbs can cross and labels stay fixed   | Yes                               | `value`                                                                |
@@ -3066,7 +3072,7 @@ As [Combobox](combobox.md#browser-support): popover, and CSS anchor positioning 
 
 # Avatar
 
-> A person's picture with a fallback, such as their initials, after Base UI's Avatar: the image loads in the server HTML and shows once it has loaded, the fallback shows until then, after an optional delay, and when the image fails. Both sit in one cell, so neither moves the other. A 0.50 kB script follows the image's loading status; without JavaScript an avatar with an image shows the image alone.
+> A person's picture with a fallback, such as their initials, after Base UI's Avatar: the image loads in the server HTML and shows once it has loaded, the fallback shows until then, after an optional delay, and when the image fails. Both sit in one cell, so neither moves the other. A 0.51 kB script follows the image's loading status; without JavaScript an avatar with a source shows the image alone.
 
 ```ts
 import { Avatar } from "@lumiose/ui"; // or "@lumiose/ui/avatar"
@@ -3098,7 +3104,7 @@ place.
 
 | Prop                    | Type                                                 | Default |                                                                                                                                           |
 | ----------------------- | ---------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `onLoadingStatusChange` | `(status: "loading" \| "loaded" \| "error") => void` |         | Called when the loading status changes; `"error"` also when there is no `src`. An island hears the status the image had when it hydrated. |
+| `onLoadingStatusChange` | `(status: "loading" \| "loaded" \| "error") => void` |         | Called when the loading status changes; `"error"` also when there is no `src` or `srcset`. An island hears the status the image had when it hydrated. |
 
 Every native `<img>` prop passes through: `src`, `srcset`, `sizes`, `alt`, `width`, `height`,
 `loading`, `decoding`, `fetchpriority`. A new `src` or `srcset` starts over at `"loading"`.
@@ -3118,7 +3124,7 @@ property ([How it works](how-it-works.md#lu-avatar)).
 
 **Differences from Base UI's Avatar.** The image is always in the page, as with Base UI's
 `keepMounted`: it starts loading with the server HTML, supports `loading="lazy"`, and shows without
-JavaScript. A missing `src` is `"error"`, not `"idle"`. No `render`.
+JavaScript. Without either `src` or `srcset`, the status is `"error"`. No `render`.
 
 ## Example
 
@@ -3241,13 +3247,13 @@ An avatar takes no focus and has no keys. Name it once:
 
 ## Without JavaScript, and the client script
 
-The image and the fallback are in the server HTML. Without JavaScript nothing tells a failed image
-from a loaded one, so an avatar with an image shows the image alone (the browser's broken-image box
-when it fails) and hides its fallback, from sight and from assistive technology, which would name
-the avatar twice; an avatar without an image shows its fallback.
+The server shows the fallback when you omit `Image` or supply neither `src` nor `srcset`.
+An image without a source keeps its dimensions and starts with `data-error`.
+With a source, only the image is visible and named. If the request fails, the browser shows its
+broken-image indication. Switching to initials after a failed request needs the script.
 `onLoadingStatusChange` needs the component to run in an island.
 
-A page that renders an `Avatar` loads a 0.50 kB (brotli) script, without the Lumiose runtime; an
+A page that renders an `Avatar` loads a 0.51 kB (brotli) script, without the Lumiose runtime; an
 island loads the same module. The script reads the image's state when it connects (a cached image shows
 at once), then follows its `load` and `error` events and changes to its `src` and `srcset`. An
 image that is complete without a size (an SVG without intrinsic dimensions, or a broken image) is
@@ -5977,7 +5983,8 @@ The browser's modal dialog provides the
 The trigger, the close buttons, Escape and the click outside are HTML features: a dialog in a
 server-rendered page works before any script loads, and with none. `open`, `onOpenChange`,
 `bind:open` and a live `aria-expanded` need the component to run in the browser, in an island.
-If `open` starts as `true`, the dialog stays closed until the island loads and opens it as a modal.
+If `open` starts as `true`, the dialog stays closed until the island opens it as a modal.
+The HTML `open` attribute alone would leave the rest of the page interactive.
 
 Where the native element falls short of Base UI's dialog, a small script closes the gap: a page
 that renders a `Dialog` loads it once, as a 1.66 kB (brotli) module without the Lumiose runtime, and
@@ -6915,8 +6922,8 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | ------------ | -------------------------------------------------------------------------------------------------------------------------- |
 | `Root`       | `<lu-file-upload>`, with `data-dragging`, `data-invalid`, `data-disabled`, and `data-empty`                                |
 | `Dropzone`   | `<div data-dropzone>`: click or drop target; `role="button"` and `tabindex="0"` when it contains no interactive descendant |
-| `Trigger`    | `<button type="button" data-trigger>`: opens the native file picker; hidden without JavaScript                             |
-| `Input`      | `<input type="file">`: native control, hidden once upgraded alongside a `Dropzone` or `Trigger`                            |
+| `Trigger`    | `<button type="button" data-trigger>`: opens the native file picker; the input handles clicks without JavaScript           |
+| `Input`      | `<input type="file">`: native control, hidden once upgraded alongside a `Trigger`                                          |
 | `Clear`      | `<button type="button" data-clear>`: clears all files; hidden while empty and without JavaScript                           |
 | `List`       | `<ul data-list>`: auto-populated when empty (server pages), or renders `Item` children in an island                        |
 | `Item`       | `<li data-item>`: one selected file row                                                                                    |
@@ -7024,27 +7031,31 @@ rest, switches to a solid doubled border and muted fill while dragging (`data-dr
 and `[data-empty]`, and use your own classes on `Dropzone`, `Trigger`, `Clear`, `List`, `Item`,
 `ItemName`, `ItemSize`, and `ItemRemove`.
 
-`@lumiose/ui/file-upload.css` hides `Trigger` and `Clear` until `Root` is `:defined`, and
-hides the native `<input type="file">` once defined alongside a `Dropzone` or `Trigger`.
+`@lumiose/ui/file-upload.css` places the native input over the trigger until the script loads.
+Put `Trigger` just before `Input` or directly inside the preceding `Dropzone` to share the row.
+Without a trigger, the native picker stays available.
 
 ## Keyboard and focus
 
-| Key / Action   | Does                                                                                    |
-| -------------- | --------------------------------------------------------------------------------------- |
-| Tab            | Moves to `Trigger` (or `Dropzone` when it has no nested button), `ItemRemove`, `Clear`. |
-| Enter / Space  | Opens the file picker when focus is on a buttonless `Dropzone` or `Trigger`.            |
-| Remove / Clear | Removes the item(s), syncs the native `FileList`, and keeps focus inside the group.     |
+| Key / Action   | Does                                                                                          |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| Tab            | Moves to the trigger or buttonless dropzone, visible native picker, remove buttons and Clear. |
+| Enter / Space  | Opens the file picker when focus is on a buttonless `Dropzone` or `Trigger`.                  |
+| Remove / Clear | Removes the item(s), syncs the native `FileList`, and keeps focus inside the group.           |
 
 When an item is removed, focus moves to the next remaining remove button, or back to the trigger or
 dropzone once the list is empty.
 
 ## Without JavaScript, and the element's script
 
-Without JavaScript, `Trigger` and `Clear` stay hidden and the native `<input type="file">` stays
+Without JavaScript, `Clear` stays hidden and the native `<input type="file">` stays
 visible with its `id`, `name`, `accept`, `multiple`, `required`, `disabled`, and `Field` attributes,
 so standard `<form enctype="multipart/form-data">` submissions and browser validation work as usual.
-When a dropzone or trigger takes over, the native picker disappears. This can change the
-height of the field.
+The picker and filename share one row, even with just a dropzone. The browser supplies the
+filename text. When you include a `Trigger`, the native input takes focus and clicks over the
+same button face until the script makes the trigger interactive.
+The script shows the chosen names or “No file chosen” in the page's language. Set `lang` on
+`Root` or `Input` to change that language.
 
 The script upgrades the markup in place: it handles drag-and-drop without child-element
 flicker, validates `accept`, `maxFileSize`, and `maxFiles`, syncs accepted and remaining files back
@@ -10516,7 +10527,7 @@ Native radios and `role="radiogroup"` on a fieldset: every supported browser.
 
 # Scroll Area
 
-> A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. A 3.05 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.
+> A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. A 3.11 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.
 
 ```ts
 import { ScrollArea } from "@lumiose/ui"; // or "@lumiose/ui/scroll-area"
@@ -10716,7 +10727,7 @@ opacity and translate transitions respect `prefers-reduced-motion: reduce`.
 `[data-jump-to-bottom]` and the overflow attributes and custom properties above; a fade at an
 edge reads `--lu-scroll-area-overflow-y-end`.
 
-`@lumiose/ui/scroll-area.css` (0.43 kB brotli) fills the root with the viewport, hides the native
+`@lumiose/ui/scroll-area.css` (0.51 kB brotli) fills the root with the viewport, hides the native
 scrollbar once the script runs (`:defined`) and the custom ones until then, places the scrollbars
 over the edges leaving room for the corner, places `JumpToBottom` over the bottom edge without
 layout shift, and sizes the thumbs from the custom properties.
@@ -10738,9 +10749,13 @@ returns focus to the viewport so it is never lost when the button hides.
 
 The viewport scrolls with its native scrollbars, from the keyboard too. It keeps its
 `tabindex="0"` then, so an area that does not overflow is a tab stop with nothing to scroll: one
-reason to name it. `JumpToBottom` stays hidden until the script runs. With `stickToBottom`,
-the viewport starts at the top and scrolls to the latest content on upgrade. The script
-hides the native scrollbars and runs the custom ones: thumbs sized and moved on every scroll and
+reason to name it. `JumpToBottom` stays hidden until the script runs.
+
+With `stickToBottom`, the viewport starts at the last line where the browser supports
+[initial scrolling](#browser-support). Other browsers start at the top. The script scrolls
+to the end if needed and preserves a position restored on Back or Forward.
+
+The script hides the native scrollbars and runs the custom ones: thumbs sized and moved on every scroll and
 resize (a ResizeObserver follows content that grows), dragging and track presses, the wheel over
 a scrollbar (which scrolls the viewport, and the page once the viewport is at its end), hover and
 scrolling states, the overflow attributes and variables, the corner, right to left, and
@@ -10749,9 +10764,15 @@ immediately on wheel, touch, keyboard or thumb scrolling upward).
 
 ## Browser support
 
+Chrome and Edge 133 and later use
+[`scroll-initial-target`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-initial-target)
+to start at the end. Without JavaScript, browsers that align overflowing content to the end,
+including WebKit 26.6, also start there. With JavaScript, Firefox and Safari scroll to the end
+on upgrade.
+
 `scrollbar-width: none` and `::-webkit-scrollbar`, ResizeObserver, MutationObserver and pointer
-capture: every supported browser. Invoker commands (`command="--scroll-to-bottom"`) fall back to a
-click listener where `HTMLButtonElement.prototype.command` is unavailable.
+capture work in every supported browser. Invoker commands (`command="--scroll-to-bottom"`) fall
+back to a click listener where `HTMLButtonElement.prototype.command` is unavailable.
 
 ## Related
 

@@ -4,9 +4,9 @@
 // (file-upload.script.ts) adds drag-and-drop (`data-dragging`), client-side `accept` /
 // `maxFileSize` / `maxFiles` validation, `DataTransfer` syncing back to the native input on drops,
 // removals and Clear, auto-list rendering on server pages, and Field integration.
-import { removeLabel as defaultRemoveLabel } from "../locale/labels.ts";
+import { noFileLabel, removeLabel as defaultRemoveLabel } from "../locale/labels.ts";
 import { labelLanguage } from "../locale/language.ts";
-import { createContext, effect, ref, untrack, useContext, useId } from "lumiose";
+import { createContext, effect, isServer, ref, untrack, useContext, useId } from "lumiose";
 import { controlLabel, useInputId, describedBy, useField } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
 import { chained } from "../batched.ts";
@@ -83,17 +83,17 @@ export interface FileUploadRootProps extends Without<ElementProps, "children" | 
 export type FileUploadDropzoneProps = JSX.IntrinsicElements["div"];
 
 /**
- * A `<button type="button">` that opens the native file picker dialog. Hidden without JavaScript
- * so the native `<input type="file">` handles selection directly.
+ * A `<button type="button">` that opens the native file picker dialog. Without JavaScript
+ * the native file input receives focus and clicks over the same button face.
  */
 export type FileUploadTriggerProps = JSX.IntrinsicElements["button"];
 
 /**
  * The real native `<input type="file">`. Visible and directly usable without JavaScript; hidden
- * once `<lu-file-upload>` upgrades alongside a `Dropzone` or `Trigger`, while keeping its
+ * once `<lu-file-upload>` upgrades alongside a `Trigger`, while keeping its
  * `FileList` synced via `DataTransfer` for native form submission and constraint validation.
  */
-export type FileUploadInputProps = Omit<
+export type FileUploadInputProps = Without<
   JSX.IntrinsicElements["input"],
   "type" | "value" | "id" | "name" | "form" | "accept" | "multiple" | "required" | "capture"
 >;
@@ -138,6 +138,7 @@ interface FileUploadContextValue {
   disabled: () => boolean;
   capture: () => "user" | "environment" | boolean | undefined;
   removeLabel: () => string;
+  lang: () => string | undefined;
   initialEmpty: boolean;
 }
 
@@ -227,6 +228,7 @@ function Root({
     required: () => required,
     disabled: isDisabled,
     capture: () => capture,
+    lang: () => rest.lang,
     removeLabel: () => removeLabel ?? defaultRemoveLabel(labelLanguage(rest.lang)),
     initialEmpty: untrack(() => !files || files.length === 0),
   };
@@ -286,6 +288,8 @@ function Trigger({ children, ...rest }: FileUploadTriggerProps) {
       type="button"
       {...rest}
       data-trigger=""
+      inert={isServer || rest.inert}
+      data-native-trigger={isServer && !rest.inert ? "" : undefined}
       data-own-disabled={ownDisabled() ? "" : undefined}
       disabled={upload.disabled() || rest.disabled || undefined}
     >
@@ -302,21 +306,27 @@ function Input(props: FileUploadInputProps) {
     return value === true ? "" : value || undefined;
   };
   return (
-    <input
-      aria-invalid={field?.invalid() ? "true" : undefined}
-      {...props}
-      aria-labelledby={controlLabel(field, upload.inputId, props)}
-      aria-describedby={describedBy(field, props["aria-describedby"])}
-      type="file"
-      id={upload.inputId}
-      name={upload.name()}
-      form={upload.form()}
-      accept={upload.accept()}
-      multiple={upload.multiple() || undefined}
-      required={upload.required() || undefined}
-      disabled={props.disabled || upload.disabled() || undefined}
-      capture={capture() as JSX.IntrinsicElements["input"]["capture"]}
-    />
+    <span data-picker="">
+      <input
+        aria-invalid={field?.invalid() ? "true" : undefined}
+        {...props}
+        aria-labelledby={controlLabel(field, upload.inputId, props)}
+        aria-describedby={describedBy(field, props["aria-describedby"])}
+        type="file"
+        id={upload.inputId}
+        name={upload.name()}
+        form={upload.form()}
+        accept={upload.accept()}
+        multiple={upload.multiple() || undefined}
+        required={upload.required() || undefined}
+        disabled={props.disabled || upload.disabled() || undefined}
+        capture={capture() as JSX.IntrinsicElements["input"]["capture"]}
+      />
+      <span data-filename="">
+        <span data-placeholder="">{noFileLabel(labelLanguage(props.lang ?? upload.lang()))}</span>
+        <bdi data-selected="" />
+      </span>
+    </span>
   );
 }
 

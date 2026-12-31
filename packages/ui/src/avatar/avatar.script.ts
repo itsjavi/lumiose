@@ -55,7 +55,7 @@ export class AvatarElement extends HTMLElement {
       this.#image = null;
       this.#status = undefined;
       this.removeAttribute("data-loaded");
-    } else if (!image.getAttribute("src") && !image.getAttribute("srcset")) {
+    } else if (!image.getAttribute("src")?.trim() && !image.getAttribute("srcset")?.trim()) {
       this.#set(image, "error");
     } else if (!image.complete) {
       this.#set(image, "loading");

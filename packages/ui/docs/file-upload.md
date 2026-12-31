@@ -32,8 +32,8 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | ------------ | -------------------------------------------------------------------------------------------------------------------------- |
 | `Root`       | `<lu-file-upload>`, with `data-dragging`, `data-invalid`, `data-disabled`, and `data-empty`                                |
 | `Dropzone`   | `<div data-dropzone>`: click or drop target; `role="button"` and `tabindex="0"` when it contains no interactive descendant |
-| `Trigger`    | `<button type="button" data-trigger>`: opens the native file picker; hidden without JavaScript                             |
-| `Input`      | `<input type="file">`: native control, hidden once upgraded alongside a `Dropzone` or `Trigger`                            |
+| `Trigger`    | `<button type="button" data-trigger>`: opens the native file picker; the input handles clicks without JavaScript           |
+| `Input`      | `<input type="file">`: native control, hidden once upgraded alongside a `Trigger`                                          |
 | `Clear`      | `<button type="button" data-clear>`: clears all files; hidden while empty and without JavaScript                           |
 | `List`       | `<ul data-list>`: auto-populated when empty (server pages), or renders `Item` children in an island                        |
 | `Item`       | `<li data-item>`: one selected file row                                                                                    |
@@ -141,27 +141,31 @@ rest, switches to a solid doubled border and muted fill while dragging (`data-dr
 and `[data-empty]`, and use your own classes on `Dropzone`, `Trigger`, `Clear`, `List`, `Item`,
 `ItemName`, `ItemSize`, and `ItemRemove`.
 
-`@lumiose/ui/file-upload.css` hides `Trigger` and `Clear` until `Root` is `:defined`, and
-hides the native `<input type="file">` once defined alongside a `Dropzone` or `Trigger`.
+`@lumiose/ui/file-upload.css` places the native input over the trigger until the script loads.
+Put `Trigger` just before `Input` or directly inside the preceding `Dropzone` to share the row.
+Without a trigger, the native picker stays available.
 
 ## Keyboard and focus
 
-| Key / Action   | Does                                                                                    |
-| -------------- | --------------------------------------------------------------------------------------- |
-| Tab            | Moves to `Trigger` (or `Dropzone` when it has no nested button), `ItemRemove`, `Clear`. |
-| Enter / Space  | Opens the file picker when focus is on a buttonless `Dropzone` or `Trigger`.            |
-| Remove / Clear | Removes the item(s), syncs the native `FileList`, and keeps focus inside the group.     |
+| Key / Action   | Does                                                                                          |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| Tab            | Moves to the trigger or buttonless dropzone, visible native picker, remove buttons and Clear. |
+| Enter / Space  | Opens the file picker when focus is on a buttonless `Dropzone` or `Trigger`.                  |
+| Remove / Clear | Removes the item(s), syncs the native `FileList`, and keeps focus inside the group.           |
 
 When an item is removed, focus moves to the next remaining remove button, or back to the trigger or
 dropzone once the list is empty.
 
 ## Without JavaScript, and the element's script
 
-Without JavaScript, `Trigger` and `Clear` stay hidden and the native `<input type="file">` stays
+Without JavaScript, `Clear` stays hidden and the native `<input type="file">` stays
 visible with its `id`, `name`, `accept`, `multiple`, `required`, `disabled`, and `Field` attributes,
 so standard `<form enctype="multipart/form-data">` submissions and browser validation work as usual.
-When a dropzone or trigger takes over, the native picker disappears. This can change the
-height of the field.
+The picker and filename share one row, even with just a dropzone. The browser supplies the
+filename text. When you include a `Trigger`, the native input takes focus and clicks over the
+same button face until the script makes the trigger interactive.
+The script shows the chosen names or “No file chosen” in the page's language. Set `lang` on
+`Root` or `Input` to change that language.
 
 The script upgrades the markup in place: it handles drag-and-drop without child-element
 flicker, validates `accept`, `maxFileSize`, and `maxFiles`, syncs accepted and remaining files back
