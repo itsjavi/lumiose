@@ -4,8 +4,9 @@
 
 These docs ship in `@lumiose/ui` and match the installed version: `node_modules/@lumiose/ui/docs`.
 In a project that depends on it, `lumiose docs ui` prints the index and `lumiose docs dialog` a
-component's page; the Lumiose MCP server's `ui_components` tool lists every component's parts,
-props, events and styling hooks. The Lumiose docs: `node_modules/lumiose/docs/llms.txt`.
+component's page. With the Lumiose MCP server, call `ui_components()` for the index, then
+`ui_components({ name: "Dialog" })` for its parts, props, events and styling hooks.
+Find the Lumiose docs in `node_modules/lumiose/docs/llms.txt`.
 
 <!-- source: README.md -->
 
@@ -20,10 +21,12 @@ table below lists them as they land.
 These pages ship in the package, in `node_modules/@lumiose/ui/docs`, so they match the installed
 version, and the Lumiose site renders them with a live demo of each example at
 [lumiose.dev/ui](https://lumiose.dev/ui/). Start with [Installation](installation.md)
-and [Theming](theming.md). For coding agents, `llms.txt` indexes them and `llms-full.txt` holds them all;
-`lumiose docs ui` and `lumiose docs dialog` print them; the MCP server's `ui_components` tool lists
-every component's parts, props, events and styling hooks; and `lumiose agents init` adds a UI
-section to `AGENTS.md` and the `lumiose-ui` skill. Every component page has the same sections:
+and [Theming](theming.md). For coding agents, `llms.txt` indexes them and `llms-full.txt` holds them all.
+Run `lumiose docs ui` for the index or `lumiose docs dialog` for one page. With the MCP server,
+call `ui_components()` for export names, summaries and topics, then
+`ui_components({ name: "Dialog" })` for its imports, parts, props, events and styling hooks.
+Run `lumiose agents init` to add a UI section to `AGENTS.md` and the `lumiose-ui` skill.
+Every component page has the same sections:
 Anatomy, API, Example, Styling, Keyboard and focus, Without JavaScript, Browser support and Related.
 
 ## Approach
@@ -40,27 +43,31 @@ Anatomy, API, Example, Styling, Keyboard and focus, Without JavaScript, Browser 
   small script closes the gap, such as Dialog's right-click and touch handling. The component
   still works without it; a page that renders the component loads it once, without the island
   runtime.
-- **Parts.** Each component is a set of parts named as in Base UI (`Dialog.Root`,
-  `Dialog.Trigger`, `Dialog.Popup`, …). Every part that renders an element takes that element's
-  props (`class`, `style`, `aria-*`, events) and passes them through. A part finds its `Root`
+- **Parts.** Each component is a set of parts named as in Base UI (`Dialog.Root`, `Dialog.Trigger`,
+  `Dialog.Popup`, …). Every part that renders an element takes that element's props (`class`,
+  `style`, `aria-*`, events) and passes them through. A native handler you pass for an event the
+  part listens to as well (`on:input`, `on:change`, `on:toggle`, …) runs first, then the part's own,
+  which calls the component's callback: both run once, in one batch. A delegated one (`onInput`)
+  runs later, when the event reaches the document, in a batch of its own. A part finds its `Root`
   through context, so a `Root` and its parts render on the same side of an island boundary, even
   where the JSX nests them. A part the page passes to an island as a slot (children or a JSX prop)
-  renders in the page, outside the `Root` the island renders, and the server throws "Combobox
-  parts must be inside <Combobox.Root>"; an island inside a `Root` the page renders does not see
-  that `Root` either. Pass the data as props and render the `Root` and its parts inside the
-  island ([Islands](https://lumiose.dev/docs/concepts/islands/)).
+  renders in the page, outside the `Root` the island renders, and the server throws "Combobox parts
+  must be inside <Combobox.Root>"; an island inside a `Root` the page renders does not see that
+  `Root` either. Pass the data as props and render the `Root` and its parts inside the island
+  ([Islands](https://lumiose.dev/docs/concepts/islands/)).
 - **Signals.** A component's state is a prop and a callback: `open` with `onOpenChange`, `checked`
   with `onCheckedChange`, `value` with `onValueChange`. Pass a signal's value and write it back in
   the callback to keep both in sync, or leave both out and the element keeps its own state. Custom
   elements report changes with lowercase DOM events, like native ones: `openchange`,
   `checkedchange` and `change`. The callbacks run inside `batch()`, as event handlers do: what
   they write renders together, and the DOM is current as soon as the event returns.
-- **Keyboard contracts.** Every component follows its WAI-ARIA Authoring Practices pattern, and
-  its end-to-end tests check the keyboard paths.
-- **WCAG 2.2 AA.** Every component meets it: the components own semantics, keyboard and
-  behaviour, and the default theme owns the visual criteria (contrast, non-text contrast, focus
-  visible, target size). Each component's end-to-end tests run axe with the WCAG A and AA rules,
-  closed and open, in light and dark, and check reflow at 320 CSS pixels and text spacing.
+- **Keyboard contracts.** Each component follows its WAI-ARIA Authoring Practices pattern, and
+  its end-to-end tests check the keys in its Keyboard and focus table.
+- **A WCAG 2.2 AA target.** The components own semantics, keyboard and behaviour, and the default
+  theme owns the visual criteria (contrast, non-text contrast, focus visible, target size). They
+  are tested with axe and the keyboard in Chromium, and in Playwright's Firefox and WebKit when the
+  UI changes; no screen-reader pass is recorded yet. [Accessibility](accessibility.md) has the
+  dated coverage matrix and the known gaps.
 
 This is the approach of [Timeless](https://timeless.build), ported to Lumiose.
 
@@ -142,9 +149,15 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 ## Ids
 
 The parts connect themselves by id (`for`, `aria-labelledby`, `aria-controls`, `popovertarget`,
-`commandfor`), which they generate. A server renders a page once, in order: a part can take an
-`id` of yours only where nothing before it in the page points at it, and the parts after it then
-point at yours.
+`commandfor`), which they generate by default. Some parts keep their generated id because
+an earlier part already points at it when the server renders the page.
+
+In a [Field](field.md), `Field.Label` and the message `Field.Error` point at the control's
+`id`. Set it on `Field.Control`, `Input`, `Textarea`, `Select.Root`, `Switch.Root` or
+`Checkbox.Root`, or leave it out for a generated id. Angle Slider, Color Field, Date Field,
+Clipboard, Editable, File Upload, Number Field, OTP Field and Password Field take the input's `id` on
+their `Root`. Inside a Field, Slider's first thumb and the inputs of Combobox and Autocomplete
+keep the id Field generates.
 
 - **Your `id` names it**: the triggers of Accordion, Collapsible, Menu (and submenus) and Navigation
   Menu; Tabs' tabs; Combobox's `Label` and `Item`s; the `Title` and `Description` of a Dialog,
@@ -152,12 +165,15 @@ point at yours.
   Toast's `Root`; the
   `Label` of a Slider, Progress or Meter; and the elements that nothing points at (a Slider's
   `Root`, a Tabs or Accordion `Root`, a Toolbar, a Tooltip's trigger).
-- **It keeps its generated id**, because a part before it points at it: the popups of Dialog,
-  Drawer, Popover, Tooltip, Preview Card and Menu; Navigation Menu's `Content`; the panels of Tabs,
-  Accordion and Collapsible; Combobox's `Input`, `List` and `Popup`; a Slider's thumbs and the
-  tracks of Progress and Meter (their `Label` points at them); a Field's control (`Field.Label`).
-  Combobox's and Field's `Root` keep theirs too: their scripts find the parts by it. A Number
-  Field or an OTP Field takes the input's `id` on its `Root`.
+- **These parts generate their own id and omit `id` from their props.**
+  - The `Popup` of Dialog, Drawer, Popover, Tooltip, Preview Card, Menu and Context Menu,
+    and Navigation Menu's `Content`.
+  - The `Panel` of Tabs, Accordion and Collapsible, Slider's `Thumb` and the `Track` of
+    Progress and Meter.
+  - Field's `Root`, `Label`, `Description` and `Error`.
+  - The `Root`, `Popup` and `Empty` of Combobox, Autocomplete, Inline Autocomplete and Command.
+    Combobox and Autocomplete also generate ids for `Input`, `List` and `GroupLabel`,
+    Inline Autocomplete for `GroupLabel`, Command for `List` and Combobox for `Chips`.
 
 To reach a popup or a panel from elsewhere (a `commandfor`, a `#hash` link), point at a part that
 takes your `id`, such as a tab, or read the generated id from the rendered page.
@@ -204,6 +220,7 @@ language (TASK-456):
 | "Choose color"                                       | [Color Field](color-field.md)'s fallback input label      | `Field.Label` / `aria-label` (or `lang`)      |
 | "Edit", "Save", "Cancel"                             | [Editable](editable.md)'s action button labels            | `aria-label` / children (or `lang`)           |
 | "Completed", "Previous", "Next"                      | [Steps](steps.md)' completed status and nav button labels | `aria-label` / children (or `lang`)           |
+| "Resize Sidebar", "Resize panel 1"                   | [Splitter](splitter.md) resize handles                    | `aria-label` / `aria-labelledby` (or `lang`)  |
 | "Pause", "Play"                                      | [Marquee](marquee.md)`.Toggle`'s pause/play button labels | `pauseLabel` / `playLabel` (or `lang`)        |
 
 Validation messages are the browser's, in its language; a Field's `validate` and a form action's
@@ -225,11 +242,73 @@ files' brotli sizes added up.
 - [Islands](https://lumiose.dev/docs/concepts/islands/): where components run in the browser.
 - [JSX](https://lumiose.dev/docs/concepts/jsx/): `class`, events and `on:`.
 
+<!-- source: accessibility.md -->
+
+# Accessibility
+
+> `@lumiose/ui` targets WCAG 2.2 AA. Its components are tested with axe and the keyboard in Chromium, and in Playwright's Firefox and WebKit builds when the UI changes. No screen-reader pass is recorded yet, and the known gaps below are open.
+
+> **Status, 2026-12-31:** this is a target, not a conformance claim. The claim returns once the
+> known gaps are fixed and a screen-reader pass is recorded.
+
+## Who owns what
+
+The components own their semantics, keyboard contracts and behaviour. The default theme owns the
+visual criteria: contrast, non-text contrast, a visible focus indicator and target size. When your
+own CSS replaces the theme on a part, those criteria are yours for that part.
+
+The tests check each component on its own and in a few combinations, such as a menu inside a
+dialog. A screen you build out of several components needs its own checks.
+
+## Coverage matrix
+
+What the end-to-end tests check, as of 2026-12-31. They run in the repository, against the
+`examples/ui-e2e` fixture, and the site's own tests run axe on every page of
+[lumiose.dev/ui](https://lumiose.dev/ui/) with its live demos.
+
+| Area                 | What is checked                                                                                                                                                                                             | Where                                                       |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Automated rules      | axe-core with the WCAG 2.0, 2.1 and 2.2 A and AA rules (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`), closed and open, light and dark. Results axe marks "needs review" are logged only.         | Most component suites, and every /ui page of the site       |
+| Keyboard             | The keys in each page's Keyboard and focus table, after the component's WAI-ARIA Authoring Practices pattern.                                                                                               | The suite of each component that takes keys                 |
+| Focus management     | Where focus goes when a popup opens and closes and when a form fails, and that the focus ring has a 3:1 contrast with what is behind it (or that a highlighted item's fill has).                            | Suites of popups, lists and form controls                   |
+| Contrast             | Text at 4.5:1, control edges and focus rings at 3:1, in light and dark and in every state, with the default theme ([Theming](theming.md#contrast)).                                                         | axe's colour rules in every suite that runs axe             |
+| Forced colours       | State stays visible with a forced palette: a switch's thumb, a pressed toggle, the selected tab, progress and slider values, highlighted items.                                                             | Playwright's emulation; an engine without it skips the test |
+| Reduced motion       | Every suite runs with `prefers-reduced-motion: reduce`. Spinner, Progress, Collapsible and Marquee check that their motion stops under it.                                                                  | Every suite                                                 |
+| Reflow               | No sideways scrolling and no cut-off content at 320 by 640 CSS pixels, and at 320 by 256 and 1280 by 256 for every fixture page.                                                                            | Most component suites, and a reflow suite                   |
+| Text spacing         | No cut-off content with WCAG 1.4.12's line, letter, word and paragraph spacing.                                                                                                                             | Most component suites                                       |
+| Target size          | Buttons, links, tabs, inputs, `<summary>`, options, menu items and scroll thumbs are at least 24 by 24 CSS pixels, links inside a sentence excepted. `<select>` and `<textarea>` are not measured.          | Most component suites                                       |
+| Right to left        | Arrow keys, placement and sliders mirror inside `dir="rtl"`.                                                                                                                                                | The suites of components with a direction                   |
+| Without JavaScript   | What each page's Without JavaScript section says works, with JavaScript turned off.                                                                                                                         | Most component suites                                       |
+| Browsers             | Chromium, on the dev server and a production build, on every push and pull request. Playwright's Firefox and WebKit builds on Linux, against the production build, when the UI or what compiles it changes. | CI. A test a browser cannot pass skips it, with the reason. |
+| Not tested: browsers | Shipping Safari on macOS and iOS (Playwright's WebKit is not Safari), mobile browsers, and Windows' contrast themes on a real system.                                                                       | None                                                        |
+| Not tested: AT       | Screen readers. No pass with VoiceOver, NVDA, JAWS or TalkBack is recorded.                                                                                                                                 | None                                                        |
+
+## Known gaps
+
+Open on 2026-12-31, found by reviews that the automated checks missed:
+
+- [Splitter](splitter.md#resize-without-dragging): a panel takes an arbitrary size only by dragging or
+  with the arrow keys; a tap only collapses or restores it. WCAG 2.5.7 asks for a single-pointer
+  alternative to dragging. The app provides it, for example buttons or a size menu that set
+  `sizes`.
+- [Field](field.md): without JavaScript, put descriptions before the control and use direct,
+  synchronous labels and errors with a custom control id. Later descriptions and some `for`
+  links [need the script](field.md#without-javascript-and-the-fields-script).
+- [Marquee](marquee.md#keyboard-and-focus): a link in a copy of the loop looks like a link but
+  takes no click, since the copies are inert. With `pauseOnInteraction={false}`, a focused link
+  keeps moving and can leave the strip. With `pauseOnClick={false}` and no `Marquee.Toggle`,
+  nothing stops the motion for good.
+
+## Related
+
+- [Theming](theming.md#contrast): the default theme's contrast ratios.
+- [UI components](README.md#approach): the native-first approach behind the semantics.
+
 <!-- source: installation.md -->
 
 # Installation
 
-> Add `@lumiose/ui` to a Lumiose app and import its stylesheets, and the default theme if you want its look. The components then render in server HTML, without an island, and a page loads only the small scripts of the components it renders.
+> Add `@lumiose/ui` and import `@lumiose/ui/styles.css` once in the root layout. The default theme is optional.
 
 **Status:** in development, on npm with its own 0.x versions, apart from the version the other
 Lumiose packages share.
@@ -249,21 +328,38 @@ In an app that already depends on it, `lumiose agents init` adds those agent fil
 
 ## Import the stylesheets
 
-Import them once, in the root layout (`src/routes/layout.stsx`), so every page has them:
+Import the structural CSS once in the root layout (`src/routes/layout.stsx`) so every page
+has it. Add the default theme if you want its look.
 
 ```ts
-import "@lumiose/ui/styles.css"; // what every component needs (or "@lumiose/ui/dialog.css", …)
+import "@lumiose/ui/styles.css";
 import "@lumiose/ui/themes/default.css"; // optional: the default theme
 ```
 
 They sit in cascade layers, so your own CSS overrides them without specificity games
-([Theming](theming.md#cascade-layers)).
+([Theming](theming.md#cascade-layers)). The default theme also paints the page in its colours, light
+or dark, so the app needs no page background of its own.
+
+`lumiose check` warns with [LUM3022](https://lumiose.dev/docs/errors/LUM3022/) when a
+page renders UI components without structural CSS. The theme alone leaves popups and
+panels without their positioning and hiding rules.
+
+### Load individual stylesheets
+
+You can choose per-component entries instead, such as `@lumiose/ui/dialog.css` for a
+page that only uses Dialog. Check the package exports before adding an entry. Some
+components have none, and LUM3022 checks only whether any structural CSS reaches the page.
+
+```ts
+import "@lumiose/ui/dialog.css";
+```
 
 ## Use a component
 
 Import a component from `@lumiose/ui` (or its own entry, `@lumiose/ui/popover`) and compose its
 parts. In a page or a server component it renders as server HTML that works before any script
-loads; with the default theme, the `lu-` classes give it its look:
+loads. The page loads the small scripts for the components it renders. With the default theme,
+the `lu-` classes give it its look.
 
 ```tsx check
 import { Popover } from "@lumiose/ui";
@@ -328,8 +424,8 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | Class                    | On                                             | Variants                                                                                                     |
 | ------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `lu-button`              | `Button`, any `<button>` part                  | `data-variant="primary"`, `data-variant="destructive"`                                                       |
-| `lu-dialog`              | `Dialog.Popup`                                 | Styles the backdrop, the title, the description and a `<footer>` inside                                      |
-| `lu-popover`             | `Popover.Popup`                                | Styles the title, the description and a `<footer>` inside                                                    |
+| `lu-dialog`              | `Dialog.Popup`                                 | Styles the backdrop, the title, the description and a `<footer role="none">` inside                          |
+| `lu-popover`             | `Popover.Popup`                                | Styles the title, the description and a `<footer role="none">` inside                                        |
 | `lu-tooltip`             | `Tooltip.Popup`                                |                                                                                                              |
 | `lu-tabs`                | `Tabs.Root`                                    | Styles the list, the tabs (the selected one underlined) and the panels                                       |
 | `lu-menu`                | every `Menu.Popup`                             | Styles the items, their checkbox and radio marks, separators and labels                                      |
@@ -416,6 +512,20 @@ that follow the system only). Redefine a property outside layers to change it:
 }
 ```
 
+The theme also paints the page: `:root` gets `background: var(--lu-background)` and
+`color: var(--lu-foreground)`, so in dark mode every component sits on `--lu-background` rather
+than the browser's own dark canvas, and the [contrast](#contrast) below holds for text on the page.
+An app that paints the page itself sets `background` and `color` on `:root` (or `html`) outside
+layers, which wins over the theme. Paint `:root` rather than only `body`: the browser fills the
+area outside `body` (overscroll, or below a short page) from `:root` once it has a background.
+
+```css
+:root {
+  background: #fafafa;
+  color: #18181b;
+}
+```
+
 A shadcn/ui palette carries over under the same names, with one difference: `--lu-accent` is the
 decorative colour here, and hover surfaces use `--lu-muted`. Shadows are yours to add, on the
 classes above, outside layers.
@@ -465,7 +575,7 @@ Passing your own children to `Combobox.Trigger`, `Combobox.Clear`, `NavigationMe
 
 ### Contrast
 
-The theme meets WCAG 2.2 AA in light and dark, in every state:
+The theme's colours meet WCAG 2.2 AA's contrast minimums in light and dark, in every state:
 
 | Pair                                                       | Light  | Dark   | Needs |
 | ---------------------------------------------------------- | ------ | ------ | ----- |
@@ -584,7 +694,9 @@ same `lu.theme` layer. Use them directly on semantic elements with no component 
 ### Card
 
 Put `lu-card` on an `<article>`, `<section>` or `<div>` to get `--lu-card` surface styling with
-hairline dividers for `<header>`, body content and `<footer>`.
+hairline dividers for `<header>`, body content and `<footer role="none">`.
+Use `role="none"` on action rows in cards, dialogs, popovers and drawers so they keep the
+theme's footer layout without adding a page landmark. The buttons keep their roles and names.
 
 ```tsx check
 export function DeploymentCard() {
@@ -597,7 +709,7 @@ export function DeploymentCard() {
       <div>
         <p>All health checks are passing in three regions.</p>
       </div>
-      <footer>
+      <footer role="none">
         <button type="button" class="lu-button">
           Logs
         </button>
@@ -1358,6 +1470,10 @@ Base UI 1.6 (no arrow-key roving focus, so arrow keys keep their native scrollin
 - **Disabled triggers** get `aria-disabled="true"` and `tabindex="-1"`, so Tab skips them and
   Enter/Space do not toggle them.
 
+On submit, [Field](field.md) opens the item that contains the first invalid control
+before focusing it. The usual single-item rule and `bind:value` still apply. Without
+JavaScript, keep required controls visible so users can find the error.
+
 ## Without JavaScript, and the element's script
 
 Opening and closing, one open item at a time (the `name` group), find-in-page and links into a
@@ -1366,7 +1482,7 @@ loads, and with none. Disabled triggers ignore the pointer through CSS. `value`,
 and `bind:value` need the component to run in an island.
 
 A page that renders an `Accordion` loads its script once, with the panel and animation modules it
-shares with Collapsible: under 1 kB (brotli) without the Lumiose runtime; an island loads the same
+shares with Collapsible: 1.02 kB (brotli) without the Lumiose runtime; an island loads the same
 modules. It defines `<lu-accordion>` and sets the panels' animation hooks (shared with
 [Collapsible](collapsible.md)); a disabled trigger does not toggle, also from the keyboard.
 
@@ -1544,7 +1660,7 @@ Standard HTML elements and WAI-ARIA `status`, `alert`, and `note` roles: every b
 
 # Angle Slider
 
-> A rotary angle dial (`0`–`359` degrees, `0°` at 12 o'clock increasing clockwise, modulo-360 wrap-around). Without JavaScript, `AngleSlider.Control` stays hidden and `AngleSlider.Input` renders a visible native `<input type="number" min="0" max="359">` so forms remain editable and submittable. Once `<lu-angle-slider>` upgrades, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the hidden native input in sync for form submission and reset.
+> A rotary angle dial (clockwise from `0°` at 12 o'clock, in steps of `1°` by default). Without JavaScript, `AngleSlider.Control` stays hidden and `AngleSlider.Input` renders a visible native `<input type="number" min="0">` so forms remain editable and submittable. Once `<lu-angle-slider>` upgrades, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the hidden native input in sync for form submission and reset.
 
 ```ts
 import { AngleSlider } from "@lumiose/ui"; // or "@lumiose/ui/angle-slider"
@@ -1580,7 +1696,7 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `Thumb`       | `<div role="slider" data-thumb="">` focusable indicator rotated by `--lu-angle`, with ARIA slider attributes and keys.    |
 | `MarkerGroup` | `<div aria-hidden="true" data-marker-group="">` decorative container for angle tick marks.                                |
 | `Marker`      | `<div data-marker="">` positioned via `--lu-marker-value` with live `data-state="at-value \| under-value \| over-value"`. |
-| `Input`       | `<input type="number" min="0" max="359">` visible without JS; hidden and synced once upgraded for form submit/reset.      |
+| `Input`       | `<input type="number" min="0">` visible without JS; hidden and synced once upgraded for form submit/reset.                |
 
 ## API
 
@@ -1627,7 +1743,8 @@ current angle, kept live by `<lu-angle-slider>`'s script.
 `MarkerGroup` take `<div>` props. `Thumb` takes `<div>` props except `role` and the slider value
 bounds. `Input` takes `<input>` props except the type, value, bounds, step, name, form, id, and
 required attributes owned by `Root`. Inside a [Field](field.md), `AngleSlider` takes the field's
-control id, label, name, description, error, disabled, and invalid states automatically.
+label, name, description, error, disabled, and invalid states automatically. The field's label
+points at the `id` you give `Root` or the one Field generates.
 
 ## Example
 
@@ -1719,15 +1836,15 @@ properties:
 
 ## Keyboard and focus
 
-| Key                                                 | Does                                                           |
-| --------------------------------------------------- | -------------------------------------------------------------- |
-| Tab                                                 | Focuses `AngleSlider.Thumb` (`role="slider"`).                 |
-| Arrow Right / Arrow Up                              | Increases by `step` clockwise, wrapping `359° -> 0°`.          |
-| Arrow Left / Arrow Down                             | Decreases by `step` counter-clockwise, wrapping `0° -> 359°`.  |
-| Page Up / Shift + Arrow Right / Shift + Arrow Up    | Increases by `largeStep` clockwise (wraps modulo 360).         |
-| Page Down / Shift + Arrow Left / Shift + Arrow Down | Decreases by `largeStep` counter-clockwise (wraps modulo 360). |
-| Home                                                | Jumps to `0°`.                                                 |
-| End                                                 | Jumps to the highest step below `360°` (`359°` at `step=1`).   |
+| Key                                                 | Does                                                                 |
+| --------------------------------------------------- | -------------------------------------------------------------------- |
+| Tab                                                 | Focuses `AngleSlider.Thumb` (`role="slider"`).                       |
+| Arrow Right / Arrow Up                              | Moves clockwise one step, wrapping to `0°`.                          |
+| Arrow Left / Arrow Down                             | Moves back one step, wrapping to the last step.                      |
+| Page Up / Shift + Arrow Right / Shift + Arrow Up    | Increases by `largeStep` clockwise (rounded to whole steps).         |
+| Page Down / Shift + Arrow Left / Shift + Arrow Down | Decreases by `largeStep` counter-clockwise (rounded to whole steps). |
+| Home                                                | Jumps to `0°`.                                                       |
+| End                                                 | Jumps to the highest step below `360°` (`359°` at `step=1`).         |
 
 Single-pointer clicks anywhere on `Control` jump directly to that angle without requiring a drag
 (WCAG 2.5.1, 2.5.7). Clicking `AngleSlider.Label` or a surrounding `Field.Label` focuses `Thumb`.
@@ -1735,8 +1852,13 @@ Single-pointer clicks anywhere on `Control` jump directly to that angle without 
 ## Without JavaScript
 
 Before `<lu-angle-slider>` is defined (or with JavaScript disabled), `[data-control]` stays hidden
-and `AngleSlider.Input` remains visible as a native `<input type="number" min="0" max="359">`, so
-users can type or step degrees, submit forms, and reset them with zero JavaScript.
+and `AngleSlider.Input` stays visible. Users can type or step through degrees, submit the form
+and reset it.
+
+The number input’s `max` and the dial’s End key use the largest multiple of `step` below `360°`.
+That’s `359°` by default, `345°` for `step={15}`, `352°` for `step={11}` and `359.5°` for
+`step={0.5}`. A value that rounds past the last step wraps to `0°`, so `defaultValue={359}`
+with `step={11}` starts at `0°` with or without JavaScript.
 
 ## Browser support
 
@@ -1786,16 +1908,16 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 </Autocomplete.Root>
 ```
 
-| Part                  | Renders                                                                             |
-| --------------------- | ----------------------------------------------------------------------------------- |
-| `Root`                | `<lu-combobox free>`: the element, with no box; `inline` with inline completion     |
-| `Label`               | `<label for>` the input                                                             |
-| `Input`               | `<input role="combobox" aria-autocomplete name value>`: the form control            |
-| `Clear`, `Trigger`    | `<button tabindex="-1">`: empty the text, or open and close the suggestions         |
-| `Popup`, `List`       | `<div popover>` around the `<div role="listbox">`, or the listbox as the popup      |
-| `Item`                | `<div role="option" data-value>`: a suggestion; its `value` is the text it fills in |
-| `Group`, `GroupLabel` | `<div role="group">` named by its `<div role="presentation">`                       |
-| `Empty`, `Status`     | `<div role="status">`: shown when nothing matches, or a message you update          |
+| Part                  | Renders                                                                         |
+| --------------------- | ------------------------------------------------------------------------------- |
+| `Root`                | `<lu-combobox free>`: the element, with no box; `inline` with inline completion |
+| `Label`               | `<label for>` the input                                                         |
+| `Input`               | `<input role="combobox" aria-autocomplete name value>`: the form control        |
+| `Clear`, `Trigger`    | `<button tabindex="-1">`: empty the text, or open and close the suggestions     |
+| `Popup`, `List`       | Optional `<div popover>` around a `<div role="listbox">` or `<div role="grid">` |
+| `Item`                | `<div role="option" data-value>` or `role="gridcell"` in a grid                 |
+| `Group`, `GroupLabel` | `<div role="group">` named by its `<div role="presentation">`                   |
+| `Empty`, `Status`     | `<div role="status">`: shown when nothing matches, or a message you update      |
 
 The parts are [Combobox](combobox.md)'s, under this Root: their props and styling hooks are the
 same.
@@ -1896,7 +2018,9 @@ keeps filtered suggestions hidden.
 | Escape                | Open: closes the suggestions and keeps the typed text (taking back an inline completion). Closed: clears the text, as Base UI's; closed and empty, it goes on to the page. |
 | Tab                   | Closes the suggestions and moves on, keeping the text.                                                                                                                     |
 
-Focus stays in the input: the highlight moves through `aria-activedescendant`.
+The input and trigger point to the same `List` with `aria-controls`. Their `aria-haspopup`
+matches its role, `listbox` by default or `grid` with [Virtual Grid](virtual-grid.md). Focus stays
+in the input while `aria-activedescendant` tracks the highlighted suggestion or grid cell.
 
 ## Without JavaScript, and the element's script
 
@@ -1957,6 +2081,7 @@ place.
 
 Every native `<img>` prop passes through: `src`, `srcset`, `sizes`, `alt`, `width`, `height`,
 `loading`, `decoding`, `fetchpriority`. A new `src` or `srcset` starts over at `"loading"`.
+The image dispatches `loadingstatuschange` (`event.detail.status`) for `on:loadingstatuschange`.
 
 ### Avatar.Fallback
 
@@ -1968,8 +2093,7 @@ Every native `<img>` prop passes through: `src`, `srcset`, `sizes`, `alt`, `widt
 
 `Root` and `Fallback` take the props of the element they render (`class`, `style`, `aria-*`,
 `data-*`, event handlers) and pass them through. The root element has a `status` property
-(`"loading"`, `"loaded"`, `"error"`, or `undefined` without an image), and the image dispatches
-`loadingstatuschange` (`event.detail.status`) for `on:loadingstatuschange`.
+(`"loading"`, `"loaded"`, `"error"`, or `undefined` without an image).
 
 **Differences from Base UI's Avatar.** The image is always in the page, as with Base UI's
 `keepMounted`: it starts loading with the server HTML, supports `loading="lazy"`, and shows without
@@ -2443,8 +2567,10 @@ Name it with a wrapping `<label>`, a `<label for>`, a `Field.Label`, or `aria-la
 | `uncheckedValue`  | `string`                     |         | What it submits when unchecked (by the script); by default an unchecked box submits nothing.                            |
 
 Every other native prop passes through: `name`, `required`, `disabled`, `form`, `id`, `class`,
-`aria-*`. Inside a Field it takes the field's `id`, `name`, `aria-describedby` and
-`aria-invalid`; inside a Checkbox Group, its `checked` state and `name`.
+`aria-*`, events: an `on:change` you pass runs before `onCheckedChange`, on the same event. Inside
+a [Field](field.md) it takes the field's `name`, `aria-describedby` and `aria-invalid`. The label
+points at the checkbox's own `id` or the one Field generates. Inside a Checkbox Group the checkbox
+takes its `checked` state and `name` from the group.
 
 **Differences from Base UI's Checkbox.** The box is the native input, so there is no
 `Checkbox.Indicator`: draw the box and its mark with `appearance: none` and `::before` (as the
@@ -2864,7 +2990,7 @@ shown or focusable.
 
 # Collapsible
 
-> A panel that its trigger shows and hides: a native `<details>` whose `<summary>` is the trigger, so it works in server HTML with no JavaScript, keeps the browser's keyboard handling, and opens when find-in-page or a link lands inside it. A 0.9 kB script adds Base UI's animation hooks. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
+> A panel that its trigger shows and hides: a native `<details>` whose `<summary>` is the trigger, so it works in server HTML with no JavaScript, keeps the browser's keyboard handling, and opens when find-in-page or a link lands inside it. A 0.96 kB script adds Base UI's animation hooks. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
 
 ```ts
 import { Collapsible } from "@lumiose/ui"; // or "@lumiose/ui/collapsible"
@@ -2998,6 +3124,10 @@ A panel rendered open does not animate. `@lumiose/ui/collapsible.css` holds one 
 The trigger is a `<summary>`, so the browser handles its keys and its focus. A disabled trigger is
 out of the tab order.
 
+On submit, [Field](field.md) opens a closed panel that contains the first invalid
+control before focusing it. This updates `bind:open`. Without JavaScript, keep required
+controls visible so users can find the error.
+
 ## Without JavaScript, and the client script
 
 Opening and closing, the exclusive group of a `name`, and find-in-page are HTML features: a
@@ -3005,7 +3135,7 @@ Collapsible in a server-rendered page works before any script loads, and with no
 trigger ignores the pointer through CSS. `open`, `onOpenChange` and `bind:open` need the component
 to run in an island.
 
-A page that renders a `Collapsible` loads 0.9 kB (brotli) of modules once (its script, and the
+A page that renders a `Collapsible` loads 0.96 kB (brotli) of modules once (its script, and the
 panel and animation modules it shares with Accordion), without the Lumiose runtime; an island
 loads the same modules. It covers every Collapsible and [Accordion](accordion.md) panel on the
 page:
@@ -3061,7 +3191,8 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Root's `id`, or an
 `aria-label` / `aria-labelledby` on `Root` or `Trigger`. When none of those is provided, the input
-falls back to a localized `"Choose color"` label from `lang`.
+falls back to a localized `"Choose color"` label from `lang`. Inside a Field, the server uses
+`title` for that fallback so a later `Field.Label` can still name the input.
 
 ## API
 
@@ -3327,21 +3458,21 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 </Combobox.Root>
 ```
 
-| Part         | Renders                                                                                                                                         |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Root`       | `<lu-combobox>`, a form control with no box (`display: contents`) that holds the value and runs the parts.                                      |
-| `Label`      | `<label for="…">` for the input; it also names the listbox.                                                                                     |
-| `Input`      | `<input type="text" role="combobox" aria-autocomplete="list" aria-expanded="…" aria-controls="…" autocomplete="off">`, the anchor of the popup. |
-| `Trigger`    | `<button type="button" tabindex="-1" command="--toggle" commandfor="…">`, which opens and closes the popup.                                     |
-| `Clear`      | `<button type="button" tabindex="-1" command="--clear" commandfor="…">`, hidden while there is nothing to clear.                                |
-| `Chips`      | `<div role="list">` of the selected values, with `multiple`; the script renders a `<span role="listitem">` for each, with a remove `<button>`.  |
-| `Popup`      | `<div popover="manual" data-side="…" data-align="…">` around the `List`, for an empty state or a status beside it. Optional.                    |
-| `List`       | `<div role="listbox">` of options; the popover itself (`popover="manual"`, `data-side`, `data-align`) when there is no `Popup`.                 |
-| `Item`       | `<div role="option" data-value="…" aria-selected="…">`.                                                                                         |
-| `Group`      | `<div role="group">` of options, named by its `GroupLabel`, hidden while none of its options matches.                                           |
-| `GroupLabel` | `<div role="presentation">`, which names its `Group`.                                                                                           |
-| `Empty`      | `<div role="status" hidden>`, shown instead of the options when none matches the text. Inside a `Popup`.                                        |
-| `Status`     | `<div role="status">` for a message whose changes are announced, such as "Searching…". Inside a `Popup`, or anywhere in the `Root`.             |
+| Part         | Renders                                                                                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Root`       | `<lu-combobox>`, a form control with no box (`display: contents`) that holds the value and runs the parts.                                                     |
+| `Label`      | `<label for="…">` for the input; it also names the listbox.                                                                                                    |
+| `Input`      | `<input type="text" role="combobox" aria-autocomplete="list" aria-expanded="…" aria-controls="…" autocomplete="off">`, the anchor of the popup.                |
+| `Trigger`    | `<button type="button" tabindex="-1" command="--toggle" commandfor="…">`, which opens and closes the popup.                                                    |
+| `Clear`      | `<button type="button" tabindex="-1" command="--clear" commandfor="…">`, hidden while there is nothing to clear.                                               |
+| `Chips`      | `<div role="list">` of the selected values, with `multiple`; the script renders a `<span role="listitem">` for each, with a remove `<button>`.                 |
+| `Popup`      | `<div popover="manual" data-side="…" data-align="…">` around the `List`, for an empty state or a status beside it. Optional.                                   |
+| `List`       | `<div role="listbox">` or `<div role="grid">` with `VirtualGrid`. The popover itself (`popover="manual"`, `data-side`, `data-align`) when there is no `Popup`. |
+| `Item`       | `<div role="option" data-value="…" aria-selected="…">` with `role="gridcell"` in a grid.                                                                       |
+| `Group`      | `<div role="group">` of options, named by its `GroupLabel`, hidden while none of its options matches.                                                          |
+| `GroupLabel` | `<div role="presentation">`, which names its `Group`.                                                                                                          |
+| `Empty`      | `<div role="status" hidden>`, shown instead of the options when none matches the text. Inside a `Popup`.                                                       |
+| `Status`     | `<div role="status">` for a message whose changes are announced, such as "Searching…". Inside a `Popup`, or anywhere in the `Root`.                            |
 
 Every part goes inside `Root`. Options and groups go inside the `List`; the `Empty` and `Status`
 parts go next to it in a `Popup`, never inside the listbox.
@@ -3681,9 +3812,11 @@ beside the input when it fits nowhere: the list scrolls, its highlight in view).
 
 ## Keyboard and focus
 
-The [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) with a listbox
-popup, list autocomplete and manual selection, with Base UI's behaviour where it leaves a choice.
-Focus stays in the input; the active option is `aria-activedescendant`.
+The [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) uses list
+autocomplete and manual selection here. The input and trigger point to the same `List` with
+`aria-controls`. Their `aria-haspopup` matches its role, `listbox` by default or `grid` with
+[Virtual Grid](virtual-grid.md). Focus stays in the input while `aria-activedescendant` tracks
+the highlighted option or grid cell.
 
 | Key                           | Does                                                                                                                                                                                                                                |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -3824,19 +3957,19 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 </Command.Root>
 ```
 
-| Part                  | Renders                                                                              |
-| --------------------- | ------------------------------------------------------------------------------------ |
-| `Root`                | `<lu-command>`: owns filtering, keyboard navigation, and optional popover state      |
-| `Trigger`             | `<button popovertarget aria-haspopup="dialog">`: opens `Popup` in popover mode       |
-| `Popup`               | `<div popover role="dialog" aria-modal="false">`: anchored floating command surface  |
-| `Input`               | `<input role="combobox" aria-autocomplete="list">`: filter field that keeps focus    |
-| `List`                | `<div role="listbox">`: scrollable container for groups, items, links and separators |
-| `Group`, `GroupLabel` | `<div role="group">` labelled by its `<div role="presentation">`; auto-hides empty   |
-| `Item`                | `<div role="option" data-value>`: action item activated via Enter or click           |
-| `LinkItem`            | `<a role="option" tabindex="-1">`: navigation link item (`value` defaults to `href`) |
-| `Separator`           | `<div role="presentation">`: decorative divider; collapses next to hidden groups     |
-| `Shortcut`            | `<span aria-hidden="true">`: trailing keyboard shortcut hint inside an item          |
-| `Empty`, `Status`     | `<div role="status">`: shown when nothing matches, or for async/result messages      |
+| Part                  | Renders                                                                             |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| `Root`                | `<lu-command>`: owns filtering, keyboard navigation, and optional popover state     |
+| `Trigger`             | `<button popovertarget aria-haspopup="dialog">`: opens `Popup` in popover mode      |
+| `Popup`               | `<div popover role="dialog" aria-modal="false">`: anchored floating command surface |
+| `Input`               | `<input role="combobox" aria-autocomplete="list">`: filter field that keeps focus   |
+| `List`                | `<div role="listbox">` or `<div role="grid">` with `VirtualGrid`                    |
+| `Group`, `GroupLabel` | `<div role="group">` labelled by its `<div role="presentation">`; auto-hides empty  |
+| `Item`                | `<div role="option" data-value>` or `role="gridcell"` in a grid                     |
+| `LinkItem`            | `<a role="option">` or `role="gridcell"` in a grid (`value` defaults to `href`)     |
+| `Separator`           | `<div role="presentation">`: decorative divider; collapses next to hidden groups    |
+| `Shortcut`            | `<span aria-hidden="true">`: trailing keyboard shortcut hint inside an item         |
+| `Empty`, `Status`     | `<div role="status">`: shown when nothing matches, or for async/result messages     |
 
 ## API
 
@@ -4147,17 +4280,19 @@ hidden.
 | Arrow Left / Right    | With `VirtualGrid` (when input is empty, caret is at the edge, or `Alt` is held), moves between columns.        |
 | Enter                 | Activates the highlighted item or link (clicks it and runs `onSelect`).                                         |
 | Escape                | Popover mode: closes popup and returns focus to `Trigger`. Inline/Dialog: clears non-empty query, else bubbles. |
-| Tab                   | Popover mode: closes popup and moves focus onward.                                                              |
+| Tab                   | Leaves the list without stopping on links. Closes the popup in popover mode.                                    |
 
-Focus stays in `Command.Input` while `aria-activedescendant` tracks the highlighted option. In
-inline mode, leaving the input clears the highlight so focus is never falsely indicated.
+`Command.Trigger` opens a dialog. Inside it, or in inline mode, `Command.Input` controls the
+list. Its `aria-haspopup` matches the list role, `listbox` by default or `grid` with
+[Virtual Grid](virtual-grid.md). Focus stays in the input while `aria-activedescendant` tracks
+the highlighted option or grid cell. Leaving the inline input clears the highlight.
 
 ## Without JavaScript
 
 In popover mode, `Command.Trigger` opens `Command.Popup` through native `popovertarget` and
-`popover="auto"`. In all modes, `Command.LinkItem` renders a real `<a href>` link that navigates
-without JavaScript. Filtering, keyboard highlight navigation, custom `filter` predicates, and
-`onSelect` run through `<lu-command>`'s client script.
+`popover="auto"`. Tab reaches each enabled `Command.LinkItem`. Enter or a click follows its link.
+Disabling the link or its `Command.Root` removes the `href`, so neither can navigate.
+Filtering, arrow navigation, custom `filter` predicates and `onSelect` need JavaScript.
 
 ## Browser support
 
@@ -4650,7 +4785,8 @@ its triggers point at (see [Ids](README.md#ids)), and `command` and `commandfor`
   is open, the trigger is inert.
 - **`Popup`**: `closedby` is `"any"` for a dialog (Escape or a click outside closes it) and
   `"closerequest"` for an alert dialog (Escape only); pass `closedby="none"` to allow neither. Native
-  events work as on a `<dialog>`: `on:close` runs after any close, and
+  events work as on a `<dialog>`: an `on:toggle` runs before `Root`'s `onOpenChange`, `on:close`
+  runs after any close, and
   `event.currentTarget.returnValue` holds the value of the `Close` that closed it (it is unchanged
   after Escape). To keep a dialog open (unsaved changes, say), use `closedby="none"` while it must
   stay, not `preventDefault()` on its `cancel` event: browsers let a page cancel only the first of
@@ -4682,7 +4818,7 @@ export function DeleteProject() {
       <Dialog.Popup class="lu-dialog">
         <Dialog.Title>Delete project?</Dialog.Title>
         <Dialog.Description>This removes the project and its deployments.</Dialog.Description>
-        <footer>
+        <footer role="none">
           <Dialog.Close class="lu-button" value="cancel">
             Cancel
           </Dialog.Close>
@@ -4719,7 +4855,7 @@ export function EditProfile() {
         >
           <Dialog.Title>Edit profile</Dialog.Title>
           <Dialog.Description>Your name as others see it.</Dialog.Description>
-          <footer>
+          <footer role="none">
             <Dialog.Close class="lu-button" data-variant="primary" value="save">
               Save
             </Dialog.Close>
@@ -4736,7 +4872,7 @@ export function EditProfile() {
 
 **With the default theme**, put `lu-dialog` on `Popup` and `lu-button` on the buttons
 (`data-variant="primary"` or `"destructive"` for filled ones). `lu-dialog` also styles the backdrop,
-the title, the description and a `<footer>` for the buttons, and fades and zooms the dialog in and
+the title, the description and a `<footer role="none">` for the buttons, and fades and zooms the dialog in and
 out. Its colours come from the theme's `--lu-` properties ([UI components](README.md#the-default-theme)).
 
 **With your own CSS**, style the parts through `class` and the dialog's native state: `dialog[open]`,
@@ -4907,10 +5043,11 @@ modal: the page behind it is inert, and focus stays inside.
 ### The other parts
 
 Each part takes the props of the element it renders (`class`, `style`, `aria-*`, `data-*`, event
-handlers, `ref`) and passes them through, as Dialog's do ([Dialog: API](dialog.md#api)): `closedby`
-on `Popup` (`"closerequest"` keeps a click outside from closing it), `on:close` and the close
-buttons' `value`.
+handlers, `ref`) and passes them through, as Dialog's do ([Dialog: API](dialog.md#api)).
+Close buttons pass their `value` to the dialog.
 
+- **`Popup`** accepts `on:close` and `closedby`. Set `closedby="closerequest"` to keep a click
+  outside from closing it.
 - **`Content`**: a swipe that starts in content that can still scroll toward the drawer's edge
   scrolls it instead, until it reaches its end. When it scrolls, make it focusable for the
   keyboard: `tabindex={0}` with `role="region"` and an `aria-label`.
@@ -4933,7 +5070,7 @@ export function FiltersSheet() {
       <Drawer.Popup class="lu-drawer">
         <Drawer.Title>Filters</Drawer.Title>
         <Drawer.Description>Swipe down, or press Done, to close.</Drawer.Description>
-        <footer>
+        <footer role="none">
           <Drawer.Close class="lu-button" data-variant="primary">
             Done
           </Drawer.Close>
@@ -4974,7 +5111,7 @@ export function NavigationDrawer() {
 ## Styling
 
 **With the default theme**, put `lu-drawer` on `Popup`: a surface against its edge (`--lu-radius`
-rounds its inner corners), with a handle on a bottom sheet, the title, the description and a `<footer>` styled. It
+rounds its inner corners), with a handle on a bottom sheet, the title, the description and a `<footer role="none">` styled. It
 slides in and out from its edge, follows a swipe, and leaves from where the swipe let go; the
 backdrop fades with it.
 
@@ -5066,7 +5203,7 @@ non-modal drawers.
 
 # Editable
 
-> Inline text editing for single-line (`Editable.Input`) and multiline (`Editable.Textarea`) values. Shows a focusable preview at rest and swaps to the native form control on click, double-click, focus, keyboard `Enter`/`Space`, or `Editable.EditTrigger`. Without JavaScript, the native `<input>` or `<textarea>` renders directly so forms remain editable and submittable.
+> Inline text editing for single-line (`Editable.Input`) and multiline (`Editable.Textarea`) values. Shows a preview at rest and swaps to the native form control on click, double-click, focus, keyboard `Enter`/`Space`, or `Editable.EditTrigger`. Without JavaScript, the native `<input>` or `<textarea>` renders directly so forms remain editable and submittable.
 
 ```ts
 import { Editable } from "@lumiose/ui"; // or "@lumiose/ui/editable"
@@ -5091,18 +5228,18 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 </Editable.Root>
 ```
 
-| Part            | Renders                                                                                                    |
-| --------------- | ---------------------------------------------------------------------------------------------------------- |
-| `Root`          | `<lu-editable>`, carrying `data-editing`, `data-disabled`, `data-readonly`, `data-invalid`, `data-empty`.  |
-| `Label`         | `<label for="…">` wired to `Editable.Input` or `Editable.Textarea`.                                        |
-| `Area`          | `<div data-area>` holding `Editable.Preview` alongside `Editable.Input` or `Editable.Textarea`.            |
-| `Preview`       | `<span data-preview>` showing the value or `placeholder` (with `data-placeholder-shown`).                  |
-| `Input`         | Native `<input type="text">` shown while editing (and always shown without JavaScript).                    |
-| `Textarea`      | Native `<textarea>` for multiline inline editing (`Enter` adds a newline; `Cmd`/`Ctrl+Enter` commits).     |
-| `Control`       | `<div data-control>` grouping `EditTrigger`, `SubmitTrigger`, and `CancelTrigger`.                         |
-| `EditTrigger`   | `<button type="button">` that enters edit mode (localized `"Edit"` `aria-label` when empty).               |
-| `SubmitTrigger` | `<button type="button">` that commits the edit (localized `"Save"` `aria-label` when empty).               |
-| `CancelTrigger` | `<button type="button">` that cancels and reverts the edit (localized `"Cancel"` `aria-label` when empty). |
+| Part            | Renders                                                                                                                                                                                                     |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Root`          | `<lu-editable>`, carrying `data-editing`, `data-disabled`, `data-readonly`, `data-invalid`, `data-empty`, and a hidden `<span data-hint>` with the localized `"Edit"` that describes a button `Preview`.    |
+| `Label`         | `<label for="…">` wired to `Editable.Input` or `Editable.Textarea`.                                                                                                                                         |
+| `Area`          | `<div data-area>` holding `Editable.Preview` alongside `Editable.Input` or `Editable.Textarea`.                                                                                                             |
+| `Preview`       | `<span data-preview>` showing the value or `placeholder` (with `data-placeholder-shown`). Without an `EditTrigger`, an activatable preview is a `role="button"` tab stop, named by the label and the value. |
+| `Input`         | Native `<input type="text">` shown while editing (and always shown without JavaScript).                                                                                                                     |
+| `Textarea`      | Native `<textarea>` for multiline inline editing (`Enter` adds a newline; `Cmd`/`Ctrl+Enter` commits).                                                                                                      |
+| `Control`       | `<div data-control>` grouping `EditTrigger`, `SubmitTrigger`, and `CancelTrigger`.                                                                                                                          |
+| `EditTrigger`   | `<button type="button">` that enters edit mode, named `"Edit"` (localized) plus the field's label, such as "Edit Document title".                                                                           |
+| `SubmitTrigger` | `<button type="button">` that commits the edit (localized `"Save"` `aria-label` when empty).                                                                                                                |
+| `CancelTrigger` | `<button type="button">` that cancels and reverts the edit (localized `"Cancel"` `aria-label` when empty).                                                                                                  |
 
 ## API
 
@@ -5147,6 +5284,9 @@ prop passes through except the ones owned by `Root` (`value`, `id`, `name`, `for
 Native `<button type="button">` elements. Leave children empty to paint the default theme's
 `--lu-icon-pencil`, `--lu-icon-check`, and `--lu-icon-x` SVG masks and apply localized default
 `aria-label` text (`"Edit"`, `"Save"`, `"Cancel"`). Pass custom text or icon children to override.
+`EditTrigger` adds the field's label to its name (`aria-labelledby` pointing at itself and the
+label), so "Edit" reads as "Edit Document title", or "Rename Document title" with `Rename` as its
+text. An `aria-label` or `aria-labelledby` you pass replaces both.
 
 ## Example
 
@@ -5220,8 +5360,12 @@ export function MultilineNotesEditable() {
 **With the default theme**, put `lu-editable` on `Editable.Root`:
 
 - `Editable.Preview` matches the font, line height, and padding of `Editable.Input` and
-  `Editable.Textarea` so switching into edit mode causes minimal layout jump, with a subtle
-  hover surface (`--lu-muted`) on activatable previews.
+  `Editable.Textarea` so switching into edit mode causes minimal layout jump.
+- Hovering an activatable preview draws the frame its input will have (`--lu-input`) on a
+  `--lu-muted` surface. A preview that is its own button (no `EditTrigger`) also shows the
+  `--lu-icon-pencil` at its inline end on hover and keyboard focus, in space it keeps free so the
+  text never moves. In `forced-colors: active` the frame is `CanvasText` and the pencil keeps
+  `currentColor`.
 - Focused `Input`, `Textarea`, and `Preview` thicken their own frame (`outline-offset: -1px`),
   matching [Input](input.md) and [Textarea](textarea.md).
 - Action buttons are `36px` tall (`>= 24×24px` targets). Empty triggers paint `--lu-icon-pencil`,
@@ -5232,7 +5376,8 @@ export function MultilineNotesEditable() {
 **With your own CSS**, style `lu-editable` through its state attributes and part hooks:
 
 - `[data-editing]`, `[data-disabled]`, `[data-readonly]`, `[data-invalid]`, `[data-empty]`
-- `[data-label]`, `[data-area]`, `[data-preview]`, `[data-placeholder-shown]`, `[data-input]`,
+- `[data-label]`, `[data-area]`, `[data-preview]`, `[data-preview][role="button"]` (the preview is
+  the field's button), `[data-placeholder-shown]`, `[data-input]`,
   `[data-control]`, `button[data-action="edit"]`, `button[data-action="submit"]`,
   `button[data-action="cancel"]`
 - `--lu-icon-pencil`, `--lu-icon-check`, and `--lu-icon-x` to override the default theme masks
@@ -5243,10 +5388,18 @@ export function MultilineNotesEditable() {
 
 ## Keyboard and focus
 
-- **Resting:** `Editable.Preview` is focusable (`tabindex="0"`) whenever `activationMode` is not
-  `"none"` and the field is neither disabled nor read-only. Pressing `Enter` or `Space` on a
-  focused `Preview` always enters edit mode — including in `activationMode="dblclick"` — to meet
-  WCAG 2.1.1.
+- **Resting, with `EditTrigger`:** the Edit button is the field's one tab stop, named "Edit" plus
+  the label. `Preview` leaves the tab order and has no role: it reads as the value. A pointer
+  still enters edit mode from it, as `activationMode` says (`"focus"` takes a click, since the
+  preview can't take focus).
+- **Resting, without `EditTrigger`:** `Preview` is the tab stop: a `role="button"` named by the
+  label and the value ("Meeting name Weekly sync"), described as "Edit" (localized) and by the
+  field's description and error. `Enter` or `Space` enters edit mode in every `activationMode`
+  but `"none"`, including `"dblclick"` (WCAG 2.1.1), and so does a screen reader's activation.
+- **Not editable:** with `activationMode="none"`, `readOnly` or `disabled`, `Preview` is plain text
+  with no tab stop. `"none"` leaves `EditTrigger` as the only way in.
+- `tabindex`, `role`, `aria-label`, `aria-labelledby` or `aria-describedby` you pass to `Preview`
+  stay as you set them.
 - **Editing:** Focus moves into `Input` or `Textarea` (selecting text when `selectOnFocus` is
   `true`). For `Editable.Input`, `Enter` commits when `submitMode` is `"enter"` or `"both"`. For
   `Editable.Textarea`, plain `Enter` inserts a newline while `Cmd+Enter` or `Ctrl+Enter` commits.
@@ -5254,7 +5407,8 @@ export function MultilineNotesEditable() {
   never submits prematurely.
 - **Cancel & dialog isolation:** While editing, `Escape` calls `preventDefault()` and
   `stopPropagation()` so an enclosing `<dialog>` stays open, reverts to the pre-edit value, and
-  returns focus to `Preview` (or `EditTrigger`) with `preventScroll: true`. Clicking `CancelTrigger`
+  returns focus to the field's tab stop (`EditTrigger`, or the button `Preview`) with
+  `preventScroll: true`. Saving with `Enter` returns focus there too. Clicking `CancelTrigger`
   or `SubmitTrigger` is guarded against premature blur commits across macOS Safari and Firefox.
 
 ## Without JavaScript
@@ -5279,7 +5433,7 @@ Before `<lu-editable>` upgrades (or with JavaScript disabled), `@lumiose/ui/edit
 
 # Field
 
-> A form field: a label, a native control, a description and its errors, wired with `for`, `aria-describedby` and `aria-invalid`, after Base UI's Field. Validation is the browser's constraint validation (`required`, `type`, `pattern`, `minlength`…); a 1.7 kB script shows it in the field's Error parts at the right time, instead of the browser's bubble, and focuses the first invalid field on submit. A Form's server errors render in the HTML, so they work without JavaScript. In an island, `validate` adds checks of your own, async ones included, and `Field.Validity` renders from the field's validity.
+> A form field: a label, a description, a native control and its errors, wired with `for`, `aria-describedby` and `aria-invalid`, after Base UI's Field. Validation is the browser's constraint validation (`required`, `type`, `pattern`, `minlength`…); a 2.37 kB script shows it in the field's Error parts at the right time, instead of the browser's bubble, and focuses the first invalid field on submit. A Form's server errors render in the HTML, so they work without JavaScript. In an island, `validate` adds checks of your own, async ones included, and `Field.Validity` renders from the field's validity.
 
 ```ts
 import { Field } from "@lumiose/ui"; // or "@lumiose/ui/field"
@@ -5292,8 +5446,8 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 ```tsx
 <Field.Root>
   <Field.Label />
-  <Field.Control />
   <Field.Description />
+  <Field.Control />
   <Field.Error />
   <Field.Validity />
 </Field.Root>
@@ -5302,9 +5456,9 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | Part          | Renders                                                                                                                                      |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Root`        | `<lu-field>`, a block around the other parts, with `validation-mode`.                                                                        |
-| `Label`       | `<label for="…">`, pointing at the control.                                                                                                  |
-| `Control`     | `<input>`: [Input](input.md), with the field's `id`, `name`, `aria-describedby` and `aria-invalid`.                                          |
+| `Label`       | `<label>` with `for` pointing at the control. A radio or checkbox group gets a label without `for`.                                          |
 | `Description` | `<p>` that describes the control; several get ids of their own, and the control is described by each.                                        |
+| `Control`     | `<input>`: [Input](input.md), with its own or a generated `id`, plus the field's `name`, `aria-describedby` and `aria-invalid`.              |
 | `Error`       | `<output hidden>`: without children, the field's message (`for` the control); with children, your message. Shown while the field is invalid. |
 | `Validity`    | No element: what its function child returns for the field's validity, in an island.                                                          |
 
@@ -5312,9 +5466,9 @@ Instead of `Field.Control`, a field can hold a [Checkbox](checkbox.md), a [Switc
 [Select](select.md), a [Radio Group](radio-group.md), a [Checkbox Group](checkbox-group.md), a
 [Combobox](combobox.md), an [Autocomplete](autocomplete.md), a [Number Field](number-field.md) or a
 [Slider](slider.md): they take the field's wiring the same way (a Combobox and an Autocomplete
-through their input). A Radio Group or Checkbox Group takes it as a group: `Field.Label` names the
-group (`aria-labelledby`, as there is no single radio or checkbox for its `for`), and the group,
-not each control, gets `aria-describedby` and `aria-invalid`.
+through their input). Put `Field.Label` before a Radio Group or Checkbox Group so the group
+can use it as its name through `aria-labelledby` in the server HTML. The label has no `for`
+because it names the whole group. The group gets `aria-describedby` and `aria-invalid`.
 
 ## API
 
@@ -5381,7 +5535,13 @@ the unchecked state (or the server's error) once.
 ### The other parts
 
 `Label` and `Description` take the props of the element they render (`class`, `style`, `aria-*`)
-and pass them through; their `id` and `for` stay the field's.
+and pass them through. Field generates their ids. `Field.Label` and a `Field.Error` without
+children point at the control's `id`, whether you set it or let Field generate it.
+
+> **Without JavaScript** use synchronous parts directly inside `Field.Root` for a custom
+> control `id`. An earlier label or error inside a wrapper or conditional, a label with async
+> children, or a control that loads asynchronously can leave `for` pointing at the generated
+> id until the script runs. The control still takes its accessible name from an earlier label.
 
 **Differences from Base UI's Field.** The control is native and so is validation: `validate`
 returns one message (not a list) and gets no other form values, and there is no `dirty`, `touched`,
@@ -5391,18 +5551,20 @@ and `:user-invalid`, `:invalid`, `:focus-within` in CSS, rather than Base UI's `
 
 ## Example
 
-An email field in a server-rendered page, with no island:
+This email field works on a server-rendered page without an island.
 
 ```tsx check
 import { Field } from "@lumiose/ui";
+import { useId } from "lumiose";
 
 export function EmailField() {
+  const emailId = useId();
   return (
     <form method="post">
       <Field.Root name="email" validationMode="onBlur" class="lu-field">
         <Field.Label>Email</Field.Label>
-        <Field.Control type="email" required autocomplete="email" class="lu-input" />
         <Field.Description>We never share it.</Field.Description>
+        <Field.Control id={emailId} type="email" required autocomplete="email" class="lu-input" />
         <Field.Error match="valueMissing">Enter your email.</Field.Error>
         <Field.Error match="typeMismatch">Enter an email like ada@example.com.</Field.Error>
       </Field.Root>
@@ -5472,10 +5634,12 @@ export function HandleField() {
 
 ## Styling
 
-**With the default theme**, put `lu-field` on `Root` and `lu-input` on the control: the parts
-stack with a small gap, the label is medium weight, the description muted, the errors
-full-strength text in a medium weight, and an invalid control gets an edge twice as thick. Neither
-is red: set `--lu-destructive` for a colour, one that keeps 4.5:1 on the page in light and dark.
+**With the default theme**, put `lu-field` on `Root` and `lu-input` on the control. The parts
+stack in document order with a small gap. Put each `Field.Description` between the label and
+the control so it works without JavaScript. The label is medium weight, descriptions are
+muted, errors use full-strength text in a medium weight, and an invalid control gets an edge
+twice as thick. To give errors and invalid controls a colour, set `--lu-destructive` to one
+that keeps 4.5:1 contrast on the page in light and dark.
 
 **With your own CSS**, style the parts through `class` and state:
 
@@ -5526,24 +5690,36 @@ reports the first problem in its own bubble, and the form submits when everythin
 errors from a Form render in the HTML, visible and linked with `aria-describedby` and
 `aria-invalid`.
 
-Two limits of the server HTML, which the script corrects once it runs (decision-62): the server
-writes the control's attributes before it renders the parts after it, so a Description below the
-control is linked only by the script, and an invalid field's control points `aria-describedby` at
-the message Error's id (`Field.Error` without children or `match`) even when the field only has
-Errors with children or a `match`. Give a field that must read well without JavaScript a message
-Error, and its Descriptions before the control.
+**Invalid controls in hidden panels.** On submit, Field opens the panels around the
+first invalid control before focusing it. This works with [Tabs](tabs.md),
+[Accordion](accordion.md), [Collapsible](collapsible.md) and [Steps](steps.md),
+including nested panels. The outer panel opens first. The control keeps its value
+and `aria-describedby` points to the visible error.
 
-A page that renders a `Field` loads a 1.7 kB (brotli) script once, without the Lumiose runtime; an
-island loads the same module. On a submit attempt (a submit button, Enter in a field, `requestSubmit()` or
+Without JavaScript, Field cannot reveal a hidden panel. A required control inside
+can still block submission. Keep required controls visible or split the form into
+separate pages.
+
+**Without JavaScript, only descriptions before the control are linked.** Put every
+`Field.Description` before the control so the server can include its id in `aria-describedby`.
+The script links any later descriptions when it runs.
+
+For server errors, include a `Field.Error` without children or `match`. An invalid control's
+`aria-describedby` points at that message in the server HTML, even if the field only has
+errors with children or a `match`. The script updates the references to the errors it shows.
+
+A page that renders a `Field` loads a 2.37 kB (brotli) script once, without the Lumiose runtime; an
+island loads the same module. It registers `<lu-field>` and connects each field to its controls.
+On a submit attempt (a submit button, Enter in a field, `requestSubmit()` or
 the form's `reportValidity()`; a silent `checkValidity()` changes nothing) it cancels the browser's
 `invalid` bubble for fields that have an Error part for the problem and shows it there instead (the
 browser's message, or one your `validate` set), with the timing above, and focuses the first
 invalid control, with no bubble on a later control outside a field. A form action's errors move
 focus to the first field that shows one, when the page renders back (unless an `autofocus` element
 has it) and when an island's errors arrive. It also keeps `aria-invalid` and
-`aria-describedby` current (a description rendered after the control is linked once the script
-runs), and hides server errors once the value changes. When an async `validate` settles, Field.Root
-fires `validitychange` (not bubbling) on the control, and the script shows the new verdict. When a
+`aria-describedby` current and hides server errors once the value changes. When an async
+`validate` settles, Field.Root fires `validitychange` (not bubbling) on the control, and the
+script shows the new verdict. When a
 form action's errors arrive in an island, Field.Root fires it on `<lu-field>` with the messages
 (`detail.errors`), and the script shows them as the server's, even when they repeat.
 
@@ -6013,18 +6189,18 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 </InlineAutocomplete.Root>
 ```
 
-| Part                            | Renders                                                                     |
-| ------------------------------- | --------------------------------------------------------------------------- |
-| `InlineAutocomplete.Root`       | `<lu-inline-autocomplete>`, holding triggers, filtering and caret placement |
-| `InlineAutocomplete.Input`      | Native `<input>` wired as `role="combobox"` with `Field` and `bind:value`   |
-| `InlineAutocomplete.Textarea`   | Native `<textarea>` wired as `role="combobox"` with `autoResize` support    |
-| `InlineAutocomplete.Popup`      | `<div popover="manual">` placed near the active trigger/caret               |
-| `InlineAutocomplete.List`       | `<div role="listbox">`, optionally scoped with `trigger`                    |
-| `InlineAutocomplete.Group`      | `<div role="group">`, optionally scoped with `trigger`                      |
-| `InlineAutocomplete.GroupLabel` | `<div role="presentation">` naming its group                                |
-| `InlineAutocomplete.Item`       | `<div role="option">` with `data-value`, `data-label` and `data-keywords`   |
-| `InlineAutocomplete.Empty`      | `<div role="status" hidden>` shown when zero items match                    |
-| `InlineAutocomplete.Status`     | `<div role="status">` for loading or result-count messages                  |
+| Part                            | Renders                                                                          |
+| ------------------------------- | -------------------------------------------------------------------------------- |
+| `InlineAutocomplete.Root`       | `<lu-inline-autocomplete>`, holding triggers, filtering and caret placement      |
+| `InlineAutocomplete.Input`      | Native `<input>` wired as `role="combobox"` with `Field` and `bind:value`        |
+| `InlineAutocomplete.Textarea`   | Native multiline `<textarea aria-autocomplete="list">` with `autoResize` support |
+| `InlineAutocomplete.Popup`      | `<div popover="manual">` placed near the active trigger/caret                    |
+| `InlineAutocomplete.List`       | `<div role="listbox">`, optionally scoped with `trigger`                         |
+| `InlineAutocomplete.Group`      | `<div role="group">`, optionally scoped with `trigger`                           |
+| `InlineAutocomplete.GroupLabel` | `<div role="presentation">` naming its group                                     |
+| `InlineAutocomplete.Item`       | `<div role="option">` with `data-value`, `data-label` and `data-keywords`        |
+| `InlineAutocomplete.Empty`      | `<div role="status" hidden>` shown when zero items match                         |
+| `InlineAutocomplete.Status`     | `<div role="status">` for loading or result-count messages                       |
 
 ## API
 
@@ -6193,6 +6369,12 @@ measured caret position in `@layer lu.core`.
 
 ## Keyboard and focus
 
+Focus stays in the text control. `Input` exposes a combobox with an expanded or collapsed
+listbox. `Textarea` keeps its native multiline textbox role and exposes list suggestions through
+`aria-autocomplete="list"`. Both controls point to the list with `aria-controls` and to the
+highlighted suggestion with `aria-activedescendant`. Screen readers can use that reference to
+announce the suggestion as you move through the list.
+
 - **While closed:** every key behaves as in a native `<input>` or `<textarea>` (`Enter` inserts a
   newline in `Textarea` or submits in `Input`, `Tab` moves focus, arrows move the caret).
 - **While open:** `ArrowDown` and `ArrowUp` move the highlight across enabled items (wrapping),
@@ -6226,7 +6408,7 @@ and falls back to `setRangeText()` plus an `input` event.
 
 # Input
 
-> A native `<input>`, after Base UI's Input: every type, constraint and autofill the browser has, plus `onValueChange` and `bind:value`. Inside a [Field](field.md) (as `Field.Control`) it takes the field's id, name and ARIA references. No script, no CSS of its own.
+> A native `<input>`, after Base UI's Input: every type, constraint and autofill the browser has, plus `onValueChange` and `bind:value`. Inside a [Field](field.md) (as `Field.Control`) it takes the field's name and ARIA references and gets an id if you omit it. No script, no CSS of its own.
 
 ```ts
 import { Input } from "@lumiose/ui"; // or "@lumiose/ui/input"
@@ -6255,9 +6437,11 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `bind:value`    | `Signal<string>`          |         | Stands in for `value` and `onValueChange`.                                  |
 
 Every native `<input>` prop passes through: `type`, `name`, `required`, `pattern`, `minlength`,
-`placeholder`, `autocomplete`, `readonly`, `disabled`, `class`, `aria-*`, events. Inside a Field,
-its own `id`, `name` and `aria-invalid` win over the field's, while `aria-describedby` merges with
-the field's description and error ids.
+`placeholder`, `autocomplete`, `readonly`, `disabled`, `class`, `aria-*`, events: an `on:input`
+you pass runs before `onValueChange`, on the same event. Inside a Field, `Field.Label` and the
+message `Field.Error` point at the input's `id`. If you omit it, Field generates one. The input's
+own `name` and `aria-invalid` win over the field's, while `aria-describedby` merges with the
+field's description and error ids.
 
 **Differences from Base UI's Input.** The same element and props; `bind:value` stands in for the
 pair.
@@ -6325,7 +6509,7 @@ Every browser; input types and constraints as the browser supports them.
 
 # Input Group
 
-> A single bordered frame around an [Input](input.md), a `<textarea>`, or inline [Button](button.md)s, with leading, trailing, or block-aligned addons (icons, text, keyboard hints, toolbars). Focus, invalid, and disabled states live on the outer frame with no nested borders. A 0.9 kB script transfers clicks on non-interactive addons to the text control without stealing clicks from buttons.
+> A single bordered frame around an [Input](input.md), a `<textarea>`, or inline [Button](button.md)s, with leading, trailing, or block-aligned addons (icons, text, keyboard hints, toolbars). Focus, invalid, and disabled states live on the outer frame with no nested borders. A 0.82 kB script transfers clicks on non-interactive addons to the text control without stealing clicks from buttons.
 
 ```ts
 import { InputGroup } from "@lumiose/ui"; // or "@lumiose/ui/input-group"
@@ -6487,8 +6671,8 @@ element.
 
 Layout, ordering, focus framing (`:has(:focus-visible)`), invalid styling
 (`:has([aria-invalid="true"])`), disabled styling, and native form submission all work without
-JavaScript. The client script adds only pointer click focus transfer on non-interactive addons
-and dynamic `data-invalid` / `data-disabled` synchronization when controls change after load.
+JavaScript. The client script registers `<lu-input-group>`. Each group handles clicks on non-interactive addons
+and updates `data-invalid` and `data-disabled` when its controls change.
 
 ## Browser support
 
@@ -6506,7 +6690,7 @@ and dynamic `data-invalid` / `data-disabled` synchronization when controls chang
 
 # Marquee
 
-> Accessible infinite-scroll strip for logo rows, tickers, and announcements. Uses constant-speed compositor scrolling (`transform: translate3d`) with `aria-hidden="true"` and `inert` clones, off-screen and interaction pausing, `prefers-reduced-motion: reduce` native scroll fallback, and a built-in WCAG 2.2.2 Pause/Play toggle.
+> Accessible infinite-scroll strip for logo rows, tickers, and announcements. Uses constant-speed compositor scrolling (`transform: translate3d`) with `aria-hidden="true"` and `inert` clones, off-screen and interaction pausing, a click or tap to pause, `prefers-reduced-motion: reduce` native scroll fallback, and a WCAG 2.2.2 Pause/Play button.
 
 ```ts
 import { Marquee } from "@lumiose/ui"; // or "@lumiose/ui/marquee"
@@ -6531,34 +6715,35 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 </Marquee.Root>
 ```
 
-| Part       | Renders                                                                                                                       |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `Root`     | `<lu-marquee>`, carrying `data-orientation`, `data-side`, `data-reverse`, `data-paused`, `data-user-paused`, `data-complete`. |
-| `Viewport` | `<div data-viewport>` overflow container that scrolls natively without JavaScript or under `prefers-reduced-motion: reduce`.  |
-| `Content`  | `<div data-content>` flex track cloned by the script with `data-clone`, `aria-hidden="true"`, and `inert`.                    |
-| `Item`     | `<div data-item>` individual item wrapper inside `Marquee.Content`.                                                           |
-| `Edge`     | `<div data-edge data-side="start \| end" aria-hidden="true">` decorative fade mask at a logical viewport edge.                |
-| `Toggle`   | `<button type="button" data-toggle>` WCAG 2.2.2 Pause/Play button with localized labels (no `aria-pressed`).                  |
+| Part       | Renders                                                                                                                                                                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Root`     | `<lu-marquee>`, carrying `data-orientation`, `data-side`, `data-reverse`, `data-paused`, `data-user-paused`, `data-complete`. With `pauseOnClick`, its first child is a `<button type="button" data-focus-toggle>` shown only while it has focus. |
+| `Viewport` | `<div data-viewport>` overflow container that scrolls natively without JavaScript or under `prefers-reduced-motion: reduce`.                                                                                                                      |
+| `Content`  | `<div data-content>` flex track cloned by the script with `data-clone`, `aria-hidden="true"`, and `inert`.                                                                                                                                        |
+| `Item`     | `<div data-item>` individual item wrapper inside `Marquee.Content`.                                                                                                                                                                               |
+| `Edge`     | `<div data-edge data-side="start \| end" aria-hidden="true">` decorative fade mask at a logical viewport edge.                                                                                                                                    |
+| `Toggle`   | `<button type="button" data-toggle>` WCAG 2.2.2 Pause/Play button with localized labels (no `aria-pressed`).                                                                                                                                      |
 
 ## API
 
 ### Marquee.Root
 
-| Prop                 | Type                                    | Default   |                                                                                                         |
-| -------------------- | --------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------- |
-| `side`               | `"start" \| "end" \| "top" \| "bottom"` | `"start"` | Direction the strip scrolls toward. `"start"`/`"end"` follow RTL; `"top"`/`"bottom"` set vertical mode. |
-| `speed`              | `number`                                | `50`      | Constant scroll speed in pixels per second, measured via `ResizeObserver`.                              |
-| `spacing`            | `string`                                | `"1rem"`  | CSS gap between items and between loop copies (`--lu-marquee-spacing`).                                 |
-| `autoFill`           | `boolean`                               | `false`   | Clones enough copies so short tracks fill the viewport without empty gaps.                              |
-| `reverse`            | `boolean`                               | `false`   | Reverses the scroll direction.                                                                          |
-| `paused`             | `boolean`                               |           | Controls the paused state when it changes. Pair with `onPausedChange` (or use `bind:paused`).           |
-| `defaultPaused`      | `boolean`                               | `false`   | Initial paused state when `paused` is left out.                                                         |
-| `onPausedChange`     | `(paused: boolean) => void`             |           | Called when the user pauses or resumes (`pausedchange` DOM event).                                      |
-| `bind:paused`        | `Signal<boolean>`                       |           | Stands in for `paused` and `onPausedChange`.                                                            |
-| `pauseOnInteraction` | `boolean`                               | `true`    | Pauses while the viewport is hovered or an item inside it has focus.                                    |
-| `loopCount`          | `number`                                | `0`       | Finite number of iterations before stopping (`0` loops indefinitely). A new count runs again.           |
-| `onLoopComplete`     | `() => void`                            |           | Called when a finite `loopCount` completes (`loopcomplete` DOM event).                                  |
-| `lang`               | `string`                                |           | BCP 47 language tag for localized default `"Pause"` / `"Play"` toggle labels.                           |
+| Prop                 | Type                                    | Default   |                                                                                                                                                                                                           |
+| -------------------- | --------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `side`               | `"start" \| "end" \| "top" \| "bottom"` | `"start"` | Direction the strip scrolls toward. `"start"`/`"end"` follow RTL; `"top"`/`"bottom"` set vertical mode.                                                                                                   |
+| `speed`              | `number`                                | `50`      | Constant scroll speed in pixels per second, measured via `ResizeObserver`.                                                                                                                                |
+| `spacing`            | `string`                                | `"1rem"`  | CSS gap between items and between loop copies (`--lu-marquee-spacing`).                                                                                                                                   |
+| `autoFill`           | `boolean`                               | `false`   | Clones enough copies so short tracks fill the viewport without empty gaps.                                                                                                                                |
+| `reverse`            | `boolean`                               | `false`   | Reverses the scroll direction.                                                                                                                                                                            |
+| `paused`             | `boolean`                               |           | Controls the paused state when it changes. Pair with `onPausedChange` (or use `bind:paused`).                                                                                                             |
+| `defaultPaused`      | `boolean`                               | `false`   | Initial paused state when `paused` is left out.                                                                                                                                                           |
+| `onPausedChange`     | `(paused: boolean) => void`             |           | Called when the user pauses or resumes (`pausedchange` DOM event).                                                                                                                                        |
+| `bind:paused`        | `Signal<boolean>`                       |           | Stands in for `paused` and `onPausedChange`.                                                                                                                                                              |
+| `pauseOnInteraction` | `boolean`                               | `true`    | Pauses while the viewport is hovered or an item inside it has focus.                                                                                                                                      |
+| `pauseOnClick`       | `boolean`                               | `true`    | A click or tap on the strip, outside links and other controls, pauses or resumes it until the next one. Without `Marquee.Toggle`, also renders a Pause/Play button that shows when it has keyboard focus. |
+| `loopCount`          | `number`                                | `0`       | Finite number of iterations before stopping (`0` loops indefinitely). A new count runs again.                                                                                                             |
+| `onLoopComplete`     | `() => void`                            |           | Called when a finite `loopCount` completes (`loopcomplete` DOM event).                                                                                                                                    |
+| `lang`               | `string`                                |           | BCP 47 language tag for localized default `"Pause"` / `"Play"` toggle labels.                                                                                                                             |
 
 ### Marquee.Edge
 
@@ -6573,6 +6758,7 @@ Native `<button type="button" data-toggle="">` satisfying WCAG 2.2.2 (Pause, Sto
 optional `pauseLabel` and `playLabel` overrides; otherwise resolves localized `"Pause"` / `"Play"`
 from `lang`. Does not set `aria-pressed` because the accessible name itself swaps between actions.
 Leave children empty to render the default theme's `--lu-icon-pause` and `--lu-icon-play` masks.
+A Toggle replaces the Pause/Play button Root renders for keyboard users with `pauseOnClick`.
 
 ## Example
 
@@ -6604,6 +6790,42 @@ export function PartnerMarquee() {
         </Marquee.Viewport>
         <Marquee.Edge side="end" />
         <Marquee.Toggle />
+      </Marquee.Root>
+    </div>
+  );
+}
+```
+
+### Links without a Toggle
+
+With the default `pauseOnClick`, a click or tap on the strip pauses it until the next one, and
+keyboard users reach a Pause button first, shown while it has focus. Links keep working:
+
+```tsx check
+import { Marquee } from "@lumiose/ui";
+
+const NEWS = [
+  { title: "Release 2.8", href: "#release" },
+  { title: "Status page", href: "#status" },
+  { title: "Roadmap", href: "#roadmap" },
+];
+
+export function NewsMarquee() {
+  return (
+    <div style={{ "inline-size": "min(22rem, 100%)" }}>
+      <Marquee.Root speed={40} class="lu-marquee">
+        <Marquee.Edge side="start" />
+        <Marquee.Viewport>
+          <Marquee.Content>
+            <Marquee.Item>News:</Marquee.Item>
+            {NEWS.map((item) => (
+              <Marquee.Item>
+                <a href={item.href}>{item.title}</a>
+              </Marquee.Item>
+            ))}
+          </Marquee.Content>
+        </Marquee.Viewport>
+        <Marquee.Edge side="end" />
       </Marquee.Root>
     </div>
   );
@@ -6666,6 +6888,8 @@ export function StatusTickerMarquee() {
   `:empty`, it paints `--lu-icon-pause` while running and `--lu-icon-play` (never RTL-mirrored)
   while paused (`[data-user-paused]`), using `forced-color-adjust: none; background: currentColor`
   in `forced-colors: active`.
+- The Pause/Play button Root renders for `pauseOnClick` looks like the Toggle, with its label
+  (`"Pause"` or `"Play"`) written beside the icon.
 
 **With your own CSS**, style `lu-marquee` through its state attributes, parts, and CSS variables:
 
@@ -6674,13 +6898,15 @@ export function StatusTickerMarquee() {
   pause: user, hover, focus, off-screen, reduced motion, or loop complete), `[data-user-paused]`
   (explicit user or controlled pause), `[data-reduced-motion]`, `[data-complete]`
 - Part hooks: `[data-viewport]`, `[data-content]`, `[data-clone]`, `[data-item]`,
-  `[data-edge][data-side="start" | "end"]`, `button[data-toggle]`
+  `[data-edge][data-side="start" | "end"]`, `button[data-toggle]`, `button[data-focus-toggle]`
 - Custom properties: `--lu-marquee-spacing`, `--lu-marquee-duration`, `--lu-marquee-loops`,
   `--lu-icon-pause`, `--lu-icon-play`
 
 `@lumiose/ui/marquee.css` sits in `@layer lu.core`: it handles the flex/grid layout, native scroll
 fallback before `:defined` and under `prefers-reduced-motion: reduce`, hides `Marquee.Toggle`
-before `:defined`, and drives the compositor-only `translate3d` keyframe animation.
+before `:defined`, and drives the compositor-only `translate3d` keyframe animation. It also clips
+`button[data-focus-toggle]` until it has focus, then gives it a grid column before the viewport,
+and hides it when the Root holds a `Marquee.Toggle`.
 
 ## Keyboard and focus
 
@@ -6690,17 +6916,33 @@ before `:defined`, and drives the compositor-only `translate3d` keyframe animati
 - **Pause on focus:** When `pauseOnInteraction` is `true` (default), focusing an interactive link
   or button inside `Marquee.Viewport` pauses the track until focus leaves, while focusing
   `Marquee.Toggle` itself does not block immediate Play/Pause clicks.
+- **The focused link stays in view:** When keyboard focus lands on a link in a paused strip, the
+  strip shifts by the least distance that brings the link inside the viewport, clear of the edge
+  fades, so its focus ring shows and a click reaches it.
+- **Pause on click or tap:** With `pauseOnClick` (default), a click or tap on the strip pauses it
+  until the next click or tap, and fires `onPausedChange` like the Toggle. Clicks on links,
+  buttons, form fields, labels, `[tabindex]` and elements with a widget role do what they always
+  do, and so does a drag, the second click of a double-click, or a click on a copy's link. A click
+  that resumes the strip under the pointer lets it move until the pointer leaves.
+- **Pause button for keyboard users:** With `pauseOnClick` and no `Marquee.Toggle`, Root renders a
+  Pause/Play button first in the strip's tab order. It stays clipped until it has focus, like a
+  skip link, then shows before the viewport; screen readers announce a button named "Pause" or
+  "Play" in the Root's `lang`. Its focus does not pause the strip.
 - **Pause/Play toggle (WCAG 2.2.2):** `Marquee.Toggle` is a native `<button type="button">`
   reachable by `Tab` and activated with `Enter` or `Space`. Its accessible name swaps between
-  localized `"Pause"` and `"Play"` without setting `aria-pressed`.
+  localized `"Pause"` and `"Play"` without setting `aria-pressed`. With the default `pauseOnClick`,
+  a strip without a Toggle still has a lasting pause for pointer, touch and keyboard users; with
+  `pauseOnClick={false}`, add a `Marquee.Toggle` so WCAG 2.2.2 is met.
 - **Reduced motion & off-screen pausing:** `IntersectionObserver` pauses the marquee whenever it is
   scrolled out of view. Under `prefers-reduced-motion: reduce`, the animation stops, clones are
   removed/hidden, and `Marquee.Viewport` becomes natively scrollable so no items are cut off.
+  With nothing moving, the Toggle and the focus-revealed Pause button are hidden and a click does
+  not pause.
 
 ## Without JavaScript
 
 Before `<lu-marquee>` upgrades (or with JavaScript disabled), `@lumiose/ui/marquee.css` hides
-`Marquee.Toggle` and `Marquee.Edge` and leaves `Marquee.Viewport` as a clean single-copy
+`Marquee.Toggle`, the focus-revealed Pause button and `Marquee.Edge` and leaves `Marquee.Viewport` as a clean single-copy
 natively scrollable flex strip (`overflow-x: auto` or `overflow-y: auto`) with all items accessible.
 
 ## Browser support
@@ -7719,7 +7961,8 @@ Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Roo
 `Group` takes `<div>` props. `Input` takes `<input>` props except the range's own (`type`, `value`,
 `min`, `max`, `step`, `name`, `required`, `readonly`, `id`: the Root's). `Increment` and
 `Decrement` take `<button>` props; give them an `aria-label` in the page's language. Inside a
-[Field](field.md), the input takes the field's id, name, description and error.
+[Field](field.md), the input takes the field's name, description and error. The label points at
+the `id` you give `Root` or the one Field generates.
 
 **Native or formatted.** A native number input cannot show grouping, a currency or a percentage,
 and reads a typed number in the browser's own way, so a formatted field is a text field with the
@@ -7961,7 +8204,8 @@ Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Roo
 `Input` takes `<input>` props except the code's own (`type`, `value`, `name`, `maxlength`,
 `pattern`, `inputmode`, `autocomplete`, …: the Root's); `placeholder` and `aria-label` pass
 through. `Slot` and `Separator` take `<div>` props. Inside a [Field](field.md), the input takes the
-field's id, name, description and error.
+field's name, description and error. The label points at the `id` you give `Root` or the one
+Field generates.
 
 **One input, not one per character.** Base UI renders an input per slot. Here one input holds the
 code: autofill of an SMS code works natively (it fills one field), a paste or Backspace needs no
@@ -8573,7 +8817,7 @@ export function Notifications() {
       <Popover.Popup class="lu-popover" align="start">
         <Popover.Title>Notifications</Popover.Title>
         <Popover.Description>You are all caught up.</Popover.Description>
-        <footer>
+        <footer role="none">
           <Popover.Close class="lu-button">Close</Popover.Close>
         </footer>
       </Popover.Popup>
@@ -8630,7 +8874,7 @@ export function HoverAndModal() {
           <label>
             Name <input class="lu-input" value="report.pdf" />
           </label>
-          <footer>
+          <footer role="none">
             <Popover.Close class="lu-button">Done</Popover.Close>
           </footer>
         </Popover.Popup>
@@ -8643,7 +8887,7 @@ export function HoverAndModal() {
 ## Styling
 
 **With the default theme**, put `lu-popover` on `Popup`: a surface with the title, the
-description and a `<footer>` styled, a 4px gap to the trigger, and a fade. Its colours come from the
+description and a `<footer role="none">` styled, a 4px gap to the trigger, and a fade. Its colours come from the
 theme's `--lu-` properties ([UI components](README.md#the-default-theme)).
 
 **With your own CSS**, style the popup through `class` and its state: `:popover-open` (`[open]`
@@ -9097,7 +9341,7 @@ Put each radio in a `<label>` (or name it with `aria-label`).
 
 ## API
 
-### Radio GroupGroup
+### RadioGroup
 
 | Prop            | Type                      | Default         |                                                                                 |
 | --------------- | ------------------------- | --------------- | ------------------------------------------------------------------------------- |
@@ -9113,7 +9357,7 @@ Put each radio in a `<label>` (or name it with `aria-label`).
 Every other `<fieldset>` prop passes through. Inside a Field, the group takes the field's
 `aria-describedby` and `aria-invalid`, and its radios the field's name.
 
-### Radio Group.Root
+### Radio.Root
 
 | Prop       | Type      | Default |                                                         |
 | ---------- | --------- | ------- | ------------------------------------------------------- |
@@ -9500,8 +9744,10 @@ the options' text.
 | `disabled`      | `boolean`                 | `false`          | The select cannot be used.                                                        |
 
 Every other `<select>` prop passes through: `id`, `autocomplete`, `form`, `class`, `aria-*`, event
-handlers. Name it with a `<label for>` pointing at its `id`, or `aria-label`, or put it in a
-[Field](field.md) with a `Field.Label`: it takes the field's id, name and ARIA references.
+handlers: an `on:change` you pass runs before `onValueChange`, on the same event. Name it with a
+`<label for>` pointing at its `id`, or `aria-label`, or put it in a [Field](field.md) with a
+`Field.Label`. The label points at the `id` you give `Select.Root` or the one Field generates. The
+select also takes the field's name and ARIA references.
 
 ### Select.Item
 
@@ -9904,6 +10150,10 @@ name, description and error.
   dragged value and focus, and the drag goes on with it. A native drag keeps its own thumb, so
   that thumb stays put and hands its value on. The keys stop at the other thumb, as with
   `"none"`, and `minStepsBetweenValues` applies to keys only.
+- **Reachable limits.** Once the slider upgrades, each thumb reports its keyboard limits through
+  `aria-valuemin` and `aria-valuemax`. With `"none"` and `"swap"`, the limits follow the neighbouring
+  thumbs. With `"push"`, they leave room for the minimum gap between all thumbs. The native
+  `min` and `max` still span the whole track.
 - **Blocked moves.** A move that changes no value, such as a thumb pushed against its neighbour
   with `"none"`, fires no `input` or `change`, so `onValueChange` and `onValueCommitted` do not
   run.
@@ -10217,10 +10467,13 @@ Every other prop passes through to `<lu-splitter>`: `id`, `class`, `style`, `dir
 | `disabled` | `boolean` | `false`   | Disables resizing on this handle and removes it from the tab order.      |
 | `children` | `Element` | grip mark | Optional custom handle content; omitted, the default theme draws a grip. |
 
-`ResizeTrigger` takes `<div>` props except `role`. Set `aria-label` (or `aria-labelledby`) to
-describe which panel it resizes; otherwise it defaults to `"Resize"`. Its `aria-orientation` is
-perpendicular to `Root`'s `orientation`: `"vertical"` for side-by-side panels and `"horizontal"`
-for stacked panels.
+`ResizeTrigger` takes `<div>` props except `role`. Its default name uses the preceding panel's
+`aria-labelledby` or `aria-label` (for example, “Resize Sidebar”). An unnamed panel gets its
+position instead (“Resize panel 1”). Set `lang` on `Root` or the handle to translate the action,
+or set `aria-label` or `aria-labelledby` on the handle to supply the whole name.
+
+The handle's `aria-orientation` is perpendicular to `Root`'s `orientation`. It is `"vertical"`
+for side-by-side panels and `"horizontal"` for stacked panels.
 
 ### Splitter.CollapseTrigger
 
@@ -10291,7 +10544,43 @@ selection on resize triggers, and sets `col-resize` / `row-resize` cursors.
 | Enter                              | Toggles collapse on the adjacent collapsible panel (preferring the preceding panel).  |
 | Space / Enter (on CollapseTrigger) | Toggles the targeted panel between collapsed and its last expanded size.              |
 
-Dragging is always paired with keyboard resizing (WCAG 2.5.7).
+### Resize without dragging
+
+To meet [WCAG 2.5.7](accessibility.md#known-gaps), give people a way to resize with taps
+or clicks. In an island, these buttons change the sidebar by one percentage point.
+`bind:sizes` keeps them in sync with dragging and the arrow keys.
+
+```tsx check
+import { Splitter } from "@lumiose/ui";
+import { signal } from "lumiose";
+
+export function ResizeSidebar() {
+  const sizes = signal([40, 60]);
+  const width = () => sizes()[0]!;
+  function resize(by: number) {
+    const next = Math.max(25, Math.min(60, width() + by));
+    sizes.set([next, 100 - next]);
+  }
+
+  return (
+    <>
+      <Splitter.Root bind:sizes={sizes} class="lu-splitter">
+        <Splitter.Panel role="group" aria-label="Sidebar" minSize={25} maxSize={60}>
+          Sidebar
+        </Splitter.Panel>
+        <Splitter.ResizeTrigger />
+        <Splitter.Panel>Main content</Splitter.Panel>
+      </Splitter.Root>
+      <button type="button" class="lu-button" disabled={width() <= 25} onClick={() => resize(-1)}>
+        Narrow sidebar
+      </button>
+      <button type="button" class="lu-button" disabled={width() >= 60} onClick={() => resize(1)}>
+        Widen sidebar
+      </button>
+    </>
+  );
+}
+```
 
 ## Without JavaScript
 
@@ -10536,12 +10825,22 @@ readers, and paints `attr(data-step)` on empty `Steps.Indicator` slots.
 - **Activation:** `Enter` or `Space` activates a focused `Steps.Trigger`; `Enter` follows a focused
   `Steps.Link`. Moving focus never activates a step automatically.
 
+At the first step, Previous stays focusable with `aria-disabled="true"`. Next does the
+same when all steps are complete. Activating either button at its limit has no effect.
+
+On submit, [Field](field.md) moves to the step containing the first invalid control
+before focusing it. This updates `bind:step` and can move forward even with `linear`,
+so a required control in a later step can be reached. For a wizard that validates one
+step at a time or works without JavaScript, use a separate form for each step.
+
 ## Without JavaScript
 
-Before `<lu-steps>` upgrades (or with JavaScript disabled), the active `Steps.Content` panel is
-visible, inactive panels and `Steps.CompletedContent` carry `hidden`, `Steps.Link` navigates
-normally as a native anchor, and all step numbers, checkmarks, titles, and separators render
-statically from server HTML.
+The server marks the current step and includes localized completion text for screen readers.
+Progress trackers show their numbers, checkmarks and titles. `Steps.Link` works as a native link.
+
+`Steps.Trigger` (including its contents), `Steps.PrevTrigger` and `Steps.NextTrigger` stay hidden
+until `<lu-steps>` upgrades. Only the active panel is visible, or `Steps.CompletedContent` when
+all steps are complete. Use `Steps.Link` for a wizard that works without JavaScript.
 
 ## Browser support
 
@@ -10592,7 +10891,9 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `uncheckedValue`  | `string`                     |         | What it submits when off (by the script); by default an off switch submits nothing. |
 
 Every other native prop passes through: `name`, `required`, `disabled`, `form`, `id`, `class`,
-`aria-*`. Inside a Field it takes the field's wiring.
+`aria-*`, events: an `on:change` you pass runs before `onCheckedChange`, on the same event. Inside
+a [Field](field.md) it takes the field's wiring. The label points at the switch's own `id` or the
+one Field generates.
 
 **Differences from Base UI's Switch.** The switch is the native input, so there is no
 `Switch.Thumb`: draw the track and thumb with `appearance: none` and `::before`. No `nativeButton` or
@@ -10660,7 +10961,7 @@ work with no script. The shared checkbox script (1.0 kB brotli,
 
 # Tabs
 
-> A tab list and the panel of the selected tab, after the WAI-ARIA tabs pattern: the server HTML holds the whole state (roles, `aria-selected`, the roving tab stop, the hidden panels), and `<lu-tabs>`, a 1.2 kB light-DOM element, adds the arrow keys and the selection. Manual or automatic activation, horizontal or vertical, right-to-left aware, with an optional indicator that slides to the selected tab; `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
+> A tab list and the panel of the selected tab, after the WAI-ARIA tabs pattern: the server HTML holds the whole state (roles, `aria-selected`, the roving tab stop, the hidden panels), and `<lu-tabs>`, a 1.29 kB light-DOM element, adds the arrow keys and the selection. Manual or automatic activation, horizontal or vertical, right-to-left aware, with an optional indicator that slides to the selected tab; `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
 
 ```ts
 import { Tabs } from "@lumiose/ui"; // or "@lumiose/ui/tabs"
@@ -10890,11 +11191,18 @@ The [WAI-ARIA tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/):
   never selected.
 - The arrow keys do nothing while an input method is composing, or with Alt, Ctrl or Meta held.
 
+When a form's first invalid control is in a hidden panel, [Field](field.md) selects its
+tab before moving focus to the control. This updates `bind:value`. A disabled tab stays
+disabled, so keep required controls out of its panel.
+
+Without JavaScript the form can still fail validation, but Tabs cannot switch panels.
+Keep required controls visible or put each panel's form on a separate page.
+
 ## Without JavaScript, and the element's script
 
 The server HTML is complete: the selected tab, its panel and the tab stop are right before any
 script loads, and the panels of the other tabs are `hidden`. Selecting another tab needs
-`<lu-tabs>`' script, a 1.2 kB (brotli) module that a page rendering `Tabs` loads once, without
+`<lu-tabs>`' script, a 1.29 kB (brotli) module that a page rendering `Tabs` loads once, without
 the Lumiose runtime; an island loads the same module. A `Tabs.Indicator` is placed by CSS alone until then; the
 script makes it follow a new selection. `value`, `onValueChange` and `bind:value` need the
 component to run in an island.
@@ -10949,7 +11257,8 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 Every native `<textarea>` prop passes through: `name`, `rows`, `cols`, `required`, `minlength`,
 `maxlength`, `placeholder`, `autocomplete`, `readonly`, `disabled`, `wrap`, `class`, `aria-*`,
-events. Inside a [Field](field.md), its own `id`, `name`, `disabled` and `aria-invalid` win over
+events: an `on:input` you pass runs before `onValueChange`, on the same event. Inside a
+[Field](field.md), its own `id`, `name`, `disabled` and `aria-invalid` win over
 the field's, while `aria-describedby` merges with the field's description and error ids. Inside a
 [Form](form.md) with `values`, it refills from the submitted text unless `value` is set or the
 control is disabled.
@@ -11152,7 +11461,9 @@ handlers, `ref`) and passes them through. Your props override the defaults (`rol
 
 - **`Viewport`**: rename the region with `aria-label`; keep the hotkey in it.
 - **`Root`**: the script fires a cancelable `close` event on it when a toast should close (a close
-  button, Escape, a swipe, its timer); a managed toast handles it through its manager.
+  button, Escape, a swipe, its timer); a managed toast handles it through its manager. An
+  `on:close` that calls `event.preventDefault()` keeps the toast open, with its timer stopped,
+  until the next close.
 - **`Close`**: name it, with text or `aria-label`.
 
 **Differences from Base UI's Toast.** Each toast is a live region (`role="status"` or
@@ -11406,7 +11717,8 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `value`           | `string`                     |         | Its identity in a Toggle Group's `value`.                               |
 
 Every other native button prop passes through: `disabled`, `id`, `class`, `aria-label`, `aria-*`,
-`onClick` (`type` is always `"button"`).
+`onClick` (`type` is always `"button"`). An `on:click` you pass runs before the press; outside a
+group, `event.preventDefault()` in it cancels the press.
 
 **Differences from Base UI's Toggle.** No `nativeButton` or `render`. `onPressedChange` gets the new
 state only; in a group, a `pressedchange` listener can cancel the press with
@@ -11524,9 +11836,11 @@ show `value` again, so a press shows only once `onValueChange` has updated `valu
 that leaves `value` as it was keeps the toggles as they were: an `onValueChange` that ignores an
 empty array keeps one toggle pressed. Setting `value` to the toggles already pressed does nothing.
 
-Each toggle's `value` is its identity in the group; its `onPressedChange` still fires. A
-`pressedchange` event (`detail.pressed`) bubbles from a toggle before it changes, and
-`event.preventDefault()` cancels the change.
+Each toggle's `value` is its identity in the group; its `onPressedChange` still fires, once the
+press is done and before `onValueChange`. A `pressedchange` event (`detail.pressed`) bubbles from
+each toggle a press changes before any of them changes, and `event.preventDefault()` cancels the
+whole press: in a one-at-a-time group, a no from the toggle it would release keeps both as they
+were.
 
 **Differences from Base UI's ToggleGroup.** No `render`. Focus follows `tabindex` on the toggles
 (roving), as Base UI does; disabled toggles are natively `disabled`, so focus skips them.
@@ -11608,7 +11922,7 @@ Custom elements and `aria-pressed`: every supported browser.
 
 # Toolbar
 
-> A set of controls with one tab stop, after Base UI's Toolbar and the APG toolbar pattern: `<lu-toolbar role="toolbar">` moves focus between its items with the arrow keys, Home and End, following the orientation and the text direction. Its items are native: buttons that stay focusable when disabled, links, inputs, and the toggles of a [Toggle Group](toggle-group.md) inside it. In the server HTML every item is a tab stop, so each is reachable without JavaScript; a 1.2 kB script makes them one tab stop and moves it.
+> A toolbar groups native buttons, links, inputs and [Toggle Group](toggle-group.md) toggles into one tab stop. Use the arrow keys, Home and End to move between them. The keys follow the toolbar's orientation and text direction, as in Base UI and the APG toolbar pattern.
 
 ```ts
 import { Toolbar } from "@lumiose/ui"; // or "@lumiose/ui/toolbar"
@@ -11635,7 +11949,7 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `Root`      | `<lu-toolbar role="toolbar" aria-orientation data-orientation>`                                    |
 | `Button`    | A [Button](button.md): `<button type="button">`, `aria-disabled` when disabled (still focusable)   |
 | `Link`      | `<a>`                                                                                              |
-| `Input`     | `<input>`, `aria-disabled` and read-only when disabled (still focusable)                           |
+| `Input`     | A native `<input>`. Disabled text fields stay focusable and read-only by default.                  |
 | `Group`     | `<div role="group">`                                                                               |
 | `Separator` | A [Separator](separator.md), `<hr>`, across the toolbar: vertical in a row, horizontal in a column |
 
@@ -11654,10 +11968,10 @@ items `"-1"`. Name the toolbar with `aria-label` or `aria-labelledby`.
 
 ### Toolbar.Button, Toolbar.Input and Toolbar.Group
 
-| Prop                    | Type      | Default |                                                                    |
-| ----------------------- | --------- | ------- | ------------------------------------------------------------------ |
-| `disabled`              | `boolean` | `false` | Disables the item (a Group: its items).                            |
-| `focusableWhenDisabled` | `boolean` | `true`  | Button and Input: disabled, they stay focusable (`aria-disabled`). |
+| Prop                    | On                | Type      | Default |                                                  |
+| ----------------------- | ----------------- | --------- | ------- | ------------------------------------------------ |
+| `disabled`              | all               | `boolean` | `false` | Disables the item (a Group: its items).          |
+| `focusableWhenDisabled` | `Button`, `Input` | `boolean` | `true`  | Disabled items stay focusable (`aria-disabled`). |
 
 Every other native prop passes through. A `ToggleGroup` inside a toolbar keeps pressing its
 toggles but leaves the arrow keys and the tab stop to the toolbar; a Menu or Popover trigger inside
@@ -11666,6 +11980,12 @@ it is an item too. A disabled Root or Group reaches them: its toggles and trigge
 triggers lose `popovertarget`). A Menu in a vertical toolbar opens beside it, at its inline end, as
 in a vertical [Menubar](menubar.md). What a Menu's or a Popover's popup holds is not the toolbar's:
 its toggles and triggers keep their own tab stops.
+
+`Toolbar.Input` accepts all native input types. Hidden inputs stay out of the focus order.
+For disabled text and number fields, the browser enforces `readonly`. For checkboxes and radios,
+the script keeps the input focusable and cancels activation. A checked input still contributes
+its value to the form. Set `focusableWhenDisabled={false}` to skip the input and omit its value
+from the form. Use this setting for types such as `range`, `file` and `color` that ignore `readonly`.
 
 **Differences from Base UI's Toolbar.** No `render` or `nativeButton`: put other triggers
 (`Menu.Trigger`, `Popover.Trigger`) in the toolbar directly. Disabled items are `aria-disabled`
@@ -11711,28 +12031,35 @@ the buttons. Style the items with their own classes (`lu-button`, `lu-toggle`, `
 
 ## Keyboard and focus
 
-| Key                      | Does                                                                             |
-| ------------------------ | -------------------------------------------------------------------------------- |
-| Tab                      | Into the toolbar on the last focused item (at first, the first), and out of it.  |
-| Arrow Right / Arrow Left | In a row: the next or previous item (swapped right to left), looping.            |
-| Arrow Down / Arrow Up    | In a column: the next or previous item, looping.                                 |
-| Home / End               | The first or last item.                                                          |
-| Enter / Space            | Acts on the item: presses a button or a toggle, follows a link.                  |
-| Arrow Right              | In a column, on a Menu's trigger: opens the menu beside it (Left right to left). |
+| Key                      | Does                                                                                                                               |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Tab / Shift+Tab          | Enter or leave the toolbar in either direction. Re-entry usually returns to the last focused item.                                 |
+| Arrow Right / Arrow Left | In a row, move to the next or previous item, including from email and number inputs. The direction reverses in right-to-left text. |
+| Shift+Left / Shift+Right | Select text in an input without leaving it.                                                                                        |
+| Arrow Down / Arrow Up    | In a column: the next or previous item, looping.                                                                                   |
+| Home / End               | The first or last item.                                                                                                            |
+| Enter / Space            | Acts on the item: presses a button or a toggle, follows a link.                                                                    |
+| Arrow Right              | In a column, on a Menu's trigger: opens the menu beside it (Left right to left).                                                   |
 
-Natively disabled controls are skipped. When the item with the tab stop is removed, disabled or
-hidden, the first item takes it. A key an item handles itself (a Menu trigger's) moves nothing. A
-control keeps the keys it needs: a text field its
-caret's Left and Right (focus moves on at its start or end; with Shift they select) and Home and
-End, a number field or a slider its arrows, a select Up and Down. A text field the arrows reach has
-its text selected, as in Base UI. Base UI advises at most one input, last.
+The first item starts with the tab stop. It takes over again if the current item disappears,
+becomes hidden or is natively disabled. A toolbar revealed inside a panel has one tab stop
+before focus enters. Keys already handled by an item, such as a Menu trigger, stay with it.
+
+Moving into a text field with an arrow selects its text. Left and Right move the caret until
+it reaches the start or end, then move focus out. For `email`, `number` and other fields where
+the browser hides the caret position, Left and Right move focus immediately in a row. If you
+Tab out of one of these fields, the next visit starts on the last command, or the first
+available command if you haven't focused one yet.
+
+Text and number fields keep Home and End. A number field or select keeps Up and Down, and a
+slider keeps all four arrows. Base UI advises putting at most one input in a toolbar, last.
 
 ## Without JavaScript, and the element's script
 
-The server HTML is a labelled toolbar whose items are all tab stops, so Tab reaches each one
-without JavaScript or before the script runs. `<lu-toolbar>`'s script (1.2 kB brotli with Button's)
-makes the toolbar one tab stop, moves focus with the keys and keeps the tab stop on the last focused
-item.
+Before JavaScript runs, Tab reaches each focusable item individually. Disabled checkboxes and
+radios start natively disabled, so they cannot toggle and the form omits them. The toolbar
+script (1.5 kB Brotli with Button's script) enables arrow navigation, sets one tab stop and
+restores focusability to those inputs when `focusableWhenDisabled` is true.
 
 ## Browser support
 
@@ -11903,9 +12230,10 @@ import { VirtualGrid } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
 </VirtualGrid>
 ```
 
-| Part          | Renders                                                                                                    |
-| ------------- | ---------------------------------------------------------------------------------------------------------- |
-| `VirtualGrid` | `<ul>`, `total()` tall once mounted; an `<li data-row aria-posinset aria-setsize>` per cell, a column wide |
+| Part                     | Renders                                                                                                    |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Standalone `VirtualGrid` | `<ul>`, `total()` tall once mounted; an `<li data-row aria-posinset aria-setsize>` per cell, a column wide |
+| Inside a picker          | A presentational `<ul>` and `<li data-row>` around each `<div role="row">` of grid cells                   |
 
 ## API
 
@@ -12061,14 +12389,16 @@ Mounted, the `<ul>` gets `data-mounted`, `position: relative` and its total heig
 a fixed `size` the row's height. Give the content `block-size: 100%` to fill a fixed cell. The cells
 are the component's elements: reach them from the grid's class with `:deep()`
 (`.entries :deep(li)`); `[data-row]` is each cell's row. Inside `Combobox.List`,
-`Autocomplete.List`, or `Command.List`, the grid switches the container to `role="grid"` with
-`aria-rowcount`/`aria-colcount`, renders `role="row"` wrappers with `aria-rowindex`, sets
+`Autocomplete.List`, or `Command.List`, the picker list takes `role="grid"` with `aria-rowcount` and
+`aria-colcount`. The grid renders `<div role="row">` wrappers with `aria-rowindex`, sets
 `role="gridcell"` and `aria-colindex` on items, pins the active row, and supports 2D arrow and
 `PageUp`/`PageDown` navigation (use `filter="none"` / `mode="none"` for 10,000+ items).
 
 ## Keyboard and focus
 
-Cells are in DOM order, row by row, so Tab moves through them and the window follows. The row of
+In a picker, focus stays in the input. Arrow keys move the highlight between grid cells.
+In a standalone grid, cells are in DOM order, row by row, so Tab moves through focusable
+content and the window follows. The row of
 the focused cell stays rendered while the grid scrolls away (`keepFocused`, on by default, decision-84). Cells are keyed by
 the record, so focus and state stay with their record through a filter, a sort or a refetch.
 
