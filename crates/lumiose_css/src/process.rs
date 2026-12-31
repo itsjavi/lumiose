@@ -397,25 +397,163 @@ fn hyphenated_ref(content: &str, site: &RefSite) -> CssDiagnostic {
 /// declaration, the rule or the `<style>` element, or swallow the CSS after it. `<` is refused
 /// even in strings, since an HTML parser ends `<style>` at `</style` wherever it is.
 fn unsafe_value(text: &str) -> Option<&'static str> {
-    let mut quote = None;
-    let mut chars = text.chars();
-    while let Some(ch) = chars.next() {
-        match (quote, ch) {
-            (_, '<') => return Some("contains `<`"),
-            (Some(_), '\\') | (None, '\\') => {
-                if chars.next().is_none() {
-                    return Some("ends with an escape");
+    let bytes = text.as_bytes();
+    let mut quote: Option<u8> = None;
+    let mut in_url = false;
+    let mut i = 0;
+    while i < bytes.len() {
+        let b = bytes[i];
+        if b == b'<' {
+            return Some("contains `<`");
+        }
+        if let Some(q) = quote {
+            match b {
+                b'\\' => {
+                    i += 1;
+                    if i >= bytes.len() {
+                        return Some("ends with an escape");
+                    }
+                    // CSS Syntax §4.3.4: backslash + newline (including CRLF) is a line continuation
+                    // inside a string.
+                    if bytes[i] == b'\r' && bytes.get(i + 1) == Some(&b'\n') {
+                        i += 2;
+                    } else {
+                        i += text[i..].chars().next().map_or(1, char::len_utf8);
+                    }
                 }
+                // CSS Syntax §4.3.4: an unescaped newline immediately terminates the string as
+                // `<bad-string-token>`, so any following `}` or `;` would leave the declaration.
+                b'\n' | b'\r' | 0x0c => return Some("has an unescaped newline in a string"),
+                b if b == q => {
+                    quote = None;
+                    i += 1;
+                }
+                _ => i += 1,
             }
-            (Some(q), ch) if ch == q => quote = None,
-            (Some(_), _) => {}
-            (None, '"' | '\'') => quote = Some(ch),
-            (None, '{' | '}' | ';') => return Some("contains `{`, `}` or `;` outside a string"),
-            (None, '/') if chars.clone().next() == Some('*') => return Some("contains a comment"),
-            (None, _) => {}
+        } else if in_url {
+            match b {
+                b'\\' => {
+                    i += 1;
+                    if i >= bytes.len() {
+                        return Some("ends with an escape");
+                    }
+                    if matches!(bytes[i], b'\n' | b'\r' | 0x0c) {
+                        return Some("contains an invalid escape");
+                    }
+                    i += text[i..].chars().next().map_or(1, char::len_utf8);
+                }
+                // CSS Syntax §4.3.6: quotes, `(` or newlines inside an unquoted `url(...)` produce
+                // `<bad-url-token>` ending at `)`, not a string.
+                b'"' | b'\'' | b'(' | b'\n' | b'\r' | 0x0c => {
+                    return Some("contains an invalid character in `url()`");
+                }
+                b')' => {
+                    in_url = false;
+                    i += 1;
+                }
+                _ => i += 1,
+            }
+        } else {
+            match b {
+                b'"' | b'\'' => {
+                    quote = Some(b);
+                    i += 1;
+                }
+                b'{' | b'}' | b';' => return Some("contains `{`, `}` or `;` outside a string"),
+                b'/' if bytes.get(i + 1) == Some(&b'*') => return Some("contains a comment"),
+                b if b.is_ascii_alphabetic()
+                    || matches!(b, b'_' | b'-' | b'\\')
+                    || !b.is_ascii() =>
+                {
+                    let (decoded, end) = match consume_css_ident(text, i) {
+                        Ok(res) => res,
+                        Err(reason) => return Some(reason),
+                    };
+                    if bytes.get(end) == Some(&b'(') && decoded.eq_ignore_ascii_case("url") {
+                        let mut j = end + 1;
+                        while j < bytes.len()
+                            && matches!(bytes[j], b' ' | b'\t' | b'\n' | b'\r' | 0x0c)
+                        {
+                            j += 1;
+                        }
+                        if !matches!(bytes.get(j), Some(b'"' | b'\'')) {
+                            in_url = true;
+                        }
+                        i = j;
+                    } else {
+                        i = end;
+                    }
+                }
+                _ => i += 1,
+            }
         }
     }
-    quote.map(|_| "has an unterminated string")
+    if quote.is_some() {
+        return Some("has an unterminated string");
+    }
+    if in_url {
+        return Some("has an unterminated `url()`");
+    }
+    None
+}
+
+/// Consumes a CSS identifier (decoding CSS escapes, including hex escapes) starting at `start`.
+/// Rejects `<` (which could end `<style>`), trailing `\`, and `\` followed by a newline.
+fn consume_css_ident(text: &str, start: usize) -> Result<(String, usize), &'static str> {
+    let bytes = text.as_bytes();
+    let mut out = String::new();
+    let mut i = start;
+    while i < bytes.len() {
+        let b = bytes[i];
+        if b == b'<' {
+            return Err("contains `<`");
+        }
+        if b == b'\\' {
+            i += 1;
+            if i >= bytes.len() {
+                return Err("ends with an escape");
+            }
+            if matches!(bytes[i], b'\n' | b'\r' | 0x0c) {
+                return Err("contains an invalid escape");
+            }
+            let hex_len = bytes[i..]
+                .iter()
+                .take(6)
+                .take_while(|c| c.is_ascii_hexdigit())
+                .count();
+            if hex_len > 0 {
+                let code = u32::from_str_radix(&text[i..i + hex_len], 16).unwrap_or(0);
+                let ch = char::from_u32(code).unwrap_or('\u{fffd}');
+                out.push(ch);
+                i += hex_len;
+                if bytes.get(i) == Some(&b'\r') && bytes.get(i + 1) == Some(&b'\n') {
+                    i += 2;
+                } else if bytes
+                    .get(i)
+                    .is_some_and(|c| matches!(c, b' ' | b'\t' | b'\n' | b'\r' | 0x0c))
+                {
+                    i += 1;
+                }
+            } else {
+                let ch = text[i..].chars().next().unwrap();
+                if ch == '<' {
+                    return Err("contains `<`");
+                }
+                out.push(ch);
+                i += ch.len_utf8();
+            }
+        } else if b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-') {
+            out.push(char::from(b));
+            i += 1;
+        } else if !b.is_ascii() {
+            let ch = text[i..].chars().next().unwrap();
+            out.push(ch);
+            i += ch.len_utf8();
+        } else {
+            break;
+        }
+    }
+    Ok((out, i))
 }
 
 pub(crate) fn value_text(value: &RefValue) -> String {

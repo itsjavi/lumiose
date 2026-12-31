@@ -49,6 +49,13 @@ fn rejects_values_that_break_out() {
         "\"unterminated",
         "red /* a comment",
         "red\\",
+        "\"\n} body { background: red } .x { a: \"",
+        "\"\r} body { background: red } .x { a: \"",
+        "\"\x0c} body { background: red } .x { a: \"",
+        "url(a') } body { background: red } .x { a: '",
+        "\\75 rl(a') } body { background: red } .x { a: '",
+        "url(a",
+        "red\\\n} body { background: red }",
     ] {
         let (css, codes) = compile(value);
         assert!(codes.contains(&"LUM3021".to_owned()), "{value}: {codes:?}");
