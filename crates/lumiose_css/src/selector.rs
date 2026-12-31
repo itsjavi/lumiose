@@ -114,7 +114,7 @@ fn rewrite_complex(
                 }
                 deep = Some((k, j));
             }
-            strip_nested(css, args, out);
+            strip_nested(css, args, 0, out);
         }
     }
 
@@ -209,8 +209,14 @@ fn unwrap(simple: &Simple, args: &Range<usize>, out: &mut Rewrite) {
 }
 
 /// Inside functional arguments (`:not(…)`, `:global(…)`, …) nothing is scoped: `:global()`
-/// wrappers are removed and a `:deep()` is an error.
-fn strip_nested(css: &str, range: Range<usize>, out: &mut Rewrite) {
+/// wrappers are removed and a `:deep()` is an error. Bounded by `MAX_SELECTOR_DEPTH` so direct
+/// callers cannot overflow the stack on deeply nested pseudo-classes.
+const MAX_SELECTOR_DEPTH: usize = 64;
+
+fn strip_nested(css: &str, range: Range<usize>, depth: usize, out: &mut Rewrite) {
+    if depth >= MAX_SELECTOR_DEPTH {
+        return;
+    }
     for complex in Parser::new(css, range).list() {
         for simple in complex.compounds.iter().flat_map(|c| &c.simples) {
             if simple.kind != Kind::PseudoClass {
@@ -228,7 +234,7 @@ fn strip_nested(css: &str, range: Range<usize>, out: &mut Rewrite) {
             } else if simple.pseudo_class(css, "global") {
                 unwrap(simple, &args, out);
             }
-            strip_nested(css, args, out);
+            strip_nested(css, args, depth + 1, out);
         }
     }
 }
