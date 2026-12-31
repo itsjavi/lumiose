@@ -4,9 +4,9 @@ title: 'Combobox: render the selected label and a hidden value on the server'
 status: To Do
 assignee: []
 created_date: '2026-12-30T23:37:15Z'
-updated_date: '2026-12-31T13:16:55Z'
+updated_date: '2026-12-31T13:30:44Z'
 field_updated_at:
-  content: '2026-12-31T13:16:55.788Z'
+  content: '2026-12-31T13:30:44.686Z'
 labels:
   - ui
   - forms
@@ -18,6 +18,7 @@ documentation:
 decisions:
   - decision-103
   - decision-62
+  - decision-107
 priority: low
 type: enhancement
 ordinal: 678000
@@ -44,4 +45,6 @@ decision-103 reopens decision-62's limit: without JavaScript the input is empty 
 
 <!-- SECTION:NOTES:BEGIN -->
 Since TASK-665, Combobox's `getItemLabel` is named `itemToStringLabel` (Base UI's name); the server-rendered label uses it.
+
+Part of TASK-695 (decision-107): the label pop-in on load is a visible swap the new rule forbids.
 <!-- SECTION:NOTES:END -->
