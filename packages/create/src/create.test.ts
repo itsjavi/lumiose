@@ -20,10 +20,11 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import uiPackage from "@lumiose/ui/package.json" with { type: "json" };
 import { format as oxfmt } from "oxfmt";
 import { afterAll, describe, expect, it } from "vitest";
 import { main, type CreateIO } from "./main.ts";
-import { isValidPackageName, packageName, TEMPLATES, UI_PACKAGE } from "./scaffold.ts";
+import { isValidPackageName, packageName, TEMPLATES } from "./scaffold.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const createBin = join(here, "bin.ts");
@@ -137,28 +138,19 @@ describe("create-lumiose CLI", () => {
     );
   });
 
-  it("offers @lumiose/ui once it is on npm, with --ui or a question (TASK-393)", async () => {
-    if (!UI_PACKAGE?.published) {
-      // Private until TASK-389: no --ui in the help, and the flag is refused.
-      const help = io();
-      await main(["--help"], help.io);
-      expect(help.out.stdout).not.toContain("--ui");
-      const refused = io();
-      expect(await main([join(tmp, "ui-refused"), "-y", "--ui"], refused.io)).toBe(2);
-      expect(refused.out.stderr).toContain("not on npm yet");
-    }
+  it("offers @lumiose/ui with --ui or a question (TASK-393)", async () => {
     const help = io();
-    await main(["--help"], help.io, { offerUi: true });
+    await main(["--help"], help.io);
     expect(help.out.stdout).toContain("--ui ");
 
     const answers = ["asked-ui", "1", "y"];
     const asked = io();
     asked.io.ask = async () => answers.shift()!;
-    expect(await main([], asked.io, { offerUi: true })).toBe(0);
+    expect(await main([], asked.io)).toBe(0);
     expect(asked.out.stdout).toContain("lumiose-ui skill");
     const dir = join(tmp, "asked-ui");
     const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
-    expect(manifest.dependencies["@lumiose/ui"]).toBe(`^${UI_PACKAGE!.version}`);
+    expect(manifest.dependencies["@lumiose/ui"]).toBe(`^${uiPackage.version}`);
     // The minimal template has no layout: its page imports the styles.
     expect(readFileSync(join(dir, "src/routes/page.stsx"), "utf8")).toMatch(
       /^import "@lumiose\/ui\/styles.css";\nimport "@lumiose\/ui\/themes\/default.css";\n/,
@@ -169,7 +161,7 @@ describe("create-lumiose CLI", () => {
     const declined = ["no-ui", "1", ""];
     const plain = io();
     plain.io.ask = async () => declined.shift()!;
-    expect(await main([], plain.io, { offerUi: true })).toBe(0);
+    expect(await main([], plain.io)).toBe(0);
     expect(readFileSync(join(tmp, "no-ui/package.json"), "utf8")).not.toContain("@lumiose/ui");
   });
 
@@ -309,7 +301,7 @@ describe.skipIf(!binding)("template static with @lumiose/ui (TASK-393)", () => {
   it("adds the dependency, the styles and the UI agent files, and passes check and build", async () => {
     const created = io();
     const args = [root, "-t", "static", "--ui", "--format", "json"];
-    expect(await main(args, created.io, { offerUi: true })).toBe(0);
+    expect(await main(args, created.io)).toBe(0);
     const result = JSON.parse(created.out.stdout);
     expect(result).toMatchObject({ ok: true, template: "static", ui: true });
     expect(result.files).toContain(".claude/skills/lumiose-ui/SKILL.md");

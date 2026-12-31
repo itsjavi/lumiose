@@ -13,7 +13,6 @@ import {
   scaffold,
   ScaffoldError,
   TEMPLATES,
-  UI_PACKAGE,
   type TemplateName,
 } from "./scaffold.ts";
 
@@ -27,15 +26,7 @@ export interface CreateIO {
   userAgent?: string;
 }
 
-export interface CreateOptions {
-  /**
-   * Offer @lumiose/ui (the `--ui` flag and its question). Default: once the package is on npm
-   * (TASK-389); tests turn it on against the workspace package.
-   */
-  offerUi?: boolean;
-}
-
-const usage = (offerUi: boolean) => `Usage: create-lumiose [dir] [options]
+const usage = `Usage: create-lumiose [dir] [options]
 
 Create a Lumiose app in <dir> (asked for when missing in a terminal; default: lumiose-app).
 
@@ -46,13 +37,9 @@ Options:
   --force                Write into a non-empty directory (same-name files are overwritten)
   --mcp                  Register the Lumiose MCP server for Claude Code (.mcp.json) and Codex
                          (.codex/config.toml), run with your package manager
-${
-  offerUi
-    ? `  --ui                   Add @lumiose/ui: accessible, unstyled components with the default theme,
+  --ui                   Add @lumiose/ui: accessible, unstyled components with the default theme,
                          and their agent docs and skill
-`
-    : ""
-}  --format <format>      human (default) or json: { command: "create", ok, ... } on stdout
+  --format <format>      human (default) or json: { command: "create", ok, ... } on stdout
   -h, --help             Show this help
   -v, --version          Show the version
 
@@ -67,12 +54,7 @@ Examples:
   pnpm create lumiose my-app --mcp
 `;
 
-export async function main(
-  argv: string[],
-  io: CreateIO = processIO(),
-  options: CreateOptions = {},
-): Promise<number> {
-  const offerUi = options.offerUi ?? UI_PACKAGE?.published === true;
+export async function main(argv: string[], io: CreateIO = processIO()): Promise<number> {
   const json = argv.some(
     (arg, index) => arg === "--format=json" || (arg === "--format" && argv[index + 1] === "json"),
   );
@@ -108,7 +90,7 @@ export async function main(
     return usageError(`--format must be "human" or "json", not "${values.format}".`);
   }
   if (values.help) {
-    io.write(usage(offerUi));
+    io.write(usage);
     return 0;
   }
   if (values.version) {
@@ -116,9 +98,6 @@ export async function main(
     return 0;
   }
   if (positionals.length > 1) return usageError(`Unexpected argument "${positionals[1]}".`);
-  if (values.ui && !offerUi) {
-    return usageError("--ui comes with the first release of @lumiose/ui, which is not on npm yet.");
-  }
   if (values.template !== undefined && !isTemplate(values.template)) {
     return usageError(
       `Unknown template "${values.template}". Pick one of: ${TEMPLATES.map((t) => t.name).join(", ")}.`,
@@ -133,7 +112,7 @@ export async function main(
   if (template === undefined && ask) template = await askTemplate(ask);
   template ??= DEFAULT_TEMPLATE;
   let ui = values.ui ?? false;
-  if (values.ui === undefined && offerUi && ask) {
+  if (values.ui === undefined && ask) {
     const answer = await ask(
       "Add @lumiose/ui, accessible UI components with a default theme? (y/N): ",
     );

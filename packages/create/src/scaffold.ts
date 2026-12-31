@@ -6,7 +6,6 @@
 // gets its agent files (decision-64).
 
 import { existsSync } from "node:fs";
-import { createRequire } from "node:module";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,6 +13,7 @@ import { agentsInit, type AgentFile, type PackageManager } from "@lumiose/cli/ag
 import cliPackage from "@lumiose/cli/package.json" with { type: "json" };
 import lumiosePackage from "lumiose/package.json" with { type: "json" };
 import { formatTsconfig } from "@lumiose/cli/tooling";
+import { uiVersion } from "./ui-version.ts";
 
 export type TemplateName = "minimal" | "static" | "ssr" | "spa";
 
@@ -57,24 +57,6 @@ const VERSIONS = {
   oxfmt: "^0.72.0",
 };
 
-/**
- * The @lumiose/ui this create-lumiose was released with: it keeps its own versions (decision-54).
- * `published` is false while the package is private (TASK-389): the option stays hidden until then.
- */
-export const UI_PACKAGE = readUiPackage();
-
-function readUiPackage(): { version: string; published: boolean } | undefined {
-  try {
-    const manifest = createRequire(import.meta.url)("@lumiose/ui/package.json") as {
-      version: string;
-      private?: boolean;
-    };
-    return { version: manifest.version, published: manifest.private !== true };
-  } catch {
-    return undefined;
-  }
-}
-
 /** The stylesheets a project with @lumiose/ui imports in its root layout. */
 export const UI_STYLESHEETS = ["@lumiose/ui/styles.css", "@lumiose/ui/themes/default.css"];
 
@@ -114,9 +96,6 @@ export async function scaffold(options: ScaffoldOptions): Promise<ScaffoldResult
   const dir = resolve(options.dir);
   const template = TEMPLATES.find((candidate) => candidate.name === options.template);
   if (!template) throw new ScaffoldError(`Unknown template "${options.template}".`);
-  if (options.ui && UI_PACKAGE === undefined) {
-    throw new ScaffoldError("@lumiose/ui is not available in this create-lumiose.");
-  }
   const name = options.name ?? packageName(basename(dir));
   if (!isValidPackageName(name)) {
     throw new ScaffoldError(
@@ -201,7 +180,7 @@ function packageJson(name: string, template: Template, ui: boolean): string {
     },
     dependencies: {
       ...(server ? adapter : {}),
-      ...(ui ? { "@lumiose/ui": `^${UI_PACKAGE!.version}` } : {}),
+      ...(ui ? { "@lumiose/ui": `^${uiVersion}` } : {}),
       lumiose: VERSIONS.lumiose,
     },
     devDependencies: {

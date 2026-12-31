@@ -4,7 +4,7 @@
 // packages outside lockstep, `INDEPENDENT_PACKAGES`), and `npm publish
 // --dry-run` accepts them in publish order (the path scripts/publish.ts takes for real; versions
 // already on npm are skipped there, the tarballs are still checked and smoke-tested). With
-// `--smoke`, it also creates an app with the packed create-lumiose, adds a page that uses the
+// `--smoke`, it also creates an app with the packed create-lumiose --ui, adds a page that uses the
 // packed @lumiose/ui (scripts/fixtures/pack-ui), installs the packed packages into it from the
 // tarballs, and runs `lumiose check` and `lumiose build` there, then its Playwright test in
 // Chromium under `lumiose dev` and `lumiose preview` (TASK-390: Lumiose packages installed in
@@ -12,6 +12,7 @@
 //
 //   node scripts/pack.ts [--out <dir>] [--smoke] [--skip-npm]
 
+import { strictEqual } from "node:assert";
 import { execFileSync } from "node:child_process";
 import {
   copyFileSync,
@@ -194,8 +195,8 @@ export interface Packed {
   manifest: Manifest;
 }
 
-/** Packs `dir` into `out` and checks the tarball (a private package only for the smoke app). */
-function pack(dir: string, out: string, smokeOnly = false): Packed {
+/** Packs `dir` into `out` and checks the tarball. */
+function pack(dir: string, out: string): Packed {
   const before = new Set(readdirSync(out));
   run("pnpm", ["pack", "--pack-destination", out], dir);
   const created = readdirSync(out).filter((file) => file.endsWith(".tgz") && !before.has(file));
@@ -208,7 +209,7 @@ function pack(dir: string, out: string, smokeOnly = false): Packed {
     .split("\n")
     .filter(Boolean)
     .map((file) => file.replace(/^package\//, ""));
-  const problems = tarballProblems(smokeOnly ? { ...manifest, private: false } : manifest, files);
+  const problems = tarballProblems(manifest, files);
   if (problems.length > 0) {
     throw new Error(`${manifest.name}:\n${problems.map((p) => `  - ${p}`).join("\n")}`);
   }
@@ -226,15 +227,11 @@ function playwrightVersion(): string {
 }
 
 /**
- * Creates an app with the packed create-lumiose, adds a page that uses the packed @lumiose/ui,
+ * Creates an app with the packed create-lumiose --ui, adds a page that uses the packed @lumiose/ui,
  * checks and builds it with the packed packages, and runs its browser test in dev and build.
  */
 function smoke(packed: Packed[], out: string): void {
   const dir = mkdtempSync(join(tmpdir(), "lumiose-pack-"));
-  // @lumiose/ui is private until TASK-389, so packAll leaves it out.
-  if (!packed.some((p) => p.name === "@lumiose/ui")) {
-    packed = [...packed, pack(join(REPO, "packages/ui"), out, true)];
-  }
   try {
     const file = (name: string) => `file:${packed.find((p) => p.name === name)!.tarball}`;
     const overrides = Object.fromEntries(packed.map((p) => [p.name, file(p.name)]));
@@ -252,17 +249,26 @@ function smoke(packed: Packed[], out: string): void {
     run("npm", NPM_INSTALL, tools);
     run(
       process.execPath,
-      [join(tools, "node_modules/create-lumiose/dist/bin.js"), "app", "--template", "ssr", "--yes"],
+      [
+        join(tools, "node_modules/create-lumiose/dist/bin.js"),
+        "app",
+        "--template",
+        "ssr",
+        "--ui",
+        "--yes",
+      ],
       dir,
     );
     const app = join(dir, "app");
     const manifest = JSON.parse(
       readFileSync(join(app, "package.json"), "utf8"),
     ) as Required<Manifest>;
+    // Check the standalone generator's choice before replacing dependencies with tarballs.
+    const ui = packed.find((p) => p.name === "@lumiose/ui")!;
+    strictEqual(manifest.dependencies["@lumiose/ui"], `^${ui.manifest.version}`);
     for (const deps of [manifest.dependencies, manifest.devDependencies]) {
       for (const name of Object.keys(deps)) if (name in overrides) deps[name] = overrides[name]!;
     }
-    manifest.dependencies["@lumiose/ui"] = file("@lumiose/ui");
     manifest.devDependencies["@playwright/test"] = playwrightVersion();
     writeFileSync(join(app, "package.json"), JSON.stringify({ ...manifest, overrides }, null, 2));
     cpSync(PACK_UI_FIXTURE, app, { recursive: true });
@@ -287,7 +293,7 @@ function smoke(packed: Packed[], out: string): void {
         throw new Error("lumiose build wrote no dist/server");
     }
     console.log(
-      `smoke: create-lumiose --template ssr with @lumiose/ui, lumiose check, lumiose build and the browser test in dev and build pass (${out})`,
+      `smoke: create-lumiose --template ssr --ui, lumiose check, lumiose build and the browser test in dev and build pass (${out})`,
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });

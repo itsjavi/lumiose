@@ -24,7 +24,7 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "build": "node ../../scripts/build-package.ts",
+    "build": "node ../../scripts/build-package.ts && node src/ui-version.ts",
     "prepack": "pnpm run build"
   },
   "dependencies": {

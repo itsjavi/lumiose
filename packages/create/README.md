@@ -14,9 +14,10 @@ pnpm create lumiose my-app --template ssr
 | `ssr`     | Streaming, a form action, a JSON endpoint and a Node server |
 | `spa`     | Pages and a persistent layout rendered in the browser       |
 
-Every project starts agent-ready: `AGENTS.md`, `CLAUDE.md` and the `lumiose` skill. `--mcp` also
-registers the Lumiose MCP server for Claude Code and Codex. `create-lumiose --help` lists every
-option (`--yes`, `--force`, `--mcp`, `--format json`).
+Every project starts agent-ready: `AGENTS.md`, `CLAUDE.md` and the `lumiose` skill. Use `--ui`
+to add `@lumiose/ui`, its default theme and the `lumiose-ui` skill. `--mcp` also registers the
+Lumiose MCP server for Claude Code and Codex. `create-lumiose --help` lists every option
+(`--yes`, `--force`, `--mcp`, `--ui`, `--format json`).
 
 Every template sets `lumiose({ csp: "strict" })` in `vite.config.ts`: a strict Content Security
 Policy from the first page ([Security](https://lumiose.dev/docs/concepts/security/)).
