@@ -1037,7 +1037,9 @@ export class ComboboxElement extends HTMLElement {
       if (!this.open) this.#show(true, down ? "first" : "last");
       else this.#stepOption(down);
     } else if (event.key === "Enter" || event.key === " ") {
-      if (this.#disabled() || this.#readOnly()) return false;
+      if (this.#disabled() || this.#readOnly() || (event.target as Element).closest("button")) {
+        return false;
+      }
       this.input?.focus();
       if (!this.open) {
         this.#show(true);

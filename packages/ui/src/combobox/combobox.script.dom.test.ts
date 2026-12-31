@@ -280,6 +280,19 @@ it("forwards ArrowDown, Enter, Space, and printable letters from a focused chip 
   expect(document.activeElement).toBe(input);
   expect(space.defaultPrevented).toBe(true);
   expect(cb.open).toBe(true);
+
+  // Enter and Space on the chip's nested Remove button must not be intercepted.
+  cb.open = false;
+  const removeBtn = chip.querySelector<HTMLButtonElement>("button")!;
+  removeBtn.focus();
+  const btnEnter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+  removeBtn.dispatchEvent(btnEnter);
+  expect(btnEnter.defaultPrevented).toBe(false);
+  expect(cb.open).toBe(false);
+  const btnSpace = new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true });
+  removeBtn.dispatchEvent(btnSpace);
+  expect(btnSpace.defaultPrevented).toBe(false);
+  expect(cb.open).toBe(false);
 });
 
 it("syncs typed text, filter, Clear button, and Escape when free-mode value is set programmatically", async () => {
