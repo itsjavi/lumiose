@@ -32,6 +32,16 @@ describe("UI demos", () => {
     ]);
   });
 
+  it("shows app imports in the example and resolves them to the copy-in source for the demo", () => {
+    const source = page(
+      'import { Dialog } from "#/components/ui/dialog.tsx";\nexport function Confirm() { return <Dialog.Root />; }',
+    );
+    expect(uiDemos("dialog", source)[0]!.code).toContain("#/components/ui/dialog.tsx");
+    expect(uiDemoFiles({ dialog: source }).get("dialog-1.tsx")).toContain(
+      "../../../../packages/ui/themed/dialog.tsx",
+    );
+  });
+
   it("hydrate an example whose only client need is a function prop (TASK-423)", () => {
     expect(
       isIsland(

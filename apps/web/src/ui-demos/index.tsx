@@ -90,7 +90,8 @@ import { WorkspaceSplitter } from "./splitter-1.tsx";
 import { ResizeSidebar } from "./splitter-2.tsx";
 import { AccountSetupSteps } from "./steps-1.tsx";
 import { VerticalDeploymentSteps } from "./steps-2.tsx";
-import { AirplaneMode } from "./switch-1.tsx";
+import { EmailUpdates } from "./switch-1.tsx";
+import { AirplaneMode } from "./switch-2.tsx";
 import { AccountSettings } from "./tabs-1.tsx";
 import { Project } from "./tabs-2.tsx";
 import { Release } from "./tabs-3.tsx";
@@ -305,6 +306,8 @@ function demoById(id: string) {
     case "steps-2":
       return <VerticalDeploymentSteps />;
     case "switch-1":
+      return <EmailUpdates />;
+    case "switch-2":
       return <AirplaneMode client:visible />;
     case "tabs-1":
       return <AccountSettings />;

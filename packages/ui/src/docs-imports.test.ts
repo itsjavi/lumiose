@@ -1,8 +1,8 @@
-// The docs' imports name what the entries export (TASK-543). A page's header imports its parts
+// The docs' imports name what the entries export (TASK-543). Headless imports the parts
 // from "@lumiose/ui" and names the entries they also come from (`// or "@lumiose/ui/toggle" and
 // "@lumiose/ui/toggle-group"`); examples may import from an entry directly. Every name must be
 // exported by the entry it is imported from and by one of the entries the comment names, and every
-// stylesheet an import or its comment names must be an entry. packages/cli's docs examples test
+// stylesheet named in code or prose must be an entry. packages/cli's docs examples test
 // type-checks the examples marked `check`.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -20,7 +20,7 @@ const fileOf = (specifier: string) =>
   exports[specifier === "@lumiose/ui" ? "." : `./${specifier.slice("@lumiose/ui/".length)}`];
 
 const NAMED = /^import \{([^}]*)\} from "(@lumiose\/ui[^"]*)";(?:[ \t]*\/\/ or (.*))?$/gm;
-const BARE = /^import "(@lumiose\/ui[^"]*)";(.*)$/gm;
+const STYLESHEET = /@lumiose\/ui\/[\w./-]+\.css\b/g;
 const SPECIFIER = /"(@lumiose\/ui[^"]*)"/g;
 
 interface Claim {
@@ -50,9 +50,7 @@ const claims: Claim[] = pages.flatMap(({ page, text }) =>
 );
 
 const stylesheets = pages.flatMap(({ page, text }) =>
-  [...text.matchAll(BARE)].flatMap(([line]) =>
-    [...line.matchAll(SPECIFIER)].map((match) => ({ page, specifier: match[1]! })),
-  ),
+  [...new Set(text.match(STYLESHEET))].map((specifier) => ({ page, specifier })),
 );
 
 describe("the docs' imports", () => {
@@ -65,7 +63,7 @@ describe("the docs' imports", () => {
 
   it("are found", () => {
     expect(claims.length).toBeGreaterThan(40);
-    expect(stylesheets.length).toBeGreaterThan(20);
+    expect(new Set(stylesheets.map(({ specifier }) => specifier)).size).toBeGreaterThan(20);
   });
 
   it.each(claims.map((claim) => [`${claim.page}: ${claim.from.join(" or ")}`, claim] as const))(

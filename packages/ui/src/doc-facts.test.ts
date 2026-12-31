@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { loadDocs } from "../../cli/src/docs/index.ts";
 import { isComponentPage, type UiCatalog } from "../../cli/src/docs/ui.ts";
-import { browserSupport } from "../scripts/browsers.ts";
+import { browserCallout, browserSupport } from "../scripts/browsers.ts";
 import { components, inventory } from "../scripts/components.ts";
 import { generateFacts } from "../scripts/doc-facts.ts";
 
@@ -19,10 +19,21 @@ it("quotes the measured Brotli sizes, theme rows and browser support in the ship
 it("takes every browser version from the shared support data", () => {
   for (const { topic, content } of docs) {
     const support = browserSupport[topic];
-    if (support) expect(content).toContain("## Browser support\n\n" + support);
-    expect(support ? content.replace(support, "") : content, topic).not.toMatch(
+    const callout = support && browserCallout(support);
+    if (callout) expect(content, topic).toContain(callout);
+    expect(callout ? content.replace(callout, "") : content, topic).not.toMatch(
       /\b(?:Chrome|Chromium|Edge|Firefox|Safari|WebKit)(?: from)?\s+\d/i,
     );
+  }
+});
+
+it("keeps browser notes and measured script sizes in callouts", () => {
+  for (const { topic, content } of docs.filter(isComponentPage)) {
+    expect(content, topic).toMatch(/^> \*\*Browser support:\*\*/m);
+    const prose = content
+      .replace(/^> \*\*Script:\*\* .*?\d+\.\d+ kB.*$/gm, "")
+      .replace(/\.css` \(\d+\.\d+ kB/g, "");
+    expect(prose, topic).not.toMatch(/\d+(?:\.\d+)? kB\b/);
   }
 });
 

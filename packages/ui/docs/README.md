@@ -15,8 +15,8 @@ call `ui_components()` for export names, summaries, topics and
 [component capabilities](installation.md#component-capabilities), then
 `ui_components({ name: "Dialog" })` for its imports, parts, props, events and styling hooks.
 Run `lumiose agents init` to add a UI section to `AGENTS.md` and the `lumiose-ui` skill.
-Every component page has the same sections:
-Anatomy, API, Example, Styling, Keyboard and focus, Without JavaScript, Browser support and Related.
+Every component page starts with Examples, followed by Anatomy, Headless, Keyboard and focus,
+Without JavaScript, Related and API. Look for script sizes and browser notes in callouts.
 
 ## Approach
 

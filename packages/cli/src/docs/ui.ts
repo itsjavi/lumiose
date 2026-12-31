@@ -79,12 +79,12 @@ export interface UiIndexEntry {
 export interface UiComponent extends UiIndexEntry {
   /** Short description for the index, alongside the full page summary. */
   indexSummary?: string;
-  /** The import lines of the page's first code block. */
+  /** The import lines of the Headless section's import block. */
   imports: string[];
   parts: UiPart[];
   props: UiProp[];
   events: UiEvent[];
-  /** Classes, attributes, selectors and custom properties the Styling section names. */
+  /** Classes, attributes, selectors and custom properties the Headless section names. */
   styling: string[];
 }
 
@@ -172,7 +172,8 @@ function parseComponent(doc: Doc): UiComponent {
   const aliases = unique([doc.title, slug]).filter((alias) => alias !== name);
   const qualify = (part: string) =>
     part === name || part.includes(".") ? part : `${name}.${part}`;
-  const imports = (/^```ts\n([\s\S]*?)^```/m.exec(doc.content)?.[1] ?? "")
+  const headless = section(doc.content, "Headless");
+  const imports = (/^```ts\n([\s\S]*?)^```/m.exec(headless)?.[1] ?? "")
     .split("\n")
     .filter((line) => line.startsWith("import "));
 
@@ -249,6 +250,6 @@ function parseComponent(doc: Doc): UiComponent {
     parts,
     props,
     events,
-    styling: unique(codeSpans(section(doc.content, "Styling")).filter((span) => HOOK.test(span))),
+    styling: unique(codeSpans(headless).filter((span) => HOOK.test(span))),
   };
 }

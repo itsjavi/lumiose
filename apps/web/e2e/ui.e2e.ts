@@ -1,6 +1,6 @@
 // The /ui section (TASK-387, TASK-614): @lumiose/ui's docs from packages/ui/docs, with live demos on
 // the default theme. The index is a gallery of every component, live, each cell linking to its page;
-// a component page shows its preview, then its usage beside its props. Each live example switches
+// a component page shows its preview, then its usage beside its props in Anatomy. Each live example switches
 // between its preview and its code, and an "On this page" nav lists the examples and the sections
 // (TASK-672). Server-rendered demos work without JavaScript, island demos hydrate, the site's theme
 // toggle drives them, the site's styles stay out of them, and the old /docs/ui URLs redirect.
@@ -152,7 +152,7 @@ test("a component page shows the preview first, then usage beside the props", as
     await expect(
       page.getByRole("navigation", { name: "UI" }).locator('a[aria-current="page"]'),
     ).toHaveText(name);
-    // A live demo at the top, then the usage and the props, then the page's sections.
+    // Every example comes before Anatomy. The full API follows Related.
     await expect(preview(page)).not.toBeEmpty();
     const usage = page.locator(".two .usage");
     await expect(usage.locator("pre code")).toContainText('from "@lumiose/ui"');
@@ -164,25 +164,16 @@ test("a component page shows the preview first, then usage beside the props", as
       "#api",
     );
     const tops = await page
-      .locator(".hero, .two, #anatomy, #api")
+      .locator("#examples, .hero, #anatomy, .two, #headless, #related, #api")
       .evaluateAll((all) => all.map((element) => element.getBoundingClientRect().top));
     expect(tops, name).toEqual(tops.toSorted((a, b) => a - b));
-    expect(tops.length, name).toBe(4);
-    // Every live example sits above its code.
-    const demos = page.locator('figure.demo[id^="demo-"]');
-    expect(await demos.count()).toBeGreaterThan(0);
-    // The first example runs at the top, once (its ids would repeat); the others run in place.
-    const [first, ...others] = await demos.all();
-    await expect(first!.getByRole("link", { name: "Live at the top of the page" })).toHaveAttribute(
-      "href",
-      "#live",
-    );
-    await expect(first!.locator(".preview")).toHaveCount(0);
-    for (const demo of [first!, ...others]) {
-      await expect(demo.locator("pre code")).toContainText(`export function`);
+    expect(tops.length, name).toBe(7);
+    await expect(page.locator("#live")).toHaveCount(1);
+    for (const demo of await page.locator("figure.example").all()) {
+      await expect(demo.locator("pre code")).toContainText("export function");
+      await expect(demo.locator(".preview *").first()).toBeAttached();
+      expect((await demo.boundingBox())!.y).toBeLessThan(tops[2]!);
     }
-    // Rendered elements, not text: a demo can be inputs alone (ColorField's hex input group).
-    for (const demo of others) await expect(demo.locator(".preview *").first()).toBeAttached();
   }
 });
 
@@ -236,8 +227,8 @@ test("each live example switches between its preview and its code, with the keyb
     await expect(example.getByRole("button", { name: /^Copy code: / })).toBeVisible();
     await previewTab.click();
   }
-  // The demo at the top is the first example, whose place in the page points back to it.
-  await expect(page.locator("#live pre code")).toContainText("export function DeleteProject");
+  // The first demo shows the copy-in import, even though the site runs the workspace copy.
+  await expect(page.locator("#live pre code")).toContainText("#/components/ui/dialog.tsx");
 });
 
 test("without JavaScript an example shows its preview and then its code", async ({ browser }) => {
@@ -276,9 +267,9 @@ test("the On this page nav lists the examples and sections, stays in view, and f
   const article = (await page.locator("article.component .body").boundingBox())!;
   const rail = (await nav.boundingBox())!;
   expect(rail.x).toBeGreaterThanOrEqual(article.x + article.width);
-  await nav.getByRole("link", { name: "Styling" }).click();
-  await expect(page).toHaveURL(/#styling$/);
-  await expect(nav.getByRole("link", { name: "Styling" })).toHaveAttribute(
+  await nav.getByRole("link", { name: "Headless" }).click();
+  await expect(page).toHaveURL(/#headless$/);
+  await expect(nav.getByRole("link", { name: "Headless" })).toHaveAttribute(
     "aria-current",
     "location",
   );
@@ -327,6 +318,17 @@ test("server-rendered demos work without JavaScript", async ({ browser }) => {
 });
 
 test("island demos hydrate, and their signals follow the components", async ({ page }) => {
+  await page.goto("/ui/switch");
+  const airplane = preview(page, "switch-2");
+  await airplane.getByRole("switch").click();
+  await expect(airplane.getByText("Radios off.")).toBeVisible();
+
+  await page.goto("/ui/dialog");
+  const edit = preview(page, "dialog-2");
+  await edit.getByRole("button", { name: "Edit profile" }).click();
+  await edit.getByRole("button", { name: "Save" }).click();
+  await expect(edit.getByText("Last answer: save")).toBeVisible();
+
   await page.goto("/ui/tabs");
   const tabs = preview(page, "tabs-2");
   await tabs.getByRole("button", { name: "Open the settings" }).click();

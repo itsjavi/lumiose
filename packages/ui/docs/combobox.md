@@ -1,140 +1,8 @@
 # Combobox
 
-> A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. A 9.46 kB script runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.
+> A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. A script runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.
 
-```ts
-import { Combobox } from "@lumiose/ui"; // or "@lumiose/ui/combobox"
-import "@lumiose/ui/combobox.css"; // places the popup and keeps filtered options hidden
-import "@lumiose/ui/themes/default.css"; // optional: the default theme
-```
-
-## Anatomy
-
-```tsx
-<Combobox.Root>
-  <Combobox.Label />
-  <Combobox.Chips />
-  <Combobox.Input />
-  <Combobox.Clear />
-  <Combobox.Trigger />
-  <Combobox.Popup>
-    <Combobox.List>
-      <Combobox.Item />
-      <Combobox.Group>
-        <Combobox.GroupLabel />
-        <Combobox.Item />
-      </Combobox.Group>
-    </Combobox.List>
-    <Combobox.Empty />
-    <Combobox.Status />
-  </Combobox.Popup>
-</Combobox.Root>
-```
-
-| Part         | Renders                                                                                                                                                        |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Root`       | `<lu-combobox>`, a form control with no box (`display: contents`) that holds the value and runs the parts.                                                     |
-| `Label`      | `<label for="…">` for the input; it also names the listbox.                                                                                                    |
-| `Input`      | `<input type="text" role="combobox" aria-autocomplete="list" aria-expanded="…" aria-controls="…" autocomplete="off">`, the anchor of the popup.                |
-| `Trigger`    | `<button type="button" tabindex="-1" command="--toggle" commandfor="…">`, which opens and closes the popup.                                                    |
-| `Clear`      | `<button type="button" tabindex="-1" command="--clear" commandfor="…">`, hidden while there is nothing to clear.                                               |
-| `Chips`      | `<div role="list">` of the selected values, with `multiple`; each has a `<span role="listitem">` with a remove `<button>`.                                     |
-| `Popup`      | `<div popover="manual" data-side="…" data-align="…">` around the `List`, for an empty state or a status beside it. Optional.                                   |
-| `List`       | `<div role="listbox">` or `<div role="grid">` with `VirtualGrid`. The popover itself (`popover="manual"`, `data-side`, `data-align`) when there is no `Popup`. |
-| `Item`       | `<div role="option" data-value="…" aria-selected="…">` with `role="gridcell"` in a grid.                                                                       |
-| `Group`      | `<div role="group">` of options, named by its `GroupLabel`, hidden while none of its options matches.                                                          |
-| `GroupLabel` | `<div role="presentation">`, which names its `Group`.                                                                                                          |
-| `Empty`      | `<div role="status" hidden>`, shown instead of the options when none matches the text. Inside a `Popup`.                                                       |
-| `Status`     | `<div role="status">` for a message whose changes are announced, such as "Searching…". Inside a `Popup`, or anywhere in the `Root`.                            |
-
-Every part goes inside `Root`. Options and groups go inside the `List`; the `Empty` and `Status`
-parts go next to it in a `Popup`, never inside the listbox.
-
-## API
-
-### Combobox.Root
-
-| Prop                | Type                                     | Default      |                                                                                                                                                     |
-| ------------------- | ---------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`             | `string`, `string[]` with `multiple`     |              | Selects the option with this value (these values) when it changes. `""` or `[]` selects nothing.                                                    |
-| `defaultValue`      | `string`, `string[]` with `multiple`     |              | The selection at first, when `value` is left out.                                                                                                   |
-| `onValueChange`     | `(value) => void`                        |              | Called after the user chooses, removes or clears a value, with the new value. Typing never calls it.                                                |
-| `bind:value`        | `Signal<string>`, `Signal<string[]>`     |              | Stands in for `value` and `onValueChange`.                                                                                                          |
-| `open`              | `boolean`                                |              | Opens or closes the popup when it changes, in the browser. Server HTML always starts closed.                                                        |
-| `onOpenChange`      | `(open: boolean) => void`                |              | Called after the popup opens or closes, whatever did it.                                                                                            |
-| `bind:open`         | `Signal<boolean>`                        |              | Stands in for `open` and `onOpenChange`.                                                                                                            |
-| `multiple`          | `boolean`                                | `false`      | Several values: choosing an option toggles it and the popup stays open. `value` is then an array.                                                   |
-| `name`              | `string`                                 |              | The name the value is submitted under (with the script, an empty single selection submits `name=""`; with `multiple`, each value is its own entry). |
-| `required`          | `boolean`                                | `false`      | The form needs a value: the browser reports an empty combobox at its input on submit, and the input has `aria-required`.                            |
-| `disabled`          | `boolean`                                | `false`      | The input and the buttons are disabled. A disabled `<fieldset>` around it does the same.                                                            |
-| `filter`            | `"contains" \| "startsWith" \| "none"`   | `"contains"` | How typing filters the options by their label, ignoring case and accents. `"none"` leaves filtering to you (async options).                         |
-| `limit`             | `number`                                 |              | Shows at most this many matching options; a narrower query shows the rest.                                                                          |
-| `itemToStringLabel` | `(value: string) => string \| undefined` |              | Resolves a selected value's label when its option is not mounted (e.g. inside a `VirtualList` or `VirtualGrid`).                                    |
-
-Without `value`, `onValueChange` or `bind:value` the combobox keeps its own state. `Root` passes
-`class`, `style` and other element props to `<lu-combobox>`.
-
-### Combobox.Item
-
-| Prop       | Type      | Default |                                                                                        |
-| ---------- | --------- | ------- | -------------------------------------------------------------------------------------- |
-| `value`    | `string`  |         | Required: the value the combobox takes, and submits, when the option is chosen.        |
-| `label`    | `string`  |         | The text the input shows and typing matches, when the option's text content is not it. |
-| `disabled` | `boolean` | `false` | The option cannot be chosen, and the arrow keys skip it (`aria-disabled`).             |
-
-### Combobox.List and Combobox.Popup
-
-| Prop          | Type                                                                       | Default    |                                                                    |
-| ------------- | -------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------ |
-| `side`        | `"top" \| "bottom" \| "left" \| "right" \| "inline-start" \| "inline-end"` | `"bottom"` | The input's side the popup goes on. It flips when it does not fit. |
-| `align`       | `"start" \| "center" \| "end"`                                             | `"start"`  | How the popup aligns with the input along that side.               |
-| `sideOffset`  | `number`                                                                   |            | The gap between the input and the popup, in CSS pixels.            |
-| `alignOffset` | `number`                                                                   |            | A shift along the side, away from the aligned edge, in CSS pixels. |
-
-The placement props go on the part that is the popover: the `Popup` when there is one, else the
-`List`.
-
-### Combobox.Chips
-
-The remove button uses the page's language by default. Set `lang` on `Root` or `Chips` to
-choose another language.
-
-| Prop          | Type     | Default    |                                                                      |
-| ------------- | -------- | ---------- | -------------------------------------------------------------------- |
-| `removeLabel` | `string` | `"Remove"` | The remove buttons' name, before the value's label: "Remove Berlin". |
-
-### The other parts
-
-Each part takes the props of the element it renders (`class`, `style`, `aria-*`, `data-*`, event
-handlers, `ref`) and passes them through. Your props override the defaults (`tabindex`,
-`autocomplete`, `hidden`). A `Label`'s `id` names it, and the list points at it, and an `Item`'s
-`id` names the option (the input points at it only once the script highlights it). The `Root`,
-`Input`, `List`, `Popup`, `Empty`, `Chips` and group labels keep their own ids, which other parts
-or the element's script find them by (see [Ids](README.md#ids)); the roles, ARIA references,
-commands and the anchor stay the parts' own, since they connect the parts.
-
-- **`Input`**: `placeholder`, `onInput` (for async options) and `aria-describedby` pass through.
-  Its `type` and `value` are the combobox's. Inside a [Field](field.md), it takes the field's id
-  (so `Field.Label` labels it), its description and error references and `aria-invalid`, and Root
-  takes the field's `name` and disabled state; the field shows the combobox's validation.
-- **`Trigger`** and **`Clear`**: out of the tab order, as in the APG examples; the Trigger has
-  `aria-haspopup`, `aria-controls` and `aria-expanded`, and the input does
-  everything from the keyboard. Name them with `aria-label` (or content).
-- **`Group`**: `aria-labelledby` points at its `GroupLabel` while one renders.
-- **`List`**: named by the `Label`, or inside a [Field](field.md) by the field's label.
-
-**Differences from Base UI's Combobox.** No `Portal`, `Positioner`, `Backdrop`, `Arrow`, `Value`,
-`Icon`, `ItemIndicator`, `Row`, `Collection` or `Separator`: the top layer and anchor positioning
-replace the first ones, and the theme draws the selected mark from `[aria-selected="true"]`. The
-options are markup, not an `items` array, and filtering compares their labels; `filter="none"`
-hands it to you, as Base UI's `filter={null}`, and `limit` caps visible matches. The server
-renders chips from the selected options' labels. The script updates them without an island. `Label` is a part of its own (Base UI uses
-`Field.Label`). Arrow keys skip disabled options, as in Zag. No `autoHighlight` (see
-[Autocomplete](autocomplete.md) for free-text `autoHighlight` and `inline`), controlled
-`inputValue`, `actionsRef`, or `render` props. Use `label` on `Item` for mounted options and
-`itemToStringLabel` for selected values outside the rendered list.
-
-## Example
+## Examples
 
 A city picker in a server-rendered page, with no island, in a form:
 
@@ -330,7 +198,57 @@ export function VirtualTokenGridPicker() {
 }
 ```
 
-## Styling
+## Anatomy
+
+```tsx
+<Combobox.Root>
+  <Combobox.Label />
+  <Combobox.Chips />
+  <Combobox.Input />
+  <Combobox.Clear />
+  <Combobox.Trigger />
+  <Combobox.Popup>
+    <Combobox.List>
+      <Combobox.Item />
+      <Combobox.Group>
+        <Combobox.GroupLabel />
+        <Combobox.Item />
+      </Combobox.Group>
+    </Combobox.List>
+    <Combobox.Empty />
+    <Combobox.Status />
+  </Combobox.Popup>
+</Combobox.Root>
+```
+
+| Part         | Renders                                                                                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Root`       | `<lu-combobox>`, a form control with no box (`display: contents`) that holds the value and runs the parts.                                                     |
+| `Label`      | `<label for="…">` for the input; it also names the listbox.                                                                                                    |
+| `Input`      | `<input type="text" role="combobox" aria-autocomplete="list" aria-expanded="…" aria-controls="…" autocomplete="off">`, the anchor of the popup.                |
+| `Trigger`    | `<button type="button" tabindex="-1" command="--toggle" commandfor="…">`, which opens and closes the popup.                                                    |
+| `Clear`      | `<button type="button" tabindex="-1" command="--clear" commandfor="…">`, hidden while there is nothing to clear.                                               |
+| `Chips`      | `<div role="list">` of the selected values, with `multiple`; each has a `<span role="listitem">` with a remove `<button>`.                                     |
+| `Popup`      | `<div popover="manual" data-side="…" data-align="…">` around the `List`, for an empty state or a status beside it. Optional.                                   |
+| `List`       | `<div role="listbox">` or `<div role="grid">` with `VirtualGrid`. The popover itself (`popover="manual"`, `data-side`, `data-align`) when there is no `Popup`. |
+| `Item`       | `<div role="option" data-value="…" aria-selected="…">` with `role="gridcell"` in a grid.                                                                       |
+| `Group`      | `<div role="group">` of options, named by its `GroupLabel`, hidden while none of its options matches.                                                          |
+| `GroupLabel` | `<div role="presentation">`, which names its `Group`.                                                                                                          |
+| `Empty`      | `<div role="status" hidden>`, shown instead of the options when none matches the text. Inside a `Popup`.                                                       |
+| `Status`     | `<div role="status">` for a message whose changes are announced, such as "Searching…". Inside a `Popup`, or anywhere in the `Root`.                            |
+
+Every part goes inside `Root`. Options and groups go inside the `List`; the `Empty` and `Status`
+parts go next to it in a `Popup`, never inside the listbox.
+
+## Headless
+
+```ts
+import { Combobox } from "@lumiose/ui"; // or "@lumiose/ui/combobox"
+```
+
+Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
+The optional `@lumiose/ui/combobox.css` entry places the popup and keeps filtered options hidden.
+For the optional default theme, see [Theming](theming.md).
 
 **With the default theme**, put `lu-combobox` on `Root`. It turns the root into the field's grid
 (the label, the chips, then the input with the trigger and clear buttons over its inline end, with
@@ -446,22 +364,24 @@ Menu and Popover, an outside press with the main button, a close request (Escape
 back gesture), Tab or moving focus elsewhere dismisses it.
 
 A page loads the script once, including the dismissal and placement modules it shares with Menu
-and Popover (9.46 kB brotli without the Lumiose runtime). An island loads the same modules.
+and Popover (without the Lumiose runtime). An island loads the same modules.
 
 Scripts and other frameworks can drive the combobox's element too: its properties, form
 behaviour, events and invoker commands (`--toggle`, `--clear`) are in
 [How it works](how-it-works.md#lu-combobox).
 
-## Browser support
+> **Script:** 9.46 kB Brotli.
 
-- **Form-associated custom elements** (`ElementInternals`): Chrome and Edge 77, Firefox 98,
-  Safari 16.4.
-- **Popovers**: Chrome and Edge 114, Firefox 125, Safari 17. **`showPopover({ source })`**: Chrome 137, Firefox 144, Safari 26; older browsers open the popup the same way.
-- **CSS anchor positioning** places the popup: Chrome and Edge 125, Firefox 147, Safari 26 (partial support, full support in Safari 27). Elsewhere the script places it with the same sides, alignment, offsets and flips.
-- **Invoker commands**: Chrome and Edge 135, Firefox 144, Safari 26.2; elsewhere the element handles the
-  buttons' clicks.
-- **`CloseWatcher`**, for the Android back gesture on a popup opened by a click, a tap or a key:
-  Chrome 126, Firefox 149. Escape is handled on its own in every browser, one layer at a time.
+> **Browser support:**
+>
+> - **Form-associated custom elements** (`ElementInternals`): Chrome and Edge 77, Firefox 98,
+>   Safari 16.4.
+> - **Popovers**: Chrome and Edge 114, Firefox 125, Safari 17. **`showPopover({ source })`**: Chrome 137, Firefox 144, Safari 26; older browsers open the popup the same way.
+> - **CSS anchor positioning** places the popup: Chrome and Edge 125, Firefox 147, Safari 26 (partial support, full support in Safari 27). Elsewhere the script places it with the same sides, alignment, offsets and flips.
+> - **Invoker commands**: Chrome and Edge 135, Firefox 144, Safari 26.2; elsewhere the element handles the
+>   buttons' clicks.
+> - **`CloseWatcher`**, for the Android back gesture on a popup opened by a click, a tap or a key:
+>   Chrome 126, Firefox 149. Escape is handled on its own in every browser, one layer at a time.
 
 ## Related
 
@@ -476,3 +396,87 @@ behaviour, events and invoker commands (`--toggle`, `--clear`) are in
   browser, for `bind:value`, `bind:open` and async options.
 - [JSX](https://lumiose.dev/docs/concepts/jsx/): `bind:`, native events with `on:` and
   `ref`.
+
+## API
+
+### Combobox.Root
+
+| Prop                | Type                                     | Default      |                                                                                                                                                     |
+| ------------------- | ---------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`             | `string`, `string[]` with `multiple`     |              | Selects the option with this value (these values) when it changes. `""` or `[]` selects nothing.                                                    |
+| `defaultValue`      | `string`, `string[]` with `multiple`     |              | The selection at first, when `value` is left out.                                                                                                   |
+| `onValueChange`     | `(value) => void`                        |              | Called after the user chooses, removes or clears a value, with the new value. Typing never calls it.                                                |
+| `bind:value`        | `Signal<string>`, `Signal<string[]>`     |              | Stands in for `value` and `onValueChange`.                                                                                                          |
+| `open`              | `boolean`                                |              | Opens or closes the popup when it changes, in the browser. Server HTML always starts closed.                                                        |
+| `onOpenChange`      | `(open: boolean) => void`                |              | Called after the popup opens or closes, whatever did it.                                                                                            |
+| `bind:open`         | `Signal<boolean>`                        |              | Stands in for `open` and `onOpenChange`.                                                                                                            |
+| `multiple`          | `boolean`                                | `false`      | Several values: choosing an option toggles it and the popup stays open. `value` is then an array.                                                   |
+| `name`              | `string`                                 |              | The name the value is submitted under (with the script, an empty single selection submits `name=""`; with `multiple`, each value is its own entry). |
+| `required`          | `boolean`                                | `false`      | The form needs a value: the browser reports an empty combobox at its input on submit, and the input has `aria-required`.                            |
+| `disabled`          | `boolean`                                | `false`      | The input and the buttons are disabled. A disabled `<fieldset>` around it does the same.                                                            |
+| `filter`            | `"contains" \| "startsWith" \| "none"`   | `"contains"` | How typing filters the options by their label, ignoring case and accents. `"none"` leaves filtering to you (async options).                         |
+| `limit`             | `number`                                 |              | Shows at most this many matching options; a narrower query shows the rest.                                                                          |
+| `itemToStringLabel` | `(value: string) => string \| undefined` |              | Resolves a selected value's label when its option is not mounted (e.g. inside a `VirtualList` or `VirtualGrid`).                                    |
+
+Without `value`, `onValueChange` or `bind:value` the combobox keeps its own state. `Root` passes
+`class`, `style` and other element props to `<lu-combobox>`.
+
+### Combobox.Item
+
+| Prop       | Type      | Default |                                                                                        |
+| ---------- | --------- | ------- | -------------------------------------------------------------------------------------- |
+| `value`    | `string`  |         | Required: the value the combobox takes, and submits, when the option is chosen.        |
+| `label`    | `string`  |         | The text the input shows and typing matches, when the option's text content is not it. |
+| `disabled` | `boolean` | `false` | The option cannot be chosen, and the arrow keys skip it (`aria-disabled`).             |
+
+### Combobox.List and Combobox.Popup
+
+| Prop          | Type                                                                       | Default    |                                                                    |
+| ------------- | -------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------ |
+| `side`        | `"top" \| "bottom" \| "left" \| "right" \| "inline-start" \| "inline-end"` | `"bottom"` | The input's side the popup goes on. It flips when it does not fit. |
+| `align`       | `"start" \| "center" \| "end"`                                             | `"start"`  | How the popup aligns with the input along that side.               |
+| `sideOffset`  | `number`                                                                   |            | The gap between the input and the popup, in CSS pixels.            |
+| `alignOffset` | `number`                                                                   |            | A shift along the side, away from the aligned edge, in CSS pixels. |
+
+The placement props go on the part that is the popover: the `Popup` when there is one, else the
+`List`.
+
+### Combobox.Chips
+
+The remove button uses the page's language by default. Set `lang` on `Root` or `Chips` to
+choose another language.
+
+| Prop          | Type     | Default    |                                                                      |
+| ------------- | -------- | ---------- | -------------------------------------------------------------------- |
+| `removeLabel` | `string` | `"Remove"` | The remove buttons' name, before the value's label: "Remove Berlin". |
+
+### The other parts
+
+Each part takes the props of the element it renders (`class`, `style`, `aria-*`, `data-*`, event
+handlers, `ref`) and passes them through. Your props override the defaults (`tabindex`,
+`autocomplete`, `hidden`). A `Label`'s `id` names it, and the list points at it, and an `Item`'s
+`id` names the option (the input points at it only once the script highlights it). The `Root`,
+`Input`, `List`, `Popup`, `Empty`, `Chips` and group labels keep their own ids, which other parts
+or the element's script find them by (see [Ids](README.md#ids)); the roles, ARIA references,
+commands and the anchor stay the parts' own, since they connect the parts.
+
+- **`Input`**: `placeholder`, `onInput` (for async options) and `aria-describedby` pass through.
+  Its `type` and `value` are the combobox's. Inside a [Field](field.md), it takes the field's id
+  (so `Field.Label` labels it), its description and error references and `aria-invalid`, and Root
+  takes the field's `name` and disabled state; the field shows the combobox's validation.
+- **`Trigger`** and **`Clear`**: out of the tab order, as in the APG examples; the Trigger has
+  `aria-haspopup`, `aria-controls` and `aria-expanded`, and the input does
+  everything from the keyboard. Name them with `aria-label` (or content).
+- **`Group`**: `aria-labelledby` points at its `GroupLabel` while one renders.
+- **`List`**: named by the `Label`, or inside a [Field](field.md) by the field's label.
+
+**Differences from Base UI's Combobox.** No `Portal`, `Positioner`, `Backdrop`, `Arrow`, `Value`,
+`Icon`, `ItemIndicator`, `Row`, `Collection` or `Separator`: the top layer and anchor positioning
+replace the first ones, and the theme draws the selected mark from `[aria-selected="true"]`. The
+options are markup, not an `items` array, and filtering compares their labels; `filter="none"`
+hands it to you, as Base UI's `filter={null}`, and `limit` caps visible matches. The server
+renders chips from the selected options' labels. The script updates them without an island. `Label` is a part of its own (Base UI uses
+`Field.Label`). Arrow keys skip disabled options, as in Zag. No `autoHighlight` (see
+[Autocomplete](autocomplete.md) for free-text `autoHighlight` and `inline`), controlled
+`inputValue`, `actionsRef`, or `render` props. Use `label` on `Item` for mounted options and
+`itemToStringLabel` for selected values outside the rendered list.

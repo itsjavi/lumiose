@@ -4,10 +4,8 @@
 // - The gallery lists the pages of the "Components" section of the UI's llms.txt: the package's
 //   docs test requires a page there for every exported component. Each cell runs the page's first
 //   live demo (its first `tsx check` example that can be one, ./ui-demos.ts).
-// - A component page leads with that demo, then its usage beside its props. Usage is the page's
-//   import block (the code before its first section) and the snippet of its Anatomy section; the
-//   props are the first table of its API section. The rest of the page follows as written. This
-//   reads the template every component page follows (decision-64) and adds no authoring syntax.
+// - A component page shows its first demo large in Examples. In Anatomy the usage sample
+//   pairs the Headless import with the parts snippet beside a summary of the first API table.
 
 import { uiPages, type DocBlock, type DocPage } from "./docs.ts";
 
@@ -215,31 +213,28 @@ function plainText(html: string): string {
 export interface ComponentLayout {
   /** The demo at the top of the page. */
   demo?: UiDemoRef;
-  /** The code of the example whose demo runs at the top. */
-  demoCode?: { code: string; lang: string; title?: string };
   /** The import block and the Anatomy snippet, as one code sample. */
-  usage?: string;
+  usage: string;
   /** The first table of the API section, as HTML, with the heading it sits under. */
   props?: { html: string; part: string };
-  /** The rest of the page: its blocks without the ones that moved into `usage`. */
-  blocks: DocBlock[];
+  /** Render the usage sample at the Anatomy snippet's position. */
+  beforeUsage: DocBlock[];
+  afterUsage: DocBlock[];
 }
 
 /** A `##` heading, a `###` heading or a table, in the order a run of HTML has them. */
 const LANDMARK =
   /<h2 id="([^"]*)"|<h3 [^>]*>(?:<a class="anchor"[\s\S]*?<\/a>)?([\s\S]*?)<\/h3>|(<div class="table"[^>]*>[\s\S]*?<\/table>\s*<\/div>)/g;
 
-/** The parts of a component page that its head shows, and the blocks left for its body. */
+/** Read the sections by name so examples and installation commands stay in place. */
 export function componentLayout(page: DocPage): ComponentLayout {
-  const usage: string[] = [];
-  const blocks: DocBlock[] = [];
+  let imports: string | undefined;
+  let anatomy: number | undefined;
   let props: ComponentLayout["props"];
   /** The id of the open `##` section, and the text of the `###` heading open inside it. */
   let section: string | undefined;
   let part = "";
-  let imports = false;
-  let anatomy = false;
-  for (const block of page.blocks) {
+  for (const [index, block] of page.blocks.entries()) {
     if (block.kind === "html") {
       for (const [, h2, h3, table] of block.html.matchAll(LANDMARK)) {
         if (h2 !== undefined) {
@@ -248,43 +243,30 @@ export function componentLayout(page: DocPage): ComponentLayout {
         } else if (h3 !== undefined) {
           part = h3.replace(/<[^>]+>/g, "").trim();
         } else if (table !== undefined && section === "api" && props === undefined) {
-          // The copy at the top of the page is a region of its own, named apart from the API's.
+          // The copy beside the parts is a region of its own, named apart from the API's.
           const name = part === "" ? "Props" : `Props of ${part}`;
           props = { html: table.replace(/aria-label="[^"]*"/, `aria-label="${name}"`), part };
         }
       }
     } else if (block.kind === "code" && block.demo === undefined) {
-      // The import block comes before every section; the Anatomy snippet opens its section.
-      if (section === undefined && !imports && /^[jt]sx?$/.test(block.lang)) {
-        imports = true;
-        usage.push(block.code.trim());
-        continue;
+      if (section === "headless" && imports === undefined && block.lang === "ts") {
+        imports = block.code.trim();
       }
-      if (section === "anatomy" && !anatomy && /^[jt]sx$/.test(block.lang)) {
-        anatomy = true;
-        usage.push(block.code.trim());
-        continue;
+      if (section === "anatomy" && anatomy === undefined && /^[jt]sx$/.test(block.lang)) {
+        anatomy = index;
       }
     }
-    blocks.push(block);
   }
-  const top = page.blocks.find(
-    (block): block is Extract<DocBlock, { kind: "code" }> =>
-      block.kind === "code" && block.demo !== undefined,
-  );
+  const snippet = anatomy === undefined ? undefined : page.blocks[anatomy];
+  if (imports === undefined || snippet?.kind !== "code" || anatomy === undefined) {
+    throw new Error(page.path + ": missing Headless import or Anatomy snippet");
+  }
+  const demo = firstDemo(page);
   return {
-    ...(top === undefined
-      ? {}
-      : {
-          demo: top.demo!,
-          demoCode: {
-            code: top.code,
-            lang: top.lang,
-            ...(top.title === undefined ? {} : { title: top.title }),
-          },
-        }),
-    ...(usage.length > 0 ? { usage: usage.join("\n\n") } : {}),
+    ...(demo ? { demo } : {}),
+    usage: imports + "\n\n" + snippet.code.trim(),
     ...(props === undefined ? {} : { props }),
-    blocks,
+    beforeUsage: page.blocks.slice(0, anatomy),
+    afterUsage: page.blocks.slice(anatomy + 1),
   };
 }

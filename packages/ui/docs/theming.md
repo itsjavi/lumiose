@@ -590,6 +590,78 @@ Style those parts through their class props.
 
 Each component's page has an example stylesheet to start from.
 
+### Fade a dialog
+
+Give [Dialog.Popup](dialog.md#headless) the class `dialog`. Transition `overlay` and `display`
+alongside opacity to keep the dialog in the top layer while it fades out where supported.
+
+```css
+.dialog {
+  inline-size: min(28rem, 100vw - 2rem);
+  padding: 1.25rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.35);
+}
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog,
+  .dialog::backdrop {
+    transition:
+      opacity 150ms ease-out,
+      overlay 150ms allow-discrete,
+      display 150ms allow-discrete;
+  }
+  .dialog:not([open]),
+  .dialog:not([open])::backdrop {
+    opacity: 0;
+  }
+  @starting-style {
+    .dialog[open],
+    .dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+```
+
+### Mark the selected tab
+
+Give [Tabs.Root](tabs.md#headless) the class `tabs`. Use a bar or a change of weight as well
+as colour (WCAG 1.4.1), with 3:1 contrast against the background (WCAG 1.4.11).
+
+```css
+.tabs [role="tab"] {
+  padding: 0.5rem 1rem;
+  border: 0;
+  background: none;
+  color: #52525b;
+}
+.tabs [role="tab"][aria-selected="true"] {
+  color: #09090b;
+  box-shadow: inset 0 -2px currentColor;
+}
+```
+
+To draw a highlight behind the text, add `Tabs.Indicator` and style `[data-indicator]`.
+
+```css
+.tabs [data-indicator] {
+  border-radius: 6px;
+  background: #f4f4f5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tabs [data-indicator] {
+    transition:
+      left 0.2s,
+      width 0.2s;
+  }
+}
+```
+
 ## Related
 
 - [UI components](README.md): the approach and the components.

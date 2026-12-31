@@ -2,85 +2,7 @@
 
 > A modular, filterable command and action list with keyboard navigation, grouping, keywords, links, and shortcuts. It renders inline by default, supports a button-triggered top-layer popover (`Command.Trigger` and `Command.Popup` with `bind:open`), and composes directly inside [Dialog](dialog.md) for a modal command palette with no separate `Command.Dialog` wrapper.
 
-```ts
-import { Command } from "@lumiose/ui"; // or "@lumiose/ui/command"
-import "@lumiose/ui/command.css"; // places popover mode and keeps filtered items hidden
-import "@lumiose/ui/themes/default.css"; // optional: the default theme
-```
-
-## Anatomy
-
-```tsx
-<Command.Root>
-  <Command.Trigger /> {/* optional: popover mode */}
-  <Command.Popup>
-    {" "}
-    {/* optional: popover mode */}
-    <Command.Input />
-    <Command.List>
-      <Command.Group>
-        <Command.GroupLabel />
-        <Command.Item>
-          <Command.Shortcut />
-        </Command.Item>
-        <Command.LinkItem href="/docs" />
-      </Command.Group>
-      <Command.Separator />
-      <Command.Status />
-    </Command.List>
-    <Command.Empty />
-  </Command.Popup>
-</Command.Root>
-```
-
-| Part                  | Renders                                                                             |
-| --------------------- | ----------------------------------------------------------------------------------- |
-| `Root`                | `<lu-command>`: owns filtering, keyboard navigation, and optional popover state     |
-| `Trigger`             | `<button popovertarget aria-haspopup="dialog">`: opens `Popup` in popover mode      |
-| `Popup`               | `<div popover role="dialog" aria-modal="false">`: anchored floating command surface |
-| `Input`               | `<input role="combobox" aria-autocomplete="list">`: filter field that keeps focus   |
-| `List`                | `<div role="listbox">` or `<div role="grid">` with `VirtualGrid`                    |
-| `Group`, `GroupLabel` | `<div role="group">` labelled by its `<div role="presentation">`; auto-hides empty  |
-| `Item`                | `<div role="option" data-value>` or `role="gridcell"` in a grid                     |
-| `LinkItem`            | `<a role="option">` or `role="gridcell"` in a grid (`value` defaults to `href`)     |
-| `Separator`           | `<div role="presentation">`: decorative divider; collapses next to hidden groups    |
-| `Shortcut`            | `<span aria-hidden="true">`: trailing keyboard shortcut hint inside an item         |
-| `Empty`, `Status`     | `<div role="status">`: shown when nothing matches, or for async/result messages     |
-
-## API
-
-### Command.Root
-
-| Prop                                | Type                                         | Default      |                                                                                                                      |
-| ----------------------------------- | -------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `value`                             | `string`                                     |              | Controlled search query text. Pair with `onValueChange`.                                                             |
-| `defaultValue`                      | `string`                                     |              | Initial search query text when `value` is omitted.                                                                   |
-| `onValueChange`                     | `(value: string) => void`                    |              | Called as the query changes (typing, clearing with Escape).                                                          |
-| `bind:value`                        | `Signal<string>`                             |              | Stands in for `value` and `onValueChange`.                                                                           |
-| `open`, `onOpenChange`, `bind:open` | `boolean`, `(open: boolean) => void`         |              | Control and observe popover open state in `Trigger` + `Popup` mode.                                                  |
-| `filter`                            | `"contains" \| "startsWith" \| "none" \| fn` | `"contains"` | Built-in accent-insensitive matching, `"none"` for external search, or custom `(item, query) => boolean` in islands. |
-| `loopFocus`                         | `boolean`                                    | `true`       | Wraps Arrow navigation from the last item back to the first and vice versa.                                          |
-| `disabled`                          | `boolean`                                    | `false`      | Disables filtering, selection, and opening the popover.                                                              |
-| `onSelect`                          | `(value: string) => void`                    |              | Called when any enabled `Item` or `LinkItem` is activated, with its `value`.                                         |
-
-### Command.Popup
-
-Takes `PlacementProps` (`side`, `align`, `sideOffset`, `alignOffset`). Defaults to `side="bottom"` and `align="start"`. Without an explicit `aria-label` or `aria-labelledby`, it is labelled by `Command.Trigger`.
-
-### Command.Item and Command.LinkItem
-
-| Prop           | Type                      | Default |                                                                                              |
-| -------------- | ------------------------- | ------- | -------------------------------------------------------------------------------------------- |
-| `value`        | `string`                  |         | Required on `Item`; optional on `LinkItem` (defaults to `href`). Passed to `onSelect`.       |
-| `label`        | `string`                  |         | Text matched when filtering, if different from the visible text (`Shortcut` is ignored).     |
-| `keywords`     | `readonly string[]`       |         | Additional search terms matched alongside `label` and `value`.                               |
-| `disabled`     | `boolean`                 | `false` | Sets `aria-disabled="true"`; arrows skip it and clicks/Enter do not activate it.             |
-| `closeOnClick` | `boolean`                 | `true`  | Closes `Command.Popup` on activation in popover mode; modified link clicks always stay open. |
-| `onSelect`     | `(value: string) => void` |         | Called when this item is activated via Enter or click, with its `value`.                     |
-
-Calling `event.preventDefault()` on an `itemselect` event prevents closing the popover.
-
-## Example
+## Examples
 
 Inline command list with grouped actions, keywords, shortcuts, links, and live selection feedback:
 
@@ -323,7 +245,54 @@ export function VirtualSwatchGrid() {
 }
 ```
 
-## Styling
+## Anatomy
+
+```tsx
+<Command.Root>
+  <Command.Trigger /> {/* optional: popover mode */}
+  <Command.Popup>
+    {" "}
+    {/* optional: popover mode */}
+    <Command.Input />
+    <Command.List>
+      <Command.Group>
+        <Command.GroupLabel />
+        <Command.Item>
+          <Command.Shortcut />
+        </Command.Item>
+        <Command.LinkItem href="/docs" />
+      </Command.Group>
+      <Command.Separator />
+      <Command.Status />
+    </Command.List>
+    <Command.Empty />
+  </Command.Popup>
+</Command.Root>
+```
+
+| Part                  | Renders                                                                             |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| `Root`                | `<lu-command>`: owns filtering, keyboard navigation, and optional popover state     |
+| `Trigger`             | `<button popovertarget aria-haspopup="dialog">`: opens `Popup` in popover mode      |
+| `Popup`               | `<div popover role="dialog" aria-modal="false">`: anchored floating command surface |
+| `Input`               | `<input role="combobox" aria-autocomplete="list">`: filter field that keeps focus   |
+| `List`                | `<div role="listbox">` or `<div role="grid">` with `VirtualGrid`                    |
+| `Group`, `GroupLabel` | `<div role="group">` labelled by its `<div role="presentation">`; auto-hides empty  |
+| `Item`                | `<div role="option" data-value>` or `role="gridcell"` in a grid                     |
+| `LinkItem`            | `<a role="option">` or `role="gridcell"` in a grid (`value` defaults to `href`)     |
+| `Separator`           | `<div role="presentation">`: decorative divider; collapses next to hidden groups    |
+| `Shortcut`            | `<span aria-hidden="true">`: trailing keyboard shortcut hint inside an item         |
+| `Empty`, `Status`     | `<div role="status">`: shown when nothing matches, or for async/result messages     |
+
+## Headless
+
+```ts
+import { Command } from "@lumiose/ui"; // or "@lumiose/ui/command"
+```
+
+Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
+The optional `@lumiose/ui/command.css` entry places popover mode and keeps filtered items hidden.
+For the optional default theme, see [Theming](theming.md).
 
 **With the default theme**, add `class="lu-command"` on `Command.Root`. Items, group labels,
 separators, disabled dimming, inverted highlight, and the popup frame reuse the shared
@@ -369,10 +338,8 @@ rows. Set `initial` to change how many items the server renders.
 The element `Root` renders, its properties and its DOM events, for scripts and other
 frameworks: [How it works](how-it-works.md#lu-command).
 
-## Browser support
-
-Inline and dialog modes work in every modern browser. Popover mode uses the Popover API and CSS
-anchor positioning where available, with `@lumiose/ui`'s placement script fallback elsewhere.
+> **Browser support:** Inline and dialog modes work in every modern browser. Popover mode uses the Popover API and CSS
+> anchor positioning where available, with `@lumiose/ui`'s placement script fallback elsewhere.
 
 ## Related
 
@@ -380,3 +347,36 @@ anchor positioning where available, with `@lumiose/ui`'s placement script fallba
 - [Dialog](dialog.md): modal container for composing a command palette.
 - [Input Group](input-group.md): wrap `Command.Input` with icons or shortcut hints in one frame.
 - [Menu](menu.md): non-searchable action menus and submenus.
+
+## API
+
+### Command.Root
+
+| Prop                                | Type                                         | Default      |                                                                                                                      |
+| ----------------------------------- | -------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `value`                             | `string`                                     |              | Controlled search query text. Pair with `onValueChange`.                                                             |
+| `defaultValue`                      | `string`                                     |              | Initial search query text when `value` is omitted.                                                                   |
+| `onValueChange`                     | `(value: string) => void`                    |              | Called as the query changes (typing, clearing with Escape).                                                          |
+| `bind:value`                        | `Signal<string>`                             |              | Stands in for `value` and `onValueChange`.                                                                           |
+| `open`, `onOpenChange`, `bind:open` | `boolean`, `(open: boolean) => void`         |              | Control and observe popover open state in `Trigger` + `Popup` mode.                                                  |
+| `filter`                            | `"contains" \| "startsWith" \| "none" \| fn` | `"contains"` | Built-in accent-insensitive matching, `"none"` for external search, or custom `(item, query) => boolean` in islands. |
+| `loopFocus`                         | `boolean`                                    | `true`       | Wraps Arrow navigation from the last item back to the first and vice versa.                                          |
+| `disabled`                          | `boolean`                                    | `false`      | Disables filtering, selection, and opening the popover.                                                              |
+| `onSelect`                          | `(value: string) => void`                    |              | Called when any enabled `Item` or `LinkItem` is activated, with its `value`.                                         |
+
+### Command.Popup
+
+Takes `PlacementProps` (`side`, `align`, `sideOffset`, `alignOffset`). Defaults to `side="bottom"` and `align="start"`. Without an explicit `aria-label` or `aria-labelledby`, it is labelled by `Command.Trigger`.
+
+### Command.Item and Command.LinkItem
+
+| Prop           | Type                      | Default |                                                                                              |
+| -------------- | ------------------------- | ------- | -------------------------------------------------------------------------------------------- |
+| `value`        | `string`                  |         | Required on `Item`; optional on `LinkItem` (defaults to `href`). Passed to `onSelect`.       |
+| `label`        | `string`                  |         | Text matched when filtering, if different from the visible text (`Shortcut` is ignored).     |
+| `keywords`     | `readonly string[]`       |         | Additional search terms matched alongside `label` and `value`.                               |
+| `disabled`     | `boolean`                 | `false` | Sets `aria-disabled="true"`; arrows skip it and clicks/Enter do not activate it.             |
+| `closeOnClick` | `boolean`                 | `true`  | Closes `Command.Popup` on activation in popover mode; modified link clicks always stay open. |
+| `onSelect`     | `(value: string) => void` |         | Called when this item is activated via Enter or click, with its `value`.                     |
+
+Calling `event.preventDefault()` on an `itemselect` event prevents closing the popover.

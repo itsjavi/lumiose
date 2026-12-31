@@ -1,46 +1,8 @@
 # Virtual List
 
-> A long list that renders only the rows near the viewport, in islands: a `<ul>` whose rows are `<li>`s placed by [createVirtualizer](virtualizer.md), each keyed by `itemKey` and carrying `aria-posinset` and `aria-setsize`. The children function renders a row's content once; a row kept under its key keeps its DOM and state while its item updates in place. The server renders the first `initial` rows in flow. 2.95 kB brotli with the virtualizer.
+> A long list that renders only the rows near the viewport, in islands: a `<ul>` whose rows are `<li>`s placed by [createVirtualizer](virtualizer.md), each keyed by `itemKey` and carrying `aria-posinset` and `aria-setsize`. The children function renders a row's content once; a row kept under its key keeps its DOM and state while its item updates in place. The server renders the first `initial` rows in flow.
 
-```ts
-import { VirtualList } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
-```
-
-## Anatomy
-
-```tsx
-<VirtualList items={people()} itemKey={(person) => person.id} size={40}>
-  {(row) => <a href={`/people/${row.item.id}`}>{row.item.name}</a>}
-</VirtualList>
-```
-
-| Part          | Renders                                                                                                             |
-| ------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `VirtualList` | `<ul>`, `total()` tall and `position: relative` once mounted; an `<li data-row aria-posinset aria-setsize>` per row |
-
-## API
-
-### VirtualList
-
-| Prop          | Type                                   | Default   |                                                                                                                |
-| ------------- | -------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------- |
-| `items`       | `readonly T[]`                         |           | The items.                                                                                                     |
-| `itemKey`     | `(item: T) => string \| number`        |           | The item's identity, such as its record's id: a row stays while its key does.                                  |
-| `children`    | `(row: VirtualItem<T>) => JSX.Element` |           | A row's content, rendered once per row. `row.item` and `row.index` are getters: read them where they are used. |
-| `size`        | `number \| (row: number) => number`    |           | A row's height in px: fixed (the `<li>` gets it), or with `measure` the estimate.                              |
-| `measure`     | `boolean`                              | `false`   | Measures the rendered rows (one ResizeObserver): their heights replace `size`.                                 |
-| `gap`         | `number`                               | `0`       | The px between rows.                                                                                           |
-| `overscan`    | `number`                               | `4`       | Rows rendered past each edge of the viewport.                                                                  |
-| `scroller`    | `() => Element \| null \| undefined`   | window    | The element that scrolls.                                                                                      |
-| `initial`     | `number`                               | Automatic | Rows to render before mount. Pass `0` to reserve the height with no items.                                     |
-| `keepFocused` | `boolean`                              | `true`    | Keeps the row that holds focus rendered while the list scrolls away from it.                                   |
-| `itemProps`   | `(item: T, index: number) => li props` |           | Attributes of each `<li>`: data attributes, a title. Not `style`, which places the row.                        |
-| `virtualizer` | `(virtualizer: Virtualizer) => void`   |           | Receives the [virtualizer](virtualizer.md), for `scrollToIndex()` and `range()`.                               |
-
-Every other `<ul>` prop passes through: `class`, `aria-label`, `aria-labelledby`, `id`. A `style`
-object applies too, with the list's own properties (its padding, position and height) over it.
-
-## Example
+## Examples
 
 A thousand people in a scroll box, the first 20 in the server's HTML:
 
@@ -100,7 +62,26 @@ export function PeopleList() {
 }
 ```
 
-## Styling
+## Anatomy
+
+```tsx
+<VirtualList items={people()} itemKey={(person) => person.id} size={40}>
+  {(row) => <a href={`/people/${row.item.id}`}>{row.item.name}</a>}
+</VirtualList>
+```
+
+| Part          | Renders                                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `VirtualList` | `<ul>`, `total()` tall and `position: relative` once mounted; an `<li data-row aria-posinset aria-setsize>` per row |
+
+## Headless
+
+```ts
+import { VirtualList } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
+```
+
+Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
+[Per-component entries](installation.md#import-the-stylesheets) are optional.
 
 Unstyled. Before mount the rows are in flow (each `size` tall, the rest of the list's height a
 `padding-block-end`), so the server's list already has its full height. Once mounted the `<ul>`
@@ -133,12 +114,34 @@ A virtual picker limits its scrolling list to 20rem or the available space. Over
 [Virtualizer](virtualizer.md#server-rendering) for the takeover and for lists that must be
 complete in the HTML.
 
-## Browser support
+> **Script:** 2.95 kB Brotli for the island component with the virtualizer.
 
-ResizeObserver (for `measure`): every supported browser.
+> **Browser support:** ResizeObserver (for `measure`): every supported browser.
 
 ## Related
 
 - [Virtualizer](virtualizer.md): the primitive the list runs on, for other layouts.
 - [Virtual Grid](virtual-grid.md) and [Virtual Table](virtual-table.md).
 - [Combobox](combobox.md#virtualized-list-10000-items) and [Command](command.md#virtualized-list-palette-inline-and-dialog): searchable pickers backed by `VirtualList`.
+
+## API
+
+### VirtualList
+
+| Prop          | Type                                   | Default   |                                                                                                                |
+| ------------- | -------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------- |
+| `items`       | `readonly T[]`                         |           | The items.                                                                                                     |
+| `itemKey`     | `(item: T) => string \| number`        |           | The item's identity, such as its record's id: a row stays while its key does.                                  |
+| `children`    | `(row: VirtualItem<T>) => JSX.Element` |           | A row's content, rendered once per row. `row.item` and `row.index` are getters: read them where they are used. |
+| `size`        | `number \| (row: number) => number`    |           | A row's height in px: fixed (the `<li>` gets it), or with `measure` the estimate.                              |
+| `measure`     | `boolean`                              | `false`   | Measures the rendered rows (one ResizeObserver): their heights replace `size`.                                 |
+| `gap`         | `number`                               | `0`       | The px between rows.                                                                                           |
+| `overscan`    | `number`                               | `4`       | Rows rendered past each edge of the viewport.                                                                  |
+| `scroller`    | `() => Element \| null \| undefined`   | window    | The element that scrolls.                                                                                      |
+| `initial`     | `number`                               | Automatic | Rows to render before mount. Pass `0` to reserve the height with no items.                                     |
+| `keepFocused` | `boolean`                              | `true`    | Keeps the row that holds focus rendered while the list scrolls away from it.                                   |
+| `itemProps`   | `(item: T, index: number) => li props` |           | Attributes of each `<li>`: data attributes, a title. Not `style`, which places the row.                        |
+| `virtualizer` | `(virtualizer: Virtualizer) => void`   |           | Receives the [virtualizer](virtualizer.md), for `scrollToIndex()` and `range()`.                               |
+
+Every other `<ul>` prop passes through: `class`, `aria-label`, `aria-labelledby`, `id`. A `style`
+object applies too, with the list's own properties (its padding, position and height) over it.

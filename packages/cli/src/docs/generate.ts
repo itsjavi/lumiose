@@ -234,7 +234,11 @@ export function generateLlms(docs: readonly Doc[], version: string): Map<string,
   return llmsFiles(index, intro, ordered);
 }
 
-/** An index entry of the UI llms.txt. */
+// Keep the full summary in the page and llms-full.txt.
+const firstSentence = (doc: Doc) => doc.summary?.split(/(?<=[.!?])\s+/)[0];
+const uiIndexEntry = (doc: Doc) => uiEntry({ ...doc, summary: firstSentence(doc) });
+
+/** An index entry of the UI and STSX llms.txt files. */
 function uiEntry(doc: Doc): string {
   return `- [${doc.title}](${doc.topic}.md)${doc.summary ? `: ${doc.summary}` : ""}`;
 }
@@ -271,7 +275,7 @@ export function generateUiLlms(docs: readonly Doc[]): Map<string, string> {
   const intro = [
     "# Lumiose UI",
     "",
-    `> ${readme.summary ?? "Docs for @lumiose/ui."}`,
+    `> ${firstSentence(readme) ?? "Docs for @lumiose/ui."}`,
     "",
     "These docs ship in `@lumiose/ui` and match the installed version: `node_modules/@lumiose/ui/docs`.",
     "In a project that depends on it, `lumiose docs ui` prints the index and `lumiose docs dialog` a",
@@ -284,11 +288,11 @@ export function generateUiLlms(docs: readonly Doc[]): Map<string, string> {
     "",
     "## Overview",
     "",
-    ...[readme, ...guides].map(uiEntry),
+    ...[readme, ...guides].map(uiIndexEntry),
     "",
     "## Components",
     "",
-    ...components.map(uiEntry),
+    ...components.map(uiIndexEntry),
   ];
   return llmsFiles(index, intro, [readme, ...guides, ...components]);
 }

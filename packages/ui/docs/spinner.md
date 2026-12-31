@@ -2,41 +2,7 @@
 
 > An accessible inline loading indicator: `<span role="status">` with a localized default label, reduced-motion fallback, and forced-colours visibility. Usable standalone or inside buttons and fields; no script.
 
-```ts
-import { Spinner } from "@lumiose/ui"; // or "@lumiose/ui/spinner"
-import "@lumiose/ui/spinner.css"; // inline layout and visually-hidden status label
-import "@lumiose/ui/themes/default.css"; // optional: the default theme
-```
-
-## Anatomy
-
-```tsx
-<Spinner />
-```
-
-| Part      | Renders                                                                                                   |
-| --------- | --------------------------------------------------------------------------------------------------------- |
-| `Spinner` | `<span role="status">` containing a visually-hidden label span (or `aria-hidden="true"` when decorative). |
-
-`Spinner` renders phrasing content (`<span>`), so it is valid inside `<button>`, `<label>`, and
-`<p>` as well as standalone.
-
-## API
-
-### Spinner
-
-| Prop    | Type     | Default     |                                                                                                                                                      |
-| ------- | -------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label` | `string` | `"Loading"` | Uses the page's language by default. Override it with `lang` (`"es"` → `"Cargando"`) or supply your own text. Pass `""` beside visible loading text. |
-
-Every other `<span>` prop passes through: `class`, `style`, `id`, `lang`, `aria-*`, `data-*`.
-
-When `label=""` (with no `aria-label` or `aria-labelledby`) or `aria-hidden="true"` is passed, the
-spinner marks itself decorative and omits `role="status"` so surrounding text (such as a button's
-label) is not announced twice. For an icon-only loading button, put `aria-label` on the button and
-`label=""` on the `Spinner` inside it (`role="status"` does not reliably name a parent button).
-
-## Example
+## Examples
 
 Standalone sizes and a spinner inside a disabled button, styled with the default theme:
 
@@ -87,7 +53,28 @@ export function SpinnerButton() {
 }
 ```
 
-## Styling
+## Anatomy
+
+```tsx
+<Spinner />
+```
+
+| Part      | Renders                                                                                                   |
+| --------- | --------------------------------------------------------------------------------------------------------- |
+| `Spinner` | `<span role="status">` containing a visually-hidden label span (or `aria-hidden="true"` when decorative). |
+
+`Spinner` renders phrasing content (`<span>`), so it is valid inside `<button>`, `<label>`, and
+`<p>` as well as standalone.
+
+## Headless
+
+```ts
+import { Spinner } from "@lumiose/ui"; // or "@lumiose/ui/spinner"
+```
+
+Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
+The optional `@lumiose/ui/spinner.css` entry sets the inline layout and visually hides the status label.
+For the optional default theme, see [Theming](theming.md).
 
 **With the default theme**, put `lu-spinner` on `Spinner`. It inherits `currentColor` and sizes
 itself to `1em` so it fits buttons and inputs automatically; add `data-size="sm"`, `data-size="md"`,
@@ -98,7 +85,7 @@ or `data-size="lg"` for fixed standalone sizes (`0.875rem`, `1.25rem`, `1.75rem`
 - **Forced colours** (`forced-colors: active`): keeps `Highlight` and `CanvasText` arcs visible via
   `forced-color-adjust: none`.
 
-**With your own CSS**, import `@lumiose/ui/spinner.css` (`lu.core`) to keep the status label
+**With your own CSS**, use the structural CSS (`lu.core`) to keep the status label
 visually hidden, then draw the indicator on your class:
 
 ```css
@@ -125,13 +112,26 @@ A spinner is a passive status indicator: it takes no focus and has no keyboard i
 Fully: `Spinner` renders its `<span role="status">` and visually-hidden label in server HTML with
 no client script.
 
-## Browser support
-
-Standard `<span>`, `role="status"`, CSS animations, `prefers-reduced-motion`, and `forced-colors`:
-every modern browser.
+> **Browser support:** Standard `<span>`, `role="status"`, CSS animations, `prefers-reduced-motion`, and `forced-colors`:
+> every modern browser.
 
 ## Related
 
 - [Progress](progress.md): determinate (or indeterminate) `<progress>` bar with a numeric value.
 - [Alert](alert.md): persistent inline status banner or callout.
 - [Button](button.md): combine with `<Spinner label="" />` for loading actions.
+
+## API
+
+### Spinner
+
+| Prop    | Type     | Default     |                                                                                                                                                      |
+| ------- | -------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label` | `string` | `"Loading"` | Uses the page's language by default. Override it with `lang` (`"es"` → `"Cargando"`) or supply your own text. Pass `""` beside visible loading text. |
+
+Every other `<span>` prop passes through: `class`, `style`, `id`, `lang`, `aria-*`, `data-*`.
+
+When `label=""` (with no `aria-label` or `aria-labelledby`) or `aria-hidden="true"` is passed, the
+spinner marks itself decorative and omits `role="status"` so surrounding text (such as a button's
+label) is not announced twice. For an icon-only loading button, put `aria-label` on the button and
+`label=""` on the `Spinner` inside it (`role="status"` does not reliably name a parent button).

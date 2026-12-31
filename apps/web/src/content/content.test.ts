@@ -50,7 +50,7 @@ describe("docs", () => {
     expect(docHref("popover.md#popoverpopup", "ui/tooltip")).toBe("/ui/popover#popoverpopup");
     expect(docHref("https://lumiose.dev/docs/ui/dialog/", "README")).toBe("/ui/dialog");
     expect(docHref("https://lumiose.dev/ui/llms.txt", "README")).toBe("/ui/llms.txt");
-    expect(docHref("https://lumiose.dev/ui/tabs#styling", "README")).toBe("/ui/tabs#styling");
+    expect(docHref("https://lumiose.dev/ui/tabs#headless", "README")).toBe("/ui/tabs#headless");
   });
 
   it("makes GitHub-style heading anchors", () => {

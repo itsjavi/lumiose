@@ -1,10 +1,47 @@
 # Switch
 
-> On or off, for a setting: a native `<input type="checkbox" role="switch">`, after Base UI's Switch. Space and a label click toggle it, the form submits its value when on, `required` and reset work, in server HTML and without JavaScript, and assistive technology announces a switch. `bind:checked` keeps a signal in sync.
+> Switch turns a setting on or off. A screen reader announces a switch, and a form submits its value when on.
 
-```ts
-import { Switch } from "@lumiose/ui"; // or "@lumiose/ui/switch"
-import "@lumiose/ui/themes/default.css"; // optional: the default theme
+## Examples
+
+```sh
+npx lumiose ui add switch
+```
+
+```tsx check
+import { Switch } from "#/components/ui/switch.tsx";
+
+export function EmailUpdates() {
+  return (
+    <label>
+      <Switch.Root name="updates" defaultChecked />
+      Email updates
+    </label>
+  );
+}
+```
+
+> **Browser support:** Every supported browser and screen reader understands `role="switch"`
+> on a checkbox. Only Safari supports `<input switch>`.
+
+### Follow a setting in an island
+
+```tsx check
+import { Switch } from "#/components/ui/switch.tsx";
+import { signal } from "lumiose";
+
+export function AirplaneMode() {
+  const on = signal(false);
+  return (
+    <div>
+      <label>
+        <Switch.Root name="airplane" bind:checked={on} />
+        Airplane mode
+      </label>
+      <p>{on() ? "Radios off." : "Radios on."}</p>
+    </div>
+  );
+}
 ```
 
 ## Anatomy
@@ -18,6 +55,41 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | Part   | Renders                                                                |
 | ------ | ---------------------------------------------------------------------- |
 | `Root` | `<input type="checkbox" role="switch">`; `aria-readonly` if read-only. |
+
+## Headless
+
+```ts
+import { Switch } from "@lumiose/ui"; // or "@lumiose/ui/switch"
+```
+
+Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
+Per-component CSS is optional. Switch needs no structural rules and has no `switch.css`.
+
+Style `:checked`, `:disabled`, `:focus-visible`, `[aria-readonly="true"]` and
+`[aria-invalid="true"]`. Draw a track and thumb with `appearance: none` and `::before`.
+
+The [theme](themed-components.md#import-uicss) uses `lu-switch` on `Root` for a focus ring
+and a 40 × 24px square-cornered track. When off, the track is outlined and the 16px thumb
+uses the text colour. When on, the track fills with the primary colour and the thumb moves
+to the other side and takes the page colour.
+
+## Keyboard and focus
+
+Tab stops once. Space or a label click toggles the switch unless it is read-only.
+Enter leaves it unchanged.
+
+## Without JavaScript, and the client script
+
+Native toggling, submission, `required`, reset and `disabled` work without a script.
+An off switch submits nothing.
+
+> **Script:** 1.09 kB Brotli, shared with [Checkbox](checkbox.md#without-javascript-and-the-client-script).
+> It adds `readOnly` and `uncheckedValue`.
+
+## Related
+
+- [Checkbox](checkbox.md): a choice to confirm, submitted with a form.
+- [Field](field.md): a description and errors for a switch.
 
 ## API
 
@@ -33,69 +105,9 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `readOnly`        | `boolean`                    | `false` | It cannot be toggled, but stays focusable and is submitted.                         |
 | `uncheckedValue`  | `string`                     |         | What it submits when off (by the script); by default an off switch submits nothing. |
 
-Every other native prop passes through: `name`, `required`, `disabled`, `form`, `id`, `class`,
-`aria-*`, events: an `on:change` you pass runs before `onCheckedChange`, on the same event. Inside
-a [Field](field.md) it takes the field's wiring. The label points at the switch's own `id` or the
-one Field generates.
+Other input props pass through, including `name`, `required`, `disabled`, `form`, `id`, `class`,
+`aria-*` and events. Your `on:change` runs before `onCheckedChange` on the same event.
+[Field](field.md) connects its label to the switch's `id` or generates one.
 
-**Differences from Base UI's Switch.** The switch is the native input, so there is no
-`Switch.Thumb`: draw the track and thumb with `appearance: none` and `::before`. No `nativeButton` or
-`inputRef`; `uncheckedValue` needs the client script (without it an off switch submits nothing). `<input switch>` exists only in
-Safari, so `role="switch"` stays on a checkbox everywhere.
-
-## Example
-
-In an island, bound to a signal:
-
-```tsx check
-import { Switch } from "@lumiose/ui";
-import { signal } from "lumiose";
-
-export function AirplaneMode() {
-  const on = signal(false);
-  return (
-    <p>
-      <label>
-        <Switch.Root name="airplane" bind:checked={on} class="lu-switch" /> Airplane mode
-      </label>{" "}
-      {on() ? "Radios off." : ""}
-    </p>
-  );
-}
-```
-
-## Styling
-
-**With the default theme**, put `lu-switch` on `Root`: a 40 by 24px square track (outlined when
-off, filled with the primary colour when on) and a 16px thumb on the side that tells on from off
-(the text colour when off, the page's when on), a focus ring.
-
-**With your own CSS**, style the input and its state: `:checked`, `:disabled`, `:focus-visible`,
-`[aria-readonly="true"]`, `[aria-invalid="true"]`.
-
-Switch ships no stylesheet: it needs none to work.
-
-## Keyboard and focus
-
-| Key   | Does                                     |
-| ----- | ---------------------------------------- |
-| Space | Turns it on or off (not when read-only). |
-| Tab   | Moves on: one tab stop.                  |
-
-Enter does not toggle it. A click on its label does.
-
-## Without JavaScript, and the client script
-
-A native checkbox with the switch role: toggling, submission, `required`, reset and `disabled`
-work with no script. The shared checkbox script (1.09 kB brotli,
-[Checkbox](checkbox.md#without-javascript-and-the-client-script)) adds read-only and
-`uncheckedValue`.
-
-## Browser support
-
-`role="switch"` on a checkbox: every supported browser and screen reader.
-
-## Related
-
-- [Checkbox](checkbox.md): a choice to confirm, submitted with a form.
-- [Field](field.md): a description and errors for a switch.
+**Differences from Base UI's Switch.** The switch is the input itself. There is no
+`Switch.Thumb`, `nativeButton` or `inputRef`.

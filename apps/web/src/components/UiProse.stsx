@@ -1,8 +1,7 @@
 // The body of a /ui page (TASK-614): the Markdown blocks of a packages/ui/docs page in the
 // black-and-white look (decision-90), with each example's live demo and its code behind a
-// Preview/Code switch (UiExample, TASK-672) and the default theme's palette. `top` names the demo
-// the page already runs at its top: that example shows its code and points there instead, so no
-// component renders twice (or its ids would).
+// Preview/Code switch (UiExample, TASK-672) and the default theme's palette. The first demo on a component page gets
+// a larger stage and the stable #live link.
 //
 // The Markdown's styles target only its own HTML (`.chunk`), so they never reach a demo.
 import { CodeBlock } from "@lumiose/site-kit";
@@ -18,7 +17,7 @@ export interface UiProseProps {
   demo: (id: string) => JSX.Element;
   /** Renders the default theme's palette. */
   palette?: () => JSX.Element;
-  /** The id of the demo that runs at the top of the page. */
+  /** The first live demo of a component page. */
   top?: string;
   /** The page's examples, for their names. */
   examples?: readonly PageExample[];
@@ -34,17 +33,10 @@ export function UiProse(props: UiProseProps) {
           props.palette?.()
         ) : block.kind === "html" ? (
           <div class="chunk" innerHTML={block.html} />
-        ) : block.demo !== undefined && block.demo.id === props.top ? (
-          <figure class="demo" id={`demo-${block.demo.id}`}>
-            <figcaption class="note">
-              <a href="#live">Live at the top of the page</a>:{" "}
-              {block.demo.island ? "an island" : "server-rendered, no island"}
-            </figcaption>
-            <CodeBlock code={block.code} lang={block.lang} title={block.title} highlight={highlight} />
-          </figure>
         ) : block.demo !== undefined ? (
           <UiExample
-            id={`demo-${block.demo.id}`}
+            hero={block.demo.id === props.top}
+            id={block.demo.id === props.top ? "live" : `demo-${block.demo.id}`}
             demo={block.demo.id}
             name={name(block.demo.id, block.code)}
             code={block.code}
@@ -59,7 +51,12 @@ export function UiProse(props: UiProseProps) {
             {props.demo(block.demo.id)}
           </UiExample>
         ) : (
-          <CodeBlock code={block.code} lang={block.lang} title={block.title} highlight={highlight} />
+          <CodeBlock
+            code={block.code}
+            lang={block.lang}
+            title={block.title}
+            highlight={highlight}
+          />
         ),
       )}
     </div>
@@ -179,20 +176,5 @@ export function UiProse(props: UiProseProps) {
   .chunk :deep(h2),
   .chunk :deep(h3) {
     overflow-wrap: anywhere;
-  }
-
-  /* The example that runs at the top: a pointer there above its code. */
-  .demo {
-    margin-block: $space.lg;
-  }
-  .demo :deep(.code) {
-    margin-block: 0;
-  }
-  .note {
-    padding: $space.xs $space.md;
-    border: 1px solid $color.border;
-    border-block-end: 0;
-    color: $color.muted;
-    font-size: $text.sm;
   }
 </style>

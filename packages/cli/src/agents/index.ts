@@ -214,7 +214,8 @@ Follow the UI part of the Lumiose section of \`AGENTS.md\`. This skill is the wo
 ## 1. Find the component
 
 - Index: \`node_modules/@lumiose/ui/docs/llms.txt\` (the docs of the installed version). Each
-  component page has Anatomy, API, Example, Styling, Keyboard and focus, and Without JavaScript.
+  component page has Examples, Anatomy, Headless, Keyboard and focus, Without JavaScript,
+  Related and API.
 - Or \`npx lumiose docs ui\` (the overview and the component list) and
   \`npx lumiose docs ui/<page>\` (\`ui/dialog\`, \`ui/theming\`).
 - Or, with the Lumiose MCP server: \`ui_components\` without a name returns an index (export name,

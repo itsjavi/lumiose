@@ -2,10 +2,36 @@
 
 > A value picked within a range by dragging or with the keys, or a range with two thumbs, after Base UI's Slider. Each thumb is a native `<input type="range">`, so it drags, takes the arrow keys, Home and End, follows the text direction and submits with its form, in server HTML and without JavaScript. A script adds Page Up and Page Down, keeps a range's thumbs in order, moves the nearest thumb on a press on the track and keeps the value text current. `bind:value` keeps a signal in sync.
 
-```ts
-import { Slider } from "@lumiose/ui"; // or "@lumiose/ui/slider"
-import "@lumiose/ui/slider.css"; // or "@lumiose/ui/styles.css" for every component
-import "@lumiose/ui/themes/default.css"; // optional: the default theme
+## Examples
+
+A price range, in an island:
+
+```tsx check
+import { Slider } from "@lumiose/ui";
+import { signal } from "lumiose";
+
+export function PriceRange() {
+  const price = signal([20, 80]);
+  return (
+    <Slider.Root
+      name="price"
+      bind:value={price}
+      minStepsBetweenValues={5}
+      format={{ style: "currency", currency: "EUR", maximumFractionDigits: 0 }}
+      class="lu-slider"
+    >
+      <Slider.Label>Price</Slider.Label>
+      <Slider.Value />
+      <Slider.Control>
+        <Slider.Track>
+          <Slider.Indicator />
+        </Slider.Track>
+        <Slider.Thumb aria-label="Minimum price" />
+        <Slider.Thumb aria-label="Maximum price" />
+      </Slider.Control>
+    </Slider.Root>
+  );
+}
 ```
 
 ## Anatomy
@@ -32,6 +58,73 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `Track`     | `<div>`: the rail                                                                                                                 |
 | `Indicator` | `<div>`: the selected part, from `--lu-slider-start` to `--lu-slider-end`                                                         |
 | `Thumb`     | `<input type="range" min max step value name>`, one per value, in order                                                           |
+
+## Headless
+
+```ts
+import { Slider } from "@lumiose/ui"; // or "@lumiose/ui/slider"
+```
+
+Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
+The optional `@lumiose/ui/slider.css` entry loads just this component's structural CSS.
+For the optional default theme, see [Theming](theming.md).
+
+**With the default theme**, put `lu-slider` on `Root`: the label and the value on a row above a 24px
+tall control, an 8px track edged in `--lu-input`, the selected part in the primary colour,
+and 24px square thumbs (`--lu-slider-thumb-size`) with a focus ring around the thumb. Vertical
+sliders are 10rem tall. A center-aligned control is inset by half a thumb, so its thumbs overhang
+it inside the slider's box.
+
+**With your own CSS**, style the parts through `class`, the thumbs' pseudo-elements
+(`::-webkit-slider-thumb`, `::-moz-range-thumb`), `[data-orientation="vertical"]`, `:disabled`,
+`:focus-visible`, and the Indicator through `--lu-slider-start` and `--lu-slider-end`. Over a Track,
+the thumbs' own tracks are transparent (`appearance: none`). Set `--lu-slider-thumb-size` to your
+thumbs' size on the Root, so the track lines up with their centres.
+
+`@lumiose/ui/slider.css` (0.39 kB brotli) stacks the track and thumbs, spans the thumbs over the
+control and the Indicator over the selected part, lines the track up with the thumbs' centres
+(`--lu-slider-thumb-size`, `data-thumb-alignment`), writes vertical thumbs bottom to top and lets
+only the thumbs of a range take the pointer.
+
+## Keyboard and focus
+
+| Key                     | Does                                                                                           |
+| ----------------------- | ---------------------------------------------------------------------------------------------- |
+| Tab                     | Moves between the thumbs, then on: one tab stop per thumb.                                     |
+| Arrow Right / Arrow Up  | One step up (Arrow Left goes up right to left).                                                |
+| Arrow Left / Arrow Down | One step down (Arrow Right goes down right to left).                                           |
+| Page Up / Page Down     | `largeStep` up or down.                                                                        |
+| Shift + an arrow        | `largeStep` in that direction.                                                                 |
+| Home / End              | The minimum or the maximum; in a range, at most the neighbouring thumb, which they never push. |
+
+Every drag has these keys as its alternative (WCAG 2.5.7). A press on a range's track moves the
+nearest thumb there and focuses it; a press on a single slider's track moves its thumb.
+
+## Without JavaScript, and the element's script
+
+The thumbs are native range inputs: dragging, the arrows, Home, End, right to left, vertical,
+submission, `disabled` and reset work with no script, and the server HTML has the Indicator's
+custom properties and the value text. The script adds Page Up and Page
+Down, runs the arrow keys the same in every browser (WebKit's native range does not mirror them
+right to left), stops Home and End at a range's neighbouring thumb, keeps a range's thumbs in order and apart (or swaps them), moves the nearest thumb
+on a press on its track, and keeps the Indicator, `aria-valuetext` and the Value text current (also
+after a form reset).
+Without it, a range's thumbs can cross, and the Value text and the Indicator stay where the server
+put them.
+
+The element `Root` renders, its properties and its DOM events, for scripts and other
+frameworks: [How it works](how-it-works.md#lu-slider).
+
+> **Script:** 2.21 kB Brotli.
+
+> **Browser support:** Native range inputs: every browser. Vertical sliders use `writing-mode: vertical-lr` on the thumbs
+> (Chrome 124, Safari 17.4, Firefox 120 and later).
+
+## Related
+
+- [Field](field.md): a label, description and error for a slider.
+- [Meter](meter.md): show a value in a range, without picking it.
+- [Input](input.md): `type="number"` for an exact value.
 
 ## API
 
@@ -98,94 +191,3 @@ input, no `inputRef` and no `getAriaLabel` (use `aria-label` on each Thumb). `th
 defaults to `"edge"` (Base UI's to `"center"`), and has no `"edge-client-only"`: the server HTML
 is already right. `format` is `Intl.NumberFormatOptions` and `locale` a string, both written to
 the element for its script.
-
-## Example
-
-A price range, in an island:
-
-```tsx check
-import { Slider } from "@lumiose/ui";
-import { signal } from "lumiose";
-
-export function PriceRange() {
-  const price = signal([20, 80]);
-  return (
-    <Slider.Root
-      name="price"
-      bind:value={price}
-      minStepsBetweenValues={5}
-      format={{ style: "currency", currency: "EUR", maximumFractionDigits: 0 }}
-      class="lu-slider"
-    >
-      <Slider.Label>Price</Slider.Label>
-      <Slider.Value />
-      <Slider.Control>
-        <Slider.Track>
-          <Slider.Indicator />
-        </Slider.Track>
-        <Slider.Thumb aria-label="Minimum price" />
-        <Slider.Thumb aria-label="Maximum price" />
-      </Slider.Control>
-    </Slider.Root>
-  );
-}
-```
-
-## Styling
-
-**With the default theme**, put `lu-slider` on `Root`: the label and the value on a row above a 24px
-tall control, an 8px track edged in `--lu-input`, the selected part in the primary colour,
-and 24px square thumbs (`--lu-slider-thumb-size`) with a focus ring around the thumb. Vertical
-sliders are 10rem tall. A center-aligned control is inset by half a thumb, so its thumbs overhang
-it inside the slider's box.
-
-**With your own CSS**, style the parts through `class`, the thumbs' pseudo-elements
-(`::-webkit-slider-thumb`, `::-moz-range-thumb`), `[data-orientation="vertical"]`, `:disabled`,
-`:focus-visible`, and the Indicator through `--lu-slider-start` and `--lu-slider-end`. Over a Track,
-the thumbs' own tracks are transparent (`appearance: none`). Set `--lu-slider-thumb-size` to your
-thumbs' size on the Root, so the track lines up with their centres.
-
-`@lumiose/ui/slider.css` (0.39 kB brotli) stacks the track and thumbs, spans the thumbs over the
-control and the Indicator over the selected part, lines the track up with the thumbs' centres
-(`--lu-slider-thumb-size`, `data-thumb-alignment`), writes vertical thumbs bottom to top and lets
-only the thumbs of a range take the pointer.
-
-## Keyboard and focus
-
-| Key                     | Does                                                                                           |
-| ----------------------- | ---------------------------------------------------------------------------------------------- |
-| Tab                     | Moves between the thumbs, then on: one tab stop per thumb.                                     |
-| Arrow Right / Arrow Up  | One step up (Arrow Left goes up right to left).                                                |
-| Arrow Left / Arrow Down | One step down (Arrow Right goes down right to left).                                           |
-| Page Up / Page Down     | `largeStep` up or down.                                                                        |
-| Shift + an arrow        | `largeStep` in that direction.                                                                 |
-| Home / End              | The minimum or the maximum; in a range, at most the neighbouring thumb, which they never push. |
-
-Every drag has these keys as its alternative (WCAG 2.5.7). A press on a range's track moves the
-nearest thumb there and focuses it; a press on a single slider's track moves its thumb.
-
-## Without JavaScript, and the element's script
-
-The thumbs are native range inputs: dragging, the arrows, Home, End, right to left, vertical,
-submission, `disabled` and reset work with no script, and the server HTML has the Indicator's
-custom properties and the value text. The script (2.21 kB brotli) adds Page Up and Page
-Down, runs the arrow keys the same in every browser (WebKit's native range does not mirror them
-right to left), stops Home and End at a range's neighbouring thumb, keeps a range's thumbs in order and apart (or swaps them), moves the nearest thumb
-on a press on its track, and keeps the Indicator, `aria-valuetext` and the Value text current (also
-after a form reset).
-Without it, a range's thumbs can cross, and the Value text and the Indicator stay where the server
-put them.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-slider).
-
-## Browser support
-
-Native range inputs: every browser. Vertical sliders use `writing-mode: vertical-lr` on the thumbs
-(Chrome 124, Safari 17.4, Firefox 120 and later).
-
-## Related
-
-- [Field](field.md): a label, description and error for a slider.
-- [Meter](meter.md): show a value in a range, without picking it.
-- [Input](input.md): `type="number"` for an exact value.

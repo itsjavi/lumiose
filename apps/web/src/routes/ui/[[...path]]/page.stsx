@@ -3,7 +3,7 @@
 //
 // - `/ui` is the gallery: every component live in a cell that links to its page, then the
 //   introduction (UiGallery).
-// - A component page shows a large preview, its usage beside its props, then the page as written
+// - A component page shows its first demo large and pairs usage with props in Anatomy
 //   (UiComponentPage).
 // - The guides (Installation, Theming, Virtualizer) are docs pages (DocArticle), with each
 //   example's live demo above its code and the default theme's palette.

@@ -2,69 +2,7 @@
 
 > A visible, keyboard-typeable native `<input type="date">`, `"datetime-local"`, `"time"`, `"month"`, or `"week"` paired with a progressive picker trigger button inside one outer frame (matching [Password Field](password-field.md) geometry). Without JavaScript it renders the standard native input with its browser picker indicator while keeping the custom trigger hidden. A lightweight client script focuses the input and calls `input.showPicker()`, and keeps `data-type`, `data-disabled`, `data-readonly`, `data-invalid`, and localized trigger labels in sync.
 
-```ts
-import { DateField } from "@lumiose/ui"; // or "@lumiose/ui/date-field"
-import "@lumiose/ui/date-field.css"; // or "@lumiose/ui/styles.css" for every component
-import "@lumiose/ui/themes/default.css"; // optional: the default theme
-```
-
-## Anatomy
-
-```tsx
-<DateField.Root type="date">
-  <DateField.Input />
-  <DateField.Trigger />
-</DateField.Root>
-```
-
-| Part      | Renders                                                                                                 |
-| --------- | ------------------------------------------------------------------------------------------------------- |
-| `Root`    | `<lu-date-field>`, carrying `data-type`, `data-disabled`, `data-readonly`, and `data-invalid`.          |
-| `Input`   | Native `<input type="date" \| "datetime-local" \| "time" \| "month" \| "week">`, wired to `Field.Root`. |
-| `Trigger` | `<button type="button" data-action="picker" aria-controls="…">` with a localized default `aria-label`.  |
-
-Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Root's `id`, or an
-`aria-label` on `DateField.Input`.
-
-## API
-
-### DateField.Root
-
-| Prop       | Type                                                        | Default  |                                                                          |
-| ---------- | ----------------------------------------------------------- | -------- | ------------------------------------------------------------------------ |
-| `type`     | `"date" \| "datetime-local" \| "time" \| "month" \| "week"` | `"date"` | Native temporal input type; exposed as `data-type` on `<lu-date-field>`. |
-| `name`     | `string`                                                    |          | Submitted field name. Overrides a surrounding `Field.Root`.              |
-| `form`     | `string`                                                    |          | Id of an external `<form>` when the field sits outside it.               |
-| `id`       | `string`                                                    |          | Input `id` for `<label for>`. Default: generated, or the Field's.        |
-| `required` | `boolean`                                                   | `false`  | Marks the input required for native constraint validation.               |
-| `disabled` | `boolean`                                                   | `false`  | Disables both the input and the picker trigger button.                   |
-| `readOnly` | `boolean`                                                   | `false`  | Keeps the value readable and submittable while disabling edits/picker.   |
-| `min`      | `string`                                                    |          | Earliest allowed value in the input type's native ISO format.            |
-| `max`      | `string`                                                    |          | Latest allowed value in the input type's native ISO format.              |
-| `step`     | `number \| string`                                          |          | Native step interval (seconds, days, or `"any"`).                        |
-| `lang`     | `string`                                                    | page     | BCP 47 tag. Picker button labels use the page's language by default.     |
-
-### DateField.Input
-
-| Prop            | Type                      | Default |                                                                 |
-| --------------- | ------------------------- | ------- | --------------------------------------------------------------- |
-| `value`         | `string`                  |         | Controls the ISO value string when paired with `onValueChange`. |
-| `defaultValue`  | `string`                  |         | Initial value when uncontrolled; restored on form reset.        |
-| `onValueChange` | `(value: string) => void` |         | Called on every `input` edit (and on form reset if changed).    |
-| `bind:value`    | `Signal<string>`          |         | Stands in for `value` and `onValueChange`.                      |
-
-Every native `<input>` prop passes through except `type`, `value`, `id`, `name`, `form`,
-`required`, `readonly`, `min`, `max`, and `step` (managed by `Root`). Inside a [Form](form.md),
-`DateField.Input` refills from `Form`'s `values` after a failed submission.
-
-### DateField.Trigger
-
-Every native `<button>` prop passes through. Its default `aria-label` comes from `lang` and `type`
-(`"Choose date"`, `"Choose date and time"`, or `"Choose time"`), and can be overridden with
-`aria-label` or `aria-labelledby`. Leave children empty to draw `--lu-icon-calendar` (or
-`--lu-icon-clock` for `type="time"`) in the default theme, or pass children to replace the icon.
-
-## Example
+## Examples
 
 ### Date, date-time, and time fields
 
@@ -141,7 +79,33 @@ export function BoundDateField() {
 }
 ```
 
-## Styling
+## Anatomy
+
+```tsx
+<DateField.Root type="date">
+  <DateField.Input />
+  <DateField.Trigger />
+</DateField.Root>
+```
+
+| Part      | Renders                                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------------------- |
+| `Root`    | `<lu-date-field>`, carrying `data-type`, `data-disabled`, `data-readonly`, and `data-invalid`.          |
+| `Input`   | Native `<input type="date" \| "datetime-local" \| "time" \| "month" \| "week">`, wired to `Field.Root`. |
+| `Trigger` | `<button type="button" data-action="picker" aria-controls="…">` with a localized default `aria-label`.  |
+
+Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Root's `id`, or an
+`aria-label` on `DateField.Input`.
+
+## Headless
+
+```ts
+import { DateField } from "@lumiose/ui"; // or "@lumiose/ui/date-field"
+```
+
+Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
+The optional `@lumiose/ui/date-field.css` entry loads just this component's structural CSS.
+For the optional default theme, see [Theming](theming.md).
 
 **With the default theme**, put `lu-date-field` on `Root`: one `1px solid var(--lu-input)` frame
 with no nested border or focus ring on the input. Focusing the input thickens the outer frame to
@@ -187,16 +151,16 @@ the trigger, so the input keeps its width. Firefox keeps its own picker button t
 The element `Root` renders, its properties and its DOM events, for scripts and other
 frameworks: [How it works](how-it-works.md#lu-date-field).
 
-## Browser support
-
-- **`input.showPicker()`**: Chrome and Edge 99, Firefox 101, Safari 16. Where it is blocked or
-  missing, the trigger only focuses the input. Safari on macOS has no time picker: there the
-  trigger of a `type="time"` field focuses its first segment, for typing or the arrow keys.
-- **`:has()`**: Chrome and Edge 105, Firefox 121, Safari 15.4.
-- **The trigger** shows in Chrome, Edge and Safari. Chrome and Edge hide their own indicator
-  (`::-webkit-calendar-picker-indicator`) in its favour; Safari on macOS draws none. Firefox keeps
-  its own picker button instead.
-- **Custom elements and `MutationObserver`**: every supported browser.
+> **Browser support:**
+>
+> - **`input.showPicker()`**: Chrome and Edge 99, Firefox 101, Safari 16. Where it is blocked or
+>   missing, the trigger only focuses the input. Safari on macOS has no time picker: there the
+>   trigger of a `type="time"` field focuses its first segment, for typing or the arrow keys.
+> - **`:has()`**: Chrome and Edge 105, Firefox 121, Safari 15.4.
+> - **The trigger** shows in Chrome, Edge and Safari. Chrome and Edge hide their own indicator
+>   (`::-webkit-calendar-picker-indicator`) in its favour; Safari on macOS draws none. Firefox keeps
+>   its own picker button instead.
+> - **Custom elements and `MutationObserver`**: every supported browser.
 
 ## Related
 
@@ -205,3 +169,41 @@ frameworks: [How it works](how-it-works.md#lu-date-field).
 - [Input](input.md): bare native `<input>` wired to `Field` and `Form`.
 - [Field](field.md): label, description, and validation errors around a `DateField`.
 - [Form](form.md): error routing and value refill after failed submissions.
+
+## API
+
+### DateField.Root
+
+| Prop       | Type                                                        | Default  |                                                                          |
+| ---------- | ----------------------------------------------------------- | -------- | ------------------------------------------------------------------------ |
+| `type`     | `"date" \| "datetime-local" \| "time" \| "month" \| "week"` | `"date"` | Native temporal input type; exposed as `data-type` on `<lu-date-field>`. |
+| `name`     | `string`                                                    |          | Submitted field name. Overrides a surrounding `Field.Root`.              |
+| `form`     | `string`                                                    |          | Id of an external `<form>` when the field sits outside it.               |
+| `id`       | `string`                                                    |          | Input `id` for `<label for>`. Default: generated, or the Field's.        |
+| `required` | `boolean`                                                   | `false`  | Marks the input required for native constraint validation.               |
+| `disabled` | `boolean`                                                   | `false`  | Disables both the input and the picker trigger button.                   |
+| `readOnly` | `boolean`                                                   | `false`  | Keeps the value readable and submittable while disabling edits/picker.   |
+| `min`      | `string`                                                    |          | Earliest allowed value in the input type's native ISO format.            |
+| `max`      | `string`                                                    |          | Latest allowed value in the input type's native ISO format.              |
+| `step`     | `number \| string`                                          |          | Native step interval (seconds, days, or `"any"`).                        |
+| `lang`     | `string`                                                    | page     | BCP 47 tag. Picker button labels use the page's language by default.     |
+
+### DateField.Input
+
+| Prop            | Type                      | Default |                                                                 |
+| --------------- | ------------------------- | ------- | --------------------------------------------------------------- |
+| `value`         | `string`                  |         | Controls the ISO value string when paired with `onValueChange`. |
+| `defaultValue`  | `string`                  |         | Initial value when uncontrolled; restored on form reset.        |
+| `onValueChange` | `(value: string) => void` |         | Called on every `input` edit (and on form reset if changed).    |
+| `bind:value`    | `Signal<string>`          |         | Stands in for `value` and `onValueChange`.                      |
+
+Every native `<input>` prop passes through except `type`, `value`, `id`, `name`, `form`,
+`required`, `readonly`, `min`, `max`, and `step` (managed by `Root`). Inside a [Form](form.md),
+`DateField.Input` refills from `Form`'s `values` after a failed submission.
+
+### DateField.Trigger
+
+Every native `<button>` prop passes through. Its default `aria-label` comes from `lang` and `type`
+(`"Choose date"`, `"Choose date and time"`, or `"Choose time"`), and can be overridden with
+`aria-label` or `aria-labelledby`. Leave children empty to draw `--lu-icon-calendar` (or
+`--lu-icon-clock` for `type="time"`) in the default theme, or pass children to replace the icon.

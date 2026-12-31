@@ -1,19 +1,17 @@
 // Generated from packages/ui/docs/dialog.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Dialog } from "@lumiose/ui";
+import { Dialog } from "../../../../packages/ui/themed/dialog.tsx";
 
 export function DeleteProject() {
   return (
     <Dialog.Root role="alertdialog">
-      <Dialog.Trigger class="lu-button">Delete project…</Dialog.Trigger>
-      <Dialog.Popup class="lu-dialog">
+      <Dialog.Trigger>Delete project…</Dialog.Trigger>
+      <Dialog.Popup>
         <Dialog.Title>Delete project?</Dialog.Title>
         <Dialog.Description>This removes the project and its deployments.</Dialog.Description>
         <footer role="none">
-          <Dialog.Close class="lu-button" value="cancel">
-            Cancel
-          </Dialog.Close>
-          <Dialog.Close class="lu-button" data-variant="destructive" value="delete">
+          <Dialog.Close value="cancel">Cancel</Dialog.Close>
+          <Dialog.Close variant="destructive" value="delete">
             Delete
           </Dialog.Close>
         </footer>

@@ -1,93 +1,8 @@
 # Scroll Area
 
-> A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. A 3.11 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.
+> A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. A script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.
 
-```ts
-import { ScrollArea } from "@lumiose/ui"; // or "@lumiose/ui/scroll-area"
-import "@lumiose/ui/scroll-area.css"; // or "@lumiose/ui/styles.css" for every component
-import "@lumiose/ui/themes/default.css"; // optional: the default theme
-```
-
-## Anatomy
-
-```tsx
-<ScrollArea.Root>
-  <ScrollArea.Viewport>
-    <ScrollArea.Content />
-  </ScrollArea.Viewport>
-  <ScrollArea.Scrollbar>
-    <ScrollArea.Thumb />
-  </ScrollArea.Scrollbar>
-  <ScrollArea.Scrollbar orientation="horizontal">
-    <ScrollArea.Thumb />
-  </ScrollArea.Scrollbar>
-  <ScrollArea.Corner />
-  <ScrollArea.JumpToBottom />
-</ScrollArea.Root>
-```
-
-| Part           | Renders                                                                                                   |
-| -------------- | --------------------------------------------------------------------------------------------------------- |
-| `Root`         | `<lu-scroll-area>`: give it a size (a height or a max height); the viewport fills it                      |
-| `Viewport`     | `<div tabindex="0" data-viewport>`: scrolls natively; `tabindex="-1"` while nothing overflows             |
-| `Content`      | `<div>`, at least as wide as what it holds                                                                |
-| `Scrollbar`    | `<div aria-hidden="true" data-scrollbar data-orientation>` over an edge; hidden while its axis fits       |
-| `Thumb`        | `<div data-thumb>`, sized and moved by the script                                                         |
-| `Corner`       | `<div data-corner hidden>`, where the scrollbars meet, shown while both axes overflow                     |
-| `JumpToBottom` | `<button command="--scroll-to-bottom">`, hidden while `data-at-bottom` is set; scrolls back to the bottom |
-
-## API
-
-### ScrollArea.Root
-
-| Prop                    | Type                          | Default |                                                                                                |
-| ----------------------- | ----------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
-| `overflowEdgeThreshold` | `number`                      | `0`     | How many px of content past an edge before `data-overflow-*-start` or `-end` applies.          |
-| `stickToBottom`         | `boolean`                     | `false` | Pins the viewport to the bottom as content grows; pauses as soon as the user scrolls up.       |
-| `stickThreshold`        | `number`                      | `24`    | How many px from the bottom still count as at the bottom for `stickToBottom`/`data-at-bottom`. |
-| `onAtBottomChange`      | `(atBottom: boolean) => void` | —       | Called when whether the viewport is within `stickThreshold` of the bottom changes.             |
-
-### ScrollArea.Scrollbar
-
-| Prop          | Type                         | Default      |                                                             |
-| ------------- | ---------------------------- | ------------ | ----------------------------------------------------------- |
-| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | The edge and axis: the inline end, or the bottom.           |
-| `keepMounted` | `boolean`                    | `false`      | Keeps the scrollbar shown while its axis does not overflow. |
-
-### The other parts
-
-Each part passes the props of its element through. Give the `Viewport` an `aria-label`, and
-`role="region"` when it holds a section people should find: it is a tab stop while it overflows
-(and in server HTML before the script, which cannot know whether it will). The scrollbars are
-`aria-hidden` pointer conveniences, since the viewport itself scrolls from the keyboard.
-
-`ScrollArea.JumpToBottom` renders a button wired to the root with `command="--scroll-to-bottom"`
-and `commandfor`. Leave it empty for the default theme's arrow icon, or pass text or your own icon.
-The default label uses the page's language (`"Jump to bottom"` in English). Set `lang` on
-`Root` or the button to override it. An external button can also invoke the same command by setting
-`command="--scroll-to-bottom"` and `commandfor` to the root's `id`.
-
-**Data attributes and CSS variables.** On Root and Viewport: `data-has-overflow-x`,
-`data-has-overflow-y`, `data-overflow-x-start`, `-x-end`, `-y-start`, `-y-end`, `data-scrolling`
-(Root), `data-at-bottom` (Root, while within `stickThreshold` of the bottom). On the Viewport:
-`--lu-scroll-area-overflow-x-start` (and `-x-end`, `-y-start`, `-y-end`), the px of content past
-each edge, for fades. On the Scrollbars: `data-orientation`, `data-hovering`, `data-scrolling`,
-and `--lu-scroll-area-thumb-height` (or `-width`). On Root: `--lu-scroll-area-corner-width` and
-`-height`.
-
-**From a script.** The element `Root` renders fires `atbottomchange` and has a
-`scrollToBottom()` method ([How it works](how-it-works.md#lu-scroll-area)).
-
-**What CSS can do alone.** `scrollbar-color`, `scrollbar-width` and `scrollbar-gutter` recolour
-and thin the native scrollbar in every current browser, with no script; they cannot shape it, lay
-it over the content, or show it only on hover. Style the native scrollbar that way for pages
-without JavaScript; the custom scrollbars take over once the script runs.
-
-**Differences from Base UI's ScrollArea.** The custom properties are `--lu-scroll-area-*` (Base
-UI's `--scroll-area-*`); the viewport is focusable while it overflows; `stickToBottom` and
-`JumpToBottom` are additions for streaming feeds; no `render`.
-
-## Example
+## Examples
 
 ```tsx check
 import { ScrollArea } from "@lumiose/ui";
@@ -183,7 +98,43 @@ export function StreamingFeed() {
 }
 ```
 
-## Styling
+## Anatomy
+
+```tsx
+<ScrollArea.Root>
+  <ScrollArea.Viewport>
+    <ScrollArea.Content />
+  </ScrollArea.Viewport>
+  <ScrollArea.Scrollbar>
+    <ScrollArea.Thumb />
+  </ScrollArea.Scrollbar>
+  <ScrollArea.Scrollbar orientation="horizontal">
+    <ScrollArea.Thumb />
+  </ScrollArea.Scrollbar>
+  <ScrollArea.Corner />
+  <ScrollArea.JumpToBottom />
+</ScrollArea.Root>
+```
+
+| Part           | Renders                                                                                                   |
+| -------------- | --------------------------------------------------------------------------------------------------------- |
+| `Root`         | `<lu-scroll-area>`: give it a size (a height or a max height); the viewport fills it                      |
+| `Viewport`     | `<div tabindex="0" data-viewport>`: scrolls natively; `tabindex="-1"` while nothing overflows             |
+| `Content`      | `<div>`, at least as wide as what it holds                                                                |
+| `Scrollbar`    | `<div aria-hidden="true" data-scrollbar data-orientation>` over an edge; hidden while its axis fits       |
+| `Thumb`        | `<div data-thumb>`, sized and moved by the script                                                         |
+| `Corner`       | `<div data-corner hidden>`, where the scrollbars meet, shown while both axes overflow                     |
+| `JumpToBottom` | `<button command="--scroll-to-bottom">`, hidden while `data-at-bottom` is set; scrolls back to the bottom |
+
+## Headless
+
+```ts
+import { ScrollArea } from "@lumiose/ui"; // or "@lumiose/ui/scroll-area"
+```
+
+Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
+The optional `@lumiose/ui/scroll-area.css` entry loads just this component's structural CSS.
+For the optional default theme, see [Theming](theming.md).
 
 **With the default theme**, put `lu-scroll-area` on `Root`: a bordered box, padded content, 10px
 scrollbars whose thumbs (`--lu-muted-foreground`, 7:1) show while the pointer is over the
@@ -225,7 +176,7 @@ The viewport scrolls with its native scrollbars, from the keyboard too. It keeps
 reason to name it. `JumpToBottom` stays hidden until the script runs.
 
 With `stickToBottom`, the viewport starts at the last line where the browser supports
-[initial scrolling](#browser-support). Other browsers start at the top. The script scrolls
+[initial scrolling](#without-javascript-and-the-elements-script). Other browsers start at the top. The script scrolls
 to the end if needed and preserves a position restored on Back or Forward.
 
 The script hides the native scrollbars and runs the custom ones: thumbs sized and moved on every scroll and
@@ -235,19 +186,70 @@ scrolling states, the overflow attributes and variables, the corner, right to le
 stick-to-bottom tracking (a MutationObserver and ResizeObserver follow content while pausing
 immediately on wheel, touch, keyboard or thumb scrolling upward).
 
-## Browser support
+> **Script:** 3.11 kB Brotli.
 
-Chrome and Edge 133 and later use
-[`scroll-initial-target`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-initial-target)
-to start at the end. Without JavaScript, browsers that align overflowing content to the end,
-including WebKit 26.6, also start there. With JavaScript, Firefox and Safari scroll to the end
-on upgrade.
-
-`scrollbar-width: none` and `::-webkit-scrollbar`, ResizeObserver, MutationObserver and pointer
-capture work in every supported browser. Invoker commands (`command="--scroll-to-bottom"`) fall
-back to a click listener where `HTMLButtonElement.prototype.command` is unavailable.
+> **Browser support:** Chrome and Edge 133 and later use
+> [`scroll-initial-target`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-initial-target)
+> to start at the end. Without JavaScript, browsers that align overflowing content to the end,
+> including WebKit 26.6, also start there. With JavaScript, Firefox and Safari scroll to the end
+> on upgrade.
+>
+> `scrollbar-width: none` and `::-webkit-scrollbar`, ResizeObserver, MutationObserver and pointer
+> capture work in every supported browser. Invoker commands (`command="--scroll-to-bottom"`) fall
+> back to a click listener where `HTMLButtonElement.prototype.command` is unavailable.
 
 ## Related
 
 - [Dialog](dialog.md): a modal whose long content scrolls in a Scroll Area.
 - [Combobox](combobox.md) and [Select](select.md): lists that scroll on their own.
+
+## API
+
+### ScrollArea.Root
+
+| Prop                    | Type                          | Default |                                                                                                |
+| ----------------------- | ----------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
+| `overflowEdgeThreshold` | `number`                      | `0`     | How many px of content past an edge before `data-overflow-*-start` or `-end` applies.          |
+| `stickToBottom`         | `boolean`                     | `false` | Pins the viewport to the bottom as content grows; pauses as soon as the user scrolls up.       |
+| `stickThreshold`        | `number`                      | `24`    | How many px from the bottom still count as at the bottom for `stickToBottom`/`data-at-bottom`. |
+| `onAtBottomChange`      | `(atBottom: boolean) => void` | —       | Called when whether the viewport is within `stickThreshold` of the bottom changes.             |
+
+### ScrollArea.Scrollbar
+
+| Prop          | Type                         | Default      |                                                             |
+| ------------- | ---------------------------- | ------------ | ----------------------------------------------------------- |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | The edge and axis: the inline end, or the bottom.           |
+| `keepMounted` | `boolean`                    | `false`      | Keeps the scrollbar shown while its axis does not overflow. |
+
+### The other parts
+
+Each part passes the props of its element through. Give the `Viewport` an `aria-label`, and
+`role="region"` when it holds a section people should find: it is a tab stop while it overflows
+(and in server HTML before the script, which cannot know whether it will). The scrollbars are
+`aria-hidden` pointer conveniences, since the viewport itself scrolls from the keyboard.
+
+`ScrollArea.JumpToBottom` renders a button wired to the root with `command="--scroll-to-bottom"`
+and `commandfor`. Leave it empty for the default theme's arrow icon, or pass text or your own icon.
+The default label uses the page's language (`"Jump to bottom"` in English). Set `lang` on
+`Root` or the button to override it. An external button can also invoke the same command by setting
+`command="--scroll-to-bottom"` and `commandfor` to the root's `id`.
+
+**Data attributes and CSS variables.** On Root and Viewport: `data-has-overflow-x`,
+`data-has-overflow-y`, `data-overflow-x-start`, `-x-end`, `-y-start`, `-y-end`, `data-scrolling`
+(Root), `data-at-bottom` (Root, while within `stickThreshold` of the bottom). On the Viewport:
+`--lu-scroll-area-overflow-x-start` (and `-x-end`, `-y-start`, `-y-end`), the px of content past
+each edge, for fades. On the Scrollbars: `data-orientation`, `data-hovering`, `data-scrolling`,
+and `--lu-scroll-area-thumb-height` (or `-width`). On Root: `--lu-scroll-area-corner-width` and
+`-height`.
+
+**From a script.** The element `Root` renders fires `atbottomchange` and has a
+`scrollToBottom()` method ([How it works](how-it-works.md#lu-scroll-area)).
+
+**What CSS can do alone.** `scrollbar-color`, `scrollbar-width` and `scrollbar-gutter` recolour
+and thin the native scrollbar in every current browser, with no script; they cannot shape it, lay
+it over the content, or show it only on hover. Style the native scrollbar that way for pages
+without JavaScript; the custom scrollbars take over once the script runs.
+
+**Differences from Base UI's ScrollArea.** The custom properties are `--lu-scroll-area-*` (Base
+UI's `--scroll-area-*`); the viewport is focusable while it overflows; `stickToBottom` and
+`JumpToBottom` are additions for streaming feeds; no `render`.

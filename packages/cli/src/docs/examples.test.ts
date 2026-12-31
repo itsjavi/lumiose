@@ -100,6 +100,9 @@ afterAll(async () => {
 describe("docs examples", () => {
   it("marks examples to check, each with its own file", () => {
     expect(examples.length).toBeGreaterThan(20);
+    expect(
+      examples.some((example) => example.code.includes('from "#/components/ui/dialog.tsx"')),
+    ).toBe(true);
     const files = examples.map((example) => example.file);
     expect(files.filter((file, i) => files.indexOf(file) !== i)).toEqual([]);
   });
@@ -112,7 +115,7 @@ describe("docs examples", () => {
       await mkdir(dirname(join(root, "node_modules", name)), { recursive: true });
       await symlink(dir, join(root, "node_modules", name), "junction");
     }
-    // Give the guide examples the same local copies and import alias as lumiose ui add.
+    // Give the guide and component examples the same local copies and import alias as lumiose ui add.
     await cp(join(here, "../../../ui/themed"), join(root, "src/components/ui"), {
       recursive: true,
     });

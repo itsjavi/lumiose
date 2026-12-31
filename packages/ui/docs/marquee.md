@@ -2,75 +2,7 @@
 
 > Accessible infinite-scroll strip for logo rows, tickers, and announcements. Uses constant-speed compositor scrolling (`transform: translate3d`) with `aria-hidden="true"` and `inert` clones, off-screen and interaction pausing, a click or tap to pause, `prefers-reduced-motion: reduce` native scroll fallback, and a WCAG 2.2.2 Pause/Play button.
 
-```ts
-import { Marquee } from "@lumiose/ui"; // or "@lumiose/ui/marquee"
-import "@lumiose/ui/marquee.css"; // or "@lumiose/ui/styles.css" for every component
-import "@lumiose/ui/themes/default.css"; // optional: the default theme
-```
-
-## Anatomy
-
-```tsx
-<Marquee.Root class="lu-marquee">
-  <Marquee.Edge side="start" />
-  <Marquee.Viewport>
-    <Marquee.Content>
-      <Marquee.Item>Acme</Marquee.Item>
-      <Marquee.Item>Globex</Marquee.Item>
-      <Marquee.Item>Initech</Marquee.Item>
-    </Marquee.Content>
-  </Marquee.Viewport>
-  <Marquee.Edge side="end" />
-  <Marquee.Toggle />
-</Marquee.Root>
-```
-
-| Part       | Renders                                                                                                                                                                                                                                           |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Root`     | `<lu-marquee>`, carrying `data-orientation`, `data-side`, `data-reverse`, `data-paused`, `data-user-paused`, `data-complete`. With `pauseOnClick`, its first child is a `<button type="button" data-focus-toggle>` shown only while it has focus. |
-| `Viewport` | `<div data-viewport>` overflow container that scrolls natively without JavaScript or under `prefers-reduced-motion: reduce`.                                                                                                                      |
-| `Content`  | `<div data-content>` flex track cloned by the script with `data-clone`, `aria-hidden="true"`, and `inert`.                                                                                                                                        |
-| `Item`     | `<div data-item>` individual item wrapper inside `Marquee.Content`.                                                                                                                                                                               |
-| `Edge`     | `<div data-edge data-side="start \| end" aria-hidden="true">` decorative fade mask at a logical viewport edge.                                                                                                                                    |
-| `Toggle`   | `<button type="button" data-toggle>` WCAG 2.2.2 Pause/Play button with localized labels (no `aria-pressed`).                                                                                                                                      |
-
-## API
-
-### Marquee.Root
-
-| Prop                 | Type                                    | Default   |                                                                                                                                                                                                           |
-| -------------------- | --------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `side`               | `"start" \| "end" \| "top" \| "bottom"` | `"start"` | Direction the strip scrolls toward. `"start"`/`"end"` follow RTL; `"top"`/`"bottom"` set vertical mode.                                                                                                   |
-| `speed`              | `number`                                | `50`      | Constant scroll speed in pixels per second, measured via `ResizeObserver`.                                                                                                                                |
-| `spacing`            | `string`                                | `"1rem"`  | CSS gap between items and between loop copies (`--lu-marquee-spacing`).                                                                                                                                   |
-| `autoFill`           | `boolean`                               | `false`   | Clones enough copies so short tracks fill the viewport without empty gaps.                                                                                                                                |
-| `reverse`            | `boolean`                               | `false`   | Reverses the scroll direction.                                                                                                                                                                            |
-| `paused`             | `boolean`                               |           | Controls the paused state when it changes. Pair with `onPausedChange` (or use `bind:paused`).                                                                                                             |
-| `defaultPaused`      | `boolean`                               | `false`   | Initial paused state when `paused` is left out.                                                                                                                                                           |
-| `onPausedChange`     | `(paused: boolean) => void`             |           | Called when the user pauses or resumes (`pausedchange` DOM event).                                                                                                                                        |
-| `bind:paused`        | `Signal<boolean>`                       |           | Stands in for `paused` and `onPausedChange`.                                                                                                                                                              |
-| `pauseOnInteraction` | `boolean`                               | `true`    | Pauses while the viewport is hovered or an item inside it has focus.                                                                                                                                      |
-| `pauseOnClick`       | `boolean`                               | `true`    | A click or tap on the strip, outside links and other controls, pauses or resumes it until the next one. Without `Marquee.Toggle`, also renders a Pause/Play button that shows when it has keyboard focus. |
-| `loopCount`          | `number`                                | `0`       | Finite number of iterations before stopping (`0` loops indefinitely). A new count runs again.                                                                                                             |
-| `onLoopComplete`     | `() => void`                            |           | Called when a finite `loopCount` completes (`loopcomplete` DOM event).                                                                                                                                    |
-| `lang`               | `string`                                | page      | BCP 47 tag. Pause and play labels use the page's language by default.                                                                                                                                     |
-
-### Marquee.Edge
-
-Decorative `<div data-edge="" data-side={side} aria-hidden="true">` fade mask. Requires
-`side: "start" | "end"` (logical inline-start/end when horizontal, block-start/end when vertical).
-Hidden automatically without JavaScript, under `prefers-reduced-motion: reduce`, and in
-`forced-colors: active`.
-
-### Marquee.Toggle
-
-Native `<button type="button" data-toggle="">` satisfying WCAG 2.2.2 (Pause, Stop, Hide). Accepts
-optional `pauseLabel` and `playLabel` overrides; otherwise resolves localized `"Pause"` / `"Play"`
-from `lang`. Does not set `aria-pressed` because the accessible name itself swaps between actions.
-Leave children empty to render the default theme's `--lu-icon-pause` and `--lu-icon-play` masks.
-A Toggle replaces the Pause/Play button Root renders for keyboard users with `pauseOnClick`.
-
-## Example
+## Examples
 
 ### Announcement strip with edge fades and toggle
 
@@ -188,7 +120,41 @@ export function StatusTickerMarquee() {
 }
 ```
 
-## Styling
+## Anatomy
+
+```tsx
+<Marquee.Root class="lu-marquee">
+  <Marquee.Edge side="start" />
+  <Marquee.Viewport>
+    <Marquee.Content>
+      <Marquee.Item>Acme</Marquee.Item>
+      <Marquee.Item>Globex</Marquee.Item>
+      <Marquee.Item>Initech</Marquee.Item>
+    </Marquee.Content>
+  </Marquee.Viewport>
+  <Marquee.Edge side="end" />
+  <Marquee.Toggle />
+</Marquee.Root>
+```
+
+| Part       | Renders                                                                                                                                                                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Root`     | `<lu-marquee>`, carrying `data-orientation`, `data-side`, `data-reverse`, `data-paused`, `data-user-paused`, `data-complete`. With `pauseOnClick`, its first child is a `<button type="button" data-focus-toggle>` shown only while it has focus. |
+| `Viewport` | `<div data-viewport>` overflow container that scrolls natively without JavaScript or under `prefers-reduced-motion: reduce`.                                                                                                                      |
+| `Content`  | `<div data-content>` flex track cloned by the script with `data-clone`, `aria-hidden="true"`, and `inert`.                                                                                                                                        |
+| `Item`     | `<div data-item>` individual item wrapper inside `Marquee.Content`.                                                                                                                                                                               |
+| `Edge`     | `<div data-edge data-side="start \| end" aria-hidden="true">` decorative fade mask at a logical viewport edge.                                                                                                                                    |
+| `Toggle`   | `<button type="button" data-toggle>` WCAG 2.2.2 Pause/Play button with localized labels (no `aria-pressed`).                                                                                                                                      |
+
+## Headless
+
+```ts
+import { Marquee } from "@lumiose/ui"; // or "@lumiose/ui/marquee"
+```
+
+Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
+The optional `@lumiose/ui/marquee.css` entry loads just this component's structural CSS.
+For the optional default theme, see [Theming](theming.md).
 
 **With the default theme**, put `lu-marquee` on `Marquee.Root`:
 
@@ -261,12 +227,48 @@ uses the full width in both states.
 The element `Root` renders, its properties and its DOM events, for scripts and other
 frameworks: [How it works](how-it-works.md#lu-marquee).
 
-## Browser support
-
-- **Custom elements, `ResizeObserver`, `IntersectionObserver`, and `inert`**: every supported
-  browser (Chrome 102+, Safari 15.5+, Firefox 112+).
+> **Browser support:**
+>
+> - **Custom elements, `ResizeObserver`, `IntersectionObserver`, and `inert`**: every supported
+>   browser (Chrome 102+, Safari 15.5+, Firefox 112+).
 
 ## Related
 
 - [Scroll Area](scroll-area.md): scrollable container with custom scrollbars.
 - [Spinner](spinner.md): inline loading indicator respecting reduced motion.
+
+## API
+
+### Marquee.Root
+
+| Prop                 | Type                                    | Default   |                                                                                                                                                                                                           |
+| -------------------- | --------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `side`               | `"start" \| "end" \| "top" \| "bottom"` | `"start"` | Direction the strip scrolls toward. `"start"`/`"end"` follow RTL; `"top"`/`"bottom"` set vertical mode.                                                                                                   |
+| `speed`              | `number`                                | `50`      | Constant scroll speed in pixels per second, measured via `ResizeObserver`.                                                                                                                                |
+| `spacing`            | `string`                                | `"1rem"`  | CSS gap between items and between loop copies (`--lu-marquee-spacing`).                                                                                                                                   |
+| `autoFill`           | `boolean`                               | `false`   | Clones enough copies so short tracks fill the viewport without empty gaps.                                                                                                                                |
+| `reverse`            | `boolean`                               | `false`   | Reverses the scroll direction.                                                                                                                                                                            |
+| `paused`             | `boolean`                               |           | Controls the paused state when it changes. Pair with `onPausedChange` (or use `bind:paused`).                                                                                                             |
+| `defaultPaused`      | `boolean`                               | `false`   | Initial paused state when `paused` is left out.                                                                                                                                                           |
+| `onPausedChange`     | `(paused: boolean) => void`             |           | Called when the user pauses or resumes (`pausedchange` DOM event).                                                                                                                                        |
+| `bind:paused`        | `Signal<boolean>`                       |           | Stands in for `paused` and `onPausedChange`.                                                                                                                                                              |
+| `pauseOnInteraction` | `boolean`                               | `true`    | Pauses while the viewport is hovered or an item inside it has focus.                                                                                                                                      |
+| `pauseOnClick`       | `boolean`                               | `true`    | A click or tap on the strip, outside links and other controls, pauses or resumes it until the next one. Without `Marquee.Toggle`, also renders a Pause/Play button that shows when it has keyboard focus. |
+| `loopCount`          | `number`                                | `0`       | Finite number of iterations before stopping (`0` loops indefinitely). A new count runs again.                                                                                                             |
+| `onLoopComplete`     | `() => void`                            |           | Called when a finite `loopCount` completes (`loopcomplete` DOM event).                                                                                                                                    |
+| `lang`               | `string`                                | page      | BCP 47 tag. Pause and play labels use the page's language by default.                                                                                                                                     |
+
+### Marquee.Edge
+
+Decorative `<div data-edge="" data-side={side} aria-hidden="true">` fade mask. Requires
+`side: "start" | "end"` (logical inline-start/end when horizontal, block-start/end when vertical).
+Hidden automatically without JavaScript, under `prefers-reduced-motion: reduce`, and in
+`forced-colors: active`.
+
+### Marquee.Toggle
+
+Native `<button type="button" data-toggle="">` satisfying WCAG 2.2.2 (Pause, Stop, Hide). Accepts
+optional `pauseLabel` and `playLabel` overrides; otherwise resolves localized `"Pause"` / `"Play"`
+from `lang`. Does not set `aria-pressed` because the accessible name itself swaps between actions.
+Leave children empty to render the default theme's `--lu-icon-pause` and `--lu-icon-play` masks.
+A Toggle replaces the Pause/Play button Root renders for keyboard users with `pauseOnClick`.

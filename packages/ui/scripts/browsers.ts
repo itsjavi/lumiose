@@ -1,4 +1,4 @@
-// Versioned Browser support sections. Keep shared feature versions here so one change
+// Versioned Browser support callouts. Keep shared feature versions here so one change
 // reaches every affected page through docs:gen. Test runner versions are separate.
 const detailsName = "Chrome 120, Firefox 130, Safari 17.2";
 const findInPage = "Chrome 97, Firefox 139";
@@ -14,6 +14,16 @@ const closeWatcher = "Chrome 126, Firefox 149";
 const closedBy = "Chrome 134 and Firefox 141";
 const fieldSizing = "Chrome and Edge 123, Firefox 152, Safari 26.2";
 const customSelect = "Chrome and Edge 135, Safari 27";
+
+/** Keep lists and continuation lines inside the Markdown callout. */
+export function browserCallout(support: string): string {
+  const label = "> **Browser support:**";
+  const body = support
+    .split("\n")
+    .map((line) => (line ? "> " + line : ">"))
+    .join("\n");
+  return support.startsWith("- ") ? label + "\n>\n" + body : label + body.slice(1);
+}
 
 export const browserSupport: Record<string, string> = {
   accordion: `- **\`<details name>\`** (one open item at a time): ${detailsName}. Older
@@ -64,16 +74,13 @@ export const browserSupport: Record<string, string> = {
   (\`::-webkit-calendar-picker-indicator\`) in its favour; Safari on macOS draws none. Firefox keeps
   its own picker button instead.
 - **Custom elements and \`MutationObserver\`**: every supported browser.`,
-  dialog: `- **Invoker commands** (\`command\`, \`commandfor\`) open and close the dialog: ${invokers}. In older browsers the client script stands in for them; without
-  JavaScript the trigger and the close buttons do nothing there.
-- **\`closedby\`**: ${closedBy}; Safari only in Technology Preview. Elsewhere the
-  client script closes the dialog on a click outside; without JavaScript only Escape does.
-- **Exit animations** that keep the dialog in the top layer (\`overlay\`) are Chromium-only.
-  Elsewhere the dialog leaves the top layer as soon as it starts closing.
-- **Scroll timelines** (\`animation-timeline: scroll()\`) keep the scroll lock's gutter off a page
-  that fits the window without JavaScript: Chrome and Edge 115, Safari 26. In Firefox, until the
-  client script runs or without JavaScript, such a page keeps the gutter while a dialog is open:
-  with classic scrollbars, an empty strip at its inline end.`,
+  dialog: `Invoker commands (\`command\` and \`commandfor\`) work in ${invokers}.
+Older browsers need the script for the buttons. Outside clicks need \`closedby\`
+(${closedBy}, Safari Technology Preview) or the script. Otherwise use Escape.`,
+  "how-it-works": `Scroll timelines work in Chrome and Edge 115 and Safari 26.
+In Firefox a fitting page keeps the gutter until the script runs. Only Chromium keeps
+a closing dialog in the top layer during an \`overlay\` exit animation. Elsewhere it leaves
+the layer as soon as closing starts.`,
   editable: `- **Custom elements and \`:has()\`**: every supported browser.
 - **\`field-sizing: content\`** (for \`autoResize\`): ${fieldSizing}. Earlier browsers use the sizing script.`,
   field: `- **Constraint validation**, \`:user-invalid\` (Chrome 119, Firefox 88, Safari 16.5) and the
@@ -100,7 +107,7 @@ and falls back to \`setRangeText()\` plus an \`input\` event.`,
   ${closeWatcher}. Escape is handled on its own in every browser, one layer at a time.
 - **Exit animations** that keep the popup in the top layer while it fades (\`overlay\`) are
   Chromium-only.`,
-  menubar: `As for [Menu](menu.md#browser-support): popovers everywhere current, CSS anchor positioning in
+  menubar: `As for [Menu](menu.md#without-javascript-and-the-client-script): popovers everywhere current, CSS anchor positioning in
 ${anchors} (elsewhere the script places the popups).`,
   "navigation-menu": `- **Popovers and \`popovertarget\`**: every current browser.
 - **CSS anchor positioning**: ${anchors}. Elsewhere the script
@@ -140,10 +147,9 @@ back to a click listener where \`HTMLButtonElement.prototype.command\` is unavai
 - **\`:open\`** comes with customizable select.`,
   slider: `Native range inputs: every browser. Vertical sliders use \`writing-mode: vertical-lr\` on the thumbs
 (Chrome 124, Safari 17.4, Firefox 120 and later).`,
-  tabs: `- **Custom elements** (\`<lu-tabs>\`) and everything the element uses: every current browser.
-- The default theme's vertical tabs follow the direction with logical properties
-  (\`border-inline-end\`): every current browser.
-- **CSS anchor positioning** places \`Tabs.Indicator\` before the script runs: ${anchors}. Elsewhere it appears once the script has measured the selected tab.`,
+  tabs: `CSS anchor positioning places the indicator at first paint in ${anchors}.
+Elsewhere it stays hidden until the script measures the selected tab. All current browsers
+support \`<lu-tabs>\` and the logical \`border-inline-end\` that follows text direction in vertical lists.`,
   textarea: `Every browser for the native \`<textarea>\`. \`field-sizing: content\` is supported in ${fieldSizing}; earlier browsers use the progressive-enhancement script
 when \`autoResize\` is enabled.`,
   toast: `- **Popover**: every current browser. Without it, toasts stay out of the top layer.

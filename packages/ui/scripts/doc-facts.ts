@@ -3,7 +3,7 @@ import { format } from "oxfmt";
 import { parseDoc, type Doc } from "../../cli/src/docs/index.ts";
 import { isComponentPage } from "../../cli/src/docs/ui.ts";
 import { inventory } from "./components.ts";
-import { browserSupport } from "./browsers.ts";
+import { browserCallout, browserSupport } from "./browsers.ts";
 import { documentationSizes } from "./size.ts";
 import { generateDefaultTheme } from "./theme.ts";
 
@@ -90,7 +90,9 @@ export async function generateFacts(docs: Doc[]): Promise<Doc[]> {
     }
     const support = browserSupport[topic];
     if (support) {
-      content = content.replace(/(?<=^## Browser support\n\n)[\s\S]*?(?=\n\n## )/m, () => support);
+      const callout = /^> \*\*Browser support:\*\*.*(?:\n>.*)*/m;
+      if (!callout.test(content)) throw new Error(topic + ": missing browser support callout");
+      content = content.replace(callout, () => browserCallout(support));
     }
     content = content.replace(/(adds |\.css` \()?\d+(?:\.\d+)? kB\b/g, (_, prefix?: string) => {
       let value;

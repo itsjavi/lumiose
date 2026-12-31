@@ -110,11 +110,28 @@ ships, `packages/ui/docs`, in the order of `packages/ui/docs/llms.txt`. Nothing 
   the `llms.txt` Components section, running that page's first live demo, with a footer that
   links to the page. The README follows the grid. `src/content/ui-gallery.ts` builds the cells
   and fails the build when a component page has no live demo.
-- **Component pages.** A page of the Components section shows its first example large, then its
-  usage beside its props (when the body is wide enough), then the page as written. `ui-gallery.ts`
-  reads the three from the template every component page follows: usage is the import block
-  before the first section plus the Anatomy snippet, and the props are the first table of the API
-  section. The guides (Installation, Theming, Virtualizer) render as docs pages.
+- **Component pages** follow [Dialog](../../packages/ui/docs/dialog.md), Switch and Tabs.
+  Start with a one-line summary of at most three sentences. The first stands alone in `llms.txt`.
+  Use these `##` headings in order (decisions 97, 96 and 106).
+  1. **Examples** opens with `npx lumiose ui add <name>` in a `sh` block, then a live `tsx check`
+     example importing `#/components/ui/<name>.tsx`. Use typed `variant` props and let wrappers
+     supply classes and data attributes. If `packages/ui/registry.json` has no wrapper, omit the
+     command and use the primitive. Give each further example a descriptive `###` heading.
+  2. **Anatomy** shows the parts snippet and the Renders table. The site pairs the snippet with
+     the import from Headless and shows the first API table alongside when space permits.
+  3. **Headless** opens with the primitive import from `@lumiose/ui` in a `ts` block. Link to
+     Installation for the single `@lumiose/ui/styles.css` import in the root layout. Mention
+     per-component entries only as options. Name styling hooks, CSS variables and theme classes here.
+  4. **Keyboard and focus** describes keyboard interaction and where focus moves.
+  5. **Without JavaScript** may continue after a comma. Explain the fallback and use
+     `> **Script:**` for measured sizes. Put `> **Browser support:**` near the affected example
+     or fallback. Link element properties, methods and events to `how-it-works.md`.
+  6. **Related** links to other components and guides.
+  7. **API** ends the page with every part and its props.
+
+  Run `pnpm --filter @lumiose/ui docs:gen` for measured sizes, browser versions, the MCP
+  catalog and the indexes. `src/content/ui-gallery.ts` reads the same sections for the site.
+
 - **On this page.** A component page's navigation (`src/islands/OnThisPage.stsx`, TASK-672) lists
   its live examples, then its `##` sections, in page order. From 1280 px it is a rail beside the
   article that stays in view and marks the example and the section being read; below, a closed
@@ -124,9 +141,8 @@ ships, `packages/ui/docs`, in the order of `packages/ui/docs/llms.txt`. Nothing 
 - **Live demos.** Every ` ```tsx check ` example (the ones the docs tests type-check) that
   exports one component without props is also a live demo. It has a Preview/Code switch
   (`src/components/UiExample.stsx`): the preview first, the code one click or arrow key away, and
-  both, one after the other, without JavaScript. The page's first example runs at the top
-  instead, and its place in the page shows the code and points there: a component rendered twice
-  would repeat its ids. `scripts/ui-demos.ts` writes the examples to
+  both, one after the other, without JavaScript. The first live example has a larger preview at `#live`.
+  `scripts/ui-demos.ts` writes the examples to
   `src/ui-demos/` (generated, committed), with `UiDemo`, which renders them by id. An example
   is server-rendered, so it works without JavaScript as far as its component does. It is an
   island (`client:visible`) when it uses signals, `bind:`, `on:` or an event prop.

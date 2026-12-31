@@ -1,12 +1,29 @@
 # Preview Card
 
-> A card that previews a link's destination while the pointer or keyboard focus rests on the link, after Base UI's PreviewCard. The trigger is the link itself, which works as a link without JavaScript; the card is a manual popover placed with [Popover](popover.md)'s placement and opened with its hover timing by a 4.11 kB script. It is hoverable, persistent and dismissible (WCAG 1.4.13). `bind:open` keeps a signal in sync.
+> A card that previews a link's destination while the pointer or keyboard focus rests on the link, after Base UI's PreviewCard. The trigger is the link itself, which works as a link without JavaScript; the card is a manual popover placed with [Popover](popover.md)'s placement and opened with its hover timing by a script. It is hoverable, persistent and dismissible (WCAG 1.4.13). `bind:open` keeps a signal in sync.
 
-```ts
-import { PreviewCard } from "@lumiose/ui"; // or "@lumiose/ui/preview-card"
-import "@lumiose/ui/preview-card.css"; // places the card next to its link
-import "@lumiose/ui/themes/default.css"; // optional: the default theme
+## Examples
+
+```tsx check
+import { PreviewCard } from "@lumiose/ui";
+
+export function SignalsLink() {
+  return (
+    <PreviewCard.Root>
+      <p>
+        Lumiose components update through{" "}
+        <PreviewCard.Trigger href="/docs/concepts/signals/">signals</PreviewCard.Trigger>.
+      </p>
+      <PreviewCard.Popup class="lu-preview-card">
+        <strong>Signals</strong>
+        <p>Values that update whatever reads them.</p>
+      </PreviewCard.Popup>
+    </PreviewCard.Root>
+  );
+}
 ```
+
+A card is a visual enhancement, as Base UI says: what it shows should also be on the linked page.
 
 ## Anatomy
 
@@ -27,6 +44,57 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 
 The card is a `<div>`: put it after the paragraph that holds the link, not inside it (a `<p>`
 cannot hold a `<div>`), with the Root around both.
+
+## Headless
+
+```ts
+import { PreviewCard } from "@lumiose/ui"; // or "@lumiose/ui/preview-card"
+```
+
+Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
+The optional `@lumiose/ui/preview-card.css` entry places the card next to its link.
+For the optional default theme, see [Theming](theming.md).
+
+**With the default theme**, put `lu-preview-card` on `Popup`: a surface like a popover's, 8px from
+the link, with a fade (none where motion is reduced).
+
+**With your own CSS**, style the card through `class`, `:popover-open`, `[data-side]` and
+`[data-align]`, and the link through `[data-popup-open]`. `--lu-side-offset` and
+`--lu-align-offset` set the offsets.
+
+`@lumiose/ui/preview-card.css` is the placement Popover and Tooltip share (placement.css).
+
+## Keyboard and focus
+
+| Key    | Does                                                                                                        |
+| ------ | ----------------------------------------------------------------------------------------------------------- |
+| Tab    | Onto the link: the card opens after the delay, focus stays on the link. Again: into the open card, then on. |
+| Escape | Closes the card without moving the pointer; from inside the card, focus goes back to the link.              |
+| Enter  | Follows the link.                                                                                           |
+
+- **Hover** opens the card after the delay; it stays while the pointer is on the link or the card
+  (it may cross the gap between them) and closes after the close delay once it left both.
+- **Focus** opens it too; it closes when focus leaves the link and the card. The open card follows
+  its link in the focus order (the link is its invoker).
+- **Touch** follows the link: no card opens on a tap.
+- **A press outside** closes it, as Escape does (the dismissal model of Popover and Menu).
+
+## Without JavaScript, and the client script
+
+The link is a plain link and the card never opens. A page that renders a `PreviewCard` loads its
+script once, with the hover timing, dismissal and placement modules it shares with Popover without the Lumiose runtime; an island loads the same modules. It runs hover and focus with
+their delays, dismissal, `data-popup-open`, and the placement in browsers without CSS anchor
+positioning.
+
+> **Script:** 4.11 kB Brotli.
+
+> **Browser support:** Popover and CSS anchor positioning as in [Popover](popover.md#without-javascript-and-the-client-script): the script places
+> the card where anchor positioning is missing.
+
+## Related
+
+- [Popover](popover.md): a popup a click opens, or a hover with `openOnHover`.
+- [Tooltip](tooltip.md): a short text tip on hover or focus.
 
 ## API
 
@@ -62,70 +130,3 @@ layer and CSS anchor positioning replace them, and the placement props are on `P
 - **No detached triggers** (`handle`, `payload`) or `actionsRef`: a card's content is markup
   rendered with it, so each link has its Root and its card, in server HTML too. In an island, a
   signal per link does what a payload does.
-
-## Example
-
-```tsx check
-import { PreviewCard } from "@lumiose/ui";
-
-export function SignalsLink() {
-  return (
-    <PreviewCard.Root>
-      <p>
-        Lumiose components update through{" "}
-        <PreviewCard.Trigger href="/docs/concepts/signals/">signals</PreviewCard.Trigger>.
-      </p>
-      <PreviewCard.Popup class="lu-preview-card">
-        <strong>Signals</strong>
-        <p>Values that update whatever reads them.</p>
-      </PreviewCard.Popup>
-    </PreviewCard.Root>
-  );
-}
-```
-
-A card is a visual enhancement, as Base UI says: what it shows should also be on the linked page.
-
-## Styling
-
-**With the default theme**, put `lu-preview-card` on `Popup`: a surface like a popover's, 8px from
-the link, with a fade (none where motion is reduced).
-
-**With your own CSS**, style the card through `class`, `:popover-open`, `[data-side]` and
-`[data-align]`, and the link through `[data-popup-open]`. `--lu-side-offset` and
-`--lu-align-offset` set the offsets.
-
-`@lumiose/ui/preview-card.css` is the placement Popover and Tooltip share (placement.css).
-
-## Keyboard and focus
-
-| Key    | Does                                                                                                        |
-| ------ | ----------------------------------------------------------------------------------------------------------- |
-| Tab    | Onto the link: the card opens after the delay, focus stays on the link. Again: into the open card, then on. |
-| Escape | Closes the card without moving the pointer; from inside the card, focus goes back to the link.              |
-| Enter  | Follows the link.                                                                                           |
-
-- **Hover** opens the card after the delay; it stays while the pointer is on the link or the card
-  (it may cross the gap between them) and closes after the close delay once it left both.
-- **Focus** opens it too; it closes when focus leaves the link and the card. The open card follows
-  its link in the focus order (the link is its invoker).
-- **Touch** follows the link: no card opens on a tap.
-- **A press outside** closes it, as Escape does (the dismissal model of Popover and Menu).
-
-## Without JavaScript, and the client script
-
-The link is a plain link and the card never opens. A page that renders a `PreviewCard` loads its
-script once, with the hover timing, dismissal and placement modules it shares with Popover: 4.11 kB
-(brotli) without the Lumiose runtime; an island loads the same modules. It runs hover and focus with
-their delays, dismissal, `data-popup-open`, and the placement in browsers without CSS anchor
-positioning.
-
-## Browser support
-
-Popover and CSS anchor positioning as in [Popover](popover.md#browser-support): the script places
-the card where anchor positioning is missing.
-
-## Related
-
-- [Popover](popover.md): a popup a click opens, or a hover with `openOnHover`.
-- [Tooltip](tooltip.md): a short text tip on hover or focus.

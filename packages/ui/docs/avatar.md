@@ -1,60 +1,8 @@
 # Avatar
 
-> A person's picture with a fallback, such as their initials, after Base UI's Avatar: the image loads in the server HTML and shows once it has loaded, the fallback shows until then, after an optional delay, and when the image fails. Both sit in one cell, so neither moves the other. A 0.51 kB script follows the image's loading status; without JavaScript an avatar with a source shows the image alone.
+> A person's picture with a fallback, such as their initials, after Base UI's Avatar: the image loads in the server HTML and shows once it has loaded, the fallback shows until then, after an optional delay, and when the image fails. Both sit in one cell, so neither moves the other. A script follows the image's loading status; without JavaScript an avatar with a source shows the image alone.
 
-```ts
-import { Avatar } from "@lumiose/ui"; // or "@lumiose/ui/avatar"
-import "@lumiose/ui/avatar.css"; // stacks the image over the fallback; hides each in turn
-import "@lumiose/ui/themes/default.css"; // optional: the default theme
-```
-
-## Anatomy
-
-```tsx
-<Avatar.Root>
-  <Avatar.Image />
-  <Avatar.Fallback />
-</Avatar.Root>
-```
-
-| Part       | Renders                                                                                        |
-| ---------- | ---------------------------------------------------------------------------------------------- |
-| `Root`     | `<lu-avatar>`, an inline grid with one cell, `data-loaded` once the image has loaded.          |
-| `Image`    | `<img data-loading>`: `data-loading` while it loads, `data-error` when it failed, both hidden. |
-| `Fallback` | `<span data-fallback>`, hidden once the image has loaded.                                      |
-
-The image is the root's `<img>` child; anything else inside, such as a status badge, is yours to
-place.
-
-## API
-
-### Avatar.Image
-
-| Prop                    | Type                                                 | Default |                                                                                                                                           |
-| ----------------------- | ---------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `onLoadingStatusChange` | `(status: "loading" \| "loaded" \| "error") => void` |         | Called when the loading status changes; `"error"` also when there is no `src` or `srcset`. An island hears the status the image had when it hydrated. |
-
-Every native `<img>` prop passes through: `src`, `srcset`, `sizes`, `alt`, `width`, `height`,
-`loading`, `decoding`, `fetchpriority`. A new `src` or `srcset` starts over at `"loading"`.
-The image dispatches `loadingstatuschange` (`event.detail.status`) for `on:loadingstatuschange`.
-
-### Avatar.Fallback
-
-| Prop    | Type     | Default |                                                                                                           |
-| ------- | -------- | ------- | --------------------------------------------------------------------------------------------------------- |
-| `delay` | `number` | `0`     | How long to wait before showing the fallback, in milliseconds: an image that loads sooner never shows it. |
-
-### The other parts
-
-`Root` and `Fallback` take the props of the element they render (`class`, `style`, `aria-*`,
-`data-*`, event handlers) and pass them through. The element `Root` renders has a `status`
-property ([How it works](how-it-works.md#lu-avatar)).
-
-**Differences from Base UI's Avatar.** The image is always in the page, as with Base UI's
-`keepMounted`: it starts loading with the server HTML, supports `loading="lazy"`, and shows without
-JavaScript. Without either `src` or `srcset`, the status is `"error"`. No `render`.
-
-## Example
+## Examples
 
 Two people in a server-rendered page, with no island: an image that loads, and one that fails and
 leaves the initials. The default theme draws the squares.
@@ -131,7 +79,33 @@ export function ProfilePicture() {
 }
 ```
 
-## Styling
+## Anatomy
+
+```tsx
+<Avatar.Root>
+  <Avatar.Image />
+  <Avatar.Fallback />
+</Avatar.Root>
+```
+
+| Part       | Renders                                                                                        |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| `Root`     | `<lu-avatar>`, an inline grid with one cell, `data-loaded` once the image has loaded.          |
+| `Image`    | `<img data-loading>`: `data-loading` while it loads, `data-error` when it failed, both hidden. |
+| `Fallback` | `<span data-fallback>`, hidden once the image has loaded.                                      |
+
+The image is the root's `<img>` child; anything else inside, such as a status badge, is yours to
+place.
+
+## Headless
+
+```ts
+import { Avatar } from "@lumiose/ui"; // or "@lumiose/ui/avatar"
+```
+
+Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
+The optional `@lumiose/ui/avatar.css` entry stacks the image over the fallback and hides each in turn.
+For the optional default theme, see [Theming](theming.md).
 
 **With the default theme**, put `lu-avatar` on `Root`: a 40px square on a muted surface, the image
 covering it, the fallback's initials centred. Set `--lu-radius` (or `border-radius: 50%` on the
@@ -181,19 +155,49 @@ With a source, only the image is visible and named. If the request fails, the br
 broken-image indication. Switching to initials after a failed request needs the script.
 `onLoadingStatusChange` needs the component to run in an island.
 
-A page that renders an `Avatar` loads a 0.51 kB (brotli) script, without the Lumiose runtime; an
+A page that renders an `Avatar` loads a script, without the Lumiose runtime; an
 island loads the same module. The script reads the image's state when it connects (a cached image shows
 at once), then follows its `load` and `error` events and changes to its `src` and `srcset`. An
 image that is complete without a size (an SVG without intrinsic dimensions, or a broken image) is
 told apart with `decode()`.
 
-## Browser support
+> **Script:** 0.51 kB Brotli.
 
-- **The `scripting` media query**, which keeps a loading image hidden only where scripts run:
-  Chrome and Edge 120, Firefox 113, Safari 17. Elsewhere a loading image shows as it arrives.
-- **CSS grid and `visibility`**: every browser.
+> **Browser support:**
+>
+> - **The `scripting` media query**, which keeps a loading image hidden only where scripts run:
+>   Chrome and Edge 120, Firefox 113, Safari 17. Elsewhere a loading image shows as it arrives.
+> - **CSS grid and `visibility`**: every browser.
 
 ## Related
 
 - [UI components](README.md): the approach, styling and the other components.
 - [Theming](theming.md): the default theme's classes and custom properties.
+
+## API
+
+### Avatar.Image
+
+| Prop                    | Type                                                 | Default |                                                                                                                                                       |
+| ----------------------- | ---------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onLoadingStatusChange` | `(status: "loading" \| "loaded" \| "error") => void` |         | Called when the loading status changes; `"error"` also when there is no `src` or `srcset`. An island hears the status the image had when it hydrated. |
+
+Every native `<img>` prop passes through: `src`, `srcset`, `sizes`, `alt`, `width`, `height`,
+`loading`, `decoding`, `fetchpriority`. A new `src` or `srcset` starts over at `"loading"`.
+The image dispatches `loadingstatuschange` (`event.detail.status`) for `on:loadingstatuschange`.
+
+### Avatar.Fallback
+
+| Prop    | Type     | Default |                                                                                                           |
+| ------- | -------- | ------- | --------------------------------------------------------------------------------------------------------- |
+| `delay` | `number` | `0`     | How long to wait before showing the fallback, in milliseconds: an image that loads sooner never shows it. |
+
+### The other parts
+
+`Root` and `Fallback` take the props of the element they render (`class`, `style`, `aria-*`,
+`data-*`, event handlers) and pass them through. The element `Root` renders has a `status`
+property ([How it works](how-it-works.md#lu-avatar)).
+
+**Differences from Base UI's Avatar.** The image is always in the page, as with Base UI's
+`keepMounted`: it starts loading with the server HTML, supports `loading="lazy"`, and shows without
+JavaScript. Without either `src` or `srcset`, the status is `"error"`. No `render`.

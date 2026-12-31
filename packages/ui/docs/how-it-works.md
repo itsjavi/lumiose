@@ -9,6 +9,33 @@ invoker command, a popover, a `<details>`, an `<input>`. Those work in server HT
 script loads, with the browser's own keyboard handling, focus management and form submission.
 Each component page's "Without JavaScript" section says how far the server HTML goes on its own.
 
+### Native dialogs
+
+[Dialog](dialog.md) uses `showModal()` to put the dialog in the top layer. The HTML `open`
+attribute alone would leave the rest of the page interactive. Until the script loads, every
+`<dialog>` follows the browser's own rules.
+
+The script handles invoker commands and outside clicks where native support is missing. It
+also counts open nested dialogs and makes focus consistent across browsers, as in Base UI.
+On open it skips a scroller or `tabindex="-1"` title before the first tab stop. On touch it
+focuses the dialog itself unless a part has `autofocus`, so the virtual keyboard stays closed.
+It restores focus without scrolling, even in WebKit, where clicking a button need not focus it.
+If the opener has gone, another trigger takes focus. Only a main-button press that starts and
+ends outside dismisses the top dialog. Selecting text, right-clicking or adding a second finger
+doesn't count.
+
+The `lu.core` rule `:root:has(dialog:modal) { overflow: hidden }` locks the page.
+Override it or omit the scroll lock to allow scrolling. On an overflowing page,
+`scrollbar-gutter: stable` reserves room for classic scrollbars (Windows and Linux) to prevent
+a layout shift. On a page that fits, that would leave about 15px empty at the inline end.
+The script measures the page before opening. Without it, a scroll timeline
+(`animation-timeline: scroll()`) detects overflow.
+
+> **Browser support:** Scroll timelines work in Chrome and Edge 115 and Safari 26.
+> In Firefox a fitting page keeps the gutter until the script runs. Only Chromium keeps
+> a closing dialog in the top layer during an `overlay` exit animation. Elsewhere it leaves
+> the layer as soon as closing starts.
+
 ## Light-DOM custom elements
 
 Where a component needs script, such as a menu's arrow keys or a combobox's filtering, its `Root`
@@ -20,7 +47,7 @@ as Combobox's, take part in forms as native controls do.
 
 The elements are an implementation detail. You never write their tags: the components render
 them, and importing `@lumiose/ui` adds no `lu-*` tag to JSX. Style the parts through `class` and
-their state attributes, as each component page's Styling section shows, rather than tag
+their state attributes, as each component page's Headless section shows, rather than tag
 selectors.
 
 ## One script per component, per page
@@ -418,6 +445,19 @@ Rendered by [`Tabs.Root`](tabs.md).
 | ------------- | -------- | ----------------------------------------------------------------------------------------- |
 | `value`       | property | The selected tab's `value`, or `null` when none is selected; setting it selects that tab. |
 | `valuechange` | event    | When the user changes the selection, so `bind:value` works on the element too.            |
+
+The list supplies `data-activate-on-focus` and `data-loop-focus="false"`. Before upgrade
+the tab named by `value` or `defaultValue` is the tab stop, even if disabled, otherwise the
+first enabled tab. On upgrade and whenever the selection becomes disabled, the first enabled
+tab replaces a disabled selection. With all tabs disabled, none is selected and the first
+is the tab stop.
+
+The selected tab carries the root's CSS anchor, so the indicator can render
+at first paint without shifting. The script measures the tab from the list's padding edge and
+writes the [indicator properties](tabs.md#headless) on the root. It updates them on selection, tab or list resize,
+and changes to `dir`. These measurements take precedence over the anchor, allow transitions
+and work when anchor positioning is unavailable. The list uses `isolation: isolate` and the
+indicator uses `z-index: -1` to stay behind the text.
 
 ### lu-toast-viewport
 

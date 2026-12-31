@@ -33,15 +33,78 @@ const llms = readFileSync(join(UI_DOCS, "llms.txt"), "utf8");
 
 /** Every component page has these `##` sections, in order; a heading may go on after a comma. */
 const TEMPLATE = [
+  "Examples",
   "Anatomy",
-  "API",
-  "Example",
-  "Styling",
+  "Headless",
   "Keyboard and focus",
   "Without JavaScript",
-  "Browser support",
   "Related",
+  "API",
 ];
+
+// TASK-671 phase B empties this set as each summary and its examples are converted.
+// Every page, including these, must already pass the order, setup and index checks.
+const PENDING = new Set([
+  "accordion",
+  "alert",
+  "angle-slider",
+  "autocomplete",
+  "avatar",
+  "breadcrumb",
+  "button",
+  "checkbox",
+  "checkbox-group",
+  "clipboard",
+  "collapsible",
+  "color-field",
+  "combobox",
+  "command",
+  "context-menu",
+  "date-field",
+  "drawer",
+  "editable",
+  "field",
+  "fieldset",
+  "file-upload",
+  "form",
+  "inline-autocomplete",
+  "input",
+  "input-group",
+  "marquee",
+  "menu",
+  "menubar",
+  "meter",
+  "navigation-menu",
+  "number-field",
+  "otp-field",
+  "pagination",
+  "password-field",
+  "popover",
+  "preview-card",
+  "progress",
+  "radio-group",
+  "scroll-area",
+  "select",
+  "separator",
+  "slider",
+  "spinner",
+  "splitter",
+  "steps",
+  "textarea",
+  "toast",
+  "toggle",
+  "toggle-group",
+  "toolbar",
+  "tooltip",
+  "virtual-grid",
+  "virtual-list",
+  "virtual-table",
+]);
+
+const registry = JSON.parse(readFileSync(join(UI_DIR, "registry.json"), "utf8")) as {
+  items: { name: string }[];
+};
+const themed = new Set(registry.items.map((item) => item.name));
 
 /** The value and type exports of `src/index.ts`. */
 function exportsOf(index: string): { values: string[]; types: string[] } {
@@ -219,28 +282,56 @@ describe("@lumiose/ui docs contract", () => {
     for (const component of components) {
       const page = pageOf(component);
       expect(page, `${component} has no page in packages/ui/docs`).toBeDefined();
-      const sections = [...page!.content.matchAll(/^## (.+)$/gm)].map((match) => {
-        const heading = match[1]!;
-        return (
-          TEMPLATE.find((name) => heading === name || heading.startsWith(`${name}, `)) ?? heading
-        );
-      });
-      expect(sections, page!.topic).toEqual(TEMPLATE);
-      expect(page!.summary, `${page!.topic} summary`).toBeTruthy();
     }
   });
 
-  it("lists every component in llms.txt, with a type-checked example", () => {
-    for (const component of components) {
-      const page = pageOf(component);
-      if (!page) continue;
-      expect(llms, `${page.topic} is not in packages/ui/docs/llms.txt`).toContain(
-        `](${page.topic}.md)`,
+  it("checks the section order and setup on every component page", () => {
+    for (const { topic, content, summary } of docs.filter(isComponentPage)) {
+      expect(summary, topic).toBeTruthy();
+      expect(content, topic).toMatch(/^# .+\n\n> .+\n\n## Examples\n/);
+      const headings = [...content.matchAll(/^## (.+)$/gm)].map(([, heading]) =>
+        heading!.replace(/^Without JavaScript, .+$/, "Without JavaScript"),
       );
-      const example = /^## Example\n([\s\S]*?)(?=^## )/m.exec(page.content)?.[1] ?? "";
-      expect(example, `${page.topic}: its Example needs a \`\`\`tsx check block`).toMatch(
+      expect(headings, topic).toEqual(TEMPLATE);
+      const headless = content.split("## Headless\n")[1]!.split("\n## ")[0]!;
+      expect(headless, topic).toContain('from "@lumiose/ui"');
+      expect(headless, topic).toContain('import "@lumiose/ui/styles.css"');
+      expect(headless, topic).toContain("installation.md");
+      expect(content, topic).not.toMatch(/^import "@lumiose\/ui\/(?!styles\.css).*\.css"/m);
+      expect(content.split("## Anatomy\n")[1], topic).not.toMatch(/^```tsx check\b/m);
+      expect(content.split("## Examples\n")[1]!.split("\n## ")[0], topic).toMatch(
         /^```(?:tsx|stsx)[ \t]+(?:[^\n]*\s)?check\b/m,
       );
+    }
+  });
+
+  it("lists the first sentence of each page in llms.txt", () => {
+    for (const { topic, summary } of docs) {
+      const entry = llms.split("\n").find((line) => line.includes("](" + topic + ".md): "));
+      expect(entry?.split(".md): ")[1], topic).toBe(summary?.match(/^.*?[.!?](?=\s|$)/)?.[0]);
+    }
+  });
+
+  it("leads with a short summary and a runnable example using the available wrapper", () => {
+    for (const { topic, content, summary } of docs.filter(isComponentPage)) {
+      const examples = content.split("## Examples\n")[1]!.split("\n## ")[0]!;
+      if (!themed.has(topic)) {
+        expect(examples, topic).not.toContain("npx lumiose ui add");
+        expect(examples, topic).toContain('from "@lumiose/ui"');
+      }
+      if (PENDING.has(topic)) continue;
+      expect(summary!.split(/(?<=[.!?])\s+/).length, topic).toBeLessThanOrEqual(3);
+      if (themed.has(topic)) {
+        expect(
+          examples.trimStart().startsWith("```sh\nnpx lumiose ui add " + topic + "\n```"),
+          topic,
+        ).toBe(true);
+        const first = examples.split("```tsx check\n")[1]?.split("```")[0];
+        expect(first, topic).toContain('from "#/components/ui/' + topic + '.tsx"');
+      }
+      for (const [, code] of content.matchAll(/^```(?:[jt]sx?|stsx)[^\n]*\n([\s\S]*?)^```/gm)) {
+        expect(code, topic).not.toMatch(/\bclass\s*=\s*\{?\s*["'][^"']*\blu-|\bdata-variant\b/);
+      }
     }
   });
 

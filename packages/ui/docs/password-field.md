@@ -1,72 +1,8 @@
 # Password Field
 
-> A native `<input type="password">` with a progressive visibility toggle button inside one outer frame (matching [Input Group](input-group.md) geometry). Without JavaScript it renders a plain masked password input with the toggle hidden. A 2.73 kB script toggles visibility while preserving focus and caret/selection range, updates `aria-pressed` and localized Show/Hide labels, and reverts to `type="password"` on form submit. Never refilled by [Form](form.md) `values`.
+> A native `<input type="password">` with a progressive visibility toggle button inside one outer frame (matching [Input Group](input-group.md) geometry). Without JavaScript it renders a plain masked password input with the toggle hidden. A script toggles visibility while preserving focus and caret/selection range, updates `aria-pressed` and localized Show/Hide labels, and reverts to `type="password"` on form submit. Never refilled by [Form](form.md) `values`.
 
-```ts
-import { PasswordField } from "@lumiose/ui"; // or "@lumiose/ui/password-field"
-import "@lumiose/ui/password-field.css"; // or "@lumiose/ui/styles.css" for every component
-import "@lumiose/ui/themes/default.css"; // optional: the default theme
-```
-
-## Anatomy
-
-```tsx
-<PasswordField.Root>
-  <PasswordField.Input />
-  <PasswordField.Toggle />
-</PasswordField.Root>
-```
-
-| Part     | Renders                                                                                            |
-| -------- | -------------------------------------------------------------------------------------------------- |
-| `Root`   | `<lu-password-field>`, carrying `data-visible`, `data-invalid`, and `data-disabled`.               |
-| `Input`  | `<input type="password">` (or `"text"` when revealed), wired to a surrounding `Field.Root`.        |
-| `Toggle` | `<button type="button" aria-pressed="…" aria-controls="…">` with localized Show/Hide `aria-label`. |
-
-Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Root's `id`, or an
-`aria-label` on `PasswordField.Input`.
-
-## API
-
-### PasswordField.Root
-
-| Prop              | Type                         | Default |                                                                         |
-| ----------------- | ---------------------------- | ------- | ----------------------------------------------------------------------- |
-| `visible`         | `boolean`                    |         | Controls whether the password is revealed. Pair with `onVisibleChange`. |
-| `defaultVisible`  | `boolean`                    | `false` | Initial visibility when uncontrolled; restored on form reset.           |
-| `onVisibleChange` | `(visible: boolean) => void` |         | Called when visibility changes (toggle, form submit, or form reset).    |
-| `bind:visible`    | `Signal<boolean>`            |         | Stands in for `visible` and `onVisibleChange`.                          |
-| `name`, `form`    | `string`                     |         | Submitted field name (overrides `Field.Root`) and external form id.     |
-| `id`              | `string`                     |         | Input `id` for `<label for>`. Default: generated, or the Field's.       |
-| `required`        | `boolean`                    | `false` | Marks the password input required for native constraint validation.     |
-| `disabled`        | `boolean`                    | `false` | Disables the input and toggle button.                                   |
-| `readOnly`        | `boolean`                    | `false` | Keeps the value readable and toggleable while blocking edits.           |
-| `lang`            | `string`                     | page    | BCP 47 tag. Show and hide labels use the page's language by default.    |
-
-### PasswordField.Input
-
-| Prop            | Type                      | Default |                                                              |
-| --------------- | ------------------------- | ------- | ------------------------------------------------------------ |
-| `value`         | `string`                  |         | Controls the password text when paired with `onValueChange`. |
-| `defaultValue`  | `string`                  |         | Initial value when uncontrolled; restored on form reset.     |
-| `onValueChange` | `(value: string) => void` |         | Called on every `input` edit (and on form reset if changed). |
-| `bind:value`    | `Signal<string>`          |         | Stands in for `value` and `onValueChange`.                   |
-
-Every native `<input>` prop passes through except `type`, `value`, `id`, `name`, `form`,
-`required`, and `readonly` (managed by `Root`). `PasswordField.Input` never reads `Form`'s
-`values`, so failed form actions never refill a submitted password.
-
-### PasswordField.Toggle
-
-| Prop        | Type     | Default                     |                                                  |
-| ----------- | -------- | --------------------------- | ------------------------------------------------ |
-| `showLabel` | `string` | localized `"Show password"` | Accessible label while the password is masked.   |
-| `hideLabel` | `string` | localized `"Hide password"` | Accessible label while the password is revealed. |
-
-Every native `<button>` prop passes through. Leave children empty to draw the default theme's
-eye/eye-off SVG masks, or pass children (text or a custom icon) to replace them.
-
-## Example
+## Examples
 
 ### Sign-in password field
 
@@ -124,7 +60,33 @@ export function ApiSecretField() {
 }
 ```
 
-## Styling
+## Anatomy
+
+```tsx
+<PasswordField.Root>
+  <PasswordField.Input />
+  <PasswordField.Toggle />
+</PasswordField.Root>
+```
+
+| Part     | Renders                                                                                            |
+| -------- | -------------------------------------------------------------------------------------------------- |
+| `Root`   | `<lu-password-field>`, carrying `data-visible`, `data-invalid`, and `data-disabled`.               |
+| `Input`  | `<input type="password">` (or `"text"` when revealed), wired to a surrounding `Field.Root`.        |
+| `Toggle` | `<button type="button" aria-pressed="…" aria-controls="…">` with localized Show/Hide `aria-label`. |
+
+Name the field with a [Field](field.md) (`Field.Label`), a `<label for>` the Root's `id`, or an
+`aria-label` on `PasswordField.Input`.
+
+## Headless
+
+```ts
+import { PasswordField } from "@lumiose/ui"; // or "@lumiose/ui/password-field"
+```
+
+Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
+The optional `@lumiose/ui/password-field.css` entry loads just this component's structural CSS.
+For the optional default theme, see [Theming](theming.md).
 
 **With the default theme**, put `lu-password-field` on `Root`: one `1px solid var(--lu-input)`
 frame with no nested border or focus ring on the input. Focusing the input thickens the outer edge
@@ -160,10 +122,12 @@ hidden (`visibility: hidden; pointer-events: none`) so users never see or tab to
 The element `Root` renders, its properties and its DOM events, for scripts and other
 frameworks: [How it works](how-it-works.md#lu-password-field).
 
-## Browser support
+> **Script:** 2.73 kB Brotli.
 
-- **`:has()`**: Chrome and Edge 105, Firefox 121, Safari 15.4.
-- **Custom elements and `MutationObserver`**: every supported browser.
+> **Browser support:**
+>
+> - **`:has()`**: Chrome and Edge 105, Firefox 121, Safari 15.4.
+> - **Custom elements and `MutationObserver`**: every supported browser.
 
 ## Related
 
@@ -171,3 +135,43 @@ frameworks: [How it works](how-it-works.md#lu-password-field).
 - [Input](input.md): native text input without a reveal toggle.
 - [Field](field.md): label, description, and validation errors around a `PasswordField`.
 - [Form](form.md): never-refill behaviour for password fields after failed actions.
+
+## API
+
+### PasswordField.Root
+
+| Prop              | Type                         | Default |                                                                         |
+| ----------------- | ---------------------------- | ------- | ----------------------------------------------------------------------- |
+| `visible`         | `boolean`                    |         | Controls whether the password is revealed. Pair with `onVisibleChange`. |
+| `defaultVisible`  | `boolean`                    | `false` | Initial visibility when uncontrolled; restored on form reset.           |
+| `onVisibleChange` | `(visible: boolean) => void` |         | Called when visibility changes (toggle, form submit, or form reset).    |
+| `bind:visible`    | `Signal<boolean>`            |         | Stands in for `visible` and `onVisibleChange`.                          |
+| `name`, `form`    | `string`                     |         | Submitted field name (overrides `Field.Root`) and external form id.     |
+| `id`              | `string`                     |         | Input `id` for `<label for>`. Default: generated, or the Field's.       |
+| `required`        | `boolean`                    | `false` | Marks the password input required for native constraint validation.     |
+| `disabled`        | `boolean`                    | `false` | Disables the input and toggle button.                                   |
+| `readOnly`        | `boolean`                    | `false` | Keeps the value readable and toggleable while blocking edits.           |
+| `lang`            | `string`                     | page    | BCP 47 tag. Show and hide labels use the page's language by default.    |
+
+### PasswordField.Input
+
+| Prop            | Type                      | Default |                                                              |
+| --------------- | ------------------------- | ------- | ------------------------------------------------------------ |
+| `value`         | `string`                  |         | Controls the password text when paired with `onValueChange`. |
+| `defaultValue`  | `string`                  |         | Initial value when uncontrolled; restored on form reset.     |
+| `onValueChange` | `(value: string) => void` |         | Called on every `input` edit (and on form reset if changed). |
+| `bind:value`    | `Signal<string>`          |         | Stands in for `value` and `onValueChange`.                   |
+
+Every native `<input>` prop passes through except `type`, `value`, `id`, `name`, `form`,
+`required`, and `readonly` (managed by `Root`). `PasswordField.Input` never reads `Form`'s
+`values`, so failed form actions never refill a submitted password.
+
+### PasswordField.Toggle
+
+| Prop        | Type     | Default                     |                                                  |
+| ----------- | -------- | --------------------------- | ------------------------------------------------ |
+| `showLabel` | `string` | localized `"Show password"` | Accessible label while the password is masked.   |
+| `hideLabel` | `string` | localized `"Hide password"` | Accessible label while the password is revealed. |
+
+Every native `<button>` prop passes through. Leave children empty to draw the default theme's
+eye/eye-off SVG masks, or pass children (text or a custom icon) to replace them.

@@ -1,49 +1,8 @@
 # Input Group
 
-> A single bordered frame around an [Input](input.md), a `<textarea>`, or inline [Button](button.md)s, with leading, trailing, or block-aligned addons (icons, text, keyboard hints, toolbars). Focus, invalid, and disabled states live on the outer frame with no nested borders. A 0.82 kB script transfers clicks on non-interactive addons to the text control without stealing clicks from buttons.
+> A single bordered frame around an [Input](input.md), a `<textarea>`, or inline [Button](button.md)s, with leading, trailing, or block-aligned addons (icons, text, keyboard hints, toolbars). Focus, invalid, and disabled states live on the outer frame with no nested borders. A script transfers clicks on non-interactive addons to the text control without stealing clicks from buttons.
 
-```ts
-import { InputGroup } from "@lumiose/ui"; // or "@lumiose/ui/input-group"
-import "@lumiose/ui/input-group.css"; // or "@lumiose/ui/styles.css" for every component
-import "@lumiose/ui/themes/default.css"; // optional: the default theme
-```
-
-## Anatomy
-
-```tsx
-<InputGroup.Root>
-  <InputGroup.Addon align="inline-start" />
-  <Input />
-  <InputGroup.Addon align="inline-end" />
-</InputGroup.Root>
-```
-
-| Part    | Renders                                                                              |
-| ------- | ------------------------------------------------------------------------------------ |
-| `Root`  | `<lu-input-group>`, with `data-invalid` and `data-disabled` from a `Field.Root`.     |
-| `Addon` | `<div data-align="…">` for icons, text prefixes/suffixes, `<kbd>` hints, or buttons. |
-
-Place an [Input](input.md), a `<textarea>`, or another text control directly inside `Root`.
-Wrap trailing actions or toolbars in `InputGroup.Addon`.
-
-## API
-
-### InputGroup.Root
-
-`Root` passes every element prop (`class`, `style`, `id`, `aria-*`, `data-*`) to
-`<lu-input-group>`. Inside a [Field](field.md), it inherits `data-invalid` and `data-disabled`
-from `Field.Root` while the inner [Input](input.md) receives `id`, `name`, `disabled`,
-`aria-describedby`, and `aria-invalid`.
-
-### InputGroup.Addon
-
-| Prop    | Type                                                             | Default          |                                           |
-| ------- | ---------------------------------------------------------------- | ---------------- | ----------------------------------------- |
-| `align` | `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` | `"inline-start"` | Which edge of the frame the addon sits on |
-
-Every native `<div>` prop passes through: `class`, `style`, `id`, `role`, `aria-*`, `data-*`.
-
-## Example
+## Examples
 
 ### DocsSearch-style input with icon and keyboard hint
 
@@ -128,7 +87,33 @@ export function MessageComposer() {
 }
 ```
 
-## Styling
+## Anatomy
+
+```tsx
+<InputGroup.Root>
+  <InputGroup.Addon align="inline-start" />
+  <Input />
+  <InputGroup.Addon align="inline-end" />
+</InputGroup.Root>
+```
+
+| Part    | Renders                                                                              |
+| ------- | ------------------------------------------------------------------------------------ |
+| `Root`  | `<lu-input-group>`, with `data-invalid` and `data-disabled` from a `Field.Root`.     |
+| `Addon` | `<div data-align="…">` for icons, text prefixes/suffixes, `<kbd>` hints, or buttons. |
+
+Place an [Input](input.md), a `<textarea>`, or another text control directly inside `Root`.
+Wrap trailing actions or toolbars in `InputGroup.Addon`.
+
+## Headless
+
+```ts
+import { InputGroup } from "@lumiose/ui"; // or "@lumiose/ui/input-group"
+```
+
+Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
+The optional `@lumiose/ui/input-group.css` entry loads just this component's structural CSS.
+For the optional default theme, see [Theming](theming.md).
 
 **With the default theme**, put `lu-input-group` on `Root`: one `1px solid var(--lu-input)`
 frame with no nested borders or focus rings on inner `input`, `textarea`, `.lu-input`, or
@@ -168,10 +153,12 @@ and updates `data-invalid` and `data-disabled` when its controls change.
 The element `Root` renders, its properties and its DOM events, for scripts and other
 frameworks: [How it works](how-it-works.md#lu-input-group).
 
-## Browser support
+> **Script:** 0.82 kB Brotli.
 
-- **`:has()`**: Chrome and Edge 105, Firefox 121, Safari 15.4.
-- **Logical flex properties and `MutationObserver`**: every supported browser.
+> **Browser support:**
+>
+> - **`:has()`**: Chrome and Edge 105, Firefox 121, Safari 15.4.
+> - **Logical flex properties and `MutationObserver`**: every supported browser.
 
 ## Related
 
@@ -179,3 +166,20 @@ frameworks: [How it works](how-it-works.md#lu-input-group).
 - [Field](field.md): label, description, and validation errors around an `InputGroup`.
 - [Number Field](number-field.md): a single-frame numeric input with stepper buttons.
 - [Button](button.md): action buttons inside `InputGroup.Addon`.
+
+## API
+
+### InputGroup.Root
+
+`Root` passes every element prop (`class`, `style`, `id`, `aria-*`, `data-*`) to
+`<lu-input-group>`. Inside a [Field](field.md), it inherits `data-invalid` and `data-disabled`
+from `Field.Root` while the inner [Input](input.md) receives `id`, `name`, `disabled`,
+`aria-describedby`, and `aria-invalid`.
+
+### InputGroup.Addon
+
+| Prop    | Type                                                             | Default          |                                           |
+| ------- | ---------------------------------------------------------------- | ---------------- | ----------------------------------------- |
+| `align` | `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` | `"inline-start"` | Which edge of the frame the addon sits on |
+
+Every native `<div>` prop passes through: `class`, `style`, `id`, `role`, `aria-*`, `data-*`.

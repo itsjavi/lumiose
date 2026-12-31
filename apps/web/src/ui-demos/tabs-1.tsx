@@ -1,10 +1,10 @@
 // Generated from packages/ui/docs/tabs.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Tabs } from "@lumiose/ui";
+import { Tabs } from "../../../../packages/ui/themed/tabs.tsx";
 
 export function AccountSettings() {
   return (
-    <Tabs.Root class="lu-tabs" defaultValue="account">
+    <Tabs.Root defaultValue="account">
       <Tabs.List aria-label="Account settings">
         <Tabs.Tab value="account">Account</Tabs.Tab>
         <Tabs.Tab value="password">Password</Tabs.Tab>

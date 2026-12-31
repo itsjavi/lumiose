@@ -2,43 +2,7 @@
 
 > A persistent inline status banner or callout: `role="status"` (`live="polite"`, the default), `role="alert"` (`live="assertive"`), or `role="note"` (`live="off"`). Distinct from ephemeral toasts; works in server HTML with no script.
 
-```ts
-import { Alert } from "@lumiose/ui"; // or "@lumiose/ui/alert"
-import "@lumiose/ui/themes/default.css"; // optional: the default theme
-```
-
-## Anatomy
-
-```tsx
-<Alert.Root>
-  <Alert.Title />
-  <Alert.Description />
-</Alert.Root>
-```
-
-| Part          | Renders                                                                              |
-| ------------- | ------------------------------------------------------------------------------------ |
-| `Root`        | `<div role="status" aria-atomic="true">`, or `role="alert"`, or `<div role="note">`. |
-| `Title`       | `<div>`, the alert's heading text without altering the page's heading outline.       |
-| `Description` | `<p>`, the alert's body text.                                                        |
-
-## API
-
-### Alert.Root
-
-| Prop   | Type                               | Default    |                                                                                                           |
-| ------ | ---------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------- |
-| `live` | `"polite" \| "assertive" \| "off"` | `"polite"` | `"polite"` (`role="status"`), `"assertive"` (`role="alert"`), or `"off"` (`role="note"`, no live region). |
-
-Every other `<div>` prop passes through: `class`, `style`, `id`, `role`, `aria-*`, `data-*`.
-
-### Alert.Title and Alert.Description
-
-`Alert.Title` renders a `<div>` and takes every `<div>` prop (`class`, `style`, `id`, …).
-`Alert.Description` renders a `<p>` and takes every `<p>` prop. Both must render inside
-`<Alert.Root>`.
-
-## Example
+## Examples
 
 Persistent status and callout banners styled with the default theme, where each variant differs by
 border weight, border style and icon silhouette:
@@ -102,7 +66,30 @@ export function AlertVariants() {
 }
 ```
 
-## Styling
+## Anatomy
+
+```tsx
+<Alert.Root>
+  <Alert.Title />
+  <Alert.Description />
+</Alert.Root>
+```
+
+| Part          | Renders                                                                              |
+| ------------- | ------------------------------------------------------------------------------------ |
+| `Root`        | `<div role="status" aria-atomic="true">`, or `role="alert"`, or `<div role="note">`. |
+| `Title`       | `<div>`, the alert's heading text without altering the page's heading outline.       |
+| `Description` | `<p>`, the alert's body text.                                                        |
+
+## Headless
+
+```ts
+import { Alert } from "@lumiose/ui"; // or "@lumiose/ui/alert"
+```
+
+Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
+[Per-component entries](installation.md#import-the-stylesheets) are optional.
+For the optional default theme, see [Theming](theming.md).
 
 **With the default theme**, put `lu-alert` on `Alert.Root`. Each variant pairs a distinct border
 shape with a distinct `16×16` SVG mask mark (`--lu-icon-info`, `--lu-icon-check`,
@@ -141,12 +128,26 @@ Fully: `Alert` renders semantic HTML (`role="status"`, `role="alert"`, or `role=
 client script. Use `live="off"` for static banners present on initial page load, and `live="polite"`
 or `live="assertive"` for status banners rendered in response to an action or updated in an island.
 
-## Browser support
-
-Standard HTML elements and WAI-ARIA `status`, `alert`, and `note` roles: every browser.
+> **Browser support:** Standard HTML elements and WAI-ARIA `status`, `alert`, and `note` roles: every browser.
 
 ## Related
 
 - [Toast](toast.md): ephemeral notices in a top-layer viewport with timers and swipe dismissal.
 - [Spinner](spinner.md): inline loading indicator with `role="status"`.
 - [Field](field.md): inline validation messages attached to a form control.
+
+## API
+
+### Alert.Root
+
+| Prop   | Type                               | Default    |                                                                                                           |
+| ------ | ---------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------- |
+| `live` | `"polite" \| "assertive" \| "off"` | `"polite"` | `"polite"` (`role="status"`), `"assertive"` (`role="alert"`), or `"off"` (`role="note"`, no live region). |
+
+Every other `<div>` prop passes through: `class`, `style`, `id`, `role`, `aria-*`, `data-*`.
+
+### Alert.Title and Alert.Description
+
+`Alert.Title` renders a `<div>` and takes every `<div>` prop (`class`, `style`, `id`, …).
+`Alert.Description` renders a `<p>` and takes every `<p>` prop. Both must render inside
+`<Alert.Root>`.

@@ -67,7 +67,7 @@ describe("the /ui gallery", () => {
 });
 
 describe("a component page's layout", () => {
-  it("leads with the demo, the usage and the props of the first part", () => {
+  it("pairs usage with the props of the first part", () => {
     const tabs = componentLayout(findUiPage("tabs")!);
     expect(tabs.demo?.id).toBe("tabs-1");
     expect(tabs.usage).toContain('import { Tabs } from "@lumiose/ui";');
@@ -77,10 +77,18 @@ describe("a component page's layout", () => {
     expect(tabs.props?.html).not.toContain("activateOnFocus");
   });
 
-  it("moves the usage out of the body and keeps everything else", () => {
+  it("keeps the examples before usage and the Headless import after it", () => {
     const page = findUiPage("tabs")!;
-    const { blocks } = componentLayout(page);
-    expect(page.blocks.length - blocks.length).toBe(2);
+    const { beforeUsage, afterUsage } = componentLayout(page);
+    const blocks = [...beforeUsage, ...afterUsage];
+    expect(page.blocks.length - blocks.length).toBe(1);
+    expect(beforeUsage.filter((block) => block.kind === "code" && block.demo)).toHaveLength(3);
+    expect(
+      afterUsage.some(
+        (block) =>
+          block.kind === "code" && block.code.includes('import { Tabs } from "@lumiose/ui"'),
+      ),
+    ).toBe(true);
     expect(blocks.every((block) => page.blocks.includes(block))).toBe(true);
     const html = blocks.flatMap((block) => (block.kind === "html" ? [block.html] : [])).join("");
     for (const heading of page.headings) expect(html).toContain(`id="${heading.id}"`);
@@ -112,9 +120,12 @@ describe("a component page's examples (TASK-672)", () => {
       { id: "dialog-1", label: "Delete project" },
       { id: "dialog-2", label: "Edit profile" },
     ]);
-    const layout = componentLayout(page);
-    expect(layout.demoCode?.code).toContain("export function DeleteProject");
-    expect(layout.demoCode?.lang).toBe("tsx");
+    const { beforeUsage } = componentLayout(page);
+    const first = beforeUsage.find((block) => block.kind === "code" && block.demo);
+    expect(first).toMatchObject({
+      lang: "tsx",
+      code: expect.stringContaining("#/components/ui/dialog.tsx"),
+    });
   });
 
   it("names each example of every component page, without repeating a name on a page", () => {

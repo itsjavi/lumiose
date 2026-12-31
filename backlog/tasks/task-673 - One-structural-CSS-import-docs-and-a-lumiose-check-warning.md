@@ -4,10 +4,10 @@ title: 'One structural CSS import: docs and a lumiose check warning'
 status: In Progress
 assignee: []
 created_date: '2026-12-30T23:36:45Z'
-updated_date: '2026-12-31T13:00:42Z'
+updated_date: '2026-12-31T20:26:24Z'
 field_updated_at:
   status: '2026-12-31T11:49:28.372Z'
-  content: '2026-12-31T13:00:42.662Z'
+  content: '2026-12-31T20:26:24.530Z'
 labels:
   - ui
   - docs
@@ -30,6 +30,8 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T11:53:40Z'
     checked: {ac: [2, 3]}
+  - at: '2026-12-31T20:26:24Z'
+    checked: {ac: [1]}
 ---
 
 ## Description
@@ -40,7 +42,7 @@ decision-96. Component pages open with per-component CSS imports, as if each wer
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Component pages and examples show the one `@lumiose/ui/styles.css` setup, with per-component entries as a documented option
+- [x] #1 Component pages and examples show the one `@lumiose/ui/styles.css` setup, with per-component entries as a documented option
 - [x] #2 `lumiose check` warns when a page renders @lumiose/ui components and no structural CSS reaches it, with a message approved on this task
 - [x] #3 The skill and llms.txt follow the same setup
 <!-- AC:END -->
@@ -59,6 +61,8 @@ Implemented the approved LUM3022 once per manifest page. It follows layout and p
 Verified both diagnostics in a sample app with aliased imports and a cyclic CSS graph. Missing styles alone warned and exited 0, the bad slot exited 1, and fixing both cleared the report. Checked both explain commands. CLI 138 passed including docs and route tests, language server 66 passed and 1 existing expected failure, compiler 93 passed and 1 ignored. Bookshelf check clean and Playwright 16 production and 1 dev passed. Compiler build, cargo fmt and clippy, CLI and language server typechecks, docs:check for all three packages and lint passed with unrelated lint warnings.
 
 Integrated on main: warning LUM3022 (approved text) appears once per affected page when a route renders @lumiose/ui components and neither @lumiose/ui/styles.css nor a per-component CSS entry reaches it through its layouts, static imports or local CSS @import; LUM3022.md, installation.md and the skill updated. AC #1 (component pages show the one-import setup) waits on TASK-671, which rewrites the pages' import blocks; this task stays In Progress until then.
+
+TASK-671 phase A moved all 57 component pages to the one root-layout import of `@lumiose/ui/styles.css`. Per-component entries are optional. The template and stylesheet export checks and pnpm check passed. Left In Progress for integration.
 <!-- SECTION:NOTES:END -->
 
 ## Questions & answers

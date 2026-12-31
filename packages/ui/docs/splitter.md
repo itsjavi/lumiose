@@ -2,10 +2,65 @@
 
 > Resizable and collapsible side panels following the WAI-ARIA APG Window Splitter pattern. A script adds pointer and touch dragging, keyboard resizing, RTL axis handling, and collapse/expand toggling via `Splitter.CollapseTrigger`. Panels render at their initial sizes in server HTML without JavaScript.
 
-```ts
-import { Splitter } from "@lumiose/ui"; // or "@lumiose/ui/splitter"
-import "@lumiose/ui/splitter.css"; // or "@lumiose/ui/styles.css" for every component
-import "@lumiose/ui/themes/default.css"; // optional: the default theme
+## Examples
+
+A workspace with a resizable, collapsible sidebar and a toggle button in the main pane:
+
+```tsx check
+import { Splitter } from "@lumiose/ui";
+
+export function WorkspaceSplitter() {
+  return (
+    <Splitter.Root defaultSizes={[32, 68]} class="lu-splitter" style="min-block-size: 10rem;">
+      <Splitter.Panel id="workspace-sidebar" minSize={18} maxSize={50} collapsible>
+        <p>Sidebar</p>
+      </Splitter.Panel>
+      <Splitter.ResizeTrigger aria-label="Resize sidebar" />
+      <Splitter.Panel id="workspace-main" minSize={30}>
+        <Splitter.CollapseTrigger panel="workspace-sidebar" aria-label="Toggle sidebar" />
+        <p>Main content</p>
+      </Splitter.Panel>
+    </Splitter.Root>
+  );
+}
+```
+
+### Resize without dragging
+
+To meet [WCAG 2.5.7](accessibility.md#known-gaps), give people a way to resize with taps
+or clicks. In an island, these buttons change the sidebar by one percentage point.
+`bind:sizes` keeps them in sync with dragging and the arrow keys.
+
+```tsx check
+import { Splitter } from "@lumiose/ui";
+import { signal } from "lumiose";
+
+export function ResizeSidebar() {
+  const sizes = signal([40, 60]);
+  const width = () => sizes()[0]!;
+  function resize(by: number) {
+    const next = Math.max(25, Math.min(60, width() + by));
+    sizes.set([next, 100 - next]);
+  }
+
+  return (
+    <>
+      <Splitter.Root bind:sizes={sizes} class="lu-splitter">
+        <Splitter.Panel role="group" aria-label="Sidebar" minSize={25} maxSize={60}>
+          Sidebar
+        </Splitter.Panel>
+        <Splitter.ResizeTrigger />
+        <Splitter.Panel>Main content</Splitter.Panel>
+      </Splitter.Root>
+      <button type="button" class="lu-button" disabled={width() <= 25} onClick={() => resize(-1)}>
+        Narrow sidebar
+      </button>
+      <button type="button" class="lu-button" disabled={width() >= 60} onClick={() => resize(1)}>
+        Widen sidebar
+      </button>
+    </>
+  );
+}
 ```
 
 ## Anatomy
@@ -26,6 +81,63 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 | `Panel`           | `<div data-panel>` sized with `--lu-splitter-size`; sets `data-collapsed` and `inert` when collapsed to `0` |
 | `ResizeTrigger`   | `<div role="separator" tabindex="0">` with `aria-orientation`, `aria-controls`, `aria-value*`               |
 | `CollapseTrigger` | `<button type="button" command="--toggle-panel" commandfor>` targeting a panel by `id`                      |
+
+## Headless
+
+```ts
+import { Splitter } from "@lumiose/ui"; // or "@lumiose/ui/splitter"
+```
+
+Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
+The optional `@lumiose/ui/splitter.css` entry loads just this component's structural CSS.
+For the optional default theme, see [Theming](theming.md).
+
+**With the default theme**, put `.lu-splitter` on `Splitter.Root`. Each `ResizeTrigger` keeps a
+`24px` interactive hit target (`1.5rem`) with a centered hairline and grip bar, an inward focus
+ring on keyboard focus, and `forced-colors: active` system colours. An empty `CollapseTrigger`
+renders a directional `--lu-icon-chevron-right` (or `--lu-icon-chevron-down` when vertical) mask
+that mirrors in `[dir="rtl"]` and rotates when expanded. Transitions run only under
+`@media (prefers-reduced-motion: no-preference)`.
+
+**With your own CSS**, style parts using `class`, `[data-orientation="vertical"]`,
+`[data-dragging]`, `[data-collapsed]`, `[aria-expanded="true"]`, `[aria-disabled="true"]`, and
+`--lu-splitter-size`.
+
+`@lumiose/ui/splitter.css` (0.22 kB brotli) lays out the flex container, applies
+`--lu-splitter-size` to panels, hides panels collapsed to `0`, disables touch scrolling and text
+selection on resize triggers, and sets `col-resize` / `row-resize` cursors.
+
+## Keyboard and focus
+
+| Key                                | Does                                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------------------- |
+| Tab                                | Moves focus to each enabled `ResizeTrigger` and `CollapseTrigger`.                    |
+| ArrowRight / ArrowLeft             | Resizes a horizontal splitter by `step` (mirrored inside `dir="rtl"`).                |
+| ArrowDown / ArrowUp                | Resizes a vertical splitter by `step`.                                                |
+| Shift + Arrow / PageUp / PageDown  | Resizes by `largeStep`.                                                               |
+| Home / End                         | Collapses an adjacent collapsible panel or jumps to its minimum/maximum allowed size. |
+| Enter                              | Toggles collapse on the adjacent collapsible panel (preferring the preceding panel).  |
+| Space / Enter (on CollapseTrigger) | Toggles the targeted panel between collapsed and its last expanded size.              |
+
+## Without JavaScript
+
+Without JavaScript, panels render as a flex row or column sized with `--lu-splitter-size` from
+`defaultSizes` (or split evenly), with `aria-orientation`, `aria-controls`, `aria-valuenow`,
+`aria-valuemin`, `aria-valuemax`, `aria-expanded`, and `inert` already set in server HTML.
+The script adds pointer and touch dragging, keyboard resizing, collapse/expand
+toggling (including a click fallback when invoker commands are unavailable), and live ARIA updates.
+
+> **Script:** 3.61 kB Brotli.
+
+> **Browser support:** Works in all modern browsers. `CollapseTrigger` uses native invoker commands
+> (`command="--toggle-panel"` and `commandfor`) where supported, with an automatic click fallback in
+> browsers without `HTMLButtonElement.prototype.command`.
+
+## Related
+
+- [Collapsible](collapsible.md): show and hide a single disclosure section.
+- [Separator](separator.md): a static hairline divider between content.
+- [Scroll Area](scroll-area.md): scrollable panel contents with custom scrollbars.
 
 ## API
 
@@ -91,113 +203,3 @@ English). Set `lang` on `Root` or the button to override it.
 The element `Root` renders fires `sizeschange` when the user changes the panels' sizes, and each
 panel `<div>` fires `collapsedchange` when it collapses or expands; neither bubbles. The element's
 `sizes` property and its methods are in [How it works](how-it-works.md#lu-splitter).
-
-## Example
-
-A workspace with a resizable, collapsible sidebar and a toggle button in the main pane:
-
-```tsx check
-import { Splitter } from "@lumiose/ui";
-
-export function WorkspaceSplitter() {
-  return (
-    <Splitter.Root defaultSizes={[32, 68]} class="lu-splitter" style="min-block-size: 10rem;">
-      <Splitter.Panel id="workspace-sidebar" minSize={18} maxSize={50} collapsible>
-        <p>Sidebar</p>
-      </Splitter.Panel>
-      <Splitter.ResizeTrigger aria-label="Resize sidebar" />
-      <Splitter.Panel id="workspace-main" minSize={30}>
-        <Splitter.CollapseTrigger panel="workspace-sidebar" aria-label="Toggle sidebar" />
-        <p>Main content</p>
-      </Splitter.Panel>
-    </Splitter.Root>
-  );
-}
-```
-
-## Styling
-
-**With the default theme**, put `.lu-splitter` on `Splitter.Root`. Each `ResizeTrigger` keeps a
-`24px` interactive hit target (`1.5rem`) with a centered hairline and grip bar, an inward focus
-ring on keyboard focus, and `forced-colors: active` system colours. An empty `CollapseTrigger`
-renders a directional `--lu-icon-chevron-right` (or `--lu-icon-chevron-down` when vertical) mask
-that mirrors in `[dir="rtl"]` and rotates when expanded. Transitions run only under
-`@media (prefers-reduced-motion: no-preference)`.
-
-**With your own CSS**, style parts using `class`, `[data-orientation="vertical"]`,
-`[data-dragging]`, `[data-collapsed]`, `[aria-expanded="true"]`, `[aria-disabled="true"]`, and
-`--lu-splitter-size`.
-
-`@lumiose/ui/splitter.css` (0.22 kB brotli) lays out the flex container, applies
-`--lu-splitter-size` to panels, hides panels collapsed to `0`, disables touch scrolling and text
-selection on resize triggers, and sets `col-resize` / `row-resize` cursors.
-
-## Keyboard and focus
-
-| Key                                | Does                                                                                  |
-| ---------------------------------- | ------------------------------------------------------------------------------------- |
-| Tab                                | Moves focus to each enabled `ResizeTrigger` and `CollapseTrigger`.                    |
-| ArrowRight / ArrowLeft             | Resizes a horizontal splitter by `step` (mirrored inside `dir="rtl"`).                |
-| ArrowDown / ArrowUp                | Resizes a vertical splitter by `step`.                                                |
-| Shift + Arrow / PageUp / PageDown  | Resizes by `largeStep`.                                                               |
-| Home / End                         | Collapses an adjacent collapsible panel or jumps to its minimum/maximum allowed size. |
-| Enter                              | Toggles collapse on the adjacent collapsible panel (preferring the preceding panel).  |
-| Space / Enter (on CollapseTrigger) | Toggles the targeted panel between collapsed and its last expanded size.              |
-
-### Resize without dragging
-
-To meet [WCAG 2.5.7](accessibility.md#known-gaps), give people a way to resize with taps
-or clicks. In an island, these buttons change the sidebar by one percentage point.
-`bind:sizes` keeps them in sync with dragging and the arrow keys.
-
-```tsx check
-import { Splitter } from "@lumiose/ui";
-import { signal } from "lumiose";
-
-export function ResizeSidebar() {
-  const sizes = signal([40, 60]);
-  const width = () => sizes()[0]!;
-  function resize(by: number) {
-    const next = Math.max(25, Math.min(60, width() + by));
-    sizes.set([next, 100 - next]);
-  }
-
-  return (
-    <>
-      <Splitter.Root bind:sizes={sizes} class="lu-splitter">
-        <Splitter.Panel role="group" aria-label="Sidebar" minSize={25} maxSize={60}>
-          Sidebar
-        </Splitter.Panel>
-        <Splitter.ResizeTrigger />
-        <Splitter.Panel>Main content</Splitter.Panel>
-      </Splitter.Root>
-      <button type="button" class="lu-button" disabled={width() <= 25} onClick={() => resize(-1)}>
-        Narrow sidebar
-      </button>
-      <button type="button" class="lu-button" disabled={width() >= 60} onClick={() => resize(1)}>
-        Widen sidebar
-      </button>
-    </>
-  );
-}
-```
-
-## Without JavaScript
-
-Without JavaScript, panels render as a flex row or column sized with `--lu-splitter-size` from
-`defaultSizes` (or split evenly), with `aria-orientation`, `aria-controls`, `aria-valuenow`,
-`aria-valuemin`, `aria-valuemax`, `aria-expanded`, and `inert` already set in server HTML.
-The script (3.61 kB brotli) adds pointer and touch dragging, keyboard resizing, collapse/expand
-toggling (including a click fallback when invoker commands are unavailable), and live ARIA updates.
-
-## Browser support
-
-Works in all modern browsers. `CollapseTrigger` uses native invoker commands
-(`command="--toggle-panel"` and `commandfor`) where supported, with an automatic click fallback in
-browsers without `HTMLButtonElement.prototype.command`.
-
-## Related
-
-- [Collapsible](collapsible.md): show and hide a single disclosure section.
-- [Separator](separator.md): a static hairline divider between content.
-- [Scroll Area](scroll-area.md): scrollable panel contents with custom scrollbars.

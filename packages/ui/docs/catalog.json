@@ -5,11 +5,7 @@
       "aliases": ["accordion"],
       "topic": "ui/accordion",
       "summary": "A stack of items whose triggers show and hide their panels, after the WAI-ARIA accordion pattern: each item is a native `<details>`, one open at a time through the browser's exclusive group (`name`) or several, so it works in server HTML with no JavaScript and find-in-page opens the item it lands in. A small script adds Base UI's animation hooks and keeps disabled triggers from toggling. `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.",
-      "imports": [
-        "import { Accordion } from \"@lumiose/ui\"; // or \"@lumiose/ui/accordion\"",
-        "import \"@lumiose/ui/accordion.css\"; // the root is a block; disabled triggers ignore the pointer",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Accordion } from \"@lumiose/ui\"; // or \"@lumiose/ui/accordion\""],
       "parts": [
         {
           "name": "Accordion.Root",
@@ -162,10 +158,7 @@
       "aliases": ["alert"],
       "topic": "ui/alert",
       "summary": "A persistent inline status banner or callout: `role=\"status\"` (`live=\"polite\"`, the default), `role=\"alert\"` (`live=\"assertive\"`), or `role=\"note\"` (`live=\"off\"`). Distinct from ephemeral toasts; works in server HTML with no script.",
-      "imports": [
-        "import { Alert } from \"@lumiose/ui\"; // or \"@lumiose/ui/alert\"",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Alert } from \"@lumiose/ui\"; // or \"@lumiose/ui/alert\""],
       "parts": [
         {
           "name": "Alert.Root",
@@ -223,9 +216,7 @@
       "topic": "ui/angle-slider",
       "summary": "A rotary angle dial (clockwise from `0°` at 12 o'clock, in steps of `1°` by default). The server draws the dial at its value, and `AngleSlider.Input`, a native `<input type=\"number\" min=\"0\">`, shows the value and edits it, so the dial looks the same with and without JavaScript and forms stay editable and submittable. Once its script runs, single-pointer clicks and pointer-captured drags on the dial and full slider keyboard navigation on `AngleSlider.Thumb` keep `--lu-angle`, tick markers, `AngleSlider.Value`, and the input in sync for form submission and reset.",
       "imports": [
-        "import { AngleSlider } from \"@lumiose/ui\"; // or \"@lumiose/ui/angle-slider\"",
-        "import \"@lumiose/ui/angle-slider.css\"; // or \"@lumiose/ui/styles.css\" for every component",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
+        "import { AngleSlider } from \"@lumiose/ui\"; // or \"@lumiose/ui/angle-slider\""
       ],
       "parts": [
         {
@@ -442,11 +433,9 @@
       "name": "Autocomplete",
       "aliases": ["autocomplete"],
       "topic": "ui/autocomplete",
-      "summary": "A text input with suggestions, for text that may be anything (a search, a tag, an address): the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Autocomplete. Unlike a Combobox, the text is the value: the input has the name and submits what is typed, and choosing a suggestion only fills it in. It runs on the Combobox's element (`<lu-combobox free>`, 9.46 kB) and parts, on server-rendered pages and in islands; `bind:value` keeps a signal in sync. Filtering, inline completion, groups, an empty state and a status.",
+      "summary": "A text input with suggestions, for text that may be anything (a search, a tag, an address): the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Autocomplete. Unlike a Combobox, the text is the value: the input has the name and submits what is typed, and choosing a suggestion only fills it in. It runs on the Combobox's element (`<lu-combobox free>`) and parts, on server-rendered pages and in islands; `bind:value` keeps a signal in sync. Filtering, inline completion, groups, an empty state and a status.",
       "imports": [
-        "import { Autocomplete } from \"@lumiose/ui\"; // or \"@lumiose/ui/autocomplete\"",
-        "import \"@lumiose/ui/autocomplete.css\"; // Combobox's CSS: places the popup, hides filtered options",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
+        "import { Autocomplete } from \"@lumiose/ui\"; // or \"@lumiose/ui/autocomplete\""
       ],
       "parts": [
         {
@@ -738,12 +727,8 @@
       "name": "Avatar",
       "aliases": ["avatar"],
       "topic": "ui/avatar",
-      "summary": "A person's picture with a fallback, such as their initials, after Base UI's Avatar: the image loads in the server HTML and shows once it has loaded, the fallback shows until then, after an optional delay, and when the image fails. Both sit in one cell, so neither moves the other. A 0.51 kB script follows the image's loading status; without JavaScript an avatar with a source shows the image alone.",
-      "imports": [
-        "import { Avatar } from \"@lumiose/ui\"; // or \"@lumiose/ui/avatar\"",
-        "import \"@lumiose/ui/avatar.css\"; // stacks the image over the fallback; hides each in turn",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "summary": "A person's picture with a fallback, such as their initials, after Base UI's Avatar: the image loads in the server HTML and shows once it has loaded, the fallback shows until then, after an optional delay, and when the image fails. Both sit in one cell, so neither moves the other. A script follows the image's loading status; without JavaScript an avatar with a source shows the image alone.",
+      "imports": ["import { Avatar } from \"@lumiose/ui\"; // or \"@lumiose/ui/avatar\""],
       "parts": [
         {
           "name": "Avatar.Root",
@@ -809,10 +794,7 @@
       "aliases": ["breadcrumb"],
       "topic": "ui/breadcrumb",
       "summary": "A trail of links showing the current page's location, after the WAI-ARIA breadcrumb pattern: a `<nav aria-label=\"Breadcrumb\">` landmark around an ordered `<ol>` list, with `aria-current=\"page\"` on the current page and `aria-hidden=\"true\"` separators that mirror right to left. No script and no CSS of its own.",
-      "imports": [
-        "import { Breadcrumb } from \"@lumiose/ui\"; // or \"@lumiose/ui/breadcrumb\"",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Breadcrumb } from \"@lumiose/ui\"; // or \"@lumiose/ui/breadcrumb\""],
       "parts": [
         {
           "name": "Breadcrumb.Root",
@@ -873,10 +855,7 @@
       "aliases": ["button"],
       "topic": "ui/button",
       "summary": "A native `<button>`, after Base UI's Button. It is `type=\"button\"` unless you say otherwise, so it submits a form only when asked to. Disabled it leaves the tab order; with `focusableWhenDisabled` it stays focusable as `aria-disabled=\"true\"` (a loading state keeps focus where it was) and a tiny script cancels its clicks.",
-      "imports": [
-        "import { Button } from \"@lumiose/ui\"; // or \"@lumiose/ui/button\"",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Button } from \"@lumiose/ui\"; // or \"@lumiose/ui/button\""],
       "parts": [
         {
           "name": "Button",
@@ -917,11 +896,8 @@
       "name": "Checkbox",
       "aliases": ["checkbox"],
       "topic": "ui/checkbox",
-      "summary": "A native `<input type=\"checkbox\">`, after Base UI's Checkbox: Space and a label click toggle it, the form submits its value when checked, reset and `required` work, in server HTML and without JavaScript. `indeterminate`, `readOnly`, the parent checkbox of a Checkbox Group and `bind:checked` come on top, with a 1.09 kB script shared with Radio Group and Switch.",
-      "imports": [
-        "import { Checkbox } from \"@lumiose/ui\"; // or \"@lumiose/ui/checkbox\"",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "summary": "A native `<input type=\"checkbox\">`, after Base UI's Checkbox: Space and a label click toggle it, the form submits its value when checked, reset and `required` work, in server HTML and without JavaScript. `indeterminate`, `readOnly`, the parent checkbox of a Checkbox Group and `bind:checked` come on top, with a script shared with Radio Group and Switch.",
+      "imports": ["import { Checkbox } from \"@lumiose/ui\"; // or \"@lumiose/ui/checkbox\""],
       "parts": [
         {
           "name": "Checkbox.Root",
@@ -1021,8 +997,7 @@
       "topic": "ui/checkbox-group",
       "summary": "A group of checkboxes with one value, the list of the checked ones, after Base UI's CheckboxGroup: a native `<fieldset>` whose checkboxes share a name, so the form submits each checked value and a disabled group disables them all, without JavaScript. A parent checkbox checks them all and shows checked, mixed or unchecked as they are; `bind:value` keeps a signal in sync.",
       "imports": [
-        "import { CheckboxGroup, Checkbox, Fieldset } from \"@lumiose/ui\"; // or \"@lumiose/ui/checkbox-group\", \"@lumiose/ui/checkbox\" and \"@lumiose/ui/fieldset\"",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
+        "import { CheckboxGroup, Checkbox, Fieldset } from \"@lumiose/ui\"; // or \"@lumiose/ui/checkbox-group\", \"@lumiose/ui/checkbox\" and \"@lumiose/ui/fieldset\""
       ],
       "parts": [
         {
@@ -1090,11 +1065,7 @@
       "aliases": ["clipboard"],
       "topic": "ui/clipboard",
       "summary": "Copies a string `value` or a `target` element's text to the clipboard with timed feedback and accessible `role=\"status\"` announcements. Without JavaScript, `Clipboard.Input` remains a selectable readonly text field while `Clipboard.Trigger` stays hidden until its script runs.",
-      "imports": [
-        "import { Clipboard } from \"@lumiose/ui\"; // or \"@lumiose/ui/clipboard\"",
-        "import \"@lumiose/ui/clipboard.css\"; // or \"@lumiose/ui/styles.css\" for every component",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Clipboard } from \"@lumiose/ui\"; // or \"@lumiose/ui/clipboard\""],
       "parts": [
         {
           "name": "Clipboard.Root",
@@ -1268,12 +1239,8 @@
       "name": "Collapsible",
       "aliases": ["collapsible"],
       "topic": "ui/collapsible",
-      "summary": "A panel that its trigger shows and hides: a native `<details>` whose `<summary>` is the trigger, so it works in server HTML with no JavaScript, keeps the browser's keyboard handling, and opens when find-in-page or a link lands inside it. A 0.96 kB script adds Base UI's animation hooks. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
-      "imports": [
-        "import { Collapsible } from \"@lumiose/ui\"; // or \"@lumiose/ui/collapsible\"",
-        "import \"@lumiose/ui/collapsible.css\"; // a disabled trigger ignores the pointer",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "summary": "A panel that its trigger shows and hides: a native `<details>` whose `<summary>` is the trigger, so it works in server HTML with no JavaScript, keeps the browser's keyboard handling, and opens when find-in-page or a link lands inside it. A script adds Base UI's animation hooks. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
+      "imports": ["import { Collapsible } from \"@lumiose/ui\"; // or \"@lumiose/ui/collapsible\""],
       "parts": [
         {
           "name": "Collapsible.Root",
@@ -1359,11 +1326,7 @@
       "aliases": ["Color Field", "color-field"],
       "topic": "ui/color-field",
       "summary": "A cross-browser native `<input type=\"color\">` swatch trigger. Once upgraded, the real native color input stretches transparently over `ColorField.Trigger` so clicks and taps open the OS color picker across Chrome, Firefox, macOS Safari, and iOS Safari with one tab stop and exact popover anchoring — no `showPicker()` needed. Without JavaScript it renders the visible native `<input type=\"color\">` and hides the decorative swatch. Supports `presets` (`<datalist>`), forward-compatible `alpha` and `colorspace`, and Field / Form integration.",
-      "imports": [
-        "import { ColorField } from \"@lumiose/ui\"; // or \"@lumiose/ui/color-field\"",
-        "import \"@lumiose/ui/color-field.css\"; // or \"@lumiose/ui/styles.css\" for every component",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { ColorField } from \"@lumiose/ui\"; // or \"@lumiose/ui/color-field\""],
       "parts": [
         {
           "name": "ColorField.Root",
@@ -1547,12 +1510,8 @@
       "name": "Combobox",
       "aliases": ["combobox"],
       "topic": "ui/combobox",
-      "summary": "A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. A 9.46 kB script runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.",
-      "imports": [
-        "import { Combobox } from \"@lumiose/ui\"; // or \"@lumiose/ui/combobox\"",
-        "import \"@lumiose/ui/combobox.css\"; // places the popup and keeps filtered options hidden",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "summary": "A text input that filters a list of options, for picking one value or several from many: the WAI-ARIA combobox pattern with list autocomplete, after Base UI's Combobox. The input shows the option's label and the form gets its value. A script runs it on server-rendered pages and in islands; `bind:value` and `bind:open` keep signals in sync. Groups, an empty state, a status, a clear button, multiple values with chips, validation and async options.",
+      "imports": ["import { Combobox } from \"@lumiose/ui\"; // or \"@lumiose/ui/combobox\""],
       "parts": [
         {
           "name": "Combobox.Root",
@@ -1850,11 +1809,7 @@
       "aliases": ["command"],
       "topic": "ui/command",
       "summary": "A modular, filterable command and action list with keyboard navigation, grouping, keywords, links, and shortcuts. It renders inline by default, supports a button-triggered top-layer popover (`Command.Trigger` and `Command.Popup` with `bind:open`), and composes directly inside Dialog for a modal command palette with no separate `Command.Dialog` wrapper.",
-      "imports": [
-        "import { Command } from \"@lumiose/ui\"; // or \"@lumiose/ui/command\"",
-        "import \"@lumiose/ui/command.css\"; // places popover mode and keeps filtered items hidden",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Command } from \"@lumiose/ui\"; // or \"@lumiose/ui/command\""],
       "parts": [
         {
           "name": "Command.Root",
@@ -2164,11 +2119,9 @@
       "name": "ContextMenu",
       "aliases": ["Context Menu", "context-menu"],
       "topic": "ui/context-menu",
-      "summary": "A menu opened at the pointer by a right-click in its trigger area, a long press on a touch screen, or Shift+F10 and the ContextMenu key: Menu's popup and items, with Menu's keys, typeahead, submenus and dismissal. Its script adds 0.92 kB to Menu's (6.14 kB together) to open it; without JavaScript the browser shows its own menu. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
+      "summary": "A menu opened at the pointer by a right-click in its trigger area, a long press on a touch screen, or Shift+F10 and the ContextMenu key: Menu's popup and items, with Menu's keys, typeahead, submenus and dismissal. Its script opens it; without JavaScript the browser shows its own menu. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
       "imports": [
-        "import { ContextMenu } from \"@lumiose/ui\"; // or \"@lumiose/ui/context-menu\"",
-        "import \"@lumiose/ui/context-menu.css\"; // Menu's layout, and no iOS callout over the area",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
+        "import { ContextMenu } from \"@lumiose/ui\"; // or \"@lumiose/ui/context-menu\""
       ],
       "parts": [
         {
@@ -2516,11 +2469,7 @@
       "aliases": ["Date Field", "date-field"],
       "topic": "ui/date-field",
       "summary": "A visible, keyboard-typeable native `<input type=\"date\">`, `\"datetime-local\"`, `\"time\"`, `\"month\"`, or `\"week\"` paired with a progressive picker trigger button inside one outer frame (matching Password Field geometry). Without JavaScript it renders the standard native input with its browser picker indicator while keeping the custom trigger hidden. A lightweight client script focuses the input and calls `input.showPicker()`, and keeps `data-type`, `data-disabled`, `data-readonly`, `data-invalid`, and localized trigger labels in sync.",
-      "imports": [
-        "import { DateField } from \"@lumiose/ui\"; // or \"@lumiose/ui/date-field\"",
-        "import \"@lumiose/ui/date-field.css\"; // or \"@lumiose/ui/styles.css\" for every component",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { DateField } from \"@lumiose/ui\"; // or \"@lumiose/ui/date-field\""],
       "parts": [
         {
           "name": "DateField.Root",
@@ -2680,12 +2629,8 @@
       "name": "Dialog",
       "aliases": ["dialog"],
       "topic": "ui/dialog",
-      "summary": "A modal dialog, or an alert dialog that needs an answer: a native `<dialog>` opened and closed by invoker commands, so it works in server HTML with no JavaScript, and a 1.66 kB script closes the native element's gaps where JavaScript runs. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
-      "imports": [
-        "import { Dialog } from \"@lumiose/ui\"; // or \"@lumiose/ui/dialog\"",
-        "import \"@lumiose/ui/dialog.css\"; // locks the page's scroll behind a modal dialog",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "summary": "Dialog opens a modal window and keeps focus inside it. With `role=\"alertdialog\"`, clicking outside leaves the confirmation open.",
+      "imports": ["import { Dialog } from \"@lumiose/ui\"; // or \"@lumiose/ui/dialog\""],
       "parts": [
         {
           "name": "Dialog.Root",
@@ -2759,17 +2704,18 @@
         }
       ],
       "styling": [
-        "lu-dialog",
-        "lu-button",
-        "data-variant=\"primary\"",
-        "--lu-",
         "dialog[open]",
         ":modal",
         "::backdrop",
         "[role=\"alertdialog\"]",
         "data-nested-dialog-open",
         "--lu-nested-dialogs",
-        "dialog:has(dialog[open])"
+        "dialog:has(dialog[open])",
+        "lu-dialog",
+        "lu-button",
+        "data-variant=\"primary\"",
+        "data-variant=\"destructive\"",
+        "--lu-"
       ],
       "indexSummary": "A modal or alert dialog.",
       "capabilities": {
@@ -2783,12 +2729,8 @@
       "name": "Drawer",
       "aliases": ["drawer"],
       "topic": "ui/drawer",
-      "summary": "A panel that slides in from an edge of the window and that a swipe toward that edge closes: a Dialog (a native modal `<dialog>` opened by an invoker command, so it works in server HTML with no JavaScript) against the edge its `swipeDirection` names. The swipe script adds 1.37 kB to Dialog, with the close buttons, Escape and a click on the backdrop as its alternatives. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
-      "imports": [
-        "import { Drawer } from \"@lumiose/ui\"; // or \"@lumiose/ui/drawer\"",
-        "import \"@lumiose/ui/drawer.css\"; // puts the dialog against its edge; locks the page's scroll",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "summary": "A panel that slides in from an edge of the window and that a swipe toward that edge closes: a Dialog (a native modal `<dialog>` opened by an invoker command, so it works in server HTML with no JavaScript) against the edge its `swipeDirection` names. The swipe script extends Dialog, with the close buttons, Escape and a click on the backdrop as its alternatives. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
+      "imports": ["import { Drawer } from \"@lumiose/ui\"; // or \"@lumiose/ui/drawer\""],
       "parts": [
         {
           "name": "Drawer.Root",
@@ -2891,11 +2833,7 @@
       "aliases": ["editable"],
       "topic": "ui/editable",
       "summary": "Inline text editing for single-line (`Editable.Input`) and multiline (`Editable.Textarea`) values. Shows a preview at rest and swaps to the native form control on click, double-click, focus, keyboard `Enter`/`Space`, or `Editable.EditTrigger`. Without JavaScript, the native `<input>` or `<textarea>` renders directly so forms remain editable and submittable.",
-      "imports": [
-        "import { Editable } from \"@lumiose/ui\"; // or \"@lumiose/ui/editable\"",
-        "import \"@lumiose/ui/editable.css\"; // or \"@lumiose/ui/styles.css\" for every component",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Editable } from \"@lumiose/ui\"; // or \"@lumiose/ui/editable\""],
       "parts": [
         {
           "name": "Editable.Root",
@@ -3172,12 +3110,8 @@
       "name": "Field",
       "aliases": ["field"],
       "topic": "ui/field",
-      "summary": "A form field: a label, a description, a native control and its errors, wired with `for`, `aria-describedby` and `aria-invalid`, after Base UI's Field. Validation is the browser's constraint validation (`required`, `type`, `pattern`, `minlength`…); a 2.45 kB script shows it in the field's Error parts at the right time, instead of the browser's bubble, and focuses the first invalid field on submit. A Form's server errors render in the HTML, so they work without JavaScript. In an island, `validate` adds checks of your own, async ones included, and `Field.Validity` renders from the field's validity.",
-      "imports": [
-        "import { Field } from \"@lumiose/ui\"; // or \"@lumiose/ui/field\"",
-        "import \"@lumiose/ui/field.css\"; // makes <lu-field> a block, keeps hidden errors hidden",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "summary": "A form field: a label, a description, a native control and its errors, wired with `for`, `aria-describedby` and `aria-invalid`, after Base UI's Field. Validation is the browser's constraint validation (`required`, `type`, `pattern`, `minlength`…); a script shows it in the field's Error parts at the right time, instead of the browser's bubble, and focuses the first invalid field on submit. A Form's server errors render in the HTML, so they work without JavaScript. In an island, `validate` adds checks of your own, async ones included, and `Field.Validity` renders from the field's validity.",
+      "imports": ["import { Field } from \"@lumiose/ui\"; // or \"@lumiose/ui/field\""],
       "parts": [
         {
           "name": "Field.Root",
@@ -3324,10 +3258,7 @@
       "aliases": ["fieldset"],
       "topic": "ui/fieldset",
       "summary": "A group of related fields with a caption: a native `<fieldset>` and `<legend>`, after Base UI's Fieldset. The browser names the group by its legend and disables every control inside a disabled fieldset, with no JavaScript and no CSS of its own. The legend also names a Checkbox Group or a Radio Group.",
-      "imports": [
-        "import { Fieldset } from \"@lumiose/ui\"; // or \"@lumiose/ui/fieldset\"",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Fieldset } from \"@lumiose/ui\"; // or \"@lumiose/ui/fieldset\""],
       "parts": [
         {
           "name": "Fieldset.Root",
@@ -3356,11 +3287,7 @@
       "aliases": ["File Upload", "file-upload"],
       "topic": "ui/file-upload",
       "summary": "A dropzone and file picker built on a real native `<input type=\"file\">`. Without JavaScript, the native input stays visible and submits in `<form enctype=\"multipart/form-data\">`. A script adds drag-and-drop (`data-dragging`), client-side `accept`, `maxFileSize`, and `maxFiles` validation, and `DataTransfer` syncing so removals and clears update the native `FileList`.",
-      "imports": [
-        "import { FileUpload } from \"@lumiose/ui\"; // or \"@lumiose/ui/file-upload\"",
-        "import \"@lumiose/ui/file-upload.css\"; // or \"@lumiose/ui/styles.css\" for every component",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { FileUpload } from \"@lumiose/ui\"; // or \"@lumiose/ui/file-upload\""],
       "parts": [
         {
           "name": "FileUpload.Root",
@@ -3625,9 +3552,7 @@
       "topic": "ui/inline-autocomplete",
       "summary": "Contextual popup suggestions while typing inline triggers such as `@mentions`, `/commands`, and `$variables` inside a native `<input>` or `<textarea>`. Works in server HTML with zero hydration and in async islands.",
       "imports": [
-        "import { InlineAutocomplete } from \"@lumiose/ui\"; // or \"@lumiose/ui/inline-autocomplete\"",
-        "import \"@lumiose/ui/styles.css\"; // or \"@lumiose/ui/inline-autocomplete.css\"",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
+        "import { InlineAutocomplete } from \"@lumiose/ui\"; // or \"@lumiose/ui/inline-autocomplete\""
       ],
       "parts": [
         {
@@ -3991,10 +3916,7 @@
       "aliases": ["input"],
       "topic": "ui/input",
       "summary": "A native `<input>`, after Base UI's Input: every type, constraint and autofill the browser has, plus `onValueChange` and `bind:value`. Inside a Field (as `Field.Control`) it takes the field's name and ARIA references and gets an id if you omit it. No script, no CSS of its own.",
-      "imports": [
-        "import { Input } from \"@lumiose/ui\"; // or \"@lumiose/ui/input\"",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Input } from \"@lumiose/ui\"; // or \"@lumiose/ui/input\""],
       "parts": [
         {
           "name": "Input",
@@ -4055,12 +3977,8 @@
       "name": "InputGroup",
       "aliases": ["Input Group", "input-group"],
       "topic": "ui/input-group",
-      "summary": "A single bordered frame around an Input, a `<textarea>`, or inline Buttons, with leading, trailing, or block-aligned addons (icons, text, keyboard hints, toolbars). Focus, invalid, and disabled states live on the outer frame with no nested borders. A 0.82 kB script transfers clicks on non-interactive addons to the text control without stealing clicks from buttons.",
-      "imports": [
-        "import { InputGroup } from \"@lumiose/ui\"; // or \"@lumiose/ui/input-group\"",
-        "import \"@lumiose/ui/input-group.css\"; // or \"@lumiose/ui/styles.css\" for every component",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "summary": "A single bordered frame around an Input, a `<textarea>`, or inline Buttons, with leading, trailing, or block-aligned addons (icons, text, keyboard hints, toolbars). Focus, invalid, and disabled states live on the outer frame with no nested borders. A script transfers clicks on non-interactive addons to the text control without stealing clicks from buttons.",
+      "imports": ["import { InputGroup } from \"@lumiose/ui\"; // or \"@lumiose/ui/input-group\""],
       "parts": [
         {
           "name": "InputGroup.Root",
@@ -4111,11 +4029,7 @@
       "aliases": ["marquee"],
       "topic": "ui/marquee",
       "summary": "Accessible infinite-scroll strip for logo rows, tickers, and announcements. Uses constant-speed compositor scrolling (`transform: translate3d`) with `aria-hidden=\"true\"` and `inert` clones, off-screen and interaction pausing, a click or tap to pause, `prefers-reduced-motion: reduce` native scroll fallback, and a WCAG 2.2.2 Pause/Play button.",
-      "imports": [
-        "import { Marquee } from \"@lumiose/ui\"; // or \"@lumiose/ui/marquee\"",
-        "import \"@lumiose/ui/marquee.css\"; // or \"@lumiose/ui/styles.css\" for every component",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Marquee } from \"@lumiose/ui\"; // or \"@lumiose/ui/marquee\""],
       "parts": [
         {
           "name": "Marquee.Root",
@@ -4325,12 +4239,8 @@
       "name": "Menu",
       "aliases": ["menu"],
       "topic": "ui/menu",
-      "summary": "A menu of commands, links, checkbox and radio items and submenus, opened by a button: the trigger's `popovertarget` opens it and CSS anchor positioning places it, so it works in server HTML with no JavaScript, and a 5.23 kB script adds the APG Menu Button keyboard contract where JavaScript runs. `bind:open`, `bind:checked` and `bind:value` keep signals in sync in islands.",
-      "imports": [
-        "import { Menu } from \"@lumiose/ui\"; // or \"@lumiose/ui/menu\"",
-        "import \"@lumiose/ui/menu.css\"; // places the popup next to its trigger and stacks the items",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "summary": "A menu of commands, links, checkbox and radio items and submenus, opened by a button: the trigger's `popovertarget` opens it and CSS anchor positioning places it, so it works in server HTML with no JavaScript, and a script adds the APG Menu Button keyboard contract where JavaScript runs. `bind:open`, `bind:checked` and `bind:value` keep signals in sync in islands.",
+      "imports": ["import { Menu } from \"@lumiose/ui\"; // or \"@lumiose/ui/menu\""],
       "parts": [
         {
           "name": "Menu.Root",
@@ -4683,11 +4593,9 @@
       "name": "Menubar",
       "aliases": ["menubar"],
       "topic": "ui/menubar",
-      "summary": "A bar of menus, such as an app's File, Edit and View, after Base UI's Menubar and the WAI-ARIA menubar pattern: `Menu.Root`s inside `<lu-menubar role=\"menubar\">`, whose triggers are the bar's items. Menu's popups, items, submenus and dismissal; the bar is one tab stop, the arrow keys move between its items and between open menus, and once a menu is open, hovering another item opens its menu instead. Its script adds 1.12 kB to Menu's (6.35 kB together); without JavaScript each trigger opens its menu.",
+      "summary": "A bar of menus, such as an app's File, Edit and View, after Base UI's Menubar and the WAI-ARIA menubar pattern: `Menu.Root`s inside `<lu-menubar role=\"menubar\">`, whose triggers are the bar's items. Menu's popups, items, submenus and dismissal; the bar is one tab stop, the arrow keys move between its items and between open menus, and once a menu is open, hovering another item opens its menu instead. It shares Menu's script; without JavaScript each trigger opens its menu.",
       "imports": [
-        "import { Menu, Menubar } from \"@lumiose/ui\"; // or \"@lumiose/ui/menu\" and \"@lumiose/ui/menubar\"",
-        "import \"@lumiose/ui/menubar.css\"; // Menu's layout, and the bar's row (or column)",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
+        "import { Menu, Menubar } from \"@lumiose/ui\"; // or \"@lumiose/ui/menu\" and \"@lumiose/ui/menubar\""
       ],
       "parts": [
         {
@@ -4735,10 +4643,7 @@
       "aliases": ["meter"],
       "topic": "ui/meter",
       "summary": "A measurement within a known range (storage used, a password's strength, a rating), after Base UI's Meter: a native `<meter>` (with its value, range and `aria-valuetext`), labelled, with the value as text (a percentage of the range by default, or your `Intl.NumberFormat` options). No script.",
-      "imports": [
-        "import { Meter } from \"@lumiose/ui\"; // or \"@lumiose/ui/meter\"",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Meter } from \"@lumiose/ui\"; // or \"@lumiose/ui/meter\""],
       "parts": [
         {
           "name": "Meter.Root",
@@ -4841,11 +4746,9 @@
       "name": "NavigationMenu",
       "aliases": ["Navigation Menu", "navigation-menu"],
       "topic": "ui/navigation-menu",
-      "summary": "A site's navigation whose items open panels of links, after Base UI's NavigationMenu and the WAI-ARIA disclosure navigation pattern: a `<nav>` landmark around a list, each trigger opening its content through `popovertarget` (a native popover placed under it by CSS anchor positioning), so the links work and the panels open on a click, one at a time, in server HTML with no JavaScript. A 4.75 kB script adds hover intent, the arrow keys, closing when focus leaves and the direction a panel comes in from. `bind:value` (or `value` and `onValueChange`) keeps the open item in a signal.",
+      "summary": "A site's navigation whose items open panels of links, after Base UI's NavigationMenu and the WAI-ARIA disclosure navigation pattern: a `<nav>` landmark around a list, each trigger opening its content through `popovertarget` (a native popover placed under it by CSS anchor positioning), so the links work and the panels open on a click, one at a time, in server HTML with no JavaScript. A script adds hover intent, the arrow keys, closing when focus leaves and the direction a panel comes in from. `bind:value` (or `value` and `onValueChange`) keeps the open item in a signal.",
       "imports": [
-        "import { NavigationMenu } from \"@lumiose/ui\"; // or \"@lumiose/ui/navigation-menu\"",
-        "import \"@lumiose/ui/navigation-menu.css\"; // places each content next to its trigger",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
+        "import { NavigationMenu } from \"@lumiose/ui\"; // or \"@lumiose/ui/navigation-menu\""
       ],
       "parts": [
         {
@@ -5012,11 +4915,9 @@
       "name": "NumberField",
       "aliases": ["Number Field", "number-field"],
       "topic": "ui/number-field",
-      "summary": "A number input with buttons to step it, after Base UI's NumberField and the APG spinbutton. Without `format` it is a native `<input type=\"number\">`, which steps, validates and submits without JavaScript; with `format` (`Intl.NumberFormat` options: a currency, a percentage, grouping) it shows the formatted number, reads what is typed back in the same locale, and a hidden input submits the number. A 3.39 kB script adds Page Up and Page Down, Home and End, press-and-hold buttons, a scrub area, the wheel when asked, and commit-time clamping. `bind:value` keeps a signal in sync.",
+      "summary": "A number input with buttons to step it, after Base UI's NumberField and the APG spinbutton. Without `format` it is a native `<input type=\"number\">`, which steps, validates and submits without JavaScript; with `format` (`Intl.NumberFormat` options: a currency, a percentage, grouping) it shows the formatted number, reads what is typed back in the same locale, and a hidden input submits the number. A script adds Page Up and Page Down, Home and End, press-and-hold buttons, a scrub area, the wheel when asked, and commit-time clamping. `bind:value` keeps a signal in sync.",
       "imports": [
-        "import { NumberField } from \"@lumiose/ui\"; // or \"@lumiose/ui/number-field\"",
-        "import \"@lumiose/ui/number-field.css\"; // or \"@lumiose/ui/styles.css\" for every component",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
+        "import { NumberField } from \"@lumiose/ui\"; // or \"@lumiose/ui/number-field\""
       ],
       "parts": [
         {
@@ -5271,12 +5172,8 @@
       "name": "OTPField",
       "aliases": ["OTP Field", "otp-field"],
       "topic": "ui/otp-field",
-      "summary": "A one-time code input, after Base UI's OTPField: one native `<input>` shown as one slot per character. SMS autofill (`autocomplete=\"one-time-code\"`), paste, Backspace, the arrow keys, `maxlength`, `pattern`, `required` and the form's value are the platform's, without JavaScript too, and assistive technology meets one labelled text field. A 1.55 kB script updates the slots, keeps the code to the allowed characters, and reports completion. `bind:value` keeps a signal in sync.",
-      "imports": [
-        "import { OTPField } from \"@lumiose/ui\"; // or \"@lumiose/ui/otp-field\"",
-        "import \"@lumiose/ui/otp-field.css\"; // or \"@lumiose/ui/styles.css\" for every component",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "summary": "A one-time code input, after Base UI's OTPField: one native `<input>` shown as one slot per character. SMS autofill (`autocomplete=\"one-time-code\"`), paste, Backspace, the arrow keys, `maxlength`, `pattern`, `required` and the form's value are the platform's, without JavaScript too, and assistive technology meets one labelled text field. A script updates the slots, keeps the code to the allowed characters, and reports completion. `bind:value` keeps a signal in sync.",
+      "imports": ["import { OTPField } from \"@lumiose/ui\"; // or \"@lumiose/ui/otp-field\""],
       "parts": [
         {
           "name": "OTPField.Root",
@@ -5488,10 +5385,7 @@
       "aliases": ["pagination"],
       "topic": "ui/pagination",
       "summary": "Page-to-page navigation in a `<nav aria-label=\"Pagination\">` landmark: server-first `<a href>` links with `aria-current=\"page\"` and accessible disabled states that cannot navigate without JavaScript, or interactive `<button>` controls in islands when `href` is omitted. No script and no CSS of its own.",
-      "imports": [
-        "import { Pagination } from \"@lumiose/ui\"; // or \"@lumiose/ui/pagination\"",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Pagination } from \"@lumiose/ui\"; // or \"@lumiose/ui/pagination\""],
       "parts": [
         {
           "name": "Pagination.Root",
@@ -5585,11 +5479,9 @@
       "name": "PasswordField",
       "aliases": ["Password Field", "password-field"],
       "topic": "ui/password-field",
-      "summary": "A native `<input type=\"password\">` with a progressive visibility toggle button inside one outer frame (matching Input Group geometry). Without JavaScript it renders a plain masked password input with the toggle hidden. A 2.73 kB script toggles visibility while preserving focus and caret/selection range, updates `aria-pressed` and localized Show/Hide labels, and reverts to `type=\"password\"` on form submit. Never refilled by Form `values`.",
+      "summary": "A native `<input type=\"password\">` with a progressive visibility toggle button inside one outer frame (matching Input Group geometry). Without JavaScript it renders a plain masked password input with the toggle hidden. A script toggles visibility while preserving focus and caret/selection range, updates `aria-pressed` and localized Show/Hide labels, and reverts to `type=\"password\"` on form submit. Never refilled by Form `values`.",
       "imports": [
-        "import { PasswordField } from \"@lumiose/ui\"; // or \"@lumiose/ui/password-field\"",
-        "import \"@lumiose/ui/password-field.css\"; // or \"@lumiose/ui/styles.css\" for every component",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
+        "import { PasswordField } from \"@lumiose/ui\"; // or \"@lumiose/ui/password-field\""
       ],
       "parts": [
         {
@@ -5761,12 +5653,8 @@
       "name": "Popover",
       "aliases": ["popover"],
       "topic": "ui/popover",
-      "summary": "A popup anchored to its trigger: a native `popover` opened and closed by the trigger's `popovertarget`, placed with CSS anchor positioning, so it works in server HTML with no JavaScript. A 3.97 kB script moves focus into it and back, dismisses it as Base UI does (not on a right-click), keeps `aria-expanded` current and places it in browsers with missing or partial anchor positioning. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands. A trigger can open it on hover (`openOnHover`), and a `modal` popover is a modal `<dialog>` that makes the page behind it inert.",
-      "imports": [
-        "import { Popover } from \"@lumiose/ui\"; // or \"@lumiose/ui/popover\"",
-        "import \"@lumiose/ui/popover.css\"; // places the popup next to its trigger",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "summary": "A popup anchored to its trigger: a native `popover` opened and closed by the trigger's `popovertarget`, placed with CSS anchor positioning, so it works in server HTML with no JavaScript. A script moves focus into it and back, dismisses it as Base UI does (not on a right-click), keeps `aria-expanded` current and places it in browsers with missing or partial anchor positioning. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands. A trigger can open it on hover (`openOnHover`), and a `modal` popover is a modal `<dialog>` that makes the page behind it inert.",
+      "imports": ["import { Popover } from \"@lumiose/ui\"; // or \"@lumiose/ui/popover\""],
       "parts": [
         {
           "name": "Popover.Root",
@@ -5916,11 +5804,9 @@
       "name": "PreviewCard",
       "aliases": ["Preview Card", "preview-card"],
       "topic": "ui/preview-card",
-      "summary": "A card that previews a link's destination while the pointer or keyboard focus rests on the link, after Base UI's PreviewCard. The trigger is the link itself, which works as a link without JavaScript; the card is a manual popover placed with Popover's placement and opened with its hover timing by a 4.11 kB script. It is hoverable, persistent and dismissible (WCAG 1.4.13). `bind:open` keeps a signal in sync.",
+      "summary": "A card that previews a link's destination while the pointer or keyboard focus rests on the link, after Base UI's PreviewCard. The trigger is the link itself, which works as a link without JavaScript; the card is a manual popover placed with Popover's placement and opened with its hover timing by a script. It is hoverable, persistent and dismissible (WCAG 1.4.13). `bind:open` keeps a signal in sync.",
       "imports": [
-        "import { PreviewCard } from \"@lumiose/ui\"; // or \"@lumiose/ui/preview-card\"",
-        "import \"@lumiose/ui/preview-card.css\"; // places the card next to its link",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
+        "import { PreviewCard } from \"@lumiose/ui\"; // or \"@lumiose/ui/preview-card\""
       ],
       "parts": [
         {
@@ -6036,11 +5922,7 @@
       "aliases": ["progress"],
       "topic": "ui/progress",
       "summary": "A task's progress, linear (`Progress.Track`) or circular (`Progress.Circle`, `Progress.CircleTrack`, `Progress.CircleRange`): backed by a native `<progress>` (with its value and `aria-valuetext`), labelled, with the value as text (a percentage by default, or your `Intl.NumberFormat` options). With no value it is indeterminate. No script.",
-      "imports": [
-        "import { Progress } from \"@lumiose/ui\"; // or \"@lumiose/ui/progress\"",
-        "import \"@lumiose/ui/progress.css\"; // required for circular Progress (or \"@lumiose/ui/styles.css\")",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Progress } from \"@lumiose/ui\"; // or \"@lumiose/ui/progress\""],
       "parts": [
         {
           "name": "Progress.Root",
@@ -6167,8 +6049,7 @@
       "topic": "ui/radio-group",
       "summary": "A group of radios with one value, after Base UI's RadioGroup and Radio: native radios in a `<fieldset role=\"radiogroup\">`. The browser gives the group one tab stop, arrow keys that move and select (skipping disabled radios), `required`, submission and reset, in server HTML and without JavaScript; a legend names the group. `bind:value` keeps a signal in sync.",
       "imports": [
-        "import { Radio, RadioGroup, Fieldset } from \"@lumiose/ui\"; // or \"@lumiose/ui/radio-group\" and \"@lumiose/ui/fieldset\"",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
+        "import { Radio, RadioGroup, Fieldset } from \"@lumiose/ui\"; // or \"@lumiose/ui/radio-group\" and \"@lumiose/ui/fieldset\""
       ],
       "parts": [
         {
@@ -6263,12 +6144,8 @@
       "name": "ScrollArea",
       "aliases": ["Scroll Area", "scroll-area"],
       "topic": "ui/scroll-area",
-      "summary": "A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. A 3.11 kB script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.",
-      "imports": [
-        "import { ScrollArea } from \"@lumiose/ui\"; // or \"@lumiose/ui/scroll-area\"",
-        "import \"@lumiose/ui/scroll-area.css\"; // or \"@lumiose/ui/styles.css\" for every component",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "summary": "A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. A script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.",
+      "imports": ["import { ScrollArea } from \"@lumiose/ui\"; // or \"@lumiose/ui/scroll-area\""],
       "parts": [
         {
           "name": "ScrollArea.Root",
@@ -6388,11 +6265,7 @@
       "aliases": ["select"],
       "topic": "ui/select",
       "summary": "A native `<select>` for picking one value from a list: it works with no JavaScript, submits with its form and keeps the platform's keyboard, typeahead and mobile pickers. Where the browser has customizable select (`appearance: base-select`, see Browser support), `Select.Trigger` and `Select.Value` shape the button, the picker is styleable and options may hold more than text; elsewhere it is the classic select. No script, but a tiny one for items with a `label`; `bind:value` keeps a signal in sync in islands.",
-      "imports": [
-        "import { Select } from \"@lumiose/ui\"; // or \"@lumiose/ui/select\"",
-        "import \"@lumiose/ui/select.css\"; // makes a select with a Trigger a customizable select",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Select } from \"@lumiose/ui\"; // or \"@lumiose/ui/select\""],
       "parts": [
         {
           "name": "Select.Root",
@@ -6522,11 +6395,7 @@
       "aliases": ["separator"],
       "topic": "ui/separator",
       "summary": "A native `<hr>` between groups of content, after Base UI's Separator: announced as a separator, horizontal by default, or vertical between the items of a row with `aria-orientation=\"vertical\"`. No script.",
-      "imports": [
-        "import { Separator } from \"@lumiose/ui\"; // or \"@lumiose/ui/separator\"",
-        "import \"@lumiose/ui/separator.css\"; // a vertical separator's margins and height in a row",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Separator } from \"@lumiose/ui\"; // or \"@lumiose/ui/separator\""],
       "parts": [
         {
           "name": "Separator",
@@ -6559,11 +6428,7 @@
       "aliases": ["slider"],
       "topic": "ui/slider",
       "summary": "A value picked within a range by dragging or with the keys, or a range with two thumbs, after Base UI's Slider. Each thumb is a native `<input type=\"range\">`, so it drags, takes the arrow keys, Home and End, follows the text direction and submits with its form, in server HTML and without JavaScript. A script adds Page Up and Page Down, keeps a range's thumbs in order, moves the nearest thumb on a press on the track and keeps the value text current. `bind:value` keeps a signal in sync.",
-      "imports": [
-        "import { Slider } from \"@lumiose/ui\"; // or \"@lumiose/ui/slider\"",
-        "import \"@lumiose/ui/slider.css\"; // or \"@lumiose/ui/styles.css\" for every component",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Slider } from \"@lumiose/ui\"; // or \"@lumiose/ui/slider\""],
       "parts": [
         {
           "name": "Slider.Root",
@@ -6785,11 +6650,7 @@
       "aliases": ["spinner"],
       "topic": "ui/spinner",
       "summary": "An accessible inline loading indicator: `<span role=\"status\">` with a localized default label, reduced-motion fallback, and forced-colours visibility. Usable standalone or inside buttons and fields; no script.",
-      "imports": [
-        "import { Spinner } from \"@lumiose/ui\"; // or \"@lumiose/ui/spinner\"",
-        "import \"@lumiose/ui/spinner.css\"; // inline layout and visually-hidden status label",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Spinner } from \"@lumiose/ui\"; // or \"@lumiose/ui/spinner\""],
       "parts": [
         {
           "name": "Spinner",
@@ -6828,11 +6689,7 @@
       "aliases": ["splitter"],
       "topic": "ui/splitter",
       "summary": "Resizable and collapsible side panels following the WAI-ARIA APG Window Splitter pattern. A script adds pointer and touch dragging, keyboard resizing, RTL axis handling, and collapse/expand toggling via `Splitter.CollapseTrigger`. Panels render at their initial sizes in server HTML without JavaScript.",
-      "imports": [
-        "import { Splitter } from \"@lumiose/ui\"; // or \"@lumiose/ui/splitter\"",
-        "import \"@lumiose/ui/splitter.css\"; // or \"@lumiose/ui/styles.css\" for every component",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Splitter } from \"@lumiose/ui\"; // or \"@lumiose/ui/splitter\""],
       "parts": [
         {
           "name": "Splitter.Root",
@@ -7054,11 +6911,7 @@
       "aliases": ["steps"],
       "topic": "ui/steps",
       "summary": "Horizontal and vertical multi-step progress and wizard primitive. Renders a semantic ordered list (`<ol role=\"list\">`) with `aria-current=\"step\"` on the active step and localized visually-hidden `\"Completed\"` status on finished steps. Supports interactive client wizards, multi-page routed links (`Steps.Link`), progress-only trackers, `linear` enforcement, and both vertical sidebar and nested-item layouts.",
-      "imports": [
-        "import { Steps } from \"@lumiose/ui\"; // or \"@lumiose/ui/steps\"",
-        "import \"@lumiose/ui/steps.css\"; // or \"@lumiose/ui/styles.css\" for every component",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Steps } from \"@lumiose/ui\"; // or \"@lumiose/ui/steps\""],
       "parts": [
         {
           "name": "Steps.Root",
@@ -7265,11 +7118,8 @@
       "name": "Switch",
       "aliases": ["switch"],
       "topic": "ui/switch",
-      "summary": "On or off, for a setting: a native `<input type=\"checkbox\" role=\"switch\">`, after Base UI's Switch. Space and a label click toggle it, the form submits its value when on, `required` and reset work, in server HTML and without JavaScript, and assistive technology announces a switch. `bind:checked` keeps a signal in sync.",
-      "imports": [
-        "import { Switch } from \"@lumiose/ui\"; // or \"@lumiose/ui/switch\"",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "summary": "Switch turns a setting on or off. A screen reader announces a switch, and a form submits its value when on.",
+      "imports": ["import { Switch } from \"@lumiose/ui\"; // or \"@lumiose/ui/switch\""],
       "parts": [
         {
           "name": "Switch.Root",
@@ -7332,12 +7182,13 @@
         }
       ],
       "styling": [
-        "lu-switch",
         ":checked",
         ":disabled",
         ":focus-visible",
         "[aria-readonly=\"true\"]",
-        "[aria-invalid=\"true\"]"
+        "[aria-invalid=\"true\"]",
+        "::before",
+        "lu-switch"
       ],
       "indexSummary": "An on/off control.",
       "capabilities": {
@@ -7351,12 +7202,8 @@
       "name": "Tabs",
       "aliases": ["tabs"],
       "topic": "ui/tabs",
-      "summary": "A tab list and the panel of the selected tab, after the WAI-ARIA tabs pattern: the server HTML holds the whole state (roles, `aria-selected`, the roving tab stop, the hidden panels), and a 1.43 kB script adds the arrow keys and the selection. Manual or automatic activation, horizontal or vertical, right-to-left aware, with an optional indicator that slides to the selected tab; `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.",
-      "imports": [
-        "import { Tabs } from \"@lumiose/ui\"; // or \"@lumiose/ui/tabs\"",
-        "import \"@lumiose/ui/tabs.css\"; // makes <lu-tabs> a block and places the indicator",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "summary": "Use tabs to show one panel at a time. Pair each tab with its panel by giving both the same `value`.",
+      "imports": ["import { Tabs } from \"@lumiose/ui\"; // or \"@lumiose/ui/tabs\""],
       "parts": [
         {
           "name": "Tabs.Root",
@@ -7469,12 +7316,17 @@
         }
       ],
       "styling": [
-        "lu-tabs",
+        "[data-indicator]",
+        "--lu-tabs-anchor",
+        "--lu-tabs-indicator-left",
+        "--lu-tabs-indicator-top",
+        "--lu-tabs-indicator-width",
+        "--lu-tabs-indicator-height",
         "[role=\"tab\"]",
         "[aria-selected=\"true\"]",
         "[aria-disabled=\"true\"]",
         "[role=\"tabpanel\"]",
-        "--lu-tabs-anchor"
+        "lu-tabs"
       ],
       "indexSummary": "A tabbed view.",
       "capabilities": {
@@ -7489,11 +7341,7 @@
       "aliases": ["textarea"],
       "topic": "ui/textarea",
       "summary": "A native `<textarea>` with Field wiring, Form refill, `onValueChange`, `bind:value` and optional `autoResize` using CSS `field-sizing: content` with a minimal progressive-enhancement fallback.",
-      "imports": [
-        "import { Textarea } from \"@lumiose/ui\"; // or \"@lumiose/ui/textarea\"",
-        "import \"@lumiose/ui/styles.css\"; // or \"@lumiose/ui/textarea.css\"",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Textarea } from \"@lumiose/ui\"; // or \"@lumiose/ui/textarea\""],
       "parts": [
         {
           "name": "Textarea",
@@ -7563,12 +7411,8 @@
       "name": "Toast",
       "aliases": ["toast"],
       "topic": "ui/toast",
-      "summary": "Short notices in a region of their own, after Base UI's toast: server HTML renders them (a form action's result), and islands add, update and close them through a toast manager. A 2.79 kB script puts them in the top layer, times them (pausing on hover and focus), limits how many show, closes them on a swipe, Escape or their close button, focuses the region on F6, and makes screen readers announce them.",
-      "imports": [
-        "import { Toast } from \"@lumiose/ui\"; // or \"@lumiose/ui/toast\"",
-        "import \"@lumiose/ui/toast.css\"; // the viewport's box, the limit, swipes on touch screens",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "summary": "Short notices in a region of their own, after Base UI's toast: server HTML renders them (a form action's result), and islands add, update and close them through a toast manager. A script puts them in the top layer, times them (pausing on hover and focus), limits how many show, closes them on a swipe, Escape or their close button, focuses the region on F6, and makes screen readers announce them.",
+      "imports": ["import { Toast } from \"@lumiose/ui\"; // or \"@lumiose/ui/toast\""],
       "parts": [
         {
           "name": "Toast.Provider",
@@ -7689,10 +7533,7 @@
       "aliases": ["toggle"],
       "topic": "ui/toggle",
       "summary": "A two-state button (bold, mute, pin), after Base UI's Toggle: a native `<button type=\"button\" aria-pressed>`. Its label stays the same; `aria-pressed` tells pressed from not. On its own the component presses it, in an island, and `bind:pressed` keeps a signal in sync; inside a Toggle Group the group presses it, on server pages too.",
-      "imports": [
-        "import { Toggle } from \"@lumiose/ui\"; // or \"@lumiose/ui/toggle\"",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Toggle } from \"@lumiose/ui\"; // or \"@lumiose/ui/toggle\""],
       "parts": [
         {
           "name": "Toggle",
@@ -7754,8 +7595,7 @@
       "topic": "ui/toggle-group",
       "summary": "A set of Toggles with one value, after Base UI's ToggleGroup: text alignment (one pressed at a time) or text style (several). `<lu-toggle-group role=\"group\">` presses its toggles and gives the group one tab stop that the arrow keys, Home and End move, following the orientation and the direction, on server pages and in islands. `bind:value` keeps a signal in sync.",
       "imports": [
-        "import { Toggle, ToggleGroup } from \"@lumiose/ui\"; // or \"@lumiose/ui/toggle\" and \"@lumiose/ui/toggle-group\"",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
+        "import { Toggle, ToggleGroup } from \"@lumiose/ui\"; // or \"@lumiose/ui/toggle\" and \"@lumiose/ui/toggle-group\""
       ],
       "parts": [
         {
@@ -7854,11 +7694,7 @@
       "aliases": ["toolbar"],
       "topic": "ui/toolbar",
       "summary": "A toolbar groups native buttons, links, inputs and Toggle Group toggles into one tab stop. Use the arrow keys, Home and End to move between them. The keys follow the toolbar's orientation and text direction, as in Base UI and the APG toolbar pattern.",
-      "imports": [
-        "import { Toolbar } from \"@lumiose/ui\"; // or \"@lumiose/ui/toolbar\"",
-        "import \"@lumiose/ui/toolbar.css\"; // or \"@lumiose/ui/styles.css\" for every component",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "imports": ["import { Toolbar } from \"@lumiose/ui\"; // or \"@lumiose/ui/toolbar\""],
       "parts": [
         {
           "name": "Toolbar.Root",
@@ -7964,12 +7800,8 @@
       "name": "Tooltip",
       "aliases": ["tooltip"],
       "topic": "ui/tooltip",
-      "summary": "A short tip next to its trigger, on hover or keyboard focus: a native `popover=\"hint\"` with `role=\"tooltip\"`, placed with CSS anchor positioning. The trigger is described by the tip in server HTML, so screen readers announce it without hovering; a 2.86 kB script opens and closes it as Base UI's tooltip does. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
-      "imports": [
-        "import { Tooltip } from \"@lumiose/ui\"; // or \"@lumiose/ui/tooltip\"",
-        "import \"@lumiose/ui/tooltip.css\"; // places the tip next to its trigger",
-        "import \"@lumiose/ui/themes/default.css\"; // optional: the default theme"
-      ],
+      "summary": "A short tip next to its trigger, on hover or keyboard focus: a native `popover=\"hint\"` with `role=\"tooltip\"`, placed with CSS anchor positioning. The trigger is described by the tip in server HTML, so screen readers announce it without hovering; a script opens and closes it as Base UI's tooltip does. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
+      "imports": ["import { Tooltip } from \"@lumiose/ui\"; // or \"@lumiose/ui/tooltip\""],
       "parts": [
         { "name": "Tooltip.Root", "renders": "No element. Holds the ids the parts share." },
         {
@@ -8102,7 +7934,7 @@
       "name": "VirtualGrid",
       "aliases": ["Virtual Grid", "virtual-grid"],
       "topic": "ui/virtual-grid",
-      "summary": "A long grid that renders only the rows near the viewport, in islands: a `<ul>` of `<li>` cells placed in rows of as many columns as the width fits (`minItemWidth`, like CSS's `auto-fill`) or of `columns`, by createVirtualizer. Rows have a fixed height, or each is as tall as its tallest measured cell. The server lays out the first cells in a CSS grid and reserves the estimated height of all rows. 3.81 kB brotli with the virtualizer.",
+      "summary": "A long grid that renders only the rows near the viewport, in islands: a `<ul>` of `<li>` cells placed in rows of as many columns as the width fits (`minItemWidth`, like CSS's `auto-fill`) or of `columns`, by createVirtualizer. Rows have a fixed height, or each is as tall as its tallest measured cell. The server lays out the first cells in a CSS grid and reserves the estimated height of all rows.",
       "imports": ["import { VirtualGrid } from \"@lumiose/ui\"; // or \"@lumiose/ui/virtualizer\""],
       "parts": [
         {
@@ -8244,7 +8076,7 @@
       "name": "VirtualList",
       "aliases": ["Virtual List", "virtual-list"],
       "topic": "ui/virtual-list",
-      "summary": "A long list that renders only the rows near the viewport, in islands: a `<ul>` whose rows are `<li>`s placed by createVirtualizer, each keyed by `itemKey` and carrying `aria-posinset` and `aria-setsize`. The children function renders a row's content once; a row kept under its key keeps its DOM and state while its item updates in place. The server renders the first `initial` rows in flow. 2.95 kB brotli with the virtualizer.",
+      "summary": "A long list that renders only the rows near the viewport, in islands: a `<ul>` whose rows are `<li>`s placed by createVirtualizer, each keyed by `itemKey` and carrying `aria-posinset` and `aria-setsize`. The children function renders a row's content once; a row kept under its key keeps its DOM and state while its item updates in place. The server renders the first `initial` rows in flow.",
       "imports": ["import { VirtualList } from \"@lumiose/ui\"; // or \"@lumiose/ui/virtualizer\""],
       "parts": [
         {
@@ -8356,7 +8188,7 @@
       "name": "VirtualTable",
       "aliases": ["Virtual Table", "virtual-table"],
       "topic": "ui/virtual-table",
-      "summary": "A long table that renders only the rows near its scroller's viewport, in islands: a `<table>` with `aria-rowcount`, your head, and a body whose `<tr aria-rowindex>` rows sit between two spacer rows, by createVirtualizer. The children function renders a row's cells once; a row kept under its key updates in place. The server renders the first `initial` rows and a spacer for the rest. 2.66 kB brotli with the virtualizer.",
+      "summary": "A long table that renders only the rows near its scroller's viewport, in islands: a `<table>` with `aria-rowcount`, your head, and a body whose `<tr aria-rowindex>` rows sit between two spacer rows, by createVirtualizer. The children function renders a row's cells once; a row kept under its key updates in place. The server renders the first `initial` rows and a spacer for the rest.",
       "imports": [
         "import { VirtualTable } from \"@lumiose/ui\"; // or \"@lumiose/ui/virtualizer\""
       ],

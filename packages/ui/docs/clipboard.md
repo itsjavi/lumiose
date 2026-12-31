@@ -2,88 +2,7 @@
 
 > Copies a string `value` or a `target` element's text to the clipboard with timed feedback and accessible `role="status"` announcements. Without JavaScript, `Clipboard.Input` remains a selectable readonly text field while `Clipboard.Trigger` stays hidden until its script runs.
 
-```ts
-import { Clipboard } from "@lumiose/ui"; // or "@lumiose/ui/clipboard"
-import "@lumiose/ui/clipboard.css"; // or "@lumiose/ui/styles.css" for every component
-import "@lumiose/ui/themes/default.css"; // optional: the default theme
-```
-
-## Anatomy
-
-```tsx
-<Clipboard.Root defaultValue="npm install lumiose">
-  <Clipboard.Label>Install command</Clipboard.Label>
-  <Clipboard.Control>
-    <Clipboard.Input />
-    <Clipboard.Trigger />
-  </Clipboard.Control>
-</Clipboard.Root>
-```
-
-| Part        | Renders                                                                                              |
-| ----------- | ---------------------------------------------------------------------------------------------------- |
-| `Root`      | `<lu-clipboard>`, carrying `data-copied`, `data-failed`, `value`, `target`, and `timeout`.           |
-| `Label`     | `<label for="…">` wired to `Clipboard.Input` when present.                                           |
-| `Control`   | `<div data-control>` framing `Clipboard.Input` (or `Clipboard.Value`) alongside `Clipboard.Trigger`. |
-| `Input`     | `<input type="text" readonly>` displaying the copyable value (selectable without JavaScript).        |
-| `Value`     | `<span data-value>` displaying the current copyable value (accepts an optional render function).     |
-| `Trigger`   | `<button type="button">` with `command="--copy"` / `commandfor` when `target` is set.                |
-| `Indicator` | `<span data-indicator>` swapping idle, `copied`, and `failed` content in place without an island.    |
-| `Status`    | `<span role="status">` outside the button for visible or custom live status announcements.           |
-
-## API
-
-### Clipboard.Root
-
-| Prop             | Type                                                      | Default |                                                                        |
-| ---------------- | --------------------------------------------------------- | ------- | ---------------------------------------------------------------------- |
-| `value`          | `string`                                                  |         | Sets the copyable text when it changes. Pair with `onValueChange`.     |
-| `defaultValue`   | `string`                                                  | `""`    | Initial copyable text when `value` is left out.                        |
-| `onValueChange`  | `(value: string) => void`                                 |         | Called whenever the copyable value changes.                            |
-| `bind:value`     | `Signal<string>`                                          |         | Stands in for `value` and `onValueChange`.                             |
-| `target`         | `string`                                                  |         | Element `id` to copy from (`input`/`textarea` `.value`, else text).    |
-| `timeout`        | `number`                                                  | `2000`  | Milliseconds that `data-copied` or `data-failed` stays active.         |
-| `onStatusChange` | `(details: { copied: boolean; failed: boolean }) => void` |         | Called when feedback changes (`statuschange` DOM event).               |
-| `lang`           | `string`                                                  | page    | BCP 47 tag. Copy and status labels use the page's language by default. |
-| `id`             | `string`                                                  |         | `id` for `Clipboard.Input` and `Clipboard.Label`'s `for`.              |
-
-### Clipboard.Input
-
-A readonly `<input type="text">` wired to `Clipboard.Label` and `Clipboard.Root`'s value. Every
-native `<input>` prop passes through except `type`, `value`, and `id`; pass `readonly={false}` to
-allow editing.
-
-### Clipboard.Value
-
-| Prop       | Type                                    | Default |                                                             |
-| ---------- | --------------------------------------- | ------- | ----------------------------------------------------------- |
-| `children` | `JSX.Element \| ((value: string) => …)` |         | Custom content or render function receiving the copy value. |
-
-### Clipboard.Trigger
-
-Every native `<button>` prop passes through. Leave children empty to paint the default theme's
-copy, check, and error SVG masks and automatically apply the localized `"Copy"` `aria-label`.
-When `target` is set on `Root`, the trigger renders `command="--copy"` and `commandfor={target}`
-for native Invoker Commands with a click listener fallback. The trigger is never disabled while
-copied or failed feedback is active.
-
-### Clipboard.Indicator
-
-| Prop       | Type          | Default |                                                               |
-| ---------- | ------------- | ------- | ------------------------------------------------------------- |
-| `children` | `JSX.Element` |         | Idle content (omit all three props to render the theme icon). |
-| `copied`   | `JSX.Element` |         | Content shown while `data-copied` is active.                  |
-| `failed`   | `JSX.Element` |         | Optional content shown while `data-failed` is active.         |
-
-### Clipboard.Status
-
-An explicit `<span role="status">` placed outside `Clipboard.Trigger`. Leave children empty so
-`<lu-clipboard>` writes localized `"Copied"` / `"Copy failed"` announcements into it and clears
-them when `timeout` expires. When `Clipboard.Status` is omitted, `<lu-clipboard>` announces
-through the visually hidden `<span role="status" data-live>` that `Clipboard.Root` renders last;
-with a `Clipboard.Status` that span stays empty and loses its `role`.
-
-## Example
+## Examples
 
 ### Copyable command field
 
@@ -148,7 +67,38 @@ export function CodeBlockClipboard() {
 }
 ```
 
-## Styling
+## Anatomy
+
+```tsx
+<Clipboard.Root defaultValue="npm install lumiose">
+  <Clipboard.Label>Install command</Clipboard.Label>
+  <Clipboard.Control>
+    <Clipboard.Input />
+    <Clipboard.Trigger />
+  </Clipboard.Control>
+</Clipboard.Root>
+```
+
+| Part        | Renders                                                                                              |
+| ----------- | ---------------------------------------------------------------------------------------------------- |
+| `Root`      | `<lu-clipboard>`, carrying `data-copied`, `data-failed`, `value`, `target`, and `timeout`.           |
+| `Label`     | `<label for="…">` wired to `Clipboard.Input` when present.                                           |
+| `Control`   | `<div data-control>` framing `Clipboard.Input` (or `Clipboard.Value`) alongside `Clipboard.Trigger`. |
+| `Input`     | `<input type="text" readonly>` displaying the copyable value (selectable without JavaScript).        |
+| `Value`     | `<span data-value>` displaying the current copyable value (accepts an optional render function).     |
+| `Trigger`   | `<button type="button">` with `command="--copy"` / `commandfor` when `target` is set.                |
+| `Indicator` | `<span data-indicator>` swapping idle, `copied`, and `failed` content in place without an island.    |
+| `Status`    | `<span role="status">` outside the button for visible or custom live status announcements.           |
+
+## Headless
+
+```ts
+import { Clipboard } from "@lumiose/ui"; // or "@lumiose/ui/clipboard"
+```
+
+Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
+The optional `@lumiose/ui/clipboard.css` entry loads just this component's structural CSS.
+For the optional default theme, see [Theming](theming.md).
 
 **With the default theme**, put `lu-clipboard` on `Clipboard.Root`:
 
@@ -192,17 +142,69 @@ shown or focusable.
 The element `Root` renders, its properties and its DOM events, for scripts and other
 frameworks: [How it works](how-it-works.md#lu-clipboard).
 
-## Browser support
-
-- **Clipboard API (`navigator.clipboard.writeText`)**: requires a secure context (HTTPS or
-  `localhost`). When unavailable or rejected, `<lu-clipboard>` enters `data-failed` and announces
-  the localized failure label.
-- **Invoker Commands (`command="--copy"`, `commandfor`)**: Chrome and Edge 135, Firefox 144, Safari 26.2;
-  earlier browsers use the built-in click listener fallback automatically.
-- **Custom elements and `:has()`**: every supported browser.
+> **Browser support:**
+>
+> - **Clipboard API (`navigator.clipboard.writeText`)**: requires a secure context (HTTPS or
+>   `localhost`). When unavailable or rejected, `<lu-clipboard>` enters `data-failed` and announces
+>   the localized failure label.
+> - **Invoker Commands (`command="--copy"`, `commandfor`)**: Chrome and Edge 135, Firefox 144, Safari 26.2;
+>   earlier browsers use the built-in click listener fallback automatically.
+> - **Custom elements and `:has()`**: every supported browser.
 
 ## Related
 
 - [Input Group](input-group.md): single-frame composition for inputs and inline actions.
 - [Password Field](password-field.md): matching single-frame input with a progressive toggle button.
 - [Button](button.md): standalone button primitive.
+
+## API
+
+### Clipboard.Root
+
+| Prop             | Type                                                      | Default |                                                                        |
+| ---------------- | --------------------------------------------------------- | ------- | ---------------------------------------------------------------------- |
+| `value`          | `string`                                                  |         | Sets the copyable text when it changes. Pair with `onValueChange`.     |
+| `defaultValue`   | `string`                                                  | `""`    | Initial copyable text when `value` is left out.                        |
+| `onValueChange`  | `(value: string) => void`                                 |         | Called whenever the copyable value changes.                            |
+| `bind:value`     | `Signal<string>`                                          |         | Stands in for `value` and `onValueChange`.                             |
+| `target`         | `string`                                                  |         | Element `id` to copy from (`input`/`textarea` `.value`, else text).    |
+| `timeout`        | `number`                                                  | `2000`  | Milliseconds that `data-copied` or `data-failed` stays active.         |
+| `onStatusChange` | `(details: { copied: boolean; failed: boolean }) => void` |         | Called when feedback changes (`statuschange` DOM event).               |
+| `lang`           | `string`                                                  | page    | BCP 47 tag. Copy and status labels use the page's language by default. |
+| `id`             | `string`                                                  |         | `id` for `Clipboard.Input` and `Clipboard.Label`'s `for`.              |
+
+### Clipboard.Input
+
+A readonly `<input type="text">` wired to `Clipboard.Label` and `Clipboard.Root`'s value. Every
+native `<input>` prop passes through except `type`, `value`, and `id`; pass `readonly={false}` to
+allow editing.
+
+### Clipboard.Value
+
+| Prop       | Type                                    | Default |                                                             |
+| ---------- | --------------------------------------- | ------- | ----------------------------------------------------------- |
+| `children` | `JSX.Element \| ((value: string) => …)` |         | Custom content or render function receiving the copy value. |
+
+### Clipboard.Trigger
+
+Every native `<button>` prop passes through. Leave children empty to paint the default theme's
+copy, check, and error SVG masks and automatically apply the localized `"Copy"` `aria-label`.
+When `target` is set on `Root`, the trigger renders `command="--copy"` and `commandfor={target}`
+for native Invoker Commands with a click listener fallback. The trigger is never disabled while
+copied or failed feedback is active.
+
+### Clipboard.Indicator
+
+| Prop       | Type          | Default |                                                               |
+| ---------- | ------------- | ------- | ------------------------------------------------------------- |
+| `children` | `JSX.Element` |         | Idle content (omit all three props to render the theme icon). |
+| `copied`   | `JSX.Element` |         | Content shown while `data-copied` is active.                  |
+| `failed`   | `JSX.Element` |         | Optional content shown while `data-failed` is active.         |
+
+### Clipboard.Status
+
+An explicit `<span role="status">` placed outside `Clipboard.Trigger`. Leave children empty so
+`<lu-clipboard>` writes localized `"Copied"` / `"Copy failed"` announcements into it and clears
+them when `timeout` expires. When `Clipboard.Status` is omitted, `<lu-clipboard>` announces
+through the visually hidden `<span role="status" data-live>` that `Clipboard.Root` renders last;
+with a `Clipboard.Status` that span stays empty and loses its `role`.

@@ -1,12 +1,15 @@
 ---
 id: TASK-671
 title: 'UI component pages: examples first, API last'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-30T23:36:41Z'
-updated_date: '2026-12-31T13:00:43Z'
+updated_date: '2026-12-31T20:28:27Z'
 field_updated_at:
-  content: '2026-12-31T13:00:43.707Z'
+  status: '2026-12-31T20:11:41.396Z'
+  assignee: '2026-12-31T20:11:41.396Z'
+  content: '2026-12-31T20:28:27.927Z'
 labels:
   - ui
   - docs
@@ -19,12 +22,116 @@ documentation:
 decisions:
   - decision-97
   - decision-64
+modified_files:
+  - apps/web/CONTRIBUTING.md
+  - apps/web/e2e/ui.e2e.ts
+  - apps/web/src/components/UiComponentPage.stsx
+  - apps/web/src/components/UiProse.stsx
+  - apps/web/src/content/content.test.ts
+  - apps/web/src/content/ui-demos.test.ts
+  - apps/web/src/content/ui-gallery.test.ts
+  - apps/web/src/content/ui-gallery.ts
+  - apps/web/src/routes/ui/[[...path]]/page.stsx
+  - apps/web/src/ui-demos/dialog-1.tsx
+  - apps/web/src/ui-demos/dialog-2.tsx
+  - apps/web/src/ui-demos/index.tsx
+  - apps/web/src/ui-demos/switch-1.tsx
+  - apps/web/src/ui-demos/switch-2.tsx
+  - apps/web/src/ui-demos/tabs-1.tsx
+  - apps/web/src/ui-demos/tabs-2.tsx
+  - apps/web/src/ui-demos/tabs-3.tsx
+  - >-
+    backlog/decisions/decision-64 -
+    lumiose-ui-ships-agent-ready-docs-of-its-own.md
+  - packages/cli/src/agents/index.ts
+  - packages/cli/src/docs/examples.test.ts
+  - packages/cli/src/docs/generate.ts
+  - packages/cli/src/docs/ui.test.ts
+  - packages/cli/src/docs/ui.ts
+  - packages/ui/docs/README.md
+  - packages/ui/docs/accordion.md
+  - packages/ui/docs/alert.md
+  - packages/ui/docs/angle-slider.md
+  - packages/ui/docs/autocomplete.md
+  - packages/ui/docs/avatar.md
+  - packages/ui/docs/breadcrumb.md
+  - packages/ui/docs/button.md
+  - packages/ui/docs/catalog.json
+  - packages/ui/docs/checkbox-group.md
+  - packages/ui/docs/checkbox.md
+  - packages/ui/docs/clipboard.md
+  - packages/ui/docs/collapsible.md
+  - packages/ui/docs/color-field.md
+  - packages/ui/docs/combobox.md
+  - packages/ui/docs/command.md
+  - packages/ui/docs/context-menu.md
+  - packages/ui/docs/date-field.md
+  - packages/ui/docs/dialog.md
+  - packages/ui/docs/drawer.md
+  - packages/ui/docs/editable.md
+  - packages/ui/docs/field.md
+  - packages/ui/docs/fieldset.md
+  - packages/ui/docs/file-upload.md
+  - packages/ui/docs/form.md
+  - packages/ui/docs/how-it-works.md
+  - packages/ui/docs/inline-autocomplete.md
+  - packages/ui/docs/input-group.md
+  - packages/ui/docs/input.md
+  - packages/ui/docs/llms-full.txt
+  - packages/ui/docs/llms.txt
+  - packages/ui/docs/marquee.md
+  - packages/ui/docs/menu.md
+  - packages/ui/docs/menubar.md
+  - packages/ui/docs/meter.md
+  - packages/ui/docs/navigation-menu.md
+  - packages/ui/docs/number-field.md
+  - packages/ui/docs/otp-field.md
+  - packages/ui/docs/pagination.md
+  - packages/ui/docs/password-field.md
+  - packages/ui/docs/popover.md
+  - packages/ui/docs/preview-card.md
+  - packages/ui/docs/progress.md
+  - packages/ui/docs/radio-group.md
+  - packages/ui/docs/scroll-area.md
+  - packages/ui/docs/select.md
+  - packages/ui/docs/separator.md
+  - packages/ui/docs/slider.md
+  - packages/ui/docs/spinner.md
+  - packages/ui/docs/splitter.md
+  - packages/ui/docs/steps.md
+  - packages/ui/docs/switch.md
+  - packages/ui/docs/tabs.md
+  - packages/ui/docs/textarea.md
+  - packages/ui/docs/theming.md
+  - packages/ui/docs/toast.md
+  - packages/ui/docs/toggle-group.md
+  - packages/ui/docs/toggle.md
+  - packages/ui/docs/toolbar.md
+  - packages/ui/docs/tooltip.md
+  - packages/ui/docs/virtual-grid.md
+  - packages/ui/docs/virtual-list.md
+  - packages/ui/docs/virtual-table.md
+  - packages/ui/scripts/browsers.ts
+  - packages/ui/scripts/doc-facts.ts
+  - packages/ui/src/doc-facts.test.ts
+  - packages/ui/src/docs-imports.test.ts
+  - backlog/assets/task-671-dialog-dark.png
+  - backlog/assets/task-671-dialog-light.png
+  - backlog/assets/task-671-dialog-mobile.png
+  - backlog/assets/task-671-switch-dark.png
+  - backlog/assets/task-671-switch-light.png
+  - backlog/assets/task-671-switch-mobile.png
 priority: medium
 type: docs
 ordinal: 664000
 workflow_history:
   - at: '2026-12-30T23:36:43Z'
     status: To Do
+  - at: '2026-12-31T20:11:41Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-31T20:26:23Z'
+    checked: {ac: [2, 3, 4, 5]}
 ---
 
 ## Description
@@ -36,14 +143,31 @@ decision-97 amends decision-64's section order. Today the first runnable example
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Every component page has a summary of at most three sentences, then its examples, then Anatomy, the other sections, and the full API and props at the end
-- [ ] #2 Script sizes and browser notes are callouts
-- [ ] #3 Element internals link to the How it works page
-- [ ] #4 The docs test checks the new order, and llms.txt summaries are one sentence
-- [ ] #5 apps/web/CONTRIBUTING.md describes the component-page order
+- [x] #2 Script sizes and browser notes are callouts
+- [x] #3 Element internals link to the How it works page
+- [x] #4 The docs test checks the new order, and llms.txt summaries are one sentence
+- [x] #5 apps/web/CONTRIBUTING.md describes the component-page order
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Phase A follows decisions 97, 96 and 106. Move all component sections and generated callouts together, align the site and catalog readers and docs checks, then convert Dialog, Switch and Tabs and verify the site and package outputs. Phase B handles the remaining summaries and themed examples.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Also finishes TASK-673 AC #1: component pages and examples show the one `@lumiose/ui/styles.css` setup, with per-component CSS entries as a documented option (decision-96).
+
+Phase A (4a84f8ed, 27264add, 790972d1). All 57 pages now use Examples, Anatomy, Headless, Keyboard and focus, Without JavaScript, Related and API. All 57 have browser callouts. The 35 pages quoting script sizes now use Script callouts, including shared costs. Component links cover all 29 element headings in How it works. The site shows the first live demo once at #live, with the usage and props summary in Anatomy. Decision 64's section list, the writing guide, package overview and agent instructions follow decision 97.
+
+Dialog, Switch and Tabs use the copy-in files. Dialog focus and scroll locking and Tabs measurements moved to How it works, with CSS recipes in Theming. The full examples and reference tables keep Dialog and Tabs longer than the writing guide's approximate target. AC 1 stays open. Phase B removes each of the 54 sorted PENDING topics in packages/cli/src/docs/ui.test.ts after shortening its summary, checking every example and giving further examples descriptive headings. Form and the three virtual views have no wrapper. Keep their first examples headless without an add command. TASK-663 AC 5 remains open.
+
+Verified UI and web typechecks, 222 CLI and web tests, all three package docs checks, generated demos and example formatting. The UI suite initially had one failure because its import test counted bare CSS imports. It now checks CSS paths in code and prose against exports. All 229 import tests and the full pnpm check passed (3,882 Vitest cases passed, one expected failure and two skips, 54 script tests passed, size and Rust checks passed). Chromium passed all 17 applicable UI tests, including no JavaScript and all three pilot islands. The redirect case passed separately after mounting the second static build at /lumiose/. The optional TASK-614 screenshot case was skipped. The builds used lumiose build directly because the playground's Wasm target was unavailable. No playground or other browser engine checks. Servers stopped.
+
+Dialog [light](../assets/task-671-dialog-light.png), [dark](../assets/task-671-dialog-dark.png), [390 px](../assets/task-671-dialog-mobile.png).
+Switch [light](../assets/task-671-switch-light.png), [dark](../assets/task-671-switch-dark.png), [390 px](../assets/task-671-switch-mobile.png).
+
+Phase A is on main as one commit: all 57 pages follow Examples, Anatomy, Headless, Keyboard and focus, Without JavaScript, Related, API; browser notes and script sizes are callouts; the site shows the first demo with its Preview/Code toggle and pairs the usage sample with Anatomy; Dialog, Switch and Tabs are fully converted with themed examples. The PENDING set in packages/cli/src/docs/ui.test.ts lists the 54 pages phase B converts. Checked after the rebase: UI and web type checks, 1,418 UI tests, 222 apps/web and CLI tests, docs checks for ui, lumiose and stsx, 118 demos regenerated.
 <!-- SECTION:NOTES:END -->

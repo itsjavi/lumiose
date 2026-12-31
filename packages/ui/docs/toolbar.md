@@ -2,10 +2,31 @@
 
 > A toolbar groups native buttons, links, inputs and [Toggle Group](toggle-group.md) toggles into one tab stop. Use the arrow keys, Home and End to move between them. The keys follow the toolbar's orientation and text direction, as in Base UI and the APG toolbar pattern.
 
-```ts
-import { Toolbar } from "@lumiose/ui"; // or "@lumiose/ui/toolbar"
-import "@lumiose/ui/toolbar.css"; // or "@lumiose/ui/styles.css" for every component
-import "@lumiose/ui/themes/default.css"; // optional: the default theme
+## Examples
+
+```tsx check
+import { Toggle, ToggleGroup, Toolbar } from "@lumiose/ui";
+
+export function FormattingToolbar() {
+  return (
+    <Toolbar.Root aria-label="Formatting" class="lu-toolbar">
+      <ToggleGroup aria-label="Text style" multiple class="lu-toggle-group">
+        <Toggle value="bold" class="lu-toggle">
+          Bold
+        </Toggle>
+        <Toggle value="italic" class="lu-toggle">
+          Italic
+        </Toggle>
+      </ToggleGroup>
+      <Toolbar.Separator />
+      <Toolbar.Button class="lu-button">Undo</Toolbar.Button>
+      <Toolbar.Button class="lu-button" disabled>
+        Redo
+      </Toolbar.Button>
+      <Toolbar.Link href="/help">Help</Toolbar.Link>
+    </Toolbar.Root>
+  );
+}
 ```
 
 ## Anatomy
@@ -34,69 +55,15 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 Every item gets `data-orientation`; the script gives the tab stop `tabindex="0"` and the other
 items `"-1"`. Name the toolbar with `aria-label` or `aria-labelledby`.
 
-## API
+## Headless
 
-### Toolbar.Root
-
-| Prop          | Type                         | Default        |                                                                        |
-| ------------- | ---------------------------- | -------------- | ---------------------------------------------------------------------- |
-| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | A row moved through with Left and Right, or a column with Up and Down. |
-| `loopFocus`   | `boolean`                    | `true`         | The arrow keys go from the last item to the first, and back.           |
-| `disabled`    | `boolean`                    | `false`        | Disables every item but links; they stay focusable.                    |
-
-### Toolbar.Button, Toolbar.Input and Toolbar.Group
-
-| Prop                    | On                | Type      | Default |                                                  |
-| ----------------------- | ----------------- | --------- | ------- | ------------------------------------------------ |
-| `disabled`              | all               | `boolean` | `false` | Disables the item (a Group: its items).          |
-| `focusableWhenDisabled` | `Button`, `Input` | `boolean` | `true`  | Disabled items stay focusable (`aria-disabled`). |
-
-Every other native prop passes through. A `ToggleGroup` inside a toolbar keeps pressing its
-toggles but leaves the arrow keys and the tab stop to the toolbar; a Menu or Popover trigger inside
-it is an item too. A disabled Root or Group reaches them: its toggles and triggers render
-`aria-disabled="true"` and stay focusable, but press and open nothing, without JavaScript too (the
-triggers lose `popovertarget`). A Menu in a vertical toolbar opens beside it, at its inline end, as
-in a vertical [Menubar](menubar.md). What a Menu's or a Popover's popup holds is not the toolbar's:
-its toggles and triggers keep their own tab stops.
-
-`Toolbar.Input` accepts all native input types. Hidden inputs stay out of the focus order.
-For disabled text and number fields, the browser enforces `readonly`. For checkboxes and radios,
-the script keeps the input focusable and cancels activation. A checked input still contributes
-its value to the form. Set `focusableWhenDisabled={false}` to skip the input and omit its value
-from the form. Use this setting for types such as `range`, `file` and `color` that ignore `readonly`.
-
-**Differences from Base UI's Toolbar.** No `render` or `nativeButton`: put other triggers
-(`Menu.Trigger`, `Popover.Trigger`) in the toolbar directly. Disabled items are `aria-disabled`
-rather than `data-disabled` and `data-focusable`.
-
-## Example
-
-```tsx check
-import { Toggle, ToggleGroup, Toolbar } from "@lumiose/ui";
-
-export function FormattingToolbar() {
-  return (
-    <Toolbar.Root aria-label="Formatting" class="lu-toolbar">
-      <ToggleGroup aria-label="Text style" multiple class="lu-toggle-group">
-        <Toggle value="bold" class="lu-toggle">
-          Bold
-        </Toggle>
-        <Toggle value="italic" class="lu-toggle">
-          Italic
-        </Toggle>
-      </ToggleGroup>
-      <Toolbar.Separator />
-      <Toolbar.Button class="lu-button">Undo</Toolbar.Button>
-      <Toolbar.Button class="lu-button" disabled>
-        Redo
-      </Toolbar.Button>
-      <Toolbar.Link href="/help">Help</Toolbar.Link>
-    </Toolbar.Root>
-  );
-}
+```ts
+import { Toolbar } from "@lumiose/ui"; // or "@lumiose/ui/toolbar"
 ```
 
-## Styling
+Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
+The optional `@lumiose/ui/toolbar.css` entry loads just this component's structural CSS.
+For the optional default theme, see [Theming](theming.md).
 
 **With the default theme**, put `lu-toolbar` on `Root`: a bordered row (a column when vertical)
 that wraps on narrow screens, groups in rows, separators as 1px lines across it, links as tall as
@@ -138,15 +105,15 @@ Before JavaScript runs, Tab reaches each focusable item individually. Disabled c
 radios start natively disabled, so they cannot toggle and the form omits them. The default theme
 dims them the same way before and after the script (`:disabled`, then `aria-disabled="true"`), so
 the upgrade changes nothing you see. The toolbar
-script (1.50 kB Brotli with Button's script) enables arrow navigation, sets one tab stop and
+script (with Button's script) enables arrow navigation, sets one tab stop and
 restores focusability to those inputs when `focusableWhenDisabled` is true.
 
 The element `Root` renders, its properties and its DOM events, for scripts and other
 frameworks: [How it works](how-it-works.md#lu-toolbar).
 
-## Browser support
+> **Script:** 1.50 kB Brotli.
 
-Custom elements and `role="toolbar"`: every supported browser and screen reader.
+> **Browser support:** Custom elements and `role="toolbar"`: every supported browser and screen reader.
 
 ## Related
 
@@ -154,3 +121,38 @@ Custom elements and `role="toolbar"`: every supported browser and screen reader.
 - [Button](button.md): the items' button, focusable when disabled.
 - [Separator](separator.md): the line between groups.
 - [Menu](menu.md): a menu opened from a toolbar button.
+
+## API
+
+### Toolbar.Root
+
+| Prop          | Type                         | Default        |                                                                        |
+| ------------- | ---------------------------- | -------------- | ---------------------------------------------------------------------- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | A row moved through with Left and Right, or a column with Up and Down. |
+| `loopFocus`   | `boolean`                    | `true`         | The arrow keys go from the last item to the first, and back.           |
+| `disabled`    | `boolean`                    | `false`        | Disables every item but links; they stay focusable.                    |
+
+### Toolbar.Button, Toolbar.Input and Toolbar.Group
+
+| Prop                    | On                | Type      | Default |                                                  |
+| ----------------------- | ----------------- | --------- | ------- | ------------------------------------------------ |
+| `disabled`              | all               | `boolean` | `false` | Disables the item (a Group: its items).          |
+| `focusableWhenDisabled` | `Button`, `Input` | `boolean` | `true`  | Disabled items stay focusable (`aria-disabled`). |
+
+Every other native prop passes through. A `ToggleGroup` inside a toolbar keeps pressing its
+toggles but leaves the arrow keys and the tab stop to the toolbar; a Menu or Popover trigger inside
+it is an item too. A disabled Root or Group reaches them: its toggles and triggers render
+`aria-disabled="true"` and stay focusable, but press and open nothing, without JavaScript too (the
+triggers lose `popovertarget`). A Menu in a vertical toolbar opens beside it, at its inline end, as
+in a vertical [Menubar](menubar.md). What a Menu's or a Popover's popup holds is not the toolbar's:
+its toggles and triggers keep their own tab stops.
+
+`Toolbar.Input` accepts all native input types. Hidden inputs stay out of the focus order.
+For disabled text and number fields, the browser enforces `readonly`. For checkboxes and radios,
+the script keeps the input focusable and cancels activation. A checked input still contributes
+its value to the form. Set `focusableWhenDisabled={false}` to skip the input and omit its value
+from the form. Use this setting for types such as `range`, `file` and `color` that ignore `readonly`.
+
+**Differences from Base UI's Toolbar.** No `render` or `nativeButton`: put other triggers
+(`Menu.Trigger`, `Popover.Trigger`) in the toolbar directly. Disabled items are `aria-disabled`
+rather than `data-disabled` and `data-focusable`.

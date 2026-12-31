@@ -1,8 +1,5 @@
-// A component page of the /ui section (TASK-614, decision-90): a large live example first, then
-// the component's usage beside the props of its first part, then the page as packages/ui/docs
-// writes it (content/ui-gallery.ts reads the three from the page's sections). It renders inside the
-// docs shell of the section's layout.
-//
+// Component pages follow the package Markdown in order. The first example gets a larger
+// preview. Anatomy pairs the parts snippet with a summary of the first API table.
 // Every live example has a Preview/Code switch (UiExample), and the "On this page" navigation
 // (OnThisPage) lists the examples first, then the sections, as decision-97 asks (TASK-672): from
 // $bp.xl a rail beside the article that stays in view, below it a disclosure after the head. Both
@@ -16,7 +13,6 @@ import { componentLayout, pageExamples } from "../content/ui-gallery.ts";
 import { OnThisPage } from "../islands/OnThisPage.stsx";
 import { site } from "../lib/site.ts";
 import { PageMeta } from "./PageMeta.tsx";
-import { UiExample } from "./UiExample.stsx";
 import { UiProse } from "./UiProse.stsx";
 
 export interface UiComponentPageProps {
@@ -41,7 +37,6 @@ export function UiComponentPage(props: UiComponentPageProps) {
     props.page.headings
       .filter((heading) => heading.depth === 2)
       .map((heading) => ({ id: heading.id, label: heading.text }));
-  const top = () => examples().find((example) => example.id === parts().demo?.id);
 
   return (
     <article class="component">
@@ -60,55 +55,36 @@ export function UiComponentPage(props: UiComponentPageProps) {
       )}
 
       <div class="body">
-        {parts().demo !== undefined && parts().demoCode !== undefined && (
-          <UiExample
-            hero
-            id="live"
-            demo={parts().demo!.id}
-            name={top()?.label ?? props.page.title}
-            code={parts().demoCode!.code}
-            lang={parts().demoCode!.lang}
-            title={parts().demoCode!.title}
-            caption={
-              <>
-                Live, with the default theme.{" "}
-                <a href={`#demo-${parts().demo!.id}`}>The example in context</a>
-              </>
-            }
-          >
-            {props.demo(parts().demo!.id)}
-          </UiExample>
-        )}
+        <UiProse
+          blocks={parts().beforeUsage}
+          demo={props.demo}
+          top={parts().demo?.id}
+          examples={examples()}
+        />
 
-        {(parts().usage !== undefined || parts().props !== undefined) && (
-          <div
-            class={{ two: true, single: parts().usage === undefined || parts().props === undefined }}
-          >
-            {parts().usage !== undefined && (
-              <CodeBlock
-                class="usage"
-                code={parts().usage!}
-                lang="tsx"
-                title="Usage"
-                highlight={highlight}
-              />
-            )}
-            {parts().props !== undefined && (
-              <section class="props" aria-labelledby="props-summary">
-                <h2 class="label" id="props-summary">
-                  Props{parts().props!.part === "" ? "" : ` · ${parts().props!.part}`}
-                </h2>
-                <div class="rows" innerHTML={parts().props!.html} />
-                <p class="more">
-                  <a href="#api">Every part and prop</a>
-                </p>
-              </section>
-            )}
-          </div>
-        )}
+        <div class={{ two: true, single: parts().props === undefined }}>
+          <CodeBlock
+            class="usage"
+            code={parts().usage}
+            lang="tsx"
+            title="Usage"
+            highlight={highlight}
+          />
+          {parts().props !== undefined && (
+            <section class="props" aria-labelledby="props-summary">
+              <h2 class="label" id="props-summary">
+                Props{parts().props!.part === "" ? "" : ` · ${parts().props!.part}`}
+              </h2>
+              <div class="rows" innerHTML={parts().props!.html} />
+              <p class="more">
+                <a href="#api">Every part and prop</a>
+              </p>
+            </section>
+          )}
+        </div>
 
         <UiProse
-          blocks={parts().blocks}
+          blocks={parts().afterUsage}
           demo={props.demo}
           top={parts().demo?.id}
           examples={examples()}
@@ -204,11 +180,17 @@ export function UiComponentPage(props: UiComponentPageProps) {
     container-type: inline-size;
   }
 
+  .body :deep(#examples) {
+    margin-block-start: $space.lg;
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
   /* Usage beside the props; one column in a narrow body. */
   .two {
     display: grid;
     gap: $space.xl;
-    margin-block-start: $space.xl;
+    margin-block: $space.lg;
   }
   @container (width >= 46rem) {
     .two:not(.single) {

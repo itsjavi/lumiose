@@ -2,80 +2,7 @@
 
 > Contextual popup suggestions while typing inline triggers such as `@mentions`, `/commands`, and `$variables` inside a native `<input>` or `<textarea>`. Works in server HTML with zero hydration and in async islands.
 
-```ts
-import { InlineAutocomplete } from "@lumiose/ui"; // or "@lumiose/ui/inline-autocomplete"
-import "@lumiose/ui/styles.css"; // or "@lumiose/ui/inline-autocomplete.css"
-import "@lumiose/ui/themes/default.css"; // optional: the default theme
-```
-
-## Anatomy
-
-```tsx
-<InlineAutocomplete.Root triggers={["@", "/"]}>
-  <InlineAutocomplete.Textarea />
-  <InlineAutocomplete.Popup>
-    <InlineAutocomplete.List>
-      <InlineAutocomplete.Group trigger="@">
-        <InlineAutocomplete.GroupLabel>People</InlineAutocomplete.GroupLabel>
-        <InlineAutocomplete.Item value="@ada">Ada Lovelace</InlineAutocomplete.Item>
-      </InlineAutocomplete.Group>
-    </InlineAutocomplete.List>
-    <InlineAutocomplete.Empty>No matches.</InlineAutocomplete.Empty>
-    <InlineAutocomplete.Status />
-  </InlineAutocomplete.Popup>
-</InlineAutocomplete.Root>
-```
-
-| Part                            | Renders                                                                          |
-| ------------------------------- | -------------------------------------------------------------------------------- |
-| `InlineAutocomplete.Root`       | `<lu-inline-autocomplete>`, holding triggers, filtering and caret placement      |
-| `InlineAutocomplete.Input`      | Native `<input>` wired as `role="combobox"` with `Field` and `bind:value`        |
-| `InlineAutocomplete.Textarea`   | Native multiline `<textarea aria-autocomplete="list">` with `autoResize` support |
-| `InlineAutocomplete.Popup`      | `<div popover="manual">` placed near the active trigger/caret                    |
-| `InlineAutocomplete.List`       | `<div role="listbox">`, optionally scoped with `trigger`                         |
-| `InlineAutocomplete.Group`      | `<div role="group">`, optionally scoped with `trigger`                           |
-| `InlineAutocomplete.GroupLabel` | `<div role="presentation">` naming its group                                     |
-| `InlineAutocomplete.Item`       | `<div role="option">` with `data-value`, `data-label` and `data-keywords`        |
-| `InlineAutocomplete.Empty`      | `<div role="status" hidden>` shown when zero items match                         |
-| `InlineAutocomplete.Status`     | `<div role="status">` for loading or result-count messages                       |
-
-## API
-
-### InlineAutocomplete.Root
-
-| Prop              | Type                                                       | Default      |                                                                                       |
-| ----------------- | ---------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------- |
-| `triggers`        | `readonly string[]`                                        | `["@"]`      | Trigger strings that open the popup before the caret (e.g. `["@", "/", "$"]`)         |
-| `filter`          | `"contains" \| "startsWith" \| "none"`                     | `"contains"` | Static client filtering mode, or `"none"` when an island filters asynchronously       |
-| `insertSpace`     | `boolean`                                                  | `true`       | Appends a trailing space after `item.value` unless whitespace already follows         |
-| `autoHighlight`   | `boolean`                                                  | `true`       | Highlights the first matching item automatically while open                           |
-| `keepHighlight`   | `boolean`                                                  | `false`      | Keeps pointer highlight after the pointer leaves the list                             |
-| `limit`           | `number`                                                   |              | Maximum number of visible matching items                                              |
-| `disabled`        | `boolean`                                                  | `false`      | Disables popup opening and selection                                                  |
-| `open`            | `boolean`                                                  |              | Opens or closes the popup in the browser. Pair with `onOpenChange`.                   |
-| `onOpenChange`    | `(open: boolean) => void`                                  |              | Called when the popup opens or closes (`openchange` event)                            |
-| `onTriggerChange` | `(trigger: string \| null) => void`                        |              | Called when the active trigger changes (`triggerchange` event)                        |
-| `onQueryChange`   | `(query: string, trigger: string \| null) => void`         |              | Called when the query after the active trigger changes (`querychange` event)          |
-| `onItemSelect`    | `(event: CustomEvent<InlineAutocompleteItemSelectDetail>)` |              | Fired before insertion; call `event.preventDefault()` to handle action items yourself |
-| `bind:open`       | `Signal<boolean>`                                          |              | Stands in for `open` and `onOpenChange`                                               |
-
-### InlineAutocomplete.Input and Textarea
-
-Accept every prop of [Input](input.md) or [Textarea](textarea.md) (`value`, `defaultValue`,
-`onValueChange`, `bind:value`, `autoResize`, `rows`, `placeholder`, `name`, `required`, etc.).
-Inside a [Field](field.md), they inherit `id`, `name`, `disabled`, `aria-describedby` and
-`aria-invalid`.
-
-### InlineAutocomplete.Popup, List, Group, Item
-
-- `Popup` and standalone `List` take placement props (`side`, `align`, `sideOffset`, `alignOffset`).
-  Default placement is `side="bottom"` and `align="start"`, anchored near the active trigger caret.
-- `List` and `Group` accept `trigger?: string` so one server-rendered popup can serve multiple
-  triggers (`@`, `/`, `$`) with zero hydration.
-- `Item` accepts `value: string` (replaces `<trigger><query>`), `label?: string`,
-  `keywords?: string` and `disabled?: boolean`.
-
-## Example
+## Examples
 
 A server-rendered composer with `@`, `/`, and `$` triggers and zero hydration:
 
@@ -189,7 +116,46 @@ export function AsyncInlineComposer() {
 }
 ```
 
-## Styling
+## Anatomy
+
+```tsx
+<InlineAutocomplete.Root triggers={["@", "/"]}>
+  <InlineAutocomplete.Textarea />
+  <InlineAutocomplete.Popup>
+    <InlineAutocomplete.List>
+      <InlineAutocomplete.Group trigger="@">
+        <InlineAutocomplete.GroupLabel>People</InlineAutocomplete.GroupLabel>
+        <InlineAutocomplete.Item value="@ada">Ada Lovelace</InlineAutocomplete.Item>
+      </InlineAutocomplete.Group>
+    </InlineAutocomplete.List>
+    <InlineAutocomplete.Empty>No matches.</InlineAutocomplete.Empty>
+    <InlineAutocomplete.Status />
+  </InlineAutocomplete.Popup>
+</InlineAutocomplete.Root>
+```
+
+| Part                            | Renders                                                                          |
+| ------------------------------- | -------------------------------------------------------------------------------- |
+| `InlineAutocomplete.Root`       | `<lu-inline-autocomplete>`, holding triggers, filtering and caret placement      |
+| `InlineAutocomplete.Input`      | Native `<input>` wired as `role="combobox"` with `Field` and `bind:value`        |
+| `InlineAutocomplete.Textarea`   | Native multiline `<textarea aria-autocomplete="list">` with `autoResize` support |
+| `InlineAutocomplete.Popup`      | `<div popover="manual">` placed near the active trigger/caret                    |
+| `InlineAutocomplete.List`       | `<div role="listbox">`, optionally scoped with `trigger`                         |
+| `InlineAutocomplete.Group`      | `<div role="group">`, optionally scoped with `trigger`                           |
+| `InlineAutocomplete.GroupLabel` | `<div role="presentation">` naming its group                                     |
+| `InlineAutocomplete.Item`       | `<div role="option">` with `data-value`, `data-label` and `data-keywords`        |
+| `InlineAutocomplete.Empty`      | `<div role="status" hidden>` shown when zero items match                         |
+| `InlineAutocomplete.Status`     | `<div role="status">` for loading or result-count messages                       |
+
+## Headless
+
+```ts
+import { InlineAutocomplete } from "@lumiose/ui"; // or "@lumiose/ui/inline-autocomplete"
+```
+
+Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
+The optional `@lumiose/ui/inline-autocomplete.css` entry loads just this component's structural CSS.
+For the optional default theme, see [Theming](theming.md).
 
 **With the default theme**, put `lu-inline-autocomplete` on `InlineAutocomplete.Root` and
 `lu-input` or `lu-textarea` on the control. The popup, items, group labels, separators, disabled
@@ -230,12 +196,10 @@ require the client script.
 The element `Root` renders, its properties and its DOM events, for scripts and other
 frameworks: [How it works](how-it-works.md#lu-inline-autocomplete).
 
-## Browser support
-
-Every browser with `<dialog>`/`popover` support (Chrome and Edge 114, Firefox 125, Safari 17)
-for the top-layer popup. Caret anchoring uses an off-screen mirror element with `place()` in every
-browser. Text insertion uses `document.execCommand("insertText")` to preserve native undo history
-and falls back to `setRangeText()` plus an `input` event.
+> **Browser support:** Every browser with `<dialog>`/`popover` support (Chrome and Edge 114, Firefox 125, Safari 17)
+> for the top-layer popup. Caret anchoring uses an off-screen mirror element with `place()` in every
+> browser. Text insertion uses `document.execCommand("insertText")` to preserve native undo history
+> and falls back to `setRangeText()` plus an `input` event.
 
 ## Related
 
@@ -243,3 +207,39 @@ and falls back to `setRangeText()` plus an `input` event.
 - [Input](input.md): single-line control used by `InlineAutocomplete.Input`.
 - [Autocomplete](autocomplete.md): whole-input suggestions for a single field.
 - [Combobox](combobox.md): searchable single- or multi-select picker.
+
+## API
+
+### InlineAutocomplete.Root
+
+| Prop              | Type                                                       | Default      |                                                                                       |
+| ----------------- | ---------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------- |
+| `triggers`        | `readonly string[]`                                        | `["@"]`      | Trigger strings that open the popup before the caret (e.g. `["@", "/", "$"]`)         |
+| `filter`          | `"contains" \| "startsWith" \| "none"`                     | `"contains"` | Static client filtering mode, or `"none"` when an island filters asynchronously       |
+| `insertSpace`     | `boolean`                                                  | `true`       | Appends a trailing space after `item.value` unless whitespace already follows         |
+| `autoHighlight`   | `boolean`                                                  | `true`       | Highlights the first matching item automatically while open                           |
+| `keepHighlight`   | `boolean`                                                  | `false`      | Keeps pointer highlight after the pointer leaves the list                             |
+| `limit`           | `number`                                                   |              | Maximum number of visible matching items                                              |
+| `disabled`        | `boolean`                                                  | `false`      | Disables popup opening and selection                                                  |
+| `open`            | `boolean`                                                  |              | Opens or closes the popup in the browser. Pair with `onOpenChange`.                   |
+| `onOpenChange`    | `(open: boolean) => void`                                  |              | Called when the popup opens or closes (`openchange` event)                            |
+| `onTriggerChange` | `(trigger: string \| null) => void`                        |              | Called when the active trigger changes (`triggerchange` event)                        |
+| `onQueryChange`   | `(query: string, trigger: string \| null) => void`         |              | Called when the query after the active trigger changes (`querychange` event)          |
+| `onItemSelect`    | `(event: CustomEvent<InlineAutocompleteItemSelectDetail>)` |              | Fired before insertion; call `event.preventDefault()` to handle action items yourself |
+| `bind:open`       | `Signal<boolean>`                                          |              | Stands in for `open` and `onOpenChange`                                               |
+
+### InlineAutocomplete.Input and Textarea
+
+Accept every prop of [Input](input.md) or [Textarea](textarea.md) (`value`, `defaultValue`,
+`onValueChange`, `bind:value`, `autoResize`, `rows`, `placeholder`, `name`, `required`, etc.).
+Inside a [Field](field.md), they inherit `id`, `name`, `disabled`, `aria-describedby` and
+`aria-invalid`.
+
+### InlineAutocomplete.Popup, List, Group, Item
+
+- `Popup` and standalone `List` take placement props (`side`, `align`, `sideOffset`, `alignOffset`).
+  Default placement is `side="bottom"` and `align="start"`, anchored near the active trigger caret.
+- `List` and `Group` accept `trigger?: string` so one server-rendered popup can serve multiple
+  triggers (`@`, `/`, `$`) with zero hydration.
+- `Item` accepts `value: string` (replaces `<trigger><query>`), `label?: string`,
+  `keywords?: string` and `disabled?: boolean`.
