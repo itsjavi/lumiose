@@ -1,6 +1,6 @@
 # Field
 
-> A form field: a label, a description, a native control and its errors, wired with `for`, `aria-describedby` and `aria-invalid`, after Base UI's Field. Validation is the browser's constraint validation (`required`, `type`, `pattern`, `minlength`…); a 2.05 kB script shows it in the field's Error parts at the right time, instead of the browser's bubble, and focuses the first invalid field on submit. A Form's server errors render in the HTML, so they work without JavaScript. In an island, `validate` adds checks of your own, async ones included, and `Field.Validity` renders from the field's validity.
+> A form field: a label, a description, a native control and its errors, wired with `for`, `aria-describedby` and `aria-invalid`, after Base UI's Field. Validation is the browser's constraint validation (`required`, `type`, `pattern`, `minlength`…); a 2.19 kB script shows it in the field's Error parts at the right time, instead of the browser's bubble, and focuses the first invalid field on submit. A Form's server errors render in the HTML, so they work without JavaScript. In an island, `validate` adds checks of your own, async ones included, and `Field.Validity` renders from the field's validity.
 
 ```ts
 import { Field } from "@lumiose/ui"; // or "@lumiose/ui/field"
@@ -105,9 +105,10 @@ the unchecked state (or the server's error) once.
 and pass them through. Field generates their ids. `Field.Label` and a `Field.Error` without
 children point at the control's `id`, whether you set it or let Field generate it.
 
-> **Without JavaScript** keep `Field.Label` and `Field.Error` directly inside `Field.Root` or
-> put them after the control. If a wrapper renders them before a control with a custom `id`,
-> the label still names the control, but clicking it moves focus only after the script runs.
+> **Without JavaScript** use synchronous parts directly inside `Field.Root` for a custom
+> control `id`. An earlier label or error inside a wrapper or conditional, a label with async
+> children, or a control that loads asynchronously can leave `for` pointing at the generated
+> id until the script runs. The control still takes its accessible name from an earlier label.
 
 **Differences from Base UI's Field.** The control is native and so is validation: `validate`
 returns one message (not a list) and gets no other form values, and there is no `dirty`, `touched`,
@@ -117,24 +118,20 @@ and `:user-invalid`, `:invalid`, `:focus-within` in CSS, rather than Base UI's `
 
 ## Example
 
-An email field in a server-rendered page, with no island:
+This email field works on a server-rendered page without an island.
 
 ```tsx check
 import { Field } from "@lumiose/ui";
+import { useId } from "lumiose";
 
 export function EmailField() {
+  const emailId = useId();
   return (
     <form method="post">
       <Field.Root name="email" validationMode="onBlur" class="lu-field">
         <Field.Label>Email</Field.Label>
         <Field.Description>We never share it.</Field.Description>
-        <Field.Control
-          id="invite-email"
-          type="email"
-          required
-          autocomplete="email"
-          class="lu-input"
-        />
+        <Field.Control id={emailId} type="email" required autocomplete="email" class="lu-input" />
         <Field.Error match="valueMissing">Enter your email.</Field.Error>
         <Field.Error match="typeMismatch">Enter an email like ada@example.com.</Field.Error>
       </Field.Root>
@@ -268,7 +265,7 @@ For server errors, include a `Field.Error` without children or `match`. An inval
 `aria-describedby` points at that message in the server HTML, even if the field only has
 errors with children or a `match`. The script updates the references to the errors it shows.
 
-A page that renders a `Field` loads a 2.05 kB (brotli) script once, without the Lumiose runtime; an
+A page that renders a `Field` loads a 2.19 kB (brotli) script once, without the Lumiose runtime; an
 island loads the same module. On a submit attempt (a submit button, Enter in a field, `requestSubmit()` or
 the form's `reportValidity()`; a silent `checkValidity()` changes nothing) it cancels the browser's
 `invalid` bubble for fields that have an Error part for the problem and shows it there instead (the

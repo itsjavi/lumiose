@@ -141,9 +141,11 @@ The parts connect themselves by id (`for`, `aria-labelledby`, `aria-controls`, `
 an earlier part already points at it when the server renders the page.
 
 In a [Field](field.md), `Field.Label` and the message `Field.Error` point at the control's
-`id`. Set it on `Field.Control`, `Input` or `Select.Root`, or leave it out for a generated id.
-Date Field, Color Field, Number Field, Password Field and OTP Field take the input's `id` on
-their `Root`.
+`id`. Set it on `Field.Control`, `Input`, `Textarea`, `Select.Root`, `Switch.Root` or
+`Checkbox.Root`, or leave it out for a generated id. Angle Slider, Color Field, Date Field,
+Editable, File Upload, Number Field, OTP Field and Password Field take the input's `id` on
+their `Root`. Inside a Field, Slider's first thumb and the inputs of Combobox and Autocomplete
+keep the id Field generates.
 
 - **Your `id` names it**: the triggers of Accordion, Collapsible, Menu (and submenus) and Navigation
   Menu; Tabs' tabs; Combobox's `Label` and `Item`s; the `Title` and `Description` of a Dialog,

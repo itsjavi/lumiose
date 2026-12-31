@@ -6,10 +6,10 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-30T23:35:50Z'
-updated_date: '2026-12-31T00:27:36Z'
+updated_date: '2026-12-31T00:49:14Z'
 field_updated_at:
   status: '2026-12-31T00:17:28.849Z'
-  content: '2026-12-31T00:27:36.198Z'
+  content: '2026-12-31T00:49:14.757Z'
 labels:
   - ui
   - a11y
@@ -60,4 +60,6 @@ Trace control ids and server rendering order. Share one effective target across 
 Controls register a live id getter during SSR and on browser mount, with cleanup on replacement. The label, message output and initial/reset validation use it. A group registers no single id. Combobox and Autocomplete keep their generated input ids. Direct label and output siblings are refreshed by rendered node identity before Field joins the child array. This keeps Suspense synchronous, preserves escaped attributes and runs child components once. A thenable would stream a fallback, so none is used. If a wrapper already serialized an earlier label, aria-labelledby preserves the name unless the caller gave an ARIA name, and the page script fixes for on load. Native focus in that wrapped case needs the script. ColorField uses a localized title as a low-priority fallback for a possible later label on the server.
 
 Verified both part orders, generated and supplied ids, live id changes, control replacement, server HTML and synchronous streaming. UI suite passed 1140 tests. Twelve Chromium specs in dev and production passed 259 tests with 5 expected skips. The invite dialog passed axe, label focus and invalid input, and the island had no hydration warnings. The no-JavaScript case passed. Type checks, lint (existing warnings), docs generation and docs check passed.
+
+Review follow-up for TASK-651 and TASK-679: an empty target marker lets the Field script discover async and Suspense controls, including late arrivals. Native labels take over from the server naming fallback after linking. Documented no-script limits for conditional, wrapped and async parts, clarified adapter ids, and switched the reusable example to useId. Restored plain radio mount/reset validation and preserved AngleSlider labels. Chromium Field/Form/Input/Select checks passed in dev and production (133 passed, one skipped).
 <!-- SECTION:NOTES:END -->

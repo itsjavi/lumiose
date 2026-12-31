@@ -183,18 +183,43 @@ function render(field: HTMLElement): void {
   }
 }
 
-/** Takes a field over the first time the script meets it: its server errors and descriptions. */
-function meet(field: HTMLElement): void {
-  if (server.has(field)) return;
-  // A wrapper may have serialized a label or message before the field knew its control id.
-  const target = field.getAttribute("data-field-target");
-  if (target !== null) {
-    const label = document.getElementById(`${field.id}-label`);
+/** An earlier wrapper or a pending control can leave the server's for unresolved. */
+function linkControl(field: HTMLElement): boolean {
+  const hint = field.getAttribute("data-field-target");
+  const label = document.getElementById(`${field.id}-label`) as HTMLLabelElement | null;
+  let target = hint ?? label?.htmlFor;
+  if (hint === "") {
+    // An async control can arrive after this script. A group has no single target.
+    const first = controls(field)[0];
+    if (!first) return false;
+    const group = first.closest("fieldset[role=group], fieldset[role=radiogroup]");
+    target = group && fieldOf(group) === field ? "" : focusTarget(first).id;
+  }
+  if (hint !== null) {
     if (target) label?.setAttribute("for", target);
     else label?.removeAttribute("for");
     for (const error of errors(field)) {
-      if (error.hasAttribute("for")) error.setAttribute("for", target);
+      if (error.hasAttribute("for")) error.setAttribute("for", target ?? "");
     }
+  }
+  // With native labelling restored, let other <label for> elements contribute too.
+  const input = target && label ? document.getElementById(target) : null;
+  if (input && fieldOf(input) === field && input.getAttribute("aria-labelledby") === label?.id) {
+    input.removeAttribute("aria-labelledby");
+  }
+  return true;
+}
+
+/** Takes a field over the first time the script meets it: its server errors and descriptions. */
+function meet(field: HTMLElement): void {
+  if (server.has(field)) return;
+  if (!linkControl(field)) {
+    const pending = new MutationObserver(() => {
+      if (!linkControl(field)) return;
+      pending.disconnect();
+      render(field);
+    });
+    pending.observe(field, { childList: true, subtree: true });
   }
   server.set(
     field,

@@ -133,3 +133,34 @@ it("names an input through a wrapped earlier label without replacing an explicit
     expect(attrs(html, "input")["aria-label"]).toBe(name);
   }
 });
+
+async function Country() {
+  await Promise.resolve();
+  return <Select.Root id="country" />;
+}
+
+it("marks links for an async control, including a streamed Suspense panel", async () => {
+  const html = await renderToString(() => (
+    <Field.Root>
+      <Field.Label>Country</Field.Label>
+      <Country />
+      <Field.Error />
+    </Field.Root>
+  ));
+  expect(attrs(html, "lu-field")["data-field-target"]).toBe("");
+  expect(attrs(html, "select")["aria-labelledby"]).toBe(attrs(html, "label").id);
+  const { body, stream } = await renderToStream(() => (
+    <Field.Root>
+      <Field.Label>Country</Field.Label>
+      <Suspense fallback="Loading">
+        <Country />
+      </Suspense>
+      <Field.Error />
+    </Field.Root>
+  ));
+  expect(attrs(body, "lu-field")["data-field-target"]).toBe("");
+  expect(body).toContain("Loading");
+  let chunks = "";
+  for await (const chunk of stream!) chunks += chunk;
+  expect(attrs(chunks, "select").id).toBe("country");
+});

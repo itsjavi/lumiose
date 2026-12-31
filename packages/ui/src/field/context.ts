@@ -223,6 +223,8 @@ export function controlLabel(
 ) {
   return (
     own["aria-labelledby"] ??
-    (field && !own["aria-label"] && id !== controlId(field) ? labelledBy(field) : undefined)
+    (isServer && field && !own["aria-label"] && id !== controlId(field)
+      ? labelledBy(field)
+      : undefined)
   );
 }

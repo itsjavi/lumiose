@@ -201,6 +201,20 @@ describe("AngleSlider on the server", () => {
     expect(html).toContain("Angle 315° (315)");
   });
 
+  it("keeps its own native label alongside a Field label with a custom id", async () => {
+    const html = await renderToString(() => (
+      <Field.Root>
+        <Field.Label>Heading</Field.Label>
+        <AngleSlider.Root id="bearing">
+          <AngleSlider.Label>Degrees</AngleSlider.Label>
+          <AngleSlider.Input />
+        </AngleSlider.Root>
+      </Field.Root>
+    ));
+    expect(html.match(/for="bearing"/g)).toHaveLength(2);
+    expect(attrs(html, "input")).not.toHaveProperty("aria-labelledby");
+  });
+
   it("integrates with Field and refills from Form.values", async () => {
     const html = await renderToString(() => (
       <Form values={{ heading: "270" }} errors={{ heading: "Pick a smaller angle." }}>

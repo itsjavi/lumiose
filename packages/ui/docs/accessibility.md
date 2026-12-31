@@ -45,9 +45,9 @@ Open on 2026-12-31, found by reviews that the automated checks missed:
   with the arrow keys; a tap only collapses or restores it. WCAG 2.5.7 asks for a single-pointer
   alternative to dragging. The app provides it, for example buttons or a size menu that set
   `sizes`.
-- [Field](field.md): a caller's `id` on the control leaves `Field.Label` pointing at the generated
-  id, so the control loses its name. Without JavaScript, a Description after the control is not
-  linked to it ([Without JavaScript](field.md#without-javascript-and-the-fields-script)).
+- [Field](field.md): without JavaScript, put descriptions before the control and use direct,
+  synchronous labels and errors with a custom control id. Later descriptions and some `for`
+  links [need the script](field.md#without-javascript-and-the-fields-script).
 - [Tabs](tabs.md): a required control in a hidden panel stops the form from submitting, with its
   error out of sight and focus left on the submit button.
 - [Marquee](marquee.md): pausing on focus can leave the focused link outside the visible strip,

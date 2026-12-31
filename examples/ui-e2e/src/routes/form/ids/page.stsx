@@ -1,5 +1,5 @@
 import { ColorField, DateField, Dialog, Field, Select } from "@lumiose/ui";
-import { onMount, signal, Title } from "lumiose";
+import { onMount, signal, Suspense, Title } from "lumiose";
 
 export function Details() {
   const ready = signal(false);
@@ -36,6 +36,15 @@ export function Details() {
   );
 }
 
+async function Country() {
+  await Promise.resolve();
+  return (
+    <Select.Root id="country">
+      <Select.Item value="ca">Canada</Select.Item>
+    </Select.Root>
+  );
+}
+
 export default function FieldIds() {
   return (
     <>
@@ -59,6 +68,14 @@ export default function FieldIds() {
         </div>
         <Field.Control id="team" class="lu-input" />
       </Field.Root>
+      <Field.Root class="lu-field">
+        <Field.Label>Country</Field.Label>
+        <Suspense fallback="Loading">
+          <Country />
+        </Suspense>
+        <Field.Error />
+      </Field.Root>
+      <label for="team">Name</label>
       <Details client:load />
     </>
   );

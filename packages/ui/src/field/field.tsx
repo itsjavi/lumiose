@@ -7,6 +7,7 @@
 // island) sets the control's custom validity; when it is async, the latest edit's verdict wins and
 // a `validitychange` event on the control asks the script to show it.
 import {
+  computed,
   effect,
   isServer,
   onCleanup,
@@ -248,9 +249,7 @@ function Root({
     return target;
   };
   const primaryControl = (): HTMLInputElement | null => {
-    const control = field.control();
-    if (!control) return null;
-    const target = control();
+    const target = field.control()?.();
     const byId = target ? (document.getElementById(target) as HTMLInputElement | null) : null;
     if (byId && fieldOf(byId) === host()) return byId;
     const root = host();
@@ -366,9 +365,11 @@ function Root({
     event.stopImmediatePropagation();
     reportValidity(event.currentTarget as HTMLFormElement);
   });
+  // Registering a RadioGroup on mount can find the same native radio twice.
+  const mountedControl = computed(primaryControl);
   effect(() => {
     if (!validate) return;
-    const element = primaryControl();
+    const element = mountedControl();
     if (element) untrack(() => run(element, 0, true));
   });
   // A form action's errors for this field, each time they arrive: the script shows them again
@@ -412,7 +413,7 @@ function Root({
   let content: JSX.Element;
   const serverTarget = () => {
     content = linkParts(field, children);
-    return field.links?.size ? (targetId(field) ?? "") : undefined;
+    return field.links?.size ? (field.control()?.() ?? "") : undefined;
   };
   return (
     <FieldContext value={field}>
@@ -463,6 +464,8 @@ function LinkedPart({ field, render }: { field: FieldContextValue; render: () =>
 
 function linkParts(field: FieldContextValue, children: JSX.Element): JSX.Element {
   const links = field.links;
+  // An async control may still be pending. Keep the marker so the script can discover it.
+  if (!field.control()) return children;
   if (!links || targetId(field) === controlId(field)) {
     field.links = undefined;
     return children;

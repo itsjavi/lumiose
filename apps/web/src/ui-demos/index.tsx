@@ -199,7 +199,7 @@ function demoById(id: string) {
     case "editable-2":
       return <MultilineNotesEditable />;
     case "field-1":
-      return <EmailField />;
+      return <EmailField client:visible />;
     case "field-3":
       return <HandleField client:visible />;
     case "fieldset-1":

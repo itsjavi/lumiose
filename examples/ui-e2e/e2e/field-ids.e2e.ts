@@ -15,7 +15,6 @@ async function checkNames(page: Page) {
     await expect(field.locator("label")).toHaveAttribute("for", id!);
     await expect(field.locator("output")).toHaveAttribute("for", id!);
   }
-  await expect(page.locator("#team")).toHaveAccessibleName("Team");
 }
 
 test("upgrades the server field and hydrates both label orders", async ({ page }) => {
@@ -28,6 +27,11 @@ test("upgrades the server field and hydrates both label orders", async ({ page }
   await page.goto("/form/ids");
   await expect(page.locator("section[data-ready]")).toBeVisible();
   await checkNames(page);
+  await expect(page.locator("#team")).toHaveAccessibleName("Team Name");
+  const country = page.locator("lu-field").filter({ has: page.locator("#country") });
+  await expect(country.locator("label")).toHaveAttribute("for", "country");
+  await expect(country.locator("output")).toHaveAttribute("for", "country");
+  await expect(country.locator("select")).toHaveAccessibleName("Country");
   await page.getByText("Team", { exact: true }).click();
   await expect(page.locator("#team")).toBeFocused();
   await page.getByRole("button", { name: "Invite" }).click();
@@ -49,6 +53,7 @@ test.describe("without JavaScript", () => {
   test("keeps the names and native label focus in the server HTML", async ({ page }) => {
     await page.goto("/form/ids");
     await checkNames(page);
+    await expect(page.locator("#team")).toHaveAccessibleName("Team");
     await page.getByRole("button", { name: "Invite" }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: "Cancel" }).focus();

@@ -404,7 +404,9 @@ function Input(props: AngleSliderInputProps) {
       ? props["aria-labelledby"]
       : !hasExplicitLabel()
         ? slider.rootAriaLabelledBy()
-        : controlLabel(owner, slider.inputId, props);
+        : slider.labels.count > 0
+          ? undefined
+          : controlLabel(owner, slider.inputId, props);
   const resolvedDescribedBy = () =>
     slider.describedBy(props["aria-describedby"] ?? slider.rootAriaDescribedBy());
 
