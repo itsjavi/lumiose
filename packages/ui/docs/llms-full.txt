@@ -504,6 +504,30 @@ Rendered by [`Accordion.Root`](accordion.md). No properties or events of its own
 native `<details>`, whose `toggle` event and `open` property report and set it. The element sets
 the panels' animation hooks and keeps disabled triggers from toggling.
 
+Accordion and [Collapsible](collapsible.md) share the panel and animation modules. They
+set `data-starting-style` for the first frame of an opening and `data-ending-style` throughout
+a close, whether triggered by a click, a key, find-in-page, a link, a prop or another group member.
+The browser hides closed content immediately. Transition `content-visibility` on
+`::details-content` to let the panel finish closing.
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .accordion > details > .panel,
+  .collapsible > .panel {
+    overflow: hidden;
+    block-size: var(--lu-accordion-panel-height, var(--lu-collapsible-panel-height, auto));
+    transition: block-size 200ms ease-out;
+  }
+  :is(.accordion > details, .collapsible) > .panel:is([data-starting-style], [data-ending-style]) {
+    block-size: 0;
+  }
+  .accordion > details::details-content,
+  .collapsible::details-content {
+    transition: content-visibility 200ms allow-discrete;
+  }
+}
+```
+
 ### lu-angle-slider
 
 `AngleSliderElement` and `AngleSliderElementEventMap`.
@@ -530,6 +554,11 @@ Rendered by [`Avatar.Root`](avatar.md).
 | `status`              | read-only property  | The image's state: `"loading"`, `"loaded"`, `"error"`, or `undefined` without an image. |
 | `loadingstatuschange` | event, on the image | `detail.status`, when the image's status changes.                                       |
 
+On connection the element reads the image state so cached images show immediately.
+It watches `load`, `error` and changes to `src` or `srcset`. For a complete image without
+dimensions it calls `decode()` to distinguish a valid SVG from a broken image.
+Read `event.detail.status` in `on:loadingstatuschange` on the image.
+
 ### lu-clipboard
 
 `ClipboardElement` and `ClipboardElementEventMap`.
@@ -544,6 +573,11 @@ Rendered by [`Clipboard.Root`](clipboard.md).
 | `copied`, `failed` | read-only property | Whether the copied or the failed feedback shows.                       |
 | `copy()`           | method             | Copies the text, as the trigger does.                                  |
 | `statuschange`     | event              | `detail.copied` and `detail.failed`, when the feedback starts or ends. |
+
+With an explicit `Clipboard.Status`, the root's final `<span role="status" data-live>`
+stays empty and loses its role. Otherwise that visually hidden span receives announcements.
+`Clipboard.Trigger` uses `command="--copy"` and `commandfor` with a target and falls back
+to a click listener where invoker commands are unavailable.
 
 ### lu-color-field
 
@@ -757,6 +791,16 @@ Rendered by [`Marquee.Root`](marquee.md).
 | `pausedchange`                                                                                                 | event    | `detail.paused`, when the user pauses or resumes. |
 | `loopcomplete`                                                                                                 | event    | When a finite `loopCount` completes.              |
 
+`ResizeObserver` measures the track for constant speed. `IntersectionObserver` pauses
+motion off screen. Copies are `inert` and `aria-hidden` with ids removed, so Tab and
+screen readers skip duplicates. A copied link cannot be clicked.
+
+A strip click ignores links, buttons, fields, labels, `[tabindex]`, widget roles, drags and
+the second click of a double-click. Resuming under the pointer suppresses hover pausing until
+the pointer leaves. With `pauseOnClick` the first button stays clipped until focused,
+then takes a grid column before the viewport. An explicit `Toggle` hides that button.
+Reduced motion hides or removes the copies.
+
 ### lu-menu
 
 `MenuElement` and `MenuElementEventMap`.
@@ -870,6 +914,16 @@ Rendered by [`ScrollArea.Root`](scroll-area.md).
 
 It also takes the invoker command `--scroll-to-bottom`, which `ScrollArea.JumpToBottom` sends.
 
+For an external button set `command="--scroll-to-bottom"` and `commandfor` to the root's
+`id`. On scroll and resize the element updates thumb sizes and positions, the corner and
+overflow measurements. A horizontal thumb starts on the right in RTL. Pressing the track
+centres its thumb under the pointer. The wheel over a scrollbar scrolls the viewport,
+then the page at the limit.
+
+`MutationObserver` and `ResizeObserver` follow new and growing content. Scrolling upward
+with the wheel, touch, keys, track or thumb pauses following immediately. Returning within
+`stickThreshold` of the bottom resumes it.
+
 ### lu-slider
 
 `SliderElement` and `SliderElementEventMap`.
@@ -904,6 +958,9 @@ Rendered by [`Splitter.Root`](splitter.md).
 | `togglePanel()`, `collapsePanel()`, `expandPanel()` | method              | Collapse or expand a panel, by `id` or element, and fire the events. |
 | `sizeschange`                                       | event               | When the user changes the sizes.                                     |
 | `collapsedchange`                                   | event, on the panel | When a panel collapses or expands.                                   |
+
+Neither `sizeschange` on the root nor `collapsedchange` on a panel bubbles.
+During a drag both the root and the active handle carry `data-dragging`.
 
 ### lu-steps
 
@@ -956,6 +1013,39 @@ Rendered by [`Toast.Viewport`](toast.md): the toasts' region, in the top layer
 | `close()` | method                          | Closes a toast, as its close button does.                                                  |
 | `close`   | event, on the toast, cancelable | When a toast should close; `event.preventDefault()` keeps it open, with its timer stopped. |
 
+The manual popover survives light dismissal of other popovers. Since a modal makes
+outside content inert, the viewport moves inside the topmost modal and returns when
+it closes or leaves the page. It sets `--lu-toast-stack-block-size` on the document root
+to the height of visible toasts. `scroll-padding-block-end` keeps focused controls clear
+of them (WCAG 2.4.11).
+
+Safari's VoiceOver can miss text inserted with a live region. Like Base UI, the script
+adds an invisible word joiner 250ms after each toast appears, including server-rendered
+toasts on upgrade. That change prompts the announcement.
+
+The close button, Escape, a swipe or a timeout dispatches `close` on the toast. Cancelling via
+`on:close` leaves it open until the next close. Otherwise the script or manager waits
+for exit animations before removal.
+
+For example, animate a toast with `class="toast"` using the swipe offsets.
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    translate: var(--lu-toast-swipe-movement-x, 0) var(--lu-toast-swipe-movement-y, 0);
+    transition:
+      opacity 200ms,
+      translate 200ms;
+  }
+  .toast:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+  .toast[data-swiping] {
+    transition: none;
+  }
+}
+```
+
 ### lu-toggle-group
 
 `ToggleGroupElement` and `ToggleGroupElementEventMap`.
@@ -981,6 +1071,12 @@ pressed button takes focus on entry. If none is pressed, the first enabled one d
 
 Rendered by [`Toolbar.Root`](toolbar.md): a `role="toolbar"` that moves focus between its items,
 with `data-orientation` and `data-loop-focus`. No properties or events of its own.
+
+The script gives one item `tabindex="0"` and the others `-1`, even when a panel reveals
+the toolbar just before focus enters. If the current item disappears, becomes hidden or
+is natively disabled, the first available item takes over. After Tab leaves an input without
+a readable caret position, focus returns to the last command or the first available one.
+Keys already handled by an item, such as a menu trigger, stay with it.
 
 ## Related
 
@@ -2837,18 +2933,20 @@ scrolls along the block axis only (vertical in horizontal writing modes).
 
 # Accordion
 
-> A stack of items whose triggers show and hide their panels, after the WAI-ARIA accordion pattern: each item is a native `<details>`, one open at a time through the browser's exclusive group (`name`) or several, so it works in server HTML with no JavaScript and find-in-page opens the item it lands in. A small script adds Base UI's animation hooks and keeps disabled triggers from toggling. `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
+> Accordion lets readers expand one section at a time. Set `multiple` to keep several open.
 
 ## Examples
 
-A FAQ in a server-rendered page, with no island, styled by the default theme:
+```sh
+npx lumiose ui add accordion
+```
 
 ```tsx check
-import { Accordion } from "@lumiose/ui";
+import { Accordion } from "#/components/ui/accordion.tsx";
 
 export function ShippingFaq() {
   return (
-    <Accordion.Root class="lu-accordion" defaultValue={["shipping"]}>
+    <Accordion.Root defaultValue={["shipping"]}>
       <Accordion.Item value="shipping">
         <Accordion.Header>
           <Accordion.Trigger>When will my order ship?</Accordion.Trigger>
@@ -2872,18 +2970,19 @@ export function ShippingFaq() {
 }
 ```
 
-In an island, several items open, bound to a signal: `bind:value={open}` is short for
-`value={open()}` plus `onValueChange={(next) => open.set(next)}`.
+### Keep several sections open
+
+In an island, `bind:value={open}` combines `value={open()}` and `onValueChange={(next) => open.set(next)}`.
 
 ```tsx check
-import { Accordion } from "@lumiose/ui";
+import { Accordion } from "#/components/ui/accordion.tsx";
 import { signal } from "lumiose";
 
 export function SettingsSections() {
   const open = signal(["profile"]);
   return (
     <>
-      <Accordion.Root class="lu-accordion" multiple bind:value={open}>
+      <Accordion.Root multiple bind:value={open}>
         <Accordion.Item value="profile">
           <Accordion.Header>
             <Accordion.Trigger>Profile</Accordion.Trigger>
@@ -2924,10 +3023,8 @@ export function SettingsSections() {
 | `Trigger` | `<summary aria-controls="…">`, the first child of `Item`: it opens and closes the panel.                           |
 | `Panel`   | `<div role="region" aria-labelledby="…">`, labelled by its trigger; the browser hides it while the item is closed. |
 
-HTML puts a heading inside a `<summary>`, not a `<summary>` inside a heading, so `Header` renders
-its `<h3>` inside the trigger's `<summary>`: the trigger names the heading, and the browser
-exposes the `<summary>` as a button with its expanded state. Set `aria-level` on `Header` for
-another heading level.
+The browser exposes `<summary>` as a button with its expanded state. HTML allows a heading
+inside it, so `Header` puts the trigger label in an `<h3>` there. Use `aria-level` for another level.
 
 ## Headless
 
@@ -2936,70 +3033,39 @@ import { Accordion } from "@lumiose/ui"; // or "@lumiose/ui/accordion"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/accordion.css` entry makes the root a block and disables pointer events on disabled triggers.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/accordion.css` in `lu.core` makes `Root` a block, keeps the heading
+inline with the summary marker and blocks pointer events on disabled triggers.
 
-**With the default theme**, put `lu-accordion` on `Root`: items between borders, triggers as rows
-with a chevron that turns while the item is open, and panels whose height animates.
+Style `class`, `[aria-disabled]` on triggers and `[open]` on items. For Base UI-style transitions,
+use `--lu-accordion-panel-height` and `--lu-accordion-panel-width` on `Panel`.
+Height is in pixels during motion and `auto` once open. Set the height to zero for
+`data-starting-style` and `data-ending-style`. Transition `::details-content` to
+[keep the panel visible while it closes](how-it-works.md#lu-accordion).
 
-**With your own CSS**, style the parts through `class`, `[open]` on the items and
-`[aria-disabled]` on the triggers. The client script gives each panel what Base UI's does, for an
-open and close animation: `--lu-accordion-panel-height` (the content's height in pixels while it
-moves, `auto` once open), `data-starting-style` for the frame an opening starts from and
-`data-ending-style` while it closes. The browser hides a panel as soon as its item closes, so keep
-it visible while it closes with a transition on `::details-content`:
-
-```css
-.accordion > details > .panel {
-  overflow: hidden;
-  block-size: var(--lu-accordion-panel-height, auto);
-  transition: block-size 200ms ease-out;
-}
-.accordion > details > .panel:is([data-starting-style], [data-ending-style]) {
-  block-size: 0;
-}
-.accordion > details::details-content {
-  transition: content-visibility 200ms allow-discrete;
-}
-```
-
-Opening an item closes the open one, and both animate. `@lumiose/ui/accordion.css`, in the
-`lu.core` layer, makes `Root` a block, keeps a trigger's heading on the line of the
-`<summary>`'s marker (`display: inline`), and makes a disabled trigger ignore the pointer.
+The [theme](themed-components.md#import-uicss) uses `lu-accordion` on `Root` for bordered items, a full-width trigger with a rotating
+chevron and a panel that animates in height. Both items animate when one replaces another.
 
 ## Keyboard and focus
 
-The [WAI-ARIA accordion pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/), matching
-Base UI 1.6 (no arrow-key roving focus, so arrow keys keep their native scrolling behavior):
+Accordion follows the [accordion pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/).
+Like Base UI 1.6, it keeps normal Tab order and leaves arrows for scrolling.
 
-| Key            | Does                                                                      |
-| -------------- | ------------------------------------------------------------------------- |
-| Enter, Space   | On a trigger: opens or closes its item.                                   |
-| Tab, Shift+Tab | Move through the enabled triggers and the open panels' focusable content. |
+Tab and Shift+Tab move through enabled triggers and focusable content in open panels.
+Enter or Space toggles the focused trigger.
 
-- **Disabled triggers** get `aria-disabled="true"` and `tabindex="-1"`, so Tab skips them and
-  Enter/Space do not toggle them.
-
-On submit, [Field](field.md) opens the item that contains the first invalid control
-before focusing it. The usual single-item rule and `bind:value` still apply. Without
-JavaScript, keep required controls visible so users can find the error.
+On submit, [Field](field.md) opens the panel with the first invalid control before focusing it.
+The single-item rule and `bind:value` still apply. Without JavaScript, keep required controls visible.
 
 ## Without JavaScript, and the element's script
 
-Opening and closing, one open item at a time (the `name` group), find-in-page and links into a
-closed item are HTML features: an accordion in a server-rendered page works before any script
-loads, and with none. Disabled triggers ignore the pointer through CSS. `value`, `onValueChange`
-and `bind:value` need the component to run in an island.
-
-A page that renders an `Accordion` loads its script once, with the panel and animation modules it
-shares with Collapsible without the Lumiose runtime; an island loads the same
-modules. It sets the panels' animation hooks (shared with
-[Collapsible](collapsible.md)); a disabled trigger does not toggle, also from the keyboard.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-accordion).
+Opening and closing, one open item at a time through `name`, find-in-page and links into
+closed panels all use native `<details>`. CSS blocks pointer clicks on disabled triggers.
+`value`, `onValueChange` and `bind:value` need an island for updates.
 
 > **Script:** 1.02 kB Brotli.
+> Loaded once per page without the Lumiose runtime, including in islands. The
+> [shared panel and animation modules](how-it-works.md#lu-accordion) animate panels
+> and block keyboard activation of disabled triggers.
 
 > **Browser support:**
 >
@@ -3042,38 +3108,35 @@ Without `value`, `onValueChange` or `bind:value` the items keep their own state.
 
 ### The other parts
 
-Each part takes the props of the element it renders (`class`, `style`, `aria-*`, `data-*`, event
-handlers, `ref`) and passes them through. A `Trigger`'s `id` names it, and its `Panel` points at
-it; a `Panel` keeps its own `id`, which its trigger points at (see [Ids](README.md#ids)). `name`,
-`aria-controls` and `aria-labelledby` stay the parts' own, since they connect the parts.
+Native props pass through, including `class`, `style`, `aria-*`, `data-*`, handlers and `ref`.
+`Trigger` and `Panel` keep their [ids](README.md#ids). The parts own `name`, `aria-controls` and `aria-labelledby`.
 
-- **`Trigger`**: a disabled trigger gets `aria-disabled="true"` and `tabindex="-1"`.
-- **`Panel`**: the client script sets `--lu-accordion-panel-height` and `--lu-accordion-panel-width` on
-  it while it opens and closes, and `data-starting-style` and `data-ending-style`
-  ([Headless](#headless)).
+A disabled `Trigger` gets `aria-disabled="true"` and `tabindex="-1"`.
+See [Headless](#headless) for the panel's animation hooks.
 
 <!-- source: alert.md -->
 
 # Alert
 
-> A persistent inline status banner or callout: `role="status"` (`live="polite"`, the default), `role="alert"` (`live="assertive"`), or `role="note"` (`live="off"`). Distinct from ephemeral toasts; works in server HTML with no script.
+> Alert keeps a message visible beside the content it concerns. Choose how urgently screen readers announce updates.
 
 ## Examples
 
-Persistent status and callout banners styled with the default theme, where each variant differs by
-border weight, border style and icon silhouette:
+```sh
+npx lumiose ui add alert
+```
 
 ```tsx check
-import { Alert } from "@lumiose/ui";
+import { Alert } from "#/components/ui/alert.tsx";
 
 export function StatusAlert() {
   return (
     <div style={{ display: "grid", gap: "0.75rem", "inline-size": "min(24rem, 100%)" }}>
-      <Alert.Root live="off" class="lu-alert">
+      <Alert.Root live="off">
         <Alert.Title>Scheduled maintenance</Alert.Title>
         <Alert.Description>Read-only mode starts Sunday at 02:00 UTC.</Alert.Description>
       </Alert.Root>
-      <Alert.Root live="assertive" class="lu-alert" data-variant="destructive">
+      <Alert.Root live="assertive" variant="destructive">
         <Alert.Title>Payment failed</Alert.Title>
         <Alert.Description>Update your card to keep deployments running.</Alert.Description>
       </Alert.Root>
@@ -3082,14 +3145,18 @@ export function StatusAlert() {
 }
 ```
 
-All four monochrome variants side by side, plus a live alert triggered in an island:
+### Announce a change
+
+Add the [themed button](themed-components.md#add-components) with `npx lumiose ui add button`.
 
 ```tsx check
-import { Alert, Button } from "@lumiose/ui";
+import { Alert } from "#/components/ui/alert.tsx";
+import { Button } from "#/components/ui/button.tsx";
+import type { AlertVariant } from "#/components/ui/alert.tsx";
 import { signal } from "lumiose";
 
 export function AlertVariants() {
-  const variant = signal<"info" | "success" | "warning" | "destructive">("info");
+  const variant = signal<AlertVariant>("info");
   const copy = {
     info: { title: "Update available", body: "Version 0.9 is ready to install." },
     success: { title: "Changes saved", body: "Your workspace settings are live." },
@@ -3101,19 +3168,14 @@ export function AlertVariants() {
       <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.5rem" }}>
         {(["info", "success", "warning", "destructive"] as const).map((name) => (
           <Button
-            class="lu-button"
-            data-variant={variant() === name ? "primary" : undefined}
+            variant={variant() === name ? "primary" : undefined}
             onClick={() => variant.set(name)}
           >
             {name}
           </Button>
         ))}
       </div>
-      <Alert.Root
-        live={variant() === "destructive" ? "assertive" : "polite"}
-        class="lu-alert"
-        data-variant={variant()}
-      >
+      <Alert.Root live={variant() === "destructive" ? "assertive" : "polite"} variant={variant()}>
         <Alert.Title>{copy[variant()].title}</Alert.Title>
         <Alert.Description>{copy[variant()].body}</Alert.Description>
       </Alert.Root>
@@ -3144,22 +3206,19 @@ import { Alert } from "@lumiose/ui"; // or "@lumiose/ui/alert"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
-For the optional default theme, see [Theming](theming.md).
+Per-component CSS is optional. Alert needs no structural rules and has no `alert.css`.
 
-**With the default theme**, put `lu-alert` on `Alert.Root`. Each variant pairs a distinct border
-shape with a distinct `16×16` SVG mask mark (`--lu-icon-info`, `--lu-icon-check`,
-`--lu-icon-warning`, `--lu-icon-alert`), so variants stay distinguishable in monochrome, colour
-blindness and forced colours:
+Use `class`, `[role="status"]`, `[role="alert"]`, `[role="note"]`, `[data-title]` and `[data-variant]`.
+The [theme](themed-components.md#import-uicss) adds `lu-alert` to `Root`. Its borders and 16×16 SVG masks distinguish
+variants in monochrome and forced colours and for readers with colour blindness.
 
-- Default (`data-variant="info"`): 1px solid border and circle `i` mark.
-- `data-variant="success"`: 4px solid inline-start bar and checkmark.
-- `data-variant="warning"`: dashed border, 4px inline-start bar and triangle `!` mark.
-- `data-variant="destructive"`: 2px border, 6px inline-start bar and octagon `!` mark.
-- `[role="alert"]` without `data-variant`: 4px inline-start bar and octagon `!` mark.
+- `data-variant="info"` has a 1px solid border and a circled i (`--lu-icon-info`).
+- `data-variant="success"` has a solid 4px leading bar and a check (`--lu-icon-check`).
+- `data-variant="warning"` has a dashed border, a 4px leading bar and a triangle (`--lu-icon-warning`).
+- `data-variant="destructive"` has a 2px border, a 6px leading bar and an octagon (`--lu-icon-alert`).
 
-**With your own CSS**, style `Alert.Root` through `class`, `[role="status"]`, `[role="alert"]`,
-`[role="note"]`, and your own `data-variant` attributes:
+Without `data-variant`, `[role="alert"]` gets a 4px leading bar and the octagon.
+Other roles get the info style.
 
 ```css
 .alert {
@@ -3171,18 +3230,14 @@ blindness and forced colours:
 }
 ```
 
-Alert ships no stylesheet: it needs none to work.
-
 ## Keyboard and focus
 
-An alert is not interactive and takes no focus. Links or buttons placed inside `Alert.Root` stay in
-the normal tab order.
+Alert takes no focus. Links and buttons inside it keep their normal Tab order.
 
 ## Without JavaScript
 
-Fully: `Alert` renders semantic HTML (`role="status"`, `role="alert"`, or `role="note"`) with no
-client script. Use `live="off"` for static banners present on initial page load, and `live="polite"`
-or `live="assertive"` for status banners rendered in response to an action or updated in an island.
+Alert renders semantic HTML without a script. Use `live="off"` for a static banner present at page load.
+Choose `"polite"` or `"assertive"` for messages that appear or change after an action in an island.
 
 > **Browser support:** Standard HTML elements and WAI-ARIA `status`, `alert`, and `note` roles: every browser.
 
@@ -3200,13 +3255,12 @@ or `live="assertive"` for status banners rendered in response to an action or up
 | ------ | ---------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------- |
 | `live` | `"polite" \| "assertive" \| "off"` | `"polite"` | `"polite"` (`role="status"`), `"assertive"` (`role="alert"`), or `"off"` (`role="note"`, no live region). |
 
-Every other `<div>` prop passes through: `class`, `style`, `id`, `role`, `aria-*`, `data-*`.
+The themed root accepts `variant="info"`, `"success"`, `"warning"` or `"destructive"`.
+Native `<div>` props pass through, including `class`, `style`, `id`, `role`, `aria-*`, `data-*`.
 
 ### Alert.Title and Alert.Description
 
-`Alert.Title` renders a `<div>` and takes every `<div>` prop (`class`, `style`, `id`, …).
-`Alert.Description` renders a `<p>` and takes every `<p>` prop. Both must render inside
-`<Alert.Root>`.
+Place both inside `Alert.Root`. They take all `<div>` and `<p>` props respectively.
 
 <!-- source: angle-slider.md -->
 
@@ -3580,15 +3634,16 @@ too. No `Portal`, `Positioner`,
 
 # Avatar
 
-> A person's picture with a fallback, such as their initials, after Base UI's Avatar: the image loads in the server HTML and shows once it has loaded, the fallback shows until then, after an optional delay, and when the image fails. Both sit in one cell, so neither moves the other. A script follows the image's loading status; without JavaScript an avatar with a source shows the image alone.
+> Avatar shows a person's picture or a fallback such as their initials. Delay the fallback to avoid a flash when a picture loads quickly.
 
 ## Examples
 
-Two people in a server-rendered page, with no island: an image that loads, and one that fails and
-leaves the initials. The default theme draws the squares.
+```sh
+npx lumiose ui add avatar
+```
 
 ```tsx check
-import { Avatar } from "@lumiose/ui";
+import { Avatar } from "#/components/ui/avatar.tsx";
 
 // A portrait drawn inline, so the example runs anywhere.
 const portrait = `data:image/svg+xml,${encodeURIComponent(
@@ -3603,7 +3658,7 @@ export function Reviewers() {
   return (
     <ul aria-label="Reviewers" style={{ display: "flex", gap: "0.5rem", "list-style": "none" }}>
       <li>
-        <Avatar.Root class="lu-avatar">
+        <Avatar.Root>
           <Avatar.Image src={portrait} alt="Ada Lovelace" />
           <Avatar.Fallback role="img" aria-label="Ada Lovelace" delay={600}>
             AL
@@ -3611,7 +3666,7 @@ export function Reviewers() {
         </Avatar.Root>
       </li>
       <li>
-        <Avatar.Root class="lu-avatar">
+        <Avatar.Root>
           <Avatar.Image src="/avatars/missing.jpg" alt="Grace Hopper" />
           <Avatar.Fallback role="img" aria-label="Grace Hopper">
             GH
@@ -3623,10 +3678,14 @@ export function Reviewers() {
 }
 ```
 
-In an island, the loading status in a signal, as the picture breaks and comes back:
+### Track image loading in an island
+
+Add the [themed button](themed-components.md#add-components) with `npx lumiose ui add button`.
 
 ```tsx check
-import { Avatar, type AvatarLoadingStatus } from "@lumiose/ui";
+import { Avatar } from "#/components/ui/avatar.tsx";
+import { Button } from "#/components/ui/button.tsx";
+import type { AvatarLoadingStatus } from "@lumiose/ui/avatar";
 import { signal } from "lumiose";
 
 const portrait = `data:image/svg+xml,${encodeURIComponent(
@@ -3642,7 +3701,7 @@ export function ProfilePicture() {
   const status = signal<AvatarLoadingStatus>("loading");
   return (
     <>
-      <Avatar.Root class="lu-avatar">
+      <Avatar.Root>
         <Avatar.Image
           src={broken() ? "/avatars/missing.jpg" : portrait}
           alt=""
@@ -3651,9 +3710,9 @@ export function ProfilePicture() {
         <Avatar.Fallback aria-hidden="true">AL</Avatar.Fallback>
       </Avatar.Root>
       <p>Ada Lovelace (picture: {status()})</p>
-      <button type="button" class="lu-button" onClick={() => broken.set(!broken())}>
+      <Button onClick={() => broken.set(!broken())}>
         {broken() ? "Fix the picture" : "Break the picture"}
-      </button>
+      </Button>
     </>
   );
 }
@@ -3684,16 +3743,12 @@ import { Avatar } from "@lumiose/ui"; // or "@lumiose/ui/avatar"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/avatar.css` entry stacks the image over the fallback and hides each in turn.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/avatar.css` in `lu.core` stacks the image above the fallback in
+one grid cell. It uses `visibility` so lazy images still load. Give `Root` a fixed size to
+prevent layout shifts. Style `class`, `[data-loaded]`, `[data-loading]`, `[data-error]` and `[data-fallback]`.
 
-**With the default theme**, put `lu-avatar` on `Root`: a 40px square on a muted surface, the image
-covering it, the fallback's initials centred. Set `--lu-radius` (or `border-radius: 50%` on the
-root) for rounded ones.
-
-**With your own CSS**, give the root a size, so the image loading or failing never changes the
-layout, and style the parts through `class`, `[data-loaded]`, `[data-loading]`, `[data-error]` and
-`[data-fallback]`:
+The [theme](themed-components.md#import-uicss) adds `lu-avatar` to `Root` for a muted 40px square with a covering image
+and centred initials. Set `--lu-radius` or `border-radius: 50%` to round it.
 
 ```css
 .avatar {
@@ -3711,37 +3766,26 @@ layout, and style the parts through `class`, `[data-loaded]`, `[data-loading]`, 
 }
 ```
 
-`@lumiose/ui/avatar.css`, in the `lu.core` layer, puts the parts in one grid cell, the image above
-the fallback, and hides them in turn with `visibility` (so a `loading="lazy"` image still loads):
-the image while it loads, where scripting is enabled, and when it failed; the fallback once the
-image has loaded. The fallback's `delay` is a zero-length `lu-avatar-delay` animation: an animation
-of your own on the fallback replaces it, so list both (`animation: lu-avatar-delay 0s
-var(--lu-avatar-delay, 0s) backwards, my-fade 200ms`).
+A custom fallback animation replaces the zero-length `lu-avatar-delay` animation. Keep both with
+`animation: lu-avatar-delay 0s var(--lu-avatar-delay, 0s) backwards, my-fade 200ms`.
 
 ## Keyboard and focus
 
-An avatar takes no focus and has no keys. Name it once:
+Avatar takes no focus and handles no keys. Give it one accessible name.
 
-- **Next to the person's name**, it repeats it: `alt=""` on the image and `aria-hidden="true"` on
-  the fallback.
-- **Alone**, name both parts, since only one shows at a time: the image's `alt`, and on the
-  fallback `role="img"` with an `aria-label`, so the initials are not read letter by letter.
+- Beside a visible name, use `alt=""` on the image and `aria-hidden="true"` on the fallback.
+- Alone, give the image an `alt` and the fallback `role="img"` with the same `aria-label`.
+  Only one shows, so screen readers announce the name once and skip spelling out initials.
 
 ## Without JavaScript, and the client script
 
-The server shows the fallback when you omit `Image` or supply neither `src` nor `srcset`.
-An image without a source keeps its dimensions and starts with `data-error`.
-With a source, only the image is visible and named. If the request fails, the browser shows its
-broken-image indication. Switching to initials after a failed request needs the script.
-`onLoadingStatusChange` needs the component to run in an island.
-
-A page that renders an `Avatar` loads a script, without the Lumiose runtime; an
-island loads the same module. The script reads the image's state when it connects (a cached image shows
-at once), then follows its `load` and `error` events and changes to its `src` and `srcset`. An
-image that is complete without a size (an SVG without intrinsic dimensions, or a broken image) is
-told apart with `decode()`.
+The server shows the fallback if you omit `Image` or supply neither `src` nor `srcset`. A sourceless image
+keeps its dimensions and starts with `data-error`. With a source only the image is visible
+and named, even on failure, when the browser shows a broken image.
 
 > **Script:** 0.51 kB Brotli.
+> Loaded once without the Lumiose runtime, also in islands. It [tracks the image](how-it-works.md#lu-avatar)
+> and shows the fallback during loading and on failure. `onLoadingStatusChange` needs an island.
 
 > **Browser support:**
 >
@@ -3764,7 +3808,7 @@ told apart with `decode()`.
 
 Every native `<img>` prop passes through: `src`, `srcset`, `sizes`, `alt`, `width`, `height`,
 `loading`, `decoding`, `fetchpriority`. A new `src` or `srcset` starts over at `"loading"`.
-The image dispatches `loadingstatuschange` (`event.detail.status`) for `on:loadingstatuschange`.
+For the DOM event, use [`on:loadingstatuschange`](how-it-works.md#lu-avatar).
 
 ### Avatar.Fallback
 
@@ -3774,9 +3818,7 @@ The image dispatches `loadingstatuschange` (`event.detail.status`) for `on:loadi
 
 ### The other parts
 
-`Root` and `Fallback` take the props of the element they render (`class`, `style`, `aria-*`,
-`data-*`, event handlers) and pass them through. The element `Root` renders has a `status`
-property ([How it works](how-it-works.md#lu-avatar)).
+`Root` and `Fallback` pass through native props, including `class`, `style`, `aria-*`, `data-*` and handlers.
 
 **Differences from Base UI's Avatar.** The image is always in the page, as with Base UI's
 `keepMounted`: it starts loading with the server HTML, supports `loading="lazy"`, and shows without
@@ -3786,18 +3828,20 @@ JavaScript. Without either `src` or `srcset`, the status is `"error"`. No `rende
 
 # Breadcrumb
 
-> A trail of links showing the current page's location, after the WAI-ARIA breadcrumb pattern: a `<nav aria-label="Breadcrumb">` landmark around an ordered `<ol>` list, with `aria-current="page"` on the current page and `aria-hidden="true"` separators that mirror right to left. No script and no CSS of its own.
+> Breadcrumb shows where the current page sits in a site and links to its parent pages.
 
 ## Examples
 
-A server-rendered breadcrumb trail with a collapsed middle step, styled by the default theme:
+```sh
+npx lumiose ui add breadcrumb
+```
 
 ```tsx check
-import { Breadcrumb } from "@lumiose/ui";
+import { Breadcrumb } from "#/components/ui/breadcrumb.tsx";
 
 export function DocsBreadcrumb() {
   return (
-    <Breadcrumb.Root class="lu-breadcrumb">
+    <Breadcrumb.Root>
       <Breadcrumb.List>
         <Breadcrumb.Item>
           <Breadcrumb.Link href="#home">Home</Breadcrumb.Link>
@@ -3820,14 +3864,14 @@ export function DocsBreadcrumb() {
 }
 ```
 
-With custom slash separators instead of the default chevron:
+### Use slashes between folders
 
 ```tsx check
-import { Breadcrumb } from "@lumiose/ui";
+import { Breadcrumb } from "#/components/ui/breadcrumb.tsx";
 
 export function SlashBreadcrumb() {
   return (
-    <Breadcrumb.Root aria-label="File path" class="lu-breadcrumb">
+    <Breadcrumb.Root aria-label="File path">
       <Breadcrumb.List>
         <Breadcrumb.Item>
           <Breadcrumb.Link href="#workspace">Workspace</Breadcrumb.Link>
@@ -3886,16 +3930,12 @@ import { Breadcrumb } from "@lumiose/ui"; // or "@lumiose/ui/breadcrumb"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
-For the optional default theme, see [Theming](theming.md).
+Per-component CSS is optional. Breadcrumb needs no structural rules and has no `breadcrumb.css`.
 
-**With the default theme**, put `lu-breadcrumb` on `Root`: a wrapping flex row of 28px-tall links,
-the current page in full foreground colour and medium weight, empty separators painted with
-`--lu-icon-chevron-right` (mirrored right to left under `[dir="rtl"]`), and empty ellipses painted
-with `--lu-icon-ellipsis`.
-
-**With your own CSS**, style the parts through `class`, `[aria-current="page"]` on the current
-page, and `li[aria-hidden="true"]` for separators:
+Use `class`, `[aria-current="page"]` and `li[aria-hidden="true"]` for separators.
+The [theme](themed-components.md#import-uicss) adds `lu-breadcrumb` to `Root` for a wrapping flex row of 28px links.
+The current page uses full foreground colour and medium weight. Empty separators use
+`--lu-icon-chevron-right`, mirrored in `[dir="rtl"]`, and empty ellipses use `--lu-icon-ellipsis`.
 
 ```css
 .trail ol {
@@ -3912,21 +3952,15 @@ page, and `li[aria-hidden="true"]` for separators:
 }
 ```
 
-Breadcrumb ships no core stylesheet: it needs none to work.
-
 ## Keyboard and focus
 
-| Key            | Does                                                 |
-| -------------- | ---------------------------------------------------- |
-| Tab, Shift+Tab | Moves through each `Breadcrumb.Link` in trail order. |
-| Enter          | Follows the focused link.                            |
-
-`Breadcrumb.Page`, `Breadcrumb.Separator` and `Breadcrumb.Ellipsis` are not focusable.
+In the [breadcrumb pattern](https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/),
+Tab and Shift+Tab move through links in trail order. Enter follows the focused link.
+The current page, separators and ellipses take no focus.
 
 ## Without JavaScript
 
-Every part is native HTML (`<nav>`, `<ol>`, `<li>`, `<a>`, `<span>`) with ARIA attributes: it works
-in server HTML with zero client JavaScript.
+Every part is native HTML with ARIA attributes. No script is needed.
 
 > **Browser support:** Native `<nav>`, `<ol>`, `aria-current="page"` and `aria-hidden`: every browser.
 
@@ -3968,24 +4002,26 @@ items.
 
 # Button
 
-> A native `<button>`, after Base UI's Button. It is `type="button"` unless you say otherwise, so it submits a form only when asked to. Disabled it leaves the tab order; with `focusableWhenDisabled` it stays focusable as `aria-disabled="true"` (a loading state keeps focus where it was) and a tiny script cancels its clicks.
+> Button runs an action when pressed. It submits a form only with `type="submit"`.
 
 ## Examples
 
-A save button that keeps focus while it saves, in an island:
+```sh
+npx lumiose ui add button
+```
 
 ```tsx check
-import { Button } from "@lumiose/ui";
+import { Button } from "#/components/ui/button.tsx";
 import { signal } from "lumiose";
 
 export function SavingButton() {
   const saving = signal(false);
   return (
     <Button
-      class="lu-button"
-      data-variant="primary"
+      variant="primary"
       disabled={saving()}
       focusableWhenDisabled
+      style={{ "min-inline-size": "6rem" }}
       onClick={() => {
         saving.set(true);
         setTimeout(() => saving.set(false), 1500);
@@ -3996,6 +4032,8 @@ export function SavingButton() {
   );
 }
 ```
+
+In an island, `focusableWhenDisabled` keeps focus on Save while the request runs.
 
 ## Anatomy
 
@@ -4014,38 +4052,29 @@ import { Button } from "@lumiose/ui"; // or "@lumiose/ui/button"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
-For the optional default theme, see [Theming](theming.md).
+Per-component CSS is optional. Button needs no structural rules and has no `button.css`.
 
-**With the default theme**, put `lu-button` on it (`data-variant="primary"` or
-`data-variant="destructive"` for the others): a 36px tall, square, outlined button with a focus ring, a grey
-surface while hovered or pressed, faded when `:disabled` or `[aria-disabled="true"]`. The two
-variants are filled with the text colour (`--lu-primary`, `--lu-destructive`): the theme has no red,
-so set `--lu-destructive` for one ([Theming](theming.md#the-default-theme)).
+Style `:hover`, `:focus-visible`, `:disabled` and `[aria-disabled="true"]`.
+The [theme](themed-components.md#import-uicss) uses `lu-button` for a square-cornered, outlined 36px button with a focus ring.
+Hovering or pressing turns the surface grey. Disabled buttons fade.
 
-**With your own CSS**, style the button and its states: `:hover`, `:focus-visible`, `:disabled`,
-`[aria-disabled="true"]`.
-
-Button ships no stylesheet: it needs none to work.
+`data-variant="primary"` and `data-variant="destructive"` fill the button with `--lu-primary`
+and `--lu-destructive`. Both default to the text colour. [Set the latter](theming.md#the-default-theme)
+to make destructive actions red.
 
 ## Keyboard and focus
 
-| Key           | Does                                                                          |
-| ------------- | ----------------------------------------------------------------------------- |
-| Enter / Space | Presses it, unless it is disabled.                                            |
-| Tab           | Moves on. A disabled button is skipped, unless it is focusable when disabled. |
+Enter or Space presses the button. Tab skips disabled buttons unless `focusableWhenDisabled` is set.
 
 ## Without JavaScript, and the client script
 
-A native button: it works, submits and resets with no script. The client script
-only cancels the clicks, Enter and Space of its own `aria-disabled` buttons (ones rendered by
-`@lumiose/ui` without a `role` of their own), and keeps their presses (`pointerdown`, `mousedown`)
-and Enter and Space keys from their handlers and ancestors' bubbling ones, as Base UI does;
-listeners that capture still see them, and the other keys (Tab, a toolbar's arrows) go on. Without
-it such a button still acts, so a server page that disables a button until something happens should
-use `disabled` alone.
+Native actions, submit and reset work. Use `disabled` alone on a server page.
+With `focusableWhenDisabled`, the button gets `aria-disabled`. Without the script, such a button still acts.
 
 > **Script:** 0.23 kB Brotli.
+> Like Base UI, it cancels clicks, Enter and Space on focusable disabled UI buttons without
+> a custom `role`. It also keeps `pointerdown`, `mousedown`, Enter and Space from target and
+> bubble handlers. Capture listeners still see them. Tab and toolbar arrows pass through.
 
 > **Browser support:** Native `<button>`: every browser.
 
@@ -4065,7 +4094,7 @@ use `disabled` alone.
 | `disabled`              | `boolean` | `false`    | Natively disabled: out of the tab order, its clicks ignored.                                                        |
 | `focusableWhenDisabled` | `boolean` | `false`    | With `disabled`: it stays focusable as `aria-disabled="true"`, and its clicks, presses, Enter and Space do nothing. |
 
-Every other native prop passes through: `name`, `value`, `form`, `command`, `commandfor`,
+The themed button takes `variant="primary"` or `"destructive"`. Native props pass through, including `name`, `value`, `form`, `command`, `commandfor`,
 `popovertarget`, `id`, `class`, `aria-*`, `onClick`.
 
 **Differences from Base UI's Button.** It is always a `<button>`: no `nativeButton` or `render`. For
@@ -4301,21 +4330,21 @@ action and return a message with `fail()`. It renders even without JavaScript.
 
 # Clipboard
 
-> Copies a string `value` or a `target` element's text to the clipboard with timed feedback and accessible `role="status"` announcements. Without JavaScript, `Clipboard.Input` remains a selectable readonly text field while `Clipboard.Trigger` stays hidden until its script runs.
+> Clipboard copies text from a field or another element and announces whether the copy succeeded.
 
 ## Examples
 
-### Copyable command field
-
-A readonly input and icon copy button inside one outer frame, with zero layout shift during copy:
+```sh
+npx lumiose ui add clipboard
+```
 
 ```tsx check
-import { Clipboard } from "@lumiose/ui";
+import { Clipboard } from "#/components/ui/clipboard.tsx";
 
 export function InstallCommandClipboard() {
   return (
     <div style={{ "inline-size": "18rem", "max-inline-size": "100%" }}>
-      <Clipboard.Root defaultValue="pnpm add @lumiose/ui" class="lu-clipboard">
+      <Clipboard.Root defaultValue="pnpm add @lumiose/ui">
         <Clipboard.Label>Install package</Clipboard.Label>
         <Clipboard.Control>
           <Clipboard.Input />
@@ -4327,13 +4356,12 @@ export function InstallCommandClipboard() {
 }
 ```
 
-### Copying a target element with text indicator
+### Copy a code snippet
 
-Point `target` at any element `id` (such as a `<code>` snippet) and swap text labels with
-`Clipboard.Indicator` without an island:
+Point `target` at the element’s `id`. `Indicator` changes the button text without an island.
 
 ```tsx check
-import { Clipboard } from "@lumiose/ui";
+import { Clipboard } from "#/components/ui/clipboard.tsx";
 
 export function CodeBlockClipboard() {
   return (
@@ -4355,7 +4383,7 @@ export function CodeBlockClipboard() {
         >
           npx create-lumiose my-app
         </code>
-        <Clipboard.Root target="lumiose-cli-snippet" class="lu-clipboard">
+        <Clipboard.Root target="lumiose-cli-snippet">
           <Clipboard.Trigger>
             <Clipboard.Indicator copied="Copied" failed="Failed">
               Copy
@@ -4398,50 +4426,33 @@ import { Clipboard } from "@lumiose/ui"; // or "@lumiose/ui/clipboard"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/clipboard.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/clipboard.css` in `lu.core` lays out `[data-control]` as a flex row,
+hides the trigger while `Root` matches `:not(:defined)` and visually hides `[data-live]`.
+The root stays at least as wide as a standalone trigger in a flex row. Indicator labels
+share a grid cell to avoid layout shifts.
 
-**With the default theme**, put `lu-clipboard` on `Clipboard.Root`:
+Style `class`, `[data-label]`, `[data-input]`, `[data-value]`, `button[data-trigger]`,
+`[data-indicator]` and `[data-status]`. The [theme](themed-components.md#import-uicss) uses `lu-clipboard` on `Root`.
 
-- Inside `Clipboard.Control`, `Clipboard.Input` (or `Clipboard.Value`) and `Clipboard.Trigger`
-  share one `1px solid var(--lu-input)` outer frame matching [Input Group](input-group.md) and
-  [Password Field](password-field.md). Focusing the input thickens the outer border
-  (`outline-offset: -1px`); focusing the trigger rings only the button.
-- A standalone `Clipboard.Trigger` directly under `Clipboard.Root` gets a bordered `36px` button
-  frame with a `2px` outer focus ring.
-- Empty triggers and empty `Clipboard.Indicator` slots paint `--lu-icon-copy` at rest,
-  `--lu-icon-check` on `[data-copied]`, and `--lu-icon-x` on `[data-failed]` onto `currentColor`
-  with `forced-color-adjust: none` in `forced-colors: active`.
-
-**With your own CSS**, give `Clipboard.Root` a `class` and style it through its parts and state
-attributes:
-
-- `[data-copied]`, `[data-failed]`
-- `[data-label]`, `[data-control]`, `[data-input]`, `[data-value]`, `button[data-trigger]`,
-  `[data-indicator]`, `[data-status]`
-- `--lu-icon-copy`, `--lu-icon-check`, and `--lu-icon-x` to override the default theme masks
-
-`@lumiose/ui/clipboard.css` sits in `@layer lu.core`: it lays out `[data-control]` in a flex row,
-hides `button[data-trigger]` while `:not(:defined)`, stacks `Clipboard.Indicator` slots in one
-grid cell so swapping labels causes zero layout shift, keeps a root without `Clipboard.Control`
-from shrinking below its trigger in a flex row, and visually hides the `[data-live]` region.
+- `Control` frames the input or value and trigger in one 1px solid `--lu-input` border,
+  like [Input Group](input-group.md) and [Password Field](password-field.md). Input focus
+  thickens it (`outline-offset: -1px`). Trigger focus rings only the button.
+- A trigger directly under `Root` has a 36px frame and 2px outer focus ring.
+- Empty triggers and indicators use `--lu-icon-copy`, `--lu-icon-check` on `[data-copied]`
+  and `--lu-icon-x` on `[data-failed]`. The masks keep `currentColor` in forced colours
+  with `forced-color-adjust: none`.
 
 ## Keyboard and focus
 
-When `Clipboard.Input` is rendered, there are two tab stops: the readonly input (so keyboard users
-can select text directly) and the copy trigger button. Activating the trigger with Enter or Space
-copies the text, keeps focus on the button, never disables it, and announces the localized result
-through the external `role="status"` live region.
+Tab reaches the selectable input, if present, then the trigger. Enter or Space copies
+the text. The button stays focused and enabled while a separate `role="status"` announces
+the result in the page's language.
 
 ## Without JavaScript
 
-Without JavaScript, `Clipboard.Input` renders a selectable readonly `<input type="text">` whose
-value can be copied manually, while `Clipboard.Trigger` stays hidden
-(`visibility: hidden; pointer-events: none`) until the script runs so no inert button is
-shown or focusable.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-clipboard).
+The readonly input stays selectable, so its value can be copied manually. Until the [element](how-it-works.md#lu-clipboard)
+is defined, `:not(:defined)` hides the trigger with `visibility: hidden` and `pointer-events: none`,
+reserving its space and keeping it out of the tab order.
 
 > **Browser support:**
 >
@@ -4488,11 +4499,8 @@ allow editing.
 
 ### Clipboard.Trigger
 
-Every native `<button>` prop passes through. Leave children empty to paint the default theme's
-copy, check, and error SVG masks and automatically apply the localized `"Copy"` `aria-label`.
-When `target` is set on `Root`, the trigger renders `command="--copy"` and `commandfor={target}`
-for native Invoker Commands with a click listener fallback. The trigger is never disabled while
-copied or failed feedback is active.
+Native button props pass through. An empty trigger gets the theme icons and a localized
+`aria-label` (“Copy”). With `target`, `commandfor` points to that element.
 
 ### Clipboard.Indicator
 
@@ -4504,49 +4512,49 @@ copied or failed feedback is active.
 
 ### Clipboard.Status
 
-An explicit `<span role="status">` placed outside `Clipboard.Trigger`. Leave children empty so
-`<lu-clipboard>` writes localized `"Copied"` / `"Copy failed"` announcements into it and clears
-them when `timeout` expires. When `Clipboard.Status` is omitted, `<lu-clipboard>` announces
-through the visually hidden `<span role="status" data-live>` that `Clipboard.Root` renders last;
-with a `Clipboard.Status` that span stays empty and loses its `role`.
+Place `Status` outside `Trigger`. Leave it empty for localized “Copied” and “Copy failed”
+messages that clear after `timeout`. Omit it for [visually hidden feedback](how-it-works.md#lu-clipboard).
 
 <!-- source: collapsible.md -->
 
 # Collapsible
 
-> A panel that its trigger shows and hides: a native `<details>` whose `<summary>` is the trigger, so it works in server HTML with no JavaScript, keeps the browser's keyboard handling, and opens when find-in-page or a link lands inside it. A script adds Base UI's animation hooks. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.
+> Collapsible lets readers show or hide a single panel.
 
 ## Examples
 
-A section in a server-rendered page, with no island, styled by the default theme:
+```sh
+npx lumiose ui add collapsible
+```
 
 ```tsx check
-import { Collapsible } from "@lumiose/ui";
+import { Collapsible } from "#/components/ui/collapsible.tsx";
 
 export function RecoveryKeys() {
   return (
-    <Collapsible.Root class="lu-collapsible">
+    <Collapsible.Root>
       <Collapsible.Trigger>Recovery keys</Collapsible.Trigger>
       <Collapsible.Panel>
-        <p>Store these keys somewhere safe: each one lets you back in once.</p>
+        <p>Store these keys somewhere safe. Each one lets you back in once.</p>
       </Collapsible.Panel>
     </Collapsible.Root>
   );
 }
 ```
 
-In an island, bound to a signal: `bind:open={open}` is short for `open={open()}` plus
-`onOpenChange={(next) => open.set(next)}`.
+### Track the panel in an island
+
+`bind:open={open}` combines `open={open()}` and `onOpenChange={(next) => open.set(next)}`.
 
 ```tsx check
-import { Collapsible } from "@lumiose/ui";
+import { Collapsible } from "#/components/ui/collapsible.tsx";
 import { signal } from "lumiose";
 
 export function AdvancedOptions() {
   const open = signal(false);
   return (
     <>
-      <Collapsible.Root class="lu-collapsible" bind:open={open}>
+      <Collapsible.Root bind:open={open}>
         <Collapsible.Trigger>Advanced options</Collapsible.Trigger>
         <Collapsible.Panel>Proxy, timeouts and retries.</Collapsible.Panel>
       </Collapsible.Root>
@@ -4571,9 +4579,8 @@ export function AdvancedOptions() {
 | `Trigger` | `<summary aria-controls="…">`, the first child of `Root`: it opens and closes the panel.    |
 | `Panel`   | `<div>`, the rest of the `<details>`: the browser hides it while the `<details>` is closed. |
 
-The browser exposes the `<summary>` as a button with its expanded state, so the trigger has no
-`aria-expanded` of its own. HTML allows one heading inside a `<summary>`, for a trigger that
-titles a section (Accordion renders its headings that way).
+The browser exposes `<summary>` as a button with its expanded state, so it needs no
+`aria-expanded`. It can contain one heading, as in [Accordion](accordion.md).
 
 ## Headless
 
@@ -4582,67 +4589,36 @@ import { Collapsible } from "@lumiose/ui"; // or "@lumiose/ui/collapsible"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/collapsible.css` entry disables pointer events on disabled triggers.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/collapsible.css` has one `lu.core` rule. It blocks pointer events
+on `summary[aria-disabled="true"]`.
 
-**With the default theme**, put `lu-collapsible` on `Root`: the trigger becomes a row with a
-chevron that turns while the panel is open, and the panel's height animates.
+Style `class`, `[aria-disabled]` on triggers and `[open]` on `Root`. For Base UI-style transitions,
+use `--lu-collapsible-panel-height` and `--lu-collapsible-panel-width` on `Panel`.
+Height is in pixels during motion and `auto` once open. Set the height to zero for
+`data-starting-style` and `data-ending-style`. Transition `::details-content` to
+[keep the panel visible while it closes](how-it-works.md#lu-accordion).
 
-**With your own CSS**, style the parts through `class` and `[open]` on the root. The client script
-gives the panel what Base UI's does, for an open and close animation: `--lu-collapsible-panel-height`
-(the content's height in pixels while it moves, `auto` once open), `data-starting-style` for the
-frame an opening starts from and `data-ending-style` while it closes. The browser hides the panel
-as soon as the `<details>` closes, so keep it visible while it closes with a transition on
-`::details-content`:
-
-```css
-.collapsible > .panel {
-  overflow: hidden;
-  block-size: var(--lu-collapsible-panel-height, auto);
-  transition: block-size 200ms ease-out;
-}
-.collapsible > .panel:is([data-starting-style], [data-ending-style]) {
-  block-size: 0;
-}
-.collapsible::details-content {
-  transition: content-visibility 200ms allow-discrete;
-}
-```
-
-A panel rendered open does not animate. `@lumiose/ui/collapsible.css` holds one rule, in the
-`lu.core` layer: a disabled trigger (`summary[aria-disabled="true"]`) ignores the pointer.
+The [theme](themed-components.md#import-uicss) uses `lu-collapsible` on `Root` for a full-width trigger with a rotating
+chevron and a panel that animates in height. A panel that starts open skips the animation.
 
 ## Keyboard and focus
 
-| Key          | Does                                                                |
-| ------------ | ------------------------------------------------------------------- |
-| Enter, Space | On the trigger: opens or closes the panel.                          |
-| Tab          | Moves to the trigger, then into the open panel's focusable content. |
+Tab and Shift+Tab move through enabled triggers and focusable content in open panels.
+Enter or Space toggles the focused trigger.
 
-The trigger is a `<summary>`, so the browser handles its keys and its focus. A disabled trigger is
-out of the tab order.
-
-On submit, [Field](field.md) opens a closed panel that contains the first invalid
-control before focusing it. This updates `bind:open`. Without JavaScript, keep required
-controls visible so users can find the error.
+On submit, [Field](field.md) opens the panel with the first invalid control before focusing it.
+This updates `bind:open`. Without JavaScript, keep required controls visible.
 
 ## Without JavaScript, and the client script
 
-Opening and closing, the exclusive group of a `name`, and find-in-page are HTML features: a
-Collapsible in a server-rendered page works before any script loads, and with none. A disabled
-trigger ignores the pointer through CSS. `open`, `onOpenChange` and `bind:open` need the component
-to run in an island.
-
-A page that renders a `Collapsible` loads its modules once (its script, and the
-panel and animation modules it shares with Accordion), without the Lumiose runtime; an island
-loads the same modules. It covers every Collapsible and [Accordion](accordion.md) panel on the
-page:
-
-- the animation hooks above, set on every opening and closing, whatever caused it (the trigger,
-  find-in-page, a link, the `open` prop, another item of the group);
-- a disabled trigger does not toggle, also from the keyboard.
+Opening and closing, the exclusive group set by `name`, find-in-page and links into
+closed panels all use native `<details>`. CSS blocks pointer clicks on disabled triggers.
+`open`, `onOpenChange` and `bind:open` need an island for updates.
 
 > **Script:** 0.96 kB Brotli.
+> Loaded once per page without the Lumiose runtime, including in islands. The
+> [shared panel and animation modules](how-it-works.md#lu-accordion) animate panels
+> and block keyboard activation of disabled triggers.
 
 > **Browser support:**
 >
@@ -4653,7 +4629,7 @@ page:
 
 ## Related
 
-- [Accordion](accordion.md): a stack of collapsible items, with arrow keys between them.
+- [Accordion](accordion.md): a stack of panels with a heading for each.
 - [UI components](README.md): the approach, styling and the other components.
 - [Theming](theming.md): the default theme's classes and custom properties.
 
@@ -4675,15 +4651,11 @@ opening one closes the others.
 
 ### The other parts
 
-Each part takes the props of the element it renders (`class`, `style`, `aria-*`, `data-*`, event
-handlers, `ref`) and passes them through. The `Trigger`'s `id` names it, and the `Panel` points at
-it; the `Panel` keeps its own `id`, which the trigger points at (see [Ids](README.md#ids)), and
-`aria-controls` stays the trigger's own.
+Native props pass through, including `class`, `style`, `aria-*`, `data-*`, handlers and `ref`.
+`Trigger` and `Panel` keep their [ids](README.md#ids). The trigger owns `aria-controls`, which points to the panel.
 
-- **`Trigger`**: a disabled trigger gets `aria-disabled="true"` and `tabindex="-1"`.
-- **`Panel`**: the client script sets `--lu-collapsible-panel-height` and `--lu-collapsible-panel-width`
-  on it while it opens and closes, and `data-starting-style` and `data-ending-style`
-  ([Headless](#headless)).
+A disabled `Trigger` gets `aria-disabled="true"` and `tabindex="-1"`.
+See [Headless](#headless) for the panel's animation hooks.
 
 <!-- source: color-field.md -->
 
@@ -7859,32 +7831,30 @@ Every native `<div>` prop passes through: `class`, `style`, `id`, `role`, `aria-
 
 # Marquee
 
-> Accessible infinite-scroll strip for logo rows, tickers, and announcements. Uses constant-speed compositor scrolling (`transform: translate3d`) with `aria-hidden="true"` and `inert` clones, off-screen and interaction pausing, a click or tap to pause, `prefers-reduced-motion: reduce` native scroll fallback, and a WCAG 2.2.2 Pause/Play button.
+> Marquee scrolls a row of logos, announcements or updates at a steady speed. Readers can pause it or scroll it by hand with reduced motion.
 
 ## Examples
 
-### Announcement strip with edge fades and toggle
-
-A horizontal strip with `autoFill`, logical edge fades, and a built-in `Marquee.Toggle` button.
-Hovering the viewport pauses the motion without toggling the button state:
+```sh
+npx lumiose ui add marquee
+```
 
 ```tsx check
-import { Marquee } from "@lumiose/ui";
+import { Marquee } from "#/components/ui/marquee.tsx";
+import { Badge } from "#/components/ui/badge.tsx";
 
 const PARTNERS = ["Northwind", "Contoso", "Tailspin", "Fabrikam", "Adventure"];
 
 export function PartnerMarquee() {
   return (
     <div style={{ "inline-size": "min(22rem, 100%)" }}>
-      <Marquee.Root autoFill speed={45} spacing="0.75rem" class="lu-marquee">
+      <Marquee.Root autoFill speed={45} spacing="0.75rem">
         <Marquee.Edge side="start" />
         <Marquee.Viewport>
           <Marquee.Content>
             {PARTNERS.map((name) => (
               <Marquee.Item>
-                <span class="lu-badge" data-variant="outline">
-                  {name}
-                </span>
+                <Badge variant="outline">{name}</Badge>
               </Marquee.Item>
             ))}
           </Marquee.Content>
@@ -7897,13 +7867,14 @@ export function PartnerMarquee() {
 }
 ```
 
-### Links without a Toggle
+Add the [badges](themed-components.md#add-components) with `npx lumiose ui add badge`. Hover to pause without changing the button state.
 
-With the default `pauseOnClick`, a click or tap on the strip pauses it until the next one, and
-keyboard users reach a Pause button first, shown while it has focus. Links keep working:
+### Pause a strip of links
+
+Without `Toggle`, the first Tab reveals a Pause button. Click or tap outside a link to pause or resume.
 
 ```tsx check
-import { Marquee } from "@lumiose/ui";
+import { Marquee } from "#/components/ui/marquee.tsx";
 
 const NEWS = [
   { title: "Release 2.8", href: "#release" },
@@ -7914,7 +7885,7 @@ const NEWS = [
 export function NewsMarquee() {
   return (
     <div style={{ "inline-size": "min(22rem, 100%)" }}>
-      <Marquee.Root speed={40} class="lu-marquee">
+      <Marquee.Root speed={40}>
         <Marquee.Edge side="start" />
         <Marquee.Viewport>
           <Marquee.Content>
@@ -7933,12 +7904,12 @@ export function NewsMarquee() {
 }
 ```
 
-### Vertical ticker with `bind:paused`
+### Follow a vertical ticker
 
-Set `side="top"` (or `"bottom"`) for a vertical marquee and bind its pause state to a signal:
+Set `side="top"` or `"bottom"` and bind the pause state to a signal in an island.
 
 ```tsx check
-import { Marquee } from "@lumiose/ui";
+import { Marquee } from "#/components/ui/marquee.tsx";
 import { signal } from "lumiose";
 
 const UPDATES = [
@@ -7957,7 +7928,6 @@ export function StatusTickerMarquee() {
         spacing="0.5rem"
         autoFill
         bind:paused={paused}
-        class="lu-marquee"
         style={{ "block-size": "6.5rem" }}
       >
         <Marquee.Edge side="start" />
@@ -7982,7 +7952,7 @@ export function StatusTickerMarquee() {
 ## Anatomy
 
 ```tsx
-<Marquee.Root class="lu-marquee">
+<Marquee.Root>
   <Marquee.Edge side="start" />
   <Marquee.Viewport>
     <Marquee.Content>
@@ -8012,79 +7982,41 @@ import { Marquee } from "@lumiose/ui"; // or "@lumiose/ui/marquee"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/marquee.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/marquee.css` in `lu.core` lays out the grid and flex track,
+provides native scrolling and animates the track with `translate3d` on the compositor.
 
-**With the default theme**, put `lu-marquee` on `Marquee.Root`:
+Style `class`, `[data-orientation]`, `[data-side]` and `[data-reverse]` on `Root`.
+Target `[data-viewport]`, `[data-content]`, `[data-clone]`, `[data-item]`, `[data-edge]`,
+`button[data-toggle]` and `button[data-focus-toggle]`. Motion starts only after `:defined`.
 
-- `Marquee.Edge` paints a `--lu-background` fade mask at logical start/end edges (mirrored in RTL,
-  hidden in `forced-colors: active` and under reduced motion).
-- `Marquee.Toggle` is a `36×36px` (`2.25rem`) bordered button (`>= 24×24px` WCAG target). When
-  `:empty`, it paints `--lu-icon-pause` while running and `--lu-icon-play` (never RTL-mirrored)
-  while paused (`[data-user-paused]`), using `forced-color-adjust: none; background: currentColor`
-  in `forced-colors: active`.
-- The Pause/Play button Root renders for `pauseOnClick` looks like the Toggle, with its label
-  (`"Pause"` or `"Play"`) written beside the icon.
+`[data-paused]` covers any pause, including interaction, being off screen, `[data-reduced-motion]` and `[data-complete]`.
+`[data-user-paused]` marks an explicit or controlled pause. Use `--lu-marquee-spacing`,
+`--lu-marquee-duration` and `--lu-marquee-loops`.
 
-**With your own CSS**, give `Marquee.Root` a `class` and style it through its state attributes,
-parts, and CSS variables:
-
-- State attributes: `[data-orientation="horizontal" | "vertical"]`,
-  `[data-side="start" | "end" | "top" | "bottom"]`, `[data-reverse]`, `[data-paused]` (any active
-  pause: user, hover, focus, off-screen, reduced motion, or loop complete), `[data-user-paused]`
-  (explicit user or controlled pause), `[data-reduced-motion]`, `[data-complete]`
-- Part hooks: `[data-viewport]`, `[data-content]`, `[data-clone]`, `[data-item]`,
-  `[data-edge][data-side="start" | "end"]`, `button[data-toggle]`, `button[data-focus-toggle]`
-- Custom properties: `--lu-marquee-spacing`, `--lu-marquee-duration`, `--lu-marquee-loops`,
-  `--lu-icon-pause`, `--lu-icon-play`
-
-`@lumiose/ui/marquee.css` sits in `@layer lu.core`: it handles the flex/grid layout, native scroll
-fallback before `:defined` and under `prefers-reduced-motion: reduce`, hides `Marquee.Toggle`
-before `:defined`, and drives the compositor-only `translate3d` keyframe animation. It also clips
-`button[data-focus-toggle]` until it has focus, then gives it a grid column before the viewport,
-and hides it when the Root holds a `Marquee.Toggle`.
+The [theme](themed-components.md#import-uicss) adds `lu-marquee` to `Root`. The `--lu-background` fades mirror in RTL.
+The bordered 36×36px (2.25rem) toggle exceeds the 24×24px target. An empty toggle (`:empty`) uses
+`--lu-icon-pause` or `--lu-icon-play`, never mirrored. In forced colours, fades disappear
+and masks keep `currentColor` with `forced-color-adjust: none`.
+The keyboard-only button adds the action label beside the same icon.
 
 ## Keyboard and focus
 
-- **Inert clones:** Cloned loop tracks always carry `aria-hidden="true"` and `inert`, and any
-  cloned `id` attributes are stripped. Screen readers read each item once and `Tab` never enters
-  duplicated controls.
-- **Pause on focus:** When `pauseOnInteraction` is `true` (default), focusing an interactive link
-  or button inside `Marquee.Viewport` pauses the track until focus leaves, while focusing
-  `Marquee.Toggle` itself does not block immediate Play/Pause clicks.
-- **The focused link stays in view:** When keyboard focus lands on a link in a paused strip, the
-  strip shifts by the least distance that brings the link inside the viewport, clear of the edge
-  fades, so its focus ring shows and a click reaches it.
-- **Pause on click or tap:** With `pauseOnClick` (default), a click or tap on the strip pauses it
-  until the next click or tap, and fires `onPausedChange` like the Toggle. Clicks on links,
-  buttons, form fields, labels, `[tabindex]` and elements with a widget role do what they always
-  do, and so does a drag, the second click of a double-click, or a click on a copy's link. A click
-  that resumes the strip under the pointer lets it move until the pointer leaves.
-- **Pause button for keyboard users:** With `pauseOnClick` and no `Marquee.Toggle`, Root renders a
-  Pause/Play button first in the strip's tab order. It stays clipped until it has focus, like a
-  skip link, then shows before the viewport; screen readers announce a button named "Pause" or
-  "Play" in the Root's `lang`. Its focus does not pause the strip.
-- **Pause/Play toggle (WCAG 2.2.2):** `Marquee.Toggle` is a native `<button type="button">`
-  reachable by `Tab` and activated with `Enter` or `Space`. Its accessible name swaps between
-  localized `"Pause"` and `"Play"` without setting `aria-pressed`. With the default `pauseOnClick`,
-  a strip without a Toggle still has a lasting pause for pointer, touch and keyboard users; with
-  `pauseOnClick={false}`, add a `Marquee.Toggle` so WCAG 2.2.2 is met.
-- **Reduced motion & off-screen pausing:** `IntersectionObserver` pauses the marquee whenever it is
-  scrolled out of view. Under `prefers-reduced-motion: reduce`, the animation stops, clones are
-  removed/hidden, and `Marquee.Viewport` becomes natively scrollable so no items are cut off.
-  With nothing moving, the Toggle and the focus-revealed Pause button are hidden and a click does
-  not pause.
+- Tab reaches the original controls once. By default, focusing or hovering inside the
+  viewport pauses motion. A focused link moves just enough to clear the fades so its ring
+  shows and it can be clicked. Focusing a pause button leaves playback unchanged.
+- Enter or Space activates Pause or Play. Without `Toggle`, `pauseOnClick` provides a
+  keyboard button before the viewport that shows only on focus. With `pauseOnClick={false}`,
+  include `Toggle` for a lasting pause (WCAG 2.2.2).
+- Clicking or tapping the strip also fires `onPausedChange`. Links and controls keep their
+  actions. [Copies and gestures](how-it-works.md#lu-marquee) have exceptions.
 
 ## Without JavaScript
 
-Before the script runs (or with JavaScript disabled), `@lumiose/ui/marquee.css` hides
-`Marquee.Toggle`, the focus-revealed Pause button and `Marquee.Edge` and leaves `Marquee.Viewport` as a clean single-copy
-natively scrollable flex strip (`overflow-x: auto` or `overflow-y: auto`) with all items accessible.
-The toggle keeps its space so the strip stays in place on upgrade. With reduced motion the strip
-uses the full width in both states.
+The viewport holds one natively scrollable flex strip (`overflow-x: auto` or `overflow-y: auto`).
+Both buttons and the fades stay hidden until `:defined`. The toggle keeps its space.
 
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-marquee).
+With reduced motion the strip uses the full width before and after upgrade. No copies,
+fades or buttons show. Clicking the strip does nothing.
 
 > **Browser support:**
 >
@@ -8119,18 +8051,14 @@ frameworks: [How it works](how-it-works.md#lu-marquee).
 
 ### Marquee.Edge
 
-Decorative `<div data-edge="" data-side={side} aria-hidden="true">` fade mask. Requires
-`side: "start" | "end"` (logical inline-start/end when horizontal, block-start/end when vertical).
-Hidden automatically without JavaScript, under `prefers-reduced-motion: reduce`, and in
-`forced-colors: active`.
+Set `side="start"` or `"end"` along the inline axis, or the block axis for a vertical strip.
+Fades hide without JavaScript, in forced colours and with reduced motion.
 
 ### Marquee.Toggle
 
-Native `<button type="button" data-toggle="">` satisfying WCAG 2.2.2 (Pause, Stop, Hide). Accepts
-optional `pauseLabel` and `playLabel` overrides; otherwise resolves localized `"Pause"` / `"Play"`
-from `lang`. Does not set `aria-pressed` because the accessible name itself swaps between actions.
-Leave children empty to render the default theme's `--lu-icon-pause` and `--lu-icon-play` masks.
-A Toggle replaces the Pause/Play button Root renders for keyboard users with `pauseOnClick`.
+Override the localized “Pause” and “Play” names with `pauseLabel` and `playLabel`.
+The accessible name changes with the action, so the button omits `aria-pressed`.
+Leave it empty for the theme icons.
 
 <!-- source: menu.md -->
 
@@ -8659,21 +8587,20 @@ menu is open) and no `disabled` on the bar: disable each trigger instead. No `re
 
 # Meter
 
-> A measurement within a known range (storage used, a password's strength, a rating), after Base UI's Meter: a native `<meter>` (with its value, range and `aria-valuetext`), labelled, with the value as text (a percentage of the range by default, or your `Intl.NumberFormat` options). No script.
+> Meter shows a measurement within a known range, such as storage used, password strength or a rating.
 
 ## Examples
 
+```sh
+npx lumiose ui add meter
+```
+
 ```tsx check
-import { Meter } from "@lumiose/ui";
+import { Meter } from "#/components/ui/meter.tsx";
 
 export function StorageMeter() {
   return (
-    <Meter.Root
-      value={7.2}
-      max={10}
-      getAriaValueText={(_, gb) => `${gb} of 10 GB`}
-      class="lu-meter"
-    >
+    <Meter.Root value={7.2} max={10} getAriaValueText={(_, gb) => `${gb} of 10 GB`}>
       <Meter.Label>Storage used</Meter.Label>
       <Meter.Value>{(_, gb) => `${gb} GB of 10`}</Meter.Value>
       <Meter.Track low={6} high={9} optimum={0} />
@@ -8706,27 +8633,24 @@ import { Meter } from "@lumiose/ui"; // or "@lumiose/ui/meter"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
-For the optional default theme, see [Theming](theming.md).
+Per-component CSS is optional. Meter needs no structural rules and has no `meter.css`.
 
-**With the default theme**, put `lu-meter` on `Root`: the label and the value on a row above a 10px
-bar, its edge in `--lu-input` (so the whole range shows) and its value in the primary colour, 21:1
-against the empty part, whatever band it is in.
-
-**With your own CSS**, style the bar with `appearance: none` and its pseudo-elements:
+Draw a bar from `--lu-value` on `Root`, or set `appearance: none` and style
 `::-webkit-meter-bar`, `::-webkit-meter-optimum-value`, `::-webkit-meter-suboptimum-value`,
-`::-webkit-meter-even-less-good-value`, `::-moz-meter-bar` (and `:-moz-meter-optimum` and the
-others). Or draw your own bar from `--lu-value` on `Root`.
+`::-webkit-meter-even-less-good-value` and `::-moz-meter-bar` with `:-moz-meter-optimum`
+and its other states.
 
-Meter ships no stylesheet: it needs none to work.
+The [theme](themed-components.md#import-uicss) uses `lu-meter` on `Root` for a label and value above a 10px bar.
+`--lu-input` outlines the whole range. In every band, the primary fill has 21:1 contrast
+against the empty part.
 
 ## Keyboard and focus
 
-A meter is not interactive: it takes no focus and no keys.
+Meter takes no focus and handles no keys.
 
 ## Without JavaScript
 
-Fully: the server renders the `<meter>` with its value, range, label and text.
+Server HTML includes the native `<meter>`, value, range, label and text. Meter needs no script.
 
 > **Browser support:** Native `<meter>`: every browser. Its pseudo-elements differ between engines, hence the two sets
 > above. `role="meter"` reaches screen readers in recent versions; older ones read a progress bar.
@@ -9378,19 +9302,20 @@ function. No `inputRef`, no `render`.
 
 # Pagination
 
-> Page-to-page navigation in a `<nav aria-label="Pagination">` landmark: server-first `<a href>` links with `aria-current="page"` and accessible disabled states that cannot navigate without JavaScript, or interactive `<button>` controls in islands when `href` is omitted. No script and no CSS of its own.
+> Pagination lets readers move between pages of results. Use links for separate URLs or buttons to change pages in place.
 
 ## Examples
 
-Server-first pagination with `<a href>` links and a disabled Previous link on page 1, styled by the
-default theme:
+```sh
+npx lumiose ui add pagination
+```
 
 ```tsx check
-import { Pagination } from "@lumiose/ui";
+import { Pagination } from "#/components/ui/pagination.tsx";
 
 export function ServerPagination() {
   return (
-    <Pagination.Root class="lu-pagination">
+    <Pagination.Root>
       <Pagination.List>
         <Pagination.Item>
           <Pagination.Previous href="#page-1" disabled />
@@ -9421,10 +9346,12 @@ export function ServerPagination() {
 }
 ```
 
-In an island, omit `href` to render interactive `<button type="button">` controls bound to a signal:
+### Change pages in an island
+
+Omit `href` to render buttons and track the current page with a signal.
 
 ```tsx check
-import { Pagination } from "@lumiose/ui";
+import { Pagination } from "#/components/ui/pagination.tsx";
 import { signal } from "lumiose";
 
 export function InteractivePagination() {
@@ -9433,7 +9360,7 @@ export function InteractivePagination() {
 
   return (
     <div style={{ display: "grid", gap: "0.75rem", "justify-items": "center" }}>
-      <Pagination.Root aria-label="Results pages" class="lu-pagination">
+      <Pagination.Root aria-label="Results pages">
         <Pagination.List>
           <Pagination.Item>
             <Pagination.Previous
@@ -9507,16 +9434,14 @@ import { Pagination } from "@lumiose/ui"; // or "@lumiose/ui/pagination"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
-For the optional default theme, see [Theming](theming.md).
+Per-component CSS is optional. Pagination needs no structural rules and has no `pagination.css`.
 
-**With the default theme**, put `lu-pagination` on `Root`: a wrapping flex row of 36×36px controls,
-the current page inverted (`--lu-primary` on `--lu-primary-foreground`), disabled controls dimmed,
-Previous and Next icons drawn from `--lu-icon-chevron-right` (mirrored in `[dir="rtl"]` and omitted
-automatically if you pass an `<svg>` or `<img>`), and empty ellipses drawn from `--lu-icon-ellipsis`.
+Style `class`, `[aria-current="page"]`, `[data-active]`, `:disabled`, `[aria-disabled="true"]` and `[data-disabled]`.
 
-**With your own CSS**, style the parts through `class`, `[aria-current="page"]`, `[data-active]`,
-`:disabled`, `[aria-disabled="true"]` and `[data-disabled]`:
+The [theme](themed-components.md#import-uicss) uses `lu-pagination` on `Root` for a wrapping row of controls at least 36×36px.
+The current page uses `--lu-primary-foreground` on `--lu-primary`. Disabled controls fade.
+Previous and Next use `--lu-icon-chevron-right`, mirrored in `[dir="rtl"]` and omitted
+when you supply an `<svg>` or `<img>`. Empty ellipses use `--lu-icon-ellipsis`.
 
 ```css
 .pager ul {
@@ -9537,25 +9462,15 @@ automatically if you pass an `<svg>` or `<img>`), and empty ellipses drawn from 
 }
 ```
 
-Pagination ships no core stylesheet: it needs none to work.
-
 ## Keyboard and focus
 
-| Key            | Does                                                  |
-| -------------- | ----------------------------------------------------- |
-| Tab, Shift+Tab | Moves through enabled page links, Previous and Next.  |
-| Enter          | Follows a focused link or activates a focused button. |
-| Space          | Activates a focused button (when `href` is omitted).  |
-
-Disabled links omit `href` and disabled buttons carry `disabled`, so neither enters the tab order
-nor navigates when clicked.
+Tab and Shift+Tab move through enabled controls, including Previous and Next.
+Enter follows a link or presses a button. Space presses a button.
 
 ## Without JavaScript
 
-With `href` set, every enabled page control is a plain `<a href>` link and every disabled link
-omits `href` with `role="link"` and `aria-disabled="true"`, so navigation and disabled states both
-work in server HTML with zero client JavaScript. Omitting `href` renders `<button type="button">`
-controls for client-side islands.
+Links work in server HTML. Disabled links lose `href` and disabled buttons use `disabled`,
+so neither takes focus or navigates. Omit `href` to render button controls for client-side islands.
 
 > **Browser support:** Native `<nav>`, `<ul>`, `<a>`, `<button>`, `aria-current="page"` and `aria-disabled`: every
 > browser.
@@ -9598,8 +9513,7 @@ for your own wording. Enabled anchor links automatically set
 
 ### The other parts
 
-`List` (`<ul>`), `Item` (`<li>`) and `Ellipsis` (`<span role="presentation" aria-hidden="true">`)
-pass every native prop through. Leave `Ellipsis` empty for the default theme's ellipsis icon, or
+`List`, `Item` and `Ellipsis` pass through native props. Leave `Ellipsis` empty for the default theme's ellipsis icon, or
 pass custom children.
 
 <!-- source: password-field.md -->
@@ -10166,50 +10080,55 @@ Each link has its own `Root` and card in server HTML. In an island, use one sign
 
 # Progress
 
-> A task's progress, linear (`Progress.Track`) or circular (`Progress.Circle`, `Progress.CircleTrack`, `Progress.CircleRange`): backed by a native `<progress>` (with its value and `aria-valuetext`), labelled, with the value as text (a percentage by default, or your `Intl.NumberFormat` options). With no value it is indeterminate. No script.
+> Progress shows how much of a task is complete as a bar or ring. Pass `null` when the amount is unknown.
 
 ## Examples
 
-An upload, in an island:
+```sh
+npx lumiose ui add progress
+```
 
 ```tsx check
-import { Progress } from "@lumiose/ui";
+import { Progress } from "#/components/ui/progress.tsx";
+import { Button } from "#/components/ui/button.tsx";
 import { signal } from "lumiose";
 
 export function UploadProgress() {
   const done = signal<number | null>(null);
   return (
     <div
-      style={{ display: "grid", gap: "0.75rem", "inline-size": "15rem", "justify-items": "start" }}
+      style={{
+        display: "grid",
+        gap: "0.75rem",
+        "inline-size": "min(15rem, 100%)",
+        "justify-items": "start",
+      }}
     >
-      <Progress.Root value={done()} class="lu-progress">
+      <Progress.Root value={done()}>
         <Progress.Label>Uploading</Progress.Label>
         <Progress.Value />
         <Progress.Track />
       </Progress.Root>
-      <button
-        type="button"
-        class="lu-button"
-        onClick={() => done.set(Math.min(100, (done() ?? 0) + 20))}
-      >
-        Upload a part
-      </button>
+      <Button onClick={() => done.set(Math.min(100, (done() ?? 0) + 20))}>Upload a part</Button>
     </div>
   );
 }
 ```
 
-A circular progress ring, with determinate and indeterminate states:
+Add the [themed button](themed-components.md#add-components) with `npx lumiose ui add button`.
+
+### Switch between a value and an indeterminate ring
 
 ```tsx check
-import { Progress } from "@lumiose/ui";
+import { Progress } from "#/components/ui/progress.tsx";
+import { Button } from "#/components/ui/button.tsx";
 import { signal } from "lumiose";
 
 export function CircularProgress() {
   const done = signal<number | null>(60);
   return (
     <div style={{ display: "grid", gap: "0.75rem", "justify-items": "start" }}>
-      <Progress.Root value={done()} class="lu-progress-circle">
+      <Progress.Root value={done()} variant="circle">
         <Progress.Label>Syncing</Progress.Label>
         <Progress.Circle>
           <Progress.CircleTrack />
@@ -10218,16 +10137,8 @@ export function CircularProgress() {
         </Progress.Circle>
       </Progress.Root>
       <div style={{ display: "flex", gap: "0.5rem", "flex-wrap": "wrap" }}>
-        <button
-          type="button"
-          class="lu-button"
-          onClick={() => done.set(((done() ?? 0) + 20) % 120)}
-        >
-          Advance
-        </button>
-        <button type="button" class="lu-button" onClick={() => done.set(null)}>
-          Indeterminate
-        </button>
+        <Button onClick={() => done.set(((done() ?? 0) + 20) % 120)}>Advance</Button>
+        <Button onClick={() => done.set(null)}>Indeterminate</Button>
       </div>
     </div>
   );
@@ -10276,35 +10187,31 @@ import { Progress } from "@lumiose/ui"; // or "@lumiose/ui/progress"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/progress.css` entry includes the styles circular Progress needs.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/progress.css` in `lu.core` lays out the ring.
 
-**With the default theme**, put `lu-progress` on `Root` for a linear bar (the label and the value
-on a row above a 10px bar, its edge in `--lu-input` and its value in `--lu-primary`, 21:1 against
-the empty part), or `lu-progress-circle` for a 64px (`4rem`) circular ring (`--lu-border` track,
-`--lu-primary` arc, and centered tabular-numeral `Value`). Indeterminate, the linear segment slides
-and the circular arc rotates; both stand still where motion is reduced. In `forced-colors: active`,
-the circular track uses `GrayText` and the arc uses `Highlight`.
+For a bar, use `--lu-value` on `Root` or `appearance: none` with `::-webkit-progress-bar`,
+`::-webkit-progress-value`, `::-moz-progress-bar` and `progress:indeterminate`.
+For a ring, set `--lu-size` and `--lu-thickness`. Style `[data-circle]`, `[data-circle-track]`,
+`[data-circle-range]` and `[data-indeterminate]`.
 
-**With your own CSS**, style the linear bar with `appearance: none` and its pseudo-elements:
-`::-webkit-progress-bar`, `::-webkit-progress-value`, `::-moz-progress-bar`, and
-`progress:indeterminate`. Or draw your own indicator from `--lu-value` on `Root`. For circular
-progress, use the structural CSS in `@layer lu.core`, set
-`--lu-size` and `--lu-thickness`, and style `[data-circle]`, `[data-circle-track]`,
-`[data-circle-range]`, and `[data-indeterminate]`.
+The [theme](themed-components.md#import-uicss) uses two classes on `Root`.
+
+- `lu-progress` puts the label and value above a 10px bar with a `--lu-input` edge and
+  `--lu-primary` fill at 21:1 contrast against the empty part.
+- `lu-progress-circle` centres tabular digits in a 64px ring. The `--lu-border` track and
+  `--lu-primary` arc use `GrayText` and `Highlight` in forced colours.
+
+Indeterminate bars slide and rings spin unless motion is reduced. In RTL the bar fills
+from the right and slides left. The ring fills and spins counterclockwise from 12 o'clock.
 
 ## Keyboard and focus
 
-A progress indicator is not interactive: it takes no focus and no keys.
+Progress takes no focus and handles no keys.
 
 ## Without JavaScript
 
-Fully: the server renders the `<progress>` (and, for circular progress, the SVG ring) with its
-value, the label and the text. It changes when the component renders again (in an island, from a
-signal).
-
-Right to left, the native linear bar fills from the right, its indeterminate segment slides
-leftward, and the circular arc fills and spins counter-clockwise from 12 o'clock.
+The server renders the native `<progress>`, label, value and text, plus the SVG ring for circular progress.
+No script is needed. A new render updates the value, for example from a signal in an island.
 
 > **Browser support:** Native `<progress>` and SVG `<circle pathLength>`: every modern browser. The linear `<progress>`
 > pseudo-elements differ between engines, hence the two sets above.
@@ -10328,17 +10235,14 @@ leftward, and the circular arc fills and spins counter-clockwise from 12 o'clock
 | `locale`           | `Intl.LocalesArgument`                              | the browser's       | The locale of the formatted value (the server's in server HTML).                                                     |
 | `getAriaValueText` | `(formattedValue: string, value: number) => string` | the formatted value | The text assistive technology reads.                                                                                 |
 
-Every other prop passes through to the `<div>`: `id`, `class`, `style`.
+Use `variant="circle"` on the themed root with `Progress.Circle`. Native `<div>` props pass through, including `id`, `class`, `style`.
 
 ### Progress.Label, Progress.Track and Progress.Value
 
-`Label` takes `<label>` props, its `id` among them; the `Track` (or the hidden `<progress>` inside
-`Circle`) keeps its own `id`, which the `Label` before it points at (see [Ids](README.md#ids)).
-`Track` takes `<progress>` props (`aria-label` when there is no `Label`). `Value` takes `<span>`
-props, and its `children` may be a function `(formattedValue, value) => JSX.Element` that writes
-the value your way. When `Value` is nested inside `Circle`, it automatically sets
-`aria-hidden="true"` so assistive technology reads only the native `<progress>` and does not
-announce the value twice.
+Each takes its native props. `Label` points to the [id](README.md#ids) of `Track` or the hidden
+`<progress>` in `Circle`. Without a label give `Track` an `aria-label`.
+`Value` accepts `(formattedValue, value) => JSX.Element` as children. In a ring it hides
+from screen readers to avoid repeating the native value.
 
 ### Progress.Circle, Progress.CircleTrack and Progress.CircleRange
 
@@ -10481,21 +10385,22 @@ there is no `Radio.Indicator` (style `:checked` with `appearance: none`) and no 
 
 # Scroll Area
 
-> A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. A script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.
+> Scroll Area adds custom scrollbars to a scrolling region. Use it to follow a live feed until the reader scrolls up.
 
 ## Examples
 
+```sh
+npx lumiose ui add scroll-area
+```
+
 ```tsx check
-import { ScrollArea } from "@lumiose/ui";
+import { ScrollArea } from "#/components/ui/scroll-area.tsx";
 
 const RELEASES = ["1.4.0", "1.3.2", "1.3.1", "1.3.0", "1.2.0", "1.1.0", "1.0.0"];
 
 export function ReleaseList() {
   return (
-    <ScrollArea.Root
-      class="lu-scroll-area"
-      style={{ "inline-size": "14rem", "block-size": "9rem" }}
-    >
+    <ScrollArea.Root style={{ "inline-size": "14rem", "block-size": "9rem" }}>
       <ScrollArea.Viewport role="region" aria-label="Releases">
         <ScrollArea.Content>
           <ul style={{ margin: "0", padding: "0", "list-style": "none" }}>
@@ -10513,13 +10418,14 @@ export function ReleaseList() {
 }
 ```
 
-### Stick to bottom
+### Follow a live feed
 
-Enable `stickToBottom` for streaming chats and live logs. Scroll up to pause following; click
-**Jump to latest** or scroll back to the bottom to resume.
+Scroll up to pause `stickToBottom`. Scroll back down or press **Jump to latest** to resume.
+Add the [themed button](themed-components.md#add-components) with `npx lumiose ui add button`.
 
 ```tsx check
-import { ScrollArea } from "@lumiose/ui";
+import { ScrollArea } from "#/components/ui/scroll-area.tsx";
+import { Button } from "#/components/ui/button.tsx";
 import { onCleanup, signal } from "lumiose";
 
 export function StreamingFeed() {
@@ -10542,23 +10448,16 @@ export function StreamingFeed() {
   onCleanup(stop);
 
   return (
-    <div style={{ display: "grid", gap: "0.5rem" }}>
-      <div style={{ display: "flex", gap: "0.5rem" }}>
-        <button type="button" class="lu-button" onClick={toggle}>
-          {streaming() ? "Stop stream" : "Start stream"}
-        </button>
-        <button
-          type="button"
-          class="lu-button"
-          onClick={() => lines.set([...lines(), `Line ${lines().length + 1}: appended`])}
-        >
+    <div style={{ display: "grid", gap: "0.5rem", "max-inline-size": "100%" }}>
+      <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.5rem" }}>
+        <Button onClick={toggle}>{streaming() ? "Stop stream" : "Start stream"}</Button>
+        <Button onClick={() => lines.set([...lines(), `Line ${lines().length + 1}: appended`])}>
           Append line
-        </button>
+        </Button>
       </div>
       <ScrollArea.Root
-        class="lu-scroll-area"
         stickToBottom
-        style={{ "inline-size": "18rem", "block-size": "10rem" }}
+        style={{ "inline-size": "min(18rem, 100%)", "block-size": "10rem" }}
       >
         <ScrollArea.Viewport role="region" aria-label="Live feed">
           <ScrollArea.Content>
@@ -10614,60 +10513,50 @@ import { ScrollArea } from "@lumiose/ui"; // or "@lumiose/ui/scroll-area"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/scroll-area.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/scroll-area.css` (0.51 kB brotli) fills `Root` with `Viewport`. Once `:defined`,
+custom scrollbars replace native ones, overlaying the edges with room for `Corner`.
 
-**With the default theme**, put `lu-scroll-area` on `Root`: a bordered box, padded content, 10px
-scrollbars whose thumbs (`--lu-muted-foreground`, 7:1) show while the pointer is over the
-area, while it scrolls and while it has focus, and an inward focus ring on the viewport. Each
-thumb takes presses over 24 by 24 px at least (WCAG 2.5.8), reaching 16px into the content; the
-track stays 10px, which the wheel, the keyboard and the thumb stand in for.
+Use `class` and the [part attributes](#anatomy), including `[data-scrollbar]`, `[data-thumb]`
+and `[data-jump-to-bottom]`.
 
-`ScrollArea.JumpToBottom` floats above the bottom edge so showing or hiding it never shifts layout.
-Leave it empty for the `--lu-icon-arrow-down` icon button, or pass text for a pill button. Its
-opacity and translate transitions respect `prefers-reduced-motion: reduce`.
+- `Root` and `Viewport` expose `data-has-overflow-x`, `data-has-overflow-y` and
+  `data-overflow-x-start` (also `-x-end`, `-y-start` and `-y-end`). For fades, read the
+  pixel distances on `Viewport` from `--lu-scroll-area-overflow-x-start`,
+  `--lu-scroll-area-overflow-x-end`, `--lu-scroll-area-overflow-y-start` and `--lu-scroll-area-overflow-y-end`.
+- `Root` has `[data-scrolling]`, `[data-at-bottom]`, `--lu-scroll-area-corner-width` and
+  `--lu-scroll-area-corner-height`.
+- Scrollbars use `[data-orientation]`, `[data-hovering]` and `[data-scrolling]`.
+  Thumbs use `--lu-scroll-area-thumb-height` or `--lu-scroll-area-thumb-width`.
 
-**With your own CSS**, style the parts through `class`, `[data-scrollbar]`, `[data-thumb]`,
-`[data-orientation]`, `[data-hovering]`, `[data-scrolling]`, `[data-at-bottom]`,
-`[data-jump-to-bottom]` and the overflow attributes and custom properties above; a fade at an
-edge reads `--lu-scroll-area-overflow-y-end`.
+The [theme](themed-components.md#import-uicss) adds `lu-scroll-area` to `Root` for a bordered, padded box with an inward focus ring.
+Thumbs (`--lu-muted-foreground`, 7:1) show on hover, scroll and focus. Each target is at least
+24×24px, extending 16px into the content. The 10px track has wheel, keyboard and thumb
+alternatives (WCAG 2.5.8).
 
-`@lumiose/ui/scroll-area.css` (0.51 kB brotli) fills the root with the viewport, hides the native
-scrollbar once the script runs (`:defined`) and the custom ones until then, places the scrollbars
-over the edges leaving room for the corner, places `JumpToBottom` over the bottom edge without
-layout shift, and sizes the thumbs from the custom properties.
+`JumpToBottom` floats without shifting content. Leave it empty for `--lu-icon-arrow-down`
+or supply text for a pill. Fade and movement respect reduced motion.
 
 ## Keyboard and focus
 
-| Key                         | Does                                                                |
-| --------------------------- | ------------------------------------------------------------------- |
-| Tab                         | Onto the viewport while it overflows, then `JumpToBottom` if shown. |
-| Arrow keys                  | Scroll a line; upward keys pause `stickToBottom`.                   |
-| Page Up / Page Down / Space | Scroll a page; upward keys pause `stickToBottom`.                   |
-| Home / End                  | The top (pauses `stickToBottom`) or the bottom (resumes it).        |
-
-The keys are the browser's own scrolling of the focused viewport. A focusable child (a link) takes
-focus first, and the viewport scrolls it into view. Activating `JumpToBottom` from the keyboard
-returns focus to the viewport so it is never lost when the button hides.
+- Tab reaches the overflowing viewport, then the jump button if visible. Focusable children
+  take focus and scroll into view. Focus can leave freely.
+- Arrows scroll a line. Page Up, Page Down and Space scroll a page. Home and End reach
+  the top and bottom. Scrolling up pauses following. Reaching the bottom resumes it.
+- Activating `JumpToBottom` by keyboard returns focus to the viewport before the button hides.
 
 ## Without JavaScript, and the element's script
 
-The viewport scrolls with its native scrollbars, from the keyboard too. It keeps its
-`tabindex="0"` then, so an area that does not overflow is a tab stop with nothing to scroll: one
-reason to name it. `JumpToBottom` stays hidden until the script runs.
+The viewport scrolls with its native scrollbars, keyboard, wheel, touch and find-in-page.
+It keeps `tabindex="0"` even when everything fits. `JumpToBottom` stays hidden.
+With `stickToBottom`, supporting browsers start at the last line. Others start at the top.
 
-With `stickToBottom`, the viewport starts at the last line where the browser supports
-[initial scrolling](#without-javascript-and-the-elements-script). Other browsers start at the top. The script scrolls
-to the end if needed and preserves a position restored on Back or Forward.
-
-The script hides the native scrollbars and runs the custom ones: thumbs sized and moved on every scroll and
-resize (a ResizeObserver follows content that grows), dragging and track presses, the wheel over
-a scrollbar (which scrolls the viewport, and the page once the viewport is at its end), hover and
-scrolling states, the overflow attributes and variables, the corner, right to left, and
-stick-to-bottom tracking (a MutationObserver and ResizeObserver follow content while pausing
-immediately on wheel, touch, keyboard or thumb scrolling upward).
+Use `scrollbar-color`, `scrollbar-width` and `scrollbar-gutter` for native colour, thickness
+and space. Custom shapes, overlays and hover-only visibility need the script.
 
 > **Script:** 3.11 kB Brotli.
+> The [element](how-it-works.md#lu-scroll-area) adds draggable thumbs, track presses,
+> overflow state and live following. It scrolls to the end if needed and respects positions
+> restored by Back and Forward.
 
 > **Browser support:** Chrome and Edge 133 and later use
 > [`scroll-initial-target`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-initial-target)
@@ -10704,32 +10593,12 @@ immediately on wheel, touch, keyboard or thumb scrolling upward).
 
 ### The other parts
 
-Each part passes the props of its element through. Give the `Viewport` an `aria-label`, and
-`role="region"` when it holds a section people should find: it is a tab stop while it overflows
-(and in server HTML before the script, which cannot know whether it will). The scrollbars are
-`aria-hidden` pointer conveniences, since the viewport itself scrolls from the keyboard.
+Pass native props to each part. Name `Viewport` with `aria-label` and add `role="region"` for
+a section people should find. Pointer scrollbars are `aria-hidden`.
 
-`ScrollArea.JumpToBottom` renders a button wired to the root with `command="--scroll-to-bottom"`
-and `commandfor`. Leave it empty for the default theme's arrow icon, or pass text or your own icon.
-The default label uses the page's language (`"Jump to bottom"` in English). Set `lang` on
-`Root` or the button to override it. An external button can also invoke the same command by setting
-`command="--scroll-to-bottom"` and `commandfor` to the root's `id`.
-
-**Data attributes and CSS variables.** On Root and Viewport: `data-has-overflow-x`,
-`data-has-overflow-y`, `data-overflow-x-start`, `-x-end`, `-y-start`, `-y-end`, `data-scrolling`
-(Root), `data-at-bottom` (Root, while within `stickThreshold` of the bottom). On the Viewport:
-`--lu-scroll-area-overflow-x-start` (and `-x-end`, `-y-start`, `-y-end`), the px of content past
-each edge, for fades. On the Scrollbars: `data-orientation`, `data-hovering`, `data-scrolling`,
-and `--lu-scroll-area-thumb-height` (or `-width`). On Root: `--lu-scroll-area-corner-width` and
-`-height`.
-
-**From a script.** The element `Root` renders fires `atbottomchange` and has a
-`scrollToBottom()` method ([How it works](how-it-works.md#lu-scroll-area)).
-
-**What CSS can do alone.** `scrollbar-color`, `scrollbar-width` and `scrollbar-gutter` recolour
-and thin the native scrollbar in every current browser, with no script; they cannot shape it, lay
-it over the content, or show it only on hover. Style the native scrollbar that way for pages
-without JavaScript; the custom scrollbars take over once the script runs.
+`JumpToBottom` targets its root. Set `lang` on the root or button to override the page
+language (“Jump to bottom” in English), or pass text or an icon. An external button can
+[send the same command](how-it-works.md#lu-scroll-area).
 
 **Differences from Base UI's ScrollArea.** The custom properties are `--lu-scroll-area-*` (Base
 UI's `--scroll-area-*`); the viewport is focusable while it overflows; `stickToBottom` and
@@ -10980,21 +10849,26 @@ and scroll arrows.
 
 # Separator
 
-> A native `<hr>` between groups of content, after Base UI's Separator: announced as a separator, horizontal by default, or vertical between the items of a row with `aria-orientation="vertical"`. No script.
+> Separator divides related groups of content with a horizontal or vertical line.
 
 ## Examples
 
-Links in a row, split into groups, styled by the default theme:
+```sh
+npx lumiose ui add separator
+```
 
 ```tsx check
-import { Separator } from "@lumiose/ui";
+import { Separator } from "#/components/ui/separator.tsx";
 
 export function FooterLinks() {
   return (
-    <nav aria-label="Footer" style={{ display: "flex", gap: "0.75rem", "align-items": "center" }}>
+    <nav
+      aria-label="Footer"
+      style={{ display: "flex", "flex-wrap": "wrap", gap: "0.75rem", "align-items": "center" }}
+    >
       <a href="#docs">Docs</a>
       <a href="#blog">Blog</a>
-      <Separator orientation="vertical" class="lu-separator" />
+      <Separator orientation="vertical" />
       <a href="#privacy">Privacy</a>
       <a href="#terms">Terms</a>
     </nav>
@@ -11002,16 +10876,16 @@ export function FooterLinks() {
 }
 ```
 
-Between sections of a page or a card, a horizontal one:
+### Divide a card into sections
 
 ```tsx check
-import { Separator } from "@lumiose/ui";
+import { Separator } from "#/components/ui/separator.tsx";
 
 export function AccountCard() {
   return (
     <section aria-label="Account">
       <p>Signed in as ada@example.com</p>
-      <Separator class="lu-separator" />
+      <Separator />
       <p>Plan: Free</p>
     </section>
   );
@@ -11039,14 +10913,13 @@ import { Separator } from "@lumiose/ui"; // or "@lumiose/ui/separator"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/separator.css` entry covers a vertical separator's margins and height in a row.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/separator.css` in `lu.core` removes automatic margins that would
+push row items apart. Vertical rules stretch to the row height even in a centred row
+(`align-self: stretch`).
 
-**With the default theme**, put `lu-separator` on it: a 1px line in `--lu-border`, with a margin
-above and below when horizontal, and as tall as its row when vertical.
-
-**With your own CSS**, style it through `class` and `[data-orientation]`. Reset the borders an
-`<hr>` has by default, and draw the line with a background:
+Style `class` and `[data-orientation]`. Reset the native border and paint the line with a background.
+The [theme](themed-components.md#import-uicss) uses `lu-separator` for a 1px line in `--lu-border`, with margins above and below
+a horizontal line.
 
 ```css
 .separator {
@@ -11062,17 +10935,13 @@ above and below when horizontal, and as tall as its row when vertical.
 }
 ```
 
-`@lumiose/ui/separator.css`, in the `lu.core` layer, gives a vertical separator no margins (an
-`<hr>`'s automatic ones would push the row's items apart) and the full height of its row, even one
-that centres its items (`align-self: stretch`).
-
 ## Keyboard and focus
 
-A separator takes no focus and has no keys: it only structures the content around it.
+A separator takes no focus and handles no keys.
 
 ## Without JavaScript, and the client script
 
-A native `<hr>` with attributes: it needs no script, on the server or in an island.
+A native `<hr>` works without a script on the server and in islands.
 
 > **Browser support:** Native `<hr>` and `aria-orientation`: every browser.
 
@@ -11263,23 +11132,26 @@ the element for its script.
 
 # Spinner
 
-> An accessible inline loading indicator: `<span role="status">` with a localized default label, reduced-motion fallback, and forced-colours visibility. Usable standalone or inside buttons and fields; no script.
+> Spinner shows that work is still in progress. Use it alone or inside a button or field.
 
 ## Examples
 
-Standalone sizes and a spinner inside a disabled button, styled with the default theme:
+```sh
+npx lumiose ui add spinner
+```
 
 ```tsx check
-import { Button, Spinner } from "@lumiose/ui";
+import { Button } from "#/components/ui/button.tsx";
+import { Spinner } from "#/components/ui/spinner.tsx";
 
 export function LoadingSpinner() {
   return (
     <div style={{ display: "flex", "flex-wrap": "wrap", "align-items": "center", gap: "1rem" }}>
-      <Spinner class="lu-spinner" data-size="sm" />
-      <Spinner class="lu-spinner" data-size="md" label="Loading workspace" />
-      <Spinner class="lu-spinner" data-size="lg" />
-      <Button class="lu-button" disabled>
-        <Spinner class="lu-spinner" label="" />
+      <Spinner size="sm" />
+      <Spinner size="md" label="Loading workspace" />
+      <Spinner size="lg" />
+      <Button disabled>
+        <Spinner label="" />
         Saving…
       </Button>
     </div>
@@ -11287,25 +11159,29 @@ export function LoadingSpinner() {
 }
 ```
 
-Toggling a button between idle and loading in an island without shifting its width:
+Add the [themed button](themed-components.md#add-components) with `npx lumiose ui add button`.
+
+### Keep the button width steady
+
+In an island, toggle the loading state without moving nearby controls.
 
 ```tsx check
-import { Button, Spinner } from "@lumiose/ui";
+import { Button } from "#/components/ui/button.tsx";
+import { Spinner } from "#/components/ui/spinner.tsx";
 import { signal } from "lumiose";
 
 export function SpinnerButton() {
   const busy = signal(false);
   return (
     <Button
-      class="lu-button"
-      data-variant="primary"
+      variant="primary"
       aria-busy={busy() ? "true" : undefined}
       style={{ "min-inline-size": "9rem" }}
       onClick={() => busy.set(!busy())}
     >
       {busy() ? (
         <>
-          <Spinner class="lu-spinner" label="" />
+          <Spinner label="" />
           Saving…
         </>
       ) : (
@@ -11336,20 +11212,14 @@ import { Spinner } from "@lumiose/ui"; // or "@lumiose/ui/spinner"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/spinner.css` entry sets the inline layout and visually hides the status label.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/spinner.css` in `lu.core` sets the inline layout and visually hides the status label.
 
-**With the default theme**, put `lu-spinner` on `Spinner`. It inherits `currentColor` and sizes
-itself to `1em` so it fits buttons and inputs automatically; add `data-size="sm"`, `data-size="md"`,
-or `data-size="lg"` for fixed standalone sizes (`0.875rem`, `1.25rem`, `1.75rem`).
+Draw the indicator on your class. The [theme](themed-components.md#import-uicss) uses `lu-spinner` for a `1em` ring in `currentColor`.
+Fixed sizes are `data-size="sm"` (0.875rem), `data-size="md"` (1.25rem) and
+`data-size="lg"` (1.75rem).
 
-- **Reduced motion** (`prefers-reduced-motion: reduce`): stops rotating and switches to a static
-  dotted ring with a solid top arc.
-- **Forced colours** (`forced-colors: active`): keeps `Highlight` and `CanvasText` arcs visible via
-  `forced-color-adjust: none`.
-
-**With your own CSS**, use the structural CSS (`lu.core`) to keep the status label
-visually hidden, then draw the indicator on your class:
+With reduced motion the ring stays still, dotted with a solid top arc. In forced colours,
+`forced-color-adjust: none` preserves the `Highlight` and `CanvasText` arcs.
 
 ```css
 .spinner {
@@ -11368,12 +11238,11 @@ visually hidden, then draw the indicator on your class:
 
 ## Keyboard and focus
 
-A spinner is a passive status indicator: it takes no focus and has no keyboard interaction.
+Spinner takes no focus and handles no keys.
 
 ## Without JavaScript
 
-Fully: `Spinner` renders its `<span role="status">` and visually-hidden label in server HTML with
-no client script.
+Server HTML includes the status and its visually-hidden label. Spinner needs no script.
 
 > **Browser support:** Standard `<span>`, `role="status"`, CSS animations, `prefers-reduced-motion`, and `forced-colors`:
 > every modern browser.
@@ -11392,7 +11261,7 @@ no client script.
 | ------- | -------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `label` | `string` | `"Loading"` | Uses the page's language by default. Override it with `lang` (`"es"` → `"Cargando"`) or supply your own text. Pass `""` beside visible loading text. |
 
-Every other `<span>` prop passes through: `class`, `style`, `id`, `lang`, `aria-*`, `data-*`.
+The themed spinner takes `size="sm"`, `"md"` or `"lg"`. Native `<span>` props pass through, including `class`, `style`, `id`, `lang`, `aria-*`, `data-*`.
 
 When `label=""` (with no `aria-label` or `aria-labelledby`) or `aria-hidden="true"` is passed, the
 spinner marks itself decorative and omits `role="status"` so surrounding text (such as a button's
@@ -11403,18 +11272,20 @@ label) is not announced twice. For an icon-only loading button, put `aria-label`
 
 # Splitter
 
-> Resizable and collapsible side panels following the WAI-ARIA APG Window Splitter pattern. A script adds pointer and touch dragging, keyboard resizing, RTL axis handling, and collapse/expand toggling via `Splitter.CollapseTrigger`. Panels render at their initial sizes in server HTML without JavaScript.
+> Splitter lets people resize adjacent panels and collapse a panel to make room for the others.
 
 ## Examples
 
-A workspace with a resizable, collapsible sidebar and a toggle button in the main pane:
+```sh
+npx lumiose ui add splitter
+```
 
 ```tsx check
-import { Splitter } from "@lumiose/ui";
+import { Splitter } from "#/components/ui/splitter.tsx";
 
 export function WorkspaceSplitter() {
   return (
-    <Splitter.Root defaultSizes={[32, 68]} class="lu-splitter" style="min-block-size: 10rem;">
+    <Splitter.Root defaultSizes={[32, 68]} style="min-block-size: 10rem;">
       <Splitter.Panel id="workspace-sidebar" minSize={18} maxSize={50} collapsible>
         <p>Sidebar</p>
       </Splitter.Panel>
@@ -11430,12 +11301,13 @@ export function WorkspaceSplitter() {
 
 ### Resize without dragging
 
-To meet [WCAG 2.5.7](accessibility.md#known-gaps), give people a way to resize with taps
-or clicks. In an island, these buttons change the sidebar by one percentage point.
-`bind:sizes` keeps them in sync with dragging and the arrow keys.
+For [WCAG 2.5.7](accessibility.md#known-gaps), offer taps or clicks too.
+These [buttons](button.md) change the sidebar by one percentage point in an island.
+`bind:sizes` follows dragging and arrow keys. Add Button with `npx lumiose ui add button`.
 
 ```tsx check
-import { Splitter } from "@lumiose/ui";
+import { Splitter } from "#/components/ui/splitter.tsx";
+import { Button } from "#/components/ui/button.tsx";
 import { signal } from "lumiose";
 
 export function ResizeSidebar() {
@@ -11448,19 +11320,19 @@ export function ResizeSidebar() {
 
   return (
     <>
-      <Splitter.Root bind:sizes={sizes} class="lu-splitter">
+      <Splitter.Root bind:sizes={sizes}>
         <Splitter.Panel role="group" aria-label="Sidebar" minSize={25} maxSize={60}>
           Sidebar
         </Splitter.Panel>
         <Splitter.ResizeTrigger />
         <Splitter.Panel>Main content</Splitter.Panel>
       </Splitter.Root>
-      <button type="button" class="lu-button" disabled={width() <= 25} onClick={() => resize(-1)}>
+      <Button disabled={width() <= 25} onClick={() => resize(-1)}>
         Narrow sidebar
-      </button>
-      <button type="button" class="lu-button" disabled={width() >= 60} onClick={() => resize(1)}>
+      </Button>
+      <Button disabled={width() >= 60} onClick={() => resize(1)}>
         Widen sidebar
-      </button>
+      </Button>
     </>
   );
 }
@@ -11492,45 +11364,38 @@ import { Splitter } from "@lumiose/ui"; // or "@lumiose/ui/splitter"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/splitter.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/splitter.css` (0.22 kB brotli) sizes flex panels with `--lu-splitter-size`,
+hides panels collapsed to zero and prevents scrolling and text selection on handles.
+Handles use `col-resize` or `row-resize` cursors.
 
-**With the default theme**, put `.lu-splitter` on `Splitter.Root`. Each `ResizeTrigger` keeps a
-`24px` interactive hit target (`1.5rem`) with a centered hairline and grip bar, an inward focus
-ring on keyboard focus, and `forced-colors: active` system colours. An empty `CollapseTrigger`
-renders a directional `--lu-icon-chevron-right` (or `--lu-icon-chevron-down` when vertical) mask
-that mirrors in `[dir="rtl"]` and rotates when expanded. Transitions run only under
-`@media (prefers-reduced-motion: no-preference)`.
+Use `class`, `[data-orientation="vertical"]`, `[data-dragging]`, `[data-collapsed]`,
+`[aria-expanded="true"]` and `[aria-disabled="true"]`.
 
-**With your own CSS**, style parts using `class`, `[data-orientation="vertical"]`,
-`[data-dragging]`, `[data-collapsed]`, `[aria-expanded="true"]`, `[aria-disabled="true"]`, and
-`--lu-splitter-size`.
-
-`@lumiose/ui/splitter.css` (0.22 kB brotli) lays out the flex container, applies
-`--lu-splitter-size` to panels, hides panels collapsed to `0`, disables touch scrolling and text
-selection on resize triggers, and sets `col-resize` / `row-resize` cursors.
+The [theme](themed-components.md#import-uicss) styles `.lu-splitter` on `Root`. Handles have a 24px (1.5rem) target, centred
+hairline and grip, inward focus ring and system colours in forced colours.
+Empty collapse buttons use `--lu-icon-chevron-right` or, when vertical, `--lu-icon-chevron-down`.
+The chevron mirrors in `[dir="rtl"]` and rotates on expansion. Transitions respect reduced motion.
 
 ## Keyboard and focus
 
-| Key                                | Does                                                                                  |
-| ---------------------------------- | ------------------------------------------------------------------------------------- |
-| Tab                                | Moves focus to each enabled `ResizeTrigger` and `CollapseTrigger`.                    |
-| ArrowRight / ArrowLeft             | Resizes a horizontal splitter by `step` (mirrored inside `dir="rtl"`).                |
-| ArrowDown / ArrowUp                | Resizes a vertical splitter by `step`.                                                |
-| Shift + Arrow / PageUp / PageDown  | Resizes by `largeStep`.                                                               |
-| Home / End                         | Collapses an adjacent collapsible panel or jumps to its minimum/maximum allowed size. |
-| Enter                              | Toggles collapse on the adjacent collapsible panel (preferring the preceding panel).  |
-| Space / Enter (on CollapseTrigger) | Toggles the targeted panel between collapsed and its last expanded size.              |
+Follow the [window splitter pattern](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/).
+
+- Tab reaches enabled handles and collapse buttons.
+- Left and Right resize by `step` horizontally (reversed in RTL), Up and Down vertically.
+  Shift+Arrow, Page Up and Page Down resize by `largeStep`.
+- Home and End collapse an adjacent collapsible panel or jump to its minimum or maximum.
+- Enter on a handle toggles an adjacent collapsible panel, preferring the preceding one.
+  Enter or Space on a collapse button toggles its target, restoring the last expanded size.
 
 ## Without JavaScript
 
-Without JavaScript, panels render as a flex row or column sized with `--lu-splitter-size` from
-`defaultSizes` (or split evenly), with `aria-orientation`, `aria-controls`, `aria-valuenow`,
-`aria-valuemin`, `aria-valuemax`, `aria-expanded`, and `inert` already set in server HTML.
-The script adds pointer and touch dragging, keyboard resizing, collapse/expand
-toggling (including a click fallback when invoker commands are unavailable), and live ARIA updates.
+In server HTML, panels render as a flex row or column at `defaultSizes` or equal sizes. Server HTML includes
+`aria-orientation`, `aria-controls`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax`,
+`aria-expanded` and `inert` where applicable.
 
 > **Script:** 3.61 kB Brotli.
+> The [element](how-it-works.md#lu-splitter) adds pointer and touch dragging, keyboard resizing,
+> collapse controls and live ARIA updates.
 
 > **Browser support:** Works in all modern browsers. `CollapseTrigger` uses native invoker commands
 > (`command="--toggle-panel"` and `commandfor`) where supported, with an automatic click fallback in
@@ -11580,14 +11445,11 @@ Every other prop passes through to `<lu-splitter>`: `id`, `class`, `style`, `dir
 | `disabled` | `boolean` | `false`   | Disables resizing on this handle and removes it from the tab order.      |
 | `children` | `Element` | grip mark | Optional custom handle content; omitted, the default theme draws a grip. |
 
-`ResizeTrigger` takes `<div>` props except `role`. Its default name uses the preceding panel's
-`aria-labelledby` or `aria-label` (for example, “Resize Sidebar”). An unnamed panel gets its
-position instead (“Resize panel 1”). The action and fallback name use the page's language.
-Override it with `lang` on `Root` or the handle, or set `aria-label` or `aria-labelledby` on
-the handle to supply the whole name.
-
-The handle's `aria-orientation` is perpendicular to `Root`'s `orientation`. It is `"vertical"`
-for side-by-side panels and `"horizontal"` for stacked panels.
+Pass `<div>` props except `role`. Handles are perpendicular to the layout, vertical between
+side-by-side panels and horizontal between stacked ones. The name uses the preceding panel's
+`aria-labelledby` or `aria-label` (“Resize Sidebar”) or its position (“Resize panel 1”).
+Set `lang` on `Root` or the handle to override the page language, or name the handle
+with `aria-label` or `aria-labelledby`.
 
 ### Splitter.CollapseTrigger
 
@@ -11596,36 +11458,28 @@ for side-by-side panels and `"horizontal"` for stacked panels.
 | `panel`    | `string`  | required     | The `id` of the `Splitter.Panel` to collapse or expand.                           |
 | `children` | `Element` | chevron icon | Optional custom button label or icon; omitted, the default theme draws a chevron. |
 
-`CollapseTrigger` takes `<button>` props except `type`. It can be placed inside the target panel,
-inside another panel, inside `Splitter.Root`, or elsewhere on the page. When `children` and
-`aria-label`/`aria-labelledby` are omitted, the label uses the page's language (`"Toggle panel"` in
-English). Set `lang` on `Root` or the button to override it.
-
-### Events
-
-The element `Root` renders fires `sizeschange` when the user changes the panels' sizes, and each
-panel `<div>` fires `collapsedchange` when it collapses or expands; neither bubbles. The element's
-`sizes` property and its methods are in [How it works](how-it-works.md#lu-splitter).
+Pass `<button>` props except `type`. Place it in either panel, anywhere in `Root` or elsewhere
+on the page. Without children, `aria-label` or `aria-labelledby`, it uses “Toggle panel” in
+the page language. Override it with `lang` on `Root` or the button.
 
 <!-- source: steps.md -->
 
 # Steps
 
-> Horizontal and vertical multi-step progress and wizard primitive. Renders a semantic ordered list (`<ol role="list">`) with `aria-current="step"` on the active step and localized visually-hidden `"Completed"` status on finished steps. Supports interactive client wizards, multi-page routed links (`Steps.Link`), progress-only trackers, `linear` enforcement, and both vertical sidebar and nested-item layouts.
+> Steps shows where someone is in a sequence. Use it for a wizard, links between pages or a read-only progress tracker.
 
 ## Examples
 
-### Horizontal interactive wizard
-
-Click step triggers or use Back and Next to advance through every step and reach
-`Steps.CompletedContent`:
+```sh
+npx lumiose ui add steps
+```
 
 ```tsx check
-import { Steps } from "@lumiose/ui";
+import { Steps } from "#/components/ui/steps.tsx";
 
 export function AccountSetupSteps() {
   return (
-    <Steps.Root defaultStep={0} class="lu-steps">
+    <Steps.Root defaultStep={0}>
       <Steps.List aria-label="Account setup">
         <Steps.Item>
           <Steps.Trigger>
@@ -11665,17 +11519,16 @@ export function AccountSetupSteps() {
 }
 ```
 
-### Vertical nested stepper
+### Show each panel beside its step
 
-Set `orientation="vertical"` and place `Steps.Content` directly inside each `Steps.Item` so panels
-open inline beside the vertical connector rail:
+With `orientation="vertical"`, put `Content` inside each `Item` to open it next to the connector.
 
 ```tsx check
-import { Steps } from "@lumiose/ui";
+import { Steps } from "#/components/ui/steps.tsx";
 
 export function VerticalDeploymentSteps() {
   return (
-    <Steps.Root defaultStep={1} orientation="vertical" class="lu-steps">
+    <Steps.Root defaultStep={1} orientation="vertical">
       <Steps.List aria-label="Deployment checklist">
         <Steps.Item>
           <Steps.Trigger>
@@ -11732,21 +11585,21 @@ export function VerticalDeploymentSteps() {
 </Steps.Root>
 ```
 
-| Part               | Renders                                                                                                      |
-| ------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `Root`             | `<lu-steps>`, managing step state (`0..count`), `data-orientation`, `data-linear`, and `data-complete`.      |
-| `List`             | `<ol role="list" data-list>` preserving ordered-list semantics across browsers (never `role="tablist"`).     |
-| `Item`             | `<li data-item data-index="…">` with `data-complete`, `data-current`, or `data-incomplete`.                  |
-| `Trigger`          | `<button type="button" data-trigger>` with `aria-current="step"` and visually-hidden `"Completed"` status.   |
-| `Link`             | `<a data-link>` for multi-page routed steppers; navigates with zero JS and carries `aria-current="step"`.    |
-| `Indicator`        | `<span data-indicator aria-hidden="true">` showing the 1-based step number or `--lu-icon-check` when empty.  |
-| `Title`            | `<span data-title>` for the step's primary label.                                                            |
-| `Description`      | `<span data-description>` for a secondary step subtitle.                                                     |
-| `Separator`        | `<span data-separator aria-hidden="true">` connector line reflecting its item’s state.                       |
-| `Content`          | `<div data-content>` visible when `step === index`, `hidden` otherwise (sibling of `List` or inside `Item`). |
-| `CompletedContent` | `<div data-completed-content>` visible when all steps are finished (`step === count`), `hidden` otherwise.   |
-| `PrevTrigger`      | `<button type="button" data-prev>` stepping back, disabled at step `0`, localized `"Previous"` when empty.   |
-| `NextTrigger`      | `<button type="button" data-next>` stepping forward, disabled at `count`, localized `"Next"` when empty.     |
+| Part               | Renders                                                                                                           |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `Root`             | `<lu-steps>`, managing step state (`0..count`), `data-orientation`, `data-linear`, and `data-complete`.           |
+| `List`             | `<ol role="list" data-list>` preserving ordered-list semantics across browsers (never `role="tablist"`).          |
+| `Item`             | `<li data-item data-index="…">` with `data-complete`, `data-current`, or `data-incomplete`.                       |
+| `Trigger`          | `<button type="button" data-trigger>` with `aria-current="step"` and visually-hidden `"Completed"` status.        |
+| `Link`             | `<a data-link>` for multi-page routed steppers; navigates with zero JS and carries `aria-current="step"`.         |
+| `Indicator`        | `<span data-indicator aria-hidden="true">` showing the 1-based step number or `--lu-icon-check` when empty.       |
+| `Title`            | `<span data-title>` for the step's primary label.                                                                 |
+| `Description`      | `<span data-description>` for a secondary step subtitle.                                                          |
+| `Separator`        | `<span data-separator aria-hidden="true">` connector line reflecting its item’s state.                            |
+| `Content`          | `<div data-content>` visible when `step === index`, `hidden` otherwise (sibling of `List` or inside `Item`).      |
+| `CompletedContent` | `<div data-completed-content>` visible when all steps are finished (`step === count`), `hidden` otherwise.        |
+| `PrevTrigger`      | `<button type="button" data-prev>` stepping back, `aria-disabled` at step `0`, localized `"Previous"` when empty. |
+| `NextTrigger`      | `<button type="button" data-next>` stepping forward, `aria-disabled` at `count`, localized `"Next"` when empty.   |
 
 ## Headless
 
@@ -11755,69 +11608,46 @@ import { Steps } from "@lumiose/ui"; // or "@lumiose/ui/steps"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/steps.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/steps.css` in `lu.core` protects `[hidden]` with `display: none !important`,
+visually hides `[data-sr-status]` and numbers empty indicators with `attr(data-step)`.
 
-**With the default theme**, put `lu-steps` on `Steps.Root`:
+Style `Root` with `class`, `[data-orientation]` and `[data-linear]`.
 
-- **Three distinct states in monochrome and forced colours:** completed indicators fill with
-  `--lu-primary` / `--lu-primary-foreground` and paint `--lu-icon-check`, current indicators draw a
-  2px `--lu-primary` frame with bold labels, and incomplete indicators use a 1px frame with
-  `--lu-muted-foreground` labels (`>= 4.5:1` contrast, never dimmed with `opacity`).
-- **Horizontal and vertical layouts:** horizontal lists wrap cleanly down to `320px`. Vertical
-  steppers align the connector rail directly under `Steps.Indicator`, stretching alongside open
-  nested `Steps.Content`, or render a two-column sidebar layout (`>= 36rem`) when `Steps.Content`
-  panels are siblings of `Steps.List`.
-- **Target sizes and icons:** `Trigger`, `Link`, `PrevTrigger`, and `NextTrigger` keep at least
-  `36×36px` targets. Empty `PrevTrigger` and `NextTrigger` buttons paint RTL-mirrored
-  `--lu-icon-chevron-right` masks (`forced-color-adjust: none` in `forced-colors: active`).
+- `[data-item]`, `[data-trigger]`, `[data-link]`, `[data-indicator]`, `[data-separator]` and
+  `[data-content]` each carry one of `[data-complete]`, `[data-current]` and `[data-incomplete]`.
+- Target the other parts with `[data-list]`, `[data-title]`, `[data-description]`,
+  `[data-completed-content]`, `[data-prev]` and `[data-next]`.
 
-**With your own CSS**, give `Steps.Root` a `class` and style it through its state attributes and
-part hooks:
+The [theme](themed-components.md#import-uicss) uses `lu-steps` on `Root` to distinguish all three even in monochrome and forced colours.
 
-- `[data-orientation="horizontal" | "vertical"]`, `[data-linear]`, `[data-complete]`
-- Exactly one of `[data-complete]`, `[data-current]`, and `[data-incomplete]` on `Item`, `Trigger`,
-  `Link`, `Indicator`, `Separator`, and `Content`
-- `[data-list]`, `[data-item]`, `[data-trigger]`, `[data-link]`, `[data-indicator]`,
-  `[data-title]`, `[data-description]`, `[data-separator]`, `[data-content]`,
-  `[data-completed-content]`, `[data-prev]`, `[data-next]`
-
-`@lumiose/ui/steps.css` sits in `@layer lu.core`: it enforces `[hidden] { display: none !important; }`
-so theme `display` rules never break panel hiding, visually hides `[data-sr-status]` for screen
-readers, and paints `attr(data-step)` on empty `Steps.Indicator` slots.
+- Completed indicators use `--lu-icon-check` and `--lu-primary-foreground` on `--lu-primary`.
+- Current steps have a 2px primary frame and bold text. Incomplete steps use a 1px frame
+  and `--lu-muted-foreground` at 4.5:1 or better, without opacity.
+- Horizontal lists wrap down to 320px. Vertical connectors stretch under indicators
+  beside nested panels. With panels beside `List`, a sidebar appears from 36rem.
+- Links and triggers have 36×36px minimum targets. `--lu-icon-chevron-right` mirrors in RTL and uses
+  `forced-color-adjust: none` in forced colours.
 
 ## Keyboard and focus
 
-- **Ordered list semantics:** `Steps.List` renders `<ol role="list">` rather than `role="tablist"`.
-  Active steps carry `aria-current="step"` on `Steps.Trigger` / `Steps.Link` (or on `Steps.Item` in
-  progress-only trackers), and completed steps include a localized visually-hidden `"Completed"`
-  status span.
-- **Arrow navigation:** `ArrowRight` / `ArrowLeft` (swapped in `[dir="rtl"]`) in horizontal mode,
-  `ArrowDown` / `ArrowUp` in vertical mode, and `Home` / `End` move focus across enabled
-  `Steps.Trigger` and `Steps.Link` controls, skipping disabled triggers in `linear` mode.
-- **Activation:** `Enter` or `Space` activates a focused `Steps.Trigger`; `Enter` follows a focused
-  `Steps.Link`. Moving focus never activates a step automatically.
+- Left and Right move focus horizontally (reversed in RTL), Up and Down vertically.
+  Home and End reach the first and last enabled step. Movement skips disabled controls,
+  including those blocked by `linear`, without activating a step.
+- Enter follows a link. Enter or Space presses a trigger. Previous at the start and Next
+  after completion stay focusable with `aria-disabled="true"` and do nothing.
 
-At the first step, Previous stays focusable with `aria-disabled="true"`. Next does the
-same when all steps are complete. Activating either button at its limit has no effect.
-
-On submit, [Field](field.md) moves to the step containing the first invalid control
-before focusing it. This updates `bind:step` and can move forward even with `linear`,
-so a required control in a later step can be reached. For a wizard that validates one
-step at a time or works without JavaScript, use a separate form for each step.
+On submit, [Field](field.md) opens the first invalid control's step before focusing it.
+This updates `bind:step` and can move forward even with `linear`.
+Use one form per step for separate validation or to work without JavaScript.
 
 ## Without JavaScript
 
-The server marks the current step and includes localized completion text for screen readers.
-Progress trackers show their numbers, checkmarks and titles. `Steps.Link` works as a native link.
+Use `Steps.Link` for navigation across pages. Trackers show titles, numbers and checks.
+`aria-current="step"` marks the active trigger, link or tracker item. Finished steps include
+localized “Completed” text for screen readers.
 
-`Steps.Trigger` (including its contents), `Steps.PrevTrigger` and `Steps.NextTrigger` stay hidden
-but keep their space so the active panel stays in place when its script runs.
-Only the active panel is visible, or `Steps.CompletedContent` when
-all steps are complete. Use `Steps.Link` for a wizard that works without JavaScript.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-steps).
+Only the active panel is visible, or `CompletedContent` once all steps are complete. Step buttons and their contents,
+Previous and Next stay hidden but keep their space until the [element](how-it-works.md#lu-steps) loads.
 
 > **Browser support:**
 >
@@ -11840,8 +11670,8 @@ frameworks: [How it works](how-it-works.md#lu-steps).
 | `defaultStep`    | `number`                     | `0`            | Initial 0-based step when `step` is omitted.                                            |
 | `bind:step`      | `Signal<number>`             |                | Two-way reactive binding standing in for `step` and `onStepChange`.                     |
 | `count`          | `number`                     | derived        | Total step count. Auto-derived from rendered `Steps.Item` elements when omitted.        |
-| `onStepChange`   | `(step: number) => void`     |                | Called when the active step changes (`stepchange` DOM event).                           |
-| `onStepComplete` | `() => void`                 |                | Called when the active step reaches `count` (`stepcomplete` DOM event).                 |
+| `onStepChange`   | `(step: number) => void`     |                | Called when the active step changes.                                                    |
+| `onStepComplete` | `() => void`                 |                | Called when the active step reaches `count`.                                            |
 | `linear`         | `boolean`                    | `false`        | Blocks jumping forward past the current step; completed steps and Next/Prev still work. |
 | `orientation`    | `"horizontal" \| "vertical"` | `"horizontal"` | Layout and arrow-key navigation axis (`data-orientation`).                              |
 | `lang`           | `string`                     | page           | BCP 47 tag. Completion and navigation labels use the page's language by default.        |
@@ -11860,10 +11690,9 @@ navigation without JavaScript.
 
 ### Steps.Indicator, Steps.PrevTrigger and Steps.NextTrigger
 
-Leave `Steps.Indicator` empty to render the 1-based step number (`data-step`) and switch to
-`--lu-icon-check` on `data-complete`; pass custom children to override without overwriting. Leave
-`Steps.PrevTrigger` or `Steps.NextTrigger` empty to paint RTL-mirrored `--lu-icon-chevron-right`
-icons with localized `"Previous"` / `"Next"` `aria-label`s, or pass text children.
+Empty indicators show a 1-based number (`data-step`) or a check when complete.
+Empty navigation buttons show `--lu-icon-chevron-right` with localized “Previous” and “Next”
+labels. Pass children to replace any of these defaults.
 
 <!-- source: switch.md -->
 
@@ -12322,29 +12151,31 @@ once per page. Without `autoResize`, no script is loaded.
 
 # Toast
 
-> Short notices in a region of their own, after Base UI's toast: server HTML renders them (a form action's result), and islands add, update and close them through a toast manager. A script puts them in the top layer, times them (pausing on hover and focus), limits how many show, closes them on a swipe, Escape or their close button, focuses the region on F6, and makes screen readers announce them.
+> Toast announces a short notice without moving focus. Use one to confirm a save, report an error or offer a retry.
 
 ## Examples
 
-In an island, a button and the toasts it adds, styled by the default theme:
+```sh
+npx lumiose ui add toast
+```
 
 ```tsx check
-import { Toast } from "@lumiose/ui";
+import { Toast } from "#/components/ui/toast.tsx";
+import { Button } from "#/components/ui/button.tsx";
 
 export function SaveButton() {
   const toasts = Toast.createToastManager();
   return (
     <Toast.Provider toastManager={toasts}>
-      <button
-        type="button"
-        class="lu-button"
+      <Button
+        variant="primary"
         onClick={() => toasts.add({ title: "Saved", description: "Your changes are live." })}
       >
         Save
-      </button>
-      <Toast.Viewport class="lu-toast-viewport">
+      </Button>
+      <Toast.Viewport>
         {toasts.toasts().map((toast) => (
-          <Toast.Root class="lu-toast" toast={toast}>
+          <Toast.Root toast={toast}>
             <Toast.Title />
             <Toast.Description />
             <Toast.Close aria-label="Close" />
@@ -12356,10 +12187,14 @@ export function SaveButton() {
 }
 ```
 
-A promise toast, and an error that stays (`timeout: 0`) with an action:
+### Show a pending upload and offer a retry
+
+Use `promise` to update one notice in place. Keep an error with an action open
+with `timeout: 0` (WCAG 2.2.1).
 
 ```tsx check
-import { Toast } from "@lumiose/ui";
+import { Toast } from "#/components/ui/toast.tsx";
+import { Button } from "#/components/ui/button.tsx";
 
 export function UploadButton() {
   const toasts = Toast.createToastManager();
@@ -12373,27 +12208,25 @@ export function UploadButton() {
       .catch(() => undefined);
   const fail = () =>
     toasts.add({
-      title: "Payment failed",
-      description: "Check your card and try again.",
+      title: "Upload failed",
+      description: "Check your connection and try again.",
       type: "error",
       priority: "high",
       timeout: 0,
-      actionProps: { children: "Retry", class: "lu-button", onClick: upload },
+      actionProps: { children: "Retry", onClick: upload },
     });
   return (
     <Toast.Provider toastManager={toasts}>
-      <button type="button" class="lu-button" onClick={upload}>
-        Upload
-      </button>
-      <button type="button" class="lu-button" data-variant="destructive" onClick={fail}>
-        Pay
-      </button>
-      <Toast.Viewport class="lu-toast-viewport">
+      <Button onClick={upload}>Upload</Button>
+      <Button variant="destructive" onClick={fail}>
+        Simulate error
+      </Button>
+      <Toast.Viewport>
         {toasts.toasts().map((toast) => (
-          <Toast.Root class="lu-toast" toast={toast}>
+          <Toast.Root toast={toast}>
             <Toast.Title />
             <Toast.Description />
-            <Toast.Action />
+            <Toast.Action variant="primary" />
             <Toast.Close aria-label="Close" />
           </Toast.Root>
         ))}
@@ -12403,19 +12236,20 @@ export function UploadButton() {
 }
 ```
 
-A form action's result in server HTML, with no island: the page renders the toast, and the
-script times and closes it.
+### Show a form result without an island
+
+Render a plain toast when the form action succeeds. The viewport script handles timing and dismissal.
 
 ```tsx check
-import { Toast } from "@lumiose/ui";
+import { Toast } from "#/components/ui/toast.tsx";
 
 export function SaveResult(props: { saved: boolean }) {
   return (
-    <Toast.Viewport class="lu-toast-viewport">
+    <Toast.Viewport>
       {props.saved && (
-        <Toast.Root class="lu-toast" toast={{ title: "Project saved" }}>
+        <Toast.Root toast={{ title: "Project saved" }}>
           <Toast.Title />
-          <Toast.Close aria-label="Close">×</Toast.Close>
+          <Toast.Close aria-label="Close" />
         </Toast.Root>
       )}
     </Toast.Viewport>
@@ -12423,12 +12257,13 @@ export function SaveResult(props: { saved: boolean }) {
 }
 ```
 
-To add toasts from several islands, create the manager in a module and import it in each: one
-island renders the viewport from it, the others call `toasts.add()`.
+### Share a manager across islands
 
-```ts
-// src/toasts.ts
-import { Toast } from "@lumiose/ui";
+Import the same module in each island. One renders `Viewport` from the manager.
+The others call `toasts.add()`.
+
+```ts check file=toasts.ts
+import { Toast } from "#/components/ui/toast.tsx";
 
 export const toasts = Toast.createToastManager();
 ```
@@ -12461,9 +12296,8 @@ export const toasts = Toast.createToastManager();
 | `Action`      | `<button type="button">` with the toast's `actionProps`; nothing without them or children.                       |
 | `Close`       | `<button type="button" command="--close-toast" commandfor="…">`: a custom invoker command that closes the toast. |
 
-Each toast is a live region of its own, `role="status"` (announced when the reader is idle) or
-`role="alert"` (announced at once), as in Zag; Base UI's are non-modal dialogs. The viewport is
-a named region that F6 reaches.
+Like Zag, each toast has its own live region (WCAG 4.1.3). Screen readers announce
+`status` when idle and `alert` immediately.
 
 ## Headless
 
@@ -12472,99 +12306,50 @@ import { Toast } from "@lumiose/ui"; // or "@lumiose/ui/toast"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/toast.css` entry styles the viewport, limits visible toasts and supports touch swipes.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/toast.css` in `lu.core` fixes the viewport to the bottom end,
+resets popover borders, padding and centring, hides excess toasts regardless of `display`
+and reserves swipe axes with `touch-action`. Pinch zoom stays available where supported
+(except Safari).
 
-**With the default theme**, put `lu-toast-viewport` on `Viewport` and `lu-toast` on each `Root`: a
-column at the window's bottom end, popover surfaces with the title, description and a 28px close
-button, a slide in, a fade out, and a swipe that leaves in its direction. `data-type="error"`
-adds a thick edge at its start, in `--lu-destructive`.
+Use `class` and these hooks.
 
-**With your own CSS**, style the parts through `class` and the script's state:
+- `[data-type]` reflects `type`. `[data-starting-style]` marks the first frame and
+  `[data-ending-style]` the exit animation.
+- `[data-swiping]` and `--lu-toast-swipe-movement-x` and `--lu-toast-swipe-movement-y` track movement in pixels.
+  `[data-swipe-direction]` (`up`, `down`, `left` or `right`) stays through dismissal.
+- `--lu-toast-index` starts at 0 on the first visible toast. `[data-limited]` marks hidden ones.
+  `[data-expanded]` marks hover or keyboard focus in the viewport. The page uses
+  `--lu-toast-stack-block-size` for [scroll padding](how-it-works.md#lu-toast-viewport).
 
-- `[data-type]`, from the toast's `type`;
-- `[data-starting-style]` on a new toast's first frame, and `[data-ending-style]` while it closes
-  (the script, or the manager, waits for its animations before removing it);
-- `[data-swiping]`, `[data-swipe-direction]` (`up`, `down`, `left`, `right`) and the
-  `--lu-toast-swipe-movement-x` and `--lu-toast-swipe-movement-y` variables, in pixels, while a swipe
-  runs; `[data-swipe-direction]` stays while a swiped toast leaves;
-- `--lu-toast-index` on each shown toast (0 for the first child), and `[data-limited]` on the ones
-  past the limit;
-- `[data-expanded]` on the viewport while the pointer or keyboard focus is in it.
-
-```css
-.toast {
-  translate: var(--lu-toast-swipe-movement-x, 0) var(--lu-toast-swipe-movement-y, 0);
-  transition:
-    opacity 200ms,
-    translate 200ms;
-}
-.toast:is([data-starting-style], [data-ending-style]) {
-  opacity: 0;
-}
-.toast[data-swiping] {
-  transition: none;
-}
-```
-
-`@lumiose/ui/toast.css`, in the `lu.core` layer, makes the viewport a box fixed to the window's
-bottom end, without a popover's default border, padding or centring; hides the toasts past the
-limit whatever display your CSS gives them; sets `touch-action` on swipeable toasts, so a swipe
-does not scroll the page along its axes, while pinch-zoom still works (where `touch-action` knows
-it: not in Safari); and gives the page `scroll-padding-block-end` the height of the shown toasts
-(`--lu-toast-stack-block-size`, which the script keeps on the root), so a control that takes focus
-is scrolled clear of them (WCAG 2.4.11).
-
-A modal dialog makes everything outside it inert, so while one is open the region moves into it,
-and back when it closes or leaves the page.
+The [theme](themed-components.md#import-uicss) adds `lu-toast-viewport` to `Viewport`, `lu-toast` to `Root` and `lu-button` to
+`Action`. Popover surfaces stack in a column with a 28px close button. They slide in and
+fade out or follow a swipe. `data-type="error"` adds a thick `--lu-destructive` leading edge.
 
 ## Keyboard and focus
 
-| Key       | Does                                                                                                            |
-| --------- | --------------------------------------------------------------------------------------------------------------- |
-| F6        | Focuses the toasts' region when a toast shows, or returns focus to where it was when already inside the region. |
-| Tab       | Moves through the toasts' buttons.                                                                              |
-| Escape    | In a toast: closes it. On the region: returns focus to where it was.                                            |
-| Shift+Tab | On the region: returns focus to where it was.                                                                   |
+- F6 moves to the region while a toast shows and back from inside it. Escape or Shift+Tab
+  on the region also returns focus. Tab moves through buttons.
+- Escape in a toast closes it. Keyboard dismissal of a focused toast moves to the next
+  toast's first button or restores prior focus. Pointer dismissal restores prior focus.
+- A swipe past 40px closes unless pulled back at least 10px from its farthest point.
+  Swipes skip buttons, links and fields. Close and Escape work without dragging
+  (WCAG 2.5.1 and 2.5.7).
+- Timers pause during hover, keyboard focus, a background window or a hidden page.
+  They resume with the remaining time. Like Base UI, pressing to focus pauses only
+  while the pointer stays. Use `timeout: 0` for actions or text worth rereading.
 
-- **When the focused toast closes**, keyboard dismissal moves focus to the next toast's first
-  button (or back to where it was before entering the region); closing with a pointer returns focus
-  to where it was instead of jumping into the next toast.
-- **Timers pause** while the pointer is over the region, while keyboard focus is in it, while the
-  window is in the background and while the page is hidden; they resume with the time that was
-  left. A press that focuses a toast pauses it only while the pointer stays, as in Base UI.
-- **A swipe** closes the toast past 40px, unless it is pulled back 10px or more from its farthest
-  point before the release.
-- **Swipes** have a single-pointer alternative, the close button, and a keyboard one, Escape
-  (WCAG 2.5.1 and 2.5.7). A swipe never starts on a button, link or field.
-- **Time limits** (WCAG 2.2.1): a toast that times out must hold nothing the reader needs to act
-  on. Give a toast with an action, or with something to read twice, `timeout: 0`.
-- **Over a modal dialog**: a modal dialog makes everything outside it inert, so while one is open
-  the region moves into it, and back when it closes. Toasts stay usable and announced.
-- **Persistent**: a press in a toast does not close an open menu, popover or combobox.
+Pressing inside a toast leaves menus, popovers and comboboxes open. Toasts remain
+usable and announced over a modal dialog.
 
 ## Without JavaScript, and the element's script
 
-What is server-rendered and what needs the client:
-
-| Server HTML                                                                   | The element's script (loaded once per page, as an island loads it)                                       |
-| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| The region and the toasts a page renders, with their text, roles and buttons. | The top layer (a manual popover), so toasts sit above dialogs and survive other popovers' light dismiss. |
-| Toasts show at the window's bottom end (`toast.css`).                         | Timers, pausing, the limit, closing (button, Escape, swipe), F6, focus when a toast goes.                |
-|                                                                               | The announcement mutation, and following modal dialogs.                                                  |
-
-Without JavaScript a server-rendered toast stays on the page until the next one, and its close
-button does nothing. The manager needs an island.
-
-**Announcements.** Each toast is a live region, so screen readers read it without moving focus
-(WCAG 4.1.3). Safari's VoiceOver misses the text of a region inserted with it, so 250ms after a
-toast appears the script adds an invisible word joiner to it, a change VoiceOver reads, as Base UI
-does. A toast in the page's HTML is announced the same way once the script runs.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-toast-viewport).
+Server HTML includes the region and its notices, text, roles and buttons at the window's
+bottom end. Notices stay until navigation. The close button does nothing.
+Use an island to add, update and close notices through a manager.
 
 > **Script:** 2.79 kB Brotli.
+> Loaded once per page, including in islands. The [viewport](how-it-works.md#lu-toast-viewport)
+> handles the top layer, announcements, modals, timing, limits, dismissal and focus.
 
 > **Browser support:**
 >
@@ -12582,8 +12367,7 @@ frameworks: [How it works](how-it-works.md#lu-toast-viewport).
 
 ### Toast.createToastManager
 
-`Toast.createToastManager()` returns a manager. Create one in a module and import it where toasts
-are added and where they are shown: islands of a page share a module, so they share its manager.
+`Toast.createToastManager()` returns a manager that islands can share.
 
 | Method                      | Does                                                                                                                                |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -12593,19 +12377,19 @@ are added and where they are shown: islands of a page share a module, so they sh
 | `close(id?)`                | Closes a toast, or every toast: it gets `transitionStatus: "ending"` and `data-ending-style`, then leaves after its exit animation. |
 | `promise(promise, options)` | Shows a loading toast while `promise` runs (it stays), then turns it into a success or an error toast; returns `promise`.           |
 
-The options of `add` and `update`:
+Both `add` and `update` take these options.
 
-| Option        | Type                              | Default |                                                                                                                                                                                                                                                                                                    |
-| ------------- | --------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`          | `string`                          | made up | An id of your own, to update or close the toast later.                                                                                                                                                                                                                                             |
-| `title`       | `string`                          |         | Shown by `Toast.Title`.                                                                                                                                                                                                                                                                            |
-| `description` | `string`                          |         | Shown by `Toast.Description`.                                                                                                                                                                                                                                                                      |
-| `type`        | `string`                          |         | A type of your own (`"success"`, `"error"`, `"loading"`): the toast's `data-type`, for styling.                                                                                                                                                                                                    |
-| `timeout`     | `number`                          | `5000`  | Milliseconds before it closes on its own; `0` keeps it until closed. The provider's `timeout` sets the default.                                                                                                                                                                                    |
-| `priority`    | `"low" \| "high"`                 | `"low"` | `"high"` announces it at once (`role="alert"`), for errors that need attention.                                                                                                                                                                                                                    |
-| `actionProps` | `JSX.IntrinsicElements["button"]` |         | The props of its `Toast.Action`: `children` for the label, `onClick`, `class`, `disabled` and `aria-*`. Other keys are dropped, so options passed as they arrived (a notification payload) cannot set the button's `type`, `formaction` or `style`. Write any other prop on `Toast.Action` itself. |
-| `onClose`     | `() => void`                      |         | Called when it starts closing.                                                                                                                                                                                                                                                                     |
-| `onRemove`    | `() => void`                      |         | Called once it is removed, after its exit animation.                                                                                                                                                                                                                                               |
+| Option        | Type                              | Default |                                                                                                                                                                                              |
+| ------------- | --------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`          | `string`                          | made up | An id of your own, to update or close the toast later.                                                                                                                                       |
+| `title`       | `string`                          |         | Shown by `Toast.Title`.                                                                                                                                                                      |
+| `description` | `string`                          |         | Shown by `Toast.Description`.                                                                                                                                                                |
+| `type`        | `string`                          |         | A type of your own (`"success"`, `"error"`, `"loading"`): the toast's `data-type`, for styling.                                                                                              |
+| `timeout`     | `number`                          | `5000`  | Milliseconds before it closes on its own; `0` keeps it until closed. The provider's `timeout` sets the default.                                                                              |
+| `priority`    | `"low" \| "high"`                 | `"low"` | `"high"` announces it at once (`role="alert"`), for errors that need attention.                                                                                                              |
+| `actionProps` | `JSX.IntrinsicElements["button"]` |         | Only `children`, `onClick`, `class`, `disabled` and `aria-*` reach the action. Notification payloads cannot set `type`, `formaction` or `style`. Set other props directly on `Toast.Action`. |
+| `onClose`     | `() => void`                      |         | Called when it starts closing.                                                                                                                                                               |
+| `onRemove`    | `() => void`                      |         | Called once it is removed, after its exit animation.                                                                                                                                         |
 
 `promise`'s options are `loading`, `success` and `error`: options, a title, or (for `success` and
 `error`) a function of the result. The loading toast has `type: "loading"` and `timeout: 0`; the
@@ -12630,26 +12414,18 @@ others `type: "success"` or `"error"` and the default timeout.
 
 ### The other parts
 
-Each part takes the props of the element it renders (`class`, `style`, `aria-*`, `data-*`, event
-handlers, `ref`) and passes them through. Your props override the defaults (`role`, `aria-label`,
-`type`). A `Root`'s `id` names the toast's element, and its `Close` points at it (see
-[Ids](README.md#ids)); `command` and `commandfor` stay the parts' own, since they connect them.
+Native props pass through, including `class`, `style`, `aria-*`, `data-*`, handlers and `ref`.
+Override defaults such as `role`, `aria-label` and `type`. `Close` targets its root's
+[id](README.md#ids). The parts own `command` and `commandfor`.
 
-- **`Viewport`** uses the page's language for the region name. Override it with `lang`
-  or supply an `aria-label` that includes the F6 hotkey.
-- **`Root`**: the script fires a cancelable `close` event on it when a toast should close (a close
-  button, Escape, a swipe, its timer); a managed toast handles it through its manager. An
-  `on:close` that calls `event.preventDefault()` keeps the toast open, with its timer stopped,
-  until the next close.
-- **`Close`**: name it, with text or `aria-label`.
+- **`Viewport`** uses the page language. Override it with `lang` or an `aria-label` including F6.
+- **`Root`** accepts `on:close`. Call `event.preventDefault()` to keep it open with its timer stopped.
+- The themed `Action` takes `variant="primary"` or `"destructive"`. Name `Close` with text or `aria-label`.
 
-**Differences from Base UI's Toast.** Each toast is a live region (`role="status"` or
-`role="alert"` for `priority="high"`) rather than a non-modal dialog, and `Toast.Root` also renders
-plain objects in server HTML without a manager or island. No `Portal` or `Positioner` parts:
-`<lu-toast-viewport>` renders in the top layer (`popover="manual"`). No generic `data` payload on
-toast objects, collapsed stacked-deck expansion (`expanded`), or `render` prop; `actionProps`
-forwards only `children`, `onClick`, `class`, `disabled`, and `aria-*` so untrusted notification
-payloads cannot inject arbitrary button attributes.
+**Differences from Base UI's Toast.** Toasts are live regions. Base UI uses non-modal dialogs.
+Plain objects work in server HTML without a manager. The viewport uses the top layer without
+`Portal` or `Positioner`. No generic `data` payload, collapsed deck expansion (`expanded`) or `render`.
+`actionProps` accepts only the keys listed above.
 
 <!-- source: toggle.md -->
 
@@ -12865,34 +12641,36 @@ before `onValueChange`. See [cancelling a press](how-it-works.md#lu-toggle-group
 
 # Toolbar
 
-> A toolbar groups native buttons, links, inputs and [Toggle Group](toggle-group.md) toggles into one tab stop. Use the arrow keys, Home and End to move between them. The keys follow the toolbar's orientation and text direction, as in Base UI and the APG toolbar pattern.
+> Toolbar groups buttons, links, inputs and toggles into one tab stop. Use the arrow keys to move between controls.
 
 ## Examples
 
+```sh
+npx lumiose ui add toolbar
+```
+
 ```tsx check
-import { Toggle, ToggleGroup, Toolbar } from "@lumiose/ui";
+import { Toolbar } from "#/components/ui/toolbar.tsx";
+import { Toggle } from "#/components/ui/toggle.tsx";
+import { ToggleGroup } from "#/components/ui/toggle-group.tsx";
 
 export function FormattingToolbar() {
   return (
-    <Toolbar.Root aria-label="Formatting" class="lu-toolbar">
-      <ToggleGroup aria-label="Text style" multiple class="lu-toggle-group">
-        <Toggle value="bold" class="lu-toggle">
-          Bold
-        </Toggle>
-        <Toggle value="italic" class="lu-toggle">
-          Italic
-        </Toggle>
+    <Toolbar.Root aria-label="Formatting">
+      <ToggleGroup aria-label="Text style" multiple>
+        <Toggle value="bold">Bold</Toggle>
+        <Toggle value="italic">Italic</Toggle>
       </ToggleGroup>
       <Toolbar.Separator />
-      <Toolbar.Button class="lu-button">Undo</Toolbar.Button>
-      <Toolbar.Button class="lu-button" disabled>
-        Redo
-      </Toolbar.Button>
+      <Toolbar.Button>Undo</Toolbar.Button>
+      <Toolbar.Button disabled>Redo</Toolbar.Button>
       <Toolbar.Link href="/help">Help</Toolbar.Link>
     </Toolbar.Root>
   );
 }
 ```
+
+For the text styles, add [Toggle Group](toggle-group.md) and [Toggle](toggle.md) with `npx lumiose ui add toggle-group toggle`.
 
 ## Anatomy
 
@@ -12917,8 +12695,7 @@ export function FormattingToolbar() {
 | `Group`     | `<div role="group">`                                                                               |
 | `Separator` | A [Separator](separator.md), `<hr>`, across the toolbar: vertical in a row, horizontal in a column |
 
-Every item gets `data-orientation`; the script gives the tab stop `tabindex="0"` and the other
-items `"-1"`. Name the toolbar with `aria-label` or `aria-labelledby`.
+Every item gets `data-orientation`. Name the toolbar with `aria-label` or `aria-labelledby`.
 
 ## Headless
 
@@ -12927,56 +12704,38 @@ import { Toolbar } from "@lumiose/ui"; // or "@lumiose/ui/toolbar"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/toolbar.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/toolbar.css` makes `Root` a block like Base UI's `<div>`.
 
-**With the default theme**, put `lu-toolbar` on `Root`: a bordered row (a column when vertical)
-that wraps on narrow screens, groups in rows, separators as 1px lines across it, links as tall as
-the buttons. Style the items with their own classes (`lu-button`, `lu-toggle`, `lu-input`).
-
-**With your own CSS**, style the parts through `class`, `[data-orientation]`, `[role="group"]`,
-`hr` and the items' `[aria-disabled="true"]` and `:focus-visible`.
-
-`@lumiose/ui/toolbar.css` makes `Root` a block box, as Base UI's `<div>`.
+Use `class`, `[data-orientation]`, `[role="group"]`, `hr`, `[aria-disabled="true"]` and `:focus-visible`.
+The [theme](themed-components.md#import-uicss) uses `lu-toolbar` on `Root` for a bordered row or vertical column that wraps
+on narrow screens. Groups form rows, separators are 1px rules and links match button height.
+Use `lu-button`, `lu-input`, `lu-toggle-group` and `lu-toggle` on their respective controls.
 
 ## Keyboard and focus
 
-| Key                      | Does                                                                                                                               |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Tab / Shift+Tab          | Enter or leave the toolbar in either direction. Re-entry usually returns to the last focused item.                                 |
-| Arrow Right / Arrow Left | In a row, move to the next or previous item, including from email and number inputs. The direction reverses in right-to-left text. |
-| Shift+Left / Shift+Right | Select text in an input without leaving it.                                                                                        |
-| Arrow Down / Arrow Up    | In a column: the next or previous item, looping.                                                                                   |
-| Home / End               | The first or last item.                                                                                                            |
-| Enter / Space            | Acts on the item: presses a button or a toggle, follows a link.                                                                    |
-| Arrow Right              | In a column, on a Menu's trigger: opens the menu beside it (Left right to left).                                                   |
+Follow the [toolbar pattern](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/).
 
-The first item starts with the tab stop. It takes over again if the current item disappears,
-becomes hidden or is natively disabled. A toolbar revealed inside a panel has one tab stop
-before focus enters. Keys already handled by an item, such as a Menu trigger, stay with it.
+- Tab and Shift+Tab enter and leave. Focus starts on the first item and usually returns to
+  the last focused item. [How focus moves](how-it-works.md#lu-toolbar) covers exceptions.
+- Left and Right move along a row (reversed in RTL), Up and Down along a column.
+  Arrows wrap unless `loopFocus={false}`. Home and End reach the first and last item.
+- Enter activates a link. Enter or Space presses a button or toggle. In a column, Right
+  (Left in RTL) opens a menu beside its trigger.
 
-Moving into a text field with an arrow selects its text. Left and Right move the caret until
-it reaches the start or end, then move focus out. For `email`, `number` and other fields where
-the browser hides the caret position, Left and Right move focus immediately in a row. If you
-Tab out of one of these fields, the next visit starts on the last command, or the first
-available command if you haven't focused one yet.
-
-Text and number fields keep Home and End. A number field or select keeps Up and Down, and a
-slider keeps all four arrows. Base UI advises putting at most one input in a toolbar, last.
+Arrows select text on entry. Left and Right move the caret until a boundary, then leave the field.
+In a row they leave immediately for `email`, `number` and other types without a readable caret
+position. Shift+Left and Shift+Right select text. Text and number fields keep Home and End,
+numbers and selects keep Up and Down, and sliders keep all arrows.
+Base UI suggests at most one input, last.
 
 ## Without JavaScript, and the element's script
 
-Before JavaScript runs, Tab reaches each focusable item individually. Disabled checkboxes and
-radios start natively disabled, so they cannot toggle and the form omits them. The default theme
-dims them the same way before and after the script (`:disabled`, then `aria-disabled="true"`), so
-the upgrade changes nothing you see. The toolbar
-script (with Button's script) enables arrow navigation, sets one tab stop and
-restores focusability to those inputs when `focusableWhenDisabled` is true.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-toolbar).
+Tab reaches each focusable item individually. Disabled checkboxes and radios start natively disabled,
+so they cannot toggle and submit nothing. The theme dims `:disabled` and `[aria-disabled="true"]` alike.
 
 > **Script:** 1.50 kB Brotli.
+> With Button's script, it adds arrow navigation, sets one tab stop and makes disabled
+> checkboxes and radios focusable when `focusableWhenDisabled` is true.
 
 > **Browser support:** Custom elements and `role="toolbar"`: every supported browser and screen reader.
 
@@ -13004,13 +12763,13 @@ frameworks: [How it works](how-it-works.md#lu-toolbar).
 | `disabled`              | all               | `boolean` | `false` | Disables the item (a Group: its items).          |
 | `focusableWhenDisabled` | `Button`, `Input` | `boolean` | `true`  | Disabled items stay focusable (`aria-disabled`). |
 
-Every other native prop passes through. A `ToggleGroup` inside a toolbar keeps pressing its
-toggles but leaves the arrow keys and the tab stop to the toolbar; a Menu or Popover trigger inside
-it is an item too. A disabled Root or Group reaches them: its toggles and triggers render
-`aria-disabled="true"` and stay focusable, but press and open nothing, without JavaScript too (the
-triggers lose `popovertarget`). A Menu in a vertical toolbar opens beside it, at its inline end, as
-in a vertical [Menubar](menubar.md). What a Menu's or a Popover's popup holds is not the toolbar's:
-its toggles and triggers keep their own tab stops.
+Native props pass through. The themed button also accepts `variant="primary"` or `"destructive"`.
+
+A nested `ToggleGroup` manages presses while Toolbar handles focus and arrows. Menu and Popover
+triggers are items too. A disabled root or group keeps toggles and triggers focusable with
+`aria-disabled="true"` but blocks activation even without JavaScript (triggers lose `popovertarget`).
+In a vertical toolbar, menus open at the inline end as in a vertical [Menubar](menubar.md).
+Controls inside popups keep their own tab stops.
 
 `Toolbar.Input` accepts all native input types. Hidden inputs stay out of the focus order.
 For disabled text and number fields, the browser enforces `readonly`. For checkboxes and radios,
@@ -13157,11 +12916,9 @@ No `trackCursorAxis`, detached `handle` or `payload`, `actionsRef`, `onOpenChang
 
 # Virtual Grid
 
-> A long grid that renders only the rows near the viewport, in islands: a `<ul>` of `<li>` cells placed in rows of as many columns as the width fits (`minItemWidth`, like CSS's `auto-fill`) or of `columns`, by [createVirtualizer](virtualizer.md). Rows have a fixed height, or each is as tall as its tallest measured cell. The server lays out the first cells in a CSS grid and reserves the estimated height of all rows.
+> Virtual Grid lets readers browse many items in rows and columns while rendering only nearby rows. Fix the column count or fit as many as the width allows.
 
 ## Examples
-
-The server renders the first window of 1,200 entries in a scroll box.
 
 ```tsx check
 import { VirtualGrid } from "@lumiose/ui";
@@ -13193,11 +12950,7 @@ export function EntryGrid() {
         scroller={() => box}
       >
         {(cell) => (
-          <button
-            type="button"
-            class="lu-button"
-            style={{ "inline-size": "100%", "block-size": "56px" }}
-          >
+          <button type="button" style={{ "inline-size": "100%", "block-size": "56px" }}>
             {cell.item.label}
           </button>
         )}
@@ -13209,12 +12962,12 @@ export function EntryGrid() {
 
 ### Searchable virtualized grid picker
 
-Place `VirtualGrid` inside `Command.List` (or `Combobox.List`) with `filter="none"` to get a
-searchable 2D picker with `role="grid"`, `role="row"`, `role="gridcell"`, active-row pinning, and
-2D arrow-key navigation across thousands of cells:
+Use the [themed Command](command.md) with `filter="none"` to search 1,200 entries
+in an island. The same layout works in `Combobox.List`.
 
 ```tsx check
-import { Command, VirtualGrid } from "@lumiose/ui";
+import { Command } from "#/components/ui/command.tsx";
+import { VirtualGrid } from "@lumiose/ui";
 import { signal } from "lumiose";
 
 const CELLS = Array.from({ length: 1200 }, (_, i) => ({
@@ -13231,12 +12984,7 @@ export function SearchableVirtualGrid() {
   };
   return (
     <div style={{ display: "grid", gap: "0.75rem", "max-inline-size": "20rem" }}>
-      <Command.Root
-        class="lu-command"
-        filter="none"
-        bind:value={query}
-        onSelect={(v) => chosen.set(v)}
-      >
+      <Command.Root filter="none" bind:value={query} onSelect={(v) => chosen.set(v)}>
         <Command.Input placeholder="Filter 1,200 cells…" aria-label="Filter cells" />
         <Command.List aria-label="Grid cells">
           <VirtualGrid items={filtered()} itemKey={(item) => item.id} columns={4} size={40} gap={4}>
@@ -13275,43 +13023,39 @@ import { VirtualGrid } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
+Per-component CSS is optional. Virtual Grid has no theme class or stylesheet.
 
-Before mount the grid uses CSS to lay out the cells with `columns` or `minItemWidth`,
-`minColumns`, `gap` and `columnGap`. The responsive grid reserves the remaining height with
-an `aria-hidden` spacer (`[data-spacer]`). Use `li[data-row]` to style only the cells.
-Mounted, the `<ul>` gets `data-mounted`, `position: relative` and its total height, and each `<li>`
-`position: absolute`, its column as `left`, the column's width, its row as a `translateY`, and with
-a fixed `size` the row's height. Give the content `block-size: 100%` to fill a fixed cell. The cells
-are the component's elements: reach them from the grid's class with `:deep()`
-(`.entries :deep(li[data-row])`); `[data-row]` is each cell's row. Inside `Combobox.List`,
-`Autocomplete.List`, or `Command.List`, the picker list takes `role="grid"` with `aria-rowcount` and
-`aria-colcount`. The grid renders `<div role="row">` wrappers with `aria-rowindex`, sets
-`role="gridcell"` and `aria-colindex` on items, pins the active row, and supports 2D arrow and
-`PageUp`/`PageDown` navigation (use `filter="none"` / `mode="none"` for 10,000+ items).
+Select `li[data-row]` to skip the hidden spacer (`[data-spacer]`). In scoped CSS, use
+`:deep()` as in `.entries :deep(li[data-row])`. `[data-row]` holds the row index.
+Use `block-size: 100%` to fill fixed cells.
+After mount, `data-mounted` marks the relatively positioned list. [The virtualizer](virtualizer.md)
+sets its total height and places cells absolutely by column (`left` and width) and row
+(`translateY` and fixed height if supplied).
+
+In `Combobox.List`, `Autocomplete.List` or `Command.List` the list gets `role="grid"`,
+`aria-rowcount` and `aria-colcount`. Rows get `aria-rowindex`. Items get `role="gridcell"`
+and `aria-colindex`. For 10,000+ items use `filter="none"` or `mode="none"`.
 
 ## Keyboard and focus
 
-In a picker, focus stays in the input. Arrow keys move the highlight between grid cells.
+Tab follows row order. By default `keepFocused` pins the focused cell's row while scrolling.
+Mounted keyed cells keep focus and state. If filtering, deletion or a window change removes
+that cell, focus moves to the list without scrolling.
 
-In a standalone grid, Tab follows the cells in row order. By default, `keepFocused` keeps the
-focused cell's row rendered when you scroll past it. Focus and local state stay with a keyed
-cell while it remains rendered. If deletion, filtering or a change of window removes the focused
-cell, focus moves to the grid's list element without scrolling.
+In pickers, focus stays in the input. Arrows move across rows and columns. Page Up and
+Page Down move by a page. The active row stays mounted.
 
 ## Without JavaScript
 
-The server renders the first `initial` cells. By default it estimates a 1024px-wide,
-900px-tall viewport (400px tall in a picker), capped at 256 cells before rounding up to
-whole rows of `columns` or `minColumns`. Set `initial` to cover a larger viewport.
+The server renders the first `initial` cells. It estimates a 1024×900px viewport (400px high in a picker),
+caps the estimate at 256 cells, then rounds up to whole rows of `columns` or `minColumns`.
+Increase `initial` for a larger viewport. Picker lists use at most 20rem or the available
+space unless you override `max-block-size`.
 
-CSS fits the columns to the actual width. The grid reserves the remaining height from the
-item count, `size` and gaps. With responsive columns and a size function it uses the average
-row estimate for the spacer. With `measure`, rows stay in flow until the script measures them.
-In a picker, the scrolling `List` is capped at 20rem or the available space. Override its
-`max-block-size` to change the viewport.
-
-See [Virtualizer](virtualizer.md#server-rendering) for grids that must be complete in the HTML.
+CSS Grid fits `columns` or uses `minItemWidth` like `auto-fill`, respecting `minColumns`,
+`gap` and `columnGap`. The spacer reserves the remaining rows using `size` and gaps,
+averaging estimates for responsive grids with a size function. With `measure`, rows stay
+in flow until measured. See [Virtualizer](virtualizer.md#server-rendering) for complete HTML.
 
 > **Script:** 3.81 kB Brotli for the island component with the virtualizer.
 
@@ -13353,11 +13097,9 @@ Every other `<ul>` prop passes through. The grid applies its layout over your `s
 
 # Virtual List
 
-> A long list that renders only the rows near the viewport, in islands: a `<ul>` whose rows are `<li>`s placed by [createVirtualizer](virtualizer.md), each keyed by `itemKey` and carrying `aria-posinset` and `aria-setsize`. The children function renders a row's content once; a row kept under its key keeps its DOM and state while its item updates in place. The server renders the first `initial` rows in flow.
+> Virtual List lets readers scroll through a long list while rendering only nearby rows. In an island, each keyed row keeps its state while it stays mounted.
 
 ## Examples
-
-A thousand people in a scroll box, the first 20 in the server's HTML:
 
 ```tsx check
 import { VirtualList, type Virtualizer } from "@lumiose/ui";
@@ -13374,8 +13116,7 @@ export function PeopleList() {
     <div style={{ display: "grid", gap: "0.5rem", "inline-size": "100%" }}>
       <button
         type="button"
-        class="lu-button"
-        style={{ "justify-self": "start" }}
+        style={{ "justify-self": "start", padding: "0.5rem 0.75rem" }}
         onClick={() => list?.scrollToIndex(499, { align: "start" })}
       >
         Go to person 500
@@ -13386,10 +13127,9 @@ export function PeopleList() {
         aria-label="People"
         tabindex={0}
         style={{
-          "inline-size": "100%",
           "max-block-size": "9.5rem",
           overflow: "auto",
-          border: "1px solid var(--lu-border)",
+          border: "1px solid var(--lu-border, currentColor)",
           padding: "0 0.75rem",
         }}
       >
@@ -13415,6 +13155,8 @@ export function PeopleList() {
 }
 ```
 
+The server renders 20 of the 1,000 people. In an island the button scrolls to the 500th.
+
 ## Anatomy
 
 ```tsx
@@ -13434,38 +13176,32 @@ import { VirtualList } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
+Per-component CSS is optional. Virtual List has no theme class or stylesheet.
 
-Unstyled. Before mount the rows are in flow (each `size` tall, the rest of the list's height a
-`padding-block-end`), so the server's list already has its full height. Once mounted the `<ul>`
-gets `data-mounted`, `position: relative` and its total height, and each `<li>` `position:
-absolute`, `inset: 0 0 auto` and a `transform`. Style with `class` on the list, `[data-mounted]`,
-and the rows through the list's class: they are the component's elements, so a scoped selector
-reaches them with `:deep()`, as in `.people :deep(li)`. The content you render is yours to style.
+Style your content directly. In scoped CSS, reach generated rows with `:deep()`, as in
+`.people :deep(li[data-row])` for `class="people"`. On mount the list gets `data-mounted`, relative positioning
+and its total height. [The virtualizer](virtualizer.md) places each row with
+`position: absolute`, `inset: 0 0 auto` and a transform.
 
 ## Keyboard and focus
 
-Tab follows the rows in DOM order. By default, `keepFocused` keeps the focused row rendered
-when you scroll past it. Focus and local state stay with a keyed row while it remains rendered.
-If deletion, filtering or a change of window removes the focused row, focus moves to the list
-without scrolling. In a picker, focus stays in the input.
+Tab follows DOM order. By default `keepFocused` keeps the focused row mounted as you
+scroll away. Keyed rows update in place. If filtering, deletion or a window change removes
+the focused row, focus moves to the list without scrolling.
 
-Inside
-`Combobox.List`, `Autocomplete.List`, or `Command.List`, the list registers itself automatically
-for `scrollToIndex`, `PageUp`/`PageDown`/`Home`/`End`, active-item pinning (so
-`aria-activedescendant` stays mounted), and `aria-setsize`/`aria-posinset` reflecting the full
-filtered dataset (use `filter="none"` / `mode="none"` for 10,000+ items).
+Inside `Combobox.List`, `Autocomplete.List` or `Command.List`, focus stays in the input.
+Registration is automatic for `scrollToIndex`, Page Up, Page Down, Home and End.
+The active row stays mounted for `aria-activedescendant`. `aria-setsize` and `aria-posinset`
+describe the full filtered set. For 10,000+ items use `filter="none"` or `mode="none"`.
 
 ## Without JavaScript
 
-The server renders the first `initial` rows in flow. By default it fills an estimated 900px
-(400px in a picker), up to 256 rows. It includes `gap` between rows and reserves the remaining
-height from `size`. With `measure`, the script uses the rendered heights as soon as it has them.
+The server renders the first `initial` rows in flow. By default they cover an estimated 900px
+(400px in pickers), capped at 256 rows. Each takes `size` pixels with `gap` between rows.
+`padding-block-end` reserves the rest. With `measure`, rendered heights replace estimates on mount.
 
-A virtual picker limits its scrolling list to 20rem or the available space. Override
-`max-block-size` on the picker's `List` and set `initial` for a taller viewport. See
-[Virtualizer](virtualizer.md#server-rendering) for the takeover and for lists that must be
-complete in the HTML.
+Pickers limit `List` to 20rem or the available space. Override `max-block-size` and set `initial`
+for taller lists. See [Virtualizer](virtualizer.md#server-rendering) for hydration and complete HTML.
 
 > **Script:** 2.95 kB Brotli for the island component with the virtualizer.
 
@@ -13503,7 +13239,7 @@ object applies too, with the list's own properties (its padding, position and he
 
 # Virtual Table
 
-> A long table that renders only the rows near its scroller's viewport, in islands: a `<table>` with `aria-rowcount`, your head, and a body whose `<tr aria-rowindex>` rows sit between two spacer rows, by [createVirtualizer](virtualizer.md). The children function renders a row's cells once; a row kept under its key updates in place. The server renders the first `initial` rows and a spacer for the rest.
+> Virtual Table lets readers scroll through a large table while rendering only nearby rows. In an island, rows with the same keys update in place.
 
 ## Examples
 
@@ -13528,7 +13264,7 @@ export function ReleaseTable() {
         "inline-size": "100%",
         "max-block-size": "12rem",
         overflow: "auto",
-        border: "1px solid var(--lu-border)",
+        border: "1px solid var(--lu-border, currentColor)",
       }}
     >
       <VirtualTable
@@ -13541,7 +13277,10 @@ export function ReleaseTable() {
         colSpan={2}
         head={
           <thead>
-            <tr aria-rowindex={1} style={{ "border-block-end": "1px solid var(--lu-border)" }}>
+            <tr
+              aria-rowindex={1}
+              style={{ "border-block-end": "1px solid var(--lu-border, currentColor)" }}
+            >
               <th scope="col" style={{ padding: "0.375rem 0.75rem", "text-align": "start" }}>
                 Version
               </th>
@@ -13601,30 +13340,26 @@ import { VirtualTable } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
+Per-component CSS is optional. Virtual Table has no theme class or stylesheet.
 
-Rows stay in the table's flow. Fixed rows get their height from `size`. If you supply a
-`style` through `rowProps`, match that height or use `measure` for rows of different heights.
-Collapse the borders (`border-collapse: collapse`) to remove the default 2px of `border-spacing`
-between rows.
-The spacer rows (`[data-spacer]`) have no padding or border. The rows are the component's `<tr>`s:
-reach them from the table's class with `:deep()`, as in `.releases :deep(tr[data-row])`. The cells
-you render are yours to style; a sticky `<thead>` works as in any scroller.
+Rows stay in flow. Match `rowProps` styles to `size` or set `measure` for variable heights.
+Use `border-collapse: collapse` to remove the default 2px `border-spacing`.
+`[data-spacer]` rows have no padding or border. In scoped CSS, reach generated rows with `:deep()`,
+as in `.releases :deep(tr[data-row])` for `class="releases"`. Style cells directly.
+A sticky `<thead>` works inside the scroller.
 
 ## Keyboard and focus
 
-Focus the scroller (`tabindex="0"`) to scroll with the arrow keys, Page Up, Page Down, Home and End.
-Focus stays with a keyed row through a sort or refetch while the row remains rendered.
-If you delete the focused row, filter it out or scroll it out of the rendered window, focus moves
-to the table without scrolling. The table has no `keepFocused` because a row outside the window
-cannot sit between the spacers (decision-84).
+Give the scroller `tabindex="0"` for arrows, Page Up, Page Down, Home and End.
+Mounted keyed rows keep focus across sorting and refetching. If scrolling, deletion or
+filtering removes the focused row, focus moves to the table without scrolling.
+There is no `keepFocused` because offscreen rows cannot sit between spacers (decision-84).
 
 ## Without JavaScript
 
-The server renders the head, the first `initial` rows and a spacer for the rest. By default
-it fills an estimated 900px, up to 256 rows. The spacer uses `size` for each remaining row.
-With `measure`, the script replaces estimates with the rendered heights. See [Virtualizer](virtualizer.md#server-rendering) for tables that must be complete
-in the HTML.
+The server renders the head, the first `initial` rows (about 900px by default, up to 256 rows)
+and a spacer based on `size` for each remaining row. With `measure`, rendered heights
+replace estimates after mount. See [Virtualizer](virtualizer.md#server-rendering) for complete HTML.
 
 > **Script:** 2.66 kB Brotli for the island component with the virtualizer.
 

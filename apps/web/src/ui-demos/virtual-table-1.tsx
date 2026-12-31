@@ -20,7 +20,7 @@ export function ReleaseTable() {
         "inline-size": "100%",
         "max-block-size": "12rem",
         overflow: "auto",
-        border: "1px solid var(--lu-border)",
+        border: "1px solid var(--lu-border, currentColor)",
       }}
     >
       <VirtualTable
@@ -33,7 +33,10 @@ export function ReleaseTable() {
         colSpan={2}
         head={
           <thead>
-            <tr aria-rowindex={1} style={{ "border-block-end": "1px solid var(--lu-border)" }}>
+            <tr
+              aria-rowindex={1}
+              style={{ "border-block-end": "1px solid var(--lu-border, currentColor)" }}
+            >
               <th scope="col" style={{ padding: "0.375rem 0.75rem", "text-align": "start" }}>
                 Version
               </th>

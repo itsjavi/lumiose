@@ -1,16 +1,16 @@
 // Generated from packages/ui/docs/button.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Button } from "@lumiose/ui";
+import { Button } from "../../../../packages/ui/themed/button.tsx";
 import { signal } from "lumiose";
 
 export function SavingButton() {
   const saving = signal(false);
   return (
     <Button
-      class="lu-button"
-      data-variant="primary"
+      variant="primary"
       disabled={saving()}
       focusableWhenDisabled
+      style={{ "min-inline-size": "6rem" }}
       onClick={() => {
         saving.set(true);
         setTimeout(() => saving.set(false), 1500);

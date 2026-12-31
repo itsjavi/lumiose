@@ -1,20 +1,19 @@
 # Meter
 
-> A measurement within a known range (storage used, a password's strength, a rating), after Base UI's Meter: a native `<meter>` (with its value, range and `aria-valuetext`), labelled, with the value as text (a percentage of the range by default, or your `Intl.NumberFormat` options). No script.
+> Meter shows a measurement within a known range, such as storage used, password strength or a rating.
 
 ## Examples
 
+```sh
+npx lumiose ui add meter
+```
+
 ```tsx check
-import { Meter } from "@lumiose/ui";
+import { Meter } from "#/components/ui/meter.tsx";
 
 export function StorageMeter() {
   return (
-    <Meter.Root
-      value={7.2}
-      max={10}
-      getAriaValueText={(_, gb) => `${gb} of 10 GB`}
-      class="lu-meter"
-    >
+    <Meter.Root value={7.2} max={10} getAriaValueText={(_, gb) => `${gb} of 10 GB`}>
       <Meter.Label>Storage used</Meter.Label>
       <Meter.Value>{(_, gb) => `${gb} GB of 10`}</Meter.Value>
       <Meter.Track low={6} high={9} optimum={0} />
@@ -47,27 +46,24 @@ import { Meter } from "@lumiose/ui"; // or "@lumiose/ui/meter"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
-For the optional default theme, see [Theming](theming.md).
+Per-component CSS is optional. Meter needs no structural rules and has no `meter.css`.
 
-**With the default theme**, put `lu-meter` on `Root`: the label and the value on a row above a 10px
-bar, its edge in `--lu-input` (so the whole range shows) and its value in the primary colour, 21:1
-against the empty part, whatever band it is in.
-
-**With your own CSS**, style the bar with `appearance: none` and its pseudo-elements:
+Draw a bar from `--lu-value` on `Root`, or set `appearance: none` and style
 `::-webkit-meter-bar`, `::-webkit-meter-optimum-value`, `::-webkit-meter-suboptimum-value`,
-`::-webkit-meter-even-less-good-value`, `::-moz-meter-bar` (and `:-moz-meter-optimum` and the
-others). Or draw your own bar from `--lu-value` on `Root`.
+`::-webkit-meter-even-less-good-value` and `::-moz-meter-bar` with `:-moz-meter-optimum`
+and its other states.
 
-Meter ships no stylesheet: it needs none to work.
+The [theme](themed-components.md#import-uicss) uses `lu-meter` on `Root` for a label and value above a 10px bar.
+`--lu-input` outlines the whole range. In every band, the primary fill has 21:1 contrast
+against the empty part.
 
 ## Keyboard and focus
 
-A meter is not interactive: it takes no focus and no keys.
+Meter takes no focus and handles no keys.
 
 ## Without JavaScript
 
-Fully: the server renders the `<meter>` with its value, range, label and text.
+Server HTML includes the native `<meter>`, value, range, label and text. Meter needs no script.
 
 > **Browser support:** Native `<meter>`: every browser. Its pseudo-elements differ between engines, hence the two sets
 > above. `role="meter"` reaches screen readers in recent versions; older ones read a progress bar.

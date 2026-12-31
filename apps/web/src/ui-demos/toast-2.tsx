@@ -1,6 +1,7 @@
 // Generated from packages/ui/docs/toast.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Toast } from "@lumiose/ui";
+import { Toast } from "../../../../packages/ui/themed/toast.tsx";
+import { Button } from "../../../../packages/ui/themed/button.tsx";
 
 export function UploadButton() {
   const toasts = Toast.createToastManager();
@@ -14,27 +15,25 @@ export function UploadButton() {
       .catch(() => undefined);
   const fail = () =>
     toasts.add({
-      title: "Payment failed",
-      description: "Check your card and try again.",
+      title: "Upload failed",
+      description: "Check your connection and try again.",
       type: "error",
       priority: "high",
       timeout: 0,
-      actionProps: { children: "Retry", class: "lu-button", onClick: upload },
+      actionProps: { children: "Retry", onClick: upload },
     });
   return (
     <Toast.Provider toastManager={toasts}>
-      <button type="button" class="lu-button" onClick={upload}>
-        Upload
-      </button>
-      <button type="button" class="lu-button" data-variant="destructive" onClick={fail}>
-        Pay
-      </button>
-      <Toast.Viewport class="lu-toast-viewport">
+      <Button onClick={upload}>Upload</Button>
+      <Button variant="destructive" onClick={fail}>
+        Simulate error
+      </Button>
+      <Toast.Viewport>
         {toasts.toasts().map((toast) => (
-          <Toast.Root class="lu-toast" toast={toast}>
+          <Toast.Root toast={toast}>
             <Toast.Title />
             <Toast.Description />
-            <Toast.Action />
+            <Toast.Action variant="primary" />
             <Toast.Close aria-label="Close" />
           </Toast.Root>
         ))}

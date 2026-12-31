@@ -1,49 +1,54 @@
 # Progress
 
-> A task's progress, linear (`Progress.Track`) or circular (`Progress.Circle`, `Progress.CircleTrack`, `Progress.CircleRange`): backed by a native `<progress>` (with its value and `aria-valuetext`), labelled, with the value as text (a percentage by default, or your `Intl.NumberFormat` options). With no value it is indeterminate. No script.
+> Progress shows how much of a task is complete as a bar or ring. Pass `null` when the amount is unknown.
 
 ## Examples
 
-An upload, in an island:
+```sh
+npx lumiose ui add progress
+```
 
 ```tsx check
-import { Progress } from "@lumiose/ui";
+import { Progress } from "#/components/ui/progress.tsx";
+import { Button } from "#/components/ui/button.tsx";
 import { signal } from "lumiose";
 
 export function UploadProgress() {
   const done = signal<number | null>(null);
   return (
     <div
-      style={{ display: "grid", gap: "0.75rem", "inline-size": "15rem", "justify-items": "start" }}
+      style={{
+        display: "grid",
+        gap: "0.75rem",
+        "inline-size": "min(15rem, 100%)",
+        "justify-items": "start",
+      }}
     >
-      <Progress.Root value={done()} class="lu-progress">
+      <Progress.Root value={done()}>
         <Progress.Label>Uploading</Progress.Label>
         <Progress.Value />
         <Progress.Track />
       </Progress.Root>
-      <button
-        type="button"
-        class="lu-button"
-        onClick={() => done.set(Math.min(100, (done() ?? 0) + 20))}
-      >
-        Upload a part
-      </button>
+      <Button onClick={() => done.set(Math.min(100, (done() ?? 0) + 20))}>Upload a part</Button>
     </div>
   );
 }
 ```
 
-A circular progress ring, with determinate and indeterminate states:
+Add the [themed button](themed-components.md#add-components) with `npx lumiose ui add button`.
+
+### Switch between a value and an indeterminate ring
 
 ```tsx check
-import { Progress } from "@lumiose/ui";
+import { Progress } from "#/components/ui/progress.tsx";
+import { Button } from "#/components/ui/button.tsx";
 import { signal } from "lumiose";
 
 export function CircularProgress() {
   const done = signal<number | null>(60);
   return (
     <div style={{ display: "grid", gap: "0.75rem", "justify-items": "start" }}>
-      <Progress.Root value={done()} class="lu-progress-circle">
+      <Progress.Root value={done()} variant="circle">
         <Progress.Label>Syncing</Progress.Label>
         <Progress.Circle>
           <Progress.CircleTrack />
@@ -52,16 +57,8 @@ export function CircularProgress() {
         </Progress.Circle>
       </Progress.Root>
       <div style={{ display: "flex", gap: "0.5rem", "flex-wrap": "wrap" }}>
-        <button
-          type="button"
-          class="lu-button"
-          onClick={() => done.set(((done() ?? 0) + 20) % 120)}
-        >
-          Advance
-        </button>
-        <button type="button" class="lu-button" onClick={() => done.set(null)}>
-          Indeterminate
-        </button>
+        <Button onClick={() => done.set(((done() ?? 0) + 20) % 120)}>Advance</Button>
+        <Button onClick={() => done.set(null)}>Indeterminate</Button>
       </div>
     </div>
   );
@@ -110,35 +107,31 @@ import { Progress } from "@lumiose/ui"; // or "@lumiose/ui/progress"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/progress.css` entry includes the styles circular Progress needs.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/progress.css` in `lu.core` lays out the ring.
 
-**With the default theme**, put `lu-progress` on `Root` for a linear bar (the label and the value
-on a row above a 10px bar, its edge in `--lu-input` and its value in `--lu-primary`, 21:1 against
-the empty part), or `lu-progress-circle` for a 64px (`4rem`) circular ring (`--lu-border` track,
-`--lu-primary` arc, and centered tabular-numeral `Value`). Indeterminate, the linear segment slides
-and the circular arc rotates; both stand still where motion is reduced. In `forced-colors: active`,
-the circular track uses `GrayText` and the arc uses `Highlight`.
+For a bar, use `--lu-value` on `Root` or `appearance: none` with `::-webkit-progress-bar`,
+`::-webkit-progress-value`, `::-moz-progress-bar` and `progress:indeterminate`.
+For a ring, set `--lu-size` and `--lu-thickness`. Style `[data-circle]`, `[data-circle-track]`,
+`[data-circle-range]` and `[data-indeterminate]`.
 
-**With your own CSS**, style the linear bar with `appearance: none` and its pseudo-elements:
-`::-webkit-progress-bar`, `::-webkit-progress-value`, `::-moz-progress-bar`, and
-`progress:indeterminate`. Or draw your own indicator from `--lu-value` on `Root`. For circular
-progress, use the structural CSS in `@layer lu.core`, set
-`--lu-size` and `--lu-thickness`, and style `[data-circle]`, `[data-circle-track]`,
-`[data-circle-range]`, and `[data-indeterminate]`.
+The [theme](themed-components.md#import-uicss) uses two classes on `Root`.
+
+- `lu-progress` puts the label and value above a 10px bar with a `--lu-input` edge and
+  `--lu-primary` fill at 21:1 contrast against the empty part.
+- `lu-progress-circle` centres tabular digits in a 64px ring. The `--lu-border` track and
+  `--lu-primary` arc use `GrayText` and `Highlight` in forced colours.
+
+Indeterminate bars slide and rings spin unless motion is reduced. In RTL the bar fills
+from the right and slides left. The ring fills and spins counterclockwise from 12 o'clock.
 
 ## Keyboard and focus
 
-A progress indicator is not interactive: it takes no focus and no keys.
+Progress takes no focus and handles no keys.
 
 ## Without JavaScript
 
-Fully: the server renders the `<progress>` (and, for circular progress, the SVG ring) with its
-value, the label and the text. It changes when the component renders again (in an island, from a
-signal).
-
-Right to left, the native linear bar fills from the right, its indeterminate segment slides
-leftward, and the circular arc fills and spins counter-clockwise from 12 o'clock.
+The server renders the native `<progress>`, label, value and text, plus the SVG ring for circular progress.
+No script is needed. A new render updates the value, for example from a signal in an island.
 
 > **Browser support:** Native `<progress>` and SVG `<circle pathLength>`: every modern browser. The linear `<progress>`
 > pseudo-elements differ between engines, hence the two sets above.
@@ -162,17 +155,14 @@ leftward, and the circular arc fills and spins counter-clockwise from 12 o'clock
 | `locale`           | `Intl.LocalesArgument`                              | the browser's       | The locale of the formatted value (the server's in server HTML).                                                     |
 | `getAriaValueText` | `(formattedValue: string, value: number) => string` | the formatted value | The text assistive technology reads.                                                                                 |
 
-Every other prop passes through to the `<div>`: `id`, `class`, `style`.
+Use `variant="circle"` on the themed root with `Progress.Circle`. Native `<div>` props pass through, including `id`, `class`, `style`.
 
 ### Progress.Label, Progress.Track and Progress.Value
 
-`Label` takes `<label>` props, its `id` among them; the `Track` (or the hidden `<progress>` inside
-`Circle`) keeps its own `id`, which the `Label` before it points at (see [Ids](README.md#ids)).
-`Track` takes `<progress>` props (`aria-label` when there is no `Label`). `Value` takes `<span>`
-props, and its `children` may be a function `(formattedValue, value) => JSX.Element` that writes
-the value your way. When `Value` is nested inside `Circle`, it automatically sets
-`aria-hidden="true"` so assistive technology reads only the native `<progress>` and does not
-announce the value twice.
+Each takes its native props. `Label` points to the [id](README.md#ids) of `Track` or the hidden
+`<progress>` in `Circle`. Without a label give `Track` an `aria-label`.
+`Value` accepts `(formattedValue, value) => JSX.Element` as children. In a ring it hides
+from screen readers to avoid repeating the native value.
 
 ### Progress.Circle, Progress.CircleTrack and Progress.CircleRange
 

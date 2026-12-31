@@ -1,20 +1,21 @@
 # Scroll Area
 
-> A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. A script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.
+> Scroll Area adds custom scrollbars to a scrolling region. Use it to follow a live feed until the reader scrolls up.
 
 ## Examples
 
+```sh
+npx lumiose ui add scroll-area
+```
+
 ```tsx check
-import { ScrollArea } from "@lumiose/ui";
+import { ScrollArea } from "#/components/ui/scroll-area.tsx";
 
 const RELEASES = ["1.4.0", "1.3.2", "1.3.1", "1.3.0", "1.2.0", "1.1.0", "1.0.0"];
 
 export function ReleaseList() {
   return (
-    <ScrollArea.Root
-      class="lu-scroll-area"
-      style={{ "inline-size": "14rem", "block-size": "9rem" }}
-    >
+    <ScrollArea.Root style={{ "inline-size": "14rem", "block-size": "9rem" }}>
       <ScrollArea.Viewport role="region" aria-label="Releases">
         <ScrollArea.Content>
           <ul style={{ margin: "0", padding: "0", "list-style": "none" }}>
@@ -32,13 +33,14 @@ export function ReleaseList() {
 }
 ```
 
-### Stick to bottom
+### Follow a live feed
 
-Enable `stickToBottom` for streaming chats and live logs. Scroll up to pause following; click
-**Jump to latest** or scroll back to the bottom to resume.
+Scroll up to pause `stickToBottom`. Scroll back down or press **Jump to latest** to resume.
+Add the [themed button](themed-components.md#add-components) with `npx lumiose ui add button`.
 
 ```tsx check
-import { ScrollArea } from "@lumiose/ui";
+import { ScrollArea } from "#/components/ui/scroll-area.tsx";
+import { Button } from "#/components/ui/button.tsx";
 import { onCleanup, signal } from "lumiose";
 
 export function StreamingFeed() {
@@ -61,23 +63,16 @@ export function StreamingFeed() {
   onCleanup(stop);
 
   return (
-    <div style={{ display: "grid", gap: "0.5rem" }}>
-      <div style={{ display: "flex", gap: "0.5rem" }}>
-        <button type="button" class="lu-button" onClick={toggle}>
-          {streaming() ? "Stop stream" : "Start stream"}
-        </button>
-        <button
-          type="button"
-          class="lu-button"
-          onClick={() => lines.set([...lines(), `Line ${lines().length + 1}: appended`])}
-        >
+    <div style={{ display: "grid", gap: "0.5rem", "max-inline-size": "100%" }}>
+      <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.5rem" }}>
+        <Button onClick={toggle}>{streaming() ? "Stop stream" : "Start stream"}</Button>
+        <Button onClick={() => lines.set([...lines(), `Line ${lines().length + 1}: appended`])}>
           Append line
-        </button>
+        </Button>
       </div>
       <ScrollArea.Root
-        class="lu-scroll-area"
         stickToBottom
-        style={{ "inline-size": "18rem", "block-size": "10rem" }}
+        style={{ "inline-size": "min(18rem, 100%)", "block-size": "10rem" }}
       >
         <ScrollArea.Viewport role="region" aria-label="Live feed">
           <ScrollArea.Content>
@@ -133,60 +128,50 @@ import { ScrollArea } from "@lumiose/ui"; // or "@lumiose/ui/scroll-area"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/scroll-area.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/scroll-area.css` (0.51 kB brotli) fills `Root` with `Viewport`. Once `:defined`,
+custom scrollbars replace native ones, overlaying the edges with room for `Corner`.
 
-**With the default theme**, put `lu-scroll-area` on `Root`: a bordered box, padded content, 10px
-scrollbars whose thumbs (`--lu-muted-foreground`, 7:1) show while the pointer is over the
-area, while it scrolls and while it has focus, and an inward focus ring on the viewport. Each
-thumb takes presses over 24 by 24 px at least (WCAG 2.5.8), reaching 16px into the content; the
-track stays 10px, which the wheel, the keyboard and the thumb stand in for.
+Use `class` and the [part attributes](#anatomy), including `[data-scrollbar]`, `[data-thumb]`
+and `[data-jump-to-bottom]`.
 
-`ScrollArea.JumpToBottom` floats above the bottom edge so showing or hiding it never shifts layout.
-Leave it empty for the `--lu-icon-arrow-down` icon button, or pass text for a pill button. Its
-opacity and translate transitions respect `prefers-reduced-motion: reduce`.
+- `Root` and `Viewport` expose `data-has-overflow-x`, `data-has-overflow-y` and
+  `data-overflow-x-start` (also `-x-end`, `-y-start` and `-y-end`). For fades, read the
+  pixel distances on `Viewport` from `--lu-scroll-area-overflow-x-start`,
+  `--lu-scroll-area-overflow-x-end`, `--lu-scroll-area-overflow-y-start` and `--lu-scroll-area-overflow-y-end`.
+- `Root` has `[data-scrolling]`, `[data-at-bottom]`, `--lu-scroll-area-corner-width` and
+  `--lu-scroll-area-corner-height`.
+- Scrollbars use `[data-orientation]`, `[data-hovering]` and `[data-scrolling]`.
+  Thumbs use `--lu-scroll-area-thumb-height` or `--lu-scroll-area-thumb-width`.
 
-**With your own CSS**, style the parts through `class`, `[data-scrollbar]`, `[data-thumb]`,
-`[data-orientation]`, `[data-hovering]`, `[data-scrolling]`, `[data-at-bottom]`,
-`[data-jump-to-bottom]` and the overflow attributes and custom properties above; a fade at an
-edge reads `--lu-scroll-area-overflow-y-end`.
+The [theme](themed-components.md#import-uicss) adds `lu-scroll-area` to `Root` for a bordered, padded box with an inward focus ring.
+Thumbs (`--lu-muted-foreground`, 7:1) show on hover, scroll and focus. Each target is at least
+24×24px, extending 16px into the content. The 10px track has wheel, keyboard and thumb
+alternatives (WCAG 2.5.8).
 
-`@lumiose/ui/scroll-area.css` (0.51 kB brotli) fills the root with the viewport, hides the native
-scrollbar once the script runs (`:defined`) and the custom ones until then, places the scrollbars
-over the edges leaving room for the corner, places `JumpToBottom` over the bottom edge without
-layout shift, and sizes the thumbs from the custom properties.
+`JumpToBottom` floats without shifting content. Leave it empty for `--lu-icon-arrow-down`
+or supply text for a pill. Fade and movement respect reduced motion.
 
 ## Keyboard and focus
 
-| Key                         | Does                                                                |
-| --------------------------- | ------------------------------------------------------------------- |
-| Tab                         | Onto the viewport while it overflows, then `JumpToBottom` if shown. |
-| Arrow keys                  | Scroll a line; upward keys pause `stickToBottom`.                   |
-| Page Up / Page Down / Space | Scroll a page; upward keys pause `stickToBottom`.                   |
-| Home / End                  | The top (pauses `stickToBottom`) or the bottom (resumes it).        |
-
-The keys are the browser's own scrolling of the focused viewport. A focusable child (a link) takes
-focus first, and the viewport scrolls it into view. Activating `JumpToBottom` from the keyboard
-returns focus to the viewport so it is never lost when the button hides.
+- Tab reaches the overflowing viewport, then the jump button if visible. Focusable children
+  take focus and scroll into view. Focus can leave freely.
+- Arrows scroll a line. Page Up, Page Down and Space scroll a page. Home and End reach
+  the top and bottom. Scrolling up pauses following. Reaching the bottom resumes it.
+- Activating `JumpToBottom` by keyboard returns focus to the viewport before the button hides.
 
 ## Without JavaScript, and the element's script
 
-The viewport scrolls with its native scrollbars, from the keyboard too. It keeps its
-`tabindex="0"` then, so an area that does not overflow is a tab stop with nothing to scroll: one
-reason to name it. `JumpToBottom` stays hidden until the script runs.
+The viewport scrolls with its native scrollbars, keyboard, wheel, touch and find-in-page.
+It keeps `tabindex="0"` even when everything fits. `JumpToBottom` stays hidden.
+With `stickToBottom`, supporting browsers start at the last line. Others start at the top.
 
-With `stickToBottom`, the viewport starts at the last line where the browser supports
-[initial scrolling](#without-javascript-and-the-elements-script). Other browsers start at the top. The script scrolls
-to the end if needed and preserves a position restored on Back or Forward.
-
-The script hides the native scrollbars and runs the custom ones: thumbs sized and moved on every scroll and
-resize (a ResizeObserver follows content that grows), dragging and track presses, the wheel over
-a scrollbar (which scrolls the viewport, and the page once the viewport is at its end), hover and
-scrolling states, the overflow attributes and variables, the corner, right to left, and
-stick-to-bottom tracking (a MutationObserver and ResizeObserver follow content while pausing
-immediately on wheel, touch, keyboard or thumb scrolling upward).
+Use `scrollbar-color`, `scrollbar-width` and `scrollbar-gutter` for native colour, thickness
+and space. Custom shapes, overlays and hover-only visibility need the script.
 
 > **Script:** 3.11 kB Brotli.
+> The [element](how-it-works.md#lu-scroll-area) adds draggable thumbs, track presses,
+> overflow state and live following. It scrolls to the end if needed and respects positions
+> restored by Back and Forward.
 
 > **Browser support:** Chrome and Edge 133 and later use
 > [`scroll-initial-target`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-initial-target)
@@ -223,32 +208,12 @@ immediately on wheel, touch, keyboard or thumb scrolling upward).
 
 ### The other parts
 
-Each part passes the props of its element through. Give the `Viewport` an `aria-label`, and
-`role="region"` when it holds a section people should find: it is a tab stop while it overflows
-(and in server HTML before the script, which cannot know whether it will). The scrollbars are
-`aria-hidden` pointer conveniences, since the viewport itself scrolls from the keyboard.
+Pass native props to each part. Name `Viewport` with `aria-label` and add `role="region"` for
+a section people should find. Pointer scrollbars are `aria-hidden`.
 
-`ScrollArea.JumpToBottom` renders a button wired to the root with `command="--scroll-to-bottom"`
-and `commandfor`. Leave it empty for the default theme's arrow icon, or pass text or your own icon.
-The default label uses the page's language (`"Jump to bottom"` in English). Set `lang` on
-`Root` or the button to override it. An external button can also invoke the same command by setting
-`command="--scroll-to-bottom"` and `commandfor` to the root's `id`.
-
-**Data attributes and CSS variables.** On Root and Viewport: `data-has-overflow-x`,
-`data-has-overflow-y`, `data-overflow-x-start`, `-x-end`, `-y-start`, `-y-end`, `data-scrolling`
-(Root), `data-at-bottom` (Root, while within `stickThreshold` of the bottom). On the Viewport:
-`--lu-scroll-area-overflow-x-start` (and `-x-end`, `-y-start`, `-y-end`), the px of content past
-each edge, for fades. On the Scrollbars: `data-orientation`, `data-hovering`, `data-scrolling`,
-and `--lu-scroll-area-thumb-height` (or `-width`). On Root: `--lu-scroll-area-corner-width` and
-`-height`.
-
-**From a script.** The element `Root` renders fires `atbottomchange` and has a
-`scrollToBottom()` method ([How it works](how-it-works.md#lu-scroll-area)).
-
-**What CSS can do alone.** `scrollbar-color`, `scrollbar-width` and `scrollbar-gutter` recolour
-and thin the native scrollbar in every current browser, with no script; they cannot shape it, lay
-it over the content, or show it only on hover. Style the native scrollbar that way for pages
-without JavaScript; the custom scrollbars take over once the script runs.
+`JumpToBottom` targets its root. Set `lang` on the root or button to override the page
+language (“Jump to bottom” in English), or pass text or an icon. An external button can
+[send the same command](how-it-works.md#lu-scroll-area).
 
 **Differences from Base UI's ScrollArea.** The custom properties are `--lu-scroll-area-*` (Base
 UI's `--scroll-area-*`); the viewport is focusable while it overflows; `stickToBottom` and

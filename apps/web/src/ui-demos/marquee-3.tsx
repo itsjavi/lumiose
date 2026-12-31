@@ -1,6 +1,6 @@
 // Generated from packages/ui/docs/marquee.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Marquee } from "@lumiose/ui";
+import { Marquee } from "../../../../packages/ui/themed/marquee.tsx";
 import { signal } from "lumiose";
 
 const UPDATES = [
@@ -19,7 +19,6 @@ export function StatusTickerMarquee() {
         spacing="0.5rem"
         autoFill
         bind:paused={paused}
-        class="lu-marquee"
         style={{ "block-size": "6.5rem" }}
       >
         <Marquee.Edge side="start" />

@@ -1,6 +1,7 @@
 // Generated from packages/ui/docs/scroll-area.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { ScrollArea } from "@lumiose/ui";
+import { ScrollArea } from "../../../../packages/ui/themed/scroll-area.tsx";
+import { Button } from "../../../../packages/ui/themed/button.tsx";
 import { onCleanup, signal } from "lumiose";
 
 export function StreamingFeed() {
@@ -23,23 +24,16 @@ export function StreamingFeed() {
   onCleanup(stop);
 
   return (
-    <div style={{ display: "grid", gap: "0.5rem" }}>
-      <div style={{ display: "flex", gap: "0.5rem" }}>
-        <button type="button" class="lu-button" onClick={toggle}>
-          {streaming() ? "Stop stream" : "Start stream"}
-        </button>
-        <button
-          type="button"
-          class="lu-button"
-          onClick={() => lines.set([...lines(), `Line ${lines().length + 1}: appended`])}
-        >
+    <div style={{ display: "grid", gap: "0.5rem", "max-inline-size": "100%" }}>
+      <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.5rem" }}>
+        <Button onClick={toggle}>{streaming() ? "Stop stream" : "Start stream"}</Button>
+        <Button onClick={() => lines.set([...lines(), `Line ${lines().length + 1}: appended`])}>
           Append line
-        </button>
+        </Button>
       </div>
       <ScrollArea.Root
-        class="lu-scroll-area"
         stickToBottom
-        style={{ "inline-size": "18rem", "block-size": "10rem" }}
+        style={{ "inline-size": "min(18rem, 100%)", "block-size": "10rem" }}
       >
         <ScrollArea.Viewport role="region" aria-label="Live feed">
           <ScrollArea.Content>

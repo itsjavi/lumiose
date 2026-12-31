@@ -1,6 +1,6 @@
 // Generated from packages/ui/docs/avatar.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Avatar } from "@lumiose/ui";
+import { Avatar } from "../../../../packages/ui/themed/avatar.tsx";
 
 // A portrait drawn inline, so the example runs anywhere.
 const portrait = `data:image/svg+xml,${encodeURIComponent(
@@ -15,7 +15,7 @@ export function Reviewers() {
   return (
     <ul aria-label="Reviewers" style={{ display: "flex", gap: "0.5rem", "list-style": "none" }}>
       <li>
-        <Avatar.Root class="lu-avatar">
+        <Avatar.Root>
           <Avatar.Image src={portrait} alt="Ada Lovelace" />
           <Avatar.Fallback role="img" aria-label="Ada Lovelace" delay={600}>
             AL
@@ -23,7 +23,7 @@ export function Reviewers() {
         </Avatar.Root>
       </li>
       <li>
-        <Avatar.Root class="lu-avatar">
+        <Avatar.Root>
           <Avatar.Image src="/avatars/missing.jpg" alt="Grace Hopper" />
           <Avatar.Fallback role="img" aria-label="Grace Hopper">
             GH

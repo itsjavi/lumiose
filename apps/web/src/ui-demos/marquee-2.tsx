@@ -1,6 +1,6 @@
 // Generated from packages/ui/docs/marquee.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Marquee } from "@lumiose/ui";
+import { Marquee } from "../../../../packages/ui/themed/marquee.tsx";
 
 const NEWS = [
   { title: "Release 2.8", href: "#release" },
@@ -11,7 +11,7 @@ const NEWS = [
 export function NewsMarquee() {
   return (
     <div style={{ "inline-size": "min(22rem, 100%)" }}>
-      <Marquee.Root speed={40} class="lu-marquee">
+      <Marquee.Root speed={40}>
         <Marquee.Edge side="start" />
         <Marquee.Viewport>
           <Marquee.Content>

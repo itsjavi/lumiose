@@ -1,14 +1,15 @@
 # Avatar
 
-> A person's picture with a fallback, such as their initials, after Base UI's Avatar: the image loads in the server HTML and shows once it has loaded, the fallback shows until then, after an optional delay, and when the image fails. Both sit in one cell, so neither moves the other. A script follows the image's loading status; without JavaScript an avatar with a source shows the image alone.
+> Avatar shows a person's picture or a fallback such as their initials. Delay the fallback to avoid a flash when a picture loads quickly.
 
 ## Examples
 
-Two people in a server-rendered page, with no island: an image that loads, and one that fails and
-leaves the initials. The default theme draws the squares.
+```sh
+npx lumiose ui add avatar
+```
 
 ```tsx check
-import { Avatar } from "@lumiose/ui";
+import { Avatar } from "#/components/ui/avatar.tsx";
 
 // A portrait drawn inline, so the example runs anywhere.
 const portrait = `data:image/svg+xml,${encodeURIComponent(
@@ -23,7 +24,7 @@ export function Reviewers() {
   return (
     <ul aria-label="Reviewers" style={{ display: "flex", gap: "0.5rem", "list-style": "none" }}>
       <li>
-        <Avatar.Root class="lu-avatar">
+        <Avatar.Root>
           <Avatar.Image src={portrait} alt="Ada Lovelace" />
           <Avatar.Fallback role="img" aria-label="Ada Lovelace" delay={600}>
             AL
@@ -31,7 +32,7 @@ export function Reviewers() {
         </Avatar.Root>
       </li>
       <li>
-        <Avatar.Root class="lu-avatar">
+        <Avatar.Root>
           <Avatar.Image src="/avatars/missing.jpg" alt="Grace Hopper" />
           <Avatar.Fallback role="img" aria-label="Grace Hopper">
             GH
@@ -43,10 +44,14 @@ export function Reviewers() {
 }
 ```
 
-In an island, the loading status in a signal, as the picture breaks and comes back:
+### Track image loading in an island
+
+Add the [themed button](themed-components.md#add-components) with `npx lumiose ui add button`.
 
 ```tsx check
-import { Avatar, type AvatarLoadingStatus } from "@lumiose/ui";
+import { Avatar } from "#/components/ui/avatar.tsx";
+import { Button } from "#/components/ui/button.tsx";
+import type { AvatarLoadingStatus } from "@lumiose/ui/avatar";
 import { signal } from "lumiose";
 
 const portrait = `data:image/svg+xml,${encodeURIComponent(
@@ -62,7 +67,7 @@ export function ProfilePicture() {
   const status = signal<AvatarLoadingStatus>("loading");
   return (
     <>
-      <Avatar.Root class="lu-avatar">
+      <Avatar.Root>
         <Avatar.Image
           src={broken() ? "/avatars/missing.jpg" : portrait}
           alt=""
@@ -71,9 +76,9 @@ export function ProfilePicture() {
         <Avatar.Fallback aria-hidden="true">AL</Avatar.Fallback>
       </Avatar.Root>
       <p>Ada Lovelace (picture: {status()})</p>
-      <button type="button" class="lu-button" onClick={() => broken.set(!broken())}>
+      <Button onClick={() => broken.set(!broken())}>
         {broken() ? "Fix the picture" : "Break the picture"}
-      </button>
+      </Button>
     </>
   );
 }
@@ -104,16 +109,12 @@ import { Avatar } from "@lumiose/ui"; // or "@lumiose/ui/avatar"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/avatar.css` entry stacks the image over the fallback and hides each in turn.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/avatar.css` in `lu.core` stacks the image above the fallback in
+one grid cell. It uses `visibility` so lazy images still load. Give `Root` a fixed size to
+prevent layout shifts. Style `class`, `[data-loaded]`, `[data-loading]`, `[data-error]` and `[data-fallback]`.
 
-**With the default theme**, put `lu-avatar` on `Root`: a 40px square on a muted surface, the image
-covering it, the fallback's initials centred. Set `--lu-radius` (or `border-radius: 50%` on the
-root) for rounded ones.
-
-**With your own CSS**, give the root a size, so the image loading or failing never changes the
-layout, and style the parts through `class`, `[data-loaded]`, `[data-loading]`, `[data-error]` and
-`[data-fallback]`:
+The [theme](themed-components.md#import-uicss) adds `lu-avatar` to `Root` for a muted 40px square with a covering image
+and centred initials. Set `--lu-radius` or `border-radius: 50%` to round it.
 
 ```css
 .avatar {
@@ -131,37 +132,26 @@ layout, and style the parts through `class`, `[data-loaded]`, `[data-loading]`, 
 }
 ```
 
-`@lumiose/ui/avatar.css`, in the `lu.core` layer, puts the parts in one grid cell, the image above
-the fallback, and hides them in turn with `visibility` (so a `loading="lazy"` image still loads):
-the image while it loads, where scripting is enabled, and when it failed; the fallback once the
-image has loaded. The fallback's `delay` is a zero-length `lu-avatar-delay` animation: an animation
-of your own on the fallback replaces it, so list both (`animation: lu-avatar-delay 0s
-var(--lu-avatar-delay, 0s) backwards, my-fade 200ms`).
+A custom fallback animation replaces the zero-length `lu-avatar-delay` animation. Keep both with
+`animation: lu-avatar-delay 0s var(--lu-avatar-delay, 0s) backwards, my-fade 200ms`.
 
 ## Keyboard and focus
 
-An avatar takes no focus and has no keys. Name it once:
+Avatar takes no focus and handles no keys. Give it one accessible name.
 
-- **Next to the person's name**, it repeats it: `alt=""` on the image and `aria-hidden="true"` on
-  the fallback.
-- **Alone**, name both parts, since only one shows at a time: the image's `alt`, and on the
-  fallback `role="img"` with an `aria-label`, so the initials are not read letter by letter.
+- Beside a visible name, use `alt=""` on the image and `aria-hidden="true"` on the fallback.
+- Alone, give the image an `alt` and the fallback `role="img"` with the same `aria-label`.
+  Only one shows, so screen readers announce the name once and skip spelling out initials.
 
 ## Without JavaScript, and the client script
 
-The server shows the fallback when you omit `Image` or supply neither `src` nor `srcset`.
-An image without a source keeps its dimensions and starts with `data-error`.
-With a source, only the image is visible and named. If the request fails, the browser shows its
-broken-image indication. Switching to initials after a failed request needs the script.
-`onLoadingStatusChange` needs the component to run in an island.
-
-A page that renders an `Avatar` loads a script, without the Lumiose runtime; an
-island loads the same module. The script reads the image's state when it connects (a cached image shows
-at once), then follows its `load` and `error` events and changes to its `src` and `srcset`. An
-image that is complete without a size (an SVG without intrinsic dimensions, or a broken image) is
-told apart with `decode()`.
+The server shows the fallback if you omit `Image` or supply neither `src` nor `srcset`. A sourceless image
+keeps its dimensions and starts with `data-error`. With a source only the image is visible
+and named, even on failure, when the browser shows a broken image.
 
 > **Script:** 0.51 kB Brotli.
+> Loaded once without the Lumiose runtime, also in islands. It [tracks the image](how-it-works.md#lu-avatar)
+> and shows the fallback during loading and on failure. `onLoadingStatusChange` needs an island.
 
 > **Browser support:**
 >
@@ -184,7 +174,7 @@ told apart with `decode()`.
 
 Every native `<img>` prop passes through: `src`, `srcset`, `sizes`, `alt`, `width`, `height`,
 `loading`, `decoding`, `fetchpriority`. A new `src` or `srcset` starts over at `"loading"`.
-The image dispatches `loadingstatuschange` (`event.detail.status`) for `on:loadingstatuschange`.
+For the DOM event, use [`on:loadingstatuschange`](how-it-works.md#lu-avatar).
 
 ### Avatar.Fallback
 
@@ -194,9 +184,7 @@ The image dispatches `loadingstatuschange` (`event.detail.status`) for `on:loadi
 
 ### The other parts
 
-`Root` and `Fallback` take the props of the element they render (`class`, `style`, `aria-*`,
-`data-*`, event handlers) and pass them through. The element `Root` renders has a `status`
-property ([How it works](how-it-works.md#lu-avatar)).
+`Root` and `Fallback` pass through native props, including `class`, `style`, `aria-*`, `data-*` and handlers.
 
 **Differences from Base UI's Avatar.** The image is always in the page, as with Base UI's
 `keepMounted`: it starts loading with the server HTML, supports `loading="lazy"`, and shows without

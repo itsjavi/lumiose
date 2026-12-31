@@ -1,17 +1,19 @@
 # Accordion
 
-> A stack of items whose triggers show and hide their panels, after the WAI-ARIA accordion pattern: each item is a native `<details>`, one open at a time through the browser's exclusive group (`name`) or several, so it works in server HTML with no JavaScript and find-in-page opens the item it lands in. A small script adds Base UI's animation hooks and keeps disabled triggers from toggling. `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.
+> Accordion lets readers expand one section at a time. Set `multiple` to keep several open.
 
 ## Examples
 
-A FAQ in a server-rendered page, with no island, styled by the default theme:
+```sh
+npx lumiose ui add accordion
+```
 
 ```tsx check
-import { Accordion } from "@lumiose/ui";
+import { Accordion } from "#/components/ui/accordion.tsx";
 
 export function ShippingFaq() {
   return (
-    <Accordion.Root class="lu-accordion" defaultValue={["shipping"]}>
+    <Accordion.Root defaultValue={["shipping"]}>
       <Accordion.Item value="shipping">
         <Accordion.Header>
           <Accordion.Trigger>When will my order ship?</Accordion.Trigger>
@@ -35,18 +37,19 @@ export function ShippingFaq() {
 }
 ```
 
-In an island, several items open, bound to a signal: `bind:value={open}` is short for
-`value={open()}` plus `onValueChange={(next) => open.set(next)}`.
+### Keep several sections open
+
+In an island, `bind:value={open}` combines `value={open()}` and `onValueChange={(next) => open.set(next)}`.
 
 ```tsx check
-import { Accordion } from "@lumiose/ui";
+import { Accordion } from "#/components/ui/accordion.tsx";
 import { signal } from "lumiose";
 
 export function SettingsSections() {
   const open = signal(["profile"]);
   return (
     <>
-      <Accordion.Root class="lu-accordion" multiple bind:value={open}>
+      <Accordion.Root multiple bind:value={open}>
         <Accordion.Item value="profile">
           <Accordion.Header>
             <Accordion.Trigger>Profile</Accordion.Trigger>
@@ -87,10 +90,8 @@ export function SettingsSections() {
 | `Trigger` | `<summary aria-controls="…">`, the first child of `Item`: it opens and closes the panel.                           |
 | `Panel`   | `<div role="region" aria-labelledby="…">`, labelled by its trigger; the browser hides it while the item is closed. |
 
-HTML puts a heading inside a `<summary>`, not a `<summary>` inside a heading, so `Header` renders
-its `<h3>` inside the trigger's `<summary>`: the trigger names the heading, and the browser
-exposes the `<summary>` as a button with its expanded state. Set `aria-level` on `Header` for
-another heading level.
+The browser exposes `<summary>` as a button with its expanded state. HTML allows a heading
+inside it, so `Header` puts the trigger label in an `<h3>` there. Use `aria-level` for another level.
 
 ## Headless
 
@@ -99,70 +100,39 @@ import { Accordion } from "@lumiose/ui"; // or "@lumiose/ui/accordion"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/accordion.css` entry makes the root a block and disables pointer events on disabled triggers.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/accordion.css` in `lu.core` makes `Root` a block, keeps the heading
+inline with the summary marker and blocks pointer events on disabled triggers.
 
-**With the default theme**, put `lu-accordion` on `Root`: items between borders, triggers as rows
-with a chevron that turns while the item is open, and panels whose height animates.
+Style `class`, `[aria-disabled]` on triggers and `[open]` on items. For Base UI-style transitions,
+use `--lu-accordion-panel-height` and `--lu-accordion-panel-width` on `Panel`.
+Height is in pixels during motion and `auto` once open. Set the height to zero for
+`data-starting-style` and `data-ending-style`. Transition `::details-content` to
+[keep the panel visible while it closes](how-it-works.md#lu-accordion).
 
-**With your own CSS**, style the parts through `class`, `[open]` on the items and
-`[aria-disabled]` on the triggers. The client script gives each panel what Base UI's does, for an
-open and close animation: `--lu-accordion-panel-height` (the content's height in pixels while it
-moves, `auto` once open), `data-starting-style` for the frame an opening starts from and
-`data-ending-style` while it closes. The browser hides a panel as soon as its item closes, so keep
-it visible while it closes with a transition on `::details-content`:
-
-```css
-.accordion > details > .panel {
-  overflow: hidden;
-  block-size: var(--lu-accordion-panel-height, auto);
-  transition: block-size 200ms ease-out;
-}
-.accordion > details > .panel:is([data-starting-style], [data-ending-style]) {
-  block-size: 0;
-}
-.accordion > details::details-content {
-  transition: content-visibility 200ms allow-discrete;
-}
-```
-
-Opening an item closes the open one, and both animate. `@lumiose/ui/accordion.css`, in the
-`lu.core` layer, makes `Root` a block, keeps a trigger's heading on the line of the
-`<summary>`'s marker (`display: inline`), and makes a disabled trigger ignore the pointer.
+The [theme](themed-components.md#import-uicss) uses `lu-accordion` on `Root` for bordered items, a full-width trigger with a rotating
+chevron and a panel that animates in height. Both items animate when one replaces another.
 
 ## Keyboard and focus
 
-The [WAI-ARIA accordion pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/), matching
-Base UI 1.6 (no arrow-key roving focus, so arrow keys keep their native scrolling behavior):
+Accordion follows the [accordion pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/).
+Like Base UI 1.6, it keeps normal Tab order and leaves arrows for scrolling.
 
-| Key            | Does                                                                      |
-| -------------- | ------------------------------------------------------------------------- |
-| Enter, Space   | On a trigger: opens or closes its item.                                   |
-| Tab, Shift+Tab | Move through the enabled triggers and the open panels' focusable content. |
+Tab and Shift+Tab move through enabled triggers and focusable content in open panels.
+Enter or Space toggles the focused trigger.
 
-- **Disabled triggers** get `aria-disabled="true"` and `tabindex="-1"`, so Tab skips them and
-  Enter/Space do not toggle them.
-
-On submit, [Field](field.md) opens the item that contains the first invalid control
-before focusing it. The usual single-item rule and `bind:value` still apply. Without
-JavaScript, keep required controls visible so users can find the error.
+On submit, [Field](field.md) opens the panel with the first invalid control before focusing it.
+The single-item rule and `bind:value` still apply. Without JavaScript, keep required controls visible.
 
 ## Without JavaScript, and the element's script
 
-Opening and closing, one open item at a time (the `name` group), find-in-page and links into a
-closed item are HTML features: an accordion in a server-rendered page works before any script
-loads, and with none. Disabled triggers ignore the pointer through CSS. `value`, `onValueChange`
-and `bind:value` need the component to run in an island.
-
-A page that renders an `Accordion` loads its script once, with the panel and animation modules it
-shares with Collapsible without the Lumiose runtime; an island loads the same
-modules. It sets the panels' animation hooks (shared with
-[Collapsible](collapsible.md)); a disabled trigger does not toggle, also from the keyboard.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-accordion).
+Opening and closing, one open item at a time through `name`, find-in-page and links into
+closed panels all use native `<details>`. CSS blocks pointer clicks on disabled triggers.
+`value`, `onValueChange` and `bind:value` need an island for updates.
 
 > **Script:** 1.02 kB Brotli.
+> Loaded once per page without the Lumiose runtime, including in islands. The
+> [shared panel and animation modules](how-it-works.md#lu-accordion) animate panels
+> and block keyboard activation of disabled triggers.
 
 > **Browser support:**
 >
@@ -205,12 +175,8 @@ Without `value`, `onValueChange` or `bind:value` the items keep their own state.
 
 ### The other parts
 
-Each part takes the props of the element it renders (`class`, `style`, `aria-*`, `data-*`, event
-handlers, `ref`) and passes them through. A `Trigger`'s `id` names it, and its `Panel` points at
-it; a `Panel` keeps its own `id`, which its trigger points at (see [Ids](README.md#ids)). `name`,
-`aria-controls` and `aria-labelledby` stay the parts' own, since they connect the parts.
+Native props pass through, including `class`, `style`, `aria-*`, `data-*`, handlers and `ref`.
+`Trigger` and `Panel` keep their [ids](README.md#ids). The parts own `name`, `aria-controls` and `aria-labelledby`.
 
-- **`Trigger`**: a disabled trigger gets `aria-disabled="true"` and `tabindex="-1"`.
-- **`Panel`**: the client script sets `--lu-accordion-panel-height` and `--lu-accordion-panel-width` on
-  it while it opens and closes, and `data-starting-style` and `data-ending-style`
-  ([Headless](#headless)).
+A disabled `Trigger` gets `aria-disabled="true"` and `tabindex="-1"`.
+See [Headless](#headless) for the panel's animation hooks.

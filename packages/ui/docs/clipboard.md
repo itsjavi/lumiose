@@ -1,20 +1,20 @@
 # Clipboard
 
-> Copies a string `value` or a `target` element's text to the clipboard with timed feedback and accessible `role="status"` announcements. Without JavaScript, `Clipboard.Input` remains a selectable readonly text field while `Clipboard.Trigger` stays hidden until its script runs.
+> Clipboard copies text from a field or another element and announces whether the copy succeeded.
 
 ## Examples
 
-### Copyable command field
-
-A readonly input and icon copy button inside one outer frame, with zero layout shift during copy:
+```sh
+npx lumiose ui add clipboard
+```
 
 ```tsx check
-import { Clipboard } from "@lumiose/ui";
+import { Clipboard } from "#/components/ui/clipboard.tsx";
 
 export function InstallCommandClipboard() {
   return (
     <div style={{ "inline-size": "18rem", "max-inline-size": "100%" }}>
-      <Clipboard.Root defaultValue="pnpm add @lumiose/ui" class="lu-clipboard">
+      <Clipboard.Root defaultValue="pnpm add @lumiose/ui">
         <Clipboard.Label>Install package</Clipboard.Label>
         <Clipboard.Control>
           <Clipboard.Input />
@@ -26,13 +26,12 @@ export function InstallCommandClipboard() {
 }
 ```
 
-### Copying a target element with text indicator
+### Copy a code snippet
 
-Point `target` at any element `id` (such as a `<code>` snippet) and swap text labels with
-`Clipboard.Indicator` without an island:
+Point `target` at the element’s `id`. `Indicator` changes the button text without an island.
 
 ```tsx check
-import { Clipboard } from "@lumiose/ui";
+import { Clipboard } from "#/components/ui/clipboard.tsx";
 
 export function CodeBlockClipboard() {
   return (
@@ -54,7 +53,7 @@ export function CodeBlockClipboard() {
         >
           npx create-lumiose my-app
         </code>
-        <Clipboard.Root target="lumiose-cli-snippet" class="lu-clipboard">
+        <Clipboard.Root target="lumiose-cli-snippet">
           <Clipboard.Trigger>
             <Clipboard.Indicator copied="Copied" failed="Failed">
               Copy
@@ -97,50 +96,33 @@ import { Clipboard } from "@lumiose/ui"; // or "@lumiose/ui/clipboard"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/clipboard.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/clipboard.css` in `lu.core` lays out `[data-control]` as a flex row,
+hides the trigger while `Root` matches `:not(:defined)` and visually hides `[data-live]`.
+The root stays at least as wide as a standalone trigger in a flex row. Indicator labels
+share a grid cell to avoid layout shifts.
 
-**With the default theme**, put `lu-clipboard` on `Clipboard.Root`:
+Style `class`, `[data-label]`, `[data-input]`, `[data-value]`, `button[data-trigger]`,
+`[data-indicator]` and `[data-status]`. The [theme](themed-components.md#import-uicss) uses `lu-clipboard` on `Root`.
 
-- Inside `Clipboard.Control`, `Clipboard.Input` (or `Clipboard.Value`) and `Clipboard.Trigger`
-  share one `1px solid var(--lu-input)` outer frame matching [Input Group](input-group.md) and
-  [Password Field](password-field.md). Focusing the input thickens the outer border
-  (`outline-offset: -1px`); focusing the trigger rings only the button.
-- A standalone `Clipboard.Trigger` directly under `Clipboard.Root` gets a bordered `36px` button
-  frame with a `2px` outer focus ring.
-- Empty triggers and empty `Clipboard.Indicator` slots paint `--lu-icon-copy` at rest,
-  `--lu-icon-check` on `[data-copied]`, and `--lu-icon-x` on `[data-failed]` onto `currentColor`
-  with `forced-color-adjust: none` in `forced-colors: active`.
-
-**With your own CSS**, give `Clipboard.Root` a `class` and style it through its parts and state
-attributes:
-
-- `[data-copied]`, `[data-failed]`
-- `[data-label]`, `[data-control]`, `[data-input]`, `[data-value]`, `button[data-trigger]`,
-  `[data-indicator]`, `[data-status]`
-- `--lu-icon-copy`, `--lu-icon-check`, and `--lu-icon-x` to override the default theme masks
-
-`@lumiose/ui/clipboard.css` sits in `@layer lu.core`: it lays out `[data-control]` in a flex row,
-hides `button[data-trigger]` while `:not(:defined)`, stacks `Clipboard.Indicator` slots in one
-grid cell so swapping labels causes zero layout shift, keeps a root without `Clipboard.Control`
-from shrinking below its trigger in a flex row, and visually hides the `[data-live]` region.
+- `Control` frames the input or value and trigger in one 1px solid `--lu-input` border,
+  like [Input Group](input-group.md) and [Password Field](password-field.md). Input focus
+  thickens it (`outline-offset: -1px`). Trigger focus rings only the button.
+- A trigger directly under `Root` has a 36px frame and 2px outer focus ring.
+- Empty triggers and indicators use `--lu-icon-copy`, `--lu-icon-check` on `[data-copied]`
+  and `--lu-icon-x` on `[data-failed]`. The masks keep `currentColor` in forced colours
+  with `forced-color-adjust: none`.
 
 ## Keyboard and focus
 
-When `Clipboard.Input` is rendered, there are two tab stops: the readonly input (so keyboard users
-can select text directly) and the copy trigger button. Activating the trigger with Enter or Space
-copies the text, keeps focus on the button, never disables it, and announces the localized result
-through the external `role="status"` live region.
+Tab reaches the selectable input, if present, then the trigger. Enter or Space copies
+the text. The button stays focused and enabled while a separate `role="status"` announces
+the result in the page's language.
 
 ## Without JavaScript
 
-Without JavaScript, `Clipboard.Input` renders a selectable readonly `<input type="text">` whose
-value can be copied manually, while `Clipboard.Trigger` stays hidden
-(`visibility: hidden; pointer-events: none`) until the script runs so no inert button is
-shown or focusable.
-
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-clipboard).
+The readonly input stays selectable, so its value can be copied manually. Until the [element](how-it-works.md#lu-clipboard)
+is defined, `:not(:defined)` hides the trigger with `visibility: hidden` and `pointer-events: none`,
+reserving its space and keeping it out of the tab order.
 
 > **Browser support:**
 >
@@ -187,11 +169,8 @@ allow editing.
 
 ### Clipboard.Trigger
 
-Every native `<button>` prop passes through. Leave children empty to paint the default theme's
-copy, check, and error SVG masks and automatically apply the localized `"Copy"` `aria-label`.
-When `target` is set on `Root`, the trigger renders `command="--copy"` and `commandfor={target}`
-for native Invoker Commands with a click listener fallback. The trigger is never disabled while
-copied or failed feedback is active.
+Native button props pass through. An empty trigger gets the theme icons and a localized
+`aria-label` (“Copy”). With `target`, `commandfor` points to that element.
 
 ### Clipboard.Indicator
 
@@ -203,8 +182,5 @@ copied or failed feedback is active.
 
 ### Clipboard.Status
 
-An explicit `<span role="status">` placed outside `Clipboard.Trigger`. Leave children empty so
-`<lu-clipboard>` writes localized `"Copied"` / `"Copy failed"` announcements into it and clears
-them when `timeout` expires. When `Clipboard.Status` is omitted, `<lu-clipboard>` announces
-through the visually hidden `<span role="status" data-live>` that `Clipboard.Root` renders last;
-with a `Clipboard.Status` that span stays empty and loses its `role`.
+Place `Status` outside `Trigger`. Leave it empty for localized “Copied” and “Copy failed”
+messages that clear after `timeout`. Omit it for [visually hidden feedback](how-it-works.md#lu-clipboard).

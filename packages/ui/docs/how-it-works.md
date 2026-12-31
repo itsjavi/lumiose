@@ -131,6 +131,30 @@ Rendered by [`Accordion.Root`](accordion.md). No properties or events of its own
 native `<details>`, whose `toggle` event and `open` property report and set it. The element sets
 the panels' animation hooks and keeps disabled triggers from toggling.
 
+Accordion and [Collapsible](collapsible.md) share the panel and animation modules. They
+set `data-starting-style` for the first frame of an opening and `data-ending-style` throughout
+a close, whether triggered by a click, a key, find-in-page, a link, a prop or another group member.
+The browser hides closed content immediately. Transition `content-visibility` on
+`::details-content` to let the panel finish closing.
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .accordion > details > .panel,
+  .collapsible > .panel {
+    overflow: hidden;
+    block-size: var(--lu-accordion-panel-height, var(--lu-collapsible-panel-height, auto));
+    transition: block-size 200ms ease-out;
+  }
+  :is(.accordion > details, .collapsible) > .panel:is([data-starting-style], [data-ending-style]) {
+    block-size: 0;
+  }
+  .accordion > details::details-content,
+  .collapsible::details-content {
+    transition: content-visibility 200ms allow-discrete;
+  }
+}
+```
+
 ### lu-angle-slider
 
 `AngleSliderElement` and `AngleSliderElementEventMap`.
@@ -157,6 +181,11 @@ Rendered by [`Avatar.Root`](avatar.md).
 | `status`              | read-only property  | The image's state: `"loading"`, `"loaded"`, `"error"`, or `undefined` without an image. |
 | `loadingstatuschange` | event, on the image | `detail.status`, when the image's status changes.                                       |
 
+On connection the element reads the image state so cached images show immediately.
+It watches `load`, `error` and changes to `src` or `srcset`. For a complete image without
+dimensions it calls `decode()` to distinguish a valid SVG from a broken image.
+Read `event.detail.status` in `on:loadingstatuschange` on the image.
+
 ### lu-clipboard
 
 `ClipboardElement` and `ClipboardElementEventMap`.
@@ -171,6 +200,11 @@ Rendered by [`Clipboard.Root`](clipboard.md).
 | `copied`, `failed` | read-only property | Whether the copied or the failed feedback shows.                       |
 | `copy()`           | method             | Copies the text, as the trigger does.                                  |
 | `statuschange`     | event              | `detail.copied` and `detail.failed`, when the feedback starts or ends. |
+
+With an explicit `Clipboard.Status`, the root's final `<span role="status" data-live>`
+stays empty and loses its role. Otherwise that visually hidden span receives announcements.
+`Clipboard.Trigger` uses `command="--copy"` and `commandfor` with a target and falls back
+to a click listener where invoker commands are unavailable.
 
 ### lu-color-field
 
@@ -384,6 +418,16 @@ Rendered by [`Marquee.Root`](marquee.md).
 | `pausedchange`                                                                                                 | event    | `detail.paused`, when the user pauses or resumes. |
 | `loopcomplete`                                                                                                 | event    | When a finite `loopCount` completes.              |
 
+`ResizeObserver` measures the track for constant speed. `IntersectionObserver` pauses
+motion off screen. Copies are `inert` and `aria-hidden` with ids removed, so Tab and
+screen readers skip duplicates. A copied link cannot be clicked.
+
+A strip click ignores links, buttons, fields, labels, `[tabindex]`, widget roles, drags and
+the second click of a double-click. Resuming under the pointer suppresses hover pausing until
+the pointer leaves. With `pauseOnClick` the first button stays clipped until focused,
+then takes a grid column before the viewport. An explicit `Toggle` hides that button.
+Reduced motion hides or removes the copies.
+
 ### lu-menu
 
 `MenuElement` and `MenuElementEventMap`.
@@ -497,6 +541,16 @@ Rendered by [`ScrollArea.Root`](scroll-area.md).
 
 It also takes the invoker command `--scroll-to-bottom`, which `ScrollArea.JumpToBottom` sends.
 
+For an external button set `command="--scroll-to-bottom"` and `commandfor` to the root's
+`id`. On scroll and resize the element updates thumb sizes and positions, the corner and
+overflow measurements. A horizontal thumb starts on the right in RTL. Pressing the track
+centres its thumb under the pointer. The wheel over a scrollbar scrolls the viewport,
+then the page at the limit.
+
+`MutationObserver` and `ResizeObserver` follow new and growing content. Scrolling upward
+with the wheel, touch, keys, track or thumb pauses following immediately. Returning within
+`stickThreshold` of the bottom resumes it.
+
 ### lu-slider
 
 `SliderElement` and `SliderElementEventMap`.
@@ -531,6 +585,9 @@ Rendered by [`Splitter.Root`](splitter.md).
 | `togglePanel()`, `collapsePanel()`, `expandPanel()` | method              | Collapse or expand a panel, by `id` or element, and fire the events. |
 | `sizeschange`                                       | event               | When the user changes the sizes.                                     |
 | `collapsedchange`                                   | event, on the panel | When a panel collapses or expands.                                   |
+
+Neither `sizeschange` on the root nor `collapsedchange` on a panel bubbles.
+During a drag both the root and the active handle carry `data-dragging`.
 
 ### lu-steps
 
@@ -583,6 +640,39 @@ Rendered by [`Toast.Viewport`](toast.md): the toasts' region, in the top layer
 | `close()` | method                          | Closes a toast, as its close button does.                                                  |
 | `close`   | event, on the toast, cancelable | When a toast should close; `event.preventDefault()` keeps it open, with its timer stopped. |
 
+The manual popover survives light dismissal of other popovers. Since a modal makes
+outside content inert, the viewport moves inside the topmost modal and returns when
+it closes or leaves the page. It sets `--lu-toast-stack-block-size` on the document root
+to the height of visible toasts. `scroll-padding-block-end` keeps focused controls clear
+of them (WCAG 2.4.11).
+
+Safari's VoiceOver can miss text inserted with a live region. Like Base UI, the script
+adds an invisible word joiner 250ms after each toast appears, including server-rendered
+toasts on upgrade. That change prompts the announcement.
+
+The close button, Escape, a swipe or a timeout dispatches `close` on the toast. Cancelling via
+`on:close` leaves it open until the next close. Otherwise the script or manager waits
+for exit animations before removal.
+
+For example, animate a toast with `class="toast"` using the swipe offsets.
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    translate: var(--lu-toast-swipe-movement-x, 0) var(--lu-toast-swipe-movement-y, 0);
+    transition:
+      opacity 200ms,
+      translate 200ms;
+  }
+  .toast:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+  .toast[data-swiping] {
+    transition: none;
+  }
+}
+```
+
 ### lu-toggle-group
 
 `ToggleGroupElement` and `ToggleGroupElementEventMap`.
@@ -608,6 +698,12 @@ pressed button takes focus on entry. If none is pressed, the first enabled one d
 
 Rendered by [`Toolbar.Root`](toolbar.md): a `role="toolbar"` that moves focus between its items,
 with `data-orientation` and `data-loop-focus`. No properties or events of its own.
+
+The script gives one item `tabindex="0"` and the others `-1`, even when a panel reveals
+the toolbar just before focus enters. If the current item disappears, becomes hidden or
+is natively disabled, the first available item takes over. After Tab leaves an input without
+a readable caret position, focus returns to the last command or the first available one.
+Keys already handled by an item, such as a menu trigger, stay with it.
 
 ## Related
 

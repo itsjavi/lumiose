@@ -1,6 +1,6 @@
 # Virtual Table
 
-> A long table that renders only the rows near its scroller's viewport, in islands: a `<table>` with `aria-rowcount`, your head, and a body whose `<tr aria-rowindex>` rows sit between two spacer rows, by [createVirtualizer](virtualizer.md). The children function renders a row's cells once; a row kept under its key updates in place. The server renders the first `initial` rows and a spacer for the rest.
+> Virtual Table lets readers scroll through a large table while rendering only nearby rows. In an island, rows with the same keys update in place.
 
 ## Examples
 
@@ -25,7 +25,7 @@ export function ReleaseTable() {
         "inline-size": "100%",
         "max-block-size": "12rem",
         overflow: "auto",
-        border: "1px solid var(--lu-border)",
+        border: "1px solid var(--lu-border, currentColor)",
       }}
     >
       <VirtualTable
@@ -38,7 +38,10 @@ export function ReleaseTable() {
         colSpan={2}
         head={
           <thead>
-            <tr aria-rowindex={1} style={{ "border-block-end": "1px solid var(--lu-border)" }}>
+            <tr
+              aria-rowindex={1}
+              style={{ "border-block-end": "1px solid var(--lu-border, currentColor)" }}
+            >
               <th scope="col" style={{ padding: "0.375rem 0.75rem", "text-align": "start" }}>
                 Version
               </th>
@@ -98,30 +101,26 @@ import { VirtualTable } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
+Per-component CSS is optional. Virtual Table has no theme class or stylesheet.
 
-Rows stay in the table's flow. Fixed rows get their height from `size`. If you supply a
-`style` through `rowProps`, match that height or use `measure` for rows of different heights.
-Collapse the borders (`border-collapse: collapse`) to remove the default 2px of `border-spacing`
-between rows.
-The spacer rows (`[data-spacer]`) have no padding or border. The rows are the component's `<tr>`s:
-reach them from the table's class with `:deep()`, as in `.releases :deep(tr[data-row])`. The cells
-you render are yours to style; a sticky `<thead>` works as in any scroller.
+Rows stay in flow. Match `rowProps` styles to `size` or set `measure` for variable heights.
+Use `border-collapse: collapse` to remove the default 2px `border-spacing`.
+`[data-spacer]` rows have no padding or border. In scoped CSS, reach generated rows with `:deep()`,
+as in `.releases :deep(tr[data-row])` for `class="releases"`. Style cells directly.
+A sticky `<thead>` works inside the scroller.
 
 ## Keyboard and focus
 
-Focus the scroller (`tabindex="0"`) to scroll with the arrow keys, Page Up, Page Down, Home and End.
-Focus stays with a keyed row through a sort or refetch while the row remains rendered.
-If you delete the focused row, filter it out or scroll it out of the rendered window, focus moves
-to the table without scrolling. The table has no `keepFocused` because a row outside the window
-cannot sit between the spacers (decision-84).
+Give the scroller `tabindex="0"` for arrows, Page Up, Page Down, Home and End.
+Mounted keyed rows keep focus across sorting and refetching. If scrolling, deletion or
+filtering removes the focused row, focus moves to the table without scrolling.
+There is no `keepFocused` because offscreen rows cannot sit between spacers (decision-84).
 
 ## Without JavaScript
 
-The server renders the head, the first `initial` rows and a spacer for the rest. By default
-it fills an estimated 900px, up to 256 rows. The spacer uses `size` for each remaining row.
-With `measure`, the script replaces estimates with the rendered heights. See [Virtualizer](virtualizer.md#server-rendering) for tables that must be complete
-in the HTML.
+The server renders the head, the first `initial` rows (about 900px by default, up to 256 rows)
+and a spacer based on `size` for each remaining row. With `measure`, rendered heights
+replace estimates after mount. See [Virtualizer](virtualizer.md#server-rendering) for complete HTML.
 
 > **Script:** 2.66 kB Brotli for the island component with the virtualizer.
 

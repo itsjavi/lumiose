@@ -1,18 +1,19 @@
 # Pagination
 
-> Page-to-page navigation in a `<nav aria-label="Pagination">` landmark: server-first `<a href>` links with `aria-current="page"` and accessible disabled states that cannot navigate without JavaScript, or interactive `<button>` controls in islands when `href` is omitted. No script and no CSS of its own.
+> Pagination lets readers move between pages of results. Use links for separate URLs or buttons to change pages in place.
 
 ## Examples
 
-Server-first pagination with `<a href>` links and a disabled Previous link on page 1, styled by the
-default theme:
+```sh
+npx lumiose ui add pagination
+```
 
 ```tsx check
-import { Pagination } from "@lumiose/ui";
+import { Pagination } from "#/components/ui/pagination.tsx";
 
 export function ServerPagination() {
   return (
-    <Pagination.Root class="lu-pagination">
+    <Pagination.Root>
       <Pagination.List>
         <Pagination.Item>
           <Pagination.Previous href="#page-1" disabled />
@@ -43,10 +44,12 @@ export function ServerPagination() {
 }
 ```
 
-In an island, omit `href` to render interactive `<button type="button">` controls bound to a signal:
+### Change pages in an island
+
+Omit `href` to render buttons and track the current page with a signal.
 
 ```tsx check
-import { Pagination } from "@lumiose/ui";
+import { Pagination } from "#/components/ui/pagination.tsx";
 import { signal } from "lumiose";
 
 export function InteractivePagination() {
@@ -55,7 +58,7 @@ export function InteractivePagination() {
 
   return (
     <div style={{ display: "grid", gap: "0.75rem", "justify-items": "center" }}>
-      <Pagination.Root aria-label="Results pages" class="lu-pagination">
+      <Pagination.Root aria-label="Results pages">
         <Pagination.List>
           <Pagination.Item>
             <Pagination.Previous
@@ -129,16 +132,14 @@ import { Pagination } from "@lumiose/ui"; // or "@lumiose/ui/pagination"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
-For the optional default theme, see [Theming](theming.md).
+Per-component CSS is optional. Pagination needs no structural rules and has no `pagination.css`.
 
-**With the default theme**, put `lu-pagination` on `Root`: a wrapping flex row of 36×36px controls,
-the current page inverted (`--lu-primary` on `--lu-primary-foreground`), disabled controls dimmed,
-Previous and Next icons drawn from `--lu-icon-chevron-right` (mirrored in `[dir="rtl"]` and omitted
-automatically if you pass an `<svg>` or `<img>`), and empty ellipses drawn from `--lu-icon-ellipsis`.
+Style `class`, `[aria-current="page"]`, `[data-active]`, `:disabled`, `[aria-disabled="true"]` and `[data-disabled]`.
 
-**With your own CSS**, style the parts through `class`, `[aria-current="page"]`, `[data-active]`,
-`:disabled`, `[aria-disabled="true"]` and `[data-disabled]`:
+The [theme](themed-components.md#import-uicss) uses `lu-pagination` on `Root` for a wrapping row of controls at least 36×36px.
+The current page uses `--lu-primary-foreground` on `--lu-primary`. Disabled controls fade.
+Previous and Next use `--lu-icon-chevron-right`, mirrored in `[dir="rtl"]` and omitted
+when you supply an `<svg>` or `<img>`. Empty ellipses use `--lu-icon-ellipsis`.
 
 ```css
 .pager ul {
@@ -159,25 +160,15 @@ automatically if you pass an `<svg>` or `<img>`), and empty ellipses drawn from 
 }
 ```
 
-Pagination ships no core stylesheet: it needs none to work.
-
 ## Keyboard and focus
 
-| Key            | Does                                                  |
-| -------------- | ----------------------------------------------------- |
-| Tab, Shift+Tab | Moves through enabled page links, Previous and Next.  |
-| Enter          | Follows a focused link or activates a focused button. |
-| Space          | Activates a focused button (when `href` is omitted).  |
-
-Disabled links omit `href` and disabled buttons carry `disabled`, so neither enters the tab order
-nor navigates when clicked.
+Tab and Shift+Tab move through enabled controls, including Previous and Next.
+Enter follows a link or presses a button. Space presses a button.
 
 ## Without JavaScript
 
-With `href` set, every enabled page control is a plain `<a href>` link and every disabled link
-omits `href` with `role="link"` and `aria-disabled="true"`, so navigation and disabled states both
-work in server HTML with zero client JavaScript. Omitting `href` renders `<button type="button">`
-controls for client-side islands.
+Links work in server HTML. Disabled links lose `href` and disabled buttons use `disabled`,
+so neither takes focus or navigates. Omit `href` to render button controls for client-side islands.
 
 > **Browser support:** Native `<nav>`, `<ul>`, `<a>`, `<button>`, `aria-current="page"` and `aria-disabled`: every
 > browser.
@@ -220,6 +211,5 @@ for your own wording. Enabled anchor links automatically set
 
 ### The other parts
 
-`List` (`<ul>`), `Item` (`<li>`) and `Ellipsis` (`<span role="presentation" aria-hidden="true">`)
-pass every native prop through. Leave `Ellipsis` empty for the default theme's ellipsis icon, or
+`List`, `Item` and `Ellipsis` pass through native props. Leave `Ellipsis` empty for the default theme's ellipsis icon, or
 pass custom children.

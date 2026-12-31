@@ -1,10 +1,10 @@
 // Generated from packages/ui/docs/pagination.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Pagination } from "@lumiose/ui";
+import { Pagination } from "../../../../packages/ui/themed/pagination.tsx";
 
 export function ServerPagination() {
   return (
-    <Pagination.Root class="lu-pagination">
+    <Pagination.Root>
       <Pagination.List>
         <Pagination.Item>
           <Pagination.Previous href="#page-1" disabled />

@@ -14,8 +14,7 @@ export function PeopleList() {
     <div style={{ display: "grid", gap: "0.5rem", "inline-size": "100%" }}>
       <button
         type="button"
-        class="lu-button"
-        style={{ "justify-self": "start" }}
+        style={{ "justify-self": "start", padding: "0.5rem 0.75rem" }}
         onClick={() => list?.scrollToIndex(499, { align: "start" })}
       >
         Go to person 500
@@ -26,10 +25,9 @@ export function PeopleList() {
         aria-label="People"
         tabindex={0}
         style={{
-          "inline-size": "100%",
           "max-block-size": "9.5rem",
           overflow: "auto",
-          border: "1px solid var(--lu-border)",
+          border: "1px solid var(--lu-border, currentColor)",
           padding: "0 0.75rem",
         }}
       >

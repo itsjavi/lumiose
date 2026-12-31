@@ -1,10 +1,8 @@
 # Virtual List
 
-> A long list that renders only the rows near the viewport, in islands: a `<ul>` whose rows are `<li>`s placed by [createVirtualizer](virtualizer.md), each keyed by `itemKey` and carrying `aria-posinset` and `aria-setsize`. The children function renders a row's content once; a row kept under its key keeps its DOM and state while its item updates in place. The server renders the first `initial` rows in flow.
+> Virtual List lets readers scroll through a long list while rendering only nearby rows. In an island, each keyed row keeps its state while it stays mounted.
 
 ## Examples
-
-A thousand people in a scroll box, the first 20 in the server's HTML:
 
 ```tsx check
 import { VirtualList, type Virtualizer } from "@lumiose/ui";
@@ -21,8 +19,7 @@ export function PeopleList() {
     <div style={{ display: "grid", gap: "0.5rem", "inline-size": "100%" }}>
       <button
         type="button"
-        class="lu-button"
-        style={{ "justify-self": "start" }}
+        style={{ "justify-self": "start", padding: "0.5rem 0.75rem" }}
         onClick={() => list?.scrollToIndex(499, { align: "start" })}
       >
         Go to person 500
@@ -33,10 +30,9 @@ export function PeopleList() {
         aria-label="People"
         tabindex={0}
         style={{
-          "inline-size": "100%",
           "max-block-size": "9.5rem",
           overflow: "auto",
-          border: "1px solid var(--lu-border)",
+          border: "1px solid var(--lu-border, currentColor)",
           padding: "0 0.75rem",
         }}
       >
@@ -62,6 +58,8 @@ export function PeopleList() {
 }
 ```
 
+The server renders 20 of the 1,000 people. In an island the button scrolls to the 500th.
+
 ## Anatomy
 
 ```tsx
@@ -81,38 +79,32 @@ import { VirtualList } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
+Per-component CSS is optional. Virtual List has no theme class or stylesheet.
 
-Unstyled. Before mount the rows are in flow (each `size` tall, the rest of the list's height a
-`padding-block-end`), so the server's list already has its full height. Once mounted the `<ul>`
-gets `data-mounted`, `position: relative` and its total height, and each `<li>` `position:
-absolute`, `inset: 0 0 auto` and a `transform`. Style with `class` on the list, `[data-mounted]`,
-and the rows through the list's class: they are the component's elements, so a scoped selector
-reaches them with `:deep()`, as in `.people :deep(li)`. The content you render is yours to style.
+Style your content directly. In scoped CSS, reach generated rows with `:deep()`, as in
+`.people :deep(li[data-row])` for `class="people"`. On mount the list gets `data-mounted`, relative positioning
+and its total height. [The virtualizer](virtualizer.md) places each row with
+`position: absolute`, `inset: 0 0 auto` and a transform.
 
 ## Keyboard and focus
 
-Tab follows the rows in DOM order. By default, `keepFocused` keeps the focused row rendered
-when you scroll past it. Focus and local state stay with a keyed row while it remains rendered.
-If deletion, filtering or a change of window removes the focused row, focus moves to the list
-without scrolling. In a picker, focus stays in the input.
+Tab follows DOM order. By default `keepFocused` keeps the focused row mounted as you
+scroll away. Keyed rows update in place. If filtering, deletion or a window change removes
+the focused row, focus moves to the list without scrolling.
 
-Inside
-`Combobox.List`, `Autocomplete.List`, or `Command.List`, the list registers itself automatically
-for `scrollToIndex`, `PageUp`/`PageDown`/`Home`/`End`, active-item pinning (so
-`aria-activedescendant` stays mounted), and `aria-setsize`/`aria-posinset` reflecting the full
-filtered dataset (use `filter="none"` / `mode="none"` for 10,000+ items).
+Inside `Combobox.List`, `Autocomplete.List` or `Command.List`, focus stays in the input.
+Registration is automatic for `scrollToIndex`, Page Up, Page Down, Home and End.
+The active row stays mounted for `aria-activedescendant`. `aria-setsize` and `aria-posinset`
+describe the full filtered set. For 10,000+ items use `filter="none"` or `mode="none"`.
 
 ## Without JavaScript
 
-The server renders the first `initial` rows in flow. By default it fills an estimated 900px
-(400px in a picker), up to 256 rows. It includes `gap` between rows and reserves the remaining
-height from `size`. With `measure`, the script uses the rendered heights as soon as it has them.
+The server renders the first `initial` rows in flow. By default they cover an estimated 900px
+(400px in pickers), capped at 256 rows. Each takes `size` pixels with `gap` between rows.
+`padding-block-end` reserves the rest. With `measure`, rendered heights replace estimates on mount.
 
-A virtual picker limits its scrolling list to 20rem or the available space. Override
-`max-block-size` on the picker's `List` and set `initial` for a taller viewport. See
-[Virtualizer](virtualizer.md#server-rendering) for the takeover and for lists that must be
-complete in the HTML.
+Pickers limit `List` to 20rem or the available space. Override `max-block-size` and set `initial`
+for taller lists. See [Virtualizer](virtualizer.md#server-rendering) for hydration and complete HTML.
 
 > **Script:** 2.95 kB Brotli for the island component with the virtualizer.
 

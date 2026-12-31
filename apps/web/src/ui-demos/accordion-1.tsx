@@ -1,10 +1,10 @@
 // Generated from packages/ui/docs/accordion.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Accordion } from "@lumiose/ui";
+import { Accordion } from "../../../../packages/ui/themed/accordion.tsx";
 
 export function ShippingFaq() {
   return (
-    <Accordion.Root class="lu-accordion" defaultValue={["shipping"]}>
+    <Accordion.Root defaultValue={["shipping"]}>
       <Accordion.Item value="shipping">
         <Accordion.Header>
           <Accordion.Trigger>When will my order ship?</Accordion.Trigger>

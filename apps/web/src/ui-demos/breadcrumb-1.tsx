@@ -1,10 +1,10 @@
 // Generated from packages/ui/docs/breadcrumb.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Breadcrumb } from "@lumiose/ui";
+import { Breadcrumb } from "../../../../packages/ui/themed/breadcrumb.tsx";
 
 export function DocsBreadcrumb() {
   return (
-    <Breadcrumb.Root class="lu-breadcrumb">
+    <Breadcrumb.Root>
       <Breadcrumb.List>
         <Breadcrumb.Item>
           <Breadcrumb.Link href="#home">Home</Breadcrumb.Link>

@@ -1,10 +1,8 @@
 # Virtual Grid
 
-> A long grid that renders only the rows near the viewport, in islands: a `<ul>` of `<li>` cells placed in rows of as many columns as the width fits (`minItemWidth`, like CSS's `auto-fill`) or of `columns`, by [createVirtualizer](virtualizer.md). Rows have a fixed height, or each is as tall as its tallest measured cell. The server lays out the first cells in a CSS grid and reserves the estimated height of all rows.
+> Virtual Grid lets readers browse many items in rows and columns while rendering only nearby rows. Fix the column count or fit as many as the width allows.
 
 ## Examples
-
-The server renders the first window of 1,200 entries in a scroll box.
 
 ```tsx check
 import { VirtualGrid } from "@lumiose/ui";
@@ -36,11 +34,7 @@ export function EntryGrid() {
         scroller={() => box}
       >
         {(cell) => (
-          <button
-            type="button"
-            class="lu-button"
-            style={{ "inline-size": "100%", "block-size": "56px" }}
-          >
+          <button type="button" style={{ "inline-size": "100%", "block-size": "56px" }}>
             {cell.item.label}
           </button>
         )}
@@ -52,12 +46,12 @@ export function EntryGrid() {
 
 ### Searchable virtualized grid picker
 
-Place `VirtualGrid` inside `Command.List` (or `Combobox.List`) with `filter="none"` to get a
-searchable 2D picker with `role="grid"`, `role="row"`, `role="gridcell"`, active-row pinning, and
-2D arrow-key navigation across thousands of cells:
+Use the [themed Command](command.md) with `filter="none"` to search 1,200 entries
+in an island. The same layout works in `Combobox.List`.
 
 ```tsx check
-import { Command, VirtualGrid } from "@lumiose/ui";
+import { Command } from "#/components/ui/command.tsx";
+import { VirtualGrid } from "@lumiose/ui";
 import { signal } from "lumiose";
 
 const CELLS = Array.from({ length: 1200 }, (_, i) => ({
@@ -74,12 +68,7 @@ export function SearchableVirtualGrid() {
   };
   return (
     <div style={{ display: "grid", gap: "0.75rem", "max-inline-size": "20rem" }}>
-      <Command.Root
-        class="lu-command"
-        filter="none"
-        bind:value={query}
-        onSelect={(v) => chosen.set(v)}
-      >
+      <Command.Root filter="none" bind:value={query} onSelect={(v) => chosen.set(v)}>
         <Command.Input placeholder="Filter 1,200 cells…" aria-label="Filter cells" />
         <Command.List aria-label="Grid cells">
           <VirtualGrid items={filtered()} itemKey={(item) => item.id} columns={4} size={40} gap={4}>
@@ -118,43 +107,39 @@ import { VirtualGrid } from "@lumiose/ui"; // or "@lumiose/ui/virtualizer"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
+Per-component CSS is optional. Virtual Grid has no theme class or stylesheet.
 
-Before mount the grid uses CSS to lay out the cells with `columns` or `minItemWidth`,
-`minColumns`, `gap` and `columnGap`. The responsive grid reserves the remaining height with
-an `aria-hidden` spacer (`[data-spacer]`). Use `li[data-row]` to style only the cells.
-Mounted, the `<ul>` gets `data-mounted`, `position: relative` and its total height, and each `<li>`
-`position: absolute`, its column as `left`, the column's width, its row as a `translateY`, and with
-a fixed `size` the row's height. Give the content `block-size: 100%` to fill a fixed cell. The cells
-are the component's elements: reach them from the grid's class with `:deep()`
-(`.entries :deep(li[data-row])`); `[data-row]` is each cell's row. Inside `Combobox.List`,
-`Autocomplete.List`, or `Command.List`, the picker list takes `role="grid"` with `aria-rowcount` and
-`aria-colcount`. The grid renders `<div role="row">` wrappers with `aria-rowindex`, sets
-`role="gridcell"` and `aria-colindex` on items, pins the active row, and supports 2D arrow and
-`PageUp`/`PageDown` navigation (use `filter="none"` / `mode="none"` for 10,000+ items).
+Select `li[data-row]` to skip the hidden spacer (`[data-spacer]`). In scoped CSS, use
+`:deep()` as in `.entries :deep(li[data-row])`. `[data-row]` holds the row index.
+Use `block-size: 100%` to fill fixed cells.
+After mount, `data-mounted` marks the relatively positioned list. [The virtualizer](virtualizer.md)
+sets its total height and places cells absolutely by column (`left` and width) and row
+(`translateY` and fixed height if supplied).
+
+In `Combobox.List`, `Autocomplete.List` or `Command.List` the list gets `role="grid"`,
+`aria-rowcount` and `aria-colcount`. Rows get `aria-rowindex`. Items get `role="gridcell"`
+and `aria-colindex`. For 10,000+ items use `filter="none"` or `mode="none"`.
 
 ## Keyboard and focus
 
-In a picker, focus stays in the input. Arrow keys move the highlight between grid cells.
+Tab follows row order. By default `keepFocused` pins the focused cell's row while scrolling.
+Mounted keyed cells keep focus and state. If filtering, deletion or a window change removes
+that cell, focus moves to the list without scrolling.
 
-In a standalone grid, Tab follows the cells in row order. By default, `keepFocused` keeps the
-focused cell's row rendered when you scroll past it. Focus and local state stay with a keyed
-cell while it remains rendered. If deletion, filtering or a change of window removes the focused
-cell, focus moves to the grid's list element without scrolling.
+In pickers, focus stays in the input. Arrows move across rows and columns. Page Up and
+Page Down move by a page. The active row stays mounted.
 
 ## Without JavaScript
 
-The server renders the first `initial` cells. By default it estimates a 1024px-wide,
-900px-tall viewport (400px tall in a picker), capped at 256 cells before rounding up to
-whole rows of `columns` or `minColumns`. Set `initial` to cover a larger viewport.
+The server renders the first `initial` cells. It estimates a 1024×900px viewport (400px high in a picker),
+caps the estimate at 256 cells, then rounds up to whole rows of `columns` or `minColumns`.
+Increase `initial` for a larger viewport. Picker lists use at most 20rem or the available
+space unless you override `max-block-size`.
 
-CSS fits the columns to the actual width. The grid reserves the remaining height from the
-item count, `size` and gaps. With responsive columns and a size function it uses the average
-row estimate for the spacer. With `measure`, rows stay in flow until the script measures them.
-In a picker, the scrolling `List` is capped at 20rem or the available space. Override its
-`max-block-size` to change the viewport.
-
-See [Virtualizer](virtualizer.md#server-rendering) for grids that must be complete in the HTML.
+CSS Grid fits `columns` or uses `minItemWidth` like `auto-fill`, respecting `minColumns`,
+`gap` and `columnGap`. The spacer reserves the remaining rows using `size` and gaps,
+averaging estimates for responsive grids with a size function. With `measure`, rows stay
+in flow until measured. See [Virtualizer](virtualizer.md#server-rendering) for complete HTML.
 
 > **Script:** 3.81 kB Brotli for the island component with the virtualizer.
 

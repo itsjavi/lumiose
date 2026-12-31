@@ -1,6 +1,7 @@
 // Generated from packages/ui/docs/splitter.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Splitter } from "@lumiose/ui";
+import { Splitter } from "../../../../packages/ui/themed/splitter.tsx";
+import { Button } from "../../../../packages/ui/themed/button.tsx";
 import { signal } from "lumiose";
 
 export function ResizeSidebar() {
@@ -13,19 +14,19 @@ export function ResizeSidebar() {
 
   return (
     <>
-      <Splitter.Root bind:sizes={sizes} class="lu-splitter">
+      <Splitter.Root bind:sizes={sizes}>
         <Splitter.Panel role="group" aria-label="Sidebar" minSize={25} maxSize={60}>
           Sidebar
         </Splitter.Panel>
         <Splitter.ResizeTrigger />
         <Splitter.Panel>Main content</Splitter.Panel>
       </Splitter.Root>
-      <button type="button" class="lu-button" disabled={width() <= 25} onClick={() => resize(-1)}>
+      <Button disabled={width() <= 25} onClick={() => resize(-1)}>
         Narrow sidebar
-      </button>
-      <button type="button" class="lu-button" disabled={width() >= 60} onClick={() => resize(1)}>
+      </Button>
+      <Button disabled={width() >= 60} onClick={() => resize(1)}>
         Widen sidebar
-      </button>
+      </Button>
     </>
   );
 }

@@ -1,22 +1,25 @@
 # Spinner
 
-> An accessible inline loading indicator: `<span role="status">` with a localized default label, reduced-motion fallback, and forced-colours visibility. Usable standalone or inside buttons and fields; no script.
+> Spinner shows that work is still in progress. Use it alone or inside a button or field.
 
 ## Examples
 
-Standalone sizes and a spinner inside a disabled button, styled with the default theme:
+```sh
+npx lumiose ui add spinner
+```
 
 ```tsx check
-import { Button, Spinner } from "@lumiose/ui";
+import { Button } from "#/components/ui/button.tsx";
+import { Spinner } from "#/components/ui/spinner.tsx";
 
 export function LoadingSpinner() {
   return (
     <div style={{ display: "flex", "flex-wrap": "wrap", "align-items": "center", gap: "1rem" }}>
-      <Spinner class="lu-spinner" data-size="sm" />
-      <Spinner class="lu-spinner" data-size="md" label="Loading workspace" />
-      <Spinner class="lu-spinner" data-size="lg" />
-      <Button class="lu-button" disabled>
-        <Spinner class="lu-spinner" label="" />
+      <Spinner size="sm" />
+      <Spinner size="md" label="Loading workspace" />
+      <Spinner size="lg" />
+      <Button disabled>
+        <Spinner label="" />
         Saving…
       </Button>
     </div>
@@ -24,25 +27,29 @@ export function LoadingSpinner() {
 }
 ```
 
-Toggling a button between idle and loading in an island without shifting its width:
+Add the [themed button](themed-components.md#add-components) with `npx lumiose ui add button`.
+
+### Keep the button width steady
+
+In an island, toggle the loading state without moving nearby controls.
 
 ```tsx check
-import { Button, Spinner } from "@lumiose/ui";
+import { Button } from "#/components/ui/button.tsx";
+import { Spinner } from "#/components/ui/spinner.tsx";
 import { signal } from "lumiose";
 
 export function SpinnerButton() {
   const busy = signal(false);
   return (
     <Button
-      class="lu-button"
-      data-variant="primary"
+      variant="primary"
       aria-busy={busy() ? "true" : undefined}
       style={{ "min-inline-size": "9rem" }}
       onClick={() => busy.set(!busy())}
     >
       {busy() ? (
         <>
-          <Spinner class="lu-spinner" label="" />
+          <Spinner label="" />
           Saving…
         </>
       ) : (
@@ -73,20 +80,14 @@ import { Spinner } from "@lumiose/ui"; // or "@lumiose/ui/spinner"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/spinner.css` entry sets the inline layout and visually hides the status label.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/spinner.css` in `lu.core` sets the inline layout and visually hides the status label.
 
-**With the default theme**, put `lu-spinner` on `Spinner`. It inherits `currentColor` and sizes
-itself to `1em` so it fits buttons and inputs automatically; add `data-size="sm"`, `data-size="md"`,
-or `data-size="lg"` for fixed standalone sizes (`0.875rem`, `1.25rem`, `1.75rem`).
+Draw the indicator on your class. The [theme](themed-components.md#import-uicss) uses `lu-spinner` for a `1em` ring in `currentColor`.
+Fixed sizes are `data-size="sm"` (0.875rem), `data-size="md"` (1.25rem) and
+`data-size="lg"` (1.75rem).
 
-- **Reduced motion** (`prefers-reduced-motion: reduce`): stops rotating and switches to a static
-  dotted ring with a solid top arc.
-- **Forced colours** (`forced-colors: active`): keeps `Highlight` and `CanvasText` arcs visible via
-  `forced-color-adjust: none`.
-
-**With your own CSS**, use the structural CSS (`lu.core`) to keep the status label
-visually hidden, then draw the indicator on your class:
+With reduced motion the ring stays still, dotted with a solid top arc. In forced colours,
+`forced-color-adjust: none` preserves the `Highlight` and `CanvasText` arcs.
 
 ```css
 .spinner {
@@ -105,12 +106,11 @@ visually hidden, then draw the indicator on your class:
 
 ## Keyboard and focus
 
-A spinner is a passive status indicator: it takes no focus and has no keyboard interaction.
+Spinner takes no focus and handles no keys.
 
 ## Without JavaScript
 
-Fully: `Spinner` renders its `<span role="status">` and visually-hidden label in server HTML with
-no client script.
+Server HTML includes the status and its visually-hidden label. Spinner needs no script.
 
 > **Browser support:** Standard `<span>`, `role="status"`, CSS animations, `prefers-reduced-motion`, and `forced-colors`:
 > every modern browser.
@@ -129,7 +129,7 @@ no client script.
 | ------- | -------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `label` | `string` | `"Loading"` | Uses the page's language by default. Override it with `lang` (`"es"` → `"Cargando"`) or supply your own text. Pass `""` beside visible loading text. |
 
-Every other `<span>` prop passes through: `class`, `style`, `id`, `lang`, `aria-*`, `data-*`.
+The themed spinner takes `size="sm"`, `"md"` or `"lg"`. Native `<span>` props pass through, including `class`, `style`, `id`, `lang`, `aria-*`, `data-*`.
 
 When `label=""` (with no `aria-label` or `aria-labelledby`) or `aria-hidden="true"` is passed, the
 spinner marks itself decorative and omits `role="status"` so surrounding text (such as a button's

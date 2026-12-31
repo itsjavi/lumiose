@@ -4,7 +4,7 @@
       "name": "Accordion",
       "aliases": ["accordion"],
       "topic": "ui/accordion",
-      "summary": "A stack of items whose triggers show and hide their panels, after the WAI-ARIA accordion pattern: each item is a native `<details>`, one open at a time through the browser's exclusive group (`name`) or several, so it works in server HTML with no JavaScript and find-in-page opens the item it lands in. A small script adds Base UI's animation hooks and keeps disabled triggers from toggling. `bind:value` (or `value` and `onValueChange`) keeps a signal in sync.",
+      "summary": "Accordion lets readers expand one section at a time. Set `multiple` to keep several open.",
       "imports": ["import { Accordion } from \"@lumiose/ui\"; // or \"@lumiose/ui/accordion\""],
       "parts": [
         {
@@ -137,13 +137,14 @@
         }
       ],
       "styling": [
-        "lu-accordion",
-        "[open]",
         "[aria-disabled]",
+        "[open]",
         "--lu-accordion-panel-height",
+        "--lu-accordion-panel-width",
         "data-starting-style",
         "data-ending-style",
-        "::details-content"
+        "::details-content",
+        "lu-accordion"
       ],
       "indexSummary": "A group of disclosures.",
       "capabilities": {
@@ -157,7 +158,7 @@
       "name": "Alert",
       "aliases": ["alert"],
       "topic": "ui/alert",
-      "summary": "A persistent inline status banner or callout: `role=\"status\"` (`live=\"polite\"`, the default), `role=\"alert\"` (`live=\"assertive\"`), or `role=\"note\"` (`live=\"off\"`). Distinct from ephemeral toasts; works in server HTML with no script.",
+      "summary": "Alert keeps a message visible beside the content it concerns. Choose how urgently screen readers announce updates.",
       "imports": ["import { Alert } from \"@lumiose/ui\"; // or \"@lumiose/ui/alert\""],
       "parts": [
         {
@@ -188,19 +189,21 @@
       ],
       "events": [],
       "styling": [
-        "lu-alert",
-        "--lu-icon-info",
-        "--lu-icon-check",
-        "--lu-icon-warning",
-        "--lu-icon-alert",
-        "data-variant=\"info\"",
-        "data-variant=\"success\"",
-        "data-variant=\"warning\"",
-        "data-variant=\"destructive\"",
-        "[role=\"alert\"]",
-        "data-variant",
         "[role=\"status\"]",
-        "[role=\"note\"]"
+        "[role=\"alert\"]",
+        "[role=\"note\"]",
+        "[data-title]",
+        "[data-variant]",
+        "lu-alert",
+        "data-variant=\"info\"",
+        "--lu-icon-info",
+        "data-variant=\"success\"",
+        "--lu-icon-check",
+        "data-variant=\"warning\"",
+        "--lu-icon-warning",
+        "data-variant=\"destructive\"",
+        "--lu-icon-alert",
+        "data-variant"
       ],
       "indexSummary": "A persistent banner.",
       "capabilities": {
@@ -729,7 +732,7 @@
       "name": "Avatar",
       "aliases": ["avatar"],
       "topic": "ui/avatar",
-      "summary": "A person's picture with a fallback, such as their initials, after Base UI's Avatar: the image loads in the server HTML and shows once it has loaded, the fallback shows until then, after an optional delay, and when the image fails. Both sit in one cell, so neither moves the other. A script follows the image's loading status; without JavaScript an avatar with a source shows the image alone.",
+      "summary": "Avatar shows a person's picture or a fallback such as their initials. Delay the fallback to avoid a flash when a picture loads quickly.",
       "imports": ["import { Avatar } from \"@lumiose/ui\"; // or \"@lumiose/ui/avatar\""],
       "parts": [
         {
@@ -775,12 +778,12 @@
         }
       ],
       "styling": [
-        "lu-avatar",
-        "--lu-radius",
         "[data-loaded]",
         "[data-loading]",
         "[data-error]",
         "[data-fallback]",
+        "lu-avatar",
+        "--lu-radius",
         "lu-avatar-delay"
       ],
       "indexSummary": "An image with a fallback.",
@@ -795,7 +798,7 @@
       "name": "Breadcrumb",
       "aliases": ["breadcrumb"],
       "topic": "ui/breadcrumb",
-      "summary": "A trail of links showing the current page's location, after the WAI-ARIA breadcrumb pattern: a `<nav aria-label=\"Breadcrumb\">` landmark around an ordered `<ol>` list, with `aria-current=\"page\"` on the current page and `aria-hidden=\"true\"` separators that mirror right to left. No script and no CSS of its own.",
+      "summary": "Breadcrumb shows where the current page sits in a site and links to its parent pages.",
       "imports": ["import { Breadcrumb } from \"@lumiose/ui\"; // or \"@lumiose/ui/breadcrumb\""],
       "parts": [
         {
@@ -837,12 +840,12 @@
       "props": [],
       "events": [],
       "styling": [
+        "[aria-current=\"page\"]",
+        "li[aria-hidden=\"true\"]",
         "lu-breadcrumb",
         "--lu-icon-chevron-right",
         "[dir=\"rtl\"]",
-        "--lu-icon-ellipsis",
-        "[aria-current=\"page\"]",
-        "li[aria-hidden=\"true\"]"
+        "--lu-icon-ellipsis"
       ],
       "indexSummary": "A navigation trail.",
       "capabilities": {
@@ -856,7 +859,7 @@
       "name": "Button",
       "aliases": ["button"],
       "topic": "ui/button",
-      "summary": "A native `<button>`, after Base UI's Button. It is `type=\"button\"` unless you say otherwise, so it submits a form only when asked to. Disabled it leaves the tab order; with `focusableWhenDisabled` it stays focusable as `aria-disabled=\"true\"` (a loading state keeps focus where it was) and a tiny script cancels its clicks.",
+      "summary": "Button runs an action when pressed. It submits a form only with `type=\"submit\"`.",
       "imports": ["import { Button } from \"@lumiose/ui\"; // or \"@lumiose/ui/button\""],
       "parts": [
         {
@@ -876,15 +879,15 @@
       ],
       "events": [],
       "styling": [
+        ":hover",
+        ":focus-visible",
+        ":disabled",
+        "[aria-disabled=\"true\"]",
         "lu-button",
         "data-variant=\"primary\"",
         "data-variant=\"destructive\"",
-        ":disabled",
-        "[aria-disabled=\"true\"]",
         "--lu-primary",
-        "--lu-destructive",
-        ":hover",
-        ":focus-visible"
+        "--lu-destructive"
       ],
       "indexSummary": "A native button.",
       "capabilities": {
@@ -1066,7 +1069,7 @@
       "name": "Clipboard",
       "aliases": ["clipboard"],
       "topic": "ui/clipboard",
-      "summary": "Copies a string `value` or a `target` element's text to the clipboard with timed feedback and accessible `role=\"status\"` announcements. Without JavaScript, `Clipboard.Input` remains a selectable readonly text field while `Clipboard.Trigger` stays hidden until its script runs.",
+      "summary": "Clipboard copies text from a field or another element and announces whether the copy succeeded.",
       "imports": ["import { Clipboard } from \"@lumiose/ui\"; // or \"@lumiose/ui/clipboard\""],
       "parts": [
         {
@@ -1213,21 +1216,22 @@
         }
       ],
       "styling": [
-        "lu-clipboard",
-        "--lu-icon-copy",
-        "--lu-icon-check",
-        "[data-copied]",
-        "--lu-icon-x",
-        "[data-failed]",
-        "[data-label]",
         "[data-control]",
+        ":not(:defined)",
+        "[data-live]",
+        "[data-label]",
         "[data-input]",
         "[data-value]",
         "button[data-trigger]",
         "[data-indicator]",
         "[data-status]",
-        ":not(:defined)",
-        "[data-live]"
+        "lu-clipboard",
+        "--lu-input",
+        "--lu-icon-copy",
+        "--lu-icon-check",
+        "[data-copied]",
+        "--lu-icon-x",
+        "[data-failed]"
       ],
       "indexSummary": "A copy button.",
       "capabilities": {
@@ -1241,7 +1245,7 @@
       "name": "Collapsible",
       "aliases": ["collapsible"],
       "topic": "ui/collapsible",
-      "summary": "A panel that its trigger shows and hides: a native `<details>` whose `<summary>` is the trigger, so it works in server HTML with no JavaScript, keeps the browser's keyboard handling, and opens when find-in-page or a link lands inside it. A script adds Base UI's animation hooks. `bind:open` (or `open` and `onOpenChange`) keeps a signal in sync in islands.",
+      "summary": "Collapsible lets readers show or hide a single panel.",
       "imports": ["import { Collapsible } from \"@lumiose/ui\"; // or \"@lumiose/ui/collapsible\""],
       "parts": [
         {
@@ -1307,13 +1311,15 @@
         }
       ],
       "styling": [
-        "lu-collapsible",
+        "summary[aria-disabled=\"true\"]",
+        "[aria-disabled]",
         "[open]",
         "--lu-collapsible-panel-height",
+        "--lu-collapsible-panel-width",
         "data-starting-style",
         "data-ending-style",
         "::details-content",
-        "summary[aria-disabled=\"true\"]"
+        "lu-collapsible"
       ],
       "indexSummary": "A disclosure.",
       "capabilities": {
@@ -4037,7 +4043,7 @@
       "name": "Marquee",
       "aliases": ["marquee"],
       "topic": "ui/marquee",
-      "summary": "Accessible infinite-scroll strip for logo rows, tickers, and announcements. Uses constant-speed compositor scrolling (`transform: translate3d`) with `aria-hidden=\"true\"` and `inert` clones, off-screen and interaction pausing, a click or tap to pause, `prefers-reduced-motion: reduce` native scroll fallback, and a WCAG 2.2.2 Pause/Play button.",
+      "summary": "Marquee scrolls a row of logos, announcements or updates at a steady speed. Readers can pause it or scroll it by hand with reduced motion.",
       "imports": ["import { Marquee } from \"@lumiose/ui\"; // or \"@lumiose/ui/marquee\""],
       "parts": [
         {
@@ -4215,26 +4221,29 @@
         }
       ],
       "styling": [
-        "lu-marquee",
-        "--lu-background",
-        ":empty",
-        "--lu-icon-pause",
-        "--lu-icon-play",
-        "[data-user-paused]",
+        "[data-orientation]",
+        "[data-side]",
         "[data-reverse]",
-        "[data-paused]",
-        "[data-reduced-motion]",
-        "[data-complete]",
         "[data-viewport]",
         "[data-content]",
         "[data-clone]",
         "[data-item]",
+        "[data-edge]",
         "button[data-toggle]",
         "button[data-focus-toggle]",
+        ":defined",
+        "[data-paused]",
+        "[data-reduced-motion]",
+        "[data-complete]",
+        "[data-user-paused]",
         "--lu-marquee-spacing",
         "--lu-marquee-duration",
         "--lu-marquee-loops",
-        ":defined"
+        "lu-marquee",
+        "--lu-background",
+        ":empty",
+        "--lu-icon-pause",
+        "--lu-icon-play"
       ],
       "indexSummary": "A moving strip of items.",
       "capabilities": {
@@ -4651,7 +4660,7 @@
       "name": "Meter",
       "aliases": ["meter"],
       "topic": "ui/meter",
-      "summary": "A measurement within a known range (storage used, a password's strength, a rating), after Base UI's Meter: a native `<meter>` (with its value, range and `aria-valuetext`), labelled, with the value as text (a percentage of the range by default, or your `Intl.NumberFormat` options). No script.",
+      "summary": "Meter shows a measurement within a known range, such as storage used, password strength or a rating.",
       "imports": ["import { Meter } from \"@lumiose/ui\"; // or \"@lumiose/ui/meter\""],
       "parts": [
         {
@@ -4733,15 +4742,15 @@
       ],
       "events": [],
       "styling": [
-        "lu-meter",
-        "--lu-input",
+        "--lu-value",
         "::-webkit-meter-bar",
         "::-webkit-meter-optimum-value",
         "::-webkit-meter-suboptimum-value",
         "::-webkit-meter-even-less-good-value",
         "::-moz-meter-bar",
         ":-moz-meter-optimum",
-        "--lu-value"
+        "lu-meter",
+        "--lu-input"
       ],
       "indexSummary": "A measurement in a range.",
       "capabilities": {
@@ -5395,7 +5404,7 @@
       "name": "Pagination",
       "aliases": ["pagination"],
       "topic": "ui/pagination",
-      "summary": "Page-to-page navigation in a `<nav aria-label=\"Pagination\">` landmark: server-first `<a href>` links with `aria-current=\"page\"` and accessible disabled states that cannot navigate without JavaScript, or interactive `<button>` controls in islands when `href` is omitted. No script and no CSS of its own.",
+      "summary": "Pagination lets readers move between pages of results. Use links for separate URLs or buttons to change pages in place.",
       "imports": ["import { Pagination } from \"@lumiose/ui\"; // or \"@lumiose/ui/pagination\""],
       "parts": [
         {
@@ -5466,17 +5475,17 @@
       ],
       "events": [],
       "styling": [
-        "lu-pagination",
-        "--lu-primary",
-        "--lu-primary-foreground",
-        "--lu-icon-chevron-right",
-        "[dir=\"rtl\"]",
-        "--lu-icon-ellipsis",
         "[aria-current=\"page\"]",
         "[data-active]",
         ":disabled",
         "[aria-disabled=\"true\"]",
-        "[data-disabled]"
+        "[data-disabled]",
+        "lu-pagination",
+        "--lu-primary-foreground",
+        "--lu-primary",
+        "--lu-icon-chevron-right",
+        "[dir=\"rtl\"]",
+        "--lu-icon-ellipsis"
       ],
       "indexSummary": "Page links or buttons.",
       "capabilities": {
@@ -5933,7 +5942,7 @@
       "name": "Progress",
       "aliases": ["progress"],
       "topic": "ui/progress",
-      "summary": "A task's progress, linear (`Progress.Track`) or circular (`Progress.Circle`, `Progress.CircleTrack`, `Progress.CircleRange`): backed by a native `<progress>` (with its value and `aria-valuetext`), labelled, with the value as text (a percentage by default, or your `Intl.NumberFormat` options). With no value it is indeterminate. No script.",
+      "summary": "Progress shows how much of a task is complete as a bar or ring. Pass `null` when the amount is unknown.",
       "imports": ["import { Progress } from \"@lumiose/ui\"; // or \"@lumiose/ui/progress\""],
       "parts": [
         {
@@ -6030,22 +6039,22 @@
       ],
       "events": [],
       "styling": [
-        "lu-progress",
-        "--lu-input",
-        "--lu-primary",
-        "lu-progress-circle",
-        "--lu-border",
+        "--lu-value",
         "::-webkit-progress-bar",
         "::-webkit-progress-value",
         "::-moz-progress-bar",
         "progress:indeterminate",
-        "--lu-value",
         "--lu-size",
         "--lu-thickness",
         "[data-circle]",
         "[data-circle-track]",
         "[data-circle-range]",
-        "[data-indeterminate]"
+        "[data-indeterminate]",
+        "lu-progress",
+        "--lu-input",
+        "--lu-primary",
+        "lu-progress-circle",
+        "--lu-border"
       ],
       "indexSummary": "Task progress.",
       "capabilities": {
@@ -6156,7 +6165,7 @@
       "name": "ScrollArea",
       "aliases": ["Scroll Area", "scroll-area"],
       "topic": "ui/scroll-area",
-      "summary": "A scrolling region with custom scrollbars laid over native scrolling, after Base UI's ScrollArea. The viewport scrolls natively (the wheel, touch, the keyboard, find-in-page), is focusable while it overflows, and traps nothing; without JavaScript its native scrollbars show. A script hides them and draws its own, which show on hover, while scrolling and while focused, take a thumb drag and a track press, expose overflow and `data-at-bottom`, and can follow streaming content with `stickToBottom`.",
+      "summary": "Scroll Area adds custom scrollbars to a scrolling region. Use it to follow a live feed until the reader scrolls up.",
       "imports": ["import { ScrollArea } from \"@lumiose/ui\"; // or \"@lumiose/ui/scroll-area\""],
       "parts": [
         {
@@ -6251,18 +6260,28 @@
         }
       ],
       "styling": [
-        "lu-scroll-area",
-        "--lu-muted-foreground",
-        "--lu-icon-arrow-down",
+        ":defined",
         "[data-scrollbar]",
         "[data-thumb]",
-        "[data-orientation]",
-        "[data-hovering]",
+        "[data-jump-to-bottom]",
+        "data-has-overflow-x",
+        "data-has-overflow-y",
+        "data-overflow-x-start",
+        "--lu-scroll-area-overflow-x-start",
+        "--lu-scroll-area-overflow-x-end",
+        "--lu-scroll-area-overflow-y-start",
+        "--lu-scroll-area-overflow-y-end",
         "[data-scrolling]",
         "[data-at-bottom]",
-        "[data-jump-to-bottom]",
-        "--lu-scroll-area-overflow-y-end",
-        ":defined"
+        "--lu-scroll-area-corner-width",
+        "--lu-scroll-area-corner-height",
+        "[data-orientation]",
+        "[data-hovering]",
+        "--lu-scroll-area-thumb-height",
+        "--lu-scroll-area-thumb-width",
+        "lu-scroll-area",
+        "--lu-muted-foreground",
+        "--lu-icon-arrow-down"
       ],
       "indexSummary": "A scrollable region.",
       "capabilities": {
@@ -6406,7 +6425,7 @@
       "name": "Separator",
       "aliases": ["separator"],
       "topic": "ui/separator",
-      "summary": "A native `<hr>` between groups of content, after Base UI's Separator: announced as a separator, horizontal by default, or vertical between the items of a row with `aria-orientation=\"vertical\"`. No script.",
+      "summary": "Separator divides related groups of content with a horizontal or vertical line.",
       "imports": ["import { Separator } from \"@lumiose/ui\"; // or \"@lumiose/ui/separator\""],
       "parts": [
         {
@@ -6426,7 +6445,7 @@
         }
       ],
       "events": [],
-      "styling": ["lu-separator", "--lu-border", "[data-orientation]"],
+      "styling": ["[data-orientation]", "lu-separator", "--lu-border"],
       "indexSummary": "A divider.",
       "capabilities": {
         "serverRendered": true,
@@ -6661,7 +6680,7 @@
       "name": "Spinner",
       "aliases": ["spinner"],
       "topic": "ui/spinner",
-      "summary": "An accessible inline loading indicator: `<span role=\"status\">` with a localized default label, reduced-motion fallback, and forced-colours visibility. Usable standalone or inside buttons and fields; no script.",
+      "summary": "Spinner shows that work is still in progress. Use it alone or inside a button or field.",
       "imports": ["import { Spinner } from \"@lumiose/ui\"; // or \"@lumiose/ui/spinner\""],
       "parts": [
         {
@@ -6700,7 +6719,7 @@
       "name": "Splitter",
       "aliases": ["splitter"],
       "topic": "ui/splitter",
-      "summary": "Resizable and collapsible side panels following the WAI-ARIA APG Window Splitter pattern. A script adds pointer and touch dragging, keyboard resizing, RTL axis handling, and collapse/expand toggling via `Splitter.CollapseTrigger`. Panels render at their initial sizes in server HTML without JavaScript.",
+      "summary": "Splitter lets people resize adjacent panels and collapse a panel to make room for the others.",
       "imports": ["import { Splitter } from \"@lumiose/ui\"; // or \"@lumiose/ui/splitter\""],
       "parts": [
         {
@@ -6899,16 +6918,16 @@
         }
       ],
       "styling": [
-        ".lu-splitter",
-        "--lu-icon-chevron-right",
-        "--lu-icon-chevron-down",
-        "[dir=\"rtl\"]",
+        "--lu-splitter-size",
         "[data-orientation=\"vertical\"]",
         "[data-dragging]",
         "[data-collapsed]",
         "[aria-expanded=\"true\"]",
         "[aria-disabled=\"true\"]",
-        "--lu-splitter-size"
+        ".lu-splitter",
+        "--lu-icon-chevron-right",
+        "--lu-icon-chevron-down",
+        "[dir=\"rtl\"]"
       ],
       "indexSummary": "Resizable panels.",
       "capabilities": {
@@ -6922,7 +6941,7 @@
       "name": "Steps",
       "aliases": ["steps"],
       "topic": "ui/steps",
-      "summary": "Horizontal and vertical multi-step progress and wizard primitive. Renders a semantic ordered list (`<ol role=\"list\">`) with `aria-current=\"step\"` on the active step and localized visually-hidden `\"Completed\"` status on finished steps. Supports interactive client wizards, multi-page routed links (`Steps.Link`), progress-only trackers, `linear` enforcement, and both vertical sidebar and nested-item layouts.",
+      "summary": "Steps shows where someone is in a sequence. Use it for a wizard, links between pages or a read-only progress tracker.",
       "imports": ["import { Steps } from \"@lumiose/ui\"; // or \"@lumiose/ui/steps\""],
       "parts": [
         {
@@ -6982,12 +7001,12 @@
         },
         {
           "name": "Steps.PrevTrigger",
-          "renders": "`<button type=\"button\" data-prev>` stepping back, disabled at step `0`, localized `\"Previous\"` when empty.",
+          "renders": "`<button type=\"button\" data-prev>` stepping back, `aria-disabled` at step `0`, localized `\"Previous\"` when empty.",
           "elementProps": "HTMLButtonElement"
         },
         {
           "name": "Steps.NextTrigger",
-          "renders": "`<button type=\"button\" data-next>` stepping forward, disabled at `count`, localized `\"Next\"` when empty.",
+          "renders": "`<button type=\"button\" data-next>` stepping forward, `aria-disabled` at `count`, localized `\"Next\"` when empty.",
           "elementProps": "HTMLButtonElement"
         }
       ],
@@ -7094,29 +7113,31 @@
         }
       ],
       "styling": [
-        "lu-steps",
-        "--lu-primary",
-        "--lu-primary-foreground",
-        "--lu-icon-check",
-        "--lu-muted-foreground",
-        "--lu-icon-chevron-right",
+        "[hidden]",
+        "[data-sr-status]",
+        "[data-orientation]",
         "[data-linear]",
-        "[data-complete]",
-        "[data-current]",
-        "[data-incomplete]",
-        "[data-list]",
         "[data-item]",
         "[data-trigger]",
         "[data-link]",
         "[data-indicator]",
-        "[data-title]",
-        "[data-description]",
         "[data-separator]",
         "[data-content]",
+        "[data-complete]",
+        "[data-current]",
+        "[data-incomplete]",
+        "[data-list]",
+        "[data-title]",
+        "[data-description]",
         "[data-completed-content]",
         "[data-prev]",
         "[data-next]",
-        "[data-sr-status]"
+        "lu-steps",
+        "--lu-icon-check",
+        "--lu-primary-foreground",
+        "--lu-primary",
+        "--lu-muted-foreground",
+        "--lu-icon-chevron-right"
       ],
       "indexSummary": "A step tracker or wizard.",
       "capabilities": {
@@ -7423,7 +7444,7 @@
       "name": "Toast",
       "aliases": ["toast"],
       "topic": "ui/toast",
-      "summary": "Short notices in a region of their own, after Base UI's toast: server HTML renders them (a form action's result), and islands add, update and close them through a toast manager. A script puts them in the top layer, times them (pausing on hover and focus), limits how many show, closes them on a swipe, Escape or their close button, focuses the region on F6, and makes screen readers announce them.",
+      "summary": "Toast announces a short notice without moving focus. Use one to confirm a save, report an error or offer a retry.",
       "imports": ["import { Toast } from \"@lumiose/ui\"; // or \"@lumiose/ui/toast\""],
       "parts": [
         {
@@ -7516,21 +7537,22 @@
       ],
       "events": [{ "part": "Toast.Root", "name": "on:close" }],
       "styling": [
-        "lu-toast-viewport",
-        "lu-toast",
-        "data-type=\"error\"",
-        "--lu-destructive",
         "[data-type]",
         "[data-starting-style]",
         "[data-ending-style]",
         "[data-swiping]",
-        "[data-swipe-direction]",
         "--lu-toast-swipe-movement-x",
         "--lu-toast-swipe-movement-y",
+        "[data-swipe-direction]",
         "--lu-toast-index",
         "[data-limited]",
         "[data-expanded]",
-        "--lu-toast-stack-block-size"
+        "--lu-toast-stack-block-size",
+        "lu-toast-viewport",
+        "lu-toast",
+        "lu-button",
+        "data-type=\"error\"",
+        "--lu-destructive"
       ],
       "indexSummary": "Transient notices.",
       "capabilities": {
@@ -7705,7 +7727,7 @@
       "name": "Toolbar",
       "aliases": ["toolbar"],
       "topic": "ui/toolbar",
-      "summary": "A toolbar groups native buttons, links, inputs and Toggle Group toggles into one tab stop. Use the arrow keys, Home and End to move between them. The keys follow the toolbar's orientation and text direction, as in Base UI and the APG toolbar pattern.",
+      "summary": "Toolbar groups buttons, links, inputs and toggles into one tab stop. Use the arrow keys to move between controls.",
       "imports": ["import { Toolbar } from \"@lumiose/ui\"; // or \"@lumiose/ui/toolbar\""],
       "parts": [
         {
@@ -7791,14 +7813,15 @@
       ],
       "events": [],
       "styling": [
-        "lu-toolbar",
-        "lu-button",
-        "lu-toggle",
-        "lu-input",
         "[data-orientation]",
         "[role=\"group\"]",
         "[aria-disabled=\"true\"]",
-        ":focus-visible"
+        ":focus-visible",
+        "lu-toolbar",
+        "lu-button",
+        "lu-input",
+        "lu-toggle-group",
+        "lu-toggle"
       ],
       "indexSummary": "A row of controls.",
       "capabilities": {
@@ -7947,7 +7970,7 @@
       "name": "VirtualGrid",
       "aliases": ["Virtual Grid", "virtual-grid"],
       "topic": "ui/virtual-grid",
-      "summary": "A long grid that renders only the rows near the viewport, in islands: a `<ul>` of `<li>` cells placed in rows of as many columns as the width fits (`minItemWidth`, like CSS's `auto-fill`) or of `columns`, by createVirtualizer. Rows have a fixed height, or each is as tall as its tallest measured cell. The server lays out the first cells in a CSS grid and reserves the estimated height of all rows.",
+      "summary": "Virtual Grid lets readers browse many items in rows and columns while rendering only nearby rows. Fix the column count or fit as many as the width allows.",
       "imports": ["import { VirtualGrid } from \"@lumiose/ui\"; // or \"@lumiose/ui/virtualizer\""],
       "parts": [
         {
@@ -8076,7 +8099,7 @@
         }
       ],
       "events": [],
-      "styling": ["[data-spacer]", "li[data-row]", "data-mounted", ":deep()", "[data-row]"],
+      "styling": ["li[data-row]", "[data-spacer]", ":deep()", "[data-row]", "data-mounted"],
       "indexSummary": "A windowed grid.",
       "capabilities": {
         "serverRendered": true,
@@ -8089,7 +8112,7 @@
       "name": "VirtualList",
       "aliases": ["Virtual List", "virtual-list"],
       "topic": "ui/virtual-list",
-      "summary": "A long list that renders only the rows near the viewport, in islands: a `<ul>` whose rows are `<li>`s placed by createVirtualizer, each keyed by `itemKey` and carrying `aria-posinset` and `aria-setsize`. The children function renders a row's content once; a row kept under its key keeps its DOM and state while its item updates in place. The server renders the first `initial` rows in flow.",
+      "summary": "Virtual List lets readers scroll through a long list while rendering only nearby rows. In an island, each keyed row keeps its state while it stays mounted.",
       "imports": ["import { VirtualList } from \"@lumiose/ui\"; // or \"@lumiose/ui/virtualizer\""],
       "parts": [
         {
@@ -8188,7 +8211,7 @@
         }
       ],
       "events": [],
-      "styling": ["data-mounted", ":deep()"],
+      "styling": [":deep()", "data-mounted"],
       "indexSummary": "A windowed list.",
       "capabilities": {
         "serverRendered": true,
@@ -8201,7 +8224,7 @@
       "name": "VirtualTable",
       "aliases": ["Virtual Table", "virtual-table"],
       "topic": "ui/virtual-table",
-      "summary": "A long table that renders only the rows near its scroller's viewport, in islands: a `<table>` with `aria-rowcount`, your head, and a body whose `<tr aria-rowindex>` rows sit between two spacer rows, by createVirtualizer. The children function renders a row's cells once; a row kept under its key updates in place. The server renders the first `initial` rows and a spacer for the rest.",
+      "summary": "Virtual Table lets readers scroll through a large table while rendering only nearby rows. In an island, rows with the same keys update in place.",
       "imports": [
         "import { VirtualTable } from \"@lumiose/ui\"; // or \"@lumiose/ui/virtualizer\""
       ],
@@ -8590,6 +8613,7 @@
     "properties": [
       "--lu-angle",
       "--lu-color",
+      "--lu-toast-stack-block-size",
       "--lu-accent",
       "--lu-card",
       "--lu-size",

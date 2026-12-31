@@ -1,13 +1,13 @@
 // Generated from packages/ui/docs/accordion.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Accordion } from "@lumiose/ui";
+import { Accordion } from "../../../../packages/ui/themed/accordion.tsx";
 import { signal } from "lumiose";
 
 export function SettingsSections() {
   const open = signal(["profile"]);
   return (
     <>
-      <Accordion.Root class="lu-accordion" multiple bind:value={open}>
+      <Accordion.Root multiple bind:value={open}>
         <Accordion.Item value="profile">
           <Accordion.Header>
             <Accordion.Trigger>Profile</Accordion.Trigger>

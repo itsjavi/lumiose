@@ -1,10 +1,10 @@
 // Generated from packages/ui/docs/steps.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Steps } from "@lumiose/ui";
+import { Steps } from "../../../../packages/ui/themed/steps.tsx";
 
 export function AccountSetupSteps() {
   return (
-    <Steps.Root defaultStep={0} class="lu-steps">
+    <Steps.Root defaultStep={0}>
       <Steps.List aria-label="Account setup">
         <Steps.Item>
           <Steps.Trigger>

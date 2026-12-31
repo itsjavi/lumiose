@@ -1,20 +1,25 @@
 # Separator
 
-> A native `<hr>` between groups of content, after Base UI's Separator: announced as a separator, horizontal by default, or vertical between the items of a row with `aria-orientation="vertical"`. No script.
+> Separator divides related groups of content with a horizontal or vertical line.
 
 ## Examples
 
-Links in a row, split into groups, styled by the default theme:
+```sh
+npx lumiose ui add separator
+```
 
 ```tsx check
-import { Separator } from "@lumiose/ui";
+import { Separator } from "#/components/ui/separator.tsx";
 
 export function FooterLinks() {
   return (
-    <nav aria-label="Footer" style={{ display: "flex", gap: "0.75rem", "align-items": "center" }}>
+    <nav
+      aria-label="Footer"
+      style={{ display: "flex", "flex-wrap": "wrap", gap: "0.75rem", "align-items": "center" }}
+    >
       <a href="#docs">Docs</a>
       <a href="#blog">Blog</a>
-      <Separator orientation="vertical" class="lu-separator" />
+      <Separator orientation="vertical" />
       <a href="#privacy">Privacy</a>
       <a href="#terms">Terms</a>
     </nav>
@@ -22,16 +27,16 @@ export function FooterLinks() {
 }
 ```
 
-Between sections of a page or a card, a horizontal one:
+### Divide a card into sections
 
 ```tsx check
-import { Separator } from "@lumiose/ui";
+import { Separator } from "#/components/ui/separator.tsx";
 
 export function AccountCard() {
   return (
     <section aria-label="Account">
       <p>Signed in as ada@example.com</p>
-      <Separator class="lu-separator" />
+      <Separator />
       <p>Plan: Free</p>
     </section>
   );
@@ -59,14 +64,13 @@ import { Separator } from "@lumiose/ui"; // or "@lumiose/ui/separator"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/separator.css` entry covers a vertical separator's margins and height in a row.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/separator.css` in `lu.core` removes automatic margins that would
+push row items apart. Vertical rules stretch to the row height even in a centred row
+(`align-self: stretch`).
 
-**With the default theme**, put `lu-separator` on it: a 1px line in `--lu-border`, with a margin
-above and below when horizontal, and as tall as its row when vertical.
-
-**With your own CSS**, style it through `class` and `[data-orientation]`. Reset the borders an
-`<hr>` has by default, and draw the line with a background:
+Style `class` and `[data-orientation]`. Reset the native border and paint the line with a background.
+The [theme](themed-components.md#import-uicss) uses `lu-separator` for a 1px line in `--lu-border`, with margins above and below
+a horizontal line.
 
 ```css
 .separator {
@@ -82,17 +86,13 @@ above and below when horizontal, and as tall as its row when vertical.
 }
 ```
 
-`@lumiose/ui/separator.css`, in the `lu.core` layer, gives a vertical separator no margins (an
-`<hr>`'s automatic ones would push the row's items apart) and the full height of its row, even one
-that centres its items (`align-self: stretch`).
-
 ## Keyboard and focus
 
-A separator takes no focus and has no keys: it only structures the content around it.
+A separator takes no focus and handles no keys.
 
 ## Without JavaScript, and the client script
 
-A native `<hr>` with attributes: it needs no script, on the server or in an island.
+A native `<hr>` works without a script on the server and in islands.
 
 > **Browser support:** Native `<hr>` and `aria-orientation`: every browser.
 

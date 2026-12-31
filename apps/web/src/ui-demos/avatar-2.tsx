@@ -1,6 +1,8 @@
 // Generated from packages/ui/docs/avatar.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Avatar, type AvatarLoadingStatus } from "@lumiose/ui";
+import { Avatar } from "../../../../packages/ui/themed/avatar.tsx";
+import { Button } from "../../../../packages/ui/themed/button.tsx";
+import type { AvatarLoadingStatus } from "@lumiose/ui/avatar";
 import { signal } from "lumiose";
 
 const portrait = `data:image/svg+xml,${encodeURIComponent(
@@ -16,7 +18,7 @@ export function ProfilePicture() {
   const status = signal<AvatarLoadingStatus>("loading");
   return (
     <>
-      <Avatar.Root class="lu-avatar">
+      <Avatar.Root>
         <Avatar.Image
           src={broken() ? "/avatars/missing.jpg" : portrait}
           alt=""
@@ -25,9 +27,9 @@ export function ProfilePicture() {
         <Avatar.Fallback aria-hidden="true">AL</Avatar.Fallback>
       </Avatar.Root>
       <p>Ada Lovelace (picture: {status()})</p>
-      <button type="button" class="lu-button" onClick={() => broken.set(!broken())}>
+      <Button onClick={() => broken.set(!broken())}>
         {broken() ? "Fix the picture" : "Break the picture"}
-      </button>
+      </Button>
     </>
   );
 }

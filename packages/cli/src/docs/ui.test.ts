@@ -42,32 +42,6 @@ const TEMPLATE = [
   "API",
 ];
 
-// TASK-671 phase B empties this set as each summary and its examples are converted.
-// Every page, including these, must already pass the order, setup and index checks.
-const PENDING = new Set([
-  "accordion",
-  "alert",
-  "avatar",
-  "breadcrumb",
-  "button",
-  "clipboard",
-  "collapsible",
-  "marquee",
-  "meter",
-  "pagination",
-  "progress",
-  "scroll-area",
-  "separator",
-  "spinner",
-  "splitter",
-  "steps",
-  "toast",
-  "toolbar",
-  "virtual-grid",
-  "virtual-list",
-  "virtual-table",
-]);
-
 const registry = JSON.parse(readFileSync(join(UI_DIR, "registry.json"), "utf8")) as {
   items: { name: string }[];
 };
@@ -286,7 +260,6 @@ describe("@lumiose/ui docs contract", () => {
         expect(examples, topic).not.toContain("npx lumiose ui add");
         expect(examples, topic).toContain('from "@lumiose/ui"');
       }
-      if (PENDING.has(topic)) continue;
       expect(summary!.split(/(?<=[.!?])\s+/).length, topic).toBeLessThanOrEqual(3);
       if (themed.has(topic)) {
         expect(

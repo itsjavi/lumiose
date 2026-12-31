@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-30T23:36:41Z'
-updated_date: '2026-12-31T20:45:37Z'
+updated_date: '2026-12-31T20:48:41Z'
 field_updated_at:
   status: '2026-12-31T20:11:41.396Z'
   assignee: '2026-12-31T20:11:41.396Z'
-  content: '2026-12-31T20:45:37.715Z'
+  content: '2026-12-31T20:48:41.855Z'
 labels:
   - ui
   - docs
@@ -125,6 +125,49 @@ modified_files:
   - backlog/assets/task-671-field-mobile.png
   - backlog/assets/task-671-radio-group-light.png
   - backlog/assets/task-671-radio-group-mobile.png
+
+  - apps/web/src/ui-demos/accordion-1.tsx
+  - apps/web/src/ui-demos/accordion-2.tsx
+  - apps/web/src/ui-demos/alert-1.tsx
+  - apps/web/src/ui-demos/alert-2.tsx
+  - apps/web/src/ui-demos/avatar-1.tsx
+  - apps/web/src/ui-demos/avatar-2.tsx
+  - apps/web/src/ui-demos/breadcrumb-1.tsx
+  - apps/web/src/ui-demos/breadcrumb-2.tsx
+  - apps/web/src/ui-demos/button-1.tsx
+  - apps/web/src/ui-demos/clipboard-1.tsx
+  - apps/web/src/ui-demos/clipboard-2.tsx
+  - apps/web/src/ui-demos/collapsible-1.tsx
+  - apps/web/src/ui-demos/collapsible-2.tsx
+  - apps/web/src/ui-demos/marquee-1.tsx
+  - apps/web/src/ui-demos/marquee-2.tsx
+  - apps/web/src/ui-demos/marquee-3.tsx
+  - apps/web/src/ui-demos/meter-1.tsx
+  - apps/web/src/ui-demos/pagination-1.tsx
+  - apps/web/src/ui-demos/pagination-2.tsx
+  - apps/web/src/ui-demos/progress-1.tsx
+  - apps/web/src/ui-demos/progress-2.tsx
+  - apps/web/src/ui-demos/scroll-area-1.tsx
+  - apps/web/src/ui-demos/scroll-area-2.tsx
+  - apps/web/src/ui-demos/separator-1.tsx
+  - apps/web/src/ui-demos/separator-2.tsx
+  - apps/web/src/ui-demos/spinner-1.tsx
+  - apps/web/src/ui-demos/spinner-2.tsx
+  - apps/web/src/ui-demos/splitter-1.tsx
+  - apps/web/src/ui-demos/splitter-2.tsx
+  - apps/web/src/ui-demos/steps-1.tsx
+  - apps/web/src/ui-demos/steps-2.tsx
+  - apps/web/src/ui-demos/toast-1.tsx
+  - apps/web/src/ui-demos/toast-2.tsx
+  - apps/web/src/ui-demos/toolbar-1.tsx
+  - apps/web/src/ui-demos/virtual-grid-1.tsx
+  - apps/web/src/ui-demos/virtual-grid-2.tsx
+  - apps/web/src/ui-demos/virtual-list-1.tsx
+  - apps/web/src/ui-demos/virtual-table-1.tsx
+  - backlog/assets/task-671-accordion-light.png
+  - backlog/assets/task-671-accordion-mobile.png
+  - backlog/assets/task-671-alert-light.png
+  - backlog/assets/task-671-alert-mobile.png
 priority: medium
 type: docs
 ordinal: 664000
@@ -194,4 +237,11 @@ Checked the first live demo on all 20 pages at 390px without horizontal page ove
 
 Field [light](../assets/task-671-field-light.png) and [390px](../assets/task-671-field-mobile.png).
 Radio Group [light](../assets/task-671-radio-group-light.png) and [390px](../assets/task-671-radio-group-mobile.png).
+
+Phase B, display and layout. Converted Accordion, Alert, Avatar, Breadcrumb, Button, Clipboard, Collapsible, Marquee, Meter, Pagination, Progress, Scroll Area, Separator, Spinner, Splitter, Steps, Toast, Toolbar, Virtual Grid, Virtual List and Virtual Table. The 21 pages went from 22,689 to 18,284 words including examples and tables. The three virtual views start headless. Regenerated the UI catalog, indexes and 38 demos. Compared the catalog against the starting commit and retained every part name, prop, event and styling hook. The Toast form-result component takes a prop and its shared manager is a module, so those two snippets are checked as code only.
+
+UI and web type checks passed, along with 1,382 UI tests, 222 CLI and web tests, all three package docs checks and formatting. The full pnpm check passed with 3,846 Vitest cases, one expected failure, two skips, 54 script tests, size and Rust checks. Checked all 38 live previews at 390px. Fixed Virtual List overflowing its preview by 26px and checked the jump to person 500. Verified Accordion exclusivity and disabled state, Alert variants, Avatar failure and recovery, Steps completion and Toast dismissal and retry styling. The dev server stopped. The coordinator handles the web Playwright suite.
+
+Accordion [light](../assets/task-671-accordion-light.png), [390 px](../assets/task-671-accordion-mobile.png).
+Alert [light](../assets/task-671-alert-light.png), [390 px](../assets/task-671-alert-mobile.png).
 <!-- SECTION:NOTES:END -->

@@ -1,21 +1,21 @@
 // Generated from packages/ui/docs/toast.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Toast } from "@lumiose/ui";
+import { Toast } from "../../../../packages/ui/themed/toast.tsx";
+import { Button } from "../../../../packages/ui/themed/button.tsx";
 
 export function SaveButton() {
   const toasts = Toast.createToastManager();
   return (
     <Toast.Provider toastManager={toasts}>
-      <button
-        type="button"
-        class="lu-button"
+      <Button
+        variant="primary"
         onClick={() => toasts.add({ title: "Saved", description: "Your changes are live." })}
       >
         Save
-      </button>
-      <Toast.Viewport class="lu-toast-viewport">
+      </Button>
+      <Toast.Viewport>
         {toasts.toasts().map((toast) => (
-          <Toast.Root class="lu-toast" toast={toast}>
+          <Toast.Root toast={toast}>
             <Toast.Title />
             <Toast.Description />
             <Toast.Close aria-label="Close" />

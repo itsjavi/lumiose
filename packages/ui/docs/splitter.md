@@ -1,17 +1,19 @@
 # Splitter
 
-> Resizable and collapsible side panels following the WAI-ARIA APG Window Splitter pattern. A script adds pointer and touch dragging, keyboard resizing, RTL axis handling, and collapse/expand toggling via `Splitter.CollapseTrigger`. Panels render at their initial sizes in server HTML without JavaScript.
+> Splitter lets people resize adjacent panels and collapse a panel to make room for the others.
 
 ## Examples
 
-A workspace with a resizable, collapsible sidebar and a toggle button in the main pane:
+```sh
+npx lumiose ui add splitter
+```
 
 ```tsx check
-import { Splitter } from "@lumiose/ui";
+import { Splitter } from "#/components/ui/splitter.tsx";
 
 export function WorkspaceSplitter() {
   return (
-    <Splitter.Root defaultSizes={[32, 68]} class="lu-splitter" style="min-block-size: 10rem;">
+    <Splitter.Root defaultSizes={[32, 68]} style="min-block-size: 10rem;">
       <Splitter.Panel id="workspace-sidebar" minSize={18} maxSize={50} collapsible>
         <p>Sidebar</p>
       </Splitter.Panel>
@@ -27,12 +29,13 @@ export function WorkspaceSplitter() {
 
 ### Resize without dragging
 
-To meet [WCAG 2.5.7](accessibility.md#known-gaps), give people a way to resize with taps
-or clicks. In an island, these buttons change the sidebar by one percentage point.
-`bind:sizes` keeps them in sync with dragging and the arrow keys.
+For [WCAG 2.5.7](accessibility.md#known-gaps), offer taps or clicks too.
+These [buttons](button.md) change the sidebar by one percentage point in an island.
+`bind:sizes` follows dragging and arrow keys. Add Button with `npx lumiose ui add button`.
 
 ```tsx check
-import { Splitter } from "@lumiose/ui";
+import { Splitter } from "#/components/ui/splitter.tsx";
+import { Button } from "#/components/ui/button.tsx";
 import { signal } from "lumiose";
 
 export function ResizeSidebar() {
@@ -45,19 +48,19 @@ export function ResizeSidebar() {
 
   return (
     <>
-      <Splitter.Root bind:sizes={sizes} class="lu-splitter">
+      <Splitter.Root bind:sizes={sizes}>
         <Splitter.Panel role="group" aria-label="Sidebar" minSize={25} maxSize={60}>
           Sidebar
         </Splitter.Panel>
         <Splitter.ResizeTrigger />
         <Splitter.Panel>Main content</Splitter.Panel>
       </Splitter.Root>
-      <button type="button" class="lu-button" disabled={width() <= 25} onClick={() => resize(-1)}>
+      <Button disabled={width() <= 25} onClick={() => resize(-1)}>
         Narrow sidebar
-      </button>
-      <button type="button" class="lu-button" disabled={width() >= 60} onClick={() => resize(1)}>
+      </Button>
+      <Button disabled={width() >= 60} onClick={() => resize(1)}>
         Widen sidebar
-      </button>
+      </Button>
     </>
   );
 }
@@ -89,45 +92,38 @@ import { Splitter } from "@lumiose/ui"; // or "@lumiose/ui/splitter"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/splitter.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/splitter.css` (0.22 kB brotli) sizes flex panels with `--lu-splitter-size`,
+hides panels collapsed to zero and prevents scrolling and text selection on handles.
+Handles use `col-resize` or `row-resize` cursors.
 
-**With the default theme**, put `.lu-splitter` on `Splitter.Root`. Each `ResizeTrigger` keeps a
-`24px` interactive hit target (`1.5rem`) with a centered hairline and grip bar, an inward focus
-ring on keyboard focus, and `forced-colors: active` system colours. An empty `CollapseTrigger`
-renders a directional `--lu-icon-chevron-right` (or `--lu-icon-chevron-down` when vertical) mask
-that mirrors in `[dir="rtl"]` and rotates when expanded. Transitions run only under
-`@media (prefers-reduced-motion: no-preference)`.
+Use `class`, `[data-orientation="vertical"]`, `[data-dragging]`, `[data-collapsed]`,
+`[aria-expanded="true"]` and `[aria-disabled="true"]`.
 
-**With your own CSS**, style parts using `class`, `[data-orientation="vertical"]`,
-`[data-dragging]`, `[data-collapsed]`, `[aria-expanded="true"]`, `[aria-disabled="true"]`, and
-`--lu-splitter-size`.
-
-`@lumiose/ui/splitter.css` (0.22 kB brotli) lays out the flex container, applies
-`--lu-splitter-size` to panels, hides panels collapsed to `0`, disables touch scrolling and text
-selection on resize triggers, and sets `col-resize` / `row-resize` cursors.
+The [theme](themed-components.md#import-uicss) styles `.lu-splitter` on `Root`. Handles have a 24px (1.5rem) target, centred
+hairline and grip, inward focus ring and system colours in forced colours.
+Empty collapse buttons use `--lu-icon-chevron-right` or, when vertical, `--lu-icon-chevron-down`.
+The chevron mirrors in `[dir="rtl"]` and rotates on expansion. Transitions respect reduced motion.
 
 ## Keyboard and focus
 
-| Key                                | Does                                                                                  |
-| ---------------------------------- | ------------------------------------------------------------------------------------- |
-| Tab                                | Moves focus to each enabled `ResizeTrigger` and `CollapseTrigger`.                    |
-| ArrowRight / ArrowLeft             | Resizes a horizontal splitter by `step` (mirrored inside `dir="rtl"`).                |
-| ArrowDown / ArrowUp                | Resizes a vertical splitter by `step`.                                                |
-| Shift + Arrow / PageUp / PageDown  | Resizes by `largeStep`.                                                               |
-| Home / End                         | Collapses an adjacent collapsible panel or jumps to its minimum/maximum allowed size. |
-| Enter                              | Toggles collapse on the adjacent collapsible panel (preferring the preceding panel).  |
-| Space / Enter (on CollapseTrigger) | Toggles the targeted panel between collapsed and its last expanded size.              |
+Follow the [window splitter pattern](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/).
+
+- Tab reaches enabled handles and collapse buttons.
+- Left and Right resize by `step` horizontally (reversed in RTL), Up and Down vertically.
+  Shift+Arrow, Page Up and Page Down resize by `largeStep`.
+- Home and End collapse an adjacent collapsible panel or jump to its minimum or maximum.
+- Enter on a handle toggles an adjacent collapsible panel, preferring the preceding one.
+  Enter or Space on a collapse button toggles its target, restoring the last expanded size.
 
 ## Without JavaScript
 
-Without JavaScript, panels render as a flex row or column sized with `--lu-splitter-size` from
-`defaultSizes` (or split evenly), with `aria-orientation`, `aria-controls`, `aria-valuenow`,
-`aria-valuemin`, `aria-valuemax`, `aria-expanded`, and `inert` already set in server HTML.
-The script adds pointer and touch dragging, keyboard resizing, collapse/expand
-toggling (including a click fallback when invoker commands are unavailable), and live ARIA updates.
+In server HTML, panels render as a flex row or column at `defaultSizes` or equal sizes. Server HTML includes
+`aria-orientation`, `aria-controls`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax`,
+`aria-expanded` and `inert` where applicable.
 
 > **Script:** 3.61 kB Brotli.
+> The [element](how-it-works.md#lu-splitter) adds pointer and touch dragging, keyboard resizing,
+> collapse controls and live ARIA updates.
 
 > **Browser support:** Works in all modern browsers. `CollapseTrigger` uses native invoker commands
 > (`command="--toggle-panel"` and `commandfor`) where supported, with an automatic click fallback in
@@ -177,14 +173,11 @@ Every other prop passes through to `<lu-splitter>`: `id`, `class`, `style`, `dir
 | `disabled` | `boolean` | `false`   | Disables resizing on this handle and removes it from the tab order.      |
 | `children` | `Element` | grip mark | Optional custom handle content; omitted, the default theme draws a grip. |
 
-`ResizeTrigger` takes `<div>` props except `role`. Its default name uses the preceding panel's
-`aria-labelledby` or `aria-label` (for example, “Resize Sidebar”). An unnamed panel gets its
-position instead (“Resize panel 1”). The action and fallback name use the page's language.
-Override it with `lang` on `Root` or the handle, or set `aria-label` or `aria-labelledby` on
-the handle to supply the whole name.
-
-The handle's `aria-orientation` is perpendicular to `Root`'s `orientation`. It is `"vertical"`
-for side-by-side panels and `"horizontal"` for stacked panels.
+Pass `<div>` props except `role`. Handles are perpendicular to the layout, vertical between
+side-by-side panels and horizontal between stacked ones. The name uses the preceding panel's
+`aria-labelledby` or `aria-label` (“Resize Sidebar”) or its position (“Resize panel 1”).
+Set `lang` on `Root` or the handle to override the page language, or name the handle
+with `aria-label` or `aria-labelledby`.
 
 ### Splitter.CollapseTrigger
 
@@ -193,13 +186,6 @@ for side-by-side panels and `"horizontal"` for stacked panels.
 | `panel`    | `string`  | required     | The `id` of the `Splitter.Panel` to collapse or expand.                           |
 | `children` | `Element` | chevron icon | Optional custom button label or icon; omitted, the default theme draws a chevron. |
 
-`CollapseTrigger` takes `<button>` props except `type`. It can be placed inside the target panel,
-inside another panel, inside `Splitter.Root`, or elsewhere on the page. When `children` and
-`aria-label`/`aria-labelledby` are omitted, the label uses the page's language (`"Toggle panel"` in
-English). Set `lang` on `Root` or the button to override it.
-
-### Events
-
-The element `Root` renders fires `sizeschange` when the user changes the panels' sizes, and each
-panel `<div>` fires `collapsedchange` when it collapses or expands; neither bubbles. The element's
-`sizes` property and its methods are in [How it works](how-it-works.md#lu-splitter).
+Pass `<button>` props except `type`. Place it in either panel, anywhere in `Root` or elsewhere
+on the page. Without children, `aria-label` or `aria-labelledby`, it uses “Toggle panel” in
+the page language. Override it with `lang` on `Root` or the button.

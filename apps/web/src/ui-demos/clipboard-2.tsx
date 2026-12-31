@@ -1,6 +1,6 @@
 // Generated from packages/ui/docs/clipboard.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Clipboard } from "@lumiose/ui";
+import { Clipboard } from "../../../../packages/ui/themed/clipboard.tsx";
 
 export function CodeBlockClipboard() {
   return (
@@ -22,7 +22,7 @@ export function CodeBlockClipboard() {
         >
           npx create-lumiose my-app
         </code>
-        <Clipboard.Root target="lumiose-cli-snippet" class="lu-clipboard">
+        <Clipboard.Root target="lumiose-cli-snippet">
           <Clipboard.Trigger>
             <Clipboard.Indicator copied="Copied" failed="Failed">
               Copy

@@ -1,23 +1,25 @@
 # Button
 
-> A native `<button>`, after Base UI's Button. It is `type="button"` unless you say otherwise, so it submits a form only when asked to. Disabled it leaves the tab order; with `focusableWhenDisabled` it stays focusable as `aria-disabled="true"` (a loading state keeps focus where it was) and a tiny script cancels its clicks.
+> Button runs an action when pressed. It submits a form only with `type="submit"`.
 
 ## Examples
 
-A save button that keeps focus while it saves, in an island:
+```sh
+npx lumiose ui add button
+```
 
 ```tsx check
-import { Button } from "@lumiose/ui";
+import { Button } from "#/components/ui/button.tsx";
 import { signal } from "lumiose";
 
 export function SavingButton() {
   const saving = signal(false);
   return (
     <Button
-      class="lu-button"
-      data-variant="primary"
+      variant="primary"
       disabled={saving()}
       focusableWhenDisabled
+      style={{ "min-inline-size": "6rem" }}
       onClick={() => {
         saving.set(true);
         setTimeout(() => saving.set(false), 1500);
@@ -28,6 +30,8 @@ export function SavingButton() {
   );
 }
 ```
+
+In an island, `focusableWhenDisabled` keeps focus on Save while the request runs.
 
 ## Anatomy
 
@@ -46,38 +50,29 @@ import { Button } from "@lumiose/ui"; // or "@lumiose/ui/button"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
-For the optional default theme, see [Theming](theming.md).
+Per-component CSS is optional. Button needs no structural rules and has no `button.css`.
 
-**With the default theme**, put `lu-button` on it (`data-variant="primary"` or
-`data-variant="destructive"` for the others): a 36px tall, square, outlined button with a focus ring, a grey
-surface while hovered or pressed, faded when `:disabled` or `[aria-disabled="true"]`. The two
-variants are filled with the text colour (`--lu-primary`, `--lu-destructive`): the theme has no red,
-so set `--lu-destructive` for one ([Theming](theming.md#the-default-theme)).
+Style `:hover`, `:focus-visible`, `:disabled` and `[aria-disabled="true"]`.
+The [theme](themed-components.md#import-uicss) uses `lu-button` for a square-cornered, outlined 36px button with a focus ring.
+Hovering or pressing turns the surface grey. Disabled buttons fade.
 
-**With your own CSS**, style the button and its states: `:hover`, `:focus-visible`, `:disabled`,
-`[aria-disabled="true"]`.
-
-Button ships no stylesheet: it needs none to work.
+`data-variant="primary"` and `data-variant="destructive"` fill the button with `--lu-primary`
+and `--lu-destructive`. Both default to the text colour. [Set the latter](theming.md#the-default-theme)
+to make destructive actions red.
 
 ## Keyboard and focus
 
-| Key           | Does                                                                          |
-| ------------- | ----------------------------------------------------------------------------- |
-| Enter / Space | Presses it, unless it is disabled.                                            |
-| Tab           | Moves on. A disabled button is skipped, unless it is focusable when disabled. |
+Enter or Space presses the button. Tab skips disabled buttons unless `focusableWhenDisabled` is set.
 
 ## Without JavaScript, and the client script
 
-A native button: it works, submits and resets with no script. The client script
-only cancels the clicks, Enter and Space of its own `aria-disabled` buttons (ones rendered by
-`@lumiose/ui` without a `role` of their own), and keeps their presses (`pointerdown`, `mousedown`)
-and Enter and Space keys from their handlers and ancestors' bubbling ones, as Base UI does;
-listeners that capture still see them, and the other keys (Tab, a toolbar's arrows) go on. Without
-it such a button still acts, so a server page that disables a button until something happens should
-use `disabled` alone.
+Native actions, submit and reset work. Use `disabled` alone on a server page.
+With `focusableWhenDisabled`, the button gets `aria-disabled`. Without the script, such a button still acts.
 
 > **Script:** 0.23 kB Brotli.
+> Like Base UI, it cancels clicks, Enter and Space on focusable disabled UI buttons without
+> a custom `role`. It also keeps `pointerdown`, `mousedown`, Enter and Space from target and
+> bubble handlers. Capture listeners still see them. Tab and toolbar arrows pass through.
 
 > **Browser support:** Native `<button>`: every browser.
 
@@ -97,7 +92,7 @@ use `disabled` alone.
 | `disabled`              | `boolean` | `false`    | Natively disabled: out of the tab order, its clicks ignored.                                                        |
 | `focusableWhenDisabled` | `boolean` | `false`    | With `disabled`: it stays focusable as `aria-disabled="true"`, and its clicks, presses, Enter and Space do nothing. |
 
-Every other native prop passes through: `name`, `value`, `form`, `command`, `commandfor`,
+The themed button takes `variant="primary"` or `"destructive"`. Native props pass through, including `name`, `value`, `form`, `command`, `commandfor`,
 `popovertarget`, `id`, `class`, `aria-*`, `onClick`.
 
 **Differences from Base UI's Button.** It is always a `<button>`: no `nativeButton` or `render`. For

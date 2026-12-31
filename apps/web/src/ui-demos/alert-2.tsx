@@ -1,10 +1,12 @@
 // Generated from packages/ui/docs/alert.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Alert, Button } from "@lumiose/ui";
+import { Alert } from "../../../../packages/ui/themed/alert.tsx";
+import { Button } from "../../../../packages/ui/themed/button.tsx";
+import type { AlertVariant } from "../../../../packages/ui/themed/alert.tsx";
 import { signal } from "lumiose";
 
 export function AlertVariants() {
-  const variant = signal<"info" | "success" | "warning" | "destructive">("info");
+  const variant = signal<AlertVariant>("info");
   const copy = {
     info: { title: "Update available", body: "Version 0.9 is ready to install." },
     success: { title: "Changes saved", body: "Your workspace settings are live." },
@@ -16,19 +18,14 @@ export function AlertVariants() {
       <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.5rem" }}>
         {(["info", "success", "warning", "destructive"] as const).map((name) => (
           <Button
-            class="lu-button"
-            data-variant={variant() === name ? "primary" : undefined}
+            variant={variant() === name ? "primary" : undefined}
             onClick={() => variant.set(name)}
           >
             {name}
           </Button>
         ))}
       </div>
-      <Alert.Root
-        live={variant() === "destructive" ? "assertive" : "polite"}
-        class="lu-alert"
-        data-variant={variant()}
-      >
+      <Alert.Root live={variant() === "destructive" ? "assertive" : "polite"} variant={variant()}>
         <Alert.Title>{copy[variant()].title}</Alert.Title>
         <Alert.Description>{copy[variant()].body}</Alert.Description>
       </Alert.Root>

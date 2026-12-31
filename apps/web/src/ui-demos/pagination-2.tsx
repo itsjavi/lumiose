@@ -1,6 +1,6 @@
 // Generated from packages/ui/docs/pagination.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Pagination } from "@lumiose/ui";
+import { Pagination } from "../../../../packages/ui/themed/pagination.tsx";
 import { signal } from "lumiose";
 
 export function InteractivePagination() {
@@ -9,7 +9,7 @@ export function InteractivePagination() {
 
   return (
     <div style={{ display: "grid", gap: "0.75rem", "justify-items": "center" }}>
-      <Pagination.Root aria-label="Results pages" class="lu-pagination">
+      <Pagination.Root aria-label="Results pages">
         <Pagination.List>
           <Pagination.Item>
             <Pagination.Previous

@@ -1,17 +1,19 @@
 # Breadcrumb
 
-> A trail of links showing the current page's location, after the WAI-ARIA breadcrumb pattern: a `<nav aria-label="Breadcrumb">` landmark around an ordered `<ol>` list, with `aria-current="page"` on the current page and `aria-hidden="true"` separators that mirror right to left. No script and no CSS of its own.
+> Breadcrumb shows where the current page sits in a site and links to its parent pages.
 
 ## Examples
 
-A server-rendered breadcrumb trail with a collapsed middle step, styled by the default theme:
+```sh
+npx lumiose ui add breadcrumb
+```
 
 ```tsx check
-import { Breadcrumb } from "@lumiose/ui";
+import { Breadcrumb } from "#/components/ui/breadcrumb.tsx";
 
 export function DocsBreadcrumb() {
   return (
-    <Breadcrumb.Root class="lu-breadcrumb">
+    <Breadcrumb.Root>
       <Breadcrumb.List>
         <Breadcrumb.Item>
           <Breadcrumb.Link href="#home">Home</Breadcrumb.Link>
@@ -34,14 +36,14 @@ export function DocsBreadcrumb() {
 }
 ```
 
-With custom slash separators instead of the default chevron:
+### Use slashes between folders
 
 ```tsx check
-import { Breadcrumb } from "@lumiose/ui";
+import { Breadcrumb } from "#/components/ui/breadcrumb.tsx";
 
 export function SlashBreadcrumb() {
   return (
-    <Breadcrumb.Root aria-label="File path" class="lu-breadcrumb">
+    <Breadcrumb.Root aria-label="File path">
       <Breadcrumb.List>
         <Breadcrumb.Item>
           <Breadcrumb.Link href="#workspace">Workspace</Breadcrumb.Link>
@@ -100,16 +102,12 @@ import { Breadcrumb } from "@lumiose/ui"; // or "@lumiose/ui/breadcrumb"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-[Per-component entries](installation.md#import-the-stylesheets) are optional.
-For the optional default theme, see [Theming](theming.md).
+Per-component CSS is optional. Breadcrumb needs no structural rules and has no `breadcrumb.css`.
 
-**With the default theme**, put `lu-breadcrumb` on `Root`: a wrapping flex row of 28px-tall links,
-the current page in full foreground colour and medium weight, empty separators painted with
-`--lu-icon-chevron-right` (mirrored right to left under `[dir="rtl"]`), and empty ellipses painted
-with `--lu-icon-ellipsis`.
-
-**With your own CSS**, style the parts through `class`, `[aria-current="page"]` on the current
-page, and `li[aria-hidden="true"]` for separators:
+Use `class`, `[aria-current="page"]` and `li[aria-hidden="true"]` for separators.
+The [theme](themed-components.md#import-uicss) adds `lu-breadcrumb` to `Root` for a wrapping flex row of 28px links.
+The current page uses full foreground colour and medium weight. Empty separators use
+`--lu-icon-chevron-right`, mirrored in `[dir="rtl"]`, and empty ellipses use `--lu-icon-ellipsis`.
 
 ```css
 .trail ol {
@@ -126,21 +124,15 @@ page, and `li[aria-hidden="true"]` for separators:
 }
 ```
 
-Breadcrumb ships no core stylesheet: it needs none to work.
-
 ## Keyboard and focus
 
-| Key            | Does                                                 |
-| -------------- | ---------------------------------------------------- |
-| Tab, Shift+Tab | Moves through each `Breadcrumb.Link` in trail order. |
-| Enter          | Follows the focused link.                            |
-
-`Breadcrumb.Page`, `Breadcrumb.Separator` and `Breadcrumb.Ellipsis` are not focusable.
+In the [breadcrumb pattern](https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/),
+Tab and Shift+Tab move through links in trail order. Enter follows the focused link.
+The current page, separators and ellipses take no focus.
 
 ## Without JavaScript
 
-Every part is native HTML (`<nav>`, `<ol>`, `<li>`, `<a>`, `<span>`) with ARIA attributes: it works
-in server HTML with zero client JavaScript.
+Every part is native HTML with ARIA attributes. No script is needed.
 
 > **Browser support:** Native `<nav>`, `<ol>`, `aria-current="page"` and `aria-hidden`: every browser.
 

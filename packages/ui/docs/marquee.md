@@ -1,31 +1,29 @@
 # Marquee
 
-> Accessible infinite-scroll strip for logo rows, tickers, and announcements. Uses constant-speed compositor scrolling (`transform: translate3d`) with `aria-hidden="true"` and `inert` clones, off-screen and interaction pausing, a click or tap to pause, `prefers-reduced-motion: reduce` native scroll fallback, and a WCAG 2.2.2 Pause/Play button.
+> Marquee scrolls a row of logos, announcements or updates at a steady speed. Readers can pause it or scroll it by hand with reduced motion.
 
 ## Examples
 
-### Announcement strip with edge fades and toggle
-
-A horizontal strip with `autoFill`, logical edge fades, and a built-in `Marquee.Toggle` button.
-Hovering the viewport pauses the motion without toggling the button state:
+```sh
+npx lumiose ui add marquee
+```
 
 ```tsx check
-import { Marquee } from "@lumiose/ui";
+import { Marquee } from "#/components/ui/marquee.tsx";
+import { Badge } from "#/components/ui/badge.tsx";
 
 const PARTNERS = ["Northwind", "Contoso", "Tailspin", "Fabrikam", "Adventure"];
 
 export function PartnerMarquee() {
   return (
     <div style={{ "inline-size": "min(22rem, 100%)" }}>
-      <Marquee.Root autoFill speed={45} spacing="0.75rem" class="lu-marquee">
+      <Marquee.Root autoFill speed={45} spacing="0.75rem">
         <Marquee.Edge side="start" />
         <Marquee.Viewport>
           <Marquee.Content>
             {PARTNERS.map((name) => (
               <Marquee.Item>
-                <span class="lu-badge" data-variant="outline">
-                  {name}
-                </span>
+                <Badge variant="outline">{name}</Badge>
               </Marquee.Item>
             ))}
           </Marquee.Content>
@@ -38,13 +36,14 @@ export function PartnerMarquee() {
 }
 ```
 
-### Links without a Toggle
+Add the [badges](themed-components.md#add-components) with `npx lumiose ui add badge`. Hover to pause without changing the button state.
 
-With the default `pauseOnClick`, a click or tap on the strip pauses it until the next one, and
-keyboard users reach a Pause button first, shown while it has focus. Links keep working:
+### Pause a strip of links
+
+Without `Toggle`, the first Tab reveals a Pause button. Click or tap outside a link to pause or resume.
 
 ```tsx check
-import { Marquee } from "@lumiose/ui";
+import { Marquee } from "#/components/ui/marquee.tsx";
 
 const NEWS = [
   { title: "Release 2.8", href: "#release" },
@@ -55,7 +54,7 @@ const NEWS = [
 export function NewsMarquee() {
   return (
     <div style={{ "inline-size": "min(22rem, 100%)" }}>
-      <Marquee.Root speed={40} class="lu-marquee">
+      <Marquee.Root speed={40}>
         <Marquee.Edge side="start" />
         <Marquee.Viewport>
           <Marquee.Content>
@@ -74,12 +73,12 @@ export function NewsMarquee() {
 }
 ```
 
-### Vertical ticker with `bind:paused`
+### Follow a vertical ticker
 
-Set `side="top"` (or `"bottom"`) for a vertical marquee and bind its pause state to a signal:
+Set `side="top"` or `"bottom"` and bind the pause state to a signal in an island.
 
 ```tsx check
-import { Marquee } from "@lumiose/ui";
+import { Marquee } from "#/components/ui/marquee.tsx";
 import { signal } from "lumiose";
 
 const UPDATES = [
@@ -98,7 +97,6 @@ export function StatusTickerMarquee() {
         spacing="0.5rem"
         autoFill
         bind:paused={paused}
-        class="lu-marquee"
         style={{ "block-size": "6.5rem" }}
       >
         <Marquee.Edge side="start" />
@@ -123,7 +121,7 @@ export function StatusTickerMarquee() {
 ## Anatomy
 
 ```tsx
-<Marquee.Root class="lu-marquee">
+<Marquee.Root>
   <Marquee.Edge side="start" />
   <Marquee.Viewport>
     <Marquee.Content>
@@ -153,79 +151,41 @@ import { Marquee } from "@lumiose/ui"; // or "@lumiose/ui/marquee"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/marquee.css` entry loads just this component's structural CSS.
-For the optional default theme, see [Theming](theming.md).
+The optional `@lumiose/ui/marquee.css` in `lu.core` lays out the grid and flex track,
+provides native scrolling and animates the track with `translate3d` on the compositor.
 
-**With the default theme**, put `lu-marquee` on `Marquee.Root`:
+Style `class`, `[data-orientation]`, `[data-side]` and `[data-reverse]` on `Root`.
+Target `[data-viewport]`, `[data-content]`, `[data-clone]`, `[data-item]`, `[data-edge]`,
+`button[data-toggle]` and `button[data-focus-toggle]`. Motion starts only after `:defined`.
 
-- `Marquee.Edge` paints a `--lu-background` fade mask at logical start/end edges (mirrored in RTL,
-  hidden in `forced-colors: active` and under reduced motion).
-- `Marquee.Toggle` is a `36×36px` (`2.25rem`) bordered button (`>= 24×24px` WCAG target). When
-  `:empty`, it paints `--lu-icon-pause` while running and `--lu-icon-play` (never RTL-mirrored)
-  while paused (`[data-user-paused]`), using `forced-color-adjust: none; background: currentColor`
-  in `forced-colors: active`.
-- The Pause/Play button Root renders for `pauseOnClick` looks like the Toggle, with its label
-  (`"Pause"` or `"Play"`) written beside the icon.
+`[data-paused]` covers any pause, including interaction, being off screen, `[data-reduced-motion]` and `[data-complete]`.
+`[data-user-paused]` marks an explicit or controlled pause. Use `--lu-marquee-spacing`,
+`--lu-marquee-duration` and `--lu-marquee-loops`.
 
-**With your own CSS**, give `Marquee.Root` a `class` and style it through its state attributes,
-parts, and CSS variables:
-
-- State attributes: `[data-orientation="horizontal" | "vertical"]`,
-  `[data-side="start" | "end" | "top" | "bottom"]`, `[data-reverse]`, `[data-paused]` (any active
-  pause: user, hover, focus, off-screen, reduced motion, or loop complete), `[data-user-paused]`
-  (explicit user or controlled pause), `[data-reduced-motion]`, `[data-complete]`
-- Part hooks: `[data-viewport]`, `[data-content]`, `[data-clone]`, `[data-item]`,
-  `[data-edge][data-side="start" | "end"]`, `button[data-toggle]`, `button[data-focus-toggle]`
-- Custom properties: `--lu-marquee-spacing`, `--lu-marquee-duration`, `--lu-marquee-loops`,
-  `--lu-icon-pause`, `--lu-icon-play`
-
-`@lumiose/ui/marquee.css` sits in `@layer lu.core`: it handles the flex/grid layout, native scroll
-fallback before `:defined` and under `prefers-reduced-motion: reduce`, hides `Marquee.Toggle`
-before `:defined`, and drives the compositor-only `translate3d` keyframe animation. It also clips
-`button[data-focus-toggle]` until it has focus, then gives it a grid column before the viewport,
-and hides it when the Root holds a `Marquee.Toggle`.
+The [theme](themed-components.md#import-uicss) adds `lu-marquee` to `Root`. The `--lu-background` fades mirror in RTL.
+The bordered 36×36px (2.25rem) toggle exceeds the 24×24px target. An empty toggle (`:empty`) uses
+`--lu-icon-pause` or `--lu-icon-play`, never mirrored. In forced colours, fades disappear
+and masks keep `currentColor` with `forced-color-adjust: none`.
+The keyboard-only button adds the action label beside the same icon.
 
 ## Keyboard and focus
 
-- **Inert clones:** Cloned loop tracks always carry `aria-hidden="true"` and `inert`, and any
-  cloned `id` attributes are stripped. Screen readers read each item once and `Tab` never enters
-  duplicated controls.
-- **Pause on focus:** When `pauseOnInteraction` is `true` (default), focusing an interactive link
-  or button inside `Marquee.Viewport` pauses the track until focus leaves, while focusing
-  `Marquee.Toggle` itself does not block immediate Play/Pause clicks.
-- **The focused link stays in view:** When keyboard focus lands on a link in a paused strip, the
-  strip shifts by the least distance that brings the link inside the viewport, clear of the edge
-  fades, so its focus ring shows and a click reaches it.
-- **Pause on click or tap:** With `pauseOnClick` (default), a click or tap on the strip pauses it
-  until the next click or tap, and fires `onPausedChange` like the Toggle. Clicks on links,
-  buttons, form fields, labels, `[tabindex]` and elements with a widget role do what they always
-  do, and so does a drag, the second click of a double-click, or a click on a copy's link. A click
-  that resumes the strip under the pointer lets it move until the pointer leaves.
-- **Pause button for keyboard users:** With `pauseOnClick` and no `Marquee.Toggle`, Root renders a
-  Pause/Play button first in the strip's tab order. It stays clipped until it has focus, like a
-  skip link, then shows before the viewport; screen readers announce a button named "Pause" or
-  "Play" in the Root's `lang`. Its focus does not pause the strip.
-- **Pause/Play toggle (WCAG 2.2.2):** `Marquee.Toggle` is a native `<button type="button">`
-  reachable by `Tab` and activated with `Enter` or `Space`. Its accessible name swaps between
-  localized `"Pause"` and `"Play"` without setting `aria-pressed`. With the default `pauseOnClick`,
-  a strip without a Toggle still has a lasting pause for pointer, touch and keyboard users; with
-  `pauseOnClick={false}`, add a `Marquee.Toggle` so WCAG 2.2.2 is met.
-- **Reduced motion & off-screen pausing:** `IntersectionObserver` pauses the marquee whenever it is
-  scrolled out of view. Under `prefers-reduced-motion: reduce`, the animation stops, clones are
-  removed/hidden, and `Marquee.Viewport` becomes natively scrollable so no items are cut off.
-  With nothing moving, the Toggle and the focus-revealed Pause button are hidden and a click does
-  not pause.
+- Tab reaches the original controls once. By default, focusing or hovering inside the
+  viewport pauses motion. A focused link moves just enough to clear the fades so its ring
+  shows and it can be clicked. Focusing a pause button leaves playback unchanged.
+- Enter or Space activates Pause or Play. Without `Toggle`, `pauseOnClick` provides a
+  keyboard button before the viewport that shows only on focus. With `pauseOnClick={false}`,
+  include `Toggle` for a lasting pause (WCAG 2.2.2).
+- Clicking or tapping the strip also fires `onPausedChange`. Links and controls keep their
+  actions. [Copies and gestures](how-it-works.md#lu-marquee) have exceptions.
 
 ## Without JavaScript
 
-Before the script runs (or with JavaScript disabled), `@lumiose/ui/marquee.css` hides
-`Marquee.Toggle`, the focus-revealed Pause button and `Marquee.Edge` and leaves `Marquee.Viewport` as a clean single-copy
-natively scrollable flex strip (`overflow-x: auto` or `overflow-y: auto`) with all items accessible.
-The toggle keeps its space so the strip stays in place on upgrade. With reduced motion the strip
-uses the full width in both states.
+The viewport holds one natively scrollable flex strip (`overflow-x: auto` or `overflow-y: auto`).
+Both buttons and the fades stay hidden until `:defined`. The toggle keeps its space.
 
-The element `Root` renders, its properties and its DOM events, for scripts and other
-frameworks: [How it works](how-it-works.md#lu-marquee).
+With reduced motion the strip uses the full width before and after upgrade. No copies,
+fades or buttons show. Clicking the strip does nothing.
 
 > **Browser support:**
 >
@@ -260,15 +220,11 @@ frameworks: [How it works](how-it-works.md#lu-marquee).
 
 ### Marquee.Edge
 
-Decorative `<div data-edge="" data-side={side} aria-hidden="true">` fade mask. Requires
-`side: "start" | "end"` (logical inline-start/end when horizontal, block-start/end when vertical).
-Hidden automatically without JavaScript, under `prefers-reduced-motion: reduce`, and in
-`forced-colors: active`.
+Set `side="start"` or `"end"` along the inline axis, or the block axis for a vertical strip.
+Fades hide without JavaScript, in forced colours and with reduced motion.
 
 ### Marquee.Toggle
 
-Native `<button type="button" data-toggle="">` satisfying WCAG 2.2.2 (Pause, Stop, Hide). Accepts
-optional `pauseLabel` and `playLabel` overrides; otherwise resolves localized `"Pause"` / `"Play"`
-from `lang`. Does not set `aria-pressed` because the accessible name itself swaps between actions.
-Leave children empty to render the default theme's `--lu-icon-pause` and `--lu-icon-play` masks.
-A Toggle replaces the Pause/Play button Root renders for keyboard users with `pauseOnClick`.
+Override the localized “Pause” and “Play” names with `pauseLabel` and `playLabel`.
+The accessible name changes with the action, so the button omits `aria-pressed`.
+Leave it empty for the theme icons.

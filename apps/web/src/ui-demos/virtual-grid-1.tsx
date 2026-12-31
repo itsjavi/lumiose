@@ -29,11 +29,7 @@ export function EntryGrid() {
         scroller={() => box}
       >
         {(cell) => (
-          <button
-            type="button"
-            class="lu-button"
-            style={{ "inline-size": "100%", "block-size": "56px" }}
-          >
+          <button type="button" style={{ "inline-size": "100%", "block-size": "56px" }}>
             {cell.item.label}
           </button>
         )}
