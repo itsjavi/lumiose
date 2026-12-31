@@ -6,7 +6,11 @@ export default function ToolbarInputsPage() {
     <>
       <Title>Toolbar inputs</Title>
       <h1>Toolbar inputs</h1>
-      <p><button type="button" class="lu-button">Before</button></p>
+      <p>
+        <button type="button" class="lu-button">
+          Before
+        </button>
+      </p>
       <Toolbar.Root aria-label="Message" class="lu-toolbar" loopFocus={false}>
         <Toolbar.Button class="lu-button">New</Toolbar.Button>
         <Toolbar.Input type="email" aria-label="Recipient" value="a@example.org" class="lu-input" />
@@ -14,7 +18,11 @@ export default function ToolbarInputsPage() {
         <Toolbar.Input type="number" aria-label="Copies" value="1" class="lu-input" />
         <Toolbar.Button class="lu-button">Print</Toolbar.Button>
       </Toolbar.Root>
-      <p><button type="button" class="lu-button">After</button></p>
+      <p>
+        <button type="button" class="lu-button">
+          After
+        </button>
+      </p>
 
       <h2>Delivery</h2>
       <form aria-label="Options">
