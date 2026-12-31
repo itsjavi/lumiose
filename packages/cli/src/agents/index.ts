@@ -244,8 +244,8 @@ Don't add per-component CSS imports by guessing: not every component has one (th
   events, \`ref\`) and passes them through.
 - The parts connect themselves with generated ids (\`for\`, \`aria-controls\`, \`commandfor\`).
   Never set \`command\` or \`commandfor\` on them. Your \`id\` is kept only on the parts that the
-  README's Ids section lists (\`npx lumiose docs ui\`), such as a Field's control (its Label,
-  Description and Error follow it), a tab or a dialog's Title. Popups and panels keep their
+  README's Ids section lists (\`npx lumiose docs ui\`), such as a Field's control (its Label and
+  Error follow it), a tab or a dialog's Title. Popups and panels keep their
   generated ids.
 
 ## 4. Islands
