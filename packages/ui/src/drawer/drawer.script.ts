@@ -60,9 +60,17 @@ function scrolls(target: Element, dialog: HTMLDialogElement, direction: Directio
     if (size <= 1) continue;
     const overflow = getComputedStyle(node)[vertical ? "overflowY" : "overflowX"];
     if (!/auto|scroll/.test(overflow)) continue;
-    const position = vertical ? node.scrollTop : node.scrollLeft;
-    // Swiping down dismisses only once the content is scrolled to its top, and so on.
-    if (sign(direction) > 0 ? position > 0 : position < size - 1) return true;
+    if (vertical) {
+      const position = node.scrollTop;
+      // Swiping down dismisses only once the content is scrolled to its top, and so on.
+      if (sign(direction) > 0 ? position > 0 : position < size - 1) return true;
+    } else {
+      const rtl = getComputedStyle(node).direction === "rtl";
+      const left = node.scrollLeft;
+      const leftRoom = rtl ? size + left : left;
+      const rightRoom = rtl ? -left : size - left;
+      if (sign(direction) > 0 ? leftRoom > (rtl ? 1 : 0) : rightRoom > (rtl ? 0 : 1)) return true;
+    }
   }
   return false;
 }
@@ -71,6 +79,9 @@ function start(target: EventTarget | null, x: number, y: number, mouse: boolean)
   if (!(target instanceof Element)) return false;
   const dialog = target.closest<HTMLDialogElement>("dialog[data-swipe-direction]");
   if (!dialog?.open || target.closest(CONTROLS)) return false;
+  // A swipe inside a nested dialog or popover belongs to that layer, not this drawer (Base UI #6450).
+  const layer = target.closest("dialog, [popover]");
+  if (layer && layer !== dialog) return false;
   // A press on the backdrop targets the dialog too: only presses in its box count.
   const box = dialog.getBoundingClientRect();
   if (x < box.left || x > box.right || y < box.top || y > box.bottom) return false;
