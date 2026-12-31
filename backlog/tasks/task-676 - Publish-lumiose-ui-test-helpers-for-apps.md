@@ -4,10 +4,10 @@ title: Publish @lumiose/ui test helpers for apps
 status: In Progress
 assignee: []
 created_date: '2026-12-30T23:36:53Z'
-updated_date: '2026-12-31T13:16:23Z'
+updated_date: '2026-12-31T13:22:38Z'
 field_updated_at:
-  content: '2026-12-31T13:16:23.885Z'
   status: '2026-12-31T13:16:23.885Z'
+  content: '2026-12-31T13:22:38.296Z'
 labels:
   - ui
   - test
@@ -28,6 +28,8 @@ workflow_history:
   - at: '2026-12-31T13:16:23Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-31T13:22:38Z'
+    checked: {ac: [1]}
 ---
 
 ## Description
@@ -38,7 +40,7 @@ decision-105. Apps get no testing help. The internal helpers in examples/ui-e2e/
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The entry or package name, its API and its test-runner dependency are approved on this task
+- [x] #1 The entry or package name, its API and its test-runner dependency are approved on this task
 - [ ] #2 Helpers cover opening and choosing in Menu, Select, Combobox and Command, and checking names, focus and FormData
 - [ ] #3 The accessibility checks use the same axe rules as the internal suite
 - [ ] #4 A docs page covers the helpers and the skill links it
@@ -484,4 +486,21 @@ Asked 2026-12-31T00:09:42Z
 Answered 2026-12-31T00:09:42Z
 
 > User, 2026-12-30: an `@lumiose/ui/testing` entry of the package, with Playwright as an optional peer dependency. Plain async functions that take Playwright locators, e.g. `openMenu(locator)`, `chooseOption(locator, "Spain")`, `expectAccessible(page)`.
+
+### Q2
+
+Asked 2026-12-31T13:22:36Z
+
+> The API proposal in the implementation notes: its seven open questions.
+
+Answered 2026-12-31T13:22:37Z
+
+> User, 2026-12-31:
+> 1. Functions: as proposed. First release: waitForUpgrade, openPopup, openMenu, closePopup, chooseMenuItem, chooseOption, formData, fieldError, expectAccessible, WCAG_AA_TAGS; later: fillField, selectTab, setSliderValue, accessibleDescription, expectFocusVisible, expectReflow, expectForcedColors.
+> 2. Input: pointer by default, with a `{ keyboard: true }` option from the start that drives the same action through the keys in each component's keyboard table.
+> 3. `formData(form)` returns `Record<string, string[]>`, always arrays.
+> 4. Field checks are readers (`fieldError(control)` returns the text or null).
+> 5. When the page runs no script, the helpers skip the script wait; script-only helpers fail with a message that says they need JavaScript.
+> 6. Axe: `@axe-core/playwright` as an optional peer dependency, loaded only when a check runs.
+> 7. Ships as experimental until 1.0.
 <!-- SECTION:QUESTIONS:END -->
