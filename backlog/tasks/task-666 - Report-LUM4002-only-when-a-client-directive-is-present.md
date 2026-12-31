@@ -4,10 +4,10 @@ title: 'Report LUM4002 only when a client: directive is present'
 status: In Progress
 assignee: []
 created_date: '2026-12-30T23:36:29Z'
-updated_date: '2026-12-31T00:45:56Z'
+updated_date: '2026-12-31T00:50:43Z'
 field_updated_at:
-  content: '2026-12-31T00:45:56.901Z'
   status: '2026-12-31T00:45:56.901Z'
+  content: '2026-12-31T00:50:43.633Z'
 labels:
   - compiler
   - diagnostics
@@ -27,6 +27,8 @@ workflow_history:
   - at: '2026-12-31T00:45:56Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-31T00:50:43Z'
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -37,9 +39,9 @@ A wrong callback type on a component without a `client:*` directive, such as `<S
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Without a `client:*` directive, a mistyped prop reports the TypeScript error for the component's own props
-- [ ] #2 With a directive, LUM4002 still reports unserializable props
-- [ ] #3 A test covers both
+- [x] #1 Without a `client:*` directive, a mistyped prop reports the TypeScript error for the component's own props
+- [x] #2 With a directive, LUM4002 still reports unserializable props
+- [x] #3 A test covers both
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -47,3 +49,11 @@ A wrong callback type on a component without a `client:*` directive, such as `<S
 <!-- SECTION:PLAN:BEGIN -->
 Reproduce the four JSX prop cases in the CLI. Try narrowing the JSX union first, then guard diagnostic mapping in the CLI and editor if needed. Verify the cases in a real app, update the error page and run targeted checks.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Implemented in 990db1ba. Requiring a directive on the island branch still left the serialization marker in the TypeScript 7 callback error. The CLI and language server now check the tag or attribute against its own JSX opening element, using the masked TSX for style blocks. Plain callbacks retain the expected type and parameter mismatch. A private alias keeps the island union out of unknown-prop messages without changing assignability.
+
+Verified all four cases in CLI and language server fixtures. The bookshelf example reported TS2322 for the plain callback and unknown prop, LUM4002 for the island callback, and no error for the data-only island. It checked cleanly after removing the trial code. All 17 bookshelf Playwright tests passed. CLI, language server and JSX suites had 209 passes and one existing expected failure for colon completions. CLI, language server, framework and UI type checks passed. UI check time was 0.442 s before and 0.427 s after in single runs, with no speed claim. Lint passed with 52 warnings outside the changed files. Formatted the changes, regenerated the error docs and passed docs:check. Left In Progress for integration.
+<!-- SECTION:NOTES:END -->
