@@ -4,9 +4,9 @@ title: Add a standalone Listbox with multi-select to @lumiose/ui
 status: To Do
 assignee: []
 created_date: '2026-12-31T14:38:13Z'
-updated_date: '2026-12-31T14:38:22Z'
+updated_date: '2026-12-31T14:50:30Z'
 field_updated_at:
-  content: '2026-12-31T14:38:22.890Z'
+  content: '2026-12-31T14:50:30.133Z'
 labels:
   - ui
 dependencies: []
@@ -37,6 +37,7 @@ Some forms need all choices visible while people select several values. Combobox
 - [ ] #2 Focus and selection remain distinguishable in forced colors, disabled options cannot be selected and assistive technology announces selection state.
 - [ ] #3 Form submission includes each selected value and reset restores the initial selection.
 - [ ] #4 Package docs, a live gallery example and tests cover keyboard interaction, selection, form behavior and accessibility.
+- [ ] #5 In single-selection mode, choosing another enabled option replaces the previous selection and submits only the new value.
 <!-- AC:END -->
 
 ## Questions & answers
@@ -47,4 +48,20 @@ Some forms need all choices visible while people select several values. Combobox
 Asked 2026-12-31T14:38:22Z
 
 > Should the always-visible Listbox support both single and multiple selection (suggested), or multiple selection only?
+
+Answered 2026-12-31T14:50:26Z
+
+> Support both single and multiple selection.
+
+### Q2
+
+Asked 2026-12-31T14:50:29Z
+
+> Should Listbox use the Base UI parts Listbox.Root, Label, List, Item, ItemIndicator, Group and GroupLabel, or omit ItemIndicator and let the theme supply the selection mark as in Combobox?
+
+### Q3
+
+Asked 2026-12-31T14:50:30Z
+
+> Should Listbox.Root follow Combobox with single selection by default, a boolean multiple prop, string values (string[] for multiple), value, defaultValue, onValueChange and bind:value, or also support arbitrary typed item values with a way to serialize them for forms?
 <!-- SECTION:QUESTIONS:END -->
