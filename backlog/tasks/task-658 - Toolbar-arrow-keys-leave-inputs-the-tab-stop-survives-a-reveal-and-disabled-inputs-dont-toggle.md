@@ -3,12 +3,13 @@ id: TASK-658
 title: >-
   Toolbar: arrow keys leave inputs, the tab stop survives a reveal, and disabled
   inputs don't toggle
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-30T23:36:07Z'
-updated_date: '2026-12-30T23:38:41Z'
+updated_date: '2026-12-31T00:45:01Z'
 field_updated_at:
-  content: '2026-12-30T23:38:41.158Z'
+  content: '2026-12-31T00:45:01.637Z'
+  status: '2026-12-31T00:45:01.637Z'
 labels:
   - ui
   - a11y
@@ -24,6 +25,9 @@ ordinal: 650000
 workflow_history:
   - at: '2026-12-30T23:36:09Z'
     status: To Do
+  - at: '2026-12-31T00:45:01Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -39,3 +43,9 @@ Email and similar inputs return null for `selectionStart`, and packages/ui/src/t
 - [ ] #3 A disabled Toolbar.Input checkbox or radio doesn't change on click or Space, and its FormData doesn't change
 - [ ] #4 Tests cover entering the toolbar from both directions and the reveal
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Handle arrow navigation when selection boundaries are unavailable and preserve a command for Tab re-entry. Keep one tab stop across ancestor visibility changes. Prevent disabled checkbox and radio activation, verify focus and form values in DOM and Chromium tests, and update Toolbar docs.
+<!-- SECTION:PLAN:END -->
