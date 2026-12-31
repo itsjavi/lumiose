@@ -624,7 +624,15 @@ test("pointer targets are at least 24 by 24 px, or spaced as 2.5.8 allows", asyn
         ),
       ).filter((element) => {
         const box = element.getBoundingClientRect();
-        return box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== "hidden";
+        const style = getComputedStyle(element);
+        // A fully clipped control (Marquee's Pause button until focus) keeps its layout box
+        // but has no hit area, so it cannot overlap a nearby link's pointer target.
+        return (
+          box.width > 0 &&
+          box.height > 0 &&
+          style.visibility !== "hidden" &&
+          style.clipPath !== "inset(50%)"
+        );
       });
       // Links inside a sentence are exempt (2.5.8 "inline"): an inline link whose block has
       // other text. A list of bare links is not.
