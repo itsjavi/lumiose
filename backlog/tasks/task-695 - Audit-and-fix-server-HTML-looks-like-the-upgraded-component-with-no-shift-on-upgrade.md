@@ -6,10 +6,10 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-31T13:30:40Z'
-updated_date: '2026-12-31T16:54:01Z'
+updated_date: '2026-12-31T19:14:07Z'
 field_updated_at:
   status: '2026-12-31T13:35:28.313Z'
-  content: '2026-12-31T16:54:01.442Z'
+  content: '2026-12-31T19:14:07.485Z'
 labels:
   - ui
   - a11y
@@ -128,3 +128,25 @@ Chromium at 1280 × 720, light and dark. Measurements are CSS pixels, server →
 
 Integrated on main: the parity check (examples/ui-e2e/e2e/no-js-parity.e2e.ts; 1 px geometry, 40 RGB levels within a 1 px neighbourhood, at most 0.1% or 4 differing pixels, layout-shift threshold 0.001; light and dark; dev and build), fixes for AngleSlider (dial drawn on the server, the number input as its readout and editor), ColorField, DateField, Steps, Marquee, Editable, NumberField and disabled checkbox/radio styling, DESIGN.md's rule, and the audit table with eight open questions. During integration the docs kept TASK-664's "the script" wording, and AngleSlider's capability entry follows the server-drawn dial. Checked after rebase: parity and AngleSlider e2e (127 passed), 1,316 UI tests, 217 site and CLI tests, typecheck, theme and docs checks. AC #1 stays open: five routes still exceed the shift threshold, listed as accepted differences pending the questions.
 <!-- SECTION:NOTES:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-31T19:14:07Z
+
+> The eight questions in the notes ("Questions for the remaining proposals").
+
+Answered 2026-12-31T19:14:07Z
+
+> User, 2026-12-31, on the eight proposals:
+> 1. Combobox (TASK-685): the server renders the selected label, or chips for multiple with their remove buttons' space reserved, and a hidden named input per selected value, removed on upgrade. Text typed before upgrade stays as the filter; the selection is unchanged.
+> 2. OTP Field: render the slot row at its upgraded size; on focus without JavaScript, CSS reveals the real input over the row so typing, autofill and masking work.
+> 3. FileUpload: always reserve one row for the native picker or trigger and the chosen filename ("No file chosen" when empty), drop-zone-only layouts included.
+> 4. Avatar: render the initials when there is no `src`. For an image that fails later, the user asked whether a picture fallback would work: `<picture>` picks a source by type or media and still shows a broken image on failure; `<object>` shows its fallback content on failure without JavaScript but lacks srcset and lazy loading and names differently. Evaluate the `<object>` approach and propose; don't adopt it without approval.
+> 5. ScrollArea `stickToBottom`: start at the end without JavaScript via CSS where browsers support it, without reversing DOM order or overriding restored scroll positions; keep the jump only where CSS can't.
+> 6. An initially open Dialog stays closed until upgrade (accepted difference; document it).
+> 7. The localisation fixture signals readiness with a nonvisual attribute instead of enabling its Next button.
+> 8. Virtual components server-render an initial window and reserve the estimated total height by default (item count, CSS columns, gaps; pickers get a bounded viewport); apps can override.
+<!-- SECTION:QUESTIONS:END -->

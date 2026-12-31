@@ -4,9 +4,9 @@ title: 'Combobox: render the selected label and a hidden value on the server'
 status: To Do
 assignee: []
 created_date: '2026-12-30T23:37:15Z'
-updated_date: '2026-12-31T13:30:44Z'
+updated_date: '2026-12-31T19:14:08Z'
 field_updated_at:
-  content: '2026-12-31T13:30:44.686Z'
+  content: '2026-12-31T19:14:08.420Z'
 labels:
   - ui
   - forms
@@ -48,3 +48,17 @@ Since TASK-665, Combobox's `getItemLabel` is named `itemToStringLabel` (Base UI'
 
 Part of TASK-695 (decision-107): the label pop-in on load is a visible swap the new rule forbids.
 <!-- SECTION:NOTES:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-31T19:14:07Z
+
+> What should Combobox render on the server without JavaScript?
+
+Answered 2026-12-31T19:14:08Z
+
+> User, 2026-12-31 (TASK-695 Q1): the selected label, or chips for multiple with their remove buttons' space reserved, and a hidden named input per selected value, which the element removes on upgrade. Text typed before upgrade stays as the filter query; the selection is unchanged.
+<!-- SECTION:QUESTIONS:END -->
