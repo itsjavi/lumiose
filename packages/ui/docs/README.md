@@ -33,14 +33,15 @@ Anatomy, API, Example, Styling, Keyboard and focus, Without JavaScript, Browser 
   runtime.
 - **Parts.** Each component is a set of parts named as in Base UI (`Dialog.Root`, `Dialog.Trigger`,
   `Dialog.Popup`, …). Every part that renders an element takes that element's props (`class`,
-  `style`, `aria-*`, events) and passes them through. A handler you pass for an event the part
-  listens to as well (`on:input`, `on:change`, `on:toggle`, …) runs first, then the part's own,
-  which calls the component's callback: both run once, in one batch. A part finds its `Root` through
-  context, so a `Root` and its parts render on the same side of an island boundary, even where the
-  JSX nests them. A part the page passes to an island as a slot (children or a JSX prop) renders in
-  the page, outside the `Root` the island renders, and the server throws "Combobox parts must be
-  inside <Combobox.Root>"; an island inside a `Root` the page renders does not see that `Root`
-  either. Pass the data as props and render the `Root` and its parts inside the island
+  `style`, `aria-*`, events) and passes them through. A native handler you pass for an event the
+  part listens to as well (`on:input`, `on:change`, `on:toggle`, …) runs first, then the part's own,
+  which calls the component's callback: both run once, in one batch. A delegated one (`onInput`)
+  runs later, when the event reaches the document, in a batch of its own. A part finds its `Root`
+  through context, so a `Root` and its parts render on the same side of an island boundary, even
+  where the JSX nests them. A part the page passes to an island as a slot (children or a JSX prop)
+  renders in the page, outside the `Root` the island renders, and the server throws "Combobox parts
+  must be inside <Combobox.Root>"; an island inside a `Root` the page renders does not see that
+  `Root` either. Pass the data as props and render the `Root` and its parts inside the island
   ([Islands](https://lumiose.dev/docs/concepts/islands/)).
 - **Signals.** A component's state is a prop and a callback: `open` with `onOpenChange`, `checked`
   with `onCheckedChange`, `value` with `onValueChange`. Pass a signal's value and write it back in
