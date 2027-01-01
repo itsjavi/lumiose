@@ -6,11 +6,11 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-10T16:56:00Z'
-updated_date: '2027-01-01T13:26:32Z'
+updated_date: '2027-01-01T16:53:49Z'
 field_updated_at:
   status: '2027-01-01T13:26:32.953Z'
   assignee: '2026-12-22T03:56:50.547Z'
-  content: '2027-01-01T13:26:32.953Z'
+  content: '2027-01-01T16:53:49.972Z'
 labels:
   - ui
   - e2e
@@ -143,4 +143,12 @@ Leave AC #1 unchecked. Keep the 1.66.1 changes on the task branch for investigat
 Final local check passed once with pnpm check, including the compiler build, type checks, lint, example formatting, Vitest, script tests, size and Rust tests. GitHub-hosted CI, Linux Chromium and Windows smoke remain unverified.
 
 2027-01-01 (orchestrator): the 1.66.1 bump stays off main; only these notes and the maintenance log landed. Back to To Do: it waits for a Playwright release with a newer WebKit, then re-run ui-e2e in all three browsers and look at the Menu scroll failure again (menu.e2e.ts:620) if it still appears.
+
+2027-01-01 (orchestrator): what Lumiose can do about the WebKit 27.2 failures. Probed with Playwright 1.66.1 on macOS and in the Linux Noble image.
+
+Select: not a WebKit bug to wait out. WebKit implements a proposed spec change: whatwg/html#13410 (draft) gives a single select's selectedcontent a clone of every option, with its selectedness, showing only the checked clone (WebKit PRs 81436 and 84513, behind the HTMLEnhancedSelectAlwaysCloneOptionsIntoSelectedContent flag, on in this build). select.options, selectedIndex, value and FormData stay correct; option:checked counts 2, role queries find the clone inside the trigger's button, and textContent includes every clone. It also changes the look: the visible clone takes the theme's item geometry (.lu-select :where(option) in themes/default.css), so the /select Fruit trigger is 124x48 instead of 124x34 with the content shifted. A reset of min-block-size, padding, gap and border-radius for selectedcontent options brings it back to 124x34 in WebKit and changes nothing in Chromium. Fixes on our side: keep the item geometry off selectedcontent clones; scope chooseOption (@lumiose/ui/testing) and the e2e queries to option:not(selectedcontent *), which gives one match in Chromium 161, Firefox 162 and WebKit 27.2.
+
+Date Field: WebKit 27.2 never matches :focus-visible on type=date, time or datetime-local, by Tab or click (month and text do on click); :focus matches. Chromium 161 and Firefox 162 match :focus-visible on those inputs on click as well as Tab, so using :focus for them in date-field.css (and .lu-input of those types) fixes WebKit without a visible change elsewhere. No WebKit bug report found for it.
+
+Menu: menu.e2e.ts:620's scenario did not fail in 40 isolated runs on macOS WebKit 27.2 or 60 in the Linux image (Delete scrolled into view each time). It needs the suite's load or timing to appear; no change proposed until it reproduces.
 <!-- SECTION:NOTES:END -->
