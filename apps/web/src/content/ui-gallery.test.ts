@@ -1,6 +1,6 @@
 // The /ui gallery and the component page layout (TASK-614): every component @lumiose/ui exports has
 // a cell with a live demo, and every component page yields its usage and props.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { findUiPage, uiPages } from "./docs.ts";
 import {
@@ -70,11 +70,46 @@ describe("a component page's layout", () => {
   it("pairs usage with the props of the first part", () => {
     const tabs = componentLayout(findUiPage("tabs")!);
     expect(tabs.demo?.id).toBe("tabs-1");
-    expect(tabs.usage).toContain('import { Tabs } from "@lumiose/ui";');
+    expect(tabs.usage).toContain('import { Tabs } from "#/components/ui/tabs.tsx";');
     expect(tabs.usage).toContain("<Tabs.Root>\n  <Tabs.List>");
     expect(tabs.props?.part).toBe("Tabs.Root");
     expect(tabs.props?.html).toContain("<code>defaultValue</code>");
     expect(tabs.props?.html).not.toContain("activateOnFocus");
+  });
+
+  it("uses the installed files for every themed Anatomy and preserves Headless", () => {
+    for (const { page } of uiGallery()) {
+      const { usage, afterUsage } = componentLayout(page);
+      const headless = afterUsage.find((block) => block.kind === "code" && block.lang === "ts");
+      if (headless?.kind !== "code") throw new Error(page.path + ": missing Headless import");
+      expect(headless.code, page.path).toContain('from "@lumiose/ui"');
+      const imports = usage.split("\n\n")[0]!;
+      const file = new URL(`../../../../packages/ui/themed/${page.path}.tsx`, import.meta.url);
+      if (!existsSync(file)) {
+        expect(imports, page.path).toBe(headless.code.trim());
+        continue;
+      }
+      expect(imports, page.path).toContain(`from "#/components/ui/${page.path}.tsx"`);
+      expect(imports, page.path).not.toContain("@lumiose/ui");
+      const names = imports.split("\n").flatMap((line) => {
+        const match = /^import \{ ([\w, ]+) \} from "#\/components\/ui\/[\w-]+\.tsx";$/.exec(line);
+        expect(match, page.path).not.toBeNull();
+        return match![1]!.split(", ");
+      });
+      const tags = new Set(Array.from(usage.matchAll(/<([A-Z]\w*)/g), (match) => match[1]!));
+      expect(names.toSorted(), page.path).toEqual([...tags].toSorted());
+    }
+  });
+
+  it("groups exports by installed file even when the snippet uses several components", () => {
+    expect(componentLayout(findUiPage("radio-group")!).usage.split("\n\n")[0]).toBe(
+      'import { Fieldset } from "#/components/ui/fieldset.tsx";\n' +
+        'import { Radio, RadioGroup } from "#/components/ui/radio-group.tsx";',
+    );
+    expect(componentLayout(findUiPage("input-group")!).usage.split("\n\n")[0]).toBe(
+      'import { Input } from "#/components/ui/input.tsx";\n' +
+        'import { InputGroup } from "#/components/ui/input-group.tsx";',
+    );
   });
 
   it("keeps the examples before usage and the Headless import after it", () => {

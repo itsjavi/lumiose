@@ -4,7 +4,7 @@
 // between its preview and its code, and an "On this page" nav lists the examples and the sections
 // (TASK-672). Server-rendered demos work without JavaScript, island demos hydrate, the site's theme
 // toggle drives them, the site's styles stay out of them, and the old /docs/ui URLs redirect.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -240,7 +240,12 @@ test("a component page shows the preview first, then usage beside the props", as
     // Every example comes before Anatomy. The full API follows Related.
     await expect(preview(page)).not.toBeEmpty();
     const usage = page.locator(".two .usage");
-    await expect(usage.locator("pre code")).toContainText('from "@lumiose/ui"');
+    const themed = existsSync(
+      join(import.meta.dirname, "../../../packages/ui/themed", path + ".tsx"),
+    );
+    await expect(usage.locator("pre code")).toContainText(
+      themed ? `from "#/components/ui/${path}.tsx"` : 'from "@lumiose/ui"',
+    );
     const props = page.locator(".two .props");
     await expect(props.getByRole("heading", { level: 2 })).toContainText("Props");
     expect(await props.getByRole("row").count()).toBeGreaterThan(1);

@@ -117,8 +117,9 @@ ships, `packages/ui/docs`, in the order of `packages/ui/docs/llms.txt`. Nothing 
      example importing `#/components/ui/<name>.tsx`. Use typed `variant` props and let wrappers
      supply classes and data attributes. If `packages/ui/registry.json` has no wrapper, omit the
      command and use the primitive. Give each further example a descriptive `###` heading.
-  2. **Anatomy** shows the parts snippet and the Renders table. The site pairs the snippet with
-     the import from Headless and shows the first API table alongside when space permits.
+  2. **Anatomy** shows the parts snippet and the Renders table. The site adds the installed imports
+     for the parts in the snippet from the first example. Pages without a wrapper use the Headless
+     import. The first API table appears alongside when space permits.
   3. **Headless** opens with the primitive import from `@lumiose/ui` in a `ts` block. Link to
      Installation for the single `@lumiose/ui/styles.css` import in the root layout. Mention
      per-component entries only as options. Name styling hooks, CSS variables and theme classes here.

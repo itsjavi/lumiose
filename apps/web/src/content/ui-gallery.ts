@@ -5,9 +5,9 @@
 //   docs test requires a page there for every exported component. Each cell runs the page's first
 //   live demo (its first `tsx check` example that can be one, ./ui-demos.ts).
 // - A component page shows its first demo large in Examples. In Anatomy the usage sample
-//   pairs the Headless import with the parts snippet beside a summary of the first API table.
+//   pairs the parts snippet with its installed imports beside a summary of the first API table.
 
-import { uiPages, type DocBlock, type DocPage } from "./docs.ts";
+import { uiPages, type DocBlock, type DocCode, type DocPage } from "./docs.ts";
 
 /** The section of the UI's llms.txt that holds one page per component. */
 export const COMPONENTS = "Components";
@@ -116,12 +116,16 @@ export function isComponentPage(page: DocPage): boolean {
   return page.section === COMPONENTS;
 }
 
-/** The first live demo of a page, in page order. */
-export function firstDemo(page: DocPage): UiDemoRef | undefined {
+function firstExample(page: DocPage): DocCode | undefined {
   for (const block of page.blocks) {
-    if (block.kind === "code" && block.demo !== undefined) return block.demo;
+    if (block.kind === "code" && block.demo !== undefined) return block;
   }
   return undefined;
+}
+
+/** The first live demo of a page, in page order. */
+export function firstDemo(page: DocPage): UiDemoRef | undefined {
+  return firstExample(page)?.demo;
 }
 
 /** Every component page with its demo, in the order of the UI's llms.txt. */
@@ -226,9 +230,27 @@ export interface ComponentLayout {
 const LANDMARK =
   /<h2 id="([^"]*)"|<h3 [^>]*>(?:<a class="anchor"[\s\S]*?<\/a>)?([\s\S]*?)<\/h3>|(<div class="table"[^>]*>[\s\S]*?<\/table>\s*<\/div>)/g;
 
+// The first live example imports the installed files, including shared exports such as
+// Radio and RadioGroup. Keep only the components the parts snippet uses.
+function anatomyImports(path: string, example: string, snippet: string, headless: string): string {
+  if (!example.includes(`"#/components/ui/${path}.tsx"`)) return headless;
+  const tags = new Set(Array.from(snippet.matchAll(/<([A-Z]\w*)/g), (match) => match[1]!));
+  const imports: string[] = [];
+  for (const [, bindings, file] of example.matchAll(
+    /^import \{([^}]+)\} from "(#\/components\/ui\/[\w-]+\.tsx)"/gm,
+  )) {
+    const names = bindings!
+      .split(",")
+      .map((name) => name.trim())
+      .filter((name) => tags.has(name));
+    if (names.length) imports.push(`import { ${names.join(", ")} } from "${file}";`);
+  }
+  return imports.join("\n");
+}
+
 /** Read the sections by name so examples and installation commands stay in place. */
 export function componentLayout(page: DocPage): ComponentLayout {
-  let imports: string | undefined;
+  let headless: string | undefined;
   let anatomy: number | undefined;
   let props: ComponentLayout["props"];
   /** The id of the open `##` section, and the text of the `###` heading open inside it. */
@@ -249,8 +271,8 @@ export function componentLayout(page: DocPage): ComponentLayout {
         }
       }
     } else if (block.kind === "code" && block.demo === undefined) {
-      if (section === "headless" && imports === undefined && block.lang === "ts") {
-        imports = block.code.trim();
+      if (section === "headless" && headless === undefined && block.lang === "ts") {
+        headless = block.code.trim();
       }
       if (section === "anatomy" && anatomy === undefined && /^[jt]sx$/.test(block.lang)) {
         anatomy = index;
@@ -258,10 +280,12 @@ export function componentLayout(page: DocPage): ComponentLayout {
     }
   }
   const snippet = anatomy === undefined ? undefined : page.blocks[anatomy];
-  if (imports === undefined || snippet?.kind !== "code" || anatomy === undefined) {
+  if (headless === undefined || snippet?.kind !== "code" || anatomy === undefined) {
     throw new Error(page.path + ": missing Headless import or Anatomy snippet");
   }
-  const demo = firstDemo(page);
+  const example = firstExample(page);
+  const demo = example?.demo;
+  const imports = anatomyImports(page.path, example?.code ?? "", snippet.code, headless);
   return {
     ...(demo ? { demo } : {}),
     usage: imports + "\n\n" + snippet.code.trim(),
