@@ -4,9 +4,9 @@ title: Edit the palette and interaction colours in both modes
 status: To Do
 assignee: []
 created_date: '2027-01-01T13:02:12Z'
-updated_date: '2027-01-01T13:05:10Z'
+updated_date: '2027-01-01T13:10:18Z'
 field_updated_at:
-  content: '2027-01-01T13:05:10.292Z'
+  content: '2027-01-01T13:10:18.061Z'
 labels:
   - web
   - ui
@@ -44,7 +44,7 @@ An author should be able to start with a small change, then tune the exact colou
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Every agreed colour role has a corresponding live example, including surfaces, text, muted colours, inputs, focus, selection, primary and secondary actions and all four message types. The controls support precise values and keyboard use.
-- [ ] #2 Follow the answer to TASK-704 Q2 for shared and independent values. Exercise a dark-only hover edit, a subsequent base colour change, a switch to light and back, and resetting one value. Unrelated changes survive.
+- [ ] #2 Generate light and dark palettes with readable text, hover and pressed colours from base choices. When blue changes to green, a hand-edited navy hover in dark mode survives. Resetting that override restores the generated value without changing other overrides.
 - [ ] #3 Compare normal, hovered, pressed, selected, focused, disabled and invalid states where applicable in real controls. Show feedback text, surface and edge together.
 - [ ] #4 Test palette coverage against the shipped theme, including derived values. Reject invalid input without losing the last usable preview. Keep the existing theming swatches correct and cover the editor flow in site tests.
 <!-- AC:END -->

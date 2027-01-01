@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2027-01-01T12:58:15Z'
-updated_date: '2027-01-01T13:08:12Z'
+updated_date: '2027-01-01T13:10:42Z'
 field_updated_at:
   status: '2027-01-01T13:05:13.103Z'
   assignee: '2027-01-01T13:05:13.103Z'
-  content: '2027-01-01T13:08:12.752Z'
+  content: '2027-01-01T13:10:42.482Z'
 labels:
   - ui
   - web
@@ -28,6 +28,7 @@ decisions:
   - decision-90
   - decision-106
   - decision-110
+  - decision-111
 modified_files:
   - GLOSSARY.md
 type: task
@@ -83,6 +84,8 @@ The product questions live here. Decision-110 records what carries across the UI
 The editor and token review can start independently once the scope is agreed. Use `backlog task flow -m m-20` for current dependencies.
 
 Planning checks on 2027-01-01. Verified all 20 tasks in M20 have acceptance criteria and resolvable dependencies, and checked all local source and task links. The glossary formatting check and pnpm check passed. Scope is planning only. No UI, CLI or starter behaviour has changed, so the real-app and screenshot checks are part of the delivery tasks.
+
+The answers to Q2, Q6 and Q7 are now explicit in TASK-713, TASK-715 and TASK-718. TASK-714 Q1–Q3 and decision-111 settle the installer in Q5. TASK-719 through TASK-723 cover the link, application, commands and verification. TASK-705 and the feature tasks retain review of the public CSS and component APIs before any implementation.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -116,6 +119,10 @@ Answered 2027-01-01T13:03:07Z by @codex
 Asked 2027-01-01T12:58:32Z by @codex
 
 > Should a few base colours generate both modes and their interaction states, with individual overrides that survive later changes? For example, a hand-picked dark hover colour would stay put when the primary colour changes, until reset. Keep contrast hints advisory for manual edits and check both modes before offering a random theme.
+
+Answered 2027-01-01T13:08:55Z by @codex
+
+> User confirmed. Generate light and dark palettes, including readable text, hover and pressed colours, from a few base choices. Each manual override survives later changes to its base until individually reset. For example, an explicit dark hover value stays in place when the primary colour changes.
 
 ### Q3
 
@@ -152,4 +159,18 @@ Answered 2027-01-01T13:03:09Z by @codex
 Asked 2027-01-01T13:03:39Z by @codex
 
 > Should low contrast stay a warning when a person edits a colour, while presets and the randomizer must pass the checks in both modes? For example, pale yellow text on white would show the failing pair and ratio and stay editable. I recommend yes. Keep manual exports available and offer a way back after randomizing.
+
+Answered 2027-01-01T13:08:56Z by @codex
+
+> User confirmed. Manual combinations that fail a contrast check stay editable and installable. Show a subtle hint with the affected pair and ratio. Presets and random themes must pass the checks in both modes. Allow undo after a shuffle.
+
+### Q7
+
+Asked 2027-01-01T13:08:58Z by @codex
+
+> If someone sets both manual overrides to a failing combination, such as pale yellow text on white, no random palette can fix that pair while keeping both choices. Should a shuffle keep overrides, change only the rest, and leave the current theme untouched if no result passes? I recommend yes. Explain which overrides to reset and keep the previous theme available through undo.
+
+Answered 2027-01-01T13:09:42Z by @codex
+
+> User confirmed. Keep all manual overrides when randomizing. If no passing result is possible, preserve the current theme and identify the overrides to reset. Undo restores the previous theme after a successful shuffle.
 <!-- SECTION:QUESTIONS:END -->

@@ -4,9 +4,9 @@ title: Start from the blue preset or randomize a complete theme
 status: To Do
 assignee: []
 created_date: '2027-01-01T13:04:47Z'
-updated_date: '2027-01-01T13:06:44Z'
+updated_date: '2027-01-01T13:10:19Z'
 field_updated_at:
-  content: '2027-01-01T13:06:44.793Z'
+  content: '2027-01-01T13:10:19.910Z'
 labels:
   - web
   - ui
@@ -39,7 +39,7 @@ The editor needs a predictable starting point and a quick way to discover unusua
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Offer the unchanged default and a blue-primary preset with distinct information, success, warning and danger surfaces, text and borders. Check the actual examples in both modes.
-- [ ] #2 Vary coordinated palettes, type and the agreed appearance presets. Honour the confirmed override and reset behaviour from TASK-704, including what happens after a manual edit.
-- [ ] #3 Use the same contrast checks for the preset and random themes as the editor. Test many deterministic choices, a failed candidate and a bounded fallback. Avoid silent changes to system reduced motion.
-- [ ] #4 Verify that a random result stays editable and can be restored as agreed. The control values and live preview agree in both modes. TASK-723 checks the installed result.
+- [ ] #2 Vary coordinated palettes, type and effect presets. Preserve every manual colour override. Undo after a successful shuffle restores the previous theme and its overrides.
+- [ ] #3 Apply a preset or a random result only after its generated combinations pass the editor checks in both modes. Use bounded attempts and test reproducible results. With locked pale yellow text on white, keep the current theme and identify the conflicting overrides to reset.
+- [ ] #4 Verify that a random result stays editable and that undo and reset work independently. The control values and live preview agree in both modes. TASK-723 checks the installed result.
 <!-- AC:END -->

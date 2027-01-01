@@ -17,6 +17,17 @@ two.
 **Theme token** — A named value for a visual purpose, such as the text colour of a primary
 **UI action**. Its value can vary by **mode**.
 
+**Base colour** — A starting colour from which the editor derives related **theme tokens** for
+both **modes**, including text and **interaction states**.
+
+**Colour override** — A hand-picked value for one **theme token** in one **mode**. It stays in
+place when its **base colour** changes. Resetting it restores the link to the base colour.
+
+**Theme preset** — A ready-made **theme** that someone can use as a starting point for edits.
+
+**Theme link** — A snapshot of a **theme** that someone can reopen in the editor or install in
+an app. Later edits leave an earlier link unchanged.
+
 **UI action** — Something a person can choose to do, such as deleting a project. A destructive
 action warns about the consequences of that choice.
 
