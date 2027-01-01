@@ -4,9 +4,9 @@ title: Add a reusable Empty state to @lumiose/ui
 status: To Do
 assignee: []
 created_date: '2026-12-31T14:37:58Z'
-updated_date: '2027-01-01T12:54:14Z'
+updated_date: '2027-01-01T13:20:16Z'
 field_updated_at:
-  content: '2027-01-01T12:54:14.709Z'
+  content: '2027-01-01T13:20:16.181Z'
 labels:
   - ui
 dependencies: []
@@ -45,6 +45,8 @@ Pages and collections need a place to explain why there is no content and what s
 
 <!-- SECTION:NOTES:BEGIN -->
 2027-01-01: Empty.Title's render prop comes from TASK-703 (decision-109); build Empty so its Title takes it, or land TASK-703 first.
+
+2027-01-01: decision-112 supersedes decision-109; Empty.Title is a category A part (tag or function render), built with TASK-703.3.
 <!-- SECTION:NOTES:END -->
 
 ## Questions & answers

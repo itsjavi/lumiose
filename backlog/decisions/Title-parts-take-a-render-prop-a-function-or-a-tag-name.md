@@ -1,8 +1,10 @@
 ---
+superseded_by: decision-112
+updated_date: '2027-01-01T13:19:29Z'
 id: decision-109
 title: 'Title parts take a render prop: a function or a tag name'
 date: '2027-01-01T12:54:01Z'
-status: accepted
+status: superseded
 ---
 ## Context
 
