@@ -1,16 +1,22 @@
 ---
 id: TASK-736
 title: Show a centred Angle Slider in the gallery and docs
-status: In Progress
+status: Done
 assignee: []
 created_date: '2027-01-01T20:06:56Z'
-updated_date: '2027-01-01T20:17:53Z'
+updated_date: '2027-01-01T20:24:01Z'
 field_updated_at:
-  status: '2027-01-01T20:09:13.174Z'
-  content: '2027-01-01T20:17:53.306Z'
+  status: '2027-01-01T20:24:01.564Z'
+  content: '2027-01-01T20:24:01.564Z'
 labels: []
 milestone: m-20
 dependencies: []
+references:
+  - backlog/assets/task-736-gallery.png
+  - backlog/assets/task-736-gallery-dark.png
+  - backlog/assets/task-736-ring.png
+  - backlog/assets/task-736-content-dark.png
+  - backlog/assets/task-736-dial-mobile.png
 ordinal: 735000
 workflow_history:
   - at: '2027-01-01T20:06:58Z'
@@ -18,6 +24,10 @@ workflow_history:
   - at: '2027-01-01T20:09:13Z'
     from: To Do
     status: In Progress
+  - at: '2027-01-01T20:24:01Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2]}
 ---
 
 ## Description
@@ -28,8 +38,8 @@ The first Angle Slider example supplies both the component page and gallery. The
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Verify the agreed first example in the gallery and docs with pointer and keyboard input.
-- [ ] #2 Explain native form submission and the fallback without JavaScript, and keep an example with the numeric editor.
+- [x] #1 Verify the agreed first example in the gallery and docs with pointer and keyboard input.
+- [x] #2 Explain native form submission and the fallback without JavaScript, and keep an example with the numeric editor.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -42,7 +52,15 @@ Make the ring the themed default, preserve the original dial, support centre con
 
 <!-- SECTION:NOTES:BEGIN -->
 The themed wrapper accepts ring and dial. The shared stylesheet defaults to the ring for both new and existing markup. A readout inside Control references the root so that a slider without Input has no dangling output reference. The three previews and gallery control were within 0.02 CSS pixels of horizontal centre at 390px and 1280px in development. The CLI copied both files unchanged. Angle Slider fixture checks in Chromium development and production, Firefox and WebKit had 55 passes and one production-only skip in development.
+
+Implemented in e4a8faa4 on main. Gallery, docs and form example alignment, readouts, accessible names, keyboard and pointer checks passed in Chromium, Firefox and WebKit. Both the Angle Slider and Alert pages passed axe in both schemes in all three engines. Verified dragging, script-free readout and native input, copied styles with a custom primary colour in RTL, and the interactive Alert variants. The attached gallery includes the single success alert from 7fe63a2c. All three docs checks and the theme check passed.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Themed Angle Slider defaults to a ring. The examples show a centred value, custom content and the original dial with its optional form input. Include Input for native editing and submission without JavaScript.
+<!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Questions & answers
 
