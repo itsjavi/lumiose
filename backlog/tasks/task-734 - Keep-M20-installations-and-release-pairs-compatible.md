@@ -4,9 +4,9 @@ title: Keep M20 installations and release pairs compatible
 status: In Progress
 assignee: []
 created_date: '2027-01-01T19:36:35Z'
-updated_date: '2027-01-01T19:42:33Z'
+updated_date: '2027-01-01T19:53:22Z'
 field_updated_at:
-  content: '2027-01-01T19:42:33.991Z'
+  content: '2027-01-01T19:53:22.102Z'
 labels: []
 milestone: m-20
 dependencies: []
@@ -15,6 +15,8 @@ ordinal: 733000
 workflow_history:
   - at: '2027-01-01T19:36:37Z'
     status: In Progress
+  - at: '2027-01-01T19:53:22Z'
+    checked: {ac: [1, 2]}
 ---
 
 ## Description
@@ -25,8 +27,8 @@ An incompatible UI install can mutate the manifest and lockfile. Pages and creat
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Reject incompatible UI without leaving dependency or source changes, including in an uninstalled project.
-- [ ] #2 Pages assembles compatible releases and carries the complete UI site dependencies.
+- [x] #1 Reject incompatible UI without leaving dependency or source changes, including in an uninstalled project.
+- [x] #2 Pages assembles compatible releases and carries the complete UI site dependencies.
 - [ ] #3 The packed themed starter resolves a compatible UI version and can accept another theme.
 <!-- AC:END -->
 
@@ -42,6 +44,8 @@ Validate compatibility before dependency changes. Exercise mixed release inputs,
 The runtime peer range can include a framework without the theme commands. Pages now checks both tag trees and keeps the existing site until both releases support themes. The UI tag supplies the complete editor and block files. Actionlint passed. Verified the restore paths against the working revision and tested seven selector cases with local refs and simulated release metadata, including both release orders and the previous stable tags. No deployment.
 
 An uninstalled UI declaration can resolve to an older version through the lockfile. Check the range before invoking a package manager, keep checking actual package support for installed copies, and ask for an install first when the declaration is ambiguous. Seven targeted checkout regressions passed. The CLI rejected an offline fresh app pinned to UI 0.4.0 with Inter and left package.json unchanged, with no lockfile, node_modules or theme stylesheet created.
+
+The CLI also checks whether a hoisted copy could be replaced by an incompatible app dependency when adding fonts. Verified the regression with a nested app, an older UI declaration and an Inter theme. The CLI exited with code 2 and left the manifest, lockfile and sources intact. The full repository check passed. The package smoke test packed 16 packages and built and exercised an SSR app in development and production. A second fixture installed the packed generator and local UI through a loopback registry, applied a second theme, kept a repeat unchanged and built five pages. This fixture used the unreleased local UI carrying version 0.4.0. The generated ^0.4.0 still excludes 0.5.0. The minimum for themed projects awaits Q1.
 <!-- SECTION:NOTES:END -->
 
 ## Questions & answers

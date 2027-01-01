@@ -176,13 +176,24 @@ function ensureDependencies(root: string, fonts: string[]) {
   const manifest = source(root, "package.json");
   if (!manifest) throw new CheckFailure("Missing package.json. Run the command in a Lumiose app.");
   const pkg = jsonObject(manifest, "package.json");
-  const declared = { ...(pkg["devDependencies"] as object), ...(pkg["dependencies"] as object) };
+  const declared: Record<string, unknown> = {
+    ...(pkg["devDependencies"] as object),
+    ...(pkg["dependencies"] as object),
+  };
   const required = [UI_PACKAGE, ...fonts];
   const add = required.filter((name) => !Object.hasOwn(declared, name));
   const ui = packageDir(root, UI_PACKAGE);
   if (ui) checkUi(ui);
-  else if (Object.hasOwn(declared, UI_PACKAGE)) checkUninstalledUi(declared[UI_PACKAGE]);
   if (add.length || required.some((name) => !packageDir(root, name))) {
+    // A hoisted or stale copy can pass checkUi but be replaced when adding a font.
+    const spec = declared[UI_PACKAGE];
+    if (ui && typeof spec === "string" && semver.validRange(spec)) {
+      const { version } = jsonObject(
+        readFileSync(join(ui, "package.json"), "utf8"),
+        "package.json",
+      );
+      if (typeof version !== "string" || !semver.satisfies(version, spec)) checkUninstalledUi(spec);
+    } else if (!ui && Object.hasOwn(declared, UI_PACKAGE)) checkUninstalledUi(spec);
     const pm = detectPackageManager(
       (file) =>
         file === "package.json" ? manifest : existsSync(join(root, file)) ? "" : undefined,

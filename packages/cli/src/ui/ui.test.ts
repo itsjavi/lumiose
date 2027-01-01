@@ -638,6 +638,19 @@ export default`);
     },
   );
 
+  it("does not mistake a hoisted UI for the older version a nested app requires", async () => {
+    const install = vi.spyOn(installer, "installDependencies").mockImplementation(() => {});
+    const pkg = JSON.stringify({ dependencies: { "@lumiose/ui": "0.3.0" } });
+    const root = project({ files: { "app/package.json": pkg, ["app/" + entry]: LAYOUT } });
+    const app = join(root, "app");
+    const url = themeLink({ ...initial(), body: "Inter" }, editor);
+    expect((await runJson(app, "ui", "theme", url)).code).toBe(2);
+    expect(install).not.toHaveBeenCalled();
+    expect(read(app, "package.json")).toBe(pkg);
+    expect(read(app, entry)).toBe(LAYOUT);
+    expect(existsSync(join(app, css))).toBe(false);
+  });
+
   it("installs a compatible declaration in a clean checkout without replacing its range", async () => {
     const pkg = JSON.stringify({ devDependencies: { "@lumiose/ui": "^0.5.0" } });
     const root = project({ ui: false, files: { "package.json": pkg } });
