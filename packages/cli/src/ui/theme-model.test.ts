@@ -186,6 +186,15 @@ describe("derived palettes", () => {
     );
   });
 
+  it("checks the focus ring on selected rows independently of the selection marker", () => {
+    const model = initial();
+    model.light.ring = "#858585";
+    model.light.secondary = "#dddddd";
+    expect(checks(model).filter(({ ok }) => !ok)).toEqual([
+      expect.objectContaining({ m: "light", a: "ring", b: "secondary", t: 3 }),
+    ]);
+  });
+
   it("keeps manual roles independent across a seed change and relinks only the reset value", () => {
     const model = initial();
     model.dark["primary-hover"] = "#000040";

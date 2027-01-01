@@ -22,7 +22,14 @@ test("the base color tints both palettes and the one site switch controls the wo
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page);
   const preview = page.locator(current);
-  await expect(page.locator("#val-primary")).toBeHidden();
+  // WebKit can retain a layout box for a field inside the open Actions disclosure.
+  await expect(page.locator("#advanced")).toHaveJSProperty("open", false);
+  const primaryVisible = () =>
+    page.locator("#val-primary").evaluate((field) => field.checkVisibility());
+  expect(await primaryVisible()).toBe(false);
+  await advanced(page).press("Tab");
+  // With macOS keyboard navigation off, WebKit skips buttons and lands on Example.
+  await expect(page.locator(":is(#audit, #example):focus")).toHaveCount(1);
   const source = page.getByRole("link", { name: "View source", exact: true });
   await expect(source).toBeVisible();
   await expect(source).toHaveAttribute("href", /block=workspace#source-workspace/);
@@ -52,11 +59,111 @@ test("the base color tints both palettes and the one site switch controls the wo
   expect(await background()).not.toBe(darkSand);
   await page.reload();
   await expect(preview).toHaveCSS("color-scheme", "dark");
-  await advanced(page).click();
+  await advanced(page).press("Enter");
+  await expect(page.locator("#advanced")).toHaveJSProperty("open", true);
+  expect(await primaryVisible()).toBe(true);
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#roles summary").first()).toBeFocused();
   await expect(page.locator("#val-primary")).toHaveValue(
     palette(initial(), "dark").primary!.toUpperCase(),
   );
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    const viewport = await page.evaluate(() => ({
+      content: document.documentElement.scrollWidth,
+      available: document.documentElement.clientWidth,
+    }));
+    expect(viewport.content).toBeLessThanOrEqual(viewport.available);
+  }
+});
+
+test("the skip link and Back preserve the draft and its history", async ({ page, baseURL }) => {
+  for (const path of [route, themeLink(initial(true), new URL(route, baseURL).href)]) {
+    await open(page, path);
+    await page.getByRole("button", { name: "Sand", exact: true }).click();
+    const note = page.locator("#note");
+    const url = page.url();
+    await page.getByRole("link", { name: "Skip to content" }).press("Enter");
+    await expect(page).toHaveURL(/#content$/);
+    await expect(note).toContainText("Updated both palettes");
+    await page.goBack();
+    await expect(page).toHaveURL(url);
+    await expect(note).toContainText("Updated both palettes");
+    await expect(page.locator("#preset")).toHaveValue("custom");
+    await page.locator("#undo").click();
+    await expect(page.locator("#undo")).toBeDisabled();
+  }
+});
+
+test("a rejected preset shows its own contrast failure without editing the draft", async ({
+  page,
+}) => {
+  await open(page);
+  await advanced(page).press("Enter");
+  const primary = page.locator("#val-primary");
+  await primary.fill("#1555af");
+  await expect(page.locator("#health")).toContainText("pairs pass");
+  await themeToggle(page).click();
+  const preset = page.locator("#preset");
+  await preset.selectOption("mono");
+  const dialog = page.getByRole("dialog", { name: "Monochrome wasn’t applied" });
+  const failure = dialog.locator(".fail");
+  await expect(failure).toContainText("light · Primary text on Primary pressed");
+  await expect(failure).toContainText("3.63:1 / 4.5:1");
+  await failure.getByRole("button", { name: "Edit Primary in light mode" }).press("Enter");
+  await expect(primary).toBeFocused();
+  await expect(primary).toHaveValue("#1555AF");
+  await expect(preset).toHaveValue("blue");
+  await expect(page.locator("#health")).toContainText("pairs pass");
+  await page.locator("#undo").click();
+  await expect(page.locator("#undo")).toBeDisabled();
+});
+
+test("presets keep unlocked shuffled spacing and pinned colours in both modes", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Math.random = () => 0;
+  });
+  await open(page);
+  await page.locator("#random").click();
+  const density = page.locator("#setting-density");
+  await expect(density).toHaveValue("Compact");
+  await advanced(page).press("Enter");
+  const primary = page.locator("#val-primary");
+  await primary.fill("#111111");
+  await themeToggle(page).click();
+  await primary.fill("#eeeeee");
+  await page.locator("#preset").selectOption("mono");
+  await expect(page.locator("#preset")).toHaveValue("mono");
+  await expect(density).toHaveValue("Compact");
+  await page.locator("#export").click();
+  const model = parseThemeLink(await page.locator("#details pre").nth(2).innerText());
+  expect(model).toMatchObject({
+    mono: true,
+    density: "Compact",
+    light: { primary: "#111111" },
+    dark: { primary: "#eeeeee" },
+  });
+  expect(model.locked).not.toContain("density");
+});
+
+test("pressed Compare stays visible in forced colours", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "WebKit does not emulate forced colours");
+  await page.emulateMedia({ forcedColors: "active" });
+  await open(page);
+  const compare = page.getByRole("button", { name: "Compare" });
+  const colors = () =>
+    compare.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return [style.backgroundColor, style.color];
+    });
+  const released = await colors();
+  await compare.press("Enter");
+  await expect(compare).toHaveAttribute("aria-pressed", "true");
+  const pressed = await colors();
+  expect(pressed[0]).not.toBe(released[0]);
+  expect(pressed[0]).not.toBe(pressed[1]);
 });
 
 test("picker glyphs and Get theme focus stay legible in both site modes", async ({ page }) => {
@@ -234,7 +341,7 @@ test("a manual hover survives new palettes, Compare and the install link until r
   await expect(status).toContainText("pairs pass");
 });
 
-test("low contrast blocks only shuffling, with keyboard recovery and undo", async ({ page }) => {
+test("a blocked shuffle offers keyboard recovery and undo", async ({ page }) => {
   await open(page);
   await advanced(page).press("Enter");
   await page.locator("#val-primary").fill("#ffffff");
@@ -262,10 +369,30 @@ test("low contrast blocks only shuffling, with keyboard recovery and undo", asyn
   await expect(page.locator("#preset")).toHaveValue("blue");
   await page.locator("#undo").click();
   await expect(page.locator("#val-primary-foreground")).toHaveValue("#FFFFDD");
-  await page.locator("#val-primary").fill("#123");
-  await expect(page.locator("#val-primary")).toHaveAttribute("aria-invalid", "true");
-  await page.locator("#val-primary").blur();
-  await expect(page.locator("#val-primary")).toHaveValue("#FFFFFF");
+});
+
+test("invalid hex values explain the format and leave the last valid colour in place", async ({
+  page,
+}) => {
+  await open(page);
+  await advanced(page).press("Enter");
+  const primary = page.locator("#val-primary");
+  for (const value of ["#123", "#00000G", "#12345678"]) {
+    await primary.fill(value);
+    await expect(primary).toHaveAttribute("aria-invalid", "true");
+    await expect(primary).toHaveAccessibleDescription(/six hex digits/);
+    await expect(page.locator("#format-primary")).toBeVisible();
+    await expect(page.locator("#undo")).toBeDisabled();
+  }
+  await primary.press("Tab");
+  await expect(primary).toHaveValue("#2255DB");
+  await expect(primary).toHaveAccessibleDescription("");
+  await primary.fill("#123");
+  await primary.fill("1555af");
+  await expect(primary).not.toHaveAttribute("aria-invalid", "true");
+  await expect(primary).toHaveAccessibleDescription("");
+  await primary.press("Tab");
+  await expect(primary).toHaveValue("#1555AF");
 });
 
 test("the dialog uses the site mode and the chosen spacing and effects", async ({ page }) => {
@@ -308,6 +435,30 @@ test("the dialog uses the site mode and the chosen spacing and effects", async (
   }
 });
 
+test("copy announces success in the dialog and keeps its label", async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text: string) => {
+          document.body.dataset.copied = text;
+        },
+      },
+    }),
+  );
+  await open(page);
+  await page.locator("#export").press("Enter");
+  const modal = page.locator("#details");
+  const copy = modal.getByRole("button", { name: "Copy Share link" });
+  await copy.press("Enter");
+  await expect(copy).toHaveText("Copy");
+  await expect(copy).toBeFocused();
+  await expect(modal.getByRole("status").filter({ hasText: "Copied to clipboard" })).toBeVisible();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-copied",
+    await modal.locator("pre").nth(2).innerText(),
+  );
+});
+
 test("Fontsource, manual copy fallback, and validated links work below a base path", async ({
   page,
 }) => {
@@ -328,7 +479,10 @@ test("Fontsource, manual copy fallback, and validated links work below a base pa
   await expect(modal).toContainText(
     "pnpm add @fontsource-variable/inter @fontsource/instrument-serif @fontsource-variable/jetbrains-mono",
   );
-  await modal.getByRole("button", { name: "Copy Share link" }).press("Enter");
+  const copy = modal.getByRole("button", { name: "Copy Share link" });
+  await copy.press("Enter");
+  await expect(copy).toHaveText("Copy");
+  await expect(modal.getByRole("status").filter({ hasText: "Copy it manually" })).toBeVisible();
   const first = await page.evaluate(() => getSelection()?.toString());
   expect(first).toContain("/lumiose/ui/theme-editor/?block=writing#v1=");
   expect(parseThemeLink(first!).heading).toBe("Instrument Serif");
@@ -476,12 +630,22 @@ test("shell selects use the UI theme and the preview owns its focus rings", asyn
     await expect(save).toHaveCSS("outline-color", ring);
     await expect(save).toHaveCSS("outline-offset", "2px");
     await expect(group).toHaveCSS("outline-style", "none");
+    const release = app.locator("tr[data-selected] .ws-release");
+    await release.focus();
+    await expect(release).toHaveCSS("outline-color", ring);
+    await expect(release).toHaveCSS("outline-width", "2px");
+    await expect(release).toHaveCSS("outline-offset", "2px");
   }
   await page.locator("#source").click();
   const live = page.locator(".block-live:visible");
   await live.getByRole("searchbox").focus();
   await expect(live.getByRole("searchbox")).toHaveCSS("outline-style", "none");
   await expect(live.locator(".lu-input-group")).toHaveCSS("outline-width", "2px");
+  const release = live.locator("tr[data-selected] .ws-release");
+  await page.keyboard.press("Tab");
+  await release.focus();
+  await expect(release).toHaveCSS("outline-width", "2px");
+  await expect(release).toHaveCSS("outline-offset", "2px");
 });
 
 for (const motion of ["Off", "Expressive"]) {

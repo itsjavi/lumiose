@@ -30,8 +30,9 @@
 }
 
 /* The site's :focus-visible rule would otherwise draw a second, square outline
-   inside composite controls and replace each component's own focus colour. */
-:is(.block-live, .sample) :focus-visible,
+   inside composite controls and replace each component's own focus colour.
+   The workspace buttons supply their own unlayered outlines. */
+:is(.block-live, .sample) :focus-visible:not(:where(.ws-brand, .ws-release)),
 #lab .lu-select:focus-visible {
   outline: revert-layer;
   outline-offset: revert-layer;

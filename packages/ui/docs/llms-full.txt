@@ -2039,13 +2039,18 @@ preset changes both modes. Pin **Controls & popups** or **Divider** to override 
 in just the current mode.
 
 Open **Advanced** to pin any other colour in the current mode. In Compare, the site’s theme switch
-chooses which palette you edit. Each override stays pinned until you reset it.
-Shuffle keeps pinned values and checks both palettes. Undo restores the previous theme.
-If the editor cannot find a passing combination, review the conflicting overrides in Contrast.
+chooses which palette you edit. Enter six hex digits, such as `#2255DB`. If you leave an
+incomplete or invalid value, the field returns to its last valid colour. Each override stays
+pinned until you reset it.
+
+Presets and Shuffle keep pinned values and check both palettes before applying a change.
+Switching presets also keeps your spacing. If a combination fails, the editor keeps your
+draft and shows which colours to review. Undo restores the previous theme.
 
 The editor warns about low contrast and lets you export manual choices. It checks known opaque
-colour pairs, including hover, press, focus, initials on accent backgrounds and the marker on
-a selected table row. Check your own backgrounds, overlays and text sizes in the app too.
+colour pairs, including hover, press, focus, initials on accent backgrounds and both the marker
+and focus ring on a selected table row. Check your own backgrounds, overlays and text sizes in
+the app too.
 
 ## Cascade layers
 

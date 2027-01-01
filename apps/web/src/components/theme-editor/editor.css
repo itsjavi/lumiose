@@ -226,6 +226,13 @@
     background: var(--soft);
     box-shadow: inset 0 0 0 1px var(--rule);
   }
+  @media (forced-colors: active) {
+    & #compare[aria-pressed="true"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
   #controls {
     flex: 1;
     min-height: 0;
@@ -467,6 +474,9 @@
     color: light-dark(#953d13, #ffc28a);
     font-size: 12px;
     margin-bottom: 5px;
+  }
+  & .issue:empty {
+    position: absolute;
   }
   & #audit {
     border-block-start: 1px solid var(--rule);
@@ -1274,6 +1284,12 @@
   & .snippet pre {
     margin: 6px 0;
     max-height: 90px;
+  }
+  & .copy-status {
+    display: block;
+    min-block-size: 1.45em;
+    color: var(--dim);
+    font-size: 13px;
   }
   & #modalBody details[open] .snippet pre {
     max-height: 14rem;

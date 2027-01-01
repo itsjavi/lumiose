@@ -218,8 +218,12 @@ export function checks(model: Theme) {
       }
     }
     for (const key of ["selection", "highlight"]) list.push(pair(key + "-foreground", key));
-    // Initials on accent avatars, and the marker inside a selected table row.
-    list.push(pair("accent-foreground", "accent"), pair("selection", "secondary", 3));
+    // Selected rows put both the marker and the release button's ring on secondary.
+    list.push(
+      pair("accent-foreground", "accent"),
+      pair("selection", "secondary", 3),
+      pair("ring", "secondary", 3),
+    );
     // Alerts and toasts have independent link and message text colours.
     // Toast actions and close controls also put edges and focus rings on the tint.
     for (const status of Object.keys(feedback[m])) {

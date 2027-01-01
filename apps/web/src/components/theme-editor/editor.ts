@@ -106,25 +106,27 @@ const pick = <T>(list: readonly T[]) => list[Math.floor(Math.random() * list.len
 function snippet(title: string, text: string) {
   const box = el("section", undefined, "snippet"),
     header = el("div", undefined, "row"),
+    status = el("span", "", "copy-status"),
     code = el("pre", text);
+  status.setAttribute("role", "status");
   code.tabIndex = 0;
   const copy = button(
     "Copy",
     async () => {
       try {
         await navigator.clipboard.writeText(text);
-        copy.textContent = "Copied";
+        status.textContent = "Copied to clipboard.";
       } catch {
         code.focus();
         getSelection()?.selectAllChildren(code);
-        copy.textContent = "Selected";
+        status.textContent = "Text selected. Copy it manually.";
       }
     },
     "try",
   );
   copy.setAttribute("aria-label", "Copy " + title);
   header.append(el("strong", title), copy);
-  box.append(header, code);
+  box.append(header, code, status);
   return box;
 }
 
@@ -190,18 +192,20 @@ export function mountEditor() {
           chip = el("label", undefined, "chip"),
           sw = el("input"),
           val = el("input", undefined, "hex"),
-          issue = el("span", "", "issue");
+          issue = el("span", "", "issue"),
+          format = el("span", "", "issue");
         sw.type = "color";
         sw.setAttribute("aria-label", name(k) + " picker");
         chip.append(sw);
         row.title = "--lu-" + k;
         val.id = "val-" + k;
         label.htmlFor = val.id;
-        val.maxLength = 7;
         val.spellcheck = false;
         val.autocomplete = "off";
         issue.id = "issue-" + k;
-        val.setAttribute("aria-describedby", issue.id);
+        format.id = "format-" + k;
+        format.setAttribute("role", "status");
+        val.setAttribute("aria-describedby", format.id + " " + issue.id);
         const clear = button("", () =>
           edit(
             () => {
@@ -217,8 +221,13 @@ export function mountEditor() {
         clear.setAttribute("aria-label", clear.title);
         const update = (v: string, live: boolean) => {
           if (!v.startsWith("#")) v = "#" + v;
-          val.setAttribute("aria-invalid", String(!hex.test(v)));
-          if (!hex.test(v)) return;
+          if (!hex.test(v)) {
+            val.setAttribute("aria-invalid", "true");
+            format.textContent = "Enter six hex digits, for example #2255DB.";
+            return;
+          }
+          format.textContent = "";
+          val.removeAttribute("aria-invalid");
           edit(
             () => {
               state[mode][k] = v.toLowerCase();
@@ -235,12 +244,13 @@ export function mountEditor() {
         val.addEventListener("blur", () => {
           last = "";
           val.value = palette(state, mode)[k]!.toUpperCase();
+          format.textContent = "";
           val.removeAttribute("aria-invalid");
         });
         val.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === "Escape") val.blur();
         });
-        row.append(chip, label, val, clear, issue);
+        row.append(chip, label, val, clear, format, issue);
         detail.append(row);
         fields.set(k, { detail, row, chip, sw, val, clear, issue });
       });
@@ -548,11 +558,19 @@ export function mountEditor() {
     for (const id of state.locked) Object.assign(next, { [id]: state[id] });
     return { ...next, locked: state.locked, light: state.light, dark: state.dark };
   }
-  $("#preset").addEventListener("change", () =>
+  $("#preset").addEventListener("change", () => {
+    const mono = $<HTMLSelectElement>("#preset").value === "mono";
+    const candidate = preserveEdits({ ...initial(mono), density: state.density });
+    const results = checks(candidate);
+    if (results.some((pair) => !pair.ok)) {
+      render();
+      report(mono ? "Monochrome" : "Blue", results);
+      return;
+    }
     edit(() => {
-      state = preserveEdits(initial($<HTMLSelectElement>("#preset").value === "mono"));
-    }, "Preset applied · overrides kept"),
-  );
+      state = candidate;
+    }, "Preset applied · overrides kept");
+  });
   $("#undo").addEventListener("click", () => restore(past, future));
   $("#redo").addEventListener("click", () => restore(future, past));
   const modal = $<HTMLDialogElement>("#details"),
@@ -610,9 +628,8 @@ export function mountEditor() {
   // Lead with direct conflicts before downstream roles that inherit their colours.
   const manualCount = ({ m, a, b }: Pair) =>
     Number(Boolean(state[m][a])) + Number(Boolean(state[m][b]));
-  function report(blocked = false) {
-    const list = checks(state),
-      bad = list.filter((item) => !item.ok).toSorted((x, y) => manualCount(y) - manualCount(x)),
+  function report(blocked?: "Shuffle" | "Blue" | "Monochrome", list = checks(state)) {
+    const bad = list.filter((item) => !item.ok).toSorted((x, y) => manualCount(y) - manualCount(x)),
       results = el("div");
     for (const item of [...bad, ...list.filter((pair) => pair.ok)]) {
       const { m, a, b, fg, bg, value, t, ok } = item;
@@ -653,16 +670,21 @@ export function mountEditor() {
     ];
     show(
       blocked
-        ? "Shuffle kept your theme"
+        ? blocked === "Shuffle"
+          ? "Shuffle kept your theme"
+          : blocked + " wasn’t applied"
         : bad.length
           ? "Contrast needs attention"
           : "Contrast checks",
       el(
         "p",
         blocked
-          ? "No tested palette passed. Try resetting " +
+          ? (blocked === "Shuffle"
+              ? "No tested palette passed."
+              : "This preset would fail contrast checks.") +
+              " Try resetting " +
               (conflicts.join(" or ") || "a conflicting override") +
-              ", then shuffle again."
+              ", then try again."
           : list.length +
               " text and control pairs across both modes. A warning won’t prevent export.",
         "tip",
@@ -704,7 +726,7 @@ export function mountEditor() {
         return;
       }
     }
-    report(true);
+    report("Shuffle");
   });
 
   $("#export").addEventListener("click", () => {
@@ -864,9 +886,13 @@ export function mountEditor() {
     }
   }
   initTools();
+  let themeHash = "";
   function loadLink() {
+    // A skip link and Back can return to the same shared theme after local edits.
+    if (!/^#v\d+=/.test(location.hash) || location.hash === themeHash) return;
+    themeHash = location.hash;
     try {
-      const next = location.hash ? parseThemeLink(location.href) : initial();
+      const next = parseThemeLink(location.href);
       if (lab.dataset.ready) {
         modal.close();
         edit(() => {
