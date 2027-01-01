@@ -4,10 +4,10 @@ title: First publish of the VS Code extension to the Marketplace and Open VSX
 status: To Do
 assignee: []
 created_date: '2026-10-25T17:09:00Z'
-updated_date: '2027-01-01T01:36:07Z'
+updated_date: '2027-01-01T22:35:49Z'
 field_updated_at:
   assignee: '2026-12-22T03:56:45.504Z'
-  content: '2027-01-01T01:36:07.673Z'
+  content: '2027-01-01T22:35:49.340Z'
 labels: []
 dependencies:
   - TASK-594
@@ -42,6 +42,8 @@ Marketplace trusted publishing has not launched (2026-10-25): vsce 4's --oidc is
 Docs (2026-10-25, the user is publishing the extension): the Editors guide (docs/guides/editors) has a VS Code section (Marketplace install, the .vsix for forks, TypeScript 7, the bundled or workspace server, takeover mode); getting started, the extension README and the STSX pages (README, type-checking) link to it, without the 'until then, build it' wording.
 
 The Open VSX job for v0.9.1 published successfully with trusted publishing. For v0.10.0, Open VSX issued the trusted token but rejected the uploads at the Eclipse Publisher Agreement check. The VS Code Marketplace succeeded. After checking the account, rerun only the failed Open VSX job at https://github.com/itsjavi/lumiose/actions/runs/53063065662/job/164316553030.
+
+The v0.11.0 Marketplace job published the extension. Open VSX again rejected the uploads at the Eclipse login and Publisher Agreement check. Q1 still applies. After the publishing account meets those requirements, rerun only https://github.com/itsjavi/lumiose/actions/runs/53208407740/job/164774304440. GitHub hosts the extension files on the release.
 <!-- SECTION:NOTES:END -->
 
 ## Questions & answers
