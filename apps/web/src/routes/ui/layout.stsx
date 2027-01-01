@@ -8,7 +8,9 @@ import { findUiPage, uiNav } from "../../content/docs.ts";
 import { releaseUrl, sitePath, VERSIONS } from "../../lib/site.ts";
 
 export default function UiLayout(props: LayoutProps<"/ui">) {
-  const current = findUiPage(sitePath(url().pathname).replace(/^\/ui\/?|\/$/g, ""));
+  const path = sitePath(url().pathname).replace(/^\/ui\/?|\/$/g, "");
+  if (import.meta.env.DEV && path === "theme-editor-prototype") return props.children;
+  const current = findUiPage(path);
   const sections = (): ShellSection[] => [
     ...uiNav().map((section) => ({
       title: section.title,
