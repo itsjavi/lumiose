@@ -7,10 +7,11 @@
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: baseline;
-    gap: 0.25rem 1rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0))
+      calc(1rem + 0.25rem * var(--lu-density, 0));
     inline-size: min(20rem, 100%);
     font-size: 0.875rem;
-    --lu-bar: var(--lu-primary);
+    --lu-bar: var(--lu-selection, var(--lu-primary));
     /* The thumbs' size: slider.css lines the track up with their centres. */
     --lu-slider-thumb-size: 1.5rem;
   }
@@ -35,7 +36,7 @@
     inline-size: 1.5rem;
     block-size: 10rem;
   }
-  /* The track: --lu-input at its edge (3:1), the selected part in the primary colour. */
+  /* The track: --lu-input at its edge (3:1), the selected part in the selection colour. */
   .lu-slider > div > :where(div) {
     box-sizing: border-box;
     block-size: 0.5rem;
@@ -56,7 +57,7 @@
     block-size: var(--lu-slider-thumb-size);
     cursor: pointer;
   }
-  /* The thumb: a 24px square with a primary edge; focus adds a ring around it, 2px away. */
+  /* The thumb: a 24px square with a selection-coloured edge; focus adds a ring around it, 2px away. */
   .lu-slider input[type="range"]::-webkit-slider-thumb {
     appearance: none;
     box-sizing: border-box;

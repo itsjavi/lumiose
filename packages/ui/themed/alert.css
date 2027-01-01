@@ -10,15 +10,19 @@
   .lu-alert {
     box-sizing: border-box;
     display: grid;
+    overflow-wrap: anywhere;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
-    gap: 0.25rem 0.75rem;
+    gap: calc(0.25rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     inline-size: 100%;
-    padding: 0.875rem 1rem;
-    border: 1px solid var(--lu-input);
-    border-radius: var(--lu-radius);
-    background: var(--lu-background);
-    color: var(--lu-foreground);
+    padding: calc(0.875rem + 0.25rem * var(--lu-density, 0))
+      calc(1rem + 0.25rem * var(--lu-density, 0));
+    border: 1px solid var(--lu-info-border, var(--lu-input));
+    border-radius: min(var(--lu-radius), 1rem);
+    corner-shape: var(--lu-corner-shape, round);
+    background: var(--lu-info, var(--lu-background));
+    color: var(--lu-info-foreground, var(--lu-foreground));
     font-size: 0.875rem;
     line-height: 1.5;
   }
@@ -42,37 +46,51 @@
   }
   .lu-alert :where(p) {
     margin: 0;
-    color: var(--lu-muted-foreground);
+    color: var(--lu-info-foreground, var(--lu-muted-foreground));
+  }
+  .lu-alert :where(a:any-link:not(.lu-button, .lu-badge)) {
+    color: var(--lu-link, currentColor);
+    text-decoration: underline;
   }
   .lu-alert[data-variant="success"] {
-    border-inline-start: 4px solid var(--lu-foreground);
+    border-color: var(--lu-success-border, var(--lu-input));
+    background: var(--lu-success, var(--lu-background));
+    color: var(--lu-success-foreground, var(--lu-foreground));
+  }
+  .lu-alert[data-variant="success"] :where(p) {
+    color: var(--lu-success-foreground, var(--lu-muted-foreground));
   }
   .lu-alert[data-variant="success"]::before {
     mask: var(--lu-icon-check) center / contain no-repeat;
   }
   .lu-alert[data-variant="warning"] {
     border-style: dashed;
-    border-inline-start: 4px solid var(--lu-foreground);
+    border-color: var(--lu-warning-border, var(--lu-input));
+    background: var(--lu-warning, var(--lu-background));
+    color: var(--lu-warning-foreground, var(--lu-foreground));
+  }
+  .lu-alert[data-variant="warning"] :where(p) {
+    color: var(--lu-warning-foreground, var(--lu-muted-foreground));
   }
   .lu-alert[data-variant="warning"]::before {
     mask: var(--lu-icon-warning) center / contain no-repeat;
   }
-  .lu-alert[role="alert"]:not([data-variant]) {
-    border-inline-start: 4px solid var(--lu-destructive);
+  .lu-alert[role="alert"]:not([data-variant]),
+  .lu-alert[data-variant="destructive"] {
+    border-color: var(--lu-danger-border, var(--lu-destructive));
+    background: var(--lu-danger, var(--lu-background));
+    color: var(--lu-danger-foreground, var(--lu-destructive));
   }
-  .lu-alert[role="alert"]:not([data-variant])::before {
+  .lu-alert[role="alert"]:not([data-variant]) :where(p),
+  .lu-alert[data-variant="destructive"] :where(p) {
+    color: var(--lu-danger-foreground, var(--lu-muted-foreground));
+  }
+  .lu-alert[role="alert"]:not([data-variant])::before,
+  .lu-alert[data-variant="destructive"]::before {
     mask: var(--lu-icon-alert) center / contain no-repeat;
   }
   .lu-alert[data-variant="destructive"] {
-    border: 2px solid var(--lu-destructive);
-    border-inline-start-width: 6px;
-  }
-  .lu-alert[data-variant="destructive"]::before {
-    color: var(--lu-destructive);
-    mask: var(--lu-icon-alert) center / contain no-repeat;
-  }
-  .lu-alert[data-variant="destructive"] :where([data-title]) {
-    color: var(--lu-destructive);
+    border-width: 2px;
   }
 
   @media (forced-colors: active) {

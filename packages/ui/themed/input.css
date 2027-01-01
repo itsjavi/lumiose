@@ -3,10 +3,12 @@
 @layer lu.theme {
   .lu-input {
     box-sizing: border-box;
-    min-block-size: 2.25rem;
-    padding: 0.5rem 0.75rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
@@ -27,7 +29,7 @@
   /* Invalid: an edge twice as thick (a 1px ring around the border), a shape and not a colour.
      Focused, the ring adds a third pixel inside: still one solid frame. */
   .lu-input[aria-invalid="true"] {
-    border-color: var(--lu-destructive);
-    box-shadow: 0 0 0 1px var(--lu-destructive);
+    border-color: var(--lu-invalid, var(--lu-destructive));
+    box-shadow: 0 0 0 1px var(--lu-invalid, var(--lu-destructive));
   }
 }

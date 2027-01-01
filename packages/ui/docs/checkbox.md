@@ -56,8 +56,8 @@ Style `:checked`, `:indeterminate`, `[data-indeterminate]` before the script run
 `:focus-visible`, `[aria-readonly="true"]` and `[aria-invalid="true"]`.
 
 The [theme](themed-components.md#import-uicss) uses `lu-checkbox` on `Root`. Inside a 24px focus ring, `::before` draws an 18px
-box. A check or dash on the primary fill marks checked or mixed. Invalid boxes have a
-double-thick edge.
+box. A check or dash in `--lu-selection-foreground` on `--lu-selection` marks checked or
+mixed. Invalid boxes have a double-thick `--lu-invalid` edge.
 
 ## Keyboard and focus
 

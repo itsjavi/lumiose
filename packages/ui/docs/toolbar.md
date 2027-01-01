@@ -67,7 +67,7 @@ The optional `@lumiose/ui/toolbar.css` makes `Root` a block like Base UI's `<div
 
 Use `class`, `[data-orientation]`, `[role="group"]`, `hr`, `[aria-disabled="true"]` and `:focus-visible`.
 The [theme](themed-components.md#import-uicss) uses `lu-toolbar` on `Root` for a bordered row or vertical column that wraps
-on narrow screens. Groups form rows, separators are 1px rules and links match button height.
+on narrow screens. Groups form rows, separators are 1px rules and underlined links use `--lu-link` and match button height.
 Use `lu-button`, `lu-input`, `lu-toggle-group` and `lu-toggle` on their respective controls.
 
 ## Keyboard and focus
@@ -122,7 +122,7 @@ so they cannot toggle and submit nothing. The theme dims `:disabled` and `[aria-
 | `disabled`              | all               | `boolean` | `false` | Disables the item (a Group: its items).          |
 | `focusableWhenDisabled` | `Button`, `Input` | `boolean` | `true`  | Disabled items stay focusable (`aria-disabled`). |
 
-Native props pass through. The themed button also accepts `variant="primary"` or `"destructive"`.
+Native props pass through. The themed button also accepts `variant="primary"`, `"secondary"` or `"destructive"`.
 
 A nested `ToggleGroup` manages presses while Toolbar handles focus and arrows. Menu and Popover
 triggers are items too. A disabled root or group keeps toggles and triggers focusable with

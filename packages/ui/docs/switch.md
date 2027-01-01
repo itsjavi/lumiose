@@ -74,8 +74,8 @@ Style `:checked`, `:disabled`, `:focus-visible`, `[aria-readonly="true"]` and
 
 The [theme](themed-components.md#import-uicss) uses `lu-switch` on `Root` for a focus ring
 and a 40 × 24px square-cornered track. When off, the track is outlined and the 16px thumb
-uses the text colour. When on, the track fills with the primary colour and the thumb moves
-to the other side and takes the page colour.
+uses the text colour. When on, the track fills with `--lu-selection` and the thumb moves
+to the other side and takes `--lu-selection-foreground`. These default to the primary pair.
 
 ## Keyboard and focus
 

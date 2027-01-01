@@ -1,5 +1,5 @@
 // Alert (TASK-632): semantic roles (`status`, `alert`, `note`), `aria-atomic`, monochrome variants
-// differentiated by border shape/weight and icon mark, RTL mirroring, forced colours, and WCAG 2.2 AA.
+// differentiated by border shape/weight and icon mark, even outlines in RTL, forced colours, and WCAG 2.2 AA.
 import { expect, test, type Page } from "@playwright/test";
 import { axe, clipped, SCHEMES, TEXT_SPACING } from "./a11y.ts";
 
@@ -52,11 +52,12 @@ test.describe("without JavaScript", () => {
 
     expect(info.borderStyle).toBe("solid");
     expect(info.borderLeftWidth).toBe("1px");
-    expect(success.borderLeftWidth).toBe("4px");
+    expect(success.borderLeftWidth).toBe("1px");
     expect(warning.borderStyle).toBe("dashed");
-    expect(warning.borderLeftWidth).toBe("4px");
+    expect(warning.borderLeftWidth).toBe("1px");
     expect(destructive.borderTopWidth).toBe("2px");
-    expect(destructive.borderLeftWidth).toBe("6px");
+    expect(destructive.borderLeftWidth).toBe("2px");
+    await expect(page.getByTestId("assertive")).toHaveCSS("border-width", "1px");
     // All four variants have distinct vector marks.
     expect(new Set([info.mask, success.mask, warning.mask, destructive.mask]).size).toBe(4);
   });
@@ -102,14 +103,14 @@ test.describe("WCAG 2.2 AA with the default theme", () => {
     expect(await clipped(main)).toEqual([]);
   });
 
-  test("mirrors border-inline-start in RTL", async ({ page }) => {
+  test("keeps an even outline in RTL", async ({ page }) => {
     await page.goto("/alert");
     await page.evaluate(() => (document.documentElement.dir = "rtl"));
     const widths = await page.getByTestId("variant-destructive").evaluate((el) => {
       const s = getComputedStyle(el);
       return { left: s.borderLeftWidth, right: s.borderRightWidth };
     });
-    expect(widths).toEqual({ left: "2px", right: "6px" });
+    expect(widths).toEqual({ left: "2px", right: "2px" });
   });
 
   test("keeps masked icons visible in forced-colors mode", async ({ page }) => {

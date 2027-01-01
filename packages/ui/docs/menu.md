@@ -143,7 +143,7 @@ The [theme](themed-components.md#import-uicss) uses `lu-menu` on every `Popup`.
 [Shared item styles](themed-components.md#the-components) in `items.css` invert the
 focused row edge to edge, dim disabled items and style marks, separators and group labels.
 The popup uses `--lu-` colours, submenu arrows, a fade and a 4px gap. Outside a Menubar,
-`Trigger` uses `lu-button` and accepts `variant="primary"` or `"destructive"`.
+`Trigger` uses `lu-button` and accepts `variant="primary"`, `"secondary"` or `"destructive"`.
 
 ```css
 .menu {
@@ -162,8 +162,8 @@ The popup uses `--lu-` colours, submenu arrows, a fade and a 4px gap. Outside a 
   font: inherit;
 }
 .menu [data-highlighted]:not([aria-disabled="true"]) {
-  background: var(--lu-primary);
-  color: var(--lu-primary-foreground);
+  background: var(--lu-highlight, var(--lu-primary));
+  color: var(--lu-highlight-foreground, var(--lu-primary-foreground));
 }
 .menu [aria-disabled="true"] {
   color: var(--lu-muted-foreground);

@@ -117,7 +117,8 @@ Follow the [window splitter pattern](https://www.w3.org/WAI/ARIA/apg/patterns/wi
 
 ## Without JavaScript
 
-In server HTML, panels render as a flex row or column at `defaultSizes` or equal sizes. Server HTML includes
+In server HTML, panels render as a flex row or column at `defaultSizes` or equal sizes. The panels
+keep their configured sizes when the script loads, including under strict CSP. Server HTML includes
 `aria-orientation`, `aria-controls`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax`,
 `aria-expanded` and `inert` where applicable.
 

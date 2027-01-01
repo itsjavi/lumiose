@@ -1,6 +1,6 @@
 // The website's content layer: docs rendering and links, the benchmark evidence, llms.txt, search
 // and the compiled samples shown on the landing page.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { searchDocs, type SearchEntry } from "../lib/search.ts";
 import { site } from "../lib/site.ts";
@@ -105,6 +105,7 @@ describe("docs", () => {
       "testing",
       "themed-components",
       "theming",
+      "typography",
       "virtualizer",
     ]);
     const components = uiNav().find((section) => section.title === "Components")!.pages;
@@ -164,6 +165,16 @@ describe("docs", () => {
       for (const [, href, root] of html.matchAll(/href="(\/(docs|ui)(?:[/#][^"]*)?)"/g)) {
         if (href!.endsWith(".txt")) continue;
         const [path, hash] = href!.slice(root!.length + 1).split("#");
+        // The editor and block gallery are standalone UI routes outside the docs catalogue.
+        if (
+          hash === undefined &&
+          root === "ui" &&
+          (path === "/theme-editor" || path === "/blocks")
+        ) {
+          if (!existsSync(new URL("../routes/ui" + path + "/page.stsx", import.meta.url)))
+            broken.push(`${page.topic} → ${href}`);
+          continue;
+        }
         const target = root === "ui" ? findUiPage(path!) : findDoc(path!);
         const anchored =
           hash === undefined || target?.headings.some((heading) => heading.id === hash);

@@ -2,12 +2,12 @@
 id: doc-19
 title: Theme tokens and component states
 created_date: '2027-01-01T13:35:02Z'
-updated_date: '2027-01-01T17:04:36Z'
+updated_date: '2027-01-01T18:11:31Z'
 labels:
   - ui
   - theme
 ---
-**Approved in TASK-705 Q1 (decision-110).** This is the Balanced CSS token model for M20. The examples describe the planned theme. Implementation is tracked separately.
+**Approved in TASK-705 Q1 (decision-110).** This is the Balanced CSS token model for M20. The editor and both installers use this model. See TASK-723 for the checks against installed apps.
 
 ## Keep the default
 
@@ -27,7 +27,7 @@ Every name below starts with `--lu-`. Dashes within names are literal. A pair gi
 | muted, muted-foreground | #f0f0f0 / #1a1a1a, #595959 / #a3a3a3 | Quiet fills, Skeleton and optional Empty icon treatment. Check secondary text on muted, page, card and popover. |
 | accent, accent-foreground | #f5a300 / #ffd27a, #000 / #000 | Decorative highlights only. Keep the existing companion colour. Avoid using accent for meaning, focus or control edges. |
 | primary, primary-foreground | #000 / #fff, #fff / #000 | Primary Button and Badge. Check the same text and icon against all three action fills. |
-| secondary, secondary-foreground | #f0f0f0 / #1a1a1a, #000 / #fff | Secondary Badge and proposed secondary action. Keep the current plain button independent. |
+| secondary, secondary-foreground | #f0f0f0 / #1a1a1a, #000 / #fff | Secondary Badge and secondary action. Keep the current plain button independent. |
 | destructive, destructive-foreground | #000 / #fff, #fff / #000 | Destructive actions. Check text on each fill and destructive outline content on the page. |
 | border | #e2e2e2 / #262626 | Dividers and quiet edges. Use input for a boundary needed to identify a control. |
 | input, ring | both #000 / #fff | Control boundary and outside focus indicator, each against its adjacent surface. Keep the existing offset and width. |
@@ -36,7 +36,7 @@ Every name below starts with `--lu-`. Dashes within names are literal. A pair gi
 | --- | --- | --- |
 | primary-hover, primary-pressed | Mix primary with its text in sRGB, retaining 85% then 70% of the fill | Preserve Button and linked Badge hover. Press takes precedence over hover. |
 | destructive-hover, destructive-pressed | Same mixes with the destructive pair | Destructive Button. Keep its foreground in both states. |
-| secondary-hover, secondary-pressed | Mix secondary with its foreground, retaining 90% then 83% | Proposed secondary action only. Keep plain at background → muted → border. |
+| secondary-hover, secondary-pressed | Mix secondary with its foreground, retaining 90% then 83% | Secondary action only (TASK-706 Q1). Keep plain at background → muted → border. |
 | selection, selection-foreground | primary pair | Checked Switch, Checkbox, selected option or check mark. Check the mark against the fill and the selected control against its surroundings. |
 | highlight, highlight-foreground | primary pair for a highlighted menu row | Pointer or keyboard highlight where the old style used primary. Preserve existing muted treatments on other items. Keep a check mark visible when selected and highlighted. |
 | invalid | destructive | Invalid boundary, error message and field indicator. Check against both the field and the surrounding surface. |
@@ -58,7 +58,7 @@ Use one setting for the whole theme in Light, Dark and Compare (TASK-712 Q2). **
 
 Adjust control and row heights, component padding and gaps together. Leave type size, focus indicators and app layout independent. Preserve at least 24 × 24px pointer targets. Allow rows to grow for wrapped text. Check attached menus, joined controls and collapsed sidebars at each density.
 
-The editor, theme link and installed styles must agree on the setting. TASK-728 covers the components. The examples in the spacing study illustrate the differences. Exact measurements and public CSS names remain open.
+The editor, theme link and installed styles must agree on the setting. TASK-728 covers the components. TASK-728 Q1 approves the optional `--lu-density` property. Use -1 for Compact, 0 for Default and 1 for Spacious. At the default root font size, a 36px control becomes 32px or 40px. Omitting the property keeps the original measurements.
 
 ## Type, shape and effects
 

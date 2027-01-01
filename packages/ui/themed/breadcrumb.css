@@ -12,7 +12,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
     margin: 0;
     padding: 0;
     list-style: none;
@@ -20,7 +20,7 @@
   .lu-breadcrumb :where(li) {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
     min-inline-size: 0;
   }
   /* At least 24×24px pointer targets (WCAG 2.5.8). */
@@ -29,9 +29,10 @@
     align-items: center;
     justify-content: center;
     min-inline-size: 1.5rem;
-    min-block-size: 1.75rem;
-    padding: 0.125rem 0.25rem;
-    border-radius: calc(var(--lu-radius) - 4px);
+    min-block-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
+    padding: 0.125rem calc(0.25rem + 0.0625rem * var(--lu-density, 0));
+    border-radius: min(var(--lu-radius) - 4px, 0.25rem);
+    corner-shape: var(--lu-corner-shape, round);
     color: var(--lu-muted-foreground);
     text-decoration: none;
   }
@@ -48,8 +49,8 @@
   .lu-breadcrumb :where([aria-current="page"]) {
     display: inline-flex;
     align-items: center;
-    min-block-size: 1.75rem;
-    padding: 0.125rem 0.25rem;
+    min-block-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
+    padding: 0.125rem calc(0.25rem + 0.0625rem * var(--lu-density, 0));
     color: var(--lu-foreground);
     font-weight: 500;
   }
@@ -84,7 +85,7 @@
   }
   .lu-breadcrumb :where(li > span[aria-hidden="true"]) {
     min-inline-size: 1.5rem;
-    min-block-size: 1.75rem;
+    min-block-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
     color: var(--lu-muted-foreground);
   }
   .lu-breadcrumb :where(span[aria-hidden="true"]:empty)::before {

@@ -1,17 +1,21 @@
-// Disposable design study for TASK-712. Compare the same live examples with ?variant=A, B or C.
-// Only reachable through the dev-only branch of the website's existing UI route.
-import { Head, Title } from "lumiose";
 import { Alert } from "../../../../../packages/ui/themed/alert.tsx";
 import { Button } from "../../../../../packages/ui/themed/button.tsx";
 import { Card } from "../../../../../packages/ui/themed/card.tsx";
 import { Dialog } from "../../../../../packages/ui/themed/dialog.tsx";
 import { Input } from "../../../../../packages/ui/themed/input.tsx";
+import { Select } from "../../../../../packages/ui/themed/select.tsx";
 import { Skeleton } from "../../../../../packages/ui/themed/skeleton.tsx";
 import { Switch } from "../../../../../packages/ui/themed/switch.tsx";
 import { link } from "../../lib/site.ts";
-import script from "./prototype.js?raw";
+import { initial, palette, settings } from "@lumiose/cli/internal/ui/theme-model.ts";
+import { blocks } from "../../content/blocks.ts";
+import { BlockPreview } from "../BlockPreview.tsx";
+import { PageMeta } from "../PageMeta.tsx";
+import "./editor.css";
 
 const icons = {
+  panel: "M3 4h18v16H3zM9 4v16",
+  compare: "M2 5h8v14H2zM14 5h8v14h-8z",
   undo: "M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-2",
   redo: "M15 5l5 5-5 5M20 10H10a6 6 0 0 0 0 12h2",
   reset: "M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6",
@@ -140,14 +144,14 @@ function Chart({ id }: { id: string }) {
   const line =
     "M1 104 C20 101 39 63 64 68 S106 98 131 83 S173 22 198 34 S236 69 264 55 S306 13 330 25 S369 41 398 7";
   return (
-    <Card.Root class="chart-card" data-inspect="primary">
+    <Card.Root class="chart-card">
       <Card.Content>
         <div class="row">
           <h3>Total streams</h3>
-          <select aria-label="Stream period" class="period">
-            <option>Last 7 days</option>
-            <option>Last 4 weeks</option>
-          </select>
+          <Select.Root aria-label="Stream period" class="period">
+            <Select.Item value="week">Last 7 days</Select.Item>
+            <Select.Item value="month">Last 4 weeks</Select.Item>
+          </Select.Root>
         </div>
         <div class="stat">
           <strong>24,680</strong>
@@ -196,7 +200,7 @@ function Release({ id }: { id: string }) {
     <div class="release-demo">
       <div class="column">
         <Chart id={id} />
-        <Card.Root class="tracks" data-inspect="card">
+        <Card.Root class="tracks">
           <Card.Content>
             <div class="row">
               <h3>Top tracks</h3>
@@ -216,7 +220,7 @@ function Release({ id }: { id: string }) {
         </Card.Root>
       </div>
       <div class="column">
-        <Card.Root class="settings" data-inspect="radius">
+        <Card.Root class="settings">
           <Card.Content>
             <Artwork id={id} />
             <h3>Release settings</h3>
@@ -233,9 +237,9 @@ function Release({ id }: { id: string }) {
               <Switch.Root />
             </label>
             <div class="buttons">
-              <button class="lu-button cancel" type="button" data-variant="secondary">
+              <Button class="cancel" type="button" variant="secondary">
                 Cancel
-              </button>
+              </Button>
               <Dialog.Root>
                 <Dialog.Trigger variant="primary">Save changes</Dialog.Trigger>
                 <Dialog.Popup>
@@ -257,7 +261,7 @@ function Release({ id }: { id: string }) {
             </div>
           </Card.Content>
         </Card.Root>
-        <Alert.Root class="saved" variant="success" live="polite" data-inspect="success">
+        <Alert.Root class="saved" variant="success" live="polite">
           <Alert.Title>Release is live</Alert.Title>
           <Alert.Description>Available on all platforms.</Alert.Description>
         </Alert.Root>
@@ -266,31 +270,42 @@ function Release({ id }: { id: string }) {
   );
 }
 function Stage({ side }: { side: string }) {
+  const defaults = initial();
+  const scheme = side === "left" ? "light" : "dark";
+  const style = Object.entries({ ...palette(defaults, scheme), ...settings(defaults) })
+    .map(([key, value]) => "--lu-" + key + ":" + value)
+    .join(";");
   return (
     <section
       class="draft"
+      style={style}
       data-side={side}
       aria-label={side === "left" ? "Theme preview" : "Dark preview"}
     >
       <div class="sample">
-        <div class="scene" data-scene="Dashboard">
+        {blocks.map((block, i) => (
+          <div class="scene example" data-scene={block.slug} hidden={i !== 0}>
+            <BlockPreview side={side} block={block} />
+          </div>
+        ))}
+        <div class="scene" data-scene="Dashboard" hidden>
           <Release id={side} />
         </div>
         <div class="scene messages" data-scene="Feedback" hidden>
           <h2>Release activity</h2>
-          <Alert.Root variant="info" live="off" data-inspect="info">
+          <Alert.Root variant="info" live="off">
             <Alert.Title>Review in progress</Alert.Title>
             <Alert.Description>Artwork checks usually take one day.</Alert.Description>
           </Alert.Root>
-          <Alert.Root variant="success" live="off" data-inspect="success">
+          <Alert.Root variant="success" live="off">
             <Alert.Title>Audio uploaded</Alert.Title>
             <Alert.Description>All five tracks are ready to publish.</Alert.Description>
           </Alert.Root>
-          <Alert.Root variant="warning" live="off" data-inspect="warning">
+          <Alert.Root variant="warning" live="off">
             <Alert.Title>Missing credits</Alert.Title>
             <Alert.Description>Add a songwriter for Slow Orbit.</Alert.Description>
           </Alert.Root>
-          <Alert.Root variant="destructive" live="off" data-inspect="danger">
+          <Alert.Root variant="destructive" live="off">
             <Alert.Title>Couldn’t publish</Alert.Title>
             <Alert.Description>Check your release date and try again.</Alert.Description>
           </Alert.Root>
@@ -314,7 +329,7 @@ function Stage({ side }: { side: string }) {
           </div>
           <p class="feedback-result" role="status"></p>
         </div>
-        <article class="scene article" data-scene="Prose" hidden data-inspect="font">
+        <article class="scene article lu-prose" data-scene="Prose" hidden>
           <div class="kicker">
             <span class="ornament">
               <Icon name="waves" />
@@ -347,7 +362,7 @@ function Stage({ side }: { side: string }) {
         <div class="scene samples" data-scene="States" hidden>
           <h2>Actions</h2>
           {(["primary", "secondary", "destructive"] as const).map((role) => (
-            <section data-inspect={role}>
+            <section>
               <h3>{role[0]!.toUpperCase() + role.slice(1)}</h3>
               <div class="buttons">
                 {["Rest", "Hover", "Pressed", "Disabled"].map((state) => (
@@ -356,6 +371,13 @@ function Stage({ side }: { side: string }) {
                     class="lu-button"
                     data-variant={role}
                     data-state={state}
+                    style={
+                      "--demo-hover:var(--lu-" +
+                      role +
+                      "-hover);--demo-pressed:var(--lu-" +
+                      role +
+                      "-pressed)"
+                    }
                     disabled={state === "Disabled"}
                   >
                     {state}
@@ -369,7 +391,7 @@ function Stage({ side }: { side: string }) {
             <Input type="email" aria-invalid="true" defaultValue="studio@" />
           </label>
           <p class="invalid">Enter a complete email address.</p>
-          <fieldset class="audience" data-inspect="selection">
+          <fieldset class="audience">
             <legend>Audience</legend>
             {["Everyone", "Followers", "Only me"].map((item, i) => (
               <label>
@@ -388,17 +410,13 @@ function Stage({ side }: { side: string }) {
     </section>
   );
 }
-export function ThemeEditorPrototype() {
+export function ThemeEditor({ status }: { status: JSX.Element }) {
   return (
-    <div id="lab" data-layout="A" data-tool="Palette">
-      <Title>Theme editor · Lumiose UI</Title>
-      {/* Fetch the study's CSS only on this dev page, outside the UI docs' stylesheet bundle. */}
-      <Head>
-        <link
-          rel="stylesheet"
-          href={link("/src/components/theme-editor-prototype/prototype.css")}
-        />
-      </Head>
+    <div id="lab" data-tool="Palette">
+      <PageMeta
+        title="Theme editor · Lumiose UI"
+        description="Customize Lumiose colours, fonts, spacing and effects. Compare light and dark examples, check contrast and install your theme."
+      />
       <div class="lab-top">
         <div class="lab-heading">
           <a href={link("/ui/")}>UI</a>
@@ -427,7 +445,7 @@ export function ThemeEditorPrototype() {
         </div>
       </div>
       <div class="lab-body">
-        <aside class="tools" aria-label="Theme controls">
+        <aside id="tools" class="tools" aria-label="Theme controls">
           <div class="tooltabs">
             {(["Palette", "Type", "Effects"] as const).map((tool, i) => (
               <button data-tool-tab={tool} aria-pressed={i === 0}>
@@ -441,13 +459,13 @@ export function ThemeEditorPrototype() {
               <div class="colorstart">
                 <div class="row">
                   <strong>Base color</strong>
-                  <select id="preset" aria-label="Preset">
-                    <option value="blue">Blue</option>
-                    <option value="mono">Monochrome</option>
-                    <option value="custom" disabled>
+                  <Select.Root id="preset" aria-label="Preset">
+                    <Select.Item value="blue">Blue</Select.Item>
+                    <Select.Item value="mono">Monochrome</Select.Item>
+                    <Select.Item value="custom" disabled>
                       Custom
-                    </option>
-                  </select>
+                    </Select.Item>
+                  </Select.Root>
                 </div>
                 <div id="seeds" aria-label="Generate both palettes">
                   {themes.map((c, i) => (
@@ -477,8 +495,20 @@ export function ThemeEditorPrototype() {
                   </label>
                 </div>
               </div>
+              <div id="editMode" hidden>
+                <label>
+                  Edit colors in{" "}
+                  <Select.Root id="activeMode">
+                    <Select.Item value="light">Light</Select.Item>
+                    <Select.Item value="dark">Dark</Select.Item>
+                  </Select.Root>
+                </label>
+              </div>
               <div id="roles"></div>
             </div>
+            <template id="setting-select">
+              <Select.Root />
+            </template>
             <div id="typepanel" hidden></div>
             <div id="effectpanel" hidden></div>
           </div>
@@ -491,11 +521,31 @@ export function ThemeEditorPrototype() {
         <section class="stage">
           <div class="viewbar">
             <div class="scenes">
-              {["Dashboard", "Feedback", "Prose", "States"].map((name, i) => (
-                <button data-view={name} aria-pressed={i === 0}>
-                  {name}
-                </button>
-              ))}
+              <button
+                id="panel"
+                aria-controls="tools"
+                aria-expanded="true"
+                aria-label="Toggle theme controls"
+                title="Toggle theme controls"
+              >
+                <Icon name="panel" />
+              </button>
+              <Select.Root id="example" aria-label="Example">
+                <Select.Group label="Blocks">
+                  {blocks.map((block) => (
+                    <Select.Item value={block.slug}>{block.title}</Select.Item>
+                  ))}
+                </Select.Group>
+                <Select.Group label="Theme details">
+                  <Select.Item value="Dashboard">Release overview</Select.Item>
+                  <Select.Item value="Feedback">Alerts</Select.Item>
+                  <Select.Item value="Prose">Typography</Select.Item>
+                  <Select.Item value="States">Control states</Select.Item>
+                </Select.Group>
+              </Select.Root>
+              <a id="source" href={link("/ui/blocks/?block=workspace")}>
+                View source
+              </a>
             </div>
             <div class="modes">
               <button
@@ -509,9 +559,18 @@ export function ThemeEditorPrototype() {
               <button aria-label="Dark preview" title="Dark" data-mode="dark" aria-pressed="false">
                 <Icon name="moon" />
               </button>
+              <button
+                id="compare"
+                aria-label="Compare"
+                aria-pressed="false"
+                title="Compare light and dark"
+              >
+                <Icon name="compare" />
+                <span>Compare</span>
+              </button>
             </div>
           </div>
-          <div id="canvas">
+          <div id="canvas" data-compare="">
             <Stage side="left" />
             <Stage side="right" />
           </div>
@@ -522,19 +581,13 @@ export function ThemeEditorPrototype() {
         <a href={link("/ui/theming/")}>
           Theming guide <Icon name="arrow" />
         </a>
-        <span id="note" role="status"></span>
+        {status}
+        <a href={link("/ui/blocks/")}>
+          Blocks <Icon name="arrow" />
+        </a>
         <a href={link("/ui/")}>
           Component gallery <Icon name="arrow" />
         </a>
-      </div>
-      <div id="switcher" aria-label="Prototype layouts">
-        <button id="prev" aria-label="Previous layout">
-          <Icon name="back" />
-        </button>
-        <span id="layoutlabel">A · Sidebar</span>
-        <button id="next" aria-label="Next layout">
-          <Icon name="forward" />
-        </button>
       </div>
       <dialog id="details">
         <div class="row">
@@ -545,7 +598,6 @@ export function ThemeEditorPrototype() {
         </div>
         <div id="modalBody"></div>
       </dialog>
-      <script type="module" innerHTML={script} />
     </div>
   );
 }

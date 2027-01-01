@@ -27,21 +27,26 @@
     inline-size: 1.125rem;
     block-size: 1.125rem;
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 6px);
+    border-radius: min(var(--lu-radius) - 6px, 0.25rem);
     background: var(--lu-background);
+  }
+
+  .lu-checkbox::before,
+  .lu-checkbox:focus-visible {
+    corner-shape: var(--lu-corner-shape, round);
   }
 
   /* @section mark */
   .lu-checkbox:is(:checked, :indeterminate, [data-indeterminate])::before {
-    border-color: var(--lu-primary);
-    background: var(--lu-primary);
+    border-color: var(--lu-selection, var(--lu-primary));
+    background: var(--lu-selection, var(--lu-primary));
   }
   .lu-checkbox:is(:checked, :indeterminate, [data-indeterminate])::after {
     content: "";
     grid-area: 1 / 1;
     inline-size: 0.875rem;
     block-size: 0.875rem;
-    background: var(--lu-primary-foreground);
+    background: var(--lu-selection-foreground, var(--lu-primary-foreground));
   }
   .lu-checkbox:checked::after {
     mask: var(--lu-icon-check) center / contain no-repeat;
@@ -58,7 +63,7 @@
   /* Around the 24px target: 3px of the page between the ring and the box, both in the text colour. */
   :is(.lu-checkbox, .lu-radio):focus-visible {
     outline-offset: 0;
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.375rem);
   }
   /* Disabled but focusable (a toolbar's, `aria-disabled`) looks disabled too: the server renders
      it natively disabled until the script can cancel its toggle (decision-107). */
@@ -68,8 +73,8 @@
   }
   :is(.lu-checkbox, .lu-radio)[aria-invalid="true"]::before,
   .lu-switch[aria-invalid="true"] {
-    border-color: var(--lu-destructive);
-    box-shadow: 0 0 0 1px var(--lu-destructive);
+    border-color: var(--lu-invalid, var(--lu-destructive));
+    box-shadow: 0 0 0 1px var(--lu-invalid, var(--lu-destructive));
   }
 
   /* @section forced-colors */

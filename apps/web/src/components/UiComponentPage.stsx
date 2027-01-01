@@ -11,7 +11,8 @@ import { bp, color, font, label, layout, space, text, weight } from "@lumiose/si
 import { adjacentDocs, type DocPage } from "../content/docs.ts";
 import { componentLayout, pageExamples } from "../content/ui-gallery.ts";
 import { OnThisPage } from "../islands/OnThisPage.stsx";
-import { site } from "../lib/site.ts";
+import { blocks as examplesByComponent } from "../content/blocks.ts";
+import { link, site } from "../lib/site.ts";
 import { PageMeta } from "./PageMeta.tsx";
 import { UiProse } from "./UiProse.stsx";
 
@@ -24,6 +25,7 @@ export interface UiComponentPageProps {
 }
 
 export function UiComponentPage(props: UiComponentPageProps) {
+  const related = examplesByComponent.filter((block) => block.primitives.includes(props.page.path));
   const parts = () => componentLayout(props.page);
   const around = () => adjacentDocs(props.page);
   const examples = () => pageExamples(props.page);
@@ -90,6 +92,14 @@ export function UiComponentPage(props: UiComponentPageProps) {
           examples={examples()}
         />
 
+        {related.length > 0 && (
+          <nav class="related" aria-label="Related blocks">
+            <h2 class="label">In use</h2>
+            {related.map((block) => (
+              <a href={link("/ui/blocks/?block=" + block.slug)}>{block.title} →</a>
+            ))}
+          </nav>
+        )}
         <nav class="adjacent" aria-label="Previous and next pages">
           {around().prev === undefined ? (
             <span />
@@ -114,6 +124,18 @@ export function UiComponentPage(props: UiComponentPageProps) {
 }
 
 <style>
+  .related {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 1.5rem;
+    border-block-start: 1px solid $color.border;
+  }
+  .related a {
+    color: inherit;
+    font-size: 0.875rem;
+  }
   .component {
     min-inline-size: 0;
   }

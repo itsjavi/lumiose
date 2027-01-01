@@ -114,8 +114,9 @@ hidden errors hidden even when you set `display`.
 
 The [theme](themed-components.md#import-uicss) uses `lu-field` on `Root` and `lu-input` on `Control`. Parts stack in order
 with a small gap. Labels and full-contrast errors use medium weight. Descriptions
-are muted and invalid borders double in thickness. Keep `--lu-destructive` at
-4.5:1 contrast in light and dark for errors and invalid controls.
+are muted and invalid borders double in thickness. Set `--lu-invalid` for error text
+and invalid borders. It defaults to `--lu-destructive`. Keep error text at 4.5:1 contrast
+and borders at 3:1 against adjacent surfaces in both light and dark.
 
 ## Keyboard and focus
 

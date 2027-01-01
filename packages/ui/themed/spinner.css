@@ -38,7 +38,8 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .lu-spinner::before {
-      animation: lu-spin 750ms linear infinite;
+      /* Keep the usual cadence, with zero iterations when pulse motion is off. */
+      animation: lu-spin 750ms linear calc(sign(var(--lu-duration-pulse, 1s)) * infinity);
     }
   }
   @media (prefers-reduced-motion: reduce) {

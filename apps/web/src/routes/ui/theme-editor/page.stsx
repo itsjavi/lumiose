@@ -1,0 +1,8 @@
+import "@lumiose/ui/styles.css";
+import "@lumiose/ui/themes/default.css";
+import { ThemeEditor } from "../../../components/theme-editor/Editor.tsx";
+import { EditorStatus } from "../../../components/theme-editor/EditorStatus.tsx";
+
+export default function ThemeEditorPage() {
+  return <ThemeEditor status={<EditorStatus client:load />} />;
+}

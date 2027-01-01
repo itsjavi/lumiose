@@ -14,6 +14,7 @@ import { ProfilePicture } from "./avatar-2.tsx";
 import { DocsBreadcrumb } from "./breadcrumb-1.tsx";
 import { SlashBreadcrumb } from "./breadcrumb-2.tsx";
 import { SavingButton } from "./button-1.tsx";
+import { PostActions } from "./button-2.tsx";
 import { NewsletterOptIn } from "./checkbox-1.tsx";
 import { ToppingsGroup } from "./checkbox-group-1.tsx";
 import { InstallCommandClipboard } from "./clipboard-1.tsx";
@@ -116,6 +117,9 @@ import { PinToggle } from "./toggle-1.tsx";
 import { TextAlignment } from "./toggle-group-1.tsx";
 import { FormattingToolbar } from "./toolbar-1.tsx";
 import { BoldButton } from "./tooltip-1.tsx";
+import { InstallInstructions } from "./typography-1.tsx";
+import { BuildNotifications } from "./typography-2.tsx";
+import { BuildReport } from "./typography-3.tsx";
 import { EntryGrid } from "./virtual-grid-1.tsx";
 import { SearchableVirtualGrid } from "./virtual-grid-2.tsx";
 import { PeopleList } from "./virtual-list-1.tsx";
@@ -154,6 +158,8 @@ function demoById(id: string) {
       return <SlashBreadcrumb />;
     case "button-1":
       return <SavingButton client:visible />;
+    case "button-2":
+      return <PostActions />;
     case "checkbox-1":
       return <NewsletterOptIn client:visible />;
     case "checkbox-group-1":
@@ -358,6 +364,12 @@ function demoById(id: string) {
       return <FormattingToolbar />;
     case "tooltip-1":
       return <BoldButton />;
+    case "typography-1":
+      return <InstallInstructions />;
+    case "typography-2":
+      return <BuildNotifications />;
+    case "typography-3":
+      return <BuildReport />;
     case "virtual-grid-1":
       return <EntryGrid client:visible />;
     case "virtual-grid-2":

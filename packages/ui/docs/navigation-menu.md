@@ -140,7 +140,8 @@ one (`left`, `right`, `up`, `down`). It’s absent on first open.
 The [theme](themed-components.md#import-uicss) uses `lu-navigation-menu` on `Root`.
 Triggers and links form a row or vertical column of 36px targets. The current page
 has an underline and a decorative `--lu-accent` square. Open triggers fill and their
-icons turn. Panels fade and slide in. Links invert on hover or focus.
+icons turn. Panels fade and slide in. Links in the panel use `--lu-highlight-foreground`
+on `--lu-highlight` on hover or focus.
 
 ```css
 .panel {

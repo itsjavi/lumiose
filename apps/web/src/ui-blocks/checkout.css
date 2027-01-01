@@ -1,0 +1,119 @@
+[data-checkout] {
+  container: checkout / inline-size;
+  --order-gap: calc(1rem + var(--lu-density, 0) * 0.25rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--order-gap);
+  max-inline-size: 41rem;
+  margin-inline: auto;
+  box-sizing: border-box;
+  padding: clamp(0.75rem, 3cqi, 2rem);
+  font: 0.875rem/1.5 var(--lu-font-body, system-ui);
+  font-variant-numeric: tabular-nums;
+  background: var(--lu-background);
+  color: var(--lu-foreground);
+}
+
+[data-checkout] [hidden] {
+  display: none;
+}
+
+[data-checkout] :is(h2, h3, p, dl, dd) {
+  margin: 0;
+}
+
+[data-checkout] h2 {
+  font: 650 1.375rem/1.25 var(--lu-font-heading, var(--lu-font-body, system-ui));
+}
+
+[data-checkout] h3 {
+  font-size: 1rem;
+  margin-block-end: 0.375rem;
+}
+
+[data-checkout] .order-row,
+[data-checkout] .order-product {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--order-gap);
+}
+
+[data-checkout] .order-product {
+  justify-content: start;
+}
+
+[data-checkout] .lu-steps > .order-row {
+  padding-block: var(--order-gap);
+  border-block-start: 1px solid var(--lu-border);
+}
+
+[data-checkout] .order-sleeve {
+  inline-size: clamp(4rem, 18cqi, 6rem);
+  aspect-ratio: 1;
+  background: var(--lu-primary);
+  color: var(--lu-primary-foreground);
+  border-radius: min(0.375rem, var(--lu-radius));
+  box-shadow: var(--lu-shadow, none);
+}
+
+[data-checkout] .order-sleeve svg {
+  display: block;
+}
+
+[data-checkout] .order-product strong {
+  font-size: 1.0625rem;
+}
+
+[data-checkout] .order-product p {
+  color: var(--lu-muted-foreground);
+}
+
+[data-checkout] .lu-number-field input[type="number"] {
+  inline-size: 4rem;
+}
+
+[data-checkout] :is(.order-options, [data-review-actions]:not([hidden]), dl) {
+  display: grid;
+  gap: var(--order-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-checkout] .order-delivery {
+  display: grid;
+  gap: 0.375rem;
+  font-weight: 500;
+}
+
+[data-checkout] .order-options :is(select, .lu-combobox) {
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
+[data-checkout] [role="option"] {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+[data-checkout] [role="alert"] {
+  margin-block-start: 0.5rem;
+  color: var(--lu-invalid, var(--lu-destructive));
+}
+
+[data-checkout] dl {
+  gap: 0.5rem;
+}
+
+[data-checkout] dl .order-row:last-child {
+  padding-block-start: var(--order-gap);
+  border-block-start: 1px solid var(--lu-border);
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+
+@container checkout (min-width: 32rem) {
+  [data-checkout] .order-options {
+    grid-template-columns: minmax(0, 1fr) 13rem;
+  }
+}

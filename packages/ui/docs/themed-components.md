@@ -101,10 +101,13 @@ Leave `variant` out for the plain look. A value the theme has no style for, such
 npx lumiose ui add dialog
 ```
 
-Each name gives you a `.tsx` and a `.css` file. For example, `dialog` adds `dialog.tsx` and
+Each component gives you a `.tsx` and a `.css` file. For example, `dialog` adds `dialog.tsx` and
 `dialog.css`. It also adds `button` for the trigger and close buttons. The command includes shared
 files once. Every component needs `tokens.css` for the palette, page colours, icons and spacing.
 Menu, Combobox, Select, Command and InlineAutocomplete share `items.css` for popups and list items.
+
+For text and articles, `npx lumiose ui add typography` copies [Typography](typography.md).
+It adds only CSS. Put its classes on native elements.
 
 | Name                  | Component             | Parts styled by the wrapper                                                                          |
 | --------------------- | --------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -190,7 +193,7 @@ export function Confirm() {
 
 | Part          | Prop      | Values                                              | Exported type     |
 | ------------- | --------- | --------------------------------------------------- | ----------------- |
-| Button        | `variant` | `"primary"`, `"destructive"`                        | `ButtonVariant`   |
+| Button        | `variant` | `"primary"`, `"secondary"`, `"destructive"`         | `ButtonVariant`   |
 | Badge         | `variant` | `"secondary"`, `"outline"`, `"destructive"`         | `BadgeVariant`    |
 | Alert.Root    | `variant` | `"info"`, `"success"`, `"warning"`, `"destructive"` | `AlertVariant`    |
 | Progress.Root | `variant` | `"circle"` with `Progress.Circle`                   | `ProgressVariant` |
@@ -327,7 +330,7 @@ the `.tsx` file and a rule in the `.css` file:
 
 ```tsx
 // src/components/ui/button.tsx
-export type ButtonVariant = "primary" | "destructive" | "ghost";
+export type ButtonVariant = "primary" | "secondary" | "destructive" | "ghost";
 ```
 
 ```css

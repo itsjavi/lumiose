@@ -20,9 +20,11 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import * as installer from "@lumiose/cli/internal/ui/theme-install.ts";
+import { initial, themeCss, themeLink } from "@lumiose/cli/internal/ui/theme-model.ts";
 import uiPackage from "@lumiose/ui/package.json" with { type: "json" };
 import { format as oxfmt } from "oxfmt";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { main, type CreateIO } from "./main.ts";
 import { isValidPackageName, packageName, TEMPLATES } from "./scaffold.ts";
 
@@ -410,3 +412,117 @@ function cspProblems(path: string, header: string | null, html: string): string[
   }
   return problems;
 }
+
+describe("create-lumiose --theme", () => {
+  const model = {
+    ...initial(),
+    body: "Inter",
+    heading: "Instrument Serif",
+    density: "Compact",
+  } as const;
+  const url = themeLink(model, "https://lumiose.dev/ui/theme-editor/");
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each(TEMPLATES)("installs the theme and starter copies for $name", async ({ name }) => {
+    const install = vi.spyOn(installer, "installDependencies").mockImplementation(() => {});
+    const dir = join(tmp, "theme-" + name);
+    const created = io();
+    created.io.ask = async () => {
+      throw new Error("unexpected prompt");
+    };
+    const args = [dir, "--theme", url];
+    if (name !== "static") args.push("-t", name, "--format", "json");
+    expect(await main(args, created.io)).toBe(0);
+    expect(install).toHaveBeenCalledExactlyOnceWith(dir, "pnpm");
+    const read = (file: string) => readFileSync(join(dir, file), "utf8");
+    const page = "src/routes/page.stsx";
+    const entry = name === "minimal" ? page : "src/routes/layout.stsx";
+    expect(read(entry)).toContain(`import "@lumiose/ui/styles.css";
+import "#/components/ui/ui.css";
+import "#/ui-theme.css";`);
+    expect(read(entry)).toContain("var(--lu-font-body, system-ui, sans-serif)");
+    expect(read("src/components/ui/ui.css")).toContain('@import "./typography.css";');
+    expect(read(page)).toContain('<h1 class="lu-h1">');
+    expect(read(page)).toContain('<code class="lu-code">');
+    expect(read(page)).toContain("<Card.Root>");
+    expect(read(page)).toContain('<Button variant="primary"');
+    expect(read("src/ui-theme.css")).toBe(themeCss(model));
+    expect(JSON.parse(read("package.json")).dependencies).toMatchObject({
+      "@lumiose/ui": `^${uiPackage.version}`,
+      "@fontsource-variable/inter": "^5.0.0",
+      "@fontsource/instrument-serif": "^5.0.0",
+    });
+    expect(read("README.md")).toContain("@fontsource/instrument-serif");
+    if (name === "static") {
+      expect(created.out.stdout).toContain("src/ui-theme.css");
+      expect(created.out.stdout).not.toContain("pnpm install");
+    } else {
+      expect(JSON.parse(created.out.stdout)).toMatchObject({
+        ok: true,
+        ui: true,
+        files: expect.arrayContaining(["src/ui-theme.css"]),
+        next: [`cd theme-${name}`, "pnpm dev"],
+      });
+    }
+  });
+
+  it.skipIf(!binding).each(["Compact", "Default", "Spacious"] as const)(
+    "reapplies %s in a minimal app and keeps the theme through ui add",
+    async (density) => {
+      const dir = join(tmp, "density-" + density.toLowerCase());
+      const choice = { ...initial(), density };
+      const selection = themeLink(choice, "https://lumiose.dev/ui/theme-editor/");
+      vi.spyOn(installer, "installDependencies").mockImplementation(() => {
+        link(dir);
+        symlinkSync(join(packagesDir, "ui"), join(dir, "node_modules/@lumiose/ui"), "dir");
+      });
+      expect(await main([dir, "--theme", selection, "-t", "minimal"], io().io)).toBe(0);
+      const page = join(dir, "src/routes/page.stsx");
+      const entry = readFileSync(page, "utf8");
+      const apply = await run(lumioseBin, ["ui", "theme", selection, "--format", "json"], dir);
+      expect(JSON.parse(apply.stdout), apply.stderr).toMatchObject({
+        ok: true,
+        added: [],
+        files: [{ action: "unchanged" }, { action: "unchanged" }],
+      });
+      const add = await run(lumioseBin, ["ui", "add", "dialog"], dir);
+      expect(add.code, add.stderr).toBe(0);
+      expect(readFileSync(page, "utf8")).toBe(entry);
+      expect(readFileSync(join(dir, "src/ui-theme.css"), "utf8")).toBe(themeCss(choice));
+      expect(readFileSync(join(dir, "src/components/ui/ui.css"), "utf8")).toContain("dialog.css");
+    },
+  );
+
+  it("validates the link and protects non-empty directories before installing", async () => {
+    const install = vi.spyOn(installer, "installDependencies").mockImplementation(() => {});
+    const dir = join(tmp, "theme-invalid");
+    const invalid = io();
+    expect(await main([dir, "--theme", "bad", "--format=json"], invalid.io)).toBe(2);
+    expect(JSON.parse(invalid.out.stdout)).toMatchObject({ command: "create", ok: false });
+    expect(existsSync(dir)).toBe(false);
+    mkdirSync(dir);
+    writeFileSync(join(dir, "package.json"), "keep");
+    expect(await main([dir, "--theme", url, "--force"], io().io)).toBe(1);
+    expect(readFileSync(join(dir, "package.json"), "utf8")).toBe("keep");
+    expect(install).not.toHaveBeenCalled();
+    const help = io();
+    await main(["--help"], help.io);
+    expect(help.out.stdout).toContain("--theme '<link>'");
+  });
+
+  it("reports an installation failure and leaves a recoverable project", async () => {
+    const dir = join(tmp, "theme-install-error");
+    const created = io();
+    created.io.userAgent = "npm/11";
+    vi.stubEnv("PATH", "");
+    try {
+      expect(await main([dir, "--theme", url, "--format", "json"], created.io)).toBe(1);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    const result = JSON.parse(created.out.stdout);
+    expect(result).toMatchObject({ command: "create", ok: false });
+    expect(result.failure.message).toContain("npm install");
+    expect(readFileSync(join(dir, "src/ui-theme.css"), "utf8")).toBe(themeCss(model));
+  });
+});

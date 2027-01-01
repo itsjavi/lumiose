@@ -21,24 +21,23 @@ import { UiComponentPage } from "../../../components/UiComponentPage.stsx";
 import { UiGallery } from "../../../components/UiGallery.stsx";
 import { findUiPage, uiPages } from "../../../content/docs.ts";
 import { isComponentPage, uiGallery } from "../../../content/ui-gallery.ts";
-import { ogImages } from "../../../lib/site.ts";
+import { link, ogImages } from "../../../lib/site.ts";
 import { UiDemo } from "../../../ui-demos/index.tsx";
-import { ThemeEditorPrototype } from "../../../components/theme-editor-prototype/Editor.tsx";
 
 export function staticPaths() {
   return uiPages().map((page) => ({ params: { path: page.path } }));
 }
 
 export default function UiPage(props: PageProps<"/ui/[[...path]]">) {
-  if (import.meta.env.DEV && props.params.path === "theme-editor-prototype") {
-    return <ThemeEditorPrototype />;
-  }
   const page =
     findUiPage(props.params.path ?? "") ?? notFound(`No UI page "${props.params.path}".`);
-  const guides = () =>
-    uiPages()
+  const guides = () => [
+    { href: link("/ui/theme-editor/"), label: "Theme editor" },
+    { href: link("/ui/blocks/"), label: "Blocks" },
+    ...uiPages()
       .filter((other) => other.path !== "" && !isComponentPage(other))
-      .map((other) => ({ href: other.url, label: other.label }));
+      .map((other) => ({ href: other.url, label: other.label })),
+  ];
 
   return (
     <>

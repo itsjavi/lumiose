@@ -1277,6 +1277,19 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "typography",
+      "type": "registry:ui",
+      "title": "Typography",
+      "description": "Text styles on native elements and scoped prose for HTML or rendered Markdown.",
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/typography.css",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

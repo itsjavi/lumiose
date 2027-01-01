@@ -4,7 +4,7 @@
   .lu-toggle-group {
     display: inline-flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
   }
   .lu-toggle-group[data-orientation="vertical"] {
     flex-direction: column;

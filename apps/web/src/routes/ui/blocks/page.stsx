@@ -1,0 +1,7 @@
+import "@lumiose/ui/styles.css";
+import "@lumiose/ui/themes/default.css";
+import { Blocks } from "../../../components/Blocks.tsx";
+
+export default function BlocksPage() {
+  return <Blocks />;
+}

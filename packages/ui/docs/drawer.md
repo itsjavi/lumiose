@@ -104,7 +104,7 @@ in pixels toward the edge. `--lu-drawer-swipe-progress` runs from 0 to 1 for the
 `[data-swipe-dismiss]` holds the direction until the drawer exits.
 
 The [theme](themed-components.md#import-uicss) uses `lu-button` on `Trigger` and `Close`
-(`variant="primary"` or `"destructive"`). `lu-drawer` on `Popup` rounds the inner corners
+(`variant="primary"`, `"secondary"` or `"destructive"`). `lu-drawer` on `Popup` rounds the inner corners
 with `--lu-radius`, adds a bottom sheet handle and styles the title, description and
 `<footer role="none">`. The backdrop fades as the panel slides, following a swipe
 and continuing from the release point.

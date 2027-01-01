@@ -12,6 +12,7 @@ import { Slider } from "../themed/slider.tsx";
 // The type checker verifies these: `variant` takes only the looks the theme styles (TASK-663).
 export function Typed() {
   const look: ButtonVariant = "primary";
+  const alternative: ButtonVariant = "secondary";
   const tag: BadgeVariant = "secondary";
   const level: AlertVariant = "success";
   const size: SpinnerSize = "sm";
@@ -22,6 +23,8 @@ export function Typed() {
       <Spinner size={size} />
       <Progress.Root variant={progress} value={20} />
       <Dialog.Trigger variant={look} />
+      <Dialog.Trigger variant={alternative} />
+      <Dialog.Close variant={alternative} />
       <Combobox.Root multiple value={["one"]} onValueChange={(values) => values.join(",")} />
       <Slider.Root value={[10, 20]} onValueChange={(values) => values.join(",")} />
       {/* @ts-expect-error: triggers take Button variants */}

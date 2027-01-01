@@ -8,11 +8,14 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    min-block-size: 2.25rem;
-    padding: 0.5rem 1rem;
+    overflow-wrap: anywhere;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(1rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.75rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
@@ -21,10 +24,15 @@
     line-height: 1.25;
     cursor: pointer;
   }
-  .lu-button:hover {
+  @media (prefers-reduced-motion: no-preference) {
+    .lu-button {
+      transition: background-color var(--lu-duration-fast, 0ms) var(--lu-ease, ease-out);
+    }
+  }
+  .lu-button:hover:where(:not(:disabled, [aria-disabled="true"])) {
     background: var(--lu-muted);
   }
-  .lu-button:active {
+  .lu-button:active:where(:not(:disabled, [aria-disabled="true"])) {
     background: var(--lu-border);
   }
   .lu-button:focus-visible {
@@ -45,22 +53,50 @@
     background: var(--lu-primary);
     color: var(--lu-primary-foreground);
   }
+  .lu-button[data-variant="secondary"] {
+    background: var(--lu-secondary);
+    color: var(--lu-secondary-foreground);
+  }
   .lu-button[data-variant="destructive"] {
     border-color: transparent;
     background: var(--lu-destructive);
     color: var(--lu-destructive-foreground);
   }
-  /* Filled buttons step towards their text colour: 14.8:1 hovered, 8.5:1 pressed at the least. */
-  .lu-button[data-variant="primary"]:hover {
-    background: color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground));
+  /* Resolve each fallback here so a local palette also updates hover and press. */
+  .lu-button[data-variant="primary"]:hover:where(:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-primary-hover,
+      color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground))
+    );
   }
-  .lu-button[data-variant="primary"]:active {
-    background: color-mix(in srgb, var(--lu-primary) 70%, var(--lu-primary-foreground));
+  .lu-button[data-variant="primary"]:active:where(:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-primary-pressed,
+      color-mix(in srgb, var(--lu-primary) 70%, var(--lu-primary-foreground))
+    );
   }
-  .lu-button[data-variant="destructive"]:hover {
-    background: color-mix(in srgb, var(--lu-destructive) 85%, var(--lu-destructive-foreground));
+  .lu-button[data-variant="secondary"]:hover:where(:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-secondary-hover,
+      color-mix(in srgb, var(--lu-secondary) 90%, var(--lu-secondary-foreground))
+    );
   }
-  .lu-button[data-variant="destructive"]:active {
-    background: color-mix(in srgb, var(--lu-destructive) 70%, var(--lu-destructive-foreground));
+  .lu-button[data-variant="secondary"]:active:where(:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-secondary-pressed,
+      color-mix(in srgb, var(--lu-secondary) 83%, var(--lu-secondary-foreground))
+    );
+  }
+  .lu-button[data-variant="destructive"]:hover:where(:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-destructive-hover,
+      color-mix(in srgb, var(--lu-destructive) 85%, var(--lu-destructive-foreground))
+    );
+  }
+  .lu-button[data-variant="destructive"]:active:where(:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-destructive-pressed,
+      color-mix(in srgb, var(--lu-destructive) 70%, var(--lu-destructive-foreground))
+    );
   }
 }

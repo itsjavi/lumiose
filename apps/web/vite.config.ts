@@ -13,5 +13,9 @@ export default defineConfig({
   // GitHub Pages serves each page from its folder's index.html and redirects /docs to /docs/, so
   // href() writes the slash and links skip the redirect (TASK-598).
   plugins: [devMounts(), lumiose({ mode: "static", trailingSlash: "always" })],
-  test: { include: ["src/**/*.test.ts"] },
+  test: {
+    include: ["src/**/*.test.ts"],
+    // Block source is copied as text. Keep its ?raw CSS imports in the source checks.
+    css: { include: [/\/ui-blocks\/.*\.css/] },
+  },
 });

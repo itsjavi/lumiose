@@ -160,7 +160,7 @@ or set `removeLabel` for your own wording.
 
 ### The other parts
 
-The themed `Trigger` and `Clear` also accept `variant="primary"` or `"destructive"`.
+The themed `Trigger` and `Clear` also accept `variant="primary"`, `"secondary"` or `"destructive"`.
 
 `Dropzone` takes `<div>` props. `Trigger`, `Clear`, and `ItemRemove` take `<button>` props. `Input`
 takes `<input>` props except the ones `Root` owns (`type`, `value`, `id`, `name`, `form`, `accept`,

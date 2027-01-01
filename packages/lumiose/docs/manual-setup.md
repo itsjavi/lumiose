@@ -138,4 +138,20 @@ The templates do the steps above, and add:
   `lumiose ui add`. The generator also adds a UI section in `AGENTS.md` and the `lumiose-ui`
   skill. In an existing project with `@lumiose/ui`, `lumiose agents init` adds those agent files.
 
-Run `create-lumiose --help` for the options (`--yes`, `--force`, `--mcp`, `--ui`, `--format json`).
+Run `create-lumiose --help` for the options (`--yes`, `--force`, `--mcp`, `--ui`, `--theme`, `--format json`).
+
+### Start with a custom theme
+
+Copy a link from the [theme editor](https://lumiose.dev/ui/theme-editor/) and replace `<link>`.
+Use an empty directory. To update an existing app, use
+[`lumiose ui theme`](reference/cli.md#lumiose-ui-theme).
+
+```sh
+pnpm create lumiose my-app --theme '<link>'
+cd my-app
+pnpm dev
+```
+
+`--theme` includes `--ui` and runs the install step. It loads `src/ui-theme.css` after
+the component styles. The file imports the selected fonts from local Fontsource packages.
+If installation fails, run `pnpm install` in the generated app and then `pnpm dev`.

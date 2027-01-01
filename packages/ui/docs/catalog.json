@@ -203,7 +203,14 @@
         "--lu-icon-warning",
         "data-variant=\"destructive\"",
         "--lu-icon-alert",
-        "data-variant"
+        "data-variant",
+        "--lu-danger",
+        "--lu-danger-foreground",
+        "--lu-danger-border",
+        "--lu-info",
+        "--lu-success",
+        "--lu-warning",
+        "--lu-link"
       ],
       "indexSummary": "A persistent banner.",
       "capabilities": {
@@ -884,8 +891,11 @@
         ":disabled",
         "[aria-disabled=\"true\"]",
         "lu-button",
-        "data-variant=\"primary\"",
-        "data-variant=\"destructive\"",
+        "data-variant",
+        "--lu-secondary",
+        "--lu-secondary-hover",
+        "--lu-secondary-pressed",
+        "--lu-secondary-foreground",
         "--lu-primary",
         "--lu-destructive"
       ],
@@ -986,7 +996,10 @@
         "[aria-readonly=\"true\"]",
         "[aria-invalid=\"true\"]",
         "lu-checkbox",
-        "::before"
+        "::before",
+        "--lu-selection-foreground",
+        "--lu-selection",
+        "--lu-invalid"
       ],
       "indexSummary": "A native checkbox.",
       "capabilities": {
@@ -2727,6 +2740,7 @@
         "lu-dialog",
         "lu-button",
         "data-variant=\"primary\"",
+        "data-variant=\"secondary\"",
         "data-variant=\"destructive\"",
         "--lu-"
       ],
@@ -3257,6 +3271,7 @@
         "[hidden]",
         "lu-field",
         "lu-input",
+        "--lu-invalid",
         "--lu-destructive"
       ],
       "indexSummary": "A labelled form control.",
@@ -4646,7 +4661,9 @@
         "[data-has-submenu-open]",
         "[aria-expanded=\"true\"]",
         "lu-menubar",
-        "lu-menu"
+        "lu-menu",
+        "--lu-highlight-foreground",
+        "--lu-highlight"
       ],
       "indexSummary": "A bar of menus.",
       "capabilities": {
@@ -4921,7 +4938,9 @@
         "[data-align]",
         "[data-activation-direction]",
         "lu-navigation-menu",
-        "--lu-accent"
+        "--lu-accent",
+        "--lu-highlight-foreground",
+        "--lu-highlight"
       ],
       "indexSummary": "Site navigation with panels.",
       "capabilities": {
@@ -5481,8 +5500,8 @@
         "[aria-disabled=\"true\"]",
         "[data-disabled]",
         "lu-pagination",
-        "--lu-primary-foreground",
-        "--lu-primary",
+        "--lu-selection-foreground",
+        "--lu-selection",
         "--lu-icon-chevron-right",
         "[dir=\"rtl\"]",
         "--lu-icon-ellipsis"
@@ -6151,7 +6170,8 @@
         ":disabled",
         ":focus-visible",
         "lu-fieldset",
-        "lu-radio"
+        "lu-radio",
+        "--lu-selection"
       ],
       "indexSummary": "A group of radios.",
       "capabilities": {
@@ -6411,7 +6431,9 @@
         "option:disabled",
         "option::checkmark",
         "lu-select",
-        "--lu-"
+        "--lu-",
+        "--lu-selection",
+        "--lu-highlight-foreground"
       ],
       "indexSummary": "A native single-choice picker.",
       "capabilities": {
@@ -6666,7 +6688,8 @@
         "--lu-slider-end",
         "data-thumb-alignment",
         "lu-slider",
-        "--lu-input"
+        "--lu-input",
+        "--lu-selection"
       ],
       "indexSummary": "One or more range thumbs.",
       "capabilities": {
@@ -7134,8 +7157,8 @@
         "[data-next]",
         "lu-steps",
         "--lu-icon-check",
-        "--lu-primary-foreground",
-        "--lu-primary",
+        "--lu-selection-foreground",
+        "--lu-selection",
         "--lu-muted-foreground",
         "--lu-icon-chevron-right"
       ],
@@ -7221,7 +7244,9 @@
         "[aria-readonly=\"true\"]",
         "[aria-invalid=\"true\"]",
         "::before",
-        "lu-switch"
+        "lu-switch",
+        "--lu-selection",
+        "--lu-selection-foreground"
       ],
       "indexSummary": "An on/off control.",
       "capabilities": {
@@ -7359,7 +7384,8 @@
         "[aria-selected=\"true\"]",
         "[aria-disabled=\"true\"]",
         "[role=\"tabpanel\"]",
-        "lu-tabs"
+        "lu-tabs",
+        "--lu-selection"
       ],
       "indexSummary": "A tabbed view.",
       "capabilities": {
@@ -7551,7 +7577,6 @@
         "lu-toast-viewport",
         "lu-toast",
         "lu-button",
-        "data-type=\"error\"",
         "--lu-destructive"
       ],
       "indexSummary": "Transient notices.",
@@ -7614,7 +7639,15 @@
           "description": "Called after the user presses or releases it."
         }
       ],
-      "styling": ["[aria-pressed=\"true\"]", ":hover", ":focus-visible", ":disabled", "lu-toggle"],
+      "styling": [
+        "[aria-pressed=\"true\"]",
+        ":hover",
+        ":focus-visible",
+        ":disabled",
+        "lu-toggle",
+        "--lu-selection-foreground",
+        "--lu-selection"
+      ],
       "indexSummary": "A pressed-state button.",
       "capabilities": {
         "serverRendered": true,
@@ -7818,6 +7851,7 @@
         "[aria-disabled=\"true\"]",
         ":focus-visible",
         "lu-toolbar",
+        "--lu-link",
         "lu-button",
         "lu-input",
         "lu-toggle-group",
@@ -8614,6 +8648,14 @@
       "--lu-angle",
       "--lu-color",
       "--lu-toast-stack-block-size",
+      "--lu-selection",
+      "--lu-selection-foreground",
+      "--lu-highlight",
+      "--lu-highlight-foreground",
+      "--lu-ring",
+      "--lu-invalid",
+      "--lu-link",
+      "--lu-destructive",
       "--lu-accent",
       "--lu-card",
       "--lu-size",
@@ -8631,10 +8673,8 @@
       "--lu-muted",
       "--lu-muted-foreground",
       "--lu-accent-foreground",
-      "--lu-destructive",
       "--lu-destructive-foreground",
       "--lu-input",
-      "--lu-ring",
       "--lu-radius",
       "--lu-icon-chevron-down",
       "--lu-icon-chevron-right",
@@ -8652,7 +8692,8 @@
       "--lu-icon-pause",
       "--lu-icon-play",
       "--lu-collapsible-panel-height",
-      "--lu-scroll-area-thumb-height"
+      "--lu-scroll-area-thumb-height",
+      "--lu-font-heading"
     ]
   }
 }

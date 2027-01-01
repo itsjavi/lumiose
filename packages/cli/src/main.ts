@@ -285,9 +285,8 @@ const COMMANDS: readonly Command[] = [
   },
   {
     name: "ui",
-    args: "<add|list> [names...]",
-    summary:
-      "Copy @lumiose/ui's themed components into the app (ui add button card), or list them (ui list)",
+    args: "<add|list|theme> [names...|link]",
+    summary: "Copy or list @lumiose/ui components, or install a theme from an editor link",
     options: ["all", "dir", "registry", "overwrite", "dry-run"],
     positionals: { min: 1, max: Infinity },
     exitCodes:
@@ -298,11 +297,20 @@ const COMMANDS: readonly Command[] = [
       "lumiose ui add button --overwrite",
       "lumiose ui add badge --dir src/ui",
       "lumiose ui list --format json",
+      "lumiose ui theme '<link>'",
     ],
-    run({ root, format, values, args, io }) {
+    async run({ root, format, values, args, io }) {
       const [subcommand, ...names] = args;
       const ui = BY_NAME.get("ui");
       const dir = values.dir === undefined ? {} : { dir: values.dir };
+      if (subcommand === "theme") {
+        const extra = ui!.options.find((name) => values[name] !== undefined);
+        if (extra) throw new UsageError(`--${extra} does not apply to ui theme.`, ui);
+        if (names.length !== 1)
+          throw new UsageError("Pass one theme editor link: lumiose ui theme '<link>'.", ui);
+        const { uiThemeCommand } = await import("./ui/theme.ts");
+        return uiThemeCommand({ root, format, link: names[0]!, ...out(io) });
+      }
       if (subcommand === "list") {
         const extra = (["all", "registry", "overwrite", "dry-run"] as const).find(
           (name) => values[name] !== undefined,
@@ -314,12 +322,12 @@ const COMMANDS: readonly Command[] = [
         return uiListCommand({ root, format, ...dir, ...out(io) });
       }
       if (subcommand !== "add") {
-        const suggestions = suggest(subcommand!, ["add", "list"]);
+        const suggestions = suggest(subcommand!, ["add", "list", "theme"]);
         throw new UsageError(`Unknown ui subcommand "${subcommand}".`, ui, {
           help:
             suggestions.length > 0
               ? `Did you mean "lumiose ui ${suggestions[0]}"?`
-              : 'The subcommands are "lumiose ui add" and "lumiose ui list".',
+              : 'The subcommands are "lumiose ui add", "lumiose ui list" and "lumiose ui theme".',
           ...(suggestions.length > 0 ? { suggestions } : {}),
         });
       }

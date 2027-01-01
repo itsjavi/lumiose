@@ -5,11 +5,11 @@
 import { href, url, type LayoutProps } from "lumiose";
 import { DocsShell, type ShellSection } from "../../components/DocsShell.stsx";
 import { findUiPage, uiNav } from "../../content/docs.ts";
-import { releaseUrl, sitePath, VERSIONS } from "../../lib/site.ts";
+import { link, releaseUrl, sitePath, VERSIONS } from "../../lib/site.ts";
 
 export default function UiLayout(props: LayoutProps<"/ui">) {
   const path = sitePath(url().pathname).replace(/^\/ui\/?|\/$/g, "");
-  if (import.meta.env.DEV && path === "theme-editor-prototype") return props.children;
+  if (path === "theme-editor" || path === "blocks") return props.children;
   const current = findUiPage(path);
   const sections = (): ShellSection[] => [
     ...uiNav().map((section) => ({
@@ -24,6 +24,8 @@ export default function UiLayout(props: LayoutProps<"/ui">) {
     {
       title: "More",
       links: [
+        { href: link("/ui/theme-editor/"), label: "Theme editor" },
+        { href: link("/ui/blocks/"), label: "Blocks" },
         { href: href("/ui/llms.txt"), label: "UI llms.txt" },
         { href: href("/docs/[[...path]]", { path: "" }), label: "Lumiose docs" },
       ],

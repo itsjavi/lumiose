@@ -1,0 +1,72 @@
+[data-signin] {
+  container: signin / inline-size;
+  inline-size: min(100%, max(270px, 94%));
+  max-inline-size: 25rem;
+  margin-inline: auto;
+  padding-block: 1.5rem;
+  font-family: var(--lu-font-body, system-ui);
+  --signin-gap: calc(1.125rem + 0.1875rem * var(--lu-density, 0));
+}
+[data-signin] .lu-card > header {
+  border-block-end: 0;
+  padding-block-start: 1.375rem;
+  padding-block-end: 0;
+}
+.signin-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: var(--signin-gap);
+  font-weight: 600;
+}
+.signin-brand svg {
+  color: var(--lu-primary);
+  flex: none;
+}
+.signin-brand .lu-badge {
+  margin-inline-start: auto;
+}
+[data-signin] .lu-card > header h3 {
+  font-size: 1.5rem;
+  font-family: var(--lu-font-heading, inherit);
+  letter-spacing: -0.025em;
+}
+[data-signin] :is(form, .signin-done):not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--signin-gap);
+  padding-block: 0.375rem;
+}
+[data-signin] .lu-alert[hidden] {
+  display: none;
+}
+.signin-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.signin-field > span {
+  color: var(--lu-muted-foreground);
+  font-size: 0.8125rem;
+}
+.signin-field code {
+  color: var(--lu-foreground);
+  background: var(--lu-muted);
+  font-family: var(--lu-font-code, monospace);
+  padding: 0.125rem 0.375rem;
+  border-radius: calc(var(--lu-radius) - 0.25rem);
+}
+.signin-field .lu-input {
+  min-inline-size: 0;
+}
+.signin-field .lu-otp-field {
+  justify-content: space-between;
+}
+@container signin (width < 21rem) {
+  [data-signin] .lu-card > :is(header, div) {
+    padding-inline: 0.875rem;
+  }
+  .signin-field .lu-otp-field {
+    gap: 0.1875rem;
+  }
+}

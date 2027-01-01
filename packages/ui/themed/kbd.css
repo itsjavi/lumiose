@@ -13,7 +13,8 @@
     padding: 0.0625rem 0.375rem;
     border: 1px solid var(--lu-input);
     border-block-end-width: 2px;
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.25rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-muted);
     color: var(--lu-foreground);
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;

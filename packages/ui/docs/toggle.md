@@ -52,8 +52,8 @@ Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md
 Per-component CSS is optional. Toggle needs no structural rules.
 
 Style `[aria-pressed="true"]`, `:hover`, `:focus-visible` and `:disabled`.
-The [theme](themed-components.md#import-uicss) uses `lu-toggle` for a bordered 36px button. Pressing it inverts the
-colours to match filled buttons and open triggers.
+The [theme](themed-components.md#import-uicss) uses `lu-toggle` for a bordered 36px button. A pressed toggle uses
+`--lu-selection-foreground` on `--lu-selection`. These default to the primary pair.
 
 ## Keyboard and focus
 

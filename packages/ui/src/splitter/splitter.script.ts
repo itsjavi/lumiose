@@ -197,19 +197,21 @@ export class SplitterElement extends HTMLElement {
       const defaultSizeAttr = panel.getAttribute("data-default-size");
       const isCollapsed = panel.hasAttribute("data-collapsed");
       const defaultNum = parseNum(defaultSizeAttr, Number.NaN);
-      const inlineNum = parseNum(inlineSize, Number.NaN);
+      // Strict CSP moves server styles to a stylesheet. The configured percentage
+      // is also present on the panel, including when its inline style is empty.
+      const initialSize = parseNum(inlineSize, defaultNum);
 
       if (Number.isFinite(defaultNum) && defaultNum > cfg.collapsedSize) {
         this.#lastExpanded.set(panel, clamp(defaultNum, cfg.min, cfg.max));
-      } else if (!isCollapsed && Number.isFinite(inlineNum) && inlineNum > cfg.collapsedSize) {
-        this.#lastExpanded.set(panel, clamp(inlineNum, cfg.min, cfg.max));
+      } else if (!isCollapsed && Number.isFinite(initialSize) && initialSize > cfg.collapsedSize) {
+        this.#lastExpanded.set(panel, clamp(initialSize, cfg.min, cfg.max));
       }
 
       if (isCollapsed) {
         raw.push(cfg.collapsedSize);
         hasExplicit = true;
-      } else if (Number.isFinite(inlineNum)) {
-        raw.push(inlineNum);
+      } else if (Number.isFinite(initialSize)) {
+        raw.push(initialSize);
         hasExplicit = true;
       } else {
         raw.push(Number.NaN);

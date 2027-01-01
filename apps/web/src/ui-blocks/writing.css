@@ -1,0 +1,109 @@
+[data-writing] {
+  container: writing / inline-size;
+  --notes-gap: calc(1.25rem + var(--lu-density, 0) * 0.25rem);
+  font: 0.875rem/1.5 var(--lu-font-body, system-ui);
+  color: var(--lu-foreground);
+  background: var(--lu-background);
+  max-inline-size: 64rem;
+  margin-inline: auto;
+  box-sizing: border-box;
+  padding: clamp(0.75rem, 3cqi, 2rem);
+}
+
+[data-writing] [hidden] {
+  display: none;
+}
+
+[data-writing] .notes-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+[data-writing] > .notes-row {
+  border-block-end: 1px solid var(--lu-border);
+  padding-block-end: calc(var(--notes-gap) * 0.6);
+  margin-block-end: var(--notes-gap);
+}
+
+[data-writing] > .notes-row h2 {
+  margin: 0;
+  font: 650 1.375rem/1.25 var(--lu-font-heading, var(--lu-font-body, system-ui));
+}
+
+[data-writing] .notes-body,
+[data-writing] .notes-editor:not([hidden]) {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--notes-gap);
+}
+
+[data-writing] .notes-editor:not([hidden]) {
+  gap: 0.5rem;
+}
+
+[data-writing] .notes-editor label:not(:first-child),
+[data-writing] .notes-editor button {
+  margin-block-start: 0.5rem;
+}
+
+[data-writing] .notes-editor :is(input, textarea, .lu-inline-autocomplete) {
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
+[data-writing] .notes-editor .notes-row {
+  font-size: 0.8125rem;
+  color: var(--lu-muted-foreground);
+}
+
+[data-writing] [role="alert"] {
+  margin: 0;
+  color: var(--lu-invalid, var(--lu-destructive));
+}
+
+[data-writing] .notes-page {
+  inline-size: 100%;
+  max-inline-size: 38rem;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+
+[data-writing] .notes-page > .notes-row {
+  margin-block-end: 1rem;
+}
+
+[data-writing] [data-note] {
+  white-space: pre-wrap;
+}
+
+[data-writing] article :is(h2, h3):focus-visible {
+  outline: 2px solid var(--lu-ring);
+  outline-offset: 2px;
+}
+
+[data-writing] pre {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+}
+
+[data-writing] .lu-clipboard {
+  margin-block-start: 0.75rem;
+}
+
+@container writing (min-width: 46rem) {
+  [data-writing] .notes-body:has(.notes-editor:not([hidden])) {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+
+  [data-writing] .notes-editor:not([hidden]) + .notes-page {
+    padding-inline-start: var(--notes-gap);
+    border-inline-start: 1px solid var(--lu-border);
+  }
+}

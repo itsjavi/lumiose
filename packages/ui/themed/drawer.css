@@ -10,8 +10,10 @@
    */
   .lu-drawer {
     box-sizing: border-box;
-    padding: 1.5rem;
+    padding: calc(1.5rem + 0.25rem * var(--lu-density, 0));
+    corner-shape: var(--lu-corner-shape, round);
     border: 1px solid var(--lu-popover-foreground);
+    box-shadow: var(--lu-shadow-overlay, none);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
     translate: var(--lu-drawer-swipe-movement-x, 0) var(--lu-drawer-swipe-movement-y, 0);
@@ -22,7 +24,7 @@
   }
   .lu-drawer[data-swipe-direction="down"] {
     max-block-size: 85dvh;
-    padding-block-start: 2rem;
+    padding-block-start: calc(2rem + 0.25rem * var(--lu-density, 0));
     border-block-end: 0;
     border-radius: var(--lu-radius) var(--lu-radius) 0 0;
   }
@@ -45,24 +47,30 @@
   .lu-drawer:is([data-swipe-direction="left"], [data-swipe-direction="right"]) {
     inline-size: min(22rem, 100vw - 3rem);
   }
+  /* The swipe and the viewport edge are physical, including in RTL. */
   .lu-drawer[data-swipe-direction="left"] {
-    border-inline-start: 0;
-    border-start-end-radius: var(--lu-radius);
-    border-end-end-radius: var(--lu-radius);
+    border-left: 0;
+    border-top-right-radius: var(--lu-radius);
+    border-bottom-right-radius: var(--lu-radius);
   }
   .lu-drawer[data-swipe-direction="right"] {
-    border-inline-end: 0;
-    border-start-start-radius: var(--lu-radius);
-    border-end-start-radius: var(--lu-radius);
+    border-right: 0;
+    border-top-left-radius: var(--lu-radius);
+    border-bottom-left-radius: var(--lu-radius);
+  }
+  @media (forced-colors: none) {
+    .lu-drawer::backdrop {
+      backdrop-filter: blur(var(--lu-backdrop-blur, 0px));
+    }
   }
   .lu-drawer :where(h2) {
-    margin: 0 0 0.5rem;
+    margin: 0 0 calc(0.5rem + 0.125rem * var(--lu-density, 0));
     font-size: 1.125rem;
     font-weight: 600;
     line-height: 1.3;
   }
   .lu-drawer :where(p) {
-    margin: 0 0 1.5rem;
+    margin: 0 0 calc(1.5rem + 0.25rem * var(--lu-density, 0));
     color: var(--lu-muted-foreground);
     font-size: 0.875rem;
     line-height: 1.5;
@@ -71,16 +79,16 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: end;
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
   }
   @media (prefers-reduced-motion: no-preference) {
     .lu-drawer,
     .lu-drawer::backdrop {
       transition:
-        translate 250ms ease-out,
-        opacity 250ms ease-out,
-        overlay 250ms allow-discrete,
-        display 250ms allow-discrete;
+        translate var(--lu-duration-slow, 250ms) var(--lu-ease, ease-out),
+        opacity var(--lu-duration-slow, 250ms) var(--lu-ease, ease-out),
+        overlay var(--lu-duration-slow, 250ms) allow-discrete,
+        display var(--lu-duration-slow, 250ms) allow-discrete;
     }
     .lu-drawer[data-swiping],
     .lu-drawer[data-swiping]::backdrop {

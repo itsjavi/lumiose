@@ -154,8 +154,8 @@ Style `Root` with `class`, `[data-orientation]` and `[data-linear]`.
 
 The [theme](themed-components.md#import-uicss) uses `lu-steps` on `Root` to distinguish all three even in monochrome and forced colours.
 
-- Completed indicators use `--lu-icon-check` and `--lu-primary-foreground` on `--lu-primary`.
-- Current steps have a 2px primary frame and bold text. Incomplete steps use a 1px frame
+- Completed indicators use `--lu-icon-check` and `--lu-selection-foreground` on `--lu-selection`.
+- Current steps have a 2px `--lu-selection` frame and bold text. Incomplete steps use a 1px frame
   and `--lu-muted-foreground` at 4.5:1 or better, without opacity.
 - Horizontal lists wrap down to 320px. Vertical connectors stretch under indicators
   beside nested panels. With panels beside `List`, a sidebar appears from 36rem.

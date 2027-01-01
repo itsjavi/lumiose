@@ -63,8 +63,8 @@ Per-component CSS is optional. Radio Group needs no structural rules.
 Style `[role="radiogroup"]`, `[aria-invalid="true"]` and each radio's `:checked`,
 `:disabled` and `:focus-visible` states.
 
-The [theme](themed-components.md#import-uicss) uses `lu-fieldset` on the group and `lu-radio` on each radio. A thick primary
-ring marks the checked 18px circle. A focus ring surrounds the 24px target.
+The [theme](themed-components.md#import-uicss) uses `lu-fieldset` on the group and `lu-radio` on each radio. A thick
+`--lu-selection` ring marks the checked 18px circle. A focus ring surrounds the 24px target.
 
 ## Keyboard and focus
 

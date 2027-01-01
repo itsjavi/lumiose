@@ -4,13 +4,13 @@
   /* Tabs -------------------------------------------------------------------------------------- */
 
   /*
-   * The selected tab is marked by a 2px bar in the foreground colour (21:1, against 3:1 for
+   * The selected tab is marked by a 2px bar in the selection colour (21:1, against 3:1 for
    * WCAG 1.4.11) and by its text colour, not by colour alone.
    */
   .lu-tabs [role="tablist"] {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
     border-block-end: 1px solid var(--lu-border);
   }
   .lu-tabs [role="tablist"][aria-orientation="vertical"] {
@@ -19,10 +19,12 @@
     border-inline-end: 1px solid var(--lu-border);
   }
   .lu-tabs [role="tab"] {
-    min-block-size: 2.25rem;
-    padding: 0.5rem 0.875rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.875rem + 0.25rem * var(--lu-density, 0));
     border: 0;
-    border-radius: calc(var(--lu-radius) - 4px) calc(var(--lu-radius) - 4px) 0 0;
+    border-radius: min(var(--lu-radius) - 4px, 0.625rem) min(var(--lu-radius) - 4px, 0.625rem) 0 0;
+    corner-shape: var(--lu-corner-shape, round);
     background: transparent;
     color: var(--lu-muted-foreground);
     font: inherit;
@@ -36,7 +38,7 @@
   }
   .lu-tabs [role="tab"][aria-selected="true"] {
     color: var(--lu-foreground);
-    box-shadow: inset 0 -2px var(--lu-foreground);
+    box-shadow: inset 0 -2px var(--lu-selection, var(--lu-foreground));
   }
   /*
    * Logical sides, so a vertical list mirrors right to left without `:dir()` (which Lightning CSS
@@ -44,13 +46,13 @@
    */
   .lu-tabs [aria-orientation="vertical"] [role="tab"] {
     border-radius: 0;
-    border-start-start-radius: calc(var(--lu-radius) - 4px);
-    border-end-start-radius: calc(var(--lu-radius) - 4px);
+    border-start-start-radius: min(var(--lu-radius) - 4px, 0.625rem);
+    border-end-start-radius: min(var(--lu-radius) - 4px, 0.625rem);
     border-inline-end: 2px solid transparent;
     text-align: start;
   }
   .lu-tabs [aria-orientation="vertical"] [role="tab"][aria-selected="true"] {
-    border-inline-end-color: var(--lu-foreground);
+    border-inline-end-color: var(--lu-selection, var(--lu-foreground));
     box-shadow: none;
   }
   /*
@@ -58,11 +60,11 @@
    * on; once the script runs, the tab's own bar goes and the indicator slides to the next tab.
    */
   .lu-tabs [data-indicator] {
-    border-block-end: 2px solid var(--lu-foreground);
+    border-block-end: 2px solid var(--lu-selection, var(--lu-foreground));
   }
   .lu-tabs [aria-orientation="vertical"] > [data-indicator] {
     border-block-end: 0;
-    border-inline-end: 2px solid var(--lu-foreground);
+    border-inline-end: 2px solid var(--lu-selection, var(--lu-foreground));
   }
   .lu-tabs:defined [role="tablist"]:has(> [data-indicator]) [role="tab"][aria-selected="true"] {
     border-inline-end-color: transparent;
@@ -71,10 +73,10 @@
   @media (prefers-reduced-motion: no-preference) {
     .lu-tabs [data-indicator] {
       transition:
-        left 0.2s ease,
-        top 0.2s ease,
-        width 0.2s ease,
-        height 0.2s ease;
+        left var(--lu-duration, 0.2s) var(--lu-ease, ease),
+        top var(--lu-duration, 0.2s) var(--lu-ease, ease),
+        width var(--lu-duration, 0.2s) var(--lu-ease, ease),
+        height var(--lu-duration, 0.2s) var(--lu-ease, ease);
     }
   }
   /* Dimmed by its text, not `opacity`, which would dim its focus ring too (disabled tabs take focus). */
@@ -88,8 +90,9 @@
     outline-offset: 2px;
   }
   .lu-tabs [role="tabpanel"] {
-    padding-block: 1rem;
-    border-radius: calc(var(--lu-radius) - 4px);
+    padding-block: calc(1rem + 0.25rem * var(--lu-density, 0));
+    border-radius: min(var(--lu-radius) - 4px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
   }
 
   @media (forced-colors: active) {

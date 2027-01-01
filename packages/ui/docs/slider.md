@@ -77,7 +77,7 @@ align the indicator with thumb centres. Otherwise it can miss by half a thumb.
 `data-thumb-alignment` controls [track geometry](how-it-works.md#lu-slider).
 
 The [theme](themed-components.md#import-uicss) uses `lu-slider` for a label and value above a 24px control. The 8px track
-has a `--lu-input` edge and primary fill. Square 24px thumbs have focus rings.
+has a `--lu-input` edge and a `--lu-selection` fill. Square 24px thumbs have focus rings.
 Vertical sliders are 10rem tall.
 
 ## Keyboard and focus

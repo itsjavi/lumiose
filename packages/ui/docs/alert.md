@@ -95,20 +95,30 @@ The [theme](themed-components.md#import-uicss) adds `lu-alert` to `Root`. Its bo
 variants in monochrome and forced colours and for readers with colour blindness.
 
 - `data-variant="info"` has a 1px solid border and a circled i (`--lu-icon-info`).
-- `data-variant="success"` has a solid 4px leading bar and a check (`--lu-icon-check`).
-- `data-variant="warning"` has a dashed border, a 4px leading bar and a triangle (`--lu-icon-warning`).
-- `data-variant="destructive"` has a 2px border, a 6px leading bar and an octagon (`--lu-icon-alert`).
+- `data-variant="success"` has a 1px solid border and a check (`--lu-icon-check`).
+- `data-variant="warning"` has a 1px dashed border and a triangle (`--lu-icon-warning`).
+- `data-variant="destructive"` has a 2px solid border and an octagon (`--lu-icon-alert`).
 
-Without `data-variant`, `[role="alert"]` gets a 4px leading bar and the octagon.
-Other roles get the info style.
+Without `data-variant`, `[role="alert"]` gets the octagon and a 1px solid border.
+Other roles get the info style. All four edges have the same width.
+
+Set the surface, text and border separately for each status. For example, `--lu-danger`,
+`--lu-danger-foreground` and `--lu-danger-border` style destructive alerts and assertive
+alerts without a variant. A destructive button keeps its own colours. The same suffixes work
+with `--lu-info`, `--lu-success` and `--lu-warning`. The foreground colours the title, icon
+and description. Without it, descriptions stay muted. Underlined links use `--lu-link`
+when set.
 
 ```css
 .alert {
   padding: 0.75rem 1rem;
   border: 1px solid currentColor;
 }
-.alert[role="alert"] {
-  border-inline-start-width: 4px;
+.alert[data-variant="warning"] {
+  border-style: dashed;
+}
+.alert[data-variant="destructive"] {
+  border-width: 2px;
 }
 ```
 

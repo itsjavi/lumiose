@@ -5,7 +5,7 @@
 
   .lu-field {
     display: grid;
-    gap: 0.375rem;
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
     font-size: 0.875rem;
     line-height: 1.25;
   }
@@ -19,7 +19,7 @@
   }
   /* Errors: full-strength text in a medium weight, where the description is muted. */
   .lu-field > :where(output) {
-    color: var(--lu-destructive);
+    color: var(--lu-invalid, var(--lu-destructive));
     font-size: 0.8125rem;
     font-weight: 500;
   }

@@ -7,16 +7,17 @@
    * The viewport: a column at the window's bottom end, the newest toast nearest the corner. A toast:
    * a popover surface with its title, description and buttons, the close button a 28px target. It
    * slides in, fades out, follows a swipe and leaves in its direction. An error toast has a thick
-   * edge at its start, in --lu-destructive, besides its text.
+   * edge at its start so its shape still stands out without colour.
    */
   .lu-toast-viewport {
     box-sizing: border-box;
     display: flex;
     flex-direction: column-reverse;
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
     inline-size: min(24rem, 100vw);
     padding: 1rem;
     border-radius: var(--lu-radius);
+    corner-shape: var(--lu-corner-shape, round);
   }
   .lu-toast-viewport:focus-visible {
     outline: 2px solid var(--lu-ring);
@@ -24,12 +25,18 @@
   }
   .lu-toast {
     display: grid;
+    overflow-wrap: anywhere;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
-    gap: 0.25rem 0.75rem;
-    padding: 0.875rem 0.75rem 0.875rem 1rem;
+    gap: calc(0.25rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
+    padding-block: calc(0.875rem + 0.25rem * var(--lu-density, 0));
+    padding-inline: calc(1rem + 0.25rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-popover-foreground);
-    border-radius: var(--lu-radius);
+    border-radius: min(var(--lu-radius), 0.875rem);
+    corner-shape: var(--lu-corner-shape, round);
+    box-shadow: var(--lu-shadow-overlay, none);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
     font-size: 0.875rem;
@@ -50,7 +57,7 @@
   }
   .lu-toast :where(.lu-button) {
     justify-self: start;
-    margin-block-start: 0.5rem;
+    margin-block-start: calc(0.5rem + 0.125rem * var(--lu-density, 0));
   }
   .lu-toast > [command="--close-toast"] {
     grid-column: 2;
@@ -62,7 +69,8 @@
     margin-block: -0.25rem;
     padding: 0;
     border: 0;
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: transparent;
     color: var(--lu-muted-foreground);
     font: inherit;
@@ -85,14 +93,48 @@
     outline: 2px solid var(--lu-ring);
     outline-offset: 0;
   }
+  .lu-toast :where(a:any-link:not(.lu-button, .lu-badge)) {
+    color: var(--lu-link, currentColor);
+    text-decoration: underline;
+  }
+  .lu-toast[data-type="info"] {
+    border-color: var(--lu-info-border, var(--lu-popover-foreground));
+    background: var(--lu-info, var(--lu-popover));
+    color: var(--lu-info-foreground, var(--lu-popover-foreground));
+  }
+  .lu-toast[data-type="info"] :where(p, [command="--close-toast"]:not(:hover)) {
+    color: var(--lu-info-foreground, var(--lu-muted-foreground));
+  }
+  .lu-toast[data-type="success"] {
+    border-color: var(--lu-success-border, var(--lu-popover-foreground));
+    background: var(--lu-success, var(--lu-popover));
+    color: var(--lu-success-foreground, var(--lu-popover-foreground));
+  }
+  .lu-toast[data-type="success"] :where(p, [command="--close-toast"]:not(:hover)) {
+    color: var(--lu-success-foreground, var(--lu-muted-foreground));
+  }
+  .lu-toast[data-type="warning"] {
+    border-color: var(--lu-warning-border, var(--lu-popover-foreground));
+    background: var(--lu-warning, var(--lu-popover));
+    color: var(--lu-warning-foreground, var(--lu-popover-foreground));
+  }
+  .lu-toast[data-type="warning"] :where(p, [command="--close-toast"]:not(:hover)) {
+    color: var(--lu-warning-foreground, var(--lu-muted-foreground));
+  }
   .lu-toast[data-type="error"] {
-    border-inline-start: 4px solid var(--lu-destructive);
+    border-color: var(--lu-danger-border, var(--lu-popover-foreground));
+    border-inline-start: 4px solid var(--lu-danger-border, var(--lu-destructive));
+    background: var(--lu-danger, var(--lu-popover));
+    color: var(--lu-danger-foreground, var(--lu-popover-foreground));
+  }
+  .lu-toast[data-type="error"] :where(p, [command="--close-toast"]:not(:hover)) {
+    color: var(--lu-danger-foreground, var(--lu-muted-foreground));
   }
   @media (prefers-reduced-motion: no-preference) {
     .lu-toast {
       transition:
-        opacity 200ms ease-out,
-        translate 200ms ease-out;
+        opacity var(--lu-duration, 200ms) var(--lu-ease, ease-out),
+        translate var(--lu-duration, 200ms) var(--lu-ease, ease-out);
     }
     .lu-toast[data-starting-style] {
       opacity: 0;

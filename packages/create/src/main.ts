@@ -7,6 +7,11 @@ import { createInterface } from "node:readline/promises";
 import { relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { mcpCommand, mcpNote, type PackageManager } from "@lumiose/cli/agents";
+import {
+  installDependencies,
+  readTheme,
+  THEME_FILE,
+} from "@lumiose/cli/internal/ui/theme-install.ts";
 import pkg from "../package.json" with { type: "json" };
 import {
   DEFAULT_TEMPLATE,
@@ -39,6 +44,7 @@ Options:
                          (.codex/config.toml), run with your package manager
   --ui                   Add @lumiose/ui: themed Button and Card on the home page,
                          and their agent docs and skill
+  --theme <link>         Include --ui, install dependencies and apply a theme editor link
   --format <format>      human (default) or json: { command: "create", ok, ... } on stdout
   -h, --help             Show this help
   -v, --version          Show the version
@@ -46,12 +52,13 @@ Options:
 Templates:
 ${TEMPLATES.map((template) => `  ${template.name.padEnd(8)} ${template.description} (mode: ${template.mode})`).join("\n")}
 
-Exit codes: 0 created, 1 the directory cannot be used, 2 misuse.
+Exit codes: 0 created, 1 creation or installation failed, 2 misuse.
 
 Examples:
   pnpm create lumiose my-app --template ssr
   create-lumiose my-site -t static --yes --format json
   pnpm create lumiose my-app --mcp
+  pnpm create lumiose my-app --theme '<link>'
 `;
 
 export async function main(argv: string[], io: CreateIO = processIO()): Promise<number> {
@@ -77,6 +84,7 @@ export async function main(argv: string[], io: CreateIO = processIO()): Promise<
         force: { type: "boolean" },
         mcp: { type: "boolean" },
         ui: { type: "boolean" },
+        theme: { type: "string" },
         format: { type: "string" },
         help: { type: "boolean", short: "h" },
         version: { type: "boolean", short: "v" },
@@ -104,14 +112,22 @@ export async function main(argv: string[], io: CreateIO = processIO()): Promise<
     );
   }
 
-  const ask = values.yes || json ? undefined : io.ask;
+  let theme;
+  if (values.theme !== undefined) {
+    try {
+      theme = readTheme(values.theme);
+    } catch (error) {
+      return usageError((error as Error).message);
+    }
+  }
+  const ask = values.yes || json || theme ? undefined : io.ask;
   let dir = positionals[0];
   if (dir === undefined && ask) dir = (await ask("Project directory (lumiose-app): ")).trim();
   dir ||= "lumiose-app";
   let template = values.template as TemplateName | undefined;
   if (template === undefined && ask) template = await askTemplate(ask);
   template ??= DEFAULT_TEMPLATE;
-  let ui = values.ui ?? false;
+  let ui = theme !== undefined || values.ui === true;
   if (values.ui === undefined && ask) {
     const answer = await ask(
       "Add @lumiose/ui, accessible UI components with a default theme? (y/N): ",
@@ -129,9 +145,11 @@ export async function main(argv: string[], io: CreateIO = processIO()): Promise<
       force: values.force ?? false,
       ...(values.mcp ? { mcp: pm } : {}),
       ...(ui ? { ui } : {}),
+      theme,
     });
+    if (theme) installDependencies(result.dir, pm);
   } catch (error) {
-    if (!(error instanceof ScaffoldError)) throw error;
+    if (!(error instanceof ScaffoldError) && !(theme && error instanceof Error)) throw error;
     if (json) io.write(envelope(false, { failure: { message: error.message } }));
     else io.writeError(`create-lumiose: ${error.message}\n`);
     return 1;
@@ -141,7 +159,7 @@ export async function main(argv: string[], io: CreateIO = processIO()): Promise<
   const cd = fromCwd.startsWith("..") ? result.dir : fromCwd || ".";
   const next = [
     ...(cd === "." ? [] : [`cd ${cd.includes(" ") ? JSON.stringify(cd) : cd}`]),
-    `${pm} install`,
+    ...(theme ? [] : [`${pm} install`]),
     `${pm} ${pm === "npm" ? "run dev" : "dev"}`,
   ];
   if (json) {
@@ -164,6 +182,7 @@ export async function main(argv: string[], io: CreateIO = processIO()): Promise<
         (ui
           ? "UI: @lumiose/ui with Button and Card in src/components/ui, and the lumiose-ui skill (.claude/skills/lumiose-ui).\n"
           : "") +
+        (theme ? `Installed dependencies and applied the theme in ${THEME_FILE}.\n` : "") +
         (values.mcp
           ? `MCP: .mcp.json (Claude Code) and .codex/config.toml (Codex) run the Lumiose MCP server.\n${mcpNote(pm)}\n`
           : "") +

@@ -1,0 +1,111 @@
+#blocks {
+  max-inline-size: 1380px;
+  margin-inline: auto;
+  padding: 2rem clamp(0.75rem, 4vw, 4rem) 4rem;
+  color: var(--lm-text);
+  & .blocks-head,
+  & > nav,
+  & > section > header,
+  & .block-file > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.875rem;
+  }
+  & .blocks-head {
+    font-size: 1.25rem;
+    color: var(--lm-muted);
+  }
+  & .blocks-head h1 {
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+    color: var(--lm-text);
+    margin: 0;
+    letter-spacing: -0.04em;
+  }
+  & > nav {
+    gap: 0.25rem;
+    padding-block: 1.25rem;
+    border-block-end: 1px solid var(--lm-border);
+  }
+  & > nav a,
+  & > section > header a,
+  & .block-file button {
+    text-decoration: none;
+    padding: 0.45rem 0.75rem;
+    color: inherit;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    font-weight: 550;
+  }
+  & > nav a:hover,
+  & .block-file button:hover {
+    background: color-mix(in srgb, currentColor 7%, transparent);
+  }
+  & > nav a[aria-current],
+  & > section > header a {
+    background: var(--lm-text);
+    color: var(--lm-bg);
+  }
+  & > section > header,
+  & .block-file > div {
+    justify-content: space-between;
+  }
+  & > section > header {
+    padding-block: 1.5rem;
+  }
+  & > section > header h2 {
+    margin: 0;
+    letter-spacing: -0.025em;
+    font-size: 1.35rem;
+  }
+  & > section > header p {
+    margin: 0.3rem 0 0;
+    color: var(--lm-muted);
+    font-size: 0.94rem;
+  }
+  & .block-live {
+    container-type: inline-size;
+    border: 1px solid var(--lm-border);
+    color: var(--lu-foreground);
+    background: var(--lu-background);
+    font: 1rem/1.5 var(--lu-font-body, system-ui, sans-serif);
+    overflow-wrap: anywhere;
+  }
+  & .block-setup {
+    scroll-margin-block-start: 5rem;
+    border: 1px solid var(--lm-border);
+    border-block-start: 0;
+    padding: 1rem;
+    font-size: 0.95rem;
+  }
+  & .block-setup summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  & .block-setup p {
+    margin-block: 1.25rem 0.75rem;
+  }
+  & .block-file {
+    margin-top: 1rem;
+    border: 1px solid var(--lm-border);
+    font-size: 0.84rem;
+    overflow-wrap: anywhere;
+  }
+  & .block-file > div {
+    padding: 0.4rem 1rem;
+  }
+  & .block-file pre {
+    background: color-mix(in srgb, currentColor 4%, transparent);
+    padding: 1rem;
+    margin: 0;
+    white-space: pre;
+    max-block-size: 25rem;
+    overflow: auto;
+  }
+  & .block-file button {
+    color: inherit;
+    background: none;
+    border: 1px solid var(--lm-border);
+    cursor: pointer;
+  }
+}

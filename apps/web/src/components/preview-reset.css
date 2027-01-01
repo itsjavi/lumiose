@@ -1,0 +1,38 @@
+/* The site reset is unlayered, so even a zero-specificity rule can obscure a
+   component colour. Give previews the same native and theme rules as a copied block. */
+:where(.block-live, .sample)
+  :is(
+    button,
+    input,
+    textarea,
+    select,
+    summary,
+    a,
+    code,
+    kbd,
+    pre,
+    blockquote,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    figure,
+    p,
+    ul,
+    ol
+  ) {
+  all: revert-layer;
+}
+:where(.block-live, .sample) :where([hidden]) {
+  display: none !important;
+}
+
+/* The site's :focus-visible rule would otherwise draw a second, square outline
+   inside composite controls and replace each component's own focus colour. */
+:is(.block-live, .sample) :focus-visible,
+#lab .lu-select:focus-visible {
+  outline: revert-layer;
+  outline-offset: revert-layer;
+}

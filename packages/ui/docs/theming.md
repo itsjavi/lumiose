@@ -2,6 +2,26 @@
 
 > `@lumiose/ui` is unstyled: its stylesheets hold only what the components need to work. The optional default theme gives them a look, light and dark, through `--lu-` custom properties you can change; or style the parts with your own CSS.
 
+## Build a theme
+
+Try the [theme editor](https://lumiose.dev/ui/theme-editor/) on a working app. Start from
+Blue or Monochrome. Choose a [block](https://lumiose.dev/ui/blocks/) and use Compare to see the
+same edits in light and dark. Get theme gives you a link to reopen or
+[install your selection](installation.md#install-an-editor-theme).
+
+```sh
+pnpm create lumiose my-app --theme '<link>'
+npx lumiose ui theme '<link>'
+```
+
+A base colour generates both palettes. Editing a colour pins it in that mode until you reset
+it. Shuffle keeps pinned values and checks both palettes. Undo restores the previous theme.
+If the editor cannot find a passing combination, review the conflicting overrides in Contrast.
+
+The editor warns about low contrast and lets you export manual choices. It checks known opaque
+colour pairs, including hover, press and focus. Check your own backgrounds, overlays and text
+sizes in the app too.
+
 ## Cascade layers
 
 The components' stylesheets hold only what a component needs to work (display, positioning and
@@ -16,6 +36,66 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 Both stylesheets declare the layers `lu.core, lu.theme`, in that order. CSS outside layers always
 wins over layered CSS, so your own stylesheets override the package's without specificity games.
 If your app orders its own layers, put `lu` first: `@layer lu, reset, components;`.
+
+## Adjust spacing and effects
+
+```css
+.catalogue {
+  --lu-density: -1;
+  --lu-radius: 0.75rem;
+  --lu-corner-shape: squircle;
+  --lu-shadow: 0 2px 8px rgb(0 0 0 / 10%);
+  --lu-shadow-overlay: 0 6px 24px rgb(0 0 0 / 18%);
+  --lu-backdrop-blur: 6px;
+}
+```
+
+Use `-1` for Compact, `0` for Default or `1` for Spacious. Density changes padding, gaps,
+rows and control heights in both modes. Set [type size and fonts](typography.md) separately.
+
+The default has square corners, no shadows and no blur. A positive radius enables rounding.
+Try `round`, `squircle`, `bevel` or `scoop`. Browsers without corner shapes keep rounded corners.
+Tight controls limit the radius to protect text and indicators. Backdrop blur applies behind
+modal dialogs and drawers.
+
+### Motion
+
+```css
+:root {
+  --lu-duration-fast: 120ms;
+  --lu-duration: 150ms;
+  --lu-duration-slow: 250ms;
+  --lu-duration-pulse: 1500ms;
+  --lu-ease: ease-out;
+}
+```
+
+The editor adjusts speed across short transitions, overlays and repeated pulses. Set all
+four durations to `0ms` to turn motion off. The system preference for reduced motion takes
+precedence. Without overrides, components keep their own timings.
+
+### Actions and feedback
+
+```css
+.release {
+  --lu-primary: light-dark(#2255db, #8ea8ed);
+  --lu-primary-foreground: light-dark(white, black);
+  --lu-primary-hover: light-dark(#1945bf, #a5baff);
+  --lu-primary-pressed: light-dark(#123699, #bdcbff);
+  --lu-success: light-dark(#e4f7ed, #102f28);
+  --lu-success-foreground: light-dark(#12543d, #a1e9c6);
+  --lu-success-border: light-dark(#27825e, #4ca882);
+}
+```
+
+Primary, secondary and destructive actions each share a foreground across their resting,
+`-hover` and `-pressed` fills. Set `--lu-selection` and `--lu-selection-foreground` for
+selected items, or `--lu-highlight` and `--lu-highlight-foreground` for menu highlights.
+Use `--lu-ring` for focus, `--lu-invalid` for validation and `--lu-link` for links.
+
+For info, success, warning and danger messages, set the surface, `-foreground` and `-border`
+as in the example. [Alert](alert.md) uses the danger colours for its `destructive` variant.
+An action that deletes a release uses `--lu-destructive` instead.
 
 ## The default theme
 
@@ -36,11 +116,12 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-avatar`              | `Avatar.Root`                                  | A 40px square on a muted surface, the image covering it, the initials centred                                |
 | `lu-badge`               | `<span>`, `<a>`, `<button>`                    | An inline label; `data-variant="secondary"`, `"outline"` or `"destructive"`                                  |
 | `lu-breadcrumb`          | `Breadcrumb.Root`                              | A wrapping trail of links, current page in full weight, RTL-mirrored chevron separators                      |
-| `lu-button`              | `Button`, any `<button>` part                  | `data-variant="primary"`, `data-variant="destructive"`                                                       |
+| `lu-button`              | `Button`, any `<button>` part                  | `data-variant="primary"`, `data-variant="secondary"`, `data-variant="destructive"`                           |
 | `lu-button-group`        | `<div>` around buttons                         | Joined buttons with collapsed borders, focus stacking and `data-orientation="vertical"`                      |
 | `lu-card`                | `<article>`, `<section>`, `<div>`              | A card surface (`--lu-card`) with header, body and footer dividers                                           |
 | `lu-checkbox`            | `Checkbox.Root`                                | An 18px box in a 24px target, a ✓ or a dash                                                                  |
 | `lu-clipboard`           | `Clipboard.Root`                               | Single-frame input/value + copy button, or standalone copy button with copy/check/x icons                    |
+| `lu-code`                | `<code>`                                       | Inline code                                                                                                  |
 | `lu-collapsible`         | `Collapsible.Root`                             | Styles the trigger (a chevron) and animates the panel's height                                               |
 | `lu-color-field`         | `ColorField.Root`                              | Bordered swatch trigger (or swatch + value pill) over a native `<input type="color">`                        |
 | `lu-combobox`            | `Combobox.Root`, `Autocomplete.Root`           | Lays out the field (label, chips, input, buttons) and styles the popup                                       |
@@ -52,17 +133,25 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-field`               | `Field.Root`                                   | Stacks the label, control, description and errors; errors in a medium weight                                 |
 | `lu-fieldset`            | `Fieldset.Root`, `CheckboxGroup`, `RadioGroup` | The legend and the items in a column                                                                         |
 | `lu-file-upload`         | `FileUpload.Root`                              | A dashed dropzone, the file list and its action buttons                                                      |
+| `lu-h1`                  | A heading                                      | Largest heading style, independent of heading level                                                          |
+| `lu-h2`                  | A heading                                      | Second heading style                                                                                         |
+| `lu-h3`                  | A heading                                      | Third heading style                                                                                          |
+| `lu-h4`                  | A heading                                      | Fourth heading style                                                                                         |
+| `lu-h5`                  | A heading                                      | Fifth heading style                                                                                          |
+| `lu-h6`                  | A heading                                      | Smallest heading style                                                                                       |
 | `lu-inline-autocomplete` | `InlineAutocomplete.Root`                      | Caret-anchored popup reusing the shared selectable-item, group and separator contract                        |
 | `lu-input`               | `Input`, `Field.Control`                       | A text field; focused or invalid, its edge is twice as thick                                                 |
 | `lu-input-group`         | `InputGroup.Root`                              | One border and focus ring around the control and its addons                                                  |
 | `lu-kbd`                 | `<kbd>`                                        | A keycap hint with a 2px bottom edge on a muted surface                                                      |
 | `lu-kbd-group`           | `<span>`, `<kbd>`                              | A row of key hints (styles direct `<kbd>` children and separators)                                           |
 | `lu-label`               | `<label>`                                      | A standalone control label; dims when disabled (`data-disabled` or a `:disabled` child)                      |
+| `lu-link`                | `<a>`                                          | Underlined link with a focus ring                                                                            |
 | `lu-marquee`             | `Marquee.Root`                                 | Infinite-scroll strip with optional edge fades and a 36px pause/play toggle button                           |
 | `lu-menu`                | every `Menu.Popup`                             | Styles the items, their checkbox and radio marks, separators and labels                                      |
 | `lu-menubar`             | `Menubar`                                      | A bordered bar of the triggers, the open one filled; `lu-menu` on each popup                                 |
 | `lu-meter`               | `Meter.Root`                                   | The label and value above a bar                                                                              |
 | `lu-navigation-menu`     | `NavigationMenu.Root`                          | The list in a row, the current page underlined and marked, contents as surfaces that slide                   |
+| `lu-not-prose`           | An element inside `lu-prose`                   | Excludes it and its descendants from prose rules                                                             |
 | `lu-number-field`        | `NumberField.Root`                             | The label above one bordered group; `data-icons="chevrons"`, `data-buttons="stacked-end" \| "stacked-start"` |
 | `lu-otp-field`           | `OTPField.Root`                                | A box per character, the caret's box with a 2px edge while focused                                           |
 | `lu-pagination`          | `Pagination.Root`                              | A wrapping row of 36px page controls, inverted current page, RTL-mirrored prev/next icons                    |
@@ -71,6 +160,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-preview-card`        | `PreviewCard.Popup`                            | A surface like a popover's, with a fade                                                                      |
 | `lu-progress`            | `Progress.Root`                                | The label and value above a bar; a sliding segment when indeterminate                                        |
 | `lu-progress-circle`     | `Progress.Root`                                | A circular SVG ring (`--lu-size`, `--lu-thickness`), label and centered value                                |
+| `lu-prose`               | An article or container                        | Typesets HTML and rendered Markdown                                                                          |
 | `lu-radio`               | `Radio.Root`                                   | An 18px circle in a 24px target, a thick ring when checked                                                   |
 | `lu-scroll-area`         | `ScrollArea.Root`                              | A bordered box; 10px scrollbars shown on hover, scroll or focus                                              |
 | `lu-select`              | `Select.Root`                                  | Makes it a customizable select and styles the control and the picker                                         |
@@ -83,6 +173,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-switch`              | `Switch.Root`                                  | A square track, filled when on, and a thumb on the side that tells on from off                               |
 | `lu-table`               | scroll wrapper `<div>` or `<table>`            | Data table: header, rows, hover, caption, `data-align`, `data-selected`, overflow                            |
 | `lu-tabs`                | `Tabs.Root`                                    | Styles the list, the tabs (the selected one underlined) and the panels                                       |
+| `lu-text`                | A paragraph or span                            | Reading text                                                                                                 |
 | `lu-textarea`            | `Textarea`                                     | A multiline text field; focused or invalid, its edge is twice as thick                                       |
 | `lu-toast`               | every `Toast.Root`                             | Styles the title, description and close button; `data-type="error"`                                          |
 | `lu-toast-viewport`      | `Toast.Viewport`                               | A column at the window's bottom end                                                                          |

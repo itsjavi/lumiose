@@ -1,15 +1,15 @@
 ---
 id: TASK-712
 title: Build the website theme editor around working examples
-status: In Progress
+status: Done
 assignee:
   - '@codex'
 created_date: '2027-01-01T13:02:09Z'
-updated_date: '2027-01-01T17:04:37Z'
+updated_date: '2027-01-01T18:16:18Z'
 field_updated_at:
-  status: '2027-01-01T13:21:24.937Z'
+  status: '2027-01-01T18:16:18.319Z'
   assignee: '2027-01-01T13:21:24.937Z'
-  content: '2027-01-01T17:04:37.180Z'
+  content: '2027-01-01T18:16:18.319Z'
 labels:
   - web
   - ui
@@ -31,6 +31,12 @@ references:
   - backlog/assets/m20-editor-type.png
   - backlog/assets/m20-editor-dialog.png
   - backlog/assets/m20-editor-mobile-dark.png
+  - backlog/assets/m20-theme-editor.png
+  - backlog/assets/m20-theme-comparison.png
+  - backlog/assets/m20-theme-phone.png
+  - backlog/assets/m20-theme-focus.png
+  - apps/web/src/routes/ui/theme-editor/page.stsx
+  - apps/web/e2e/theme-editor.e2e.ts
 documentation:
   - packages/ui/DESIGN.md
   - doc-19
@@ -52,6 +58,10 @@ workflow_history:
     checked: {ac: [2, 3, 4]}
   - at: '2027-01-01T16:45:56Z'
     checked: {ac: [1]}
+  - at: '2027-01-01T18:16:18Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [5, 6, 7, 8]}
 ---
 
 ## Description
@@ -66,10 +76,10 @@ The existing gallery shows components in isolation and the theming guide shows s
 - [x] #2 Use real Lumiose components for a complete interaction such as editing a profile, opening a confirmation dialog and seeing feedback. Include a text-heavy example for Typography as it lands.
 - [x] #3 Prove one live colour edit end to end. Changes and mode switches reach the preview and open overlays without styling the surrounding site, losing input or focus, or changing the site’s own mode.
 - [x] #4 Verify the initial server preview, usable keyboard navigation, focus after dismissing overlays, narrow layouts at 320 and 390 px, RTL and no unintended layout jumps. Test and document how to reach the editor.
-- [ ] #5 Deliver the approved editor on the website. Open on Blue with the sidebar and Light, Dark and Compare previews. Keep the sidebar collapsible in Compare. Link the editor from the UI navigation and theming guide and keep the existing component gallery reachable.
-- [ ] #6 Include the reusable workspace from TASK-724 and let people switch blocks without resetting the theme. The preview responds to its own width, and app panel controls operate independently of the editor sidebar.
-- [ ] #7 Show the same sample data, current record, filters and edits in both Compare previews. Theme changes and sidebar toggles preserve the work. Test unique IDs, keyboard focus, opening a single dialog or drawer and returning focus to the correct control.
-- [ ] #8 Offer Compact, Default and Spacious independently of colour. Use the same setting in Light, Dark and both Compare panes. Show it on the workspace sidebar, table rows and form controls using the component styles from TASK-728. Switching palettes keeps the chosen spacing and editing a preview leaves the editor controls unchanged.
+- [x] #5 Deliver the approved editor on the website. Open on Blue with the sidebar and Light, Dark and Compare previews. Keep the sidebar collapsible in Compare. Link the editor from the UI navigation and theming guide and keep the existing component gallery reachable.
+- [x] #6 Include the reusable workspace from TASK-724 and let people switch blocks without resetting the theme. The preview responds to its own width, and app panel controls operate independently of the editor sidebar.
+- [x] #7 Show the same sample data, current record, filters and edits in both Compare previews. Theme changes and sidebar toggles preserve the work. Test unique IDs, keyboard focus, opening a single dialog or drawer and returning focus to the correct control.
+- [x] #8 Offer Compact, Default and Spacious independently of colour. Use the same setting in Light, Dark and both Compare panes. Show it on the workspace sidebar, table rows and form controls using the component styles from TASK-728. Switching palettes keeps the chosen spacing and editing a preview leaves the editor controls unchanged.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -111,7 +121,15 @@ These are candidate journeys, not a required component checklist. The names in t
 | Sign in | Use sample credentials and a demo code. Keep the example local and clearly identified as a demo. | otp-field, password-field |
 
 Use real table, badge, card and loading patterns where useful. Check the current Empty and Listbox work when implementing empty search results and multi-selection. Keep the preview compatible with the render changes in decision-112. Local example data stays outside theme links and CSS.
+
+Built the static site at the root and a subpath. The server preview, Compare synchronisation, keyboard workflows and independent overlays passed. Checked all 12 examples at 320, 390, 980 and 1360px. Lumiose Select supplies the shell pickers and preview focus comes from component CSS, including a single outer input group ring.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Shipped the website theme editor with a collapsible control panel, a Blue starting theme, mode switching, Compare and live block selection.
+<!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Questions & answers
 

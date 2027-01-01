@@ -5,17 +5,23 @@
 
   .lu-menubar {
     display: inline-flex;
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+    box-sizing: border-box;
     gap: 0.125rem;
-    padding: 0.25rem;
+    padding: calc(0.25rem + 0.125rem * var(--lu-density, 0));
     border: 1px solid var(--lu-border);
-    border-radius: var(--lu-radius);
+    border-radius: min(var(--lu-radius), 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
   }
   .lu-menubar > lu-menu > [role="menuitem"] {
-    min-block-size: 2rem;
-    padding: 0.25rem 0.75rem;
+    min-block-size: calc(2rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.25rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 0;
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: transparent;
     color: var(--lu-foreground);
     font: inherit;
@@ -29,8 +35,8 @@
   }
   /* The open menu's trigger inverts, like a menu's highlighted item. */
   .lu-menubar > lu-menu > [role="menuitem"][aria-expanded="true"] {
-    background: var(--lu-primary);
-    color: var(--lu-primary-foreground);
+    background: var(--lu-highlight, var(--lu-primary));
+    color: var(--lu-highlight-foreground, var(--lu-primary-foreground));
   }
   .lu-menubar > lu-menu > [role="menuitem"]:focus-visible {
     outline: 2px solid var(--lu-ring);

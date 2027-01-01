@@ -10,7 +10,10 @@
     inline-size: min(24rem, 100%);
     max-inline-size: 100%;
     border: 1px solid var(--lu-popover-foreground);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
+    overflow: clip;
+    box-shadow: var(--lu-shadow, none);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
     font-size: 0.875rem;
@@ -27,8 +30,9 @@
     box-sizing: border-box;
     inline-size: 100%;
     min-inline-size: 0;
-    min-block-size: 2.5rem;
-    padding: 0.5rem 0.75rem;
+    min-block-size: calc(2.5rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 0;
     border-block-end: 1px solid var(--lu-border);
     border-radius: 0;
@@ -55,7 +59,7 @@
     box-shadow: none;
   }
   .lu-command :where(.lu-input-group > input[role="combobox"]) {
-    min-block-size: 2.5rem;
+    min-block-size: calc(2.5rem + 0.25rem * var(--lu-density, 0));
     border-block-end: 0;
   }
   .lu-command :where(.lu-input-group > input[role="combobox"]:focus-visible) {
@@ -66,7 +70,7 @@
     overflow-y: auto;
   }
   .lu-command :where([role="status"]) {
-    padding: 0.75rem;
+    padding: calc(0.75rem + 0.25rem * var(--lu-density, 0));
     color: var(--lu-muted-foreground);
     font-size: 0.875rem;
     text-align: center;
@@ -91,10 +95,10 @@
   @media (prefers-reduced-motion: no-preference) {
     .lu-command :where([popover]) {
       transition:
-        opacity 100ms ease-out,
-        scale 100ms ease-out,
-        overlay 100ms allow-discrete,
-        display 100ms allow-discrete;
+        opacity var(--lu-duration-fast, 100ms) var(--lu-ease, ease-out),
+        scale var(--lu-duration-fast, 100ms) var(--lu-ease, ease-out),
+        overlay var(--lu-duration-fast, 100ms) allow-discrete,
+        display var(--lu-duration-fast, 100ms) allow-discrete;
     }
     .lu-command :where([popover]:not(:popover-open)) {
       opacity: 0;

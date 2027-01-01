@@ -33,6 +33,26 @@ export function SavingButton() {
 
 In an island, `focusableWhenDisabled` keeps focus on Save while the request runs.
 
+### Choose an action
+
+Use a primary button for the main action and a secondary button for an alternative.
+Leave out `variant` for a plain button.
+
+```tsx check
+import { Button } from "#/components/ui/button.tsx";
+
+export function PostActions() {
+  return (
+    <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.5rem" }}>
+      <Button variant="primary">Publish</Button>
+      <Button variant="secondary">Save draft</Button>
+      <Button variant="destructive">Delete</Button>
+      <Button>Cancel</Button>
+    </div>
+  );
+}
+```
+
 ## Anatomy
 
 ```tsx
@@ -56,9 +76,14 @@ Style `:hover`, `:focus-visible`, `:disabled` and `[aria-disabled="true"]`.
 The [theme](themed-components.md#import-uicss) uses `lu-button` for a square-cornered, outlined 36px button with a focus ring.
 Hovering or pressing turns the surface grey. Disabled buttons fade.
 
-`data-variant="primary"` and `data-variant="destructive"` fill the button with `--lu-primary`
-and `--lu-destructive`. Both default to the text colour. [Set the latter](theming.md#the-default-theme)
-to make destructive actions red.
+The themed button sets `data-variant` to match `variant`. Primary and destructive buttons
+default to the text colour. Secondary buttons keep the outline and use a quieter fill.
+[Set the colours](theming.md#the-default-theme) separately for each variant.
+
+For example, `--lu-secondary`, `--lu-secondary-hover` and `--lu-secondary-pressed` set
+the three fills. Keep `--lu-secondary-foreground` readable on all three. The same suffixes
+work with `--lu-primary` and `--lu-destructive`. Without state colours the theme mixes
+the fill with the text colour. Pressing takes precedence over hovering.
 
 ## Keyboard and focus
 
@@ -92,7 +117,8 @@ With `focusableWhenDisabled`, the button gets `aria-disabled`. Without the scrip
 | `disabled`              | `boolean` | `false`    | Natively disabled: out of the tab order, its clicks ignored.                                                        |
 | `focusableWhenDisabled` | `boolean` | `false`    | With `disabled`: it stays focusable as `aria-disabled="true"`, and its clicks, presses, Enter and Space do nothing. |
 
-The themed button takes `variant="primary"` or `"destructive"`. Native props pass through, including `name`, `value`, `form`, `command`, `commandfor`,
+The themed button takes `variant="primary"`, `"secondary"` or `"destructive"`.
+Native props pass through, including `name`, `value`, `form`, `command`, `commandfor`,
 `popovertarget`, `id`, `class`, `aria-*`, `onClick`.
 
 **Differences from Base UI's Button.** It is always a `<button>`: no `nativeButton` or `render`. For

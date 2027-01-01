@@ -534,6 +534,38 @@ lumiose ui list --format json   # { version, dir, items: [{ name, title, descrip
 | `--format <format>`     | `human \| json` | `human`             | Output format.                                         |
 | `-h, --help`            | `boolean`       | `false`             | Usage, options, exit codes and examples.               |
 
+## lumiose ui theme
+
+Applies a link from the [theme editor](https://lumiose.dev/ui/theme-editor/) to an existing app.
+The CLI reads the choices locally and uses the app's package manager to install missing
+`@lumiose/ui` and Fontsource packages. That step may need the package registry.
+
+```sh
+lumiose ui theme <link> [options]
+```
+
+```sh
+npx lumiose ui theme '<link>'
+lumiose ui theme '<link>' --format json
+```
+
+The root layout (or the only root page) loads `src/ui-theme.css` after the structural CSS
+and the copied or bundled UI styles. Copied components and tokens stay intact. Repeating
+a link leaves an unchanged setup alone. Another link can replace an unedited generated file.
+If the file has local edits, move it aside or merge the new theme manually.
+
+With `--format json`, `files` lists each path and action, and `added` lists new dependencies.
+The command exits 2 on failure. For an unsupported link, update the CLI or copy a fresh
+link. Update `@lumiose/ui` if it lacks editor theme support. If the CLI can't identify
+the entry point, use a single root layout in `src/routes/`.
+
+| Name                    | Type            | Default | Description                               |
+| ----------------------- | --------------- | ------- | ----------------------------------------- |
+| `<link>`                | `string`        | —       | Full editor link, including the fragment. |
+| `--root <dir>`, `--cwd` | `string`        | `.`     | Project root.                             |
+| `--format <format>`     | `human \| json` | `human` | Output format.                            |
+| `-h, --help`            | `boolean`       | `false` | Usage, options, exit codes and examples.  |
+
 ## lumiose mcp
 
 Starts the MCP server on stdio for coding agents: the tools `docs_search`, `docs_get`, `check`,

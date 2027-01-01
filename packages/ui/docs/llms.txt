@@ -17,6 +17,7 @@ Find the Lumiose docs in `node_modules/lumiose/docs/llms.txt`.
 - [Testing](testing.md): Use Playwright to open popups, choose items, read submitted values and check accessibility in an app that uses `@lumiose/ui`.
 - [Themed components](themed-components.md): `lumiose ui add` copies the default theme's components into your app, with their variants typed, plus Card, Badge, Kbd, KbdGroup, ButtonGroup, Label, Table and Skeleton.
 - [Theming](theming.md): `@lumiose/ui` is unstyled: its stylesheets hold only what the components need to work.
+- [Typography](typography.md): Style individual headings, text, links and code, or typeset a whole article with `lu-prose`.
 - [Virtualizer](virtualizer.md): A headless virtualizer for long lists, tables and grids in islands: `createVirtualizer()` computes which rows are near the viewport and where they go, and your component renders, places and styles them.
 
 ## Components

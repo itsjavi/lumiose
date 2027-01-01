@@ -10,10 +10,11 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { agentsInit, type AgentFile, type PackageManager } from "@lumiose/cli/agents";
+import { THEME_FILE, type readTheme } from "@lumiose/cli/internal/ui/theme-install.ts";
 import cliPackage from "@lumiose/cli/package.json" with { type: "json" };
 import lumiosePackage from "lumiose/package.json" with { type: "json" };
 import { formatTsconfig } from "@lumiose/cli/tooling";
-import { uiFiles, uiVersion } from "./ui-version.ts";
+import { themeFiles, uiFiles, uiVersion } from "./ui-version.ts";
 
 export type TemplateName = "minimal" | "static" | "ssr" | "spa";
 
@@ -80,6 +81,7 @@ export interface ScaffoldOptions {
   mcp?: PackageManager;
   /** Add @lumiose/ui: the dependency, its stylesheet and default theme, and its agent files. */
   ui?: boolean;
+  theme?: ReturnType<typeof readTheme>;
 }
 
 export interface ScaffoldResult {
@@ -102,7 +104,15 @@ export async function scaffold(options: ScaffoldOptions): Promise<ScaffoldResult
       `"${name}" is not a valid package name: use lowercase letters, digits, "-", "." and "_" (pass --name).`,
     );
   }
-  if (!options.force && existsSync(dir) && (await readdir(dir)).some((entry) => entry !== ".git")) {
+  if (
+    (options.theme || !options.force) &&
+    existsSync(dir) &&
+    (await readdir(dir)).some((entry) => entry !== ".git")
+  ) {
+    if (options.theme)
+      throw new ScaffoldError(
+        `${dir} is not empty. Pick a new directory or run "lumiose ui theme" in an existing app.`,
+      );
     throw new ScaffoldError(`${dir} is not empty. Pick a new directory, or pass --force.`);
   }
 
@@ -115,21 +125,38 @@ export async function scaffold(options: ScaffoldOptions): Promise<ScaffoldResult
   // The root layout imports @lumiose/ui's styles for every page; the minimal template has no
   // layout, so its only page does.
   let uiEntry: string | undefined;
-  if (options.ui) {
+  if (options.ui || options.theme) {
     for (const [file, text] of Object.entries(uiFiles)) files.set(file, text);
     const page = "src/routes/page.stsx";
     files.set(page, themedHome(files.get(page)!));
     uiEntry = files.has("src/routes/layout.stsx")
       ? "src/routes/layout.stsx"
       : "src/routes/page.stsx";
-    const imports = UI_STYLESHEETS.map((sheet) => `import "${sheet}";\n`).join("");
-    files.set(uiEntry, imports + files.get(uiEntry)!);
+    const sheets = [...UI_STYLESHEETS];
+    let entry = files.get(uiEntry)!;
+    if (options.theme) {
+      for (const [file, text] of Object.entries(themeFiles)) files.set(file, text);
+      files.set(THEME_FILE, options.theme.css);
+      sheets.push("#/ui-theme.css");
+      entry = entry.replace("system-ui, sans-serif", "var(--lu-font-body, system-ui, sans-serif)");
+    }
+    const imports = sheets.map((sheet) => `import "${sheet}";\n`).join("");
+    files.set(uiEntry, imports + entry);
+    if (options.theme) {
+      files.set(
+        page,
+        files
+          .get(page)!
+          .replace("<h1>", '<h1 class="lu-h1">')
+          .replaceAll("<code>", '<code class="lu-code">'),
+      );
+    }
   }
-  files.set("package.json", packageJson(name, template, options.ui ?? false));
+  files.set("package.json", packageJson(name, template, !!uiEntry, options.theme?.fonts));
   files.set("tsconfig.json", formatTsconfig());
   files.set("vite.config.ts", viteConfig(template));
   files.set(".gitignore", "node_modules\ndist\n.lumiose\n");
-  files.set("README.md", readme(name, template, uiEntry));
+  files.set("README.md", readme(name, template, uiEntry, options.theme?.fonts));
 
   for (const [file, text] of files) {
     await mkdir(dirname(join(dir, file)), { recursive: true });
@@ -188,7 +215,7 @@ export function isValidPackageName(name: string): boolean {
   return /^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/.test(name) && name.length <= 214;
 }
 
-function packageJson(name: string, template: Template, ui: boolean): string {
+function packageJson(name: string, template: Template, ui: boolean, fonts: string[] = []): string {
   const server = template.mode === "server";
   // The adapter serves `lumiose preview` everywhere and is the production server of `ssr`.
   const adapter = { "@lumiose/adapter-node": VERSIONS.lumiose };
@@ -208,6 +235,7 @@ function packageJson(name: string, template: Template, ui: boolean): string {
       fmt: "lumiose fmt",
     },
     dependencies: {
+      ...Object.fromEntries(fonts.map((font) => [font, "^5.0.0"])),
       ...(server ? adapter : {}),
       ...(ui ? { "@lumiose/ui": `^${uiVersion}` } : {}),
       lumiose: VERSIONS.lumiose,
@@ -246,7 +274,12 @@ export default defineConfig({
 }
 
 /** The project README; `uiEntry` is the file that imports @lumiose/ui's styles, if any. */
-function readme(name: string, template: Template, uiEntry: string | undefined): string {
+function readme(
+  name: string,
+  template: Template,
+  uiEntry: string | undefined,
+  fonts?: string[],
+): string {
   const server = template.mode === "server";
   return `# ${name}
 
@@ -278,7 +311,19 @@ The home page uses Button and Card from \`src/components/ui/\`. Edit the copies 
 \`npx lumiose ui add dialog\` to add another component. The theme loads through \`ui.css\` in
 \`${uiEntry}\`. See \`node_modules/@lumiose/ui/docs\` (\`npx lumiose docs ui\`).
 `
-}`;
+}${
+    fonts
+      ? `
+Your editor theme loads last from \`src/ui-theme.css\`. ${
+          fonts.length
+            ? `Its local Fontsource imports use
+${fonts.map((font) => `\`${font}\``).join(", ")}. `
+            : ""
+        }Apply another editor link with
+\`npx lumiose ui theme '<link>'\`. If you edit the file, merge future changes by hand.
+`
+      : ""
+  }`;
 }
 
 async function listFiles(dir: string, base = dir): Promise<string[]> {

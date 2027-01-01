@@ -69,16 +69,18 @@ describe("themed Button", () => {
         <Button variant="primary" class="wide" type="submit">
           Save
         </Button>
+        <Button variant="secondary">Save draft</Button>
         <Button variant="destructive" class={["a", { b: true }]} disabled>
           Delete
         </Button>
       </>
     ));
-    const [plain, primary, destructive] = [...html.matchAll(/<button\b[^>]*>/g)].map((match) =>
-      attrs(match[0], "button"),
+    const [plain, primary, secondary, destructive] = [...html.matchAll(/<button\b[^>]*>/g)].map(
+      (match) => attrs(match[0], "button"),
     );
     expect(plain).toEqual({ type: "button", class: "lu-button" });
     expect(primary).toEqual({ type: "submit", class: "lu-button wide", "data-variant": "primary" });
+    expect(secondary).toEqual({ type: "button", class: "lu-button", "data-variant": "secondary" });
     expect(destructive).toEqual({
       type: "button",
       class: "lu-button a b",

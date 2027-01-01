@@ -13,18 +13,17 @@ import {
 
 const css = readFileSync(DEFAULT_THEME_FILE, "utf8");
 
-// cssRulesHash of default.css before it was split (commit 9668ef47, with TASK-665's selector
-// renames and TASK-695's AngleSlider readout since): the same rules, in the same order in each
-// layer and at-rule. A deliberate change to the theme's rules updates it:
+// The reviewed theme rules, including M20 semantic colours, type, spacing and effects.
+// After an intentional change inspect the generated diff and update the hash with
 // `node packages/ui/scripts/theme.ts --rules-hash packages/ui/src/themes/default.css`.
-const RULES = "8b1dc3dee7b692b6f33c1763db9227a115d8c81e8cf9f6032ffab0b715a30ec6";
+const RULES = "2bf477f2277dbcc698222275f99df31c28d9a9e3f3630eac3e71d1c4dcae3419";
 
 describe("themes/default.css", () => {
   it("is current: run `pnpm --filter @lumiose/ui theme:gen`", () => {
     expect(css === generateDefaultTheme(), "src/themes/default.css is out of date").toBe(true);
   });
 
-  it("has the rules it had before it was split into themed/", () => {
+  it("matches the reviewed theme rules", () => {
     expect(cssRulesHash(css)).toBe(RULES);
   });
 

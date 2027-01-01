@@ -290,7 +290,7 @@ Adjust `--lu-side-offset` and `--lu-align-offset`. Filtered items, groups, separ
 and `Empty` use `[hidden]`.
 
 The [theme](themed-components.md#import-uicss) uses `lu-command` on `Root` and `lu-button`
-on `Trigger` (`variant="primary"` or `"destructive"`). [Shared item styles](themed-components.md#the-components)
+on `Trigger` (`variant="primary"`, `"secondary"` or `"destructive"`). [Shared item styles](themed-components.md#the-components)
 in `items.css` frame the popup, style group labels and separators, dim disabled items
 and invert the highlight without reserving checkmark space. Directly inside `.lu-dialog`,
 the inline list drops its border so the dialog supplies the frame.

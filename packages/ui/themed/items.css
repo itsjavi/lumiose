@@ -11,7 +11,8 @@
    * stay in select.css so browsers without them never discard these grouped rules.
    */
 
-  /* Popup surface: no inner padding so highlighted items run edge-to-edge (one frame per control). */
+  /* Rows meet the edge of the popup. Limit scooped corners to the space around the label
+     so the first and last items stay readable even in compact menus. */
   .lu-menu,
   .lu-combobox :where([popover]),
   .lu-inline-autocomplete :where([popover]),
@@ -19,11 +20,19 @@
     box-sizing: border-box;
     padding: 0;
     border: 1px solid var(--lu-popover-foreground);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
     font-size: 0.875rem;
     line-height: 1.25;
+  }
+
+  /* Only floating panels cast a shadow. Attached pickers share their input's focus edge. */
+  .lu-menu,
+  .lu-inline-autocomplete :where([popover]),
+  .lu-command :where([popover]) {
+    box-shadow: var(--lu-shadow-overlay, none);
   }
 
   /* Selectable item geometry shared by menus, listboxes and customizable selects. */
@@ -33,10 +42,13 @@
   .lu-command :where([role="option"], [role="gridcell"]),
   .lu-select :where(option) {
     box-sizing: border-box;
-    gap: var(--lu-item-gap);
-    min-block-size: var(--lu-item-height);
-    padding: var(--lu-item-padding-block) var(--lu-item-padding-inline);
-    border-radius: calc(var(--lu-radius) - 4px);
+    overflow-wrap: anywhere;
+    gap: calc(var(--lu-item-gap) + 0.125rem * var(--lu-density, 0));
+    min-block-size: max(24px, var(--lu-item-height) + 0.25rem * var(--lu-density, 0));
+    padding: calc(var(--lu-item-padding-block) + 0.125rem * var(--lu-density, 0))
+      calc(var(--lu-item-padding-inline) + 0.25rem * var(--lu-density, 0));
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
   }
   .lu-menu :where([role^="menuitem"]),
   .lu-combobox :where([role="option"], [role="gridcell"]),
@@ -70,20 +82,22 @@
   .lu-combobox :where([role="group"] > [role="presentation"]),
   .lu-inline-autocomplete :where([role="group"] > [role="presentation"]),
   .lu-command :where([role="group"] > [role="presentation"]) {
-    padding: var(--lu-item-padding-block) var(--lu-item-padding-inline);
+    padding: calc(var(--lu-item-padding-block) + 0.125rem * var(--lu-density, 0))
+      calc(var(--lu-item-padding-inline) + 0.25rem * var(--lu-density, 0));
   }
   .lu-select :where(optgroup) {
-    padding: 0.5rem var(--lu-item-padding-inline) 0;
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(var(--lu-item-padding-inline) + 0.25rem * var(--lu-density, 0)) 0;
   }
   .lu-select :where(optgroup option) {
-    margin-inline: calc(var(--lu-item-padding-inline) * -1);
+    margin-inline: calc(-1 * (var(--lu-item-padding-inline) + 0.25rem * var(--lu-density, 0)));
     color: var(--lu-popover-foreground);
     font-size: 0.875rem;
     font-weight: 400;
     letter-spacing: normal;
   }
   .lu-select :where(optgroup option:first-of-type) {
-    margin-block-start: 0.25rem;
+    margin-block-start: calc(0.25rem + 0.125rem * var(--lu-density, 0));
   }
 
   /* Dimmed by text colour, not `opacity`, so a focused disabled item keeps a full-contrast focus
@@ -114,8 +128,8 @@
   .lu-command
     :where(:is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])),
   .lu-select :where(option:is(:hover, :focus-visible):not(:disabled)) {
-    background: var(--lu-primary);
-    color: var(--lu-primary-foreground);
+    background: var(--lu-highlight, var(--lu-primary));
+    color: var(--lu-highlight-foreground, var(--lu-primary-foreground));
     outline: none;
   }
 
@@ -135,6 +149,24 @@
     mask: var(--lu-icon-check) center / contain no-repeat;
   }
 
+  /* On highlighted and disabled rows the mark must follow the row's own text colour. */
+  @media (forced-colors: none) {
+    .lu-menu
+      :where(
+        [role^="menuitem"][aria-checked="true"]:not(
+            [data-highlighted],
+            [aria-expanded="true"],
+            [aria-disabled="true"]
+          )
+      )::before,
+    .lu-combobox
+      :where(
+        [role="option"][aria-selected="true"]:not([data-highlighted], [aria-disabled="true"])
+      )::before {
+      color: var(--lu-selection, currentColor);
+    }
+  }
+
   /* Multi-column virtualized grid cells inside Combobox and Command. */
   .lu-combobox :where([role="grid"]),
   .lu-command :where([role="grid"]) {
@@ -143,7 +175,7 @@
   .lu-combobox :where([role="gridcell"]),
   .lu-command :where([role="gridcell"]) {
     justify-content: center;
-    gap: 0.25rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
     min-inline-size: 0;
     inline-size: 100%;
     block-size: 100%;
@@ -153,7 +185,7 @@
   }
   .lu-combobox :where([role="gridcell"][aria-selected="true"]) {
     font-weight: 600;
-    box-shadow: inset 0 0 0 2px var(--lu-primary);
+    box-shadow: inset 0 0 0 2px var(--lu-selection, var(--lu-primary));
   }
   .lu-combobox
     :where([role="gridcell"][aria-selected="true"][data-highlighted]:not([aria-disabled="true"])) {

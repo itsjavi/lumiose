@@ -15,7 +15,8 @@
     overflow-y: auto;
   }
   .lu-inline-autocomplete :where([popover] [role="status"]) {
-    padding: 0.5rem 0.75rem;
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     color: var(--lu-muted-foreground);
     font-size: 0.8125rem;
     text-align: center;
@@ -34,9 +35,9 @@
   @media (prefers-reduced-motion: no-preference) {
     .lu-inline-autocomplete :where([popover]) {
       transition:
-        opacity 100ms ease-out,
-        overlay 100ms allow-discrete,
-        display 100ms allow-discrete;
+        opacity var(--lu-duration-fast, 100ms) var(--lu-ease, ease-out),
+        overlay var(--lu-duration-fast, 100ms) allow-discrete,
+        display var(--lu-duration-fast, 100ms) allow-discrete;
     }
     .lu-inline-autocomplete :where([popover]:not(:popover-open)) {
       opacity: 0;

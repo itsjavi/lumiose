@@ -21,7 +21,8 @@ table below lists them as they land.
 These pages ship in the package, in `node_modules/@lumiose/ui/docs`, so they match the installed
 version, and the Lumiose site renders them with a live demo of each example at
 [lumiose.dev/ui](https://lumiose.dev/ui/). Start with [Installation](installation.md),
-[Themed components](themed-components.md), [Theming](theming.md) and [Testing](testing.md). For coding agents, `llms.txt` indexes them and `llms-full.txt` holds them all.
+[Themed components](themed-components.md), [Theming](theming.md), [Typography](typography.md)
+and [Testing](testing.md). For coding agents, `llms.txt` indexes them and `llms-full.txt` holds them all.
 Run `lumiose docs ui` for the index or `lumiose docs dialog` for one page. With the MCP server,
 call `ui_components()` for export names, summaries, topics and
 [component capabilities](installation.md#component-capabilities), then
@@ -1107,6 +1108,64 @@ A new app can start with it: `create-lumiose --ui` adds the dependency, imports 
 the root layout and adds the UI agent files (the `lumiose-ui` skill and a UI part in `AGENTS.md`).
 In an app that already depends on it, `lumiose agents init` adds those agent files.
 
+## Install an editor theme
+
+Copy a link from the [theme editor](https://lumiose.dev/ui/theme-editor/) and replace
+`<link>`, keeping the quotes. Pick the command for a new app or an existing one.
+
+```sh
+# New app, including Button and Card
+pnpm create lumiose my-app --theme '<link>'
+
+# Inside an existing Lumiose app
+npx lumiose ui theme '<link>'
+```
+
+Both commands read the selection locally. Installing `@lumiose/ui` and the selected
+Fontsource packages may need a registry connection. The root layout, or the only page
+in a minimal app, imports `src/ui-theme.css` after the UI stylesheets. The same selection
+works in light and dark modes.
+
+### Load the fonts locally
+
+For Inter and Instrument Serif, the commands handle the following setup. System fonts
+need no package, and roles that share a family use one import.
+
+```sh
+pnpm add @fontsource-variable/inter @fontsource/instrument-serif
+```
+
+```css
+/* src/ui-theme.css */
+@import "@fontsource-variable/inter";
+@import "@fontsource/instrument-serif";
+
+:root {
+  --lu-font-body: "Inter Variable", sans-serif;
+  --lu-font-heading: "Instrument Serif", Georgia, serif;
+}
+```
+
+The Inter import includes variable weights. Instrument Serif supplies weight 400.
+The app serves both locally, even if the editor preview used Google Fonts.
+
+### Change an installed theme
+
+```sh
+npx lumiose ui theme '<link>'
+```
+
+Repeating the command with the same selection leaves the app unchanged. Another link can
+replace an unedited `src/ui-theme.css`. If you edited the file, move it aside or merge the
+new theme manually. The command keeps [component copies](themed-components.md) and
+`tokens.css`. Older copies use the tokens they recognize. Compare their CSS with the
+current templates in `node_modules/@lumiose/ui/themed/` to adopt new roles. If your
+copies lack the heading and code font rules, run `npx lumiose ui add typography` to
+add those styles to `ui.css`.
+
+> **Troubleshooting:** Copy the complete link, including the part after `#`. For an unsupported
+> version, update the CLI and UI package or copy a fresh link from the editor.
+
 ## Import the stylesheets
 
 Import the structural CSS once in the root layout (`src/routes/layout.stsx`) so every page
@@ -1627,10 +1686,13 @@ Leave `variant` out for the plain look. A value the theme has no style for, such
 npx lumiose ui add dialog
 ```
 
-Each name gives you a `.tsx` and a `.css` file. For example, `dialog` adds `dialog.tsx` and
+Each component gives you a `.tsx` and a `.css` file. For example, `dialog` adds `dialog.tsx` and
 `dialog.css`. It also adds `button` for the trigger and close buttons. The command includes shared
 files once. Every component needs `tokens.css` for the palette, page colours, icons and spacing.
 Menu, Combobox, Select, Command and InlineAutocomplete share `items.css` for popups and list items.
+
+For text and articles, `npx lumiose ui add typography` copies [Typography](typography.md).
+It adds only CSS. Put its classes on native elements.
 
 | Name                  | Component             | Parts styled by the wrapper                                                                          |
 | --------------------- | --------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -1716,7 +1778,7 @@ export function Confirm() {
 
 | Part          | Prop      | Values                                              | Exported type     |
 | ------------- | --------- | --------------------------------------------------- | ----------------- |
-| Button        | `variant` | `"primary"`, `"destructive"`                        | `ButtonVariant`   |
+| Button        | `variant` | `"primary"`, `"secondary"`, `"destructive"`         | `ButtonVariant`   |
 | Badge         | `variant` | `"secondary"`, `"outline"`, `"destructive"`         | `BadgeVariant`    |
 | Alert.Root    | `variant` | `"info"`, `"success"`, `"warning"`, `"destructive"` | `AlertVariant`    |
 | Progress.Root | `variant` | `"circle"` with `Progress.Circle`                   | `ProgressVariant` |
@@ -1853,7 +1915,7 @@ the `.tsx` file and a rule in the `.css` file:
 
 ```tsx
 // src/components/ui/button.tsx
-export type ButtonVariant = "primary" | "destructive" | "ghost";
+export type ButtonVariant = "primary" | "secondary" | "destructive" | "ghost";
 ```
 
 ```css
@@ -1949,6 +2011,26 @@ The first run writes two settings and every run keeps `ui.css` current:
 
 > `@lumiose/ui` is unstyled: its stylesheets hold only what the components need to work. The optional default theme gives them a look, light and dark, through `--lu-` custom properties you can change; or style the parts with your own CSS.
 
+## Build a theme
+
+Try the [theme editor](https://lumiose.dev/ui/theme-editor/) on a working app. Start from
+Blue or Monochrome. Choose a [block](https://lumiose.dev/ui/blocks/) and use Compare to see the
+same edits in light and dark. Get theme gives you a link to reopen or
+[install your selection](installation.md#install-an-editor-theme).
+
+```sh
+pnpm create lumiose my-app --theme '<link>'
+npx lumiose ui theme '<link>'
+```
+
+A base colour generates both palettes. Editing a colour pins it in that mode until you reset
+it. Shuffle keeps pinned values and checks both palettes. Undo restores the previous theme.
+If the editor cannot find a passing combination, review the conflicting overrides in Contrast.
+
+The editor warns about low contrast and lets you export manual choices. It checks known opaque
+colour pairs, including hover, press and focus. Check your own backgrounds, overlays and text
+sizes in the app too.
+
 ## Cascade layers
 
 The components' stylesheets hold only what a component needs to work (display, positioning and
@@ -1963,6 +2045,66 @@ import "@lumiose/ui/themes/default.css"; // optional: the default theme
 Both stylesheets declare the layers `lu.core, lu.theme`, in that order. CSS outside layers always
 wins over layered CSS, so your own stylesheets override the package's without specificity games.
 If your app orders its own layers, put `lu` first: `@layer lu, reset, components;`.
+
+## Adjust spacing and effects
+
+```css
+.catalogue {
+  --lu-density: -1;
+  --lu-radius: 0.75rem;
+  --lu-corner-shape: squircle;
+  --lu-shadow: 0 2px 8px rgb(0 0 0 / 10%);
+  --lu-shadow-overlay: 0 6px 24px rgb(0 0 0 / 18%);
+  --lu-backdrop-blur: 6px;
+}
+```
+
+Use `-1` for Compact, `0` for Default or `1` for Spacious. Density changes padding, gaps,
+rows and control heights in both modes. Set [type size and fonts](typography.md) separately.
+
+The default has square corners, no shadows and no blur. A positive radius enables rounding.
+Try `round`, `squircle`, `bevel` or `scoop`. Browsers without corner shapes keep rounded corners.
+Tight controls limit the radius to protect text and indicators. Backdrop blur applies behind
+modal dialogs and drawers.
+
+### Motion
+
+```css
+:root {
+  --lu-duration-fast: 120ms;
+  --lu-duration: 150ms;
+  --lu-duration-slow: 250ms;
+  --lu-duration-pulse: 1500ms;
+  --lu-ease: ease-out;
+}
+```
+
+The editor adjusts speed across short transitions, overlays and repeated pulses. Set all
+four durations to `0ms` to turn motion off. The system preference for reduced motion takes
+precedence. Without overrides, components keep their own timings.
+
+### Actions and feedback
+
+```css
+.release {
+  --lu-primary: light-dark(#2255db, #8ea8ed);
+  --lu-primary-foreground: light-dark(white, black);
+  --lu-primary-hover: light-dark(#1945bf, #a5baff);
+  --lu-primary-pressed: light-dark(#123699, #bdcbff);
+  --lu-success: light-dark(#e4f7ed, #102f28);
+  --lu-success-foreground: light-dark(#12543d, #a1e9c6);
+  --lu-success-border: light-dark(#27825e, #4ca882);
+}
+```
+
+Primary, secondary and destructive actions each share a foreground across their resting,
+`-hover` and `-pressed` fills. Set `--lu-selection` and `--lu-selection-foreground` for
+selected items, or `--lu-highlight` and `--lu-highlight-foreground` for menu highlights.
+Use `--lu-ring` for focus, `--lu-invalid` for validation and `--lu-link` for links.
+
+For info, success, warning and danger messages, set the surface, `-foreground` and `-border`
+as in the example. [Alert](alert.md) uses the danger colours for its `destructive` variant.
+An action that deletes a release uses `--lu-destructive` instead.
 
 ## The default theme
 
@@ -1983,11 +2125,12 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-avatar`              | `Avatar.Root`                                  | A 40px square on a muted surface, the image covering it, the initials centred                                |
 | `lu-badge`               | `<span>`, `<a>`, `<button>`                    | An inline label; `data-variant="secondary"`, `"outline"` or `"destructive"`                                  |
 | `lu-breadcrumb`          | `Breadcrumb.Root`                              | A wrapping trail of links, current page in full weight, RTL-mirrored chevron separators                      |
-| `lu-button`              | `Button`, any `<button>` part                  | `data-variant="primary"`, `data-variant="destructive"`                                                       |
+| `lu-button`              | `Button`, any `<button>` part                  | `data-variant="primary"`, `data-variant="secondary"`, `data-variant="destructive"`                           |
 | `lu-button-group`        | `<div>` around buttons                         | Joined buttons with collapsed borders, focus stacking and `data-orientation="vertical"`                      |
 | `lu-card`                | `<article>`, `<section>`, `<div>`              | A card surface (`--lu-card`) with header, body and footer dividers                                           |
 | `lu-checkbox`            | `Checkbox.Root`                                | An 18px box in a 24px target, a ✓ or a dash                                                                  |
 | `lu-clipboard`           | `Clipboard.Root`                               | Single-frame input/value + copy button, or standalone copy button with copy/check/x icons                    |
+| `lu-code`                | `<code>`                                       | Inline code                                                                                                  |
 | `lu-collapsible`         | `Collapsible.Root`                             | Styles the trigger (a chevron) and animates the panel's height                                               |
 | `lu-color-field`         | `ColorField.Root`                              | Bordered swatch trigger (or swatch + value pill) over a native `<input type="color">`                        |
 | `lu-combobox`            | `Combobox.Root`, `Autocomplete.Root`           | Lays out the field (label, chips, input, buttons) and styles the popup                                       |
@@ -1999,17 +2142,25 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-field`               | `Field.Root`                                   | Stacks the label, control, description and errors; errors in a medium weight                                 |
 | `lu-fieldset`            | `Fieldset.Root`, `CheckboxGroup`, `RadioGroup` | The legend and the items in a column                                                                         |
 | `lu-file-upload`         | `FileUpload.Root`                              | A dashed dropzone, the file list and its action buttons                                                      |
+| `lu-h1`                  | A heading                                      | Largest heading style, independent of heading level                                                          |
+| `lu-h2`                  | A heading                                      | Second heading style                                                                                         |
+| `lu-h3`                  | A heading                                      | Third heading style                                                                                          |
+| `lu-h4`                  | A heading                                      | Fourth heading style                                                                                         |
+| `lu-h5`                  | A heading                                      | Fifth heading style                                                                                          |
+| `lu-h6`                  | A heading                                      | Smallest heading style                                                                                       |
 | `lu-inline-autocomplete` | `InlineAutocomplete.Root`                      | Caret-anchored popup reusing the shared selectable-item, group and separator contract                        |
 | `lu-input`               | `Input`, `Field.Control`                       | A text field; focused or invalid, its edge is twice as thick                                                 |
 | `lu-input-group`         | `InputGroup.Root`                              | One border and focus ring around the control and its addons                                                  |
 | `lu-kbd`                 | `<kbd>`                                        | A keycap hint with a 2px bottom edge on a muted surface                                                      |
 | `lu-kbd-group`           | `<span>`, `<kbd>`                              | A row of key hints (styles direct `<kbd>` children and separators)                                           |
 | `lu-label`               | `<label>`                                      | A standalone control label; dims when disabled (`data-disabled` or a `:disabled` child)                      |
+| `lu-link`                | `<a>`                                          | Underlined link with a focus ring                                                                            |
 | `lu-marquee`             | `Marquee.Root`                                 | Infinite-scroll strip with optional edge fades and a 36px pause/play toggle button                           |
 | `lu-menu`                | every `Menu.Popup`                             | Styles the items, their checkbox and radio marks, separators and labels                                      |
 | `lu-menubar`             | `Menubar`                                      | A bordered bar of the triggers, the open one filled; `lu-menu` on each popup                                 |
 | `lu-meter`               | `Meter.Root`                                   | The label and value above a bar                                                                              |
 | `lu-navigation-menu`     | `NavigationMenu.Root`                          | The list in a row, the current page underlined and marked, contents as surfaces that slide                   |
+| `lu-not-prose`           | An element inside `lu-prose`                   | Excludes it and its descendants from prose rules                                                             |
 | `lu-number-field`        | `NumberField.Root`                             | The label above one bordered group; `data-icons="chevrons"`, `data-buttons="stacked-end" \| "stacked-start"` |
 | `lu-otp-field`           | `OTPField.Root`                                | A box per character, the caret's box with a 2px edge while focused                                           |
 | `lu-pagination`          | `Pagination.Root`                              | A wrapping row of 36px page controls, inverted current page, RTL-mirrored prev/next icons                    |
@@ -2018,6 +2169,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-preview-card`        | `PreviewCard.Popup`                            | A surface like a popover's, with a fade                                                                      |
 | `lu-progress`            | `Progress.Root`                                | The label and value above a bar; a sliding segment when indeterminate                                        |
 | `lu-progress-circle`     | `Progress.Root`                                | A circular SVG ring (`--lu-size`, `--lu-thickness`), label and centered value                                |
+| `lu-prose`               | An article or container                        | Typesets HTML and rendered Markdown                                                                          |
 | `lu-radio`               | `Radio.Root`                                   | An 18px circle in a 24px target, a thick ring when checked                                                   |
 | `lu-scroll-area`         | `ScrollArea.Root`                              | A bordered box; 10px scrollbars shown on hover, scroll or focus                                              |
 | `lu-select`              | `Select.Root`                                  | Makes it a customizable select and styles the control and the picker                                         |
@@ -2030,6 +2182,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-switch`              | `Switch.Root`                                  | A square track, filled when on, and a thumb on the side that tells on from off                               |
 | `lu-table`               | scroll wrapper `<div>` or `<table>`            | Data table: header, rows, hover, caption, `data-align`, `data-selected`, overflow                            |
 | `lu-tabs`                | `Tabs.Root`                                    | Styles the list, the tabs (the selected one underlined) and the panels                                       |
+| `lu-text`                | A paragraph or span                            | Reading text                                                                                                 |
 | `lu-textarea`            | `Textarea`                                     | A multiline text field; focused or invalid, its edge is twice as thick                                       |
 | `lu-toast`               | every `Toast.Root`                             | Styles the title, description and close button; `data-type="error"`                                          |
 | `lu-toast-viewport`      | `Toast.Viewport`                               | A column at the window's bottom end                                                                          |
@@ -2615,6 +2768,222 @@ To draw a highlight behind the text, add `Tabs.Indicator` and style `[data-indic
 - [UI components](README.md): the approach and the components.
 - [Installation](installation.md): adding the package and importing its stylesheets.
 - [Styles](https://lumiose.dev/docs/concepts/styles/): scoped CSS and global stylesheets in Lumiose.
+
+<!-- source: typography.md -->
+
+# Typography
+
+> Style individual headings, text, links and code, or typeset a whole article with `lu-prose`.
+
+## Everyday text
+
+Choose the heading level for the document outline. Use `lu-h1` through `lu-h6` for the size.
+Here a level-two heading takes the third size.
+
+```tsx check
+export function InstallInstructions() {
+  return (
+    <div style={{ display: "grid", gap: "0.5rem" }}>
+      <h2 class="lu-h3">Start a project</h2>
+      <p class="lu-text">
+        Run <code class="lu-code">npm create lumiose</code> and follow the{" "}
+        <a class="lu-link" href="https://lumiose.dev/ui/">
+          UI guide
+        </a>
+        .
+      </p>
+    </div>
+  );
+}
+```
+
+## Load the styles
+
+The bundled theme includes Typography. Import it once in the root layout.
+
+```ts
+import "@lumiose/ui/styles.css";
+import "@lumiose/ui/themes/default.css";
+```
+
+### Keep a local copy
+
+For [copied components](themed-components.md), add `typography.css` to `ui.css`.
+Use the classes directly on HTML elements.
+
+```sh
+npx lumiose ui add typography
+```
+
+```ts
+import "@lumiose/ui/styles.css";
+import "#/components/ui/ui.css";
+```
+
+## A preference form
+
+Headings follow the body font until you choose a heading font. Card titles and labels keep their
+own sizes. This card sets its fonts locally.
+
+```sh
+npx lumiose ui add card label switch
+```
+
+```tsx check
+import { Card } from "#/components/ui/card.tsx";
+import { Label } from "#/components/ui/label.tsx";
+import { Switch } from "#/components/ui/switch.tsx";
+
+export function BuildNotifications() {
+  return (
+    <Card.Root
+      style={{
+        "--lu-font-body": "system-ui, sans-serif",
+        "--lu-font-heading": "Georgia, serif",
+      }}
+    >
+      <Card.Header>
+        <Card.Title>Build notifications</Card.Title>
+        <Card.Description>
+          Branch <code class="lu-code">main</code>
+        </Card.Description>
+      </Card.Header>
+      <Card.Content>
+        <form>
+          <Label>
+            <Switch.Root name="builds" defaultChecked />
+            Email me when a build fails
+          </Label>
+        </form>
+      </Card.Content>
+    </Card.Root>
+  );
+}
+```
+
+## Articles and Markdown
+
+Put `lu-prose` on the container around HTML from your Markdown renderer or CMS.
+`lu-not-prose` excludes an element and its children from article selectors.
+The article stays within `65ch`, and wide tables and code blocks scroll inside it.
+
+```tsx check
+import { Label } from "#/components/ui/label.tsx";
+import { Switch } from "#/components/ui/switch.tsx";
+
+export function BuildReport() {
+  return (
+    <article class="lu-prose">
+      <h2>Faster previews</h2>
+      <p>
+        We cut the wait for a preview in half. See the <a href="#build-results">build times</a>{" "}
+        below.
+      </p>
+      <blockquote>
+        <p>Now I can review a change before my tea is ready.</p>
+      </blockquote>
+      <h3>Try it locally</h3>
+      <ol>
+        <li>
+          Switch to the <code>main</code> branch.
+        </li>
+        <li>Build twice to warm the cache.</li>
+      </ol>
+      <pre role="region" tabindex={0} aria-label="Build command">
+        <code>{"pnpm install --frozen-lockfile && pnpm build && pnpm build"}</code>
+      </pre>
+      <h3 id="build-results">Build times</h3>
+      <figure>
+        <table>
+          <thead>
+            <tr>
+              <th>Cache</th>
+              <th>Before</th>
+              <th>After</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Cold</th>
+              <td>48 s</td>
+              <td>35 s</td>
+            </tr>
+            <tr>
+              <th>Warm</th>
+              <td>18 s</td>
+              <td>9 s</td>
+            </tr>
+          </tbody>
+        </table>
+        <figcaption>Median of five builds per branch.</figcaption>
+      </figure>
+      <hr />
+      <div class="lu-not-prose">
+        <Label>
+          <Switch.Root name="weekly" />
+          Send me weekly reports
+        </Label>
+      </div>
+    </article>
+  );
+}
+```
+
+## Fonts and sizing
+
+To host fonts locally, install the families you use. Import them before the rules in your app stylesheet.
+
+```sh
+npm install @fontsource-variable/inter \
+  @fontsource-variable/fraunces \
+  @fontsource-variable/jetbrains-mono
+```
+
+```css
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/jetbrains-mono";
+
+:root {
+  --lu-font-body: "Inter Variable", system-ui, sans-serif;
+  --lu-font-heading: "Fraunces Variable", Georgia, serif;
+  --lu-font-code: "JetBrains Mono Variable", monospace;
+  --lu-text-size: 1.125rem;
+  --lu-leading: 1.6;
+}
+```
+
+### Use fonts the page already loads
+
+For the same families loaded from Google Fonts, use their names from that stylesheet.
+Set `--lu-font-heading` to `initial` in a subtree to follow the local body font again.
+
+```css
+.report {
+  --lu-font-body: "Inter", system-ui, sans-serif;
+  --lu-font-heading: "Fraunces", Georgia, serif;
+  --lu-font-code: "JetBrains Mono", monospace;
+}
+
+.report aside {
+  --lu-font-heading: initial;
+}
+```
+
+## Defaults
+
+| Text                    | Family           | Size                                    | Weight    | Line height   |
+| ----------------------- | ---------------- | --------------------------------------- | --------- | ------------- |
+| `lu-text`, `lu-prose`   | App font         | `1rem`                                  | Inherited | `1.5`         |
+| `lu-h1`, `lu-h2`        | Body             | `2.25`, `1.875` × text size             | 600       | `1.12`, `1.2` |
+| `lu-h3` through `lu-h6` | Body             | `1.5`, `1.25`, `1.125`, `1` × text size | 600       | `1.25`        |
+| `lu-code`               | System monospace | `0.9em`                                 | Inherited | Inherited     |
+| `lu-link`               | Body             | Inherited                               | Inherited | Inherited     |
+| Card title              | Heading          | `1rem`                                  | 600       | `1.3`         |
+| Label                   | Body             | `0.875rem`                              | 500       | `1.25`        |
+
+[Theming](theming.md) covers the palette. Links use `--lu-link` or `--lu-foreground`, with an underline
+and a visible keyboard focus ring. Unlayered app CSS wins over the theme.
 
 <!-- source: virtualizer.md -->
 
@@ -3221,20 +3590,30 @@ The [theme](themed-components.md#import-uicss) adds `lu-alert` to `Root`. Its bo
 variants in monochrome and forced colours and for readers with colour blindness.
 
 - `data-variant="info"` has a 1px solid border and a circled i (`--lu-icon-info`).
-- `data-variant="success"` has a solid 4px leading bar and a check (`--lu-icon-check`).
-- `data-variant="warning"` has a dashed border, a 4px leading bar and a triangle (`--lu-icon-warning`).
-- `data-variant="destructive"` has a 2px border, a 6px leading bar and an octagon (`--lu-icon-alert`).
+- `data-variant="success"` has a 1px solid border and a check (`--lu-icon-check`).
+- `data-variant="warning"` has a 1px dashed border and a triangle (`--lu-icon-warning`).
+- `data-variant="destructive"` has a 2px solid border and an octagon (`--lu-icon-alert`).
 
-Without `data-variant`, `[role="alert"]` gets a 4px leading bar and the octagon.
-Other roles get the info style.
+Without `data-variant`, `[role="alert"]` gets the octagon and a 1px solid border.
+Other roles get the info style. All four edges have the same width.
+
+Set the surface, text and border separately for each status. For example, `--lu-danger`,
+`--lu-danger-foreground` and `--lu-danger-border` style destructive alerts and assertive
+alerts without a variant. A destructive button keeps its own colours. The same suffixes work
+with `--lu-info`, `--lu-success` and `--lu-warning`. The foreground colours the title, icon
+and description. Without it, descriptions stay muted. Underlined links use `--lu-link`
+when set.
 
 ```css
 .alert {
   padding: 0.75rem 1rem;
   border: 1px solid currentColor;
 }
-.alert[role="alert"] {
-  border-inline-start-width: 4px;
+.alert[data-variant="warning"] {
+  border-style: dashed;
+}
+.alert[data-variant="destructive"] {
+  border-width: 2px;
 }
 ```
 
@@ -4043,6 +4422,26 @@ export function SavingButton() {
 
 In an island, `focusableWhenDisabled` keeps focus on Save while the request runs.
 
+### Choose an action
+
+Use a primary button for the main action and a secondary button for an alternative.
+Leave out `variant` for a plain button.
+
+```tsx check
+import { Button } from "#/components/ui/button.tsx";
+
+export function PostActions() {
+  return (
+    <div style={{ display: "flex", "flex-wrap": "wrap", gap: "0.5rem" }}>
+      <Button variant="primary">Publish</Button>
+      <Button variant="secondary">Save draft</Button>
+      <Button variant="destructive">Delete</Button>
+      <Button>Cancel</Button>
+    </div>
+  );
+}
+```
+
 ## Anatomy
 
 ```tsx
@@ -4066,9 +4465,14 @@ Style `:hover`, `:focus-visible`, `:disabled` and `[aria-disabled="true"]`.
 The [theme](themed-components.md#import-uicss) uses `lu-button` for a square-cornered, outlined 36px button with a focus ring.
 Hovering or pressing turns the surface grey. Disabled buttons fade.
 
-`data-variant="primary"` and `data-variant="destructive"` fill the button with `--lu-primary`
-and `--lu-destructive`. Both default to the text colour. [Set the latter](theming.md#the-default-theme)
-to make destructive actions red.
+The themed button sets `data-variant` to match `variant`. Primary and destructive buttons
+default to the text colour. Secondary buttons keep the outline and use a quieter fill.
+[Set the colours](theming.md#the-default-theme) separately for each variant.
+
+For example, `--lu-secondary`, `--lu-secondary-hover` and `--lu-secondary-pressed` set
+the three fills. Keep `--lu-secondary-foreground` readable on all three. The same suffixes
+work with `--lu-primary` and `--lu-destructive`. Without state colours the theme mixes
+the fill with the text colour. Pressing takes precedence over hovering.
 
 ## Keyboard and focus
 
@@ -4102,7 +4506,8 @@ With `focusableWhenDisabled`, the button gets `aria-disabled`. Without the scrip
 | `disabled`              | `boolean` | `false`    | Natively disabled: out of the tab order, its clicks ignored.                                                        |
 | `focusableWhenDisabled` | `boolean` | `false`    | With `disabled`: it stays focusable as `aria-disabled="true"`, and its clicks, presses, Enter and Space do nothing. |
 
-The themed button takes `variant="primary"` or `"destructive"`. Native props pass through, including `name`, `value`, `form`, `command`, `commandfor`,
+The themed button takes `variant="primary"`, `"secondary"` or `"destructive"`.
+Native props pass through, including `name`, `value`, `form`, `command`, `commandfor`,
 `popovertarget`, `id`, `class`, `aria-*`, `onClick`.
 
 **Differences from Base UI's Button.** It is always a `<button>`: no `nativeButton` or `render`. For
@@ -4168,8 +4573,8 @@ Style `:checked`, `:indeterminate`, `[data-indeterminate]` before the script run
 `:focus-visible`, `[aria-readonly="true"]` and `[aria-invalid="true"]`.
 
 The [theme](themed-components.md#import-uicss) uses `lu-checkbox` on `Root`. Inside a 24px focus ring, `::before` draws an 18px
-box. A check or dash on the primary fill marks checked or mixed. Invalid boxes have a
-double-thick edge.
+box. A check or dash in `--lu-selection-foreground` on `--lu-selection` marks checked or
+mixed. Invalid boxes have a double-thick `--lu-invalid` edge.
 
 ## Keyboard and focus
 
@@ -5187,8 +5592,8 @@ ones, dim disabled ones and style group labels.
   border-radius: 0.25rem;
 }
 .combobox [role="option"][data-highlighted] {
-  background: var(--lu-primary);
-  color: var(--lu-primary-foreground);
+  background: var(--lu-highlight, var(--lu-primary));
+  color: var(--lu-highlight-foreground, var(--lu-primary-foreground));
 }
 .combobox [aria-selected="true"]::before {
   content: "";
@@ -5647,7 +6052,7 @@ Adjust `--lu-side-offset` and `--lu-align-offset`. Filtered items, groups, separ
 and `Empty` use `[hidden]`.
 
 The [theme](themed-components.md#import-uicss) uses `lu-command` on `Root` and `lu-button`
-on `Trigger` (`variant="primary"` or `"destructive"`). [Shared item styles](themed-components.md#the-components)
+on `Trigger` (`variant="primary"`, `"secondary"` or `"destructive"`). [Shared item styles](themed-components.md#the-components)
 in `items.css` frame the popup, style group labels and separators, dim disabled items
 and invert the highlight without reserving checkmark space. Directly inside `.lu-dialog`,
 the inline list drops its border so the dialog supplies the frame.
@@ -6212,9 +6617,10 @@ The script sets `data-nested-dialog-open` and counts open inner dialogs in `--lu
 Without it, use `dialog:has(dialog[open])`.
 
 The [theme](themed-components.md#import-uicss) uses `lu-dialog` on `Popup` and `lu-button`
-on `Trigger` and `Close`. The button variants render `data-variant="primary"` or
-`data-variant="destructive"`. The theme styles the title, description, backdrop and `<footer role="none">`
-with `--lu-` colours and fades and zooms the popup. See [Fade a dialog](theming.md#fade-a-dialog).
+on `Trigger` and `Close`. The button variants render `data-variant="primary"`,
+`data-variant="secondary"` or `data-variant="destructive"`. The theme styles the title,
+description, backdrop and `<footer role="none">` with `--lu-` colours and fades and zooms the
+popup. See [Fade a dialog](theming.md#fade-a-dialog).
 
 ## Keyboard and focus
 
@@ -6264,7 +6670,7 @@ and the labelling attributes. The parts own `command`, `commandfor` and the
 [popup id](README.md#ids) its triggers target.
 
 - **`Trigger`** stays `aria-expanded="false"` in server HTML. An open modal makes it inert.
-  The themed trigger and close buttons take `variant="primary"` or `"destructive"`.
+  The themed trigger and close buttons take `variant="primary"`, `"secondary"` or `"destructive"`.
 - **`Popup`** defaults to `closedby="any"`, or `"closerequest"` for alerts. Set `"none"` to
   block both Escape and outside clicks. Cancelling `cancel` can only block the first of
   repeated close requests. Native `on:toggle` runs before `onOpenChange`. After any close,
@@ -6389,7 +6795,7 @@ in pixels toward the edge. `--lu-drawer-swipe-progress` runs from 0 to 1 for the
 `[data-swipe-dismiss]` holds the direction until the drawer exits.
 
 The [theme](themed-components.md#import-uicss) uses `lu-button` on `Trigger` and `Close`
-(`variant="primary"` or `"destructive"`). `lu-drawer` on `Popup` rounds the inner corners
+(`variant="primary"`, `"secondary"` or `"destructive"`). `lu-drawer` on `Popup` rounds the inner corners
 with `--lu-radius`, adds a bottom sheet handle and styles the title, description and
 `<footer role="none">`. The backdrop fades as the panel slides, following a swipe
 and continuing from the release point.
@@ -6799,8 +7205,9 @@ hidden errors hidden even when you set `display`.
 
 The [theme](themed-components.md#import-uicss) uses `lu-field` on `Root` and `lu-input` on `Control`. Parts stack in order
 with a small gap. Labels and full-contrast errors use medium weight. Descriptions
-are muted and invalid borders double in thickness. Keep `--lu-destructive` at
-4.5:1 contrast in light and dark for errors and invalid controls.
+are muted and invalid borders double in thickness. Set `--lu-invalid` for error text
+and invalid borders. It defaults to `--lu-destructive`. Keep error text at 4.5:1 contrast
+and borders at 3:1 against adjacent surfaces in both light and dark.
 
 ## Keyboard and focus
 
@@ -7182,7 +7589,7 @@ or set `removeLabel` for your own wording.
 
 ### The other parts
 
-The themed `Trigger` and `Clear` also accept `variant="primary"` or `"destructive"`.
+The themed `Trigger` and `Clear` also accept `variant="primary"`, `"secondary"` or `"destructive"`.
 
 `Dropzone` takes `<div>` props. `Trigger`, `Clear`, and `ItemRemove` take `<button>` props. `Input`
 takes `<input>` props except the ones `Root` owns (`type`, `value`, `id`, `name`, `form`, `accept`,
@@ -8219,7 +8626,7 @@ The [theme](themed-components.md#import-uicss) uses `lu-menu` on every `Popup`.
 [Shared item styles](themed-components.md#the-components) in `items.css` invert the
 focused row edge to edge, dim disabled items and style marks, separators and group labels.
 The popup uses `--lu-` colours, submenu arrows, a fade and a 4px gap. Outside a Menubar,
-`Trigger` uses `lu-button` and accepts `variant="primary"` or `"destructive"`.
+`Trigger` uses `lu-button` and accepts `variant="primary"`, `"secondary"` or `"destructive"`.
 
 ```css
 .menu {
@@ -8238,8 +8645,8 @@ The popup uses `--lu-` colours, submenu arrows, a fade and a 4px gap. Outside a 
   font: inherit;
 }
 .menu [data-highlighted]:not([aria-disabled="true"]) {
-  background: var(--lu-primary);
-  color: var(--lu-primary-foreground);
+  background: var(--lu-highlight, var(--lu-primary));
+  color: var(--lu-highlight-foreground, var(--lu-primary-foreground));
 }
 .menu [aria-disabled="true"] {
   color: var(--lu-muted-foreground);
@@ -8538,8 +8945,8 @@ or `[role="menubar"] > [role="none"] > [role="menuitem"]`. The open trigger has
 `[aria-expanded="true"]`.
 
 The [theme](themed-components.md#import-uicss) uses `lu-menubar` on `Menubar`
-and `lu-menu` on each [Menu.Popup](menu.md#headless). The bordered bar inverts
-the open trigger and gives the others an inset focus ring.
+and `lu-menu` on each [Menu.Popup](menu.md#headless). The open trigger uses
+`--lu-highlight-foreground` on `--lu-highlight`. The others get an inset focus ring.
 
 ## Keyboard and focus
 
@@ -8842,7 +9249,8 @@ one (`left`, `right`, `up`, `down`). It’s absent on first open.
 The [theme](themed-components.md#import-uicss) uses `lu-navigation-menu` on `Root`.
 Triggers and links form a row or vertical column of 36px targets. The current page
 has an underline and a decorative `--lu-accent` square. Open triggers fill and their
-icons turn. Panels fade and slide in. Links invert on hover or focus.
+icons turn. Panels fade and slide in. Links in the panel use `--lu-highlight-foreground`
+on `--lu-highlight` on hover or focus.
 
 ```css
 .panel {
@@ -9451,7 +9859,7 @@ Per-component CSS is optional. Pagination needs no structural rules and has no `
 Style `class`, `[aria-current="page"]`, `[data-active]`, `:disabled`, `[aria-disabled="true"]` and `[data-disabled]`.
 
 The [theme](themed-components.md#import-uicss) uses `lu-pagination` on `Root` for a wrapping row of controls at least 36×36px.
-The current page uses `--lu-primary-foreground` on `--lu-primary`. Disabled controls fade.
+The current page uses `--lu-selection-foreground` on `--lu-selection`. Disabled controls fade.
 Previous and Next use `--lu-icon-chevron-right`, mirrored in `[dir="rtl"]` and omitted
 when you supply an `<svg>` or `<img>`. Empty ellipses use `--lu-icon-ellipsis`.
 
@@ -9846,7 +10254,7 @@ Style `class`, `:popover-open` (modal `[open]`), `[aria-expanded]` on the trigge
 
 The [theme](themed-components.md#import-uicss) uses `lu-popover` on `Popup` for a 4px gap,
 a fade and `--lu-` colours. It styles the title, description and `<footer role="none">`.
-`Trigger` and `Close` use `lu-button` with optional `variant="primary"` or `"destructive"`.
+`Trigger` and `Close` use `lu-button` with optional `variant="primary"`, `"secondary"` or `"destructive"`.
 
 ```css
 .popover {
@@ -10335,8 +10743,8 @@ Per-component CSS is optional. Radio Group needs no structural rules.
 Style `[role="radiogroup"]`, `[aria-invalid="true"]` and each radio's `:checked`,
 `:disabled` and `:focus-visible` states.
 
-The [theme](themed-components.md#import-uicss) uses `lu-fieldset` on the group and `lu-radio` on each radio. A thick primary
-ring marks the checked 18px circle. A focus ring surrounds the 24px target.
+The [theme](themed-components.md#import-uicss) uses `lu-fieldset` on the group and `lu-radio` on each radio. A thick
+`--lu-selection` ring marks the checked 18px circle. A focus ring surrounds the 24px target.
 
 ## Keyboard and focus
 
@@ -10731,7 +11139,8 @@ The [theme](themed-components.md#import-uicss) uses `lu-select` on `Root` for `-
 colours, a focus border twice as thick shared with the picker and matching padding and
 chevron on classic controls. [Shared item styles](themed-components.md#the-components)
 in `items.css` invert hovered and focused options without an outline, dim disabled
-options and style groups and separators.
+options and style groups and separators. Set `--lu-selection` for the checkmark.
+On a highlighted option the mark follows the text colour, `--lu-highlight-foreground`.
 
 ```css
 .select,
@@ -11057,7 +11466,7 @@ align the indicator with thumb centres. Otherwise it can miss by half a thumb.
 `data-thumb-alignment` controls [track geometry](how-it-works.md#lu-slider).
 
 The [theme](themed-components.md#import-uicss) uses `lu-slider` for a label and value above a 24px control. The 8px track
-has a `--lu-input` edge and primary fill. Square 24px thumbs have focus rings.
+has a `--lu-input` edge and a `--lu-selection` fill. Square 24px thumbs have focus rings.
 Vertical sliders are 10rem tall.
 
 ## Keyboard and focus
@@ -11401,7 +11810,8 @@ Follow the [window splitter pattern](https://www.w3.org/WAI/ARIA/apg/patterns/wi
 
 ## Without JavaScript
 
-In server HTML, panels render as a flex row or column at `defaultSizes` or equal sizes. Server HTML includes
+In server HTML, panels render as a flex row or column at `defaultSizes` or equal sizes. The panels
+keep their configured sizes when the script loads, including under strict CSP. Server HTML includes
 `aria-orientation`, `aria-controls`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax`,
 `aria-expanded` and `inert` where applicable.
 
@@ -11632,8 +12042,8 @@ Style `Root` with `class`, `[data-orientation]` and `[data-linear]`.
 
 The [theme](themed-components.md#import-uicss) uses `lu-steps` on `Root` to distinguish all three even in monochrome and forced colours.
 
-- Completed indicators use `--lu-icon-check` and `--lu-primary-foreground` on `--lu-primary`.
-- Current steps have a 2px primary frame and bold text. Incomplete steps use a 1px frame
+- Completed indicators use `--lu-icon-check` and `--lu-selection-foreground` on `--lu-selection`.
+- Current steps have a 2px `--lu-selection` frame and bold text. Incomplete steps use a 1px frame
   and `--lu-muted-foreground` at 4.5:1 or better, without opacity.
 - Horizontal lists wrap down to 320px. Vertical connectors stretch under indicators
   beside nested panels. With panels beside `List`, a sidebar appears from 36rem.
@@ -11784,8 +12194,8 @@ Style `:checked`, `:disabled`, `:focus-visible`, `[aria-readonly="true"]` and
 
 The [theme](themed-components.md#import-uicss) uses `lu-switch` on `Root` for a focus ring
 and a 40 × 24px square-cornered track. When off, the track is outlined and the 16px thumb
-uses the text colour. When on, the track fills with the primary colour and the thumb moves
-to the other side and takes the page colour.
+uses the text colour. When on, the track fills with `--lu-selection` and the thumb moves
+to the other side and takes `--lu-selection-foreground`. These default to the primary pair.
 
 ## Keyboard and focus
 
@@ -11955,7 +12365,7 @@ Use `class`, `[role="tab"]`, `[aria-selected="true"]`, `[aria-disabled="true"]`,
 [Mark selection](theming.md#mark-the-selected-tab) with more than colour at 3:1 contrast.
 
 The [theme](themed-components.md#import-uicss) uses `lu-tabs` on `Root`. Tabs wrap in a row
-or stack vertically along a rule. The foreground bar under or beside the selected tab slides
+or stack vertically along a rule. The `--lu-selection` bar under or beside the selected tab slides
 in 0.2s with `Indicator`, instantly with reduced motion. Disabled tabs fade. Tabs and panels
 have focus rings.
 
@@ -12185,7 +12595,13 @@ export function SaveButton() {
     <Toast.Provider toastManager={toasts}>
       <Button
         variant="primary"
-        onClick={() => toasts.add({ title: "Saved", description: "Your changes are live." })}
+        onClick={() =>
+          toasts.add({
+            type: "success",
+            title: "Saved",
+            description: "Your changes are live.",
+          })
+        }
       >
         Save
       </Button>
@@ -12339,7 +12755,10 @@ Use `class` and these hooks.
 
 The [theme](themed-components.md#import-uicss) adds `lu-toast-viewport` to `Viewport`, `lu-toast` to `Root` and `lu-button` to
 `Action`. Popover surfaces stack in a column with a 28px close button. They slide in and
-fade out or follow a swipe. `data-type="error"` adds a thick `--lu-destructive` leading edge.
+fade out or follow a swipe. Types `"info"`, `"success"` and `"warning"` use the matching
+[Alert colours](alert.md#headless). Type `"error"` uses the danger colours and keeps its
+thick leading edge. Without overrides, toasts keep the popover colours and the error edge
+uses `--lu-destructive`. The type leaves announcement priority unchanged.
 
 ## Keyboard and focus
 
@@ -12436,7 +12855,7 @@ Override defaults such as `role`, `aria-label` and `type`. `Close` targets its r
 
 - **`Viewport`** uses the page language. Override it with `lang` or an `aria-label` including F6.
 - **`Root`** accepts `on:close`. Call `event.preventDefault()` to keep it open with its timer stopped.
-- The themed `Action` takes `variant="primary"` or `"destructive"`. Name `Close` with text or `aria-label`.
+- The themed `Action` takes `variant="primary"`, `"secondary"` or `"destructive"`. Name `Close` with text or `aria-label`.
 
 **Differences from Base UI's Toast.** Toasts are live regions. Base UI uses non-modal dialogs.
 Plain objects work in server HTML without a manager. The viewport uses the top layer without
@@ -12499,8 +12918,8 @@ Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md
 Per-component CSS is optional. Toggle needs no structural rules.
 
 Style `[aria-pressed="true"]`, `:hover`, `:focus-visible` and `:disabled`.
-The [theme](themed-components.md#import-uicss) uses `lu-toggle` for a bordered 36px button. Pressing it inverts the
-colours to match filled buttons and open triggers.
+The [theme](themed-components.md#import-uicss) uses `lu-toggle` for a bordered 36px button. A pressed toggle uses
+`--lu-selection-foreground` on `--lu-selection`. These default to the primary pair.
 
 ## Keyboard and focus
 
@@ -12724,7 +13143,7 @@ The optional `@lumiose/ui/toolbar.css` makes `Root` a block like Base UI's `<div
 
 Use `class`, `[data-orientation]`, `[role="group"]`, `hr`, `[aria-disabled="true"]` and `:focus-visible`.
 The [theme](themed-components.md#import-uicss) uses `lu-toolbar` on `Root` for a bordered row or vertical column that wraps
-on narrow screens. Groups form rows, separators are 1px rules and links match button height.
+on narrow screens. Groups form rows, separators are 1px rules and underlined links use `--lu-link` and match button height.
 Use `lu-button`, `lu-input`, `lu-toggle-group` and `lu-toggle` on their respective controls.
 
 ## Keyboard and focus
@@ -12779,7 +13198,7 @@ so they cannot toggle and submit nothing. The theme dims `:disabled` and `[aria-
 | `disabled`              | all               | `boolean` | `false` | Disables the item (a Group: its items).          |
 | `focusableWhenDisabled` | `Button`, `Input` | `boolean` | `true`  | Disabled items stay focusable (`aria-disabled`). |
 
-Native props pass through. The themed button also accepts `variant="primary"` or `"destructive"`.
+Native props pass through. The themed button also accepts `variant="primary"`, `"secondary"` or `"destructive"`.
 
 A nested `ToggleGroup` manages presses while Toolbar handles focus and arrows. Menu and Popover
 triggers are items too. A disabled root or group keeps toggles and triggers focusable with
@@ -12853,8 +13272,8 @@ Style `class`, `:popover-open`, `[data-side]` and `[data-align]`. Adjust `--lu-s
 and `--lu-align-offset` as for [Popover](popover.md#headless), which shares the placement CSS.
 
 The [theme](themed-components.md#import-uicss) uses `lu-tooltip` on `Popup` for inverted
-colours, a 6px gap and a fade. `Trigger` uses `lu-button` and accepts `variant="primary"`
-or `"destructive"`.
+colours, a 6px gap and a fade. `Trigger` uses `lu-button` and accepts `variant="primary"`,
+`"secondary"` or `"destructive"`.
 
 ## Keyboard and focus
 

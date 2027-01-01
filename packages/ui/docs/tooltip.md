@@ -52,8 +52,8 @@ Style `class`, `:popover-open`, `[data-side]` and `[data-align]`. Adjust `--lu-s
 and `--lu-align-offset` as for [Popover](popover.md#headless), which shares the placement CSS.
 
 The [theme](themed-components.md#import-uicss) uses `lu-tooltip` on `Popup` for inverted
-colours, a 6px gap and a fade. `Trigger` uses `lu-button` and accepts `variant="primary"`
-or `"destructive"`.
+colours, a 6px gap and a fade. `Trigger` uses `lu-button` and accepts `variant="primary"`,
+`"secondary"` or `"destructive"`.
 
 ## Keyboard and focus
 

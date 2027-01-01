@@ -127,8 +127,8 @@ or `[role="menubar"] > [role="none"] > [role="menuitem"]`. The open trigger has
 `[aria-expanded="true"]`.
 
 The [theme](themed-components.md#import-uicss) uses `lu-menubar` on `Menubar`
-and `lu-menu` on each [Menu.Popup](menu.md#headless). The bordered bar inverts
-the open trigger and gives the others an inset focus ring.
+and `lu-menu` on each [Menu.Popup](menu.md#headless). The open trigger uses
+`--lu-highlight-foreground` on `--lu-highlight`. The others get an inset focus ring.
 
 ## Keyboard and focus
 

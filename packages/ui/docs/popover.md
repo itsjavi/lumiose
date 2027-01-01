@@ -146,7 +146,7 @@ Style `class`, `:popover-open` (modal `[open]`), `[aria-expanded]` on the trigge
 
 The [theme](themed-components.md#import-uicss) uses `lu-popover` on `Popup` for a 4px gap,
 a fade and `--lu-` colours. It styles the title, description and `<footer role="none">`.
-`Trigger` and `Close` use `lu-button` with optional `variant="primary"` or `"destructive"`.
+`Trigger` and `Close` use `lu-button` with optional `variant="primary"`, `"secondary"` or `"destructive"`.
 
 ```css
 .popover {

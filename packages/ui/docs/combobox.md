@@ -282,8 +282,8 @@ ones, dim disabled ones and style group labels.
   border-radius: 0.25rem;
 }
 .combobox [role="option"][data-highlighted] {
-  background: var(--lu-primary);
-  color: var(--lu-primary-foreground);
+  background: var(--lu-highlight, var(--lu-primary));
+  color: var(--lu-highlight-foreground, var(--lu-primary-foreground));
 }
 .combobox [aria-selected="true"]::before {
   content: "";

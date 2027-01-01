@@ -115,6 +115,9 @@
  *                                       multi-step wizard, routed link stepper or progress tracker
  *   .lu-marquee                         a Marquee.Root: infinite-scroll strip with optional edge
  *                                       fades and a 36px pause/play toggle button
+ *   .lu-h1 … .lu-h6, .lu-text           heading styles and reading text on native elements
+ *   .lu-link, .lu-code                  underlined link and inline code
+ *   .lu-prose, .lu-not-prose            an article and its excluded subtrees
  */
 @layer lu.core, lu.theme;
 
@@ -318,4 +321,6 @@
   /* @themed steps */
 
   /* @themed marquee */
+
+  /* @themed typography */
 }

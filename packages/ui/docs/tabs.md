@@ -125,7 +125,7 @@ Use `class`, `[role="tab"]`, `[aria-selected="true"]`, `[aria-disabled="true"]`,
 [Mark selection](theming.md#mark-the-selected-tab) with more than colour at 3:1 contrast.
 
 The [theme](themed-components.md#import-uicss) uses `lu-tabs` on `Root`. Tabs wrap in a row
-or stack vertically along a rule. The foreground bar under or beside the selected tab slides
+or stack vertically along a rule. The `--lu-selection` bar under or beside the selected tab slides
 in 0.2s with `Indicator`, instantly with reduced motion. Disabled tabs fade. Tabs and panels
 have focus rings.
 

@@ -1,0 +1,261 @@
+/* Native text elements, or an article with a single class. No reset outside the article. */
+@layer lu.core, lu.theme;
+
+@layer lu.theme {
+  /* Resolve families here so a theme on a card or form can choose its own fonts. Leave
+     component sizes, weights and line heights alone. */
+  .lu-card,
+  .lu-field,
+  .lu-fieldset,
+  .lu-label,
+  .lu-button,
+  .lu-toggle,
+  .lu-input,
+  .lu-input-group,
+  .lu-textarea,
+  .lu-select,
+  .lu-combobox,
+  .lu-number-field,
+  .lu-password-field,
+  .lu-otp-field,
+  .lu-date-field,
+  .lu-color-field,
+  .lu-file-upload,
+  .lu-editable,
+  .lu-dialog,
+  .lu-drawer,
+  .lu-popover,
+  .lu-alert,
+  .lu-toast,
+  .lu-menu,
+  .lu-menubar,
+  .lu-navigation-menu,
+  .lu-command,
+  .lu-tabs,
+  .lu-toolbar,
+  .lu-accordion,
+  .lu-angle-slider,
+  .lu-avatar,
+  .lu-breadcrumb,
+  .lu-clipboard,
+  .lu-collapsible,
+  .lu-inline-autocomplete,
+  .lu-marquee,
+  .lu-meter,
+  .lu-pagination,
+  .lu-preview-card,
+  .lu-progress,
+  .lu-progress-circle,
+  .lu-slider,
+  .lu-tooltip,
+  .lu-steps,
+  .lu-table,
+  .lu-badge,
+  .lu-link {
+    font-family: var(--lu-font-body, inherit);
+  }
+
+  .lu-text,
+  .lu-prose {
+    font-family: var(--lu-font-body, inherit);
+    font-size: var(--lu-text-size, 1rem);
+    line-height: var(--lu-leading, 1.5);
+    overflow-wrap: anywhere;
+  }
+  .lu-text {
+    margin: 0;
+  }
+
+  .lu-card > :where(header) :where(h1, h2, h3, h4, h5, h6),
+  :is(.lu-dialog, .lu-drawer, .lu-popover, .lu-toast) :where(h2),
+  :is(.lu-alert, .lu-steps) :where([data-title]),
+  :is(.lu-h1, .lu-h2, .lu-h3, .lu-h4, .lu-h5, .lu-h6),
+  :where(.lu-prose :is(h1, h2, h3, h4, h5, h6):not(.lu-not-prose, .lu-not-prose *)) {
+    font-family: var(--lu-font-heading, var(--lu-font-body, inherit));
+  }
+
+  :is(.lu-h1, .lu-h2, .lu-h3, .lu-h4, .lu-h5, .lu-h6),
+  :where(.lu-prose :is(h1, h2, h3, h4, h5, h6):not(.lu-not-prose, .lu-not-prose *)) {
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .lu-h1,
+  :where(.lu-prose h1:not(.lu-not-prose, .lu-not-prose *)) {
+    font-size: calc(2.25 * var(--lu-text-size, 1rem));
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+  }
+  .lu-h2,
+  :where(.lu-prose h2:not(.lu-not-prose, .lu-not-prose *)) {
+    font-size: calc(1.875 * var(--lu-text-size, 1rem));
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+  .lu-h3,
+  :where(.lu-prose h3:not(.lu-not-prose, .lu-not-prose *)) {
+    font-size: calc(1.5 * var(--lu-text-size, 1rem));
+    letter-spacing: -0.02em;
+  }
+  .lu-h4,
+  :where(.lu-prose h4:not(.lu-not-prose, .lu-not-prose *)) {
+    font-size: calc(1.25 * var(--lu-text-size, 1rem));
+    letter-spacing: -0.01em;
+  }
+  .lu-h5,
+  :where(.lu-prose h5:not(.lu-not-prose, .lu-not-prose *)) {
+    font-size: calc(1.125 * var(--lu-text-size, 1rem));
+  }
+  .lu-h6,
+  :where(.lu-prose h6:not(.lu-not-prose, .lu-not-prose *)) {
+    font-size: var(--lu-text-size, 1rem);
+  }
+
+  .lu-link,
+  :where(.lu-prose a[href]:not(.lu-not-prose, .lu-not-prose *)) {
+    color: var(--lu-link, var(--lu-foreground));
+    text-decoration: underline;
+    text-decoration-thickness: max(1px, 0.075em);
+    text-underline-offset: 0.18em;
+    overflow-wrap: anywhere;
+    &:hover {
+      text-decoration-thickness: 0.14em;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--lu-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  .lu-kbd,
+  .lu-kbd-group > :where(kbd),
+  .lu-command :where([data-shortcut]),
+  .lu-color-field [data-value],
+  .lu-code,
+  :where(.lu-prose :is(code, pre, kbd, samp):not(.lu-not-prose, .lu-not-prose *)) {
+    font-family: var(
+      --lu-font-code,
+      ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      Monaco,
+      Consolas,
+      monospace
+    );
+  }
+  .lu-code,
+  :where(.lu-prose code:not(pre *, .lu-not-prose, .lu-not-prose *)) {
+    padding: 0.1em 0.3em;
+    border-radius: calc(var(--lu-radius) - 4px);
+    corner-shape: var(--lu-corner-shape, round);
+    background: var(--lu-muted);
+    color: var(--lu-foreground);
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+    box-decoration-break: clone;
+  }
+
+  .lu-prose {
+    min-inline-size: 0;
+    max-inline-size: 65ch;
+  }
+
+  /* Keep the selector weight below explicit classes, even for nested Markdown. Only
+     match the element being styled so no nested rule can cross the escape boundary. */
+  :where(.lu-prose :not(.lu-not-prose, .lu-not-prose *)) {
+    &:where(p, ul, ol, dl, blockquote, pre, table, figure, hr) {
+      margin: 0;
+      margin-block-start: 1em;
+    }
+    &:where(h1, h2, h3, h4, h5, h6) {
+      margin-block-start: 1.4em;
+    }
+    &:where(:is(h1, h2, h3, h4, h5, h6) + :is(p, ol, ul, dl, pre, blockquote, table, figure)) {
+      margin-block-start: 0.6em;
+    }
+    &:where(
+      :is(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, table, figure, hr):first-child
+    ) {
+      margin-block-start: 0;
+    }
+    &:where(ul, ol) {
+      padding-inline-start: 1.5em;
+    }
+    &:where(li) {
+      padding-inline-start: 0.25em;
+    }
+    &:where(li + li, li > ul, li > ol, dt + dd, dd + dt) {
+      margin-block-start: 0.375em;
+    }
+    &:where(dt) {
+      font-weight: 600;
+    }
+    &:where(dd) {
+      margin-inline-start: 1.5em;
+    }
+    &:where(blockquote) {
+      padding-inline-start: 1em;
+      border-inline-start: 0.2em solid var(--lu-foreground);
+      font-style: italic;
+    }
+    &:where(hr) {
+      margin-block: 1.5em;
+      border: 0;
+      border-block-start: 1px solid var(--lu-border);
+    }
+    &:where(pre, table) {
+      box-sizing: border-box;
+      max-inline-size: 100%;
+      overflow-x: auto;
+      font-size: 0.875em;
+      &:focus-visible {
+        outline: 2px solid var(--lu-ring);
+        outline-offset: 2px;
+      }
+    }
+    &:where(pre) {
+      padding: 1em 1.25em;
+      border-radius: var(--lu-radius);
+      corner-shape: var(--lu-corner-shape, round);
+      background: var(--lu-muted);
+      color: var(--lu-foreground);
+      white-space: pre;
+    }
+    &:where(pre code) {
+      font-size: inherit;
+    }
+    &:where(table) {
+      display: block;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: normal;
+    }
+    &:where(th, td) {
+      padding: 0.625em 0.875em;
+      border-block-end: 1px solid var(--lu-border);
+      text-align: start;
+      vertical-align: top;
+    }
+    &:where(th) {
+      font-weight: 600;
+      background: var(--lu-muted);
+      color: var(--lu-foreground);
+    }
+    &:where(img, video, svg) {
+      max-inline-size: 100%;
+      block-size: auto;
+    }
+    &:where(figure > :is(img, video, svg)) {
+      display: block;
+    }
+    &:where(caption, figcaption) {
+      padding-block-start: 0.5em;
+      color: var(--lu-muted-foreground);
+      font-size: 0.875em;
+      text-align: start;
+      caption-side: bottom;
+    }
+  }
+}

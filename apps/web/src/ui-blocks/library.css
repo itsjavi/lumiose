@@ -1,0 +1,167 @@
+[data-library] {
+  container: library / inline-size;
+  --art-gap: calc(1rem + var(--lu-density, 0) * 0.25rem);
+  display: grid;
+  gap: var(--art-gap);
+  grid-template-columns: minmax(0, 1fr);
+  max-inline-size: 46rem;
+  margin-inline: auto;
+  box-sizing: border-box;
+  padding: clamp(0.75rem, 3cqi, 2rem);
+  background: var(--lu-background);
+  color: var(--lu-foreground);
+  font: 0.875rem/1.5 var(--lu-font-body, system-ui);
+}
+
+[data-library] [hidden] {
+  display: none;
+}
+
+[data-library] h2 {
+  margin: 0;
+  font: 650 1.375rem/1.25 var(--lu-font-heading, var(--lu-font-body, system-ui));
+}
+
+[data-library] :is(.art-stats, .art-browser, .art-files, .art-details, .art-list) {
+  display: grid;
+  gap: var(--art-gap);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
+}
+
+[data-library] .art-stats {
+  padding-block-end: var(--art-gap);
+  border-block-end: 1px solid var(--lu-border);
+}
+
+[data-library] .art-stats > div {
+  inline-size: 100%;
+}
+
+[data-library] .art-list {
+  gap: calc(var(--art-gap) * 0.5);
+}
+
+[data-library] .art-list button:not([hidden]) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  text-align: start;
+  padding-inline: calc(var(--art-gap) * 0.6);
+  gap: calc(var(--art-gap) * 0.75);
+}
+
+[data-library] .art-list button[aria-pressed="true"] {
+  background: var(--lu-selection, var(--lu-primary));
+  color: var(--lu-selection-foreground, var(--lu-primary-foreground));
+  border-color: var(--lu-selection, var(--lu-primary));
+}
+
+[data-library] .art-list small {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  margin-block-start: 0.25rem;
+}
+
+[data-library] .art-check {
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: currentColor;
+  mask: var(--lu-icon-check) center / contain no-repeat;
+  forced-color-adjust: none;
+}
+
+[data-library] :is(.art-thumb, .art-preview) {
+  aspect-ratio: 1;
+  background: var(--lu-muted);
+  border-radius: min(0.5rem, var(--lu-radius));
+  object-fit: cover;
+  overflow: hidden;
+}
+
+[data-library] .art-thumb {
+  inline-size: 2.625rem;
+}
+
+[data-library] .art-preview {
+  inline-size: 100%;
+  border-radius: var(--lu-radius);
+  box-shadow: var(--lu-shadow, none);
+  cursor: context-menu;
+}
+
+[data-library] .art-preview:focus-visible {
+  outline: 2px solid var(--lu-ring);
+  outline-offset: 2px;
+}
+
+[data-library] .art-preview img:not([hidden]) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+[data-library] :is(.art-preview[data-art="orbit"], [data-art="orbit"] .art-thumb) {
+  background:
+    radial-gradient(circle at 54% 46%, var(--lu-accent) 0 11%, transparent 11.5%),
+    repeating-radial-gradient(
+      ellipse at 38% 59%,
+      transparent 0 4%,
+      var(--lu-primary-foreground) 4.3% 4.6%,
+      transparent 5% 7%
+    ),
+    var(--lu-primary);
+}
+
+[data-library] :is(.art-preview[data-art="sun"], [data-art="sun"] .art-thumb) {
+  background:
+    linear-gradient(170deg, transparent 0 56%, var(--lu-primary) 56.3% 100%),
+    radial-gradient(circle at 64% 48%, var(--lu-accent) 0 26%, transparent 26.4%), var(--lu-muted);
+}
+
+[data-library] :is(.art-preview[data-art="glass"], [data-art="glass"] .art-thumb) {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 9%, var(--lu-primary) 9.2% 12%),
+    repeating-linear-gradient(
+      -45deg,
+      var(--lu-accent) 0 12%,
+      var(--lu-primary-foreground) 12.2% 24%
+    );
+}
+
+[data-library] .art-caption,
+[data-library] [data-busy]:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+[data-library] .art-caption {
+  justify-content: space-between;
+}
+
+[data-library] [role="alert"] {
+  color: var(--lu-invalid, var(--lu-destructive));
+}
+
+[data-library] p {
+  margin: 0;
+}
+
+@container library (min-width: 33rem) {
+  [data-library] :is(.art-stats, .art-browser) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-library] .art-list button[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+    forced-color-adjust: none;
+  }
+}

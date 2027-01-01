@@ -11,14 +11,15 @@
   }
   .lu-button-group > :where(*) {
     border-radius: 0;
+    corner-shape: var(--lu-corner-shape, round);
   }
   .lu-button-group:not([data-orientation="vertical"]) > :where(:first-child) {
-    border-start-start-radius: calc(var(--lu-radius) - 2px);
-    border-end-start-radius: calc(var(--lu-radius) - 2px);
+    border-start-start-radius: min(var(--lu-radius) - 2px, 0.75rem);
+    border-end-start-radius: min(var(--lu-radius) - 2px, 0.75rem);
   }
   .lu-button-group:not([data-orientation="vertical"]) > :where(:last-child) {
-    border-start-end-radius: calc(var(--lu-radius) - 2px);
-    border-end-end-radius: calc(var(--lu-radius) - 2px);
+    border-start-end-radius: min(var(--lu-radius) - 2px, 0.75rem);
+    border-end-end-radius: min(var(--lu-radius) - 2px, 0.75rem);
   }
   .lu-button-group:not([data-orientation="vertical"]) > :where(:not(:first-child)) {
     margin-inline-start: -1px;
@@ -37,12 +38,12 @@
     flex-direction: column;
   }
   .lu-button-group[data-orientation="vertical"] > :where(:first-child) {
-    border-start-start-radius: calc(var(--lu-radius) - 2px);
-    border-start-end-radius: calc(var(--lu-radius) - 2px);
+    border-start-start-radius: min(var(--lu-radius) - 2px, 0.75rem);
+    border-start-end-radius: min(var(--lu-radius) - 2px, 0.75rem);
   }
   .lu-button-group[data-orientation="vertical"] > :where(:last-child) {
-    border-end-start-radius: calc(var(--lu-radius) - 2px);
-    border-end-end-radius: calc(var(--lu-radius) - 2px);
+    border-end-start-radius: min(var(--lu-radius) - 2px, 0.75rem);
+    border-end-end-radius: min(var(--lu-radius) - 2px, 0.75rem);
   }
   .lu-button-group[data-orientation="vertical"] > :where(:not(:first-child)) {
     margin-block-start: -1px;

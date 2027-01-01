@@ -7,6 +7,7 @@
     block-size: 2.5rem;
     overflow: hidden;
     border-radius: var(--lu-radius);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-muted);
     color: var(--lu-muted-foreground);
     font-size: 0.875rem;

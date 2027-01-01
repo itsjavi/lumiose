@@ -1,0 +1,111 @@
+[data-analytics] {
+  container: analytics / inline-size;
+  max-inline-size: 64rem;
+  margin-inline: auto;
+  box-sizing: border-box;
+  padding: clamp(0.75rem, 3cqi, 2rem);
+  --report-gap: calc(1rem + var(--lu-density, 0) * 0.25rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--report-gap);
+  font: 0.875rem/1.5 var(--lu-font-body, system-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--lu-foreground);
+  background: var(--lu-background);
+}
+
+[data-analytics] .report-heading,
+[data-analytics] .report-axis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+[data-analytics] h2 {
+  margin: 0;
+  font: 650 1.375rem/1.25 var(--lu-font-heading, var(--lu-font-body, system-ui));
+}
+
+[data-analytics] .report-filters,
+[data-analytics] .report-results:not([hidden]) {
+  display: grid;
+  gap: var(--report-gap);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+[data-analytics] .report-filters > div {
+  display: grid;
+  gap: 0.375rem;
+  font-weight: 500;
+  min-inline-size: 0;
+}
+
+[data-analytics] .report-filters :is(.lu-select, .lu-date-field) {
+  inline-size: 100%;
+}
+
+[data-analytics] [role="alert"] {
+  margin: 0;
+  color: var(--lu-invalid, var(--lu-destructive));
+}
+
+[data-analytics] [data-total] {
+  font-size: 2rem;
+  letter-spacing: -0.035em;
+}
+
+[data-analytics] .report-bars {
+  display: flex;
+  align-items: end;
+  gap: 1.5%;
+  block-size: 10rem;
+  margin-block: var(--report-gap) 0.5rem;
+  background: repeating-linear-gradient(to top, var(--lu-border) 0 1px, transparent 1px 25%);
+  border-block-end: 1px solid var(--lu-border);
+}
+
+[data-analytics] [role="listitem"] {
+  flex: 1;
+  background: var(--lu-primary);
+  border-start-start-radius: min(0.375rem, var(--lu-radius));
+  border-start-end-radius: min(0.375rem, var(--lu-radius));
+}
+
+[data-analytics] .report-axis {
+  color: var(--lu-muted-foreground);
+  font-size: 0.8125rem;
+}
+
+[data-analytics] tr[data-selected] th {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@container analytics (min-width: 25rem) {
+  [data-analytics] .report-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@container analytics (min-width: 51rem) {
+  [data-analytics] .report-results:not([hidden]) {
+    grid-template-columns: 1.35fr 1fr;
+  }
+}
+
+@container analytics (max-width: 21rem) {
+  [data-analytics] :is(th, td) {
+    padding-inline: 0.375rem;
+    white-space: normal;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-analytics] [role="listitem"] {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

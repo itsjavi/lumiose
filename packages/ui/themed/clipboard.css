@@ -4,7 +4,7 @@
   /* Clipboard (TASK-644) ---------------------------------------------------------------------- */
 
   .lu-clipboard {
-    gap: 0.375rem;
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
     color: var(--lu-foreground);
     font-size: 0.875rem;
     line-height: 1.25;
@@ -28,9 +28,10 @@
    */
   .lu-clipboard :where([data-control]) {
     box-sizing: border-box;
-    min-block-size: 2.25rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font-size: 0.875rem;
@@ -42,9 +43,10 @@
   }
   .lu-clipboard :where([data-control]) > :where(input[data-input]) {
     box-sizing: border-box;
-    min-block-size: calc(2.25rem - 2px);
-    padding-block: 0.5rem;
-    padding-inline: 0.75rem 0.5rem;
+    min-block-size: calc(2.25rem - 2px + 0.25rem * var(--lu-density, 0));
+    padding-block: calc(0.5rem + 0.125rem * var(--lu-density, 0));
+    padding-inline: calc(0.75rem + 0.25rem * var(--lu-density, 0))
+      calc(0.5rem + 0.125rem * var(--lu-density, 0));
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -58,18 +60,20 @@
   .lu-clipboard :where([data-control]) > :where([data-value]) {
     display: flex;
     align-items: center;
-    padding-block: 0.5rem;
-    padding-inline: 0.75rem 0.5rem;
+    padding-block: calc(0.5rem + 0.125rem * var(--lu-density, 0));
+    padding-inline: calc(0.75rem + 0.25rem * var(--lu-density, 0))
+      calc(0.5rem + 0.125rem * var(--lu-density, 0));
     overflow-wrap: anywhere;
   }
   .lu-clipboard :where([data-control]) > :where(button[data-trigger]) {
-    gap: 0.375rem;
-    min-inline-size: 2.25rem;
-    min-block-size: calc(2.25rem - 2px);
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
+    min-inline-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: calc(2.25rem - 2px + 0.25rem * var(--lu-density, 0));
     margin: 0;
-    padding: 0 0.5rem;
+    padding: 0 calc(0.5rem + 0.125rem * var(--lu-density, 0));
     border: 0;
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: transparent;
     color: var(--lu-muted-foreground);
     font: inherit;
@@ -98,13 +102,15 @@
   }
   /* Standalone trigger outside `Clipboard.Control` (e.g. copying a `<pre><code>` target). */
   .lu-clipboard > :where(button[data-trigger]) {
-    gap: 0.375rem;
-    min-inline-size: 2.25rem;
-    min-block-size: 2.25rem;
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
+    min-inline-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
     margin: 0;
-    padding: 0.375rem 0.625rem;
+    padding: calc(0.375rem + 0.125rem * var(--lu-density, 0))
+      calc(0.625rem + 0.125rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;

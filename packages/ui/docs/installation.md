@@ -18,6 +18,64 @@ A new app can start with it: `create-lumiose --ui` adds the dependency, imports 
 the root layout and adds the UI agent files (the `lumiose-ui` skill and a UI part in `AGENTS.md`).
 In an app that already depends on it, `lumiose agents init` adds those agent files.
 
+## Install an editor theme
+
+Copy a link from the [theme editor](https://lumiose.dev/ui/theme-editor/) and replace
+`<link>`, keeping the quotes. Pick the command for a new app or an existing one.
+
+```sh
+# New app, including Button and Card
+pnpm create lumiose my-app --theme '<link>'
+
+# Inside an existing Lumiose app
+npx lumiose ui theme '<link>'
+```
+
+Both commands read the selection locally. Installing `@lumiose/ui` and the selected
+Fontsource packages may need a registry connection. The root layout, or the only page
+in a minimal app, imports `src/ui-theme.css` after the UI stylesheets. The same selection
+works in light and dark modes.
+
+### Load the fonts locally
+
+For Inter and Instrument Serif, the commands handle the following setup. System fonts
+need no package, and roles that share a family use one import.
+
+```sh
+pnpm add @fontsource-variable/inter @fontsource/instrument-serif
+```
+
+```css
+/* src/ui-theme.css */
+@import "@fontsource-variable/inter";
+@import "@fontsource/instrument-serif";
+
+:root {
+  --lu-font-body: "Inter Variable", sans-serif;
+  --lu-font-heading: "Instrument Serif", Georgia, serif;
+}
+```
+
+The Inter import includes variable weights. Instrument Serif supplies weight 400.
+The app serves both locally, even if the editor preview used Google Fonts.
+
+### Change an installed theme
+
+```sh
+npx lumiose ui theme '<link>'
+```
+
+Repeating the command with the same selection leaves the app unchanged. Another link can
+replace an unedited `src/ui-theme.css`. If you edited the file, move it aside or merge the
+new theme manually. The command keeps [component copies](themed-components.md) and
+`tokens.css`. Older copies use the tokens they recognize. Compare their CSS with the
+current templates in `node_modules/@lumiose/ui/themed/` to adopt new roles. If your
+copies lack the heading and code font rules, run `npx lumiose ui add typography` to
+add those styles to `ui.css`.
+
+> **Troubleshooting:** Copy the complete link, including the part after `#`. For an unsupported
+> version, update the CLI and UI package or copy a fresh link from the editor.
+
 ## Import the stylesheets
 
 Import the structural CSS once in the root layout (`src/routes/layout.stsx`) so every page

@@ -12,12 +12,14 @@
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
     min-inline-size: 10rem;
-    min-block-size: 2.25rem;
-    padding: 0.5rem 0.75rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
@@ -79,7 +81,7 @@
     @media (forced-colors: active) {
       .lu-select {
         appearance: auto;
-        padding-inline-end: 0.75rem;
+        padding-inline-end: calc(0.75rem + 0.25rem * var(--lu-density, 0));
         background-image: none;
       }
     }
@@ -88,10 +90,11 @@
     display: inline-flex;
     flex: 1;
     align-items: center;
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
     box-sizing: border-box;
-    min-block-size: calc(2.25rem - 2px);
-    padding: 0.5rem 0.75rem;
+    min-block-size: calc(2.25rem - 2px + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 0;
     background: none;
     color: inherit;
@@ -111,16 +114,22 @@
     rotate: 180deg;
   }
   .lu-select:has(> button)::picker-icon {
-    margin-inline-end: 0.75rem;
+    margin-inline-end: calc(0.75rem + 0.25rem * var(--lu-density, 0));
   }
   @media (prefers-reduced-motion: no-preference) {
     .lu-select::picker-icon {
-      transition: rotate 150ms ease;
+      transition: rotate var(--lu-duration, 150ms) var(--lu-ease, ease);
     }
   }
   /* Standalone rules matching the shared popup and checkmark contract in items.css: `::picker(select)`
      and `::checkmark` stay out of grouped selectors so browsers without them never drop the
      `.lu-menu` / `.lu-combobox` rules. */
+  /* Keep the shared edge square whether the picker opens above or below the control. */
+  @supports (appearance: base-select) {
+    .lu-select:open {
+      border-radius: 0;
+    }
+  }
   .lu-select::picker(select) {
     box-sizing: border-box;
     min-inline-size: anchor-size(inline);
@@ -129,7 +138,7 @@
     margin-block: -1px;
     padding: 0;
     border: 1px solid var(--lu-popover-foreground);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: 0;
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
     font-size: 0.875rem;
@@ -142,6 +151,10 @@
     block-size: var(--lu-item-mark-size);
     background: currentColor;
     mask: var(--lu-icon-check) center / contain no-repeat;
+  }
+
+  .lu-select :where(option:not(:hover, :focus-visible, :disabled))::checkmark {
+    background: var(--lu-selection, currentColor);
   }
 
   /* @section forced-colors */

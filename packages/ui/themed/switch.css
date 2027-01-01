@@ -11,14 +11,16 @@
     block-size: 1.5rem;
     margin: 0;
     border: 1px solid var(--lu-input);
-    border-radius: var(--lu-radius);
+    /* Leave room for the thumb even when corners curve inwards. */
+    border-radius: min(var(--lu-radius), 0.375rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     vertical-align: middle;
     cursor: pointer;
   }
   /*
    * The thumb's side tells on from off, and so does the fill: off, an outlined track with a
-   * filled thumb; on, a filled track with a thumb in the page's colour.
+   * filled thumb; on, a filled track with a thumb in the selection foreground.
    */
   .lu-switch::before {
     content: "";
@@ -26,16 +28,17 @@
     inset-block: 3px;
     inset-inline-start: 3px;
     inline-size: calc(1.5rem - 8px);
-    border-radius: calc(var(--lu-radius) - 3px);
+    border-radius: min(var(--lu-radius) - 3px, 0.1875rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-foreground);
   }
   .lu-switch:checked {
-    border-color: var(--lu-primary);
-    background: var(--lu-primary);
+    border-color: var(--lu-selection, var(--lu-primary));
+    background: var(--lu-selection, var(--lu-primary));
   }
   .lu-switch:checked::before {
     inset-inline-start: calc(100% - 1.5rem + 5px);
-    background: var(--lu-primary-foreground);
+    background: var(--lu-selection-foreground, var(--lu-primary-foreground));
   }
 
   /* @section motion */
@@ -43,8 +46,8 @@
     .lu-switch,
     .lu-switch::before {
       transition:
-        background-color 120ms ease-out,
-        inset-inline-start 120ms ease-out;
+        background-color var(--lu-duration-fast, 120ms) var(--lu-ease, ease-out),
+        inset-inline-start var(--lu-duration-fast, 120ms) var(--lu-ease, ease-out);
     }
   }
 

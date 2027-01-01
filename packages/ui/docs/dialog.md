@@ -109,9 +109,10 @@ The script sets `data-nested-dialog-open` and counts open inner dialogs in `--lu
 Without it, use `dialog:has(dialog[open])`.
 
 The [theme](themed-components.md#import-uicss) uses `lu-dialog` on `Popup` and `lu-button`
-on `Trigger` and `Close`. The button variants render `data-variant="primary"` or
-`data-variant="destructive"`. The theme styles the title, description, backdrop and `<footer role="none">`
-with `--lu-` colours and fades and zooms the popup. See [Fade a dialog](theming.md#fade-a-dialog).
+on `Trigger` and `Close`. The button variants render `data-variant="primary"`,
+`data-variant="secondary"` or `data-variant="destructive"`. The theme styles the title,
+description, backdrop and `<footer role="none">` with `--lu-` colours and fades and zooms the
+popup. See [Fade a dialog](theming.md#fade-a-dialog).
 
 ## Keyboard and focus
 
@@ -161,7 +162,7 @@ and the labelling attributes. The parts own `command`, `commandfor` and the
 [popup id](README.md#ids) its triggers target.
 
 - **`Trigger`** stays `aria-expanded="false"` in server HTML. An open modal makes it inert.
-  The themed trigger and close buttons take `variant="primary"` or `"destructive"`.
+  The themed trigger and close buttons take `variant="primary"`, `"secondary"` or `"destructive"`.
 - **`Popup`** defaults to `closedby="any"`, or `"closerequest"` for alerts. Set `"none"` to
   block both Escape and outside clicks. Cancelling `cancel` can only block the first of
   repeated close requests. Native `on:toggle` runs before `onOpenChange`. After any close,

@@ -111,7 +111,8 @@ The [theme](themed-components.md#import-uicss) uses `lu-select` on `Root` for `-
 colours, a focus border twice as thick shared with the picker and matching padding and
 chevron on classic controls. [Shared item styles](themed-components.md#the-components)
 in `items.css` invert hovered and focused options without an outline, dim disabled
-options and style groups and separators.
+options and style groups and separators. Set `--lu-selection` for the checkmark.
+On a highlighted option the mark follows the text colour, `--lu-highlight-foreground`.
 
 ```css
 .select,

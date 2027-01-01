@@ -137,7 +137,7 @@ Per-component CSS is optional. Pagination needs no structural rules and has no `
 Style `class`, `[aria-current="page"]`, `[data-active]`, `:disabled`, `[aria-disabled="true"]` and `[data-disabled]`.
 
 The [theme](themed-components.md#import-uicss) uses `lu-pagination` on `Root` for a wrapping row of controls at least 36×36px.
-The current page uses `--lu-primary-foreground` on `--lu-primary`. Disabled controls fade.
+The current page uses `--lu-selection-foreground` on `--lu-selection`. Disabled controls fade.
 Previous and Next use `--lu-icon-chevron-right`, mirrored in `[dir="rtl"]` and omitted
 when you supply an `<svg>` or `<img>`. Empty ellipses use `--lu-icon-ellipsis`.
 

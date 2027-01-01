@@ -4,10 +4,10 @@ import { Button as Base, type ButtonProps as BaseProps } from "@lumiose/ui/butto
 // `lumiose ui add button`. It is yours to edit.
 
 /** The looks of a themed Button. Omit `variant` for the plain button. */
-export type ButtonVariant = "primary" | "destructive";
+export type ButtonVariant = "primary" | "secondary" | "destructive";
 
 export type ButtonProps = BaseProps & {
-  /** The look: `"primary"` or `"destructive"`. Omit it for the plain button. */
+  /** The look: `"primary"`, `"secondary"` or `"destructive"`. Omit it for the plain button. */
   variant?: ButtonVariant;
 };
 

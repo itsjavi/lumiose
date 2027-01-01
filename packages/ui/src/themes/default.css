@@ -114,6 +114,9 @@
  *                                       multi-step wizard, routed link stepper or progress tracker
  *   .lu-marquee                         a Marquee.Root: infinite-scroll strip with optional edge
  *                                       fades and a 36px pause/play toggle button
+ *   .lu-h1 … .lu-h6, .lu-text           heading styles and reading text on native elements
+ *   .lu-link, .lu-code                  underlined link and inline code
+ *   .lu-prose, .lu-not-prose            an article and its excluded subtrees
  */
 @layer lu.core, lu.theme;
 
@@ -202,11 +205,14 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    min-block-size: 2.25rem;
-    padding: 0.5rem 1rem;
+    overflow-wrap: anywhere;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(1rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.75rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
@@ -215,10 +221,15 @@
     line-height: 1.25;
     cursor: pointer;
   }
-  .lu-button:hover {
+  @media (prefers-reduced-motion: no-preference) {
+    .lu-button {
+      transition: background-color var(--lu-duration-fast, 0ms) var(--lu-ease, ease-out);
+    }
+  }
+  .lu-button:hover:where(:not(:disabled, [aria-disabled="true"])) {
     background: var(--lu-muted);
   }
-  .lu-button:active {
+  .lu-button:active:where(:not(:disabled, [aria-disabled="true"])) {
     background: var(--lu-border);
   }
   .lu-button:focus-visible {
@@ -239,23 +250,51 @@
     background: var(--lu-primary);
     color: var(--lu-primary-foreground);
   }
+  .lu-button[data-variant="secondary"] {
+    background: var(--lu-secondary);
+    color: var(--lu-secondary-foreground);
+  }
   .lu-button[data-variant="destructive"] {
     border-color: transparent;
     background: var(--lu-destructive);
     color: var(--lu-destructive-foreground);
   }
-  /* Filled buttons step towards their text colour: 14.8:1 hovered, 8.5:1 pressed at the least. */
-  .lu-button[data-variant="primary"]:hover {
-    background: color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground));
+  /* Resolve each fallback here so a local palette also updates hover and press. */
+  .lu-button[data-variant="primary"]:hover:where(:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-primary-hover,
+      color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground))
+    );
   }
-  .lu-button[data-variant="primary"]:active {
-    background: color-mix(in srgb, var(--lu-primary) 70%, var(--lu-primary-foreground));
+  .lu-button[data-variant="primary"]:active:where(:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-primary-pressed,
+      color-mix(in srgb, var(--lu-primary) 70%, var(--lu-primary-foreground))
+    );
   }
-  .lu-button[data-variant="destructive"]:hover {
-    background: color-mix(in srgb, var(--lu-destructive) 85%, var(--lu-destructive-foreground));
+  .lu-button[data-variant="secondary"]:hover:where(:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-secondary-hover,
+      color-mix(in srgb, var(--lu-secondary) 90%, var(--lu-secondary-foreground))
+    );
   }
-  .lu-button[data-variant="destructive"]:active {
-    background: color-mix(in srgb, var(--lu-destructive) 70%, var(--lu-destructive-foreground));
+  .lu-button[data-variant="secondary"]:active:where(:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-secondary-pressed,
+      color-mix(in srgb, var(--lu-secondary) 83%, var(--lu-secondary-foreground))
+    );
+  }
+  .lu-button[data-variant="destructive"]:hover:where(:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-destructive-hover,
+      color-mix(in srgb, var(--lu-destructive) 85%, var(--lu-destructive-foreground))
+    );
+  }
+  .lu-button[data-variant="destructive"]:active:where(:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-destructive-pressed,
+      color-mix(in srgb, var(--lu-destructive) 70%, var(--lu-destructive-foreground))
+    );
   }
 
   /* Dialog ------------------------------------------------------------------------------------ */
@@ -264,23 +303,30 @@
     box-sizing: border-box;
     inline-size: min(32rem, 100vw - 2rem);
     max-block-size: calc(100dvh - 2rem);
-    padding: 1.5rem;
+    padding: calc(1.5rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-popover-foreground);
     border-radius: var(--lu-radius);
+    corner-shape: var(--lu-corner-shape, round);
+    box-shadow: var(--lu-shadow-overlay, none);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
   }
   .lu-dialog::backdrop {
     background: rgb(0 0 0 / 0.5);
   }
+  @media (forced-colors: none) {
+    .lu-dialog::backdrop {
+      backdrop-filter: blur(var(--lu-backdrop-blur, 0px));
+    }
+  }
   .lu-dialog :where(h2) {
-    margin: 0 0 0.5rem;
+    margin: 0 0 calc(0.5rem + 0.125rem * var(--lu-density, 0));
     font-size: 1.125rem;
     font-weight: 600;
     line-height: 1.3;
   }
   .lu-dialog :where(p) {
-    margin: 0 0 1.5rem;
+    margin: 0 0 calc(1.5rem + 0.25rem * var(--lu-density, 0));
     color: var(--lu-muted-foreground);
     font-size: 0.875rem;
     line-height: 1.5;
@@ -289,7 +335,7 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: end;
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
   }
 
   /*
@@ -300,10 +346,10 @@
     .lu-dialog,
     .lu-dialog::backdrop {
       transition:
-        opacity 150ms ease-out,
-        scale 150ms ease-out,
-        overlay 150ms allow-discrete,
-        display 150ms allow-discrete;
+        opacity var(--lu-duration, 150ms) var(--lu-ease, ease-out),
+        scale var(--lu-duration, 150ms) var(--lu-ease, ease-out),
+        overlay var(--lu-duration, 150ms) allow-discrete,
+        display var(--lu-duration, 150ms) allow-discrete;
     }
     .lu-dialog:not([open]),
     .lu-dialog:not([open])::backdrop {
@@ -330,14 +376,16 @@
     box-sizing: border-box;
     inline-size: max-content;
     max-inline-size: min(20rem, 100vw - 1rem);
-    padding: 1rem;
+    padding: calc(1rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-popover-foreground);
-    border-radius: var(--lu-radius);
+    border-radius: min(var(--lu-radius), 1rem);
+    corner-shape: var(--lu-corner-shape, round);
+    box-shadow: var(--lu-shadow-overlay, none);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
   }
   .lu-popover :where(h2) {
-    margin: 0 0 0.25rem;
+    margin: 0 0 calc(0.25rem + 0.125rem * var(--lu-density, 0));
     font-size: 1rem;
     font-weight: 600;
     line-height: 1.3;
@@ -352,8 +400,8 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: end;
-    gap: 0.5rem;
-    margin-block-start: 1rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
+    margin-block-start: calc(1rem + 0.25rem * var(--lu-density, 0));
   }
 
   /* Tooltip ----------------------------------------------------------------------------------- */
@@ -362,9 +410,12 @@
     --lu-side-offset: 6px;
     box-sizing: border-box;
     max-inline-size: min(18rem, 100vw - 1rem);
-    padding: 0.375rem 0.625rem;
+    padding: calc(0.375rem + 0.125rem * var(--lu-density, 0))
+      calc(0.625rem + 0.125rem * var(--lu-density, 0));
     border: 0;
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
+    box-shadow: var(--lu-shadow-overlay, none);
     background: var(--lu-foreground);
     color: var(--lu-background);
     font-size: 0.8125rem;
@@ -376,10 +427,10 @@
     .lu-popover,
     .lu-tooltip {
       transition:
-        opacity 120ms ease-out,
-        scale 120ms ease-out,
-        overlay 120ms allow-discrete,
-        display 120ms allow-discrete;
+        opacity var(--lu-duration-fast, 120ms) var(--lu-ease, ease-out),
+        scale var(--lu-duration-fast, 120ms) var(--lu-ease, ease-out),
+        overlay var(--lu-duration-fast, 120ms) allow-discrete,
+        display var(--lu-duration-fast, 120ms) allow-discrete;
     }
     /* A modal popover is an open <dialog>, not an open popover (TASK-394). */
     .lu-popover:not(:popover-open, [open]),
@@ -399,13 +450,13 @@
   /* Tabs -------------------------------------------------------------------------------------- */
 
   /*
-   * The selected tab is marked by a 2px bar in the foreground colour (21:1, against 3:1 for
+   * The selected tab is marked by a 2px bar in the selection colour (21:1, against 3:1 for
    * WCAG 1.4.11) and by its text colour, not by colour alone.
    */
   .lu-tabs [role="tablist"] {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
     border-block-end: 1px solid var(--lu-border);
   }
   .lu-tabs [role="tablist"][aria-orientation="vertical"] {
@@ -414,10 +465,12 @@
     border-inline-end: 1px solid var(--lu-border);
   }
   .lu-tabs [role="tab"] {
-    min-block-size: 2.25rem;
-    padding: 0.5rem 0.875rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.875rem + 0.25rem * var(--lu-density, 0));
     border: 0;
-    border-radius: calc(var(--lu-radius) - 4px) calc(var(--lu-radius) - 4px) 0 0;
+    border-radius: min(var(--lu-radius) - 4px, 0.625rem) min(var(--lu-radius) - 4px, 0.625rem) 0 0;
+    corner-shape: var(--lu-corner-shape, round);
     background: transparent;
     color: var(--lu-muted-foreground);
     font: inherit;
@@ -431,7 +484,7 @@
   }
   .lu-tabs [role="tab"][aria-selected="true"] {
     color: var(--lu-foreground);
-    box-shadow: inset 0 -2px var(--lu-foreground);
+    box-shadow: inset 0 -2px var(--lu-selection, var(--lu-foreground));
   }
   /*
    * Logical sides, so a vertical list mirrors right to left without `:dir()` (which Lightning CSS
@@ -439,13 +492,13 @@
    */
   .lu-tabs [aria-orientation="vertical"] [role="tab"] {
     border-radius: 0;
-    border-start-start-radius: calc(var(--lu-radius) - 4px);
-    border-end-start-radius: calc(var(--lu-radius) - 4px);
+    border-start-start-radius: min(var(--lu-radius) - 4px, 0.625rem);
+    border-end-start-radius: min(var(--lu-radius) - 4px, 0.625rem);
     border-inline-end: 2px solid transparent;
     text-align: start;
   }
   .lu-tabs [aria-orientation="vertical"] [role="tab"][aria-selected="true"] {
-    border-inline-end-color: var(--lu-foreground);
+    border-inline-end-color: var(--lu-selection, var(--lu-foreground));
     box-shadow: none;
   }
   /*
@@ -453,11 +506,11 @@
    * on; once the script runs, the tab's own bar goes and the indicator slides to the next tab.
    */
   .lu-tabs [data-indicator] {
-    border-block-end: 2px solid var(--lu-foreground);
+    border-block-end: 2px solid var(--lu-selection, var(--lu-foreground));
   }
   .lu-tabs [aria-orientation="vertical"] > [data-indicator] {
     border-block-end: 0;
-    border-inline-end: 2px solid var(--lu-foreground);
+    border-inline-end: 2px solid var(--lu-selection, var(--lu-foreground));
   }
   .lu-tabs:defined [role="tablist"]:has(> [data-indicator]) [role="tab"][aria-selected="true"] {
     border-inline-end-color: transparent;
@@ -466,10 +519,10 @@
   @media (prefers-reduced-motion: no-preference) {
     .lu-tabs [data-indicator] {
       transition:
-        left 0.2s ease,
-        top 0.2s ease,
-        width 0.2s ease,
-        height 0.2s ease;
+        left var(--lu-duration, 0.2s) var(--lu-ease, ease),
+        top var(--lu-duration, 0.2s) var(--lu-ease, ease),
+        width var(--lu-duration, 0.2s) var(--lu-ease, ease),
+        height var(--lu-duration, 0.2s) var(--lu-ease, ease);
     }
   }
   /* Dimmed by its text, not `opacity`, which would dim its focus ring too (disabled tabs take focus). */
@@ -483,8 +536,9 @@
     outline-offset: 2px;
   }
   .lu-tabs [role="tabpanel"] {
-    padding-block: 1rem;
-    border-radius: calc(var(--lu-radius) - 4px);
+    padding-block: calc(1rem + 0.25rem * var(--lu-density, 0));
+    border-radius: min(var(--lu-radius) - 4px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
   }
 
   /* Selectable items, groups and popups (TASK-627) -------------------------------------------- */
@@ -497,7 +551,8 @@
    * stay in select.css so browsers without them never discard these grouped rules.
    */
 
-  /* Popup surface: no inner padding so highlighted items run edge-to-edge (one frame per control). */
+  /* Rows meet the edge of the popup. Limit scooped corners to the space around the label
+     so the first and last items stay readable even in compact menus. */
   .lu-menu,
   .lu-combobox :where([popover]),
   .lu-inline-autocomplete :where([popover]),
@@ -505,11 +560,19 @@
     box-sizing: border-box;
     padding: 0;
     border: 1px solid var(--lu-popover-foreground);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
     font-size: 0.875rem;
     line-height: 1.25;
+  }
+
+  /* Only floating panels cast a shadow. Attached pickers share their input's focus edge. */
+  .lu-menu,
+  .lu-inline-autocomplete :where([popover]),
+  .lu-command :where([popover]) {
+    box-shadow: var(--lu-shadow-overlay, none);
   }
 
   /* Selectable item geometry shared by menus, listboxes and customizable selects. */
@@ -519,10 +582,13 @@
   .lu-command :where([role="option"], [role="gridcell"]),
   .lu-select :where(option) {
     box-sizing: border-box;
-    gap: var(--lu-item-gap);
-    min-block-size: var(--lu-item-height);
-    padding: var(--lu-item-padding-block) var(--lu-item-padding-inline);
-    border-radius: calc(var(--lu-radius) - 4px);
+    overflow-wrap: anywhere;
+    gap: calc(var(--lu-item-gap) + 0.125rem * var(--lu-density, 0));
+    min-block-size: max(24px, var(--lu-item-height) + 0.25rem * var(--lu-density, 0));
+    padding: calc(var(--lu-item-padding-block) + 0.125rem * var(--lu-density, 0))
+      calc(var(--lu-item-padding-inline) + 0.25rem * var(--lu-density, 0));
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
   }
   .lu-menu :where([role^="menuitem"]),
   .lu-combobox :where([role="option"], [role="gridcell"]),
@@ -556,20 +622,22 @@
   .lu-combobox :where([role="group"] > [role="presentation"]),
   .lu-inline-autocomplete :where([role="group"] > [role="presentation"]),
   .lu-command :where([role="group"] > [role="presentation"]) {
-    padding: var(--lu-item-padding-block) var(--lu-item-padding-inline);
+    padding: calc(var(--lu-item-padding-block) + 0.125rem * var(--lu-density, 0))
+      calc(var(--lu-item-padding-inline) + 0.25rem * var(--lu-density, 0));
   }
   .lu-select :where(optgroup) {
-    padding: 0.5rem var(--lu-item-padding-inline) 0;
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(var(--lu-item-padding-inline) + 0.25rem * var(--lu-density, 0)) 0;
   }
   .lu-select :where(optgroup option) {
-    margin-inline: calc(var(--lu-item-padding-inline) * -1);
+    margin-inline: calc(-1 * (var(--lu-item-padding-inline) + 0.25rem * var(--lu-density, 0)));
     color: var(--lu-popover-foreground);
     font-size: 0.875rem;
     font-weight: 400;
     letter-spacing: normal;
   }
   .lu-select :where(optgroup option:first-of-type) {
-    margin-block-start: 0.25rem;
+    margin-block-start: calc(0.25rem + 0.125rem * var(--lu-density, 0));
   }
 
   /* Dimmed by text colour, not `opacity`, so a focused disabled item keeps a full-contrast focus
@@ -600,8 +668,8 @@
   .lu-command
     :where(:is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])),
   .lu-select :where(option:is(:hover, :focus-visible):not(:disabled)) {
-    background: var(--lu-primary);
-    color: var(--lu-primary-foreground);
+    background: var(--lu-highlight, var(--lu-primary));
+    color: var(--lu-highlight-foreground, var(--lu-primary-foreground));
     outline: none;
   }
 
@@ -621,6 +689,24 @@
     mask: var(--lu-icon-check) center / contain no-repeat;
   }
 
+  /* On highlighted and disabled rows the mark must follow the row's own text colour. */
+  @media (forced-colors: none) {
+    .lu-menu
+      :where(
+        [role^="menuitem"][aria-checked="true"]:not(
+            [data-highlighted],
+            [aria-expanded="true"],
+            [aria-disabled="true"]
+          )
+      )::before,
+    .lu-combobox
+      :where(
+        [role="option"][aria-selected="true"]:not([data-highlighted], [aria-disabled="true"])
+      )::before {
+      color: var(--lu-selection, currentColor);
+    }
+  }
+
   /* Multi-column virtualized grid cells inside Combobox and Command. */
   .lu-combobox :where([role="grid"]),
   .lu-command :where([role="grid"]) {
@@ -629,7 +715,7 @@
   .lu-combobox :where([role="gridcell"]),
   .lu-command :where([role="gridcell"]) {
     justify-content: center;
-    gap: 0.25rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
     min-inline-size: 0;
     inline-size: 100%;
     block-size: 100%;
@@ -639,7 +725,7 @@
   }
   .lu-combobox :where([role="gridcell"][aria-selected="true"]) {
     font-weight: 600;
-    box-shadow: inset 0 0 0 2px var(--lu-primary);
+    box-shadow: inset 0 0 0 2px var(--lu-selection, var(--lu-primary));
   }
   .lu-combobox
     :where([role="gridcell"][aria-selected="true"][data-highlighted]:not([aria-disabled="true"])) {
@@ -701,10 +787,10 @@
   @media (prefers-reduced-motion: no-preference) {
     .lu-menu {
       transition:
-        opacity 100ms ease-out,
-        scale 100ms ease-out,
-        overlay 100ms allow-discrete,
-        display 100ms allow-discrete;
+        opacity var(--lu-duration-fast, 100ms) var(--lu-ease, ease-out),
+        scale var(--lu-duration-fast, 100ms) var(--lu-ease, ease-out),
+        overlay var(--lu-duration-fast, 100ms) allow-discrete,
+        display var(--lu-duration-fast, 100ms) allow-discrete;
     }
     .lu-menu:not(:popover-open) {
       opacity: 0;
@@ -735,17 +821,19 @@
   }
   .lu-combobox > :where(label) {
     grid-area: label;
-    margin-block-end: 0.375rem;
+    margin-block-end: calc(0.375rem + 0.125rem * var(--lu-density, 0));
     font-weight: 500;
   }
   .lu-combobox > :where(input[role="combobox"]) {
     grid-area: field;
     box-sizing: border-box;
     min-inline-size: 0;
-    min-block-size: 2.25rem;
-    padding: 0.5rem 0.75rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
@@ -780,7 +868,8 @@
     margin-inline-end: 0.25rem;
     padding: 0;
     border: 0;
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: none;
     color: var(--lu-muted-foreground);
     font: inherit;
@@ -818,8 +907,8 @@
     grid-area: chips;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
-    margin-block-end: 0.375rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
+    margin-block-end: calc(0.375rem + 0.125rem * var(--lu-density, 0));
   }
   .lu-combobox > :where([role="list"]:empty) {
     display: none;
@@ -828,8 +917,9 @@
     display: inline-flex;
     align-items: center;
     gap: 0.125rem;
-    padding-inline-start: 0.5rem;
-    border-radius: calc(var(--lu-radius) - 4px);
+    padding-inline-start: calc(0.5rem + 0.125rem * var(--lu-density, 0));
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-secondary);
     color: var(--lu-secondary-foreground);
     font-size: 0.8125rem;
@@ -842,6 +932,7 @@
     padding: 0;
     border: 0;
     border-radius: inherit;
+    corner-shape: inherit;
     background: none;
     color: inherit;
     font: inherit;
@@ -871,6 +962,11 @@
     --lu-side-offset: -1px;
     min-inline-size: 12rem;
   }
+  /* A picker can flip to either side. Keep the shared edge square in both placements. */
+  .lu-combobox > :where(input[role="combobox"][aria-expanded="true"]),
+  .lu-combobox :where([popover]) {
+    border-radius: 0;
+  }
   @supports (anchor-name: --a) {
     .lu-combobox :where([popover]) {
       min-inline-size: anchor-size(inline);
@@ -881,7 +977,7 @@
     overflow-y: auto;
   }
   .lu-combobox :where([popover] [role="status"]) {
-    padding: 0.5rem;
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0));
     color: var(--lu-muted-foreground);
     text-align: center;
   }
@@ -891,13 +987,13 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .lu-combobox > :where(button[command="--toggle"]:empty)::before {
-      transition: rotate 150ms ease;
+      transition: rotate var(--lu-duration, 150ms) var(--lu-ease, ease);
     }
     .lu-combobox :where([popover]) {
       transition:
-        opacity 100ms ease-out,
-        overlay 100ms allow-discrete,
-        display 100ms allow-discrete;
+        opacity var(--lu-duration-fast, 100ms) var(--lu-ease, ease-out),
+        overlay var(--lu-duration-fast, 100ms) allow-discrete,
+        display var(--lu-duration-fast, 100ms) allow-discrete;
     }
     .lu-combobox :where([popover]:not(:popover-open)) {
       opacity: 0;
@@ -920,12 +1016,14 @@
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
     min-inline-size: 10rem;
-    min-block-size: 2.25rem;
-    padding: 0.5rem 0.75rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
@@ -987,7 +1085,7 @@
     @media (forced-colors: active) {
       .lu-select {
         appearance: auto;
-        padding-inline-end: 0.75rem;
+        padding-inline-end: calc(0.75rem + 0.25rem * var(--lu-density, 0));
         background-image: none;
       }
     }
@@ -996,10 +1094,11 @@
     display: inline-flex;
     flex: 1;
     align-items: center;
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
     box-sizing: border-box;
-    min-block-size: calc(2.25rem - 2px);
-    padding: 0.5rem 0.75rem;
+    min-block-size: calc(2.25rem - 2px + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 0;
     background: none;
     color: inherit;
@@ -1019,16 +1118,22 @@
     rotate: 180deg;
   }
   .lu-select:has(> button)::picker-icon {
-    margin-inline-end: 0.75rem;
+    margin-inline-end: calc(0.75rem + 0.25rem * var(--lu-density, 0));
   }
   @media (prefers-reduced-motion: no-preference) {
     .lu-select::picker-icon {
-      transition: rotate 150ms ease;
+      transition: rotate var(--lu-duration, 150ms) var(--lu-ease, ease);
     }
   }
   /* Standalone rules matching the shared popup and checkmark contract in items.css: `::picker(select)`
      and `::checkmark` stay out of grouped selectors so browsers without them never drop the
      `.lu-menu` / `.lu-combobox` rules. */
+  /* Keep the shared edge square whether the picker opens above or below the control. */
+  @supports (appearance: base-select) {
+    .lu-select:open {
+      border-radius: 0;
+    }
+  }
   .lu-select::picker(select) {
     box-sizing: border-box;
     min-inline-size: anchor-size(inline);
@@ -1037,7 +1142,7 @@
     margin-block: -1px;
     padding: 0;
     border: 1px solid var(--lu-popover-foreground);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: 0;
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
     font-size: 0.875rem;
@@ -1052,11 +1157,15 @@
     mask: var(--lu-icon-check) center / contain no-repeat;
   }
 
+  .lu-select :where(option:not(:hover, :focus-visible, :disabled))::checkmark {
+    background: var(--lu-selection, currentColor);
+  }
+
   /* Field (TASK-365) ------------------------------------------------------ */
 
   .lu-field {
     display: grid;
-    gap: 0.375rem;
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
     font-size: 0.875rem;
     line-height: 1.25;
   }
@@ -1070,17 +1179,19 @@
   }
   /* Errors: full-strength text in a medium weight, where the description is muted. */
   .lu-field > :where(output) {
-    color: var(--lu-destructive);
+    color: var(--lu-invalid, var(--lu-destructive));
     font-size: 0.8125rem;
     font-weight: 500;
   }
 
   .lu-input {
     box-sizing: border-box;
-    min-block-size: 2.25rem;
-    padding: 0.5rem 0.75rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
@@ -1101,13 +1212,13 @@
   /* Invalid: an edge twice as thick (a 1px ring around the border), a shape and not a colour.
      Focused, the ring adds a third pixel inside: still one solid frame. */
   .lu-input[aria-invalid="true"] {
-    border-color: var(--lu-destructive);
-    box-shadow: 0 0 0 1px var(--lu-destructive);
+    border-color: var(--lu-invalid, var(--lu-destructive));
+    box-shadow: 0 0 0 1px var(--lu-invalid, var(--lu-destructive));
   }
 
   .lu-fieldset {
     display: grid;
-    gap: 0.75rem;
+    gap: calc(0.75rem + 0.25rem * var(--lu-density, 0));
     min-inline-size: 0;
     margin: 0;
     padding: 0;
@@ -1115,14 +1226,14 @@
     font-size: 0.875rem;
   }
   .lu-fieldset > :where(legend) {
-    margin-block-end: 0.25rem;
+    margin-block-end: calc(0.25rem + 0.125rem * var(--lu-density, 0));
     padding: 0;
     font-weight: 600;
   }
   .lu-fieldset > :where(label) {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
   }
 
   /* Checkbox, Radio and Switch (TASK-366 to TASK-368) ----------------------------------------- */
@@ -1151,8 +1262,13 @@
     inline-size: 1.125rem;
     block-size: 1.125rem;
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 6px);
+    border-radius: min(var(--lu-radius) - 6px, 0.25rem);
     background: var(--lu-background);
+  }
+
+  .lu-checkbox::before,
+  .lu-checkbox:focus-visible {
+    corner-shape: var(--lu-corner-shape, round);
   }
 
   .lu-radio::before {
@@ -1160,15 +1276,15 @@
   }
 
   .lu-checkbox:is(:checked, :indeterminate, [data-indeterminate])::before {
-    border-color: var(--lu-primary);
-    background: var(--lu-primary);
+    border-color: var(--lu-selection, var(--lu-primary));
+    background: var(--lu-selection, var(--lu-primary));
   }
   .lu-checkbox:is(:checked, :indeterminate, [data-indeterminate])::after {
     content: "";
     grid-area: 1 / 1;
     inline-size: 0.875rem;
     block-size: 0.875rem;
-    background: var(--lu-primary-foreground);
+    background: var(--lu-selection-foreground, var(--lu-primary-foreground));
   }
   .lu-checkbox:checked::after {
     mask: var(--lu-icon-check) center / contain no-repeat;
@@ -1178,7 +1294,7 @@
   }
 
   .lu-radio:checked::before {
-    border: 0.3125rem solid var(--lu-primary);
+    border: 0.3125rem solid var(--lu-selection, var(--lu-primary));
   }
 
   .lu-switch {
@@ -1191,14 +1307,16 @@
     block-size: 1.5rem;
     margin: 0;
     border: 1px solid var(--lu-input);
-    border-radius: var(--lu-radius);
+    /* Leave room for the thumb even when corners curve inwards. */
+    border-radius: min(var(--lu-radius), 0.375rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     vertical-align: middle;
     cursor: pointer;
   }
   /*
    * The thumb's side tells on from off, and so does the fill: off, an outlined track with a
-   * filled thumb; on, a filled track with a thumb in the page's colour.
+   * filled thumb; on, a filled track with a thumb in the selection foreground.
    */
   .lu-switch::before {
     content: "";
@@ -1206,16 +1324,17 @@
     inset-block: 3px;
     inset-inline-start: 3px;
     inline-size: calc(1.5rem - 8px);
-    border-radius: calc(var(--lu-radius) - 3px);
+    border-radius: min(var(--lu-radius) - 3px, 0.1875rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-foreground);
   }
   .lu-switch:checked {
-    border-color: var(--lu-primary);
-    background: var(--lu-primary);
+    border-color: var(--lu-selection, var(--lu-primary));
+    background: var(--lu-selection, var(--lu-primary));
   }
   .lu-switch:checked::before {
     inset-inline-start: calc(100% - 1.5rem + 5px);
-    background: var(--lu-primary-foreground);
+    background: var(--lu-selection-foreground, var(--lu-primary-foreground));
   }
 
   :is(.lu-checkbox, .lu-radio, .lu-switch):focus-visible {
@@ -1225,7 +1344,7 @@
   /* Around the 24px target: 3px of the page between the ring and the box, both in the text colour. */
   :is(.lu-checkbox, .lu-radio):focus-visible {
     outline-offset: 0;
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.375rem);
   }
   /* Disabled but focusable (a toolbar's, `aria-disabled`) looks disabled too: the server renders
      it natively disabled until the script can cancel its toggle (decision-107). */
@@ -1235,16 +1354,16 @@
   }
   :is(.lu-checkbox, .lu-radio)[aria-invalid="true"]::before,
   .lu-switch[aria-invalid="true"] {
-    border-color: var(--lu-destructive);
-    box-shadow: 0 0 0 1px var(--lu-destructive);
+    border-color: var(--lu-invalid, var(--lu-destructive));
+    box-shadow: 0 0 0 1px var(--lu-invalid, var(--lu-destructive));
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .lu-switch,
     .lu-switch::before {
       transition:
-        background-color 120ms ease-out,
-        inset-inline-start 120ms ease-out;
+        background-color var(--lu-duration-fast, 120ms) var(--lu-ease, ease-out),
+        inset-inline-start var(--lu-duration-fast, 120ms) var(--lu-ease, ease-out);
     }
   }
 
@@ -1261,10 +1380,12 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
-    min-block-size: 2.25rem;
-    padding: 0.5rem 0.25rem;
-    border-radius: calc(var(--lu-radius) - 4px);
+    gap: calc(0.75rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.25rem + 0.0625rem * var(--lu-density, 0));
+    border-radius: min(var(--lu-radius) - 4px, 0.375rem);
+    corner-shape: var(--lu-corner-shape, round);
     color: var(--lu-foreground);
     font-size: 0.875rem;
     font-weight: 500;
@@ -1309,7 +1430,7 @@
 
   :is(.lu-collapsible, .lu-accordion > details) > :not(summary) {
     overflow: hidden;
-    padding-inline: 0.25rem;
+    padding-inline: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
     color: var(--lu-muted-foreground);
     font-size: 0.875rem;
     line-height: 1.5;
@@ -1336,13 +1457,13 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     :is(.lu-collapsible, .lu-accordion > details)::details-content {
-      transition: content-visibility 200ms allow-discrete;
+      transition: content-visibility var(--lu-duration-slow, 200ms) allow-discrete;
     }
     :is(.lu-collapsible, .lu-accordion > details) > :not(summary) {
-      transition: block-size 200ms ease-out;
+      transition: block-size var(--lu-duration-slow, 200ms) var(--lu-ease, ease-out);
     }
     :is(.lu-collapsible, .lu-accordion > details) > summary::after {
-      transition: rotate 200ms ease-out;
+      transition: rotate var(--lu-duration-slow, 200ms) var(--lu-ease, ease-out);
     }
   }
 
@@ -1352,16 +1473,17 @@
    * The viewport: a column at the window's bottom end, the newest toast nearest the corner. A toast:
    * a popover surface with its title, description and buttons, the close button a 28px target. It
    * slides in, fades out, follows a swipe and leaves in its direction. An error toast has a thick
-   * edge at its start, in --lu-destructive, besides its text.
+   * edge at its start so its shape still stands out without colour.
    */
   .lu-toast-viewport {
     box-sizing: border-box;
     display: flex;
     flex-direction: column-reverse;
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
     inline-size: min(24rem, 100vw);
     padding: 1rem;
     border-radius: var(--lu-radius);
+    corner-shape: var(--lu-corner-shape, round);
   }
   .lu-toast-viewport:focus-visible {
     outline: 2px solid var(--lu-ring);
@@ -1369,12 +1491,18 @@
   }
   .lu-toast {
     display: grid;
+    overflow-wrap: anywhere;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
-    gap: 0.25rem 0.75rem;
-    padding: 0.875rem 0.75rem 0.875rem 1rem;
+    gap: calc(0.25rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
+    padding-block: calc(0.875rem + 0.25rem * var(--lu-density, 0));
+    padding-inline: calc(1rem + 0.25rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-popover-foreground);
-    border-radius: var(--lu-radius);
+    border-radius: min(var(--lu-radius), 0.875rem);
+    corner-shape: var(--lu-corner-shape, round);
+    box-shadow: var(--lu-shadow-overlay, none);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
     font-size: 0.875rem;
@@ -1395,7 +1523,7 @@
   }
   .lu-toast :where(.lu-button) {
     justify-self: start;
-    margin-block-start: 0.5rem;
+    margin-block-start: calc(0.5rem + 0.125rem * var(--lu-density, 0));
   }
   .lu-toast > [command="--close-toast"] {
     grid-column: 2;
@@ -1407,7 +1535,8 @@
     margin-block: -0.25rem;
     padding: 0;
     border: 0;
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: transparent;
     color: var(--lu-muted-foreground);
     font: inherit;
@@ -1430,14 +1559,48 @@
     outline: 2px solid var(--lu-ring);
     outline-offset: 0;
   }
+  .lu-toast :where(a:any-link:not(.lu-button, .lu-badge)) {
+    color: var(--lu-link, currentColor);
+    text-decoration: underline;
+  }
+  .lu-toast[data-type="info"] {
+    border-color: var(--lu-info-border, var(--lu-popover-foreground));
+    background: var(--lu-info, var(--lu-popover));
+    color: var(--lu-info-foreground, var(--lu-popover-foreground));
+  }
+  .lu-toast[data-type="info"] :where(p, [command="--close-toast"]:not(:hover)) {
+    color: var(--lu-info-foreground, var(--lu-muted-foreground));
+  }
+  .lu-toast[data-type="success"] {
+    border-color: var(--lu-success-border, var(--lu-popover-foreground));
+    background: var(--lu-success, var(--lu-popover));
+    color: var(--lu-success-foreground, var(--lu-popover-foreground));
+  }
+  .lu-toast[data-type="success"] :where(p, [command="--close-toast"]:not(:hover)) {
+    color: var(--lu-success-foreground, var(--lu-muted-foreground));
+  }
+  .lu-toast[data-type="warning"] {
+    border-color: var(--lu-warning-border, var(--lu-popover-foreground));
+    background: var(--lu-warning, var(--lu-popover));
+    color: var(--lu-warning-foreground, var(--lu-popover-foreground));
+  }
+  .lu-toast[data-type="warning"] :where(p, [command="--close-toast"]:not(:hover)) {
+    color: var(--lu-warning-foreground, var(--lu-muted-foreground));
+  }
   .lu-toast[data-type="error"] {
-    border-inline-start: 4px solid var(--lu-destructive);
+    border-color: var(--lu-danger-border, var(--lu-popover-foreground));
+    border-inline-start: 4px solid var(--lu-danger-border, var(--lu-destructive));
+    background: var(--lu-danger, var(--lu-popover));
+    color: var(--lu-danger-foreground, var(--lu-popover-foreground));
+  }
+  .lu-toast[data-type="error"] :where(p, [command="--close-toast"]:not(:hover)) {
+    color: var(--lu-danger-foreground, var(--lu-muted-foreground));
   }
   @media (prefers-reduced-motion: no-preference) {
     .lu-toast {
       transition:
-        opacity 200ms ease-out,
-        translate 200ms ease-out;
+        opacity var(--lu-duration, 200ms) var(--lu-ease, ease-out),
+        translate var(--lu-duration, 200ms) var(--lu-ease, ease-out);
     }
     .lu-toast[data-starting-style] {
       opacity: 0;
@@ -1468,11 +1631,13 @@
   .lu-toggle {
     display: inline-grid;
     place-items: center;
-    min-inline-size: 2.25rem;
-    min-block-size: 2.25rem;
-    padding: 0.375rem 0.625rem;
+    min-inline-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.375rem + 0.125rem * var(--lu-density, 0))
+      calc(0.625rem + 0.125rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
@@ -1481,17 +1646,23 @@
     line-height: 1.25;
     cursor: pointer;
   }
-  .lu-toggle:hover {
+  .lu-toggle:where(:hover:not(:disabled, [aria-disabled="true"])) {
     background: var(--lu-muted);
   }
-  /* Pressed: inverted fill, matching filled buttons, checked switches and open triggers. */
+  /* Pressed toggles and checked controls share the selection palette. */
   .lu-toggle[aria-pressed="true"] {
-    border-color: var(--lu-primary);
-    background: var(--lu-primary);
-    color: var(--lu-primary-foreground);
+    border-color: var(--lu-selection, var(--lu-primary));
+    background: var(--lu-selection, var(--lu-primary));
+    color: var(--lu-selection-foreground, var(--lu-primary-foreground));
   }
-  .lu-toggle[aria-pressed="true"]:hover {
-    background: color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground));
+  .lu-toggle[aria-pressed="true"]:where(:hover:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-selection,
+      var(
+        --lu-primary-hover,
+        color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground))
+      )
+    );
   }
   .lu-toggle:focus-visible {
     outline: 2px solid var(--lu-ring);
@@ -1505,7 +1676,7 @@
   .lu-toggle-group {
     display: inline-flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
   }
   .lu-toggle-group[data-orientation="vertical"] {
     flex-direction: column;
@@ -1518,7 +1689,8 @@
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: baseline;
-    gap: 0.375rem 1rem;
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0))
+      calc(1rem + 0.25rem * var(--lu-density, 0));
     inline-size: min(20rem, 100%);
     font-size: 0.875rem;
   }
@@ -1574,7 +1746,8 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .lu-progress > progress:indeterminate {
-      animation: lu-progress-slide 1.4s linear infinite;
+      /* Keep the usual cadence, with zero iterations when pulse motion is off. */
+      animation: lu-progress-slide 1.4s linear calc(sign(var(--lu-duration-pulse, 1s)) * infinity);
     }
     /*
      * Right to left, the segment slides the other way (TASK-385). Not `:dir(rtl)`: Lightning CSS
@@ -1601,7 +1774,7 @@
     --lu-thickness: 0.25rem;
     display: inline-grid;
     justify-items: center;
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
     max-inline-size: 100%;
     font-size: 0.875rem;
   }
@@ -1647,10 +1820,11 @@
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: baseline;
-    gap: 0.25rem 1rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0))
+      calc(1rem + 0.25rem * var(--lu-density, 0));
     inline-size: min(20rem, 100%);
     font-size: 0.875rem;
-    --lu-bar: var(--lu-primary);
+    --lu-bar: var(--lu-selection, var(--lu-primary));
     /* The thumbs' size: slider.css lines the track up with their centres. */
     --lu-slider-thumb-size: 1.5rem;
   }
@@ -1675,7 +1849,7 @@
     inline-size: 1.5rem;
     block-size: 10rem;
   }
-  /* The track: --lu-input at its edge (3:1), the selected part in the primary colour. */
+  /* The track: --lu-input at its edge (3:1), the selected part in the selection colour. */
   .lu-slider > div > :where(div) {
     box-sizing: border-box;
     block-size: 0.5rem;
@@ -1696,7 +1870,7 @@
     block-size: var(--lu-slider-thumb-size);
     cursor: pointer;
   }
-  /* The thumb: a 24px square with a primary edge; focus adds a ring around it, 2px away. */
+  /* The thumb: a 24px square with a selection-coloured edge; focus adds a ring around it, 2px away. */
   .lu-slider input[type="range"]::-webkit-slider-thumb {
     appearance: none;
     box-sizing: border-box;
@@ -1739,8 +1913,10 @@
    */
   .lu-drawer {
     box-sizing: border-box;
-    padding: 1.5rem;
+    padding: calc(1.5rem + 0.25rem * var(--lu-density, 0));
+    corner-shape: var(--lu-corner-shape, round);
     border: 1px solid var(--lu-popover-foreground);
+    box-shadow: var(--lu-shadow-overlay, none);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
     translate: var(--lu-drawer-swipe-movement-x, 0) var(--lu-drawer-swipe-movement-y, 0);
@@ -1751,7 +1927,7 @@
   }
   .lu-drawer[data-swipe-direction="down"] {
     max-block-size: 85dvh;
-    padding-block-start: 2rem;
+    padding-block-start: calc(2rem + 0.25rem * var(--lu-density, 0));
     border-block-end: 0;
     border-radius: var(--lu-radius) var(--lu-radius) 0 0;
   }
@@ -1774,24 +1950,30 @@
   .lu-drawer:is([data-swipe-direction="left"], [data-swipe-direction="right"]) {
     inline-size: min(22rem, 100vw - 3rem);
   }
+  /* The swipe and the viewport edge are physical, including in RTL. */
   .lu-drawer[data-swipe-direction="left"] {
-    border-inline-start: 0;
-    border-start-end-radius: var(--lu-radius);
-    border-end-end-radius: var(--lu-radius);
+    border-left: 0;
+    border-top-right-radius: var(--lu-radius);
+    border-bottom-right-radius: var(--lu-radius);
   }
   .lu-drawer[data-swipe-direction="right"] {
-    border-inline-end: 0;
-    border-start-start-radius: var(--lu-radius);
-    border-end-start-radius: var(--lu-radius);
+    border-right: 0;
+    border-top-left-radius: var(--lu-radius);
+    border-bottom-left-radius: var(--lu-radius);
+  }
+  @media (forced-colors: none) {
+    .lu-drawer::backdrop {
+      backdrop-filter: blur(var(--lu-backdrop-blur, 0px));
+    }
   }
   .lu-drawer :where(h2) {
-    margin: 0 0 0.5rem;
+    margin: 0 0 calc(0.5rem + 0.125rem * var(--lu-density, 0));
     font-size: 1.125rem;
     font-weight: 600;
     line-height: 1.3;
   }
   .lu-drawer :where(p) {
-    margin: 0 0 1.5rem;
+    margin: 0 0 calc(1.5rem + 0.25rem * var(--lu-density, 0));
     color: var(--lu-muted-foreground);
     font-size: 0.875rem;
     line-height: 1.5;
@@ -1800,16 +1982,16 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: end;
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
   }
   @media (prefers-reduced-motion: no-preference) {
     .lu-drawer,
     .lu-drawer::backdrop {
       transition:
-        translate 250ms ease-out,
-        opacity 250ms ease-out,
-        overlay 250ms allow-discrete,
-        display 250ms allow-discrete;
+        translate var(--lu-duration-slow, 250ms) var(--lu-ease, ease-out),
+        opacity var(--lu-duration-slow, 250ms) var(--lu-ease, ease-out),
+        overlay var(--lu-duration-slow, 250ms) allow-discrete,
+        display var(--lu-duration-slow, 250ms) allow-discrete;
     }
     .lu-drawer[data-swiping],
     .lu-drawer[data-swiping]::backdrop {
@@ -1855,7 +2037,7 @@
   .lu-number-field {
     display: grid;
     align-content: start;
-    gap: 0.375rem;
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
     justify-items: start;
     font-size: 0.875rem;
   }
@@ -1868,7 +2050,8 @@
     display: inline-flex;
     align-items: stretch;
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
   }
@@ -1886,8 +2069,9 @@
   .lu-number-field :where(input:not([type="hidden"]):not([data-value-input])) {
     box-sizing: border-box;
     inline-size: 8rem;
-    min-block-size: 2.25rem;
-    padding: 0.5rem 0.75rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     font: inherit;
     font-variant-numeric: tabular-nums;
     text-align: center;
@@ -1897,7 +2081,7 @@
   @supports selector(input::-webkit-inner-spin-button) {
     .lu-number-field:not(:defined) :where(input[type="number"]:not([data-value-input])) {
       position: relative;
-      padding-inline: 1rem;
+      padding-inline: calc(1rem + 0.25rem * var(--lu-density, 0));
     }
     .lu-number-field:not(:defined) input[type="number"]::-webkit-inner-spin-button {
       position: absolute;
@@ -1921,7 +2105,7 @@
     box-sizing: border-box;
     display: grid;
     place-items: center;
-    min-inline-size: 2.25rem;
+    min-inline-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
     padding: 0;
     border: 0;
     background: var(--lu-muted);
@@ -1966,8 +2150,8 @@
   }
   .lu-number-field:is([data-buttons="stacked-end"], [data-buttons="stacked-start"])
     :where(button[data-action]) {
-    min-inline-size: 1.75rem;
-    min-block-size: 1.5rem;
+    min-inline-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: max(24px, 1.5rem);
     font-size: 0.75rem;
     line-height: 1;
   }
@@ -2027,6 +2211,7 @@
     block-size: 2.5rem;
     overflow: hidden;
     border-radius: var(--lu-radius);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-muted);
     color: var(--lu-muted-foreground);
     font-size: 0.875rem;
@@ -2045,7 +2230,7 @@
 
   .lu-otp-field {
     align-items: center;
-    gap: 0.375rem;
+    gap: calc(0.375rem + 0.0625rem * var(--lu-density, 0));
     max-inline-size: 100%;
   }
   /* A box per character; the caret's box has a 2px edge, the focus ring, while the input has focus. */
@@ -2056,9 +2241,10 @@
     flex: 0 1 2.5rem;
     inline-size: 2.5rem;
     min-inline-size: 2rem;
-    block-size: 2.75rem;
+    block-size: calc(2.75rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font-size: 1.25rem;
@@ -2078,7 +2264,8 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .lu-otp-field > [data-slot][data-active]:not([data-filled])::after {
-      animation: lu-otp-caret 1s steps(1) infinite;
+      /* Keep the usual cadence, with zero iterations when pulse motion is off. */
+      animation: lu-otp-caret 1s steps(1) calc(sign(var(--lu-duration-pulse, 1s)) * infinity);
     }
   }
   @keyframes lu-otp-caret {
@@ -2098,10 +2285,12 @@
   /* Without its script, the input is a plain field: style it as one. */
   .lu-otp-field:not(:defined) > :where(input) {
     box-sizing: border-box;
-    min-block-size: 2.25rem;
-    padding: 0.5rem 0.75rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
@@ -2119,9 +2308,11 @@
     box-sizing: border-box;
     inline-size: max-content;
     max-inline-size: min(20rem, 100vw - 1rem);
-    padding: 1rem;
+    padding: calc(1rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-popover-foreground);
-    border-radius: var(--lu-radius);
+    border-radius: min(var(--lu-radius), 1rem);
+    corner-shape: var(--lu-corner-shape, round);
+    box-shadow: var(--lu-shadow-overlay, none);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
     font-size: 0.875rem;
@@ -2131,18 +2322,19 @@
     display: block;
     max-inline-size: 100%;
     border-radius: calc(var(--lu-radius) - 2px);
+    corner-shape: var(--lu-corner-shape, round);
   }
   .lu-preview-card :where(p) {
-    margin: 0.25rem 0 0;
+    margin: calc(0.25rem + 0.125rem * var(--lu-density, 0)) 0 0;
     color: var(--lu-muted-foreground);
   }
   @media (prefers-reduced-motion: no-preference) {
     .lu-preview-card {
       transition:
-        opacity 150ms ease-out,
-        scale 150ms ease-out,
-        overlay 150ms allow-discrete,
-        display 150ms allow-discrete;
+        opacity var(--lu-duration, 150ms) var(--lu-ease, ease-out),
+        scale var(--lu-duration, 150ms) var(--lu-ease, ease-out),
+        overlay var(--lu-duration, 150ms) allow-discrete,
+        display var(--lu-duration, 150ms) allow-discrete;
     }
     .lu-preview-card:not(:popover-open) {
       opacity: 0;
@@ -2162,13 +2354,14 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
     inline-size: fit-content;
     max-inline-size: 100%;
     box-sizing: border-box;
-    padding: 0.25rem;
+    padding: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
     border: 1px solid var(--lu-border);
-    border-radius: var(--lu-radius);
+    border-radius: min(var(--lu-radius), 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
   }
   .lu-toolbar[data-orientation="vertical"] {
@@ -2178,7 +2371,7 @@
   .lu-toolbar :where([role="group"]) {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
   }
   .lu-toolbar[data-orientation="vertical"] :where([role="group"]) {
     flex-direction: column;
@@ -2187,7 +2380,7 @@
   .lu-toolbar :where(hr) {
     flex: none;
     align-self: stretch;
-    margin: 0 0.25rem;
+    margin: 0 calc(0.25rem + 0.125rem * var(--lu-density, 0));
     border: 0;
     background: var(--lu-border);
   }
@@ -2198,16 +2391,21 @@
   .lu-toolbar :where(hr[data-orientation="horizontal"]) {
     inline-size: auto;
     block-size: 1px;
-    margin: 0.25rem 0;
+    margin: calc(0.25rem + 0.125rem * var(--lu-density, 0)) 0;
   }
   /* A link is an item like the buttons: as tall, with room around its text (2.5.8). */
   .lu-toolbar :where(a) {
     display: inline-flex;
     align-items: center;
-    min-block-size: 2.25rem;
-    padding: 0 0.5rem;
-    border-radius: calc(var(--lu-radius) - 2px);
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: 0 calc(0.5rem + 0.125rem * var(--lu-density, 0));
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     font-size: 0.875rem;
+  }
+  .lu-toolbar :where(a:any-link:not(.lu-button, .lu-badge)) {
+    color: var(--lu-link, var(--lu-foreground));
+    text-decoration: underline;
   }
   .lu-toolbar :where(a):focus-visible {
     outline: 2px solid var(--lu-ring);
@@ -2219,7 +2417,8 @@
   .lu-scroll-area {
     box-sizing: border-box;
     border: 1px solid var(--lu-border);
-    border-radius: var(--lu-radius);
+    border-radius: min(var(--lu-radius), 0.75rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
   }
   /* Inside the box, which clips: the ring is drawn inward. */
@@ -2228,7 +2427,8 @@
     outline-offset: -2px;
   }
   .lu-scroll-area :where([data-viewport]) > :where(div) {
-    padding: 0.75rem 1rem;
+    padding: calc(0.75rem + 0.25rem * var(--lu-density, 0))
+      calc(1rem + 0.25rem * var(--lu-density, 0));
   }
   .lu-scroll-area :where([data-scrollbar]) {
     padding: 2px;
@@ -2250,13 +2450,13 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .lu-scroll-area :where([data-scrollbar]) {
-      transition: opacity 150ms ease-out;
+      transition: opacity var(--lu-duration, 150ms) var(--lu-ease, ease-out);
     }
     .lu-scroll-area :where([data-jump-to-bottom]) {
       transition:
-        opacity 150ms ease-out,
-        translate 150ms ease-out,
-        visibility 150ms;
+        opacity var(--lu-duration, 150ms) var(--lu-ease, ease-out),
+        translate var(--lu-duration, 150ms) var(--lu-ease, ease-out),
+        visibility var(--lu-duration, 150ms);
     }
   }
   /* Jump-to-bottom trigger (TASK-638): sits over the bottom edge with zero layout shift. */
@@ -2264,12 +2464,14 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.375rem;
-    min-block-size: 2rem;
-    min-inline-size: 2rem;
-    padding: 0.375rem 0.75rem;
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
+    min-block-size: calc(2rem + 0.25rem * var(--lu-density, 0));
+    min-inline-size: calc(2rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.375rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: var(--lu-radius);
+    border-radius: min(var(--lu-radius), 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
@@ -2331,17 +2533,23 @@
 
   .lu-menubar {
     display: inline-flex;
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+    box-sizing: border-box;
     gap: 0.125rem;
-    padding: 0.25rem;
+    padding: calc(0.25rem + 0.125rem * var(--lu-density, 0));
     border: 1px solid var(--lu-border);
-    border-radius: var(--lu-radius);
+    border-radius: min(var(--lu-radius), 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
   }
   .lu-menubar > lu-menu > [role="menuitem"] {
-    min-block-size: 2rem;
-    padding: 0.25rem 0.75rem;
+    min-block-size: calc(2rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.25rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 0;
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: transparent;
     color: var(--lu-foreground);
     font: inherit;
@@ -2355,8 +2563,8 @@
   }
   /* The open menu's trigger inverts, like a menu's highlighted item. */
   .lu-menubar > lu-menu > [role="menuitem"][aria-expanded="true"] {
-    background: var(--lu-primary);
-    color: var(--lu-primary-foreground);
+    background: var(--lu-highlight, var(--lu-primary));
+    color: var(--lu-highlight-foreground, var(--lu-primary-foreground));
   }
   .lu-menubar > lu-menu > [role="menuitem"]:focus-visible {
     outline: 2px solid var(--lu-ring);
@@ -2381,7 +2589,7 @@
   .lu-navigation-menu > ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
   }
   .lu-navigation-menu[data-orientation="vertical"] > ul {
     flex-direction: column;
@@ -2393,11 +2601,13 @@
   .lu-navigation-menu > ul > li > :is(button, a) {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    min-block-size: 2.25rem;
-    padding: 0.375rem 0.75rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.375rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 0;
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: transparent;
     color: var(--lu-foreground);
     font: inherit;
@@ -2424,7 +2634,7 @@
     flex: none;
     inline-size: 0.375rem;
     block-size: 0.375rem;
-    margin-inline-end: 0.375rem;
+    margin-inline-end: calc(0.375rem + 0.125rem * var(--lu-density, 0));
     background: var(--lu-accent);
     vertical-align: 0.125em;
   }
@@ -2455,36 +2665,40 @@
     /* No padding: the links reach the edge, so the inverted one is not a box inside a box. */
     padding: 0;
     border: 1px solid var(--lu-popover-foreground);
-    border-radius: var(--lu-radius);
+    border-radius: min(var(--lu-radius), 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
+    box-shadow: var(--lu-shadow-overlay, none);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
   }
   .lu-navigation-menu [popover] a {
     display: block;
-    padding: 0.5rem 0.75rem;
-    border-radius: calc(var(--lu-radius) - 4px);
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
     color: inherit;
     font-size: 0.875rem;
     text-decoration: none;
   }
   /* A content's focused link inverts: the fill is its focus indicator, with no ring around it. */
   .lu-navigation-menu [popover] a:is(:hover, :focus-visible) {
-    background: var(--lu-primary);
-    color: var(--lu-primary-foreground);
+    background: var(--lu-highlight, var(--lu-primary));
+    color: var(--lu-highlight-foreground, var(--lu-primary-foreground));
     outline: none;
   }
   /* Fade in and out, sliding in from where the previous content was; `overlay` keeps a content in
      the top layer while it fades out, in Chromium only. */
   @media (prefers-reduced-motion: no-preference) {
     .lu-navigation-menu button > [aria-hidden="true"] {
-      transition: rotate 150ms ease;
+      transition: rotate var(--lu-duration, 150ms) var(--lu-ease, ease);
     }
     .lu-navigation-menu [popover] {
       transition:
-        opacity 150ms ease,
-        translate 150ms ease,
-        overlay 150ms allow-discrete,
-        display 150ms allow-discrete;
+        opacity var(--lu-duration, 150ms) var(--lu-ease, ease),
+        translate var(--lu-duration, 150ms) var(--lu-ease, ease),
+        overlay var(--lu-duration, 150ms) allow-discrete,
+        display var(--lu-duration, 150ms) allow-discrete;
     }
     .lu-navigation-menu [popover]:not(:popover-open) {
       opacity: 0;
@@ -2686,15 +2900,19 @@
   .lu-alert {
     box-sizing: border-box;
     display: grid;
+    overflow-wrap: anywhere;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
-    gap: 0.25rem 0.75rem;
+    gap: calc(0.25rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     inline-size: 100%;
-    padding: 0.875rem 1rem;
-    border: 1px solid var(--lu-input);
-    border-radius: var(--lu-radius);
-    background: var(--lu-background);
-    color: var(--lu-foreground);
+    padding: calc(0.875rem + 0.25rem * var(--lu-density, 0))
+      calc(1rem + 0.25rem * var(--lu-density, 0));
+    border: 1px solid var(--lu-info-border, var(--lu-input));
+    border-radius: min(var(--lu-radius), 1rem);
+    corner-shape: var(--lu-corner-shape, round);
+    background: var(--lu-info, var(--lu-background));
+    color: var(--lu-info-foreground, var(--lu-foreground));
     font-size: 0.875rem;
     line-height: 1.5;
   }
@@ -2718,37 +2936,51 @@
   }
   .lu-alert :where(p) {
     margin: 0;
-    color: var(--lu-muted-foreground);
+    color: var(--lu-info-foreground, var(--lu-muted-foreground));
+  }
+  .lu-alert :where(a:any-link:not(.lu-button, .lu-badge)) {
+    color: var(--lu-link, currentColor);
+    text-decoration: underline;
   }
   .lu-alert[data-variant="success"] {
-    border-inline-start: 4px solid var(--lu-foreground);
+    border-color: var(--lu-success-border, var(--lu-input));
+    background: var(--lu-success, var(--lu-background));
+    color: var(--lu-success-foreground, var(--lu-foreground));
+  }
+  .lu-alert[data-variant="success"] :where(p) {
+    color: var(--lu-success-foreground, var(--lu-muted-foreground));
   }
   .lu-alert[data-variant="success"]::before {
     mask: var(--lu-icon-check) center / contain no-repeat;
   }
   .lu-alert[data-variant="warning"] {
     border-style: dashed;
-    border-inline-start: 4px solid var(--lu-foreground);
+    border-color: var(--lu-warning-border, var(--lu-input));
+    background: var(--lu-warning, var(--lu-background));
+    color: var(--lu-warning-foreground, var(--lu-foreground));
+  }
+  .lu-alert[data-variant="warning"] :where(p) {
+    color: var(--lu-warning-foreground, var(--lu-muted-foreground));
   }
   .lu-alert[data-variant="warning"]::before {
     mask: var(--lu-icon-warning) center / contain no-repeat;
   }
-  .lu-alert[role="alert"]:not([data-variant]) {
-    border-inline-start: 4px solid var(--lu-destructive);
+  .lu-alert[role="alert"]:not([data-variant]),
+  .lu-alert[data-variant="destructive"] {
+    border-color: var(--lu-danger-border, var(--lu-destructive));
+    background: var(--lu-danger, var(--lu-background));
+    color: var(--lu-danger-foreground, var(--lu-destructive));
   }
-  .lu-alert[role="alert"]:not([data-variant])::before {
+  .lu-alert[role="alert"]:not([data-variant]) :where(p),
+  .lu-alert[data-variant="destructive"] :where(p) {
+    color: var(--lu-danger-foreground, var(--lu-muted-foreground));
+  }
+  .lu-alert[role="alert"]:not([data-variant])::before,
+  .lu-alert[data-variant="destructive"]::before {
     mask: var(--lu-icon-alert) center / contain no-repeat;
   }
   .lu-alert[data-variant="destructive"] {
-    border: 2px solid var(--lu-destructive);
-    border-inline-start-width: 6px;
-  }
-  .lu-alert[data-variant="destructive"]::before {
-    color: var(--lu-destructive);
-    mask: var(--lu-icon-alert) center / contain no-repeat;
-  }
-  .lu-alert[data-variant="destructive"] :where([data-title]) {
-    color: var(--lu-destructive);
+    border-width: 2px;
   }
 
   /*
@@ -2788,7 +3020,8 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .lu-spinner::before {
-      animation: lu-spin 750ms linear infinite;
+      /* Keep the usual cadence, with zero iterations when pulse motion is off. */
+      animation: lu-spin 750ms linear calc(sign(var(--lu-duration-pulse, 1s)) * infinity);
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -2836,10 +3069,12 @@
     display: block;
     inline-size: 100%;
     min-inline-size: 0;
-    min-block-size: 4.5rem;
-    padding: 0.5rem 0.75rem;
+    min-block-size: calc(4.5rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
@@ -2848,7 +3083,7 @@
     resize: vertical;
   }
   .lu-textarea[data-auto-resize] {
-    min-block-size: 2.5rem;
+    min-block-size: calc(2.5rem + 0.25rem * var(--lu-density, 0));
     max-block-size: 18rem;
   }
   @supports (field-sizing: content) {
@@ -2871,8 +3106,8 @@
   /* Invalid: an edge twice as thick (a 1px ring around the border), a shape and not a colour.
      Focused, the ring adds a third pixel inside: still one solid frame. */
   .lu-textarea[aria-invalid="true"] {
-    border-color: var(--lu-destructive);
-    box-shadow: 0 0 0 1px var(--lu-destructive);
+    border-color: var(--lu-invalid, var(--lu-destructive));
+    box-shadow: 0 0 0 1px var(--lu-invalid, var(--lu-destructive));
   }
   @media (forced-colors: active) {
     .lu-textarea[aria-invalid="true"] {
@@ -2891,11 +3126,14 @@
   .lu-card {
     box-sizing: border-box;
     display: flex;
+    overflow-wrap: anywhere;
     flex-direction: column;
     min-inline-size: 0;
     max-inline-size: 100%;
     border: 1px solid var(--lu-border);
-    border-radius: var(--lu-radius);
+    border-radius: min(var(--lu-radius), 1.25rem);
+    corner-shape: var(--lu-corner-shape, round);
+    box-shadow: var(--lu-shadow, none);
     background: var(--lu-card);
     color: var(--lu-card-foreground);
     font-size: 0.875rem;
@@ -2903,8 +3141,9 @@
   }
   .lu-card > :where(header) {
     display: grid;
-    gap: 0.25rem;
-    padding: 1rem 1.25rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
+    padding: calc(1rem + 0.25rem * var(--lu-density, 0))
+      calc(1.25rem + 0.25rem * var(--lu-density, 0));
     border-block-end: 1px solid var(--lu-border);
   }
   .lu-card > :where(header) :where(h1, h2, h3, h4, h5, h6) {
@@ -2920,7 +3159,8 @@
     line-height: 1.5;
   }
   .lu-card > :where(:not(header, footer, hr)) {
-    padding: 1rem 1.25rem;
+    padding: calc(1rem + 0.25rem * var(--lu-density, 0))
+      calc(1.25rem + 0.25rem * var(--lu-density, 0));
   }
   .lu-card > :where(:not(header, footer, hr) + :not(header, footer, hr)) {
     padding-block-start: 0;
@@ -2929,16 +3169,17 @@
     margin: 0;
   }
   .lu-card :where(p + p) {
-    margin-block-start: 0.75rem;
+    margin-block-start: calc(0.75rem + 0.25rem * var(--lu-density, 0));
   }
   .lu-card > :where(footer) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: end;
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
     margin-block-start: auto;
-    padding: 0.75rem 1.25rem;
+    padding: calc(0.75rem + 0.25rem * var(--lu-density, 0))
+      calc(1.25rem + 0.25rem * var(--lu-density, 0));
     border-block-start: 1px solid var(--lu-border);
   }
   :where(a.lu-card) {
@@ -2958,11 +3199,12 @@
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
     max-inline-size: 100%;
-    padding: 0.125rem 0.5rem;
+    padding: 0.125rem calc(0.5rem + 0.125rem * var(--lu-density, 0));
     border: 1px solid var(--lu-primary);
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.375rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-primary);
     color: var(--lu-primary-foreground);
     font-size: 0.75rem;
@@ -2997,15 +3239,41 @@
   :where(a, button).lu-badge[data-variant="secondary"] {
     border-color: var(--lu-input);
   }
-  :where(a, button).lu-badge:hover {
-    background: color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground));
-  }
-  :where(a, button).lu-badge:is(
-      [data-variant="secondary"],
-      [data-variant="outline"],
-      [data-variant="destructive"]
-    ):hover {
-    background: var(--lu-muted);
+  @media (forced-colors: none) {
+    :where(a, button).lu-badge:where(
+        :not([data-variant], :disabled, [aria-disabled="true"])
+      ):hover {
+      background: var(
+        --lu-primary-hover,
+        color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground))
+      );
+    }
+    :where(a, button).lu-badge:where(
+        :not([data-variant], :disabled, [aria-disabled="true"])
+      ):active {
+      background: var(
+        --lu-primary-pressed,
+        color-mix(in srgb, var(--lu-primary) 70%, var(--lu-primary-foreground))
+      );
+    }
+    :where(a, button).lu-badge[data-variant="secondary"]:where(
+        :not(:disabled, [aria-disabled="true"])
+      ):hover {
+      background: var(--lu-secondary-hover, var(--lu-muted));
+    }
+    :where(a, button).lu-badge[data-variant="secondary"]:where(
+        :not(:disabled, [aria-disabled="true"])
+      ):active {
+      background: var(
+        --lu-secondary-pressed,
+        color-mix(in srgb, var(--lu-secondary) 83%, var(--lu-secondary-foreground))
+      );
+    }
+    :where(a, button).lu-badge:is([data-variant="outline"], [data-variant="destructive"]):where(
+        :not(:disabled, [aria-disabled="true"])
+      ):hover {
+      background: var(--lu-muted);
+    }
   }
   :where(a, button).lu-badge:focus-visible {
     outline: 2px solid var(--lu-ring);
@@ -3024,7 +3292,8 @@
     padding: 0.0625rem 0.375rem;
     border: 1px solid var(--lu-input);
     border-block-end-width: 2px;
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.25rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-muted);
     color: var(--lu-foreground);
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -3057,14 +3326,15 @@
   }
   .lu-button-group > :where(*) {
     border-radius: 0;
+    corner-shape: var(--lu-corner-shape, round);
   }
   .lu-button-group:not([data-orientation="vertical"]) > :where(:first-child) {
-    border-start-start-radius: calc(var(--lu-radius) - 2px);
-    border-end-start-radius: calc(var(--lu-radius) - 2px);
+    border-start-start-radius: min(var(--lu-radius) - 2px, 0.75rem);
+    border-end-start-radius: min(var(--lu-radius) - 2px, 0.75rem);
   }
   .lu-button-group:not([data-orientation="vertical"]) > :where(:last-child) {
-    border-start-end-radius: calc(var(--lu-radius) - 2px);
-    border-end-end-radius: calc(var(--lu-radius) - 2px);
+    border-start-end-radius: min(var(--lu-radius) - 2px, 0.75rem);
+    border-end-end-radius: min(var(--lu-radius) - 2px, 0.75rem);
   }
   .lu-button-group:not([data-orientation="vertical"]) > :where(:not(:first-child)) {
     margin-inline-start: -1px;
@@ -3083,12 +3353,12 @@
     flex-direction: column;
   }
   .lu-button-group[data-orientation="vertical"] > :where(:first-child) {
-    border-start-start-radius: calc(var(--lu-radius) - 2px);
-    border-start-end-radius: calc(var(--lu-radius) - 2px);
+    border-start-start-radius: min(var(--lu-radius) - 2px, 0.75rem);
+    border-start-end-radius: min(var(--lu-radius) - 2px, 0.75rem);
   }
   .lu-button-group[data-orientation="vertical"] > :where(:last-child) {
-    border-end-start-radius: calc(var(--lu-radius) - 2px);
-    border-end-end-radius: calc(var(--lu-radius) - 2px);
+    border-end-start-radius: min(var(--lu-radius) - 2px, 0.75rem);
+    border-end-end-radius: min(var(--lu-radius) - 2px, 0.75rem);
   }
   .lu-button-group[data-orientation="vertical"] > :where(:not(:first-child)) {
     margin-block-start: -1px;
@@ -3120,7 +3390,7 @@
   .lu-label {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
     color: var(--lu-foreground);
     font-size: 0.875rem;
     font-weight: 500;
@@ -3140,7 +3410,8 @@
     max-inline-size: 100%;
     overflow-x: auto;
     border: 1px solid var(--lu-border);
-    border-radius: var(--lu-radius);
+    border-radius: min(var(--lu-radius), 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
   }
@@ -3156,8 +3427,12 @@
     font-size: 0.875rem;
     line-height: 1.4;
   }
+  :is(table.lu-table, .lu-table > :where(table))
+    :where(caption, thead th, tbody th, tbody td, tfoot th, tfoot td) {
+    padding: calc(0.625rem + 0.25rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
+  }
   :is(table.lu-table, .lu-table > :where(table)) :where(caption) {
-    padding: 0.625rem 0.75rem;
     border-block-end: 1px solid var(--lu-border);
     color: var(--lu-muted-foreground);
     font-size: 0.8125rem;
@@ -3165,7 +3440,6 @@
     caption-side: top;
   }
   :is(table.lu-table, .lu-table > :where(table)) :where(thead th) {
-    padding: 0.625rem 0.75rem;
     border-block-end: 1px solid var(--lu-input);
     background: var(--lu-muted);
     color: var(--lu-foreground);
@@ -3187,13 +3461,13 @@
   :is(table.lu-table, .lu-table > :where(table))
     :where(tbody tr:is([data-selected], [aria-selected="true"])) {
     background: var(--lu-secondary);
+    color: var(--lu-secondary-foreground);
   }
   :is(table.lu-table, .lu-table > :where(table))
     :where(tbody tr:is([data-selected], [aria-selected="true"]) > :is(th, td):first-child) {
-    border-inline-start: 3px solid var(--lu-primary);
+    border-inline-start: 3px solid var(--lu-selection, var(--lu-primary));
   }
   :is(table.lu-table, .lu-table > :where(table)) :where(tbody th, tbody td) {
-    padding: 0.625rem 0.75rem;
     text-align: start;
     vertical-align: middle;
   }
@@ -3206,7 +3480,6 @@
     font-weight: 600;
   }
   :is(table.lu-table, .lu-table > :where(table)) :where(tfoot th, tfoot td) {
-    padding: 0.625rem 0.75rem;
     text-align: start;
     vertical-align: middle;
   }
@@ -3229,14 +3502,18 @@
     max-inline-size: 100%;
     min-block-size: 1rem;
     border-radius: var(--lu-radius);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-muted);
   }
   .lu-skeleton[data-shape="circle"] {
     border-radius: 50%;
+    corner-shape: round;
   }
+  /* A zero duration must also stop the loop. CSS resolves zero times infinity to zero. */
   @media (prefers-reduced-motion: no-preference) {
     .lu-skeleton {
-      animation: lu-skeleton-pulse 1.5s ease-in-out infinite;
+      animation: lu-skeleton-pulse var(--lu-duration-pulse, 1.5s) var(--lu-ease, ease-in-out)
+        calc(sign(var(--lu-duration-pulse, 1.5s)) * infinity);
     }
   }
   @keyframes lu-skeleton-pulse {
@@ -3303,9 +3580,10 @@
    */
   .lu-input-group {
     box-sizing: border-box;
-    min-block-size: 2.25rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font-size: 0.875rem;
@@ -3316,8 +3594,8 @@
     outline-offset: -1px;
   }
   .lu-input-group:is([data-invalid], :has([aria-invalid="true"])) {
-    border-color: var(--lu-destructive);
-    box-shadow: 0 0 0 1px var(--lu-destructive);
+    border-color: var(--lu-invalid, var(--lu-destructive));
+    box-shadow: 0 0 0 1px var(--lu-invalid, var(--lu-destructive));
   }
   .lu-input-group:is(
     [data-disabled],
@@ -3361,8 +3639,9 @@
   .lu-input-group > :where(input, textarea),
   .lu-input-group > :is(.lu-input, .lu-textarea) {
     box-sizing: border-box;
-    min-block-size: calc(2.25rem - 2px);
-    padding: 0.5rem 0.75rem;
+    min-block-size: calc(2.25rem - 2px + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -3372,17 +3651,17 @@
   }
   .lu-input-group > :where(textarea),
   .lu-input-group > .lu-textarea {
-    min-block-size: 4.5rem;
+    min-block-size: calc(4.5rem + 0.25rem * var(--lu-density, 0));
     line-height: 1.5;
     resize: vertical;
   }
   .lu-input-group:has(> [data-align="inline-start"]) > :where(input, textarea),
   .lu-input-group:has(> [data-align="inline-start"]) > :is(.lu-input, .lu-textarea) {
-    padding-inline-start: 0.5rem;
+    padding-inline-start: calc(0.5rem + 0.125rem * var(--lu-density, 0));
   }
   .lu-input-group:has(> [data-align="inline-end"]) > :where(input, textarea),
   .lu-input-group:has(> [data-align="inline-end"]) > :is(.lu-input, .lu-textarea) {
-    padding-inline-end: 0.5rem;
+    padding-inline-end: calc(0.5rem + 0.125rem * var(--lu-density, 0));
   }
   .lu-input-group > :where(input, textarea)::placeholder {
     color: var(--lu-muted-foreground);
@@ -3399,17 +3678,17 @@
     opacity: 0.5;
   }
   .lu-input-group > :where([data-align]) {
-    gap: 0.375rem;
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
     color: var(--lu-muted-foreground);
     font-size: 0.875rem;
     user-select: none;
   }
   .lu-input-group > :where([data-align="inline-start"]) {
-    padding-inline: 0.75rem 0;
+    padding-inline: calc(0.75rem + 0.25rem * var(--lu-density, 0)) 0;
     cursor: text;
   }
   .lu-input-group > :where([data-align="inline-end"]) {
-    padding-inline: 0 0.75rem;
+    padding-inline: 0 calc(0.75rem + 0.25rem * var(--lu-density, 0));
     cursor: text;
   }
   .lu-input-group > :where([data-align="inline-start"]:has(button)) {
@@ -3421,13 +3700,15 @@
     cursor: default;
   }
   .lu-input-group > :where([data-align="block-start"]) {
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border-block-end: 1px solid var(--lu-border);
   }
   .lu-input-group > :where([data-align="block-end"]) {
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border-block-start: 1px solid var(--lu-border);
   }
   .lu-input-group > :where([data-align]) :where(svg) {
@@ -3444,7 +3725,8 @@
     block-size: 1.375rem;
     padding-inline: 0.3125rem;
     border: 1px solid var(--lu-border);
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.375rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-muted);
     color: var(--lu-muted-foreground);
     font-family: inherit;
@@ -3457,13 +3739,15 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.375rem;
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
     box-sizing: border-box;
-    min-inline-size: 1.75rem;
-    min-block-size: 1.75rem;
-    padding: 0.25rem 0.5rem;
+    min-inline-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.25rem + 0.125rem * var(--lu-density, 0))
+      calc(0.5rem + 0.125rem * var(--lu-density, 0));
     border: 0;
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: transparent;
     color: var(--lu-foreground);
     font: inherit;
@@ -3494,30 +3778,76 @@
     outline-offset: -2px;
   }
   .lu-input-group > [data-align] :where(button[data-variant="primary"]) {
-    min-block-size: 1.75rem;
-    padding: 0.25rem 0.625rem;
+    min-block-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.25rem + 0.125rem * var(--lu-density, 0))
+      calc(0.625rem + 0.125rem * var(--lu-density, 0));
     border: 1px solid transparent;
     background: var(--lu-primary);
     color: var(--lu-primary-foreground);
   }
-  .lu-input-group > [data-align] :where(button[data-variant="primary"]:hover:not(:disabled)) {
-    background: color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground));
+  .lu-input-group
+    > [data-align]
+    :where(button[data-variant="primary"]:hover:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-primary-hover,
+      color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground))
+    );
   }
-  .lu-input-group > [data-align] :where(button[data-variant="primary"]:active:not(:disabled)) {
-    background: color-mix(in srgb, var(--lu-primary) 70%, var(--lu-primary-foreground));
+  .lu-input-group
+    > [data-align]
+    :where(button[data-variant="primary"]:active:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-primary-pressed,
+      color-mix(in srgb, var(--lu-primary) 70%, var(--lu-primary-foreground))
+    );
+  }
+  .lu-input-group > [data-align] :where(button[data-variant="secondary"]) {
+    min-block-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.25rem + 0.125rem * var(--lu-density, 0))
+      calc(0.625rem + 0.125rem * var(--lu-density, 0));
+    border: 1px solid var(--lu-input);
+    background: var(--lu-secondary);
+    color: var(--lu-secondary-foreground);
+  }
+  .lu-input-group
+    > [data-align]
+    :where(button[data-variant="secondary"]:hover:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-secondary-hover,
+      color-mix(in srgb, var(--lu-secondary) 90%, var(--lu-secondary-foreground))
+    );
+  }
+  .lu-input-group
+    > [data-align]
+    :where(button[data-variant="secondary"]:active:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-secondary-pressed,
+      color-mix(in srgb, var(--lu-secondary) 83%, var(--lu-secondary-foreground))
+    );
   }
   .lu-input-group > [data-align] :where(button[data-variant="destructive"]) {
-    min-block-size: 1.75rem;
-    padding: 0.25rem 0.625rem;
+    min-block-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.25rem + 0.125rem * var(--lu-density, 0))
+      calc(0.625rem + 0.125rem * var(--lu-density, 0));
     border: 1px solid transparent;
     background: var(--lu-destructive);
     color: var(--lu-destructive-foreground);
   }
-  .lu-input-group > [data-align] :where(button[data-variant="destructive"]:hover:not(:disabled)) {
-    background: color-mix(in srgb, var(--lu-destructive) 85%, var(--lu-destructive-foreground));
+  .lu-input-group
+    > [data-align]
+    :where(button[data-variant="destructive"]:hover:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-destructive-hover,
+      color-mix(in srgb, var(--lu-destructive) 85%, var(--lu-destructive-foreground))
+    );
   }
-  .lu-input-group > [data-align] :where(button[data-variant="destructive"]:active:not(:disabled)) {
-    background: color-mix(in srgb, var(--lu-destructive) 70%, var(--lu-destructive-foreground));
+  .lu-input-group
+    > [data-align]
+    :where(button[data-variant="destructive"]:active:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-destructive-pressed,
+      color-mix(in srgb, var(--lu-destructive) 70%, var(--lu-destructive-foreground))
+    );
   }
   .lu-input-group > [data-align] :where(button[data-variant]:focus-visible) {
     outline: 2px solid var(--lu-ring);
@@ -3555,6 +3885,7 @@
       border-style: dashed;
     }
     .lu-input-group > [data-align] :where(button[data-variant="primary"]),
+    .lu-input-group > [data-align] :where(button[data-variant="secondary"]),
     .lu-input-group > [data-align] :where(button[data-variant="destructive"]) {
       border-color: ButtonText;
     }
@@ -3574,7 +3905,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
     margin: 0;
     padding: 0;
     list-style: none;
@@ -3582,7 +3913,7 @@
   .lu-breadcrumb :where(li) {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
     min-inline-size: 0;
   }
   /* At least 24×24px pointer targets (WCAG 2.5.8). */
@@ -3591,9 +3922,10 @@
     align-items: center;
     justify-content: center;
     min-inline-size: 1.5rem;
-    min-block-size: 1.75rem;
-    padding: 0.125rem 0.25rem;
-    border-radius: calc(var(--lu-radius) - 4px);
+    min-block-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
+    padding: 0.125rem calc(0.25rem + 0.0625rem * var(--lu-density, 0));
+    border-radius: min(var(--lu-radius) - 4px, 0.25rem);
+    corner-shape: var(--lu-corner-shape, round);
     color: var(--lu-muted-foreground);
     text-decoration: none;
   }
@@ -3610,8 +3942,8 @@
   .lu-breadcrumb :where([aria-current="page"]) {
     display: inline-flex;
     align-items: center;
-    min-block-size: 1.75rem;
-    padding: 0.125rem 0.25rem;
+    min-block-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
+    padding: 0.125rem calc(0.25rem + 0.0625rem * var(--lu-density, 0));
     color: var(--lu-foreground);
     font-weight: 500;
   }
@@ -3646,7 +3978,7 @@
   }
   .lu-breadcrumb :where(li > span[aria-hidden="true"]) {
     min-inline-size: 1.5rem;
-    min-block-size: 1.75rem;
+    min-block-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
     color: var(--lu-muted-foreground);
   }
   .lu-breadcrumb :where(span[aria-hidden="true"]:empty)::before {
@@ -3667,7 +3999,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
     margin: 0;
     padding: 0;
     list-style: none;
@@ -3681,12 +4013,14 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.375rem;
-    min-inline-size: 2.25rem;
-    min-block-size: 2.25rem;
-    padding: 0.375rem 0.625rem;
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
+    min-inline-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.375rem + 0.125rem * var(--lu-density, 0))
+      calc(0.625rem + 0.125rem * var(--lu-density, 0));
     border: 1px solid transparent;
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: transparent;
     color: var(--lu-foreground);
     font: inherit;
@@ -3695,21 +4029,28 @@
     cursor: pointer;
   }
   .lu-pagination :where([data-action="previous"], [data-action="next"]) {
-    padding-inline: 0.75rem;
+    padding-inline: calc(0.75rem + 0.25rem * var(--lu-density, 0));
   }
   .lu-pagination
     :where(a, button):not([aria-current="page"], :disabled, [aria-disabled="true"]):hover {
     border-color: var(--lu-border);
     background: var(--lu-muted);
   }
-  /* Current page: inverted fill, matching pressed toggles and primary actions. */
+  /* The current page shares the pressed toggle’s selection colours. */
   .lu-pagination :where(a, button)[aria-current="page"] {
-    border-color: var(--lu-primary);
-    background: var(--lu-primary);
-    color: var(--lu-primary-foreground);
+    border-color: var(--lu-selection, var(--lu-primary));
+    background: var(--lu-selection, var(--lu-primary));
+    color: var(--lu-selection-foreground, var(--lu-primary-foreground));
   }
-  .lu-pagination :where(a, button)[aria-current="page"]:hover {
-    background: color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground));
+  .lu-pagination
+    :where(a, button)[aria-current="page"]:where(:hover:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-selection,
+      var(
+        --lu-primary-hover,
+        color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground))
+      )
+    );
   }
   .lu-pagination :where(a, button):focus-visible {
     outline: 2px solid var(--lu-ring);
@@ -3757,8 +4098,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-inline-size: 2.25rem;
-    min-block-size: 2.25rem;
+    min-inline-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
     color: var(--lu-muted-foreground);
     user-select: none;
   }
@@ -3802,13 +4143,14 @@
     box-sizing: border-box;
     inline-size: 100%;
     border: 1px solid var(--lu-border);
-    border-radius: var(--lu-radius);
+    border-radius: min(var(--lu-radius), 0.75rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
   }
   .lu-splitter > [data-panel] {
     box-sizing: border-box;
-    padding: 0.75rem;
+    padding: calc(0.75rem + 0.25rem * var(--lu-density, 0));
     overflow: auto;
     overflow-wrap: anywhere;
   }
@@ -3885,13 +4227,15 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.375rem;
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
     box-sizing: border-box;
-    min-inline-size: 1.75rem;
-    min-block-size: 1.75rem;
-    padding: 0.25rem 0.5rem;
+    min-inline-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.25rem + 0.125rem * var(--lu-density, 0))
+      calc(0.5rem + 0.125rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
@@ -3945,15 +4289,15 @@
   @media (prefers-reduced-motion: no-preference) {
     .lu-splitter:not([data-dragging]) > [data-panel] {
       transition:
-        flex-grow 150ms ease,
-        padding 150ms ease;
+        flex-grow var(--lu-duration, 150ms) var(--lu-ease, ease),
+        padding var(--lu-duration, 150ms) var(--lu-ease, ease);
     }
     .lu-splitter > [role="separator"]::before,
     .lu-splitter > [role="separator"]::after {
-      transition: background-color 150ms ease;
+      transition: background-color var(--lu-duration, 150ms) var(--lu-ease, ease);
     }
     .lu-splitter [command="--toggle-panel"]:empty::before {
-      transition: rotate 150ms ease;
+      transition: rotate var(--lu-duration, 150ms) var(--lu-ease, ease);
     }
   }
   @media (forced-colors: active) {
@@ -3981,7 +4325,7 @@
 
   .lu-file-upload {
     display: grid;
-    gap: 0.75rem;
+    gap: calc(0.75rem + 0.25rem * var(--lu-density, 0));
     min-inline-size: 0;
     max-inline-size: 100%;
     font-size: 0.875rem;
@@ -3992,13 +4336,15 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
     box-sizing: border-box;
     min-inline-size: 0;
     min-block-size: 6rem;
-    padding: 1.25rem 1rem;
+    padding: calc(1.25rem + 0.25rem * var(--lu-density, 0))
+      calc(1rem + 0.25rem * var(--lu-density, 0));
     border: 1px dashed var(--lu-input);
-    border-radius: var(--lu-radius);
+    border-radius: min(var(--lu-radius), 1rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     text-align: center;
@@ -4021,7 +4367,7 @@
   /* Invalid: solid frame with a 4px logical-start bar so errors read in monochrome and RTL. */
   .lu-file-upload :where([data-dropzone][data-invalid]) {
     border-style: solid;
-    border-color: var(--lu-destructive);
+    border-color: var(--lu-invalid, var(--lu-destructive));
     border-inline-start-width: 4px;
   }
   .lu-file-upload :where([data-dropzone][data-disabled]) {
@@ -4038,11 +4384,11 @@
     row-gap: inherit;
   }
   .lu-file-upload :where([data-dropzone]:has(> [data-trigger]) ~ [data-picker]) {
-    margin-inline: calc(1rem + 1px);
-    margin-block-end: calc(1.25rem + 1px);
+    margin-inline: calc(1rem + 1px + 0.25rem * var(--lu-density, 0));
+    margin-block-end: calc(1.25rem + 1px + 0.25rem * var(--lu-density, 0));
   }
   .lu-file-upload :where([data-picker]) {
-    min-block-size: 2.25rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
   }
   .lu-file-upload :where(input[type="file"]) {
     font: inherit;
@@ -4053,9 +4399,10 @@
     font-size: 0;
   }
   .lu-file-upload :where(input[type="file"])::file-selector-button {
-    min-block-size: 2.25rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
@@ -4075,7 +4422,7 @@
   }
   .lu-file-upload :where([data-list]) {
     display: grid;
-    gap: 0.375rem;
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
     min-inline-size: 0;
     margin: 0;
     padding: 0;
@@ -4087,14 +4434,16 @@
   .lu-file-upload :where([data-item]) {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
     box-sizing: border-box;
     min-inline-size: 0;
-    min-block-size: 2.25rem;
-    padding-block: 0.375rem;
-    padding-inline: 0.75rem 0.375rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding-block: calc(0.375rem + 0.125rem * var(--lu-density, 0));
+    padding-inline: calc(0.75rem + 0.25rem * var(--lu-density, 0))
+      calc(0.375rem + 0.125rem * var(--lu-density, 0));
     border: 1px solid var(--lu-border);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
   }
@@ -4118,11 +4467,12 @@
     display: inline-grid;
     place-items: center;
     flex: none;
-    min-inline-size: 1.75rem;
-    min-block-size: 1.75rem;
+    min-inline-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
     padding: 0;
     border: 1px solid transparent;
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: transparent;
     color: var(--lu-foreground);
     font: inherit;
@@ -4153,8 +4503,8 @@
   @media (prefers-reduced-motion: no-preference) {
     .lu-file-upload :where([data-dropzone]) {
       transition:
-        background-color 150ms ease,
-        border-color 150ms ease;
+        background-color var(--lu-duration, 150ms) var(--lu-ease, ease),
+        border-color var(--lu-duration, 150ms) var(--lu-ease, ease);
     }
   }
   @media (forced-colors: active) {
@@ -4186,7 +4536,8 @@
     overflow-y: auto;
   }
   .lu-inline-autocomplete :where([popover] [role="status"]) {
-    padding: 0.5rem 0.75rem;
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     color: var(--lu-muted-foreground);
     font-size: 0.8125rem;
     text-align: center;
@@ -4205,9 +4556,9 @@
   @media (prefers-reduced-motion: no-preference) {
     .lu-inline-autocomplete :where([popover]) {
       transition:
-        opacity 100ms ease-out,
-        overlay 100ms allow-discrete,
-        display 100ms allow-discrete;
+        opacity var(--lu-duration-fast, 100ms) var(--lu-ease, ease-out),
+        overlay var(--lu-duration-fast, 100ms) allow-discrete,
+        display var(--lu-duration-fast, 100ms) allow-discrete;
     }
     .lu-inline-autocomplete :where([popover]:not(:popover-open)) {
       opacity: 0;
@@ -4228,9 +4579,10 @@
    */
   .lu-password-field {
     box-sizing: border-box;
-    min-block-size: 2.25rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font-size: 0.875rem;
@@ -4241,8 +4593,8 @@
     outline-offset: -1px;
   }
   .lu-password-field:is([data-invalid], :has([aria-invalid="true"])) {
-    border-color: var(--lu-destructive);
-    box-shadow: 0 0 0 1px var(--lu-destructive);
+    border-color: var(--lu-invalid, var(--lu-destructive));
+    box-shadow: 0 0 0 1px var(--lu-invalid, var(--lu-destructive));
   }
   .lu-password-field:is([data-disabled], :has(input:disabled)) {
     border-color: var(--lu-muted-foreground);
@@ -4255,9 +4607,10 @@
   .lu-password-field > :where(input),
   .lu-password-field > .lu-input {
     box-sizing: border-box;
-    min-block-size: calc(2.25rem - 2px);
-    padding-block: 0.5rem;
-    padding-inline: 0.75rem 0.5rem;
+    min-block-size: calc(2.25rem - 2px + 0.25rem * var(--lu-density, 0));
+    padding-block: calc(0.5rem + 0.125rem * var(--lu-density, 0));
+    padding-inline: calc(0.75rem + 0.25rem * var(--lu-density, 0))
+      calc(0.5rem + 0.125rem * var(--lu-density, 0));
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -4283,12 +4636,13 @@
     color: color-mix(in srgb, currentColor 50%, transparent);
   }
   .lu-password-field > :where(button[data-action="toggle"]) {
-    min-inline-size: 2.25rem;
-    min-block-size: calc(2.25rem - 2px);
+    min-inline-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: calc(2.25rem - 2px + 0.25rem * var(--lu-density, 0));
     margin: 0;
-    padding: 0 0.5rem;
+    padding: 0 calc(0.5rem + 0.125rem * var(--lu-density, 0));
     border: 0;
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: transparent;
     color: var(--lu-muted-foreground);
     font: inherit;
@@ -4347,9 +4701,10 @@
    */
   .lu-date-field {
     box-sizing: border-box;
-    min-block-size: 2.25rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font-size: 0.875rem;
@@ -4360,8 +4715,8 @@
     outline-offset: -1px;
   }
   .lu-date-field:is([data-invalid], :has([aria-invalid="true"])) {
-    border-color: var(--lu-destructive);
-    box-shadow: 0 0 0 1px var(--lu-destructive);
+    border-color: var(--lu-invalid, var(--lu-destructive));
+    box-shadow: 0 0 0 1px var(--lu-invalid, var(--lu-destructive));
   }
   .lu-date-field:is([data-disabled], :has(input:disabled)) {
     border-color: var(--lu-muted-foreground);
@@ -4381,9 +4736,10 @@
   .lu-date-field > .lu-input {
     box-sizing: border-box;
     min-inline-size: 0;
-    min-block-size: calc(2.25rem - 2px);
-    padding-block: 0.375rem;
-    padding-inline: 0.75rem 0.5rem;
+    min-block-size: calc(2.25rem - 2px + 0.25rem * var(--lu-density, 0));
+    padding-block: calc(0.375rem + 0.125rem * var(--lu-density, 0));
+    padding-inline: calc(0.75rem + 0.25rem * var(--lu-density, 0))
+      calc(0.5rem + 0.125rem * var(--lu-density, 0));
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -4451,11 +4807,12 @@
   }
   .lu-date-field > :where(button[data-action="picker"]) {
     min-inline-size: 2.25rem;
-    min-block-size: calc(2.25rem - 2px);
+    min-block-size: calc(2.25rem - 2px + 0.25rem * var(--lu-density, 0));
     margin: 0;
-    padding: 0 0.5rem;
+    padding: 0 calc(0.5rem + 0.125rem * var(--lu-density, 0));
     border: 0;
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: transparent;
     color: var(--lu-muted-foreground);
     font: inherit;
@@ -4515,7 +4872,10 @@
     inline-size: min(24rem, 100%);
     max-inline-size: 100%;
     border: 1px solid var(--lu-popover-foreground);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
+    overflow: clip;
+    box-shadow: var(--lu-shadow, none);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
     font-size: 0.875rem;
@@ -4525,11 +4885,15 @@
   /* Composed inside Dialog.Popup: the dialog already supplies the single outer frame. */
   .lu-dialog:has(> .lu-command) {
     padding: 0;
+    /* With no inset, keep the same clearance around the text as a standalone Command. */
+    border-radius: min(var(--lu-radius), 0.625rem);
   }
   .lu-dialog > .lu-command:not(:has(> [popover])) {
     inline-size: 100%;
     border: 0;
     border-radius: inherit;
+    corner-shape: inherit;
+    box-shadow: none;
   }
 
   /* Popover mode: floating panel anchored below Trigger with a 4px gap. */
@@ -4541,8 +4905,9 @@
     box-sizing: border-box;
     inline-size: 100%;
     min-inline-size: 0;
-    min-block-size: 2.5rem;
-    padding: 0.5rem 0.75rem;
+    min-block-size: calc(2.5rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 0;
     border-block-end: 1px solid var(--lu-border);
     border-radius: 0;
@@ -4569,7 +4934,7 @@
     box-shadow: none;
   }
   .lu-command :where(.lu-input-group > input[role="combobox"]) {
-    min-block-size: 2.5rem;
+    min-block-size: calc(2.5rem + 0.25rem * var(--lu-density, 0));
     border-block-end: 0;
   }
   .lu-command :where(.lu-input-group > input[role="combobox"]:focus-visible) {
@@ -4580,7 +4945,7 @@
     overflow-y: auto;
   }
   .lu-command :where([role="status"]) {
-    padding: 0.75rem;
+    padding: calc(0.75rem + 0.25rem * var(--lu-density, 0));
     color: var(--lu-muted-foreground);
     font-size: 0.875rem;
     text-align: center;
@@ -4605,10 +4970,10 @@
   @media (prefers-reduced-motion: no-preference) {
     .lu-command :where([popover]) {
       transition:
-        opacity 100ms ease-out,
-        scale 100ms ease-out,
-        overlay 100ms allow-discrete,
-        display 100ms allow-discrete;
+        opacity var(--lu-duration-fast, 100ms) var(--lu-ease, ease-out),
+        scale var(--lu-duration-fast, 100ms) var(--lu-ease, ease-out),
+        overlay var(--lu-duration-fast, 100ms) allow-discrete,
+        display var(--lu-duration-fast, 100ms) allow-discrete;
     }
     .lu-command :where([popover]:not(:popover-open)) {
       opacity: 0;
@@ -4640,7 +5005,7 @@
   /* Clipboard (TASK-644) ---------------------------------------------------------------------- */
 
   .lu-clipboard {
-    gap: 0.375rem;
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
     color: var(--lu-foreground);
     font-size: 0.875rem;
     line-height: 1.25;
@@ -4664,9 +5029,10 @@
    */
   .lu-clipboard :where([data-control]) {
     box-sizing: border-box;
-    min-block-size: 2.25rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font-size: 0.875rem;
@@ -4678,9 +5044,10 @@
   }
   .lu-clipboard :where([data-control]) > :where(input[data-input]) {
     box-sizing: border-box;
-    min-block-size: calc(2.25rem - 2px);
-    padding-block: 0.5rem;
-    padding-inline: 0.75rem 0.5rem;
+    min-block-size: calc(2.25rem - 2px + 0.25rem * var(--lu-density, 0));
+    padding-block: calc(0.5rem + 0.125rem * var(--lu-density, 0));
+    padding-inline: calc(0.75rem + 0.25rem * var(--lu-density, 0))
+      calc(0.5rem + 0.125rem * var(--lu-density, 0));
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -4694,18 +5061,20 @@
   .lu-clipboard :where([data-control]) > :where([data-value]) {
     display: flex;
     align-items: center;
-    padding-block: 0.5rem;
-    padding-inline: 0.75rem 0.5rem;
+    padding-block: calc(0.5rem + 0.125rem * var(--lu-density, 0));
+    padding-inline: calc(0.75rem + 0.25rem * var(--lu-density, 0))
+      calc(0.5rem + 0.125rem * var(--lu-density, 0));
     overflow-wrap: anywhere;
   }
   .lu-clipboard :where([data-control]) > :where(button[data-trigger]) {
-    gap: 0.375rem;
-    min-inline-size: 2.25rem;
-    min-block-size: calc(2.25rem - 2px);
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
+    min-inline-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: calc(2.25rem - 2px + 0.25rem * var(--lu-density, 0));
     margin: 0;
-    padding: 0 0.5rem;
+    padding: 0 calc(0.5rem + 0.125rem * var(--lu-density, 0));
     border: 0;
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: transparent;
     color: var(--lu-muted-foreground);
     font: inherit;
@@ -4734,13 +5103,15 @@
   }
   /* Standalone trigger outside `Clipboard.Control` (e.g. copying a `<pre><code>` target). */
   .lu-clipboard > :where(button[data-trigger]) {
-    gap: 0.375rem;
-    min-inline-size: 2.25rem;
-    min-block-size: 2.25rem;
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
+    min-inline-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
     margin: 0;
-    padding: 0.375rem 0.625rem;
+    padding: calc(0.375rem + 0.125rem * var(--lu-density, 0))
+      calc(0.625rem + 0.125rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
@@ -4793,23 +5164,25 @@
   /* Color Field (TASK-645) -------------------------------------------------------------------- */
 
   .lu-color-field {
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
     color: var(--lu-foreground);
     font-size: 0.875rem;
     line-height: 1.25;
   }
   .lu-color-field [data-trigger] {
-    min-inline-size: 2.25rem;
-    min-block-size: 2.25rem;
-    padding: 0.25rem;
+    min-inline-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.25rem + 0.125rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
   }
   .lu-color-field [data-trigger]:has([data-value]) {
-    gap: 0.5rem;
-    padding-inline: 0.375rem 0.625rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
+    padding-inline: calc(0.375rem + 0.125rem * var(--lu-density, 0))
+      calc(0.625rem + 0.125rem * var(--lu-density, 0));
   }
   .lu-color-field:not([data-disabled], :has(input:disabled)) [data-trigger]:hover {
     background: var(--lu-muted);
@@ -4833,7 +5206,8 @@
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: transparent;
     color: inherit;
     cursor: pointer;
@@ -4844,18 +5218,21 @@
   .lu-color-field:not(:defined) [data-trigger] > input[type="color"]::-webkit-color-swatch {
     /* currentColor: a `light-dark()` token would resolve in the swatch's own (light) scheme. */
     border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
   }
   .lu-color-field:not(:defined) [data-trigger] > input[type="color"]::-moz-color-swatch {
     /* currentColor: a `light-dark()` token would resolve in the swatch's own (light) scheme. */
     border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
   }
   .lu-color-field [data-swatch] {
     flex: none;
     inline-size: 1.5rem;
     block-size: 1.5rem;
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
     /* Subtle inner hairline so #ffffff and #000000 swatches stay distinct in light and dark. */
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lu-foreground) 22%, transparent);
   }
@@ -4881,8 +5258,8 @@
     line-height: 1.25;
   }
   .lu-color-field:is([data-invalid], :has([aria-invalid="true"])) [data-trigger] {
-    border-color: var(--lu-destructive);
-    box-shadow: 0 0 0 1px var(--lu-destructive);
+    border-color: var(--lu-invalid, var(--lu-destructive));
+    box-shadow: 0 0 0 1px var(--lu-invalid, var(--lu-destructive));
   }
   .lu-color-field:is([data-disabled], :has(input:disabled)) [data-trigger] {
     border-color: var(--lu-muted-foreground);
@@ -4904,11 +5281,12 @@
     cursor: default;
   }
   .lu-input-group > :where([data-align]) .lu-color-field [data-trigger] {
-    min-inline-size: 1.75rem;
-    min-block-size: 1.75rem;
+    min-inline-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
     padding: 0.125rem;
     border: 0;
-    border-radius: calc(var(--lu-radius) - 4px);
+    border-radius: min(var(--lu-radius) - 4px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: transparent;
     box-shadow: none;
   }
@@ -4924,7 +5302,7 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .lu-color-field [data-trigger] {
-      transition: background-color 150ms ease;
+      transition: background-color var(--lu-duration, 150ms) var(--lu-ease, ease);
     }
   }
   @media (forced-colors: active) {
@@ -4960,7 +5338,8 @@
     grid-template-columns: minmax(0, 1fr) auto;
     justify-self: start;
     align-items: baseline;
-    gap: 0.375rem 0.75rem;
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     min-inline-size: var(--lu-angle-slider-size);
     max-inline-size: 100%;
     color: var(--lu-foreground);
@@ -4998,12 +5377,13 @@
     grid-column: -2;
     justify-self: end;
     box-sizing: border-box;
-    inline-size: calc(5ch + 1.25rem);
-    min-block-size: 1.75rem;
+    inline-size: calc(5ch + 1.25rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
     margin: 0;
-    padding: 0.125rem 0.5rem;
+    padding: 0.125rem calc(0.5rem + 0.125rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
@@ -5026,8 +5406,8 @@
   }
   .lu-angle-slider[data-invalid] > :where(input[data-input]),
   .lu-angle-slider > :where(input[data-input][aria-invalid="true"]) {
-    border-color: var(--lu-destructive);
-    box-shadow: 0 0 0 1px var(--lu-destructive);
+    border-color: var(--lu-invalid, var(--lu-destructive));
+    box-shadow: 0 0 0 1px var(--lu-invalid, var(--lu-destructive));
   }
   .lu-angle-slider > :where(input[data-input]):read-only {
     border-style: dotted;
@@ -5112,8 +5492,8 @@
     background: var(--lu-primary);
   }
   .lu-angle-slider[data-invalid] [data-control] {
-    border-color: var(--lu-destructive);
-    box-shadow: 0 0 0 1px var(--lu-destructive);
+    border-color: var(--lu-invalid, var(--lu-destructive));
+    box-shadow: 0 0 0 1px var(--lu-invalid, var(--lu-destructive));
   }
   .lu-angle-slider[data-readonly] [data-control] {
     border-style: dotted;
@@ -5137,7 +5517,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .lu-angle-slider [data-control] {
-      transition: background-color 150ms ease;
+      transition: background-color var(--lu-duration, 150ms) var(--lu-ease, ease);
     }
   }
   @media (forced-colors: active) {
@@ -5192,8 +5572,8 @@
   .lu-editable {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 0.375rem;
-    row-gap: 0.375rem;
+    column-gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
+    row-gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
     align-items: center;
     color: var(--lu-foreground);
     font-size: 0.875rem;
@@ -5218,7 +5598,7 @@
   }
   .lu-editable > :where([data-control]) {
     grid-column: 2;
-    gap: 0.25rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
   }
   /*
    * Match Preview and Input/Textarea metrics closely so switching between resting and editing
@@ -5226,10 +5606,12 @@
    */
   .lu-editable :where([data-preview]) {
     inline-size: 100%;
-    min-block-size: 2.25rem;
-    padding: 0.375rem 0.75rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.375rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid transparent;
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: transparent;
     color: var(--lu-foreground);
     font: inherit;
@@ -5237,11 +5619,11 @@
     overflow-wrap: anywhere;
   }
   .lu-editable:has(textarea[data-input]) :where([data-preview]) {
-    min-block-size: 4.5rem;
+    min-block-size: calc(4.5rem + 0.25rem * var(--lu-density, 0));
     white-space: pre-wrap;
   }
   .lu-editable:has(textarea[data-input][data-auto-resize]) :where([data-preview]) {
-    min-block-size: 2.25rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
   }
   .lu-editable:not([data-disabled], [data-readonly], [activation-mode="none"])
     :where([data-preview]) {
@@ -5260,13 +5642,13 @@
   }
   .lu-editable :where([data-preview][role="button"]) {
     position: relative;
-    padding-inline-end: 2.125rem;
+    padding-inline-end: calc(2.125rem + 0.25rem * var(--lu-density, 0));
   }
   .lu-editable :where([data-preview][role="button"]:is(:hover, :focus-visible))::after {
     content: "";
     position: absolute;
-    inset-block-start: calc(0.375rem + (1.5em - 0.875rem) / 2);
-    inset-inline-end: 0.75rem;
+    inset-block-start: calc(0.375rem + 0.125rem * var(--lu-density, 0) + (1.5em - 0.875rem) / 2);
+    inset-inline-end: calc(0.75rem + 0.25rem * var(--lu-density, 0));
     inline-size: 0.875rem;
     block-size: 0.875rem;
     background: currentColor;
@@ -5282,21 +5664,23 @@
   .lu-editable :where(input[data-input], textarea[data-input]) {
     display: block;
     inline-size: 100%;
-    min-block-size: 2.25rem;
-    padding: 0.375rem 0.75rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.375rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
     line-height: 1.5;
   }
   .lu-editable :where(textarea[data-input]) {
-    min-block-size: 4.5rem;
+    min-block-size: calc(4.5rem + 0.25rem * var(--lu-density, 0));
     resize: vertical;
   }
   .lu-editable :where(textarea[data-input][data-auto-resize]) {
-    min-block-size: 2.25rem;
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
     max-block-size: 18rem;
   }
   @supports (field-sizing: content) {
@@ -5324,13 +5708,14 @@
     outline-offset: -1px;
   }
   .lu-editable :where(button[data-action]) {
-    gap: 0.375rem;
-    min-inline-size: 2.25rem;
-    min-block-size: 2.25rem;
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
+    min-inline-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
     margin: 0;
-    padding: 0 0.625rem;
+    padding: 0 calc(0.625rem + 0.125rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
@@ -5342,10 +5727,10 @@
   .lu-editable :where(button[data-action]:empty) {
     padding: 0;
   }
-  .lu-editable :where(button[data-action]:hover:not(:disabled)) {
+  .lu-editable :where(button[data-action]:hover:not(:disabled, [aria-disabled="true"])) {
     background: var(--lu-muted);
   }
-  .lu-editable :where(button[data-action]:active:not(:disabled)) {
+  .lu-editable :where(button[data-action]:active:not(:disabled, [aria-disabled="true"])) {
     background: var(--lu-border);
   }
   .lu-editable :where(button[data-action]:focus-visible) {
@@ -5357,11 +5742,17 @@
     background: var(--lu-primary);
     color: var(--lu-primary-foreground);
   }
-  .lu-editable :where(button[data-action="submit"]:hover:not(:disabled)) {
-    background: color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground));
+  .lu-editable :where(button[data-action="submit"]:hover:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-primary-hover,
+      color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground))
+    );
   }
-  .lu-editable :where(button[data-action="submit"]:active:not(:disabled)) {
-    background: color-mix(in srgb, var(--lu-primary) 72%, var(--lu-primary-foreground));
+  .lu-editable :where(button[data-action="submit"]:active:not(:disabled, [aria-disabled="true"])) {
+    background: var(
+      --lu-primary-pressed,
+      color-mix(in srgb, var(--lu-primary) 72%, var(--lu-primary-foreground))
+    );
   }
   .lu-editable :where(button[data-action]:empty)::before {
     content: "";
@@ -5380,8 +5771,8 @@
   }
   .lu-editable:is([data-invalid], :has([aria-invalid="true"]))
     :where([data-preview], [data-input]) {
-    border-color: var(--lu-destructive);
-    box-shadow: 0 0 0 1px var(--lu-destructive);
+    border-color: var(--lu-invalid, var(--lu-destructive));
+    box-shadow: 0 0 0 1px var(--lu-invalid, var(--lu-destructive));
   }
   /* Keep disabled preview text at >= 4.5:1 contrast (`--lu-muted-foreground`), never dimmed via opacity. */
   .lu-editable[data-disabled] :where([data-preview]) {
@@ -5400,8 +5791,8 @@
   @media (prefers-reduced-motion: no-preference) {
     .lu-editable :where([data-preview], button[data-action]) {
       transition:
-        background-color 150ms ease,
-        border-color 150ms ease;
+        background-color var(--lu-duration, 150ms) var(--lu-ease, ease),
+        border-color var(--lu-duration, 150ms) var(--lu-ease, ease);
     }
   }
   @media (forced-colors: active) {
@@ -5452,7 +5843,7 @@
 
   .lu-steps {
     display: grid;
-    gap: 1rem;
+    gap: calc(1rem + 0.25rem * var(--lu-density, 0));
     color: var(--lu-foreground);
     font-size: 0.875rem;
     line-height: 1.5;
@@ -5461,12 +5852,12 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
   }
   .lu-steps > :where([data-list]) > :where([data-item]) {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
     min-inline-size: 0;
   }
   .lu-steps:not([data-orientation="vertical"])
@@ -5488,7 +5879,7 @@
     ) {
     display: grid;
     grid-template-columns: auto auto minmax(1rem, 1fr);
-    column-gap: 0.5rem;
+    column-gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
     row-gap: 0.125rem;
     align-items: center;
   }
@@ -5540,16 +5931,17 @@
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    min-inline-size: 2.25rem;
-    min-block-size: 2.25rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
+    min-inline-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
     max-inline-size: 100%;
     margin: 0;
-    padding-block: 0.25rem;
-    padding-inline-start: 0.25rem;
-    padding-inline-end: 0.5rem;
+    padding-block: calc(0.25rem + 0.125rem * var(--lu-density, 0));
+    padding-inline-start: calc(0.25rem + 0.125rem * var(--lu-density, 0));
+    padding-inline-end: calc(0.5rem + 0.125rem * var(--lu-density, 0));
     border: 1px solid transparent;
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.5rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: transparent;
     color: var(--lu-foreground);
     font: inherit;
@@ -5560,7 +5952,7 @@
   .lu-steps :where([data-trigger], [data-link]):has(> [data-indicator]):has(> [data-description]) {
     display: inline-grid;
     grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 0.5rem;
+    column-gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
     row-gap: 0.125rem;
     align-items: center;
   }
@@ -5617,14 +6009,14 @@
   }
   .lu-steps :where([data-indicator][data-current]) {
     border-width: 2px;
-    border-color: var(--lu-primary);
+    border-color: var(--lu-selection, var(--lu-primary));
     background: var(--lu-background);
     color: var(--lu-foreground);
   }
   .lu-steps :where([data-indicator][data-complete]) {
-    border-color: var(--lu-primary);
-    background: var(--lu-primary);
-    color: var(--lu-primary-foreground);
+    border-color: var(--lu-selection, var(--lu-primary));
+    background: var(--lu-selection, var(--lu-primary));
+    color: var(--lu-selection-foreground, var(--lu-primary-foreground));
   }
   .lu-steps :where([data-indicator][data-complete]:empty)::before {
     content: "";
@@ -5665,7 +6057,7 @@
   }
   .lu-steps :where([data-separator][data-complete]) {
     block-size: 2px;
-    background: var(--lu-primary);
+    background: var(--lu-selection, var(--lu-primary));
   }
   .lu-steps :where([data-item]:last-child) > :where([data-separator]) {
     display: none;
@@ -5673,13 +6065,13 @@
   .lu-steps[data-orientation="vertical"] > :where([data-list]) {
     flex-direction: column;
     align-items: stretch;
-    gap: 0.25rem;
+    gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
   }
   .lu-steps[data-orientation="vertical"] > :where([data-list]) > :where([data-item]) {
     display: grid;
-    grid-template-columns: 2.25rem minmax(0, 1fr);
-    column-gap: 0.5rem;
-    row-gap: 0.25rem;
+    grid-template-columns: calc(2.25rem + 0.25rem * var(--lu-density, 0)) minmax(0, 1fr);
+    column-gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
+    row-gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
     align-items: start;
   }
   .lu-steps[data-orientation="vertical"]
@@ -5746,7 +6138,8 @@
     > :where([data-content]) {
     grid-column: 2;
     grid-row: 2;
-    padding-block: 0.25rem 0.75rem;
+    padding-block: calc(0.25rem + 0.125rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
@@ -5760,8 +6153,8 @@
     .lu-steps[data-orientation="vertical"]:has(> [data-content], > [data-completed-content]) {
       grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
       align-items: start;
-      column-gap: 1.5rem;
-      row-gap: 1rem;
+      column-gap: calc(1.5rem + 0.25rem * var(--lu-density, 0));
+      row-gap: calc(1rem + 0.25rem * var(--lu-density, 0));
     }
     .lu-steps[data-orientation="vertical"]:has(> [data-content], > [data-completed-content])
       > :where([data-list]) {
@@ -5774,9 +6167,10 @@
     }
   }
   .lu-steps > :where([data-content], [data-completed-content]) {
-    padding: 1rem;
+    padding: calc(1rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-border);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.75rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     min-inline-size: 0;
@@ -5787,13 +6181,15 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.375rem;
-    min-inline-size: 2.25rem;
-    min-block-size: 2.25rem;
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
+    min-inline-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
     margin: 0;
-    padding: 0.5rem 0.875rem;
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.875rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
@@ -5817,10 +6213,16 @@
     color: var(--lu-primary-foreground);
   }
   .lu-steps :where(button[data-next]:hover:not(:disabled, [aria-disabled="true"])) {
-    background: color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground));
+    background: var(
+      --lu-primary-hover,
+      color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground))
+    );
   }
   .lu-steps :where(button[data-next]:active:not(:disabled, [aria-disabled="true"])) {
-    background: color-mix(in srgb, var(--lu-primary) 72%, var(--lu-primary-foreground));
+    background: var(
+      --lu-primary-pressed,
+      color-mix(in srgb, var(--lu-primary) 72%, var(--lu-primary-foreground))
+    );
   }
   .lu-steps :where(button[data-prev], button[data-next]):focus-visible {
     outline: 2px solid var(--lu-ring);
@@ -5863,9 +6265,9 @@
     .lu-steps
       :where([data-trigger], [data-link], [data-indicator], button[data-prev], button[data-next]) {
       transition:
-        background-color 150ms ease,
-        border-color 150ms ease,
-        color 150ms ease;
+        background-color var(--lu-duration, 150ms) var(--lu-ease, ease),
+        border-color var(--lu-duration, 150ms) var(--lu-ease, ease),
+        color var(--lu-duration, 150ms) var(--lu-ease, ease);
     }
   }
   @media (forced-colors: active) {
@@ -5924,17 +6326,17 @@
   /* Marquee (TASK-649) ------------------------------------------------------------------------ */
 
   .lu-marquee {
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
     color: var(--lu-foreground);
     font-size: 0.875rem;
     line-height: 1.5;
   }
   .lu-marquee > :where([data-viewport]) {
-    padding-block: 0.25rem;
+    padding-block: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
   }
   .lu-marquee[data-orientation="vertical"] > :where([data-viewport]) {
     padding-block: 0;
-    padding-inline: 0.25rem;
+    padding-inline: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
   }
   .lu-marquee :where([data-item]) {
     display: inline-flex;
@@ -5976,13 +6378,14 @@
     background: linear-gradient(to top, var(--lu-background), transparent);
   }
   .lu-marquee :where(button[data-toggle], button[data-focus-toggle]) {
-    gap: 0.375rem;
-    min-inline-size: 2.25rem;
-    min-block-size: 2.25rem;
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
+    min-inline-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
     margin: 0;
-    padding: 0 0.625rem;
+    padding: 0 calc(0.625rem + 0.125rem * var(--lu-density, 0));
     border: 1px solid var(--lu-input);
-    border-radius: calc(var(--lu-radius) - 2px);
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
     font: inherit;
@@ -6026,8 +6429,8 @@
   @media (prefers-reduced-motion: no-preference) {
     .lu-marquee :where(button[data-toggle], button[data-focus-toggle]) {
       transition:
-        background-color 150ms ease,
-        border-color 150ms ease;
+        background-color var(--lu-duration, 150ms) var(--lu-ease, ease),
+        border-color var(--lu-duration, 150ms) var(--lu-ease, ease);
     }
   }
   @media (forced-colors: active) {
@@ -6045,6 +6448,263 @@
     .lu-marquee :where(button[data-toggle]:empty, button[data-focus-toggle])::before {
       forced-color-adjust: none;
       background: currentColor;
+    }
+  }
+
+  /* Resolve families here so a theme on a card or form can choose its own fonts. Leave
+     component sizes, weights and line heights alone. */
+  .lu-card,
+  .lu-field,
+  .lu-fieldset,
+  .lu-label,
+  .lu-button,
+  .lu-toggle,
+  .lu-input,
+  .lu-input-group,
+  .lu-textarea,
+  .lu-select,
+  .lu-combobox,
+  .lu-number-field,
+  .lu-password-field,
+  .lu-otp-field,
+  .lu-date-field,
+  .lu-color-field,
+  .lu-file-upload,
+  .lu-editable,
+  .lu-dialog,
+  .lu-drawer,
+  .lu-popover,
+  .lu-alert,
+  .lu-toast,
+  .lu-menu,
+  .lu-menubar,
+  .lu-navigation-menu,
+  .lu-command,
+  .lu-tabs,
+  .lu-toolbar,
+  .lu-accordion,
+  .lu-angle-slider,
+  .lu-avatar,
+  .lu-breadcrumb,
+  .lu-clipboard,
+  .lu-collapsible,
+  .lu-inline-autocomplete,
+  .lu-marquee,
+  .lu-meter,
+  .lu-pagination,
+  .lu-preview-card,
+  .lu-progress,
+  .lu-progress-circle,
+  .lu-slider,
+  .lu-tooltip,
+  .lu-steps,
+  .lu-table,
+  .lu-badge,
+  .lu-link {
+    font-family: var(--lu-font-body, inherit);
+  }
+
+  .lu-text,
+  .lu-prose {
+    font-family: var(--lu-font-body, inherit);
+    font-size: var(--lu-text-size, 1rem);
+    line-height: var(--lu-leading, 1.5);
+    overflow-wrap: anywhere;
+  }
+  .lu-text {
+    margin: 0;
+  }
+
+  .lu-card > :where(header) :where(h1, h2, h3, h4, h5, h6),
+  :is(.lu-dialog, .lu-drawer, .lu-popover, .lu-toast) :where(h2),
+  :is(.lu-alert, .lu-steps) :where([data-title]),
+  :is(.lu-h1, .lu-h2, .lu-h3, .lu-h4, .lu-h5, .lu-h6),
+  :where(.lu-prose :is(h1, h2, h3, h4, h5, h6):not(.lu-not-prose, .lu-not-prose *)) {
+    font-family: var(--lu-font-heading, var(--lu-font-body, inherit));
+  }
+
+  :is(.lu-h1, .lu-h2, .lu-h3, .lu-h4, .lu-h5, .lu-h6),
+  :where(.lu-prose :is(h1, h2, h3, h4, h5, h6):not(.lu-not-prose, .lu-not-prose *)) {
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .lu-h1,
+  :where(.lu-prose h1:not(.lu-not-prose, .lu-not-prose *)) {
+    font-size: calc(2.25 * var(--lu-text-size, 1rem));
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+  }
+  .lu-h2,
+  :where(.lu-prose h2:not(.lu-not-prose, .lu-not-prose *)) {
+    font-size: calc(1.875 * var(--lu-text-size, 1rem));
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+  .lu-h3,
+  :where(.lu-prose h3:not(.lu-not-prose, .lu-not-prose *)) {
+    font-size: calc(1.5 * var(--lu-text-size, 1rem));
+    letter-spacing: -0.02em;
+  }
+  .lu-h4,
+  :where(.lu-prose h4:not(.lu-not-prose, .lu-not-prose *)) {
+    font-size: calc(1.25 * var(--lu-text-size, 1rem));
+    letter-spacing: -0.01em;
+  }
+  .lu-h5,
+  :where(.lu-prose h5:not(.lu-not-prose, .lu-not-prose *)) {
+    font-size: calc(1.125 * var(--lu-text-size, 1rem));
+  }
+  .lu-h6,
+  :where(.lu-prose h6:not(.lu-not-prose, .lu-not-prose *)) {
+    font-size: var(--lu-text-size, 1rem);
+  }
+
+  .lu-link,
+  :where(.lu-prose a[href]:not(.lu-not-prose, .lu-not-prose *)) {
+    color: var(--lu-link, var(--lu-foreground));
+    text-decoration: underline;
+    text-decoration-thickness: max(1px, 0.075em);
+    text-underline-offset: 0.18em;
+    overflow-wrap: anywhere;
+    &:hover {
+      text-decoration-thickness: 0.14em;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--lu-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  .lu-kbd,
+  .lu-kbd-group > :where(kbd),
+  .lu-command :where([data-shortcut]),
+  .lu-color-field [data-value],
+  .lu-code,
+  :where(.lu-prose :is(code, pre, kbd, samp):not(.lu-not-prose, .lu-not-prose *)) {
+    font-family: var(
+      --lu-font-code,
+      ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      Monaco,
+      Consolas,
+      monospace
+    );
+  }
+  .lu-code,
+  :where(.lu-prose code:not(pre *, .lu-not-prose, .lu-not-prose *)) {
+    padding: 0.1em 0.3em;
+    border-radius: calc(var(--lu-radius) - 4px);
+    corner-shape: var(--lu-corner-shape, round);
+    background: var(--lu-muted);
+    color: var(--lu-foreground);
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+    box-decoration-break: clone;
+  }
+
+  .lu-prose {
+    min-inline-size: 0;
+    max-inline-size: 65ch;
+  }
+
+  /* Keep the selector weight below explicit classes, even for nested Markdown. Only
+     match the element being styled so no nested rule can cross the escape boundary. */
+  :where(.lu-prose :not(.lu-not-prose, .lu-not-prose *)) {
+    &:where(p, ul, ol, dl, blockquote, pre, table, figure, hr) {
+      margin: 0;
+      margin-block-start: 1em;
+    }
+    &:where(h1, h2, h3, h4, h5, h6) {
+      margin-block-start: 1.4em;
+    }
+    &:where(:is(h1, h2, h3, h4, h5, h6) + :is(p, ol, ul, dl, pre, blockquote, table, figure)) {
+      margin-block-start: 0.6em;
+    }
+    &:where(
+      :is(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, table, figure, hr):first-child
+    ) {
+      margin-block-start: 0;
+    }
+    &:where(ul, ol) {
+      padding-inline-start: 1.5em;
+    }
+    &:where(li) {
+      padding-inline-start: 0.25em;
+    }
+    &:where(li + li, li > ul, li > ol, dt + dd, dd + dt) {
+      margin-block-start: 0.375em;
+    }
+    &:where(dt) {
+      font-weight: 600;
+    }
+    &:where(dd) {
+      margin-inline-start: 1.5em;
+    }
+    &:where(blockquote) {
+      padding-inline-start: 1em;
+      border-inline-start: 0.2em solid var(--lu-foreground);
+      font-style: italic;
+    }
+    &:where(hr) {
+      margin-block: 1.5em;
+      border: 0;
+      border-block-start: 1px solid var(--lu-border);
+    }
+    &:where(pre, table) {
+      box-sizing: border-box;
+      max-inline-size: 100%;
+      overflow-x: auto;
+      font-size: 0.875em;
+      &:focus-visible {
+        outline: 2px solid var(--lu-ring);
+        outline-offset: 2px;
+      }
+    }
+    &:where(pre) {
+      padding: 1em 1.25em;
+      border-radius: var(--lu-radius);
+      corner-shape: var(--lu-corner-shape, round);
+      background: var(--lu-muted);
+      color: var(--lu-foreground);
+      white-space: pre;
+    }
+    &:where(pre code) {
+      font-size: inherit;
+    }
+    &:where(table) {
+      display: block;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: normal;
+    }
+    &:where(th, td) {
+      padding: 0.625em 0.875em;
+      border-block-end: 1px solid var(--lu-border);
+      text-align: start;
+      vertical-align: top;
+    }
+    &:where(th) {
+      font-weight: 600;
+      background: var(--lu-muted);
+      color: var(--lu-foreground);
+    }
+    &:where(img, video, svg) {
+      max-inline-size: 100%;
+      block-size: auto;
+    }
+    &:where(figure > :is(img, video, svg)) {
+      display: block;
+    }
+    &:where(caption, figcaption) {
+      padding-block-start: 0.5em;
+      color: var(--lu-muted-foreground);
+      font-size: 0.875em;
+      text-align: start;
+      caption-side: bottom;
     }
   }
 }

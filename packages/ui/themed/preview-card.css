@@ -8,9 +8,11 @@
     box-sizing: border-box;
     inline-size: max-content;
     max-inline-size: min(20rem, 100vw - 1rem);
-    padding: 1rem;
+    padding: calc(1rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-popover-foreground);
-    border-radius: var(--lu-radius);
+    border-radius: min(var(--lu-radius), 1rem);
+    corner-shape: var(--lu-corner-shape, round);
+    box-shadow: var(--lu-shadow-overlay, none);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
     font-size: 0.875rem;
@@ -20,18 +22,19 @@
     display: block;
     max-inline-size: 100%;
     border-radius: calc(var(--lu-radius) - 2px);
+    corner-shape: var(--lu-corner-shape, round);
   }
   .lu-preview-card :where(p) {
-    margin: 0.25rem 0 0;
+    margin: calc(0.25rem + 0.125rem * var(--lu-density, 0)) 0 0;
     color: var(--lu-muted-foreground);
   }
   @media (prefers-reduced-motion: no-preference) {
     .lu-preview-card {
       transition:
-        opacity 150ms ease-out,
-        scale 150ms ease-out,
-        overlay 150ms allow-discrete,
-        display 150ms allow-discrete;
+        opacity var(--lu-duration, 150ms) var(--lu-ease, ease-out),
+        scale var(--lu-duration, 150ms) var(--lu-ease, ease-out),
+        overlay var(--lu-duration, 150ms) allow-discrete,
+        display var(--lu-duration, 150ms) allow-discrete;
     }
     .lu-preview-card:not(:popover-open) {
       opacity: 0;

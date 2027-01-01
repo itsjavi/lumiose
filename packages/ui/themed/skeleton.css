@@ -9,14 +9,18 @@
     max-inline-size: 100%;
     min-block-size: 1rem;
     border-radius: var(--lu-radius);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-muted);
   }
   .lu-skeleton[data-shape="circle"] {
     border-radius: 50%;
+    corner-shape: round;
   }
+  /* A zero duration must also stop the loop. CSS resolves zero times infinity to zero. */
   @media (prefers-reduced-motion: no-preference) {
     .lu-skeleton {
-      animation: lu-skeleton-pulse 1.5s ease-in-out infinite;
+      animation: lu-skeleton-pulse var(--lu-duration-pulse, 1.5s) var(--lu-ease, ease-in-out)
+        calc(sign(var(--lu-duration-pulse, 1.5s)) * infinity);
     }
   }
   @keyframes lu-skeleton-pulse {

@@ -9,7 +9,8 @@
     max-inline-size: 100%;
     overflow-x: auto;
     border: 1px solid var(--lu-border);
-    border-radius: var(--lu-radius);
+    border-radius: min(var(--lu-radius), 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-background);
     color: var(--lu-foreground);
   }
@@ -25,8 +26,12 @@
     font-size: 0.875rem;
     line-height: 1.4;
   }
+  :is(table.lu-table, .lu-table > :where(table))
+    :where(caption, thead th, tbody th, tbody td, tfoot th, tfoot td) {
+    padding: calc(0.625rem + 0.25rem * var(--lu-density, 0))
+      calc(0.75rem + 0.25rem * var(--lu-density, 0));
+  }
   :is(table.lu-table, .lu-table > :where(table)) :where(caption) {
-    padding: 0.625rem 0.75rem;
     border-block-end: 1px solid var(--lu-border);
     color: var(--lu-muted-foreground);
     font-size: 0.8125rem;
@@ -34,7 +39,6 @@
     caption-side: top;
   }
   :is(table.lu-table, .lu-table > :where(table)) :where(thead th) {
-    padding: 0.625rem 0.75rem;
     border-block-end: 1px solid var(--lu-input);
     background: var(--lu-muted);
     color: var(--lu-foreground);
@@ -56,13 +60,13 @@
   :is(table.lu-table, .lu-table > :where(table))
     :where(tbody tr:is([data-selected], [aria-selected="true"])) {
     background: var(--lu-secondary);
+    color: var(--lu-secondary-foreground);
   }
   :is(table.lu-table, .lu-table > :where(table))
     :where(tbody tr:is([data-selected], [aria-selected="true"]) > :is(th, td):first-child) {
-    border-inline-start: 3px solid var(--lu-primary);
+    border-inline-start: 3px solid var(--lu-selection, var(--lu-primary));
   }
   :is(table.lu-table, .lu-table > :where(table)) :where(tbody th, tbody td) {
-    padding: 0.625rem 0.75rem;
     text-align: start;
     vertical-align: middle;
   }
@@ -75,7 +79,6 @@
     font-weight: 600;
   }
   :is(table.lu-table, .lu-table > :where(table)) :where(tfoot th, tfoot td) {
-    padding: 0.625rem 0.75rem;
     text-align: start;
     vertical-align: middle;
   }

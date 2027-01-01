@@ -1,7 +1,21 @@
 {
+  "lu-h1": ["A heading", "Largest heading style, independent of heading level"],
+  "lu-h2": ["A heading", "Second heading style"],
+  "lu-h3": ["A heading", "Third heading style"],
+  "lu-h4": ["A heading", "Fourth heading style"],
+  "lu-h5": ["A heading", "Fifth heading style"],
+  "lu-h6": ["A heading", "Smallest heading style"],
+  "lu-text": ["A paragraph or span", "Reading text"],
+  "lu-link": ["`<a>`", "Underlined link with a focus ring"],
+  "lu-code": ["`<code>`", "Inline code"],
+  "lu-prose": ["An article or container", "Typesets HTML and rendered Markdown"],
+  "lu-not-prose": [
+    "An element inside `lu-prose`",
+    "Excludes it and its descendants from prose rules"
+  ],
   "lu-button": [
     "`Button`, any `<button>` part",
-    "`data-variant=\"primary\"`, `data-variant=\"destructive\"`"
+    "`data-variant=\"primary\"`, `data-variant=\"secondary\"`, `data-variant=\"destructive\"`"
   ],
   "lu-dialog": [
     "`Dialog.Popup`",

@@ -18,7 +18,13 @@ export function SaveButton() {
     <Toast.Provider toastManager={toasts}>
       <Button
         variant="primary"
-        onClick={() => toasts.add({ title: "Saved", description: "Your changes are live." })}
+        onClick={() =>
+          toasts.add({
+            type: "success",
+            title: "Saved",
+            description: "Your changes are live.",
+          })
+        }
       >
         Save
       </Button>
@@ -172,7 +178,10 @@ Use `class` and these hooks.
 
 The [theme](themed-components.md#import-uicss) adds `lu-toast-viewport` to `Viewport`, `lu-toast` to `Root` and `lu-button` to
 `Action`. Popover surfaces stack in a column with a 28px close button. They slide in and
-fade out or follow a swipe. `data-type="error"` adds a thick `--lu-destructive` leading edge.
+fade out or follow a swipe. Types `"info"`, `"success"` and `"warning"` use the matching
+[Alert colours](alert.md#headless). Type `"error"` uses the danger colours and keeps its
+thick leading edge. Without overrides, toasts keep the popover colours and the error edge
+uses `--lu-destructive`. The type leaves announcement priority unchanged.
 
 ## Keyboard and focus
 
@@ -269,7 +278,7 @@ Override defaults such as `role`, `aria-label` and `type`. `Close` targets its r
 
 - **`Viewport`** uses the page language. Override it with `lang` or an `aria-label` including F6.
 - **`Root`** accepts `on:close`. Call `event.preventDefault()` to keep it open with its timer stopped.
-- The themed `Action` takes `variant="primary"` or `"destructive"`. Name `Close` with text or `aria-label`.
+- The themed `Action` takes `variant="primary"`, `"secondary"` or `"destructive"`. Name `Close` with text or `aria-label`.
 
 **Differences from Base UI's Toast.** Toasts are live regions. Base UI uses non-modal dialogs.
 Plain objects work in server HTML without a manager. The viewport uses the top layer without

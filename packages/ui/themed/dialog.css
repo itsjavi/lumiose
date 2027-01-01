@@ -7,23 +7,30 @@
     box-sizing: border-box;
     inline-size: min(32rem, 100vw - 2rem);
     max-block-size: calc(100dvh - 2rem);
-    padding: 1.5rem;
+    padding: calc(1.5rem + 0.25rem * var(--lu-density, 0));
     border: 1px solid var(--lu-popover-foreground);
     border-radius: var(--lu-radius);
+    corner-shape: var(--lu-corner-shape, round);
+    box-shadow: var(--lu-shadow-overlay, none);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
   }
   .lu-dialog::backdrop {
     background: rgb(0 0 0 / 0.5);
   }
+  @media (forced-colors: none) {
+    .lu-dialog::backdrop {
+      backdrop-filter: blur(var(--lu-backdrop-blur, 0px));
+    }
+  }
   .lu-dialog :where(h2) {
-    margin: 0 0 0.5rem;
+    margin: 0 0 calc(0.5rem + 0.125rem * var(--lu-density, 0));
     font-size: 1.125rem;
     font-weight: 600;
     line-height: 1.3;
   }
   .lu-dialog :where(p) {
-    margin: 0 0 1.5rem;
+    margin: 0 0 calc(1.5rem + 0.25rem * var(--lu-density, 0));
     color: var(--lu-muted-foreground);
     font-size: 0.875rem;
     line-height: 1.5;
@@ -32,7 +39,7 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: end;
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
   }
 
   /*
@@ -43,10 +50,10 @@
     .lu-dialog,
     .lu-dialog::backdrop {
       transition:
-        opacity 150ms ease-out,
-        scale 150ms ease-out,
-        overlay 150ms allow-discrete,
-        display 150ms allow-discrete;
+        opacity var(--lu-duration, 150ms) var(--lu-ease, ease-out),
+        scale var(--lu-duration, 150ms) var(--lu-ease, ease-out),
+        overlay var(--lu-duration, 150ms) allow-discrete,
+        display var(--lu-duration, 150ms) allow-discrete;
     }
     .lu-dialog:not([open]),
     .lu-dialog:not([open])::backdrop {
@@ -70,10 +77,14 @@
   /* Composed inside Dialog.Popup: the dialog already supplies the single outer frame. */
   .lu-dialog:has(> .lu-command) {
     padding: 0;
+    /* With no inset, keep the same clearance around the text as a standalone Command. */
+    border-radius: min(var(--lu-radius), 0.625rem);
   }
   .lu-dialog > .lu-command:not(:has(> [popover])) {
     inline-size: 100%;
     border: 0;
     border-radius: inherit;
+    corner-shape: inherit;
+    box-shadow: none;
   }
 }

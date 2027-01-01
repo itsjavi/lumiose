@@ -14,10 +14,12 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
-    min-block-size: 2.25rem;
-    padding: 0.5rem 0.25rem;
-    border-radius: calc(var(--lu-radius) - 4px);
+    gap: calc(0.75rem + 0.25rem * var(--lu-density, 0));
+    min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
+    padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
+      calc(0.25rem + 0.0625rem * var(--lu-density, 0));
+    border-radius: min(var(--lu-radius) - 4px, 0.375rem);
+    corner-shape: var(--lu-corner-shape, round);
     color: var(--lu-foreground);
     font-size: 0.875rem;
     font-weight: 500;
@@ -55,7 +57,7 @@
   /* @section panel */
   :is(.lu-collapsible, .lu-accordion > details) > :not(summary) {
     overflow: hidden;
-    padding-inline: 0.25rem;
+    padding-inline: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
     color: var(--lu-muted-foreground);
     font-size: 0.875rem;
     line-height: 1.5;
@@ -79,13 +81,13 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     :is(.lu-collapsible, .lu-accordion > details)::details-content {
-      transition: content-visibility 200ms allow-discrete;
+      transition: content-visibility var(--lu-duration-slow, 200ms) allow-discrete;
     }
     :is(.lu-collapsible, .lu-accordion > details) > :not(summary) {
-      transition: block-size 200ms ease-out;
+      transition: block-size var(--lu-duration-slow, 200ms) var(--lu-ease, ease-out);
     }
     :is(.lu-collapsible, .lu-accordion > details) > summary::after {
-      transition: rotate 200ms ease-out;
+      transition: rotate var(--lu-duration-slow, 200ms) var(--lu-ease, ease-out);
     }
   }
 

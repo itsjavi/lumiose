@@ -43,7 +43,10 @@ export function UiPreview(props: {
    * navigation popovers.
    */
   .preview :deep(
-    a:not([class], [role], [popover] a, .lu-navigation-menu a, .lu-breadcrumb a, .lu-pagination a)
+    a:not(
+      [class], [role], [popover] a, .lu-navigation-menu a, .lu-breadcrumb a, .lu-pagination a,
+      .lu-prose a
+    )
   ) {
     color: inherit;
   }
@@ -59,7 +62,7 @@ export function UiPreview(props: {
     justify-items: start;
     max-inline-size: 100%;
   }
-  .preview :deep(p:not([class])) {
+  .preview :deep(p:not([class], .lu-prose p)) {
     margin: 0;
   }
 </style>

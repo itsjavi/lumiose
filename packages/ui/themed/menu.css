@@ -44,10 +44,10 @@
   @media (prefers-reduced-motion: no-preference) {
     .lu-menu {
       transition:
-        opacity 100ms ease-out,
-        scale 100ms ease-out,
-        overlay 100ms allow-discrete,
-        display 100ms allow-discrete;
+        opacity var(--lu-duration-fast, 100ms) var(--lu-ease, ease-out),
+        scale var(--lu-duration-fast, 100ms) var(--lu-ease, ease-out),
+        overlay var(--lu-duration-fast, 100ms) allow-discrete,
+        display var(--lu-duration-fast, 100ms) allow-discrete;
     }
     .lu-menu:not(:popover-open) {
       opacity: 0;

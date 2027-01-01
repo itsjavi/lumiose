@@ -5,7 +5,7 @@
   .lu-label {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: calc(0.5rem + 0.125rem * var(--lu-density, 0));
     color: var(--lu-foreground);
     font-size: 0.875rem;
     font-weight: 500;

@@ -7,6 +7,6 @@
 
   /* @section checked */
   .lu-radio:checked::before {
-    border: 0.3125rem solid var(--lu-primary);
+    border: 0.3125rem solid var(--lu-selection, var(--lu-primary));
   }
 }

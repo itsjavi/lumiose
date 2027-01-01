@@ -59,10 +59,10 @@ interface RegistryJson {
   }[];
 }
 
-/** The @lumiose/ui installed in `root`'s node_modules (or a parent's), as in docs/ui.ts. */
-function uiPackageDir(root: string): string | undefined {
+/** A package installed in `root`'s node_modules (or a parent's), as in docs/ui.ts. */
+export function packageDir(root: string, name: string): string | undefined {
   for (let dir = root; ; dir = dirname(dir)) {
-    const candidate = join(dir, "node_modules", UI_PACKAGE);
+    const candidate = join(dir, "node_modules", name);
     if (existsSync(join(candidate, "package.json"))) return candidate;
     if (dirname(dir) === dir) return undefined;
   }
@@ -95,7 +95,7 @@ export function parseRegistry(
 
 /** The themed items of the @lumiose/ui installed for `root`; a tool failure when there are none. */
 export function installedItems(root: string): ThemedItems {
-  const dir = uiPackageDir(root);
+  const dir = packageDir(root, UI_PACKAGE);
   if (dir === undefined) {
     throw new CheckFailure(`${UI_PACKAGE} is not installed.`, {
       help: `Install it first (pnpm add ${UI_PACKAGE}, or your package manager's equivalent).`,
@@ -143,7 +143,7 @@ function jsonIndent(text: string): string | number {
   return /^[{[]\r?\n([ \t]+)/.exec(text)?.[1] ?? 2;
 }
 
-function jsonObject(text: string, file: string): Record<string, unknown> {
+export function jsonObject(text: string, file: string): Record<string, unknown> {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
@@ -189,7 +189,7 @@ function aliasOf(dir: string): string | undefined {
  * Where the themed files go, relative to the root: `--dir`, else `components.json`'s `aliases.ui`,
  * else src/components/ui. Plus the `components.json` to write, when it changes.
  */
-function resolveDir(
+export function resolveDir(
   root: string,
   dirOption: string | undefined,
 ): { dir: string; componentsJson: PlannedFile } {
@@ -364,7 +364,7 @@ interface AddedFile {
   requested: boolean;
 }
 
-function failed(options: UiAddOptions | UiListOptions, command: string, error: unknown): number {
+export function failed(options: UiListOptions, command: string, error: unknown): number {
   const failure = failureOf(error);
   if (options.format === "json") options.write(formatEnvelope(command, false, { failure }));
   else {

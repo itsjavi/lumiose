@@ -9,7 +9,13 @@ export function SaveButton() {
     <Toast.Provider toastManager={toasts}>
       <Button
         variant="primary"
-        onClick={() => toasts.add({ title: "Saved", description: "Your changes are live." })}
+        onClick={() =>
+          toasts.add({
+            type: "success",
+            title: "Saved",
+            description: "Your changes are live.",
+          })
+        }
       >
         Save
       </Button>

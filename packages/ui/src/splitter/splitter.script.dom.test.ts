@@ -27,6 +27,24 @@ const rect = (left: number, top: number, width: number, height: number) =>
   ({ left, top, width, height, right: left + width, bottom: top + height }) as DOMRect;
 
 describe("<lu-splitter>", () => {
+  it("keeps configured sizes when strict CSP has extracted the inline styles", async () => {
+    const splitter = mount(`
+      <lu-splitter data-orientation="horizontal" step="2">
+        <div id="nav" data-panel data-default-size="21"></div>
+        <div role="separator" aria-controls="nav"></div>
+        <div id="table" data-panel data-default-size="49"></div>
+        <div role="separator" aria-controls="table"></div>
+        <div id="details" data-panel data-default-size="30"></div>
+      </lu-splitter>
+    `);
+    await Promise.resolve();
+    expect(splitter.sizes).toEqual([21, 49, 30]);
+    const handle = splitter.querySelector("[role='separator']")!;
+    expect(handle.getAttribute("aria-valuenow")).toBe("21");
+    press(handle, "ArrowRight");
+    expect(splitter.sizes).toEqual([23, 47, 30]);
+  });
+
   it("resizes horizontally with Arrow, Shift+Arrow, PageUp/PageDown, Home, and End", async () => {
     const splitter = mount(`
       <lu-splitter data-orientation="horizontal" step="5" large-step="10">
