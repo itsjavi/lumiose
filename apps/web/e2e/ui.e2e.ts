@@ -81,6 +81,49 @@ test("the UI section opens on a gallery of every component, each cell linking to
   await expect(page).toHaveURL(/\/ui\/$/);
 });
 
+test("the gallery launches the editor separately from its guides", async ({ page }) => {
+  await page.goto("/ui/");
+  const launch = page.getByRole("link", { name: "Open theme editor", exact: true });
+  await expect(launch).toBeInViewport();
+  await expect(launch).toHaveAttribute("href", "/ui/theme-editor/");
+  const guides = page.getByRole("navigation", { name: "UI guides" });
+  await expect(guides.getByRole("link", { name: "Theme editor" })).toHaveCount(0);
+  await launch.press("Enter");
+  await expect(page).toHaveURL(/\/ui\/theme-editor\/$/);
+  await expect(page.locator("#lab")).toHaveAttribute("data-ready", "true");
+});
+
+for (const width of [1024, 390]) {
+  test(`Theme editor follows UI in the main navigation at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/lumiose/ui/button/");
+    const nav = page.getByRole("banner").getByRole("navigation", { name: "Main" });
+    const menu = nav.getByRole("button", { name: "Menu" });
+    const ui = nav.getByRole("link", { name: "UI", exact: true });
+    const editor = nav.getByRole("link", { name: "Theme editor", exact: true });
+    const current = nav.locator('[aria-current="page"]');
+    await expect(current).toHaveText(["UI"]);
+    if (width === 390) {
+      await expect(editor).toBeHidden();
+      await menu.press("Enter");
+      await expect(editor).toBeInViewport();
+      await page.keyboard.press("Escape");
+      await expect(menu).toBeFocused();
+      await menu.press("Enter");
+    }
+    await expect(editor).toHaveAttribute("href", "/lumiose/ui/theme-editor/");
+    await ui.press("Tab");
+    await expect(editor).toBeFocused();
+    await expect(editor).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/lumiose\/ui\/theme-editor\/$/);
+    await expect(current).toHaveText(["Theme editor"]);
+    if (width === 390) await menu.click();
+    await expect(editor).toBeInViewport();
+    await expect(ui).not.toHaveAttribute("aria-current");
+  });
+}
+
 test("the gallery's demos are live", async ({ page }) => {
   await page.goto("/ui");
   // A server-rendered demo: the native dialog opens from its cell.

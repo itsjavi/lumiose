@@ -1,5 +1,5 @@
 // The site navigation: links with an active state (an amber dot and the text colour) and, below
-// the `md` breakpoint, a disclosure menu (button + panel). It is the interactive part of
+// the `lg` breakpoint, a disclosure menu (button + panel). It is the interactive part of
 // SiteHeader, used as an island (`<SiteNav client:load … />`), so its props are plain data.
 
 import { onMount, ref, signal } from "lumiose";
@@ -32,6 +32,10 @@ export function isActive(href: string, current: string | undefined): boolean {
 }
 
 export function SiteNav(props: SiteNavProps) {
+  // A standalone app can live under another destination, such as /ui/theme-editor under /ui.
+  const active = props.links
+    .filter((link) => isActive(link.href, props.current))
+    .toSorted((a, b) => b.href.length - a.href.length)[0]?.href;
   const open = signal(false);
   const nav = ref<HTMLElement>();
   const button = ref<HTMLButtonElement>();
@@ -48,7 +52,7 @@ export function SiteNav(props: SiteNavProps) {
   };
 
   onMount(() => {
-    const desktop = matchMedia(`(width >= ${bp.md})`);
+    const desktop = matchMedia(`(width >= ${bp.lg})`);
     const onResize = () => {
       if (desktop.matches) open.set(false);
     };
@@ -83,8 +87,8 @@ export function SiteNav(props: SiteNavProps) {
           <li>
             <a
               href={link.href}
-              class={{ active: isActive(link.href, props.current) }}
-              aria-current={isActive(link.href, props.current) ? "page" : undefined}
+              class={{ active: link.href === active }}
+              aria-current={link.href === active ? "page" : undefined}
               target={link.external ? "_blank" : undefined}
               rel={link.external ? "noopener" : undefined}
               onClick={() => open.set(false)}
@@ -115,7 +119,12 @@ export function SiteNav(props: SiteNavProps) {
   .links {
     display: flex;
     align-items: center;
-    gap: $space.lg;
+    gap: $space.md;
+  }
+  @media (width >= $bp.xl) {
+    .links {
+      gap: $space.lg;
+    }
   }
   a {
     display: inline-flex;
@@ -127,6 +136,7 @@ export function SiteNav(props: SiteNavProps) {
     font-size: $text.xs;
     letter-spacing: 0.1em;
     text-transform: uppercase;
+    white-space: nowrap;
     text-decoration: none;
     transition: color $motion.fast $motion.ease;
   }
@@ -151,7 +161,7 @@ export function SiteNav(props: SiteNavProps) {
     stroke-linecap: square;
   }
 
-  @media (width < $bp.md) {
+  @media (width < $bp.lg) {
     .menu {
       display: inline-grid;
       place-items: center;
@@ -207,6 +217,8 @@ export function SiteNav(props: SiteNavProps) {
       position: absolute;
       inset-inline: 0;
       inset-block-start: 100%;
+      max-block-size: calc(100dvh - $layout.header);
+      overflow-y: auto;
       z-index: $z.menu;
       display: none;
       flex-direction: column;

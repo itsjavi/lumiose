@@ -77,7 +77,7 @@ export function SiteHeader(props: SiteHeaderProps) {
     gap: $space.xs;
     margin-inline-start: auto;
   }
-  @media (width < $bp.md) {
+  @media (width < $bp.lg) {
     .inner {
       gap: $space.xs;
     }

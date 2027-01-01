@@ -3,7 +3,9 @@
 // fixed-height live stage; then the introduction of packages/ui/docs (its README), which keeps
 // its anchors at /ui. The cells come from content/ui-gallery.ts: one per page of the docs'
 // Components section, running its first demo.
+import { LinkButton } from "@lumiose/site-kit";
 import { bp, color, font, label, layout, motion, space, text, weight } from "@lumiose/site-kit/tokens";
+import { href } from "lumiose";
 import type { DocPage } from "../content/docs.ts";
 import { galleryCategories, type GalleryCell } from "../content/ui-gallery.ts";
 import { UiGalleryFilter } from "../islands/UiGalleryFilter.stsx";
@@ -49,11 +51,14 @@ export function UiGallery(props: UiGalleryProps) {
             </a>
           </div>
           <h1>Components</h1>
+          <p class="lead">
+            Accessible behaviour on native HTML, in plain black and white. Every one is live: try
+            them.
+          </p>
         </div>
-        <p class="lead">
-          Accessible behaviour on native HTML, in plain black and white. Every one is live: try
-          them.
-        </p>
+        <LinkButton href={href("/ui/theme-editor")}>
+          Open theme editor <span aria-hidden="true">→</span>
+        </LinkButton>
       </header>
 
       <nav class="guides" aria-label="UI guides">
@@ -166,6 +171,7 @@ export function UiGallery(props: UiGalleryProps) {
   }
   .head {
     display: grid;
+    justify-items: start;
     gap: $space.md $space.xl;
     padding-block-end: $space.lg;
     border-block-end: 1px solid $color.text;
@@ -173,14 +179,11 @@ export function UiGallery(props: UiGalleryProps) {
   @media (width >= $bp.md) {
     .head {
       grid-template-columns: minmax(0, 1fr) auto;
-      align-items: end;
-    }
-    .head .lead {
-      max-inline-size: 32ch;
+      align-items: center;
     }
   }
   h1 {
-    margin-block: $space.md 0;
+    margin-block: $space.md;
     font-size: clamp(2.75rem, 1.9rem + 3.6vw, 4rem);
     letter-spacing: -0.05em;
     line-height: 0.95;

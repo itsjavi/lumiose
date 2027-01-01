@@ -51,7 +51,7 @@ grey on the page background.
 | Component              | Notes                                                                                    |
 | ---------------------- | ---------------------------------------------------------------------------------------- |
 | `SiteHeader`           | Logo (slot), navigation, actions (slot) and the theme toggle. Sticky.                    |
-| `SiteNav`              | Island inside SiteHeader: active link (`aria-current`, amber dot), menu below `$bp.md`.  |
+| `SiteNav`              | Island inside SiteHeader: most specific active link and a menu below `$bp.lg`.           |
 | `Footer`               | Logo, tagline, link columns, bottom line (children).                                     |
 | `Button`, `LinkButton` | `variant`: primary (the page inverted), secondary, ghost; `size`: sm, md, lg.            |
 | `Callout`              | `kind`: info, warn, tip (told apart by icon and label); optional `title`.                |

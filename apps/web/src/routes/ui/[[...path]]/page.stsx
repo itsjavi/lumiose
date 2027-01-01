@@ -32,7 +32,6 @@ export default function UiPage(props: PageProps<"/ui/[[...path]]">) {
   const page =
     findUiPage(props.params.path ?? "") ?? notFound(`No UI page "${props.params.path}".`);
   const guides = () => [
-    { href: link("/ui/theme-editor/"), label: "Theme editor" },
     { href: link("/ui/blocks/"), label: "Blocks" },
     ...uiPages()
       .filter((other) => other.path !== "" && !isComponentPage(other))

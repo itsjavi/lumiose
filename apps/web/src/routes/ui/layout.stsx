@@ -24,7 +24,6 @@ export default function UiLayout(props: LayoutProps<"/ui">) {
     {
       title: "More",
       links: [
-        { href: link("/ui/theme-editor/"), label: "Theme editor" },
         { href: link("/ui/blocks/"), label: "Blocks" },
         { href: href("/ui/llms.txt"), label: "UI llms.txt" },
         { href: href("/docs/[[...path]]", { path: "" }), label: "Lumiose docs" },

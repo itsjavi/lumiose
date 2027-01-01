@@ -110,6 +110,7 @@ export const navLinks: NavLink[] = [
   { href: href("/docs/[[...path]]", { path: "" }), label: "Docs" },
   { href: href("/stsx/[[...path]]", { path: "" }), label: "STSX" },
   { href: href("/ui/[[...path]]", { path: "" }), label: "UI" },
+  { href: href("/ui/theme-editor"), label: "Theme editor" },
   { href: href("/showcase"), label: "Showcase" },
   { href: href("/benchmarks"), label: "Benchmarks" },
   { href: href("/playground"), label: "Playground" },
