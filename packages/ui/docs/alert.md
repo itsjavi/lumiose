@@ -13,16 +13,10 @@ import { Alert } from "#/components/ui/alert.tsx";
 
 export function StatusAlert() {
   return (
-    <div style={{ display: "grid", gap: "0.75rem", "inline-size": "min(24rem, 100%)" }}>
-      <Alert.Root live="off">
-        <Alert.Title>Scheduled maintenance</Alert.Title>
-        <Alert.Description>Read-only mode starts Sunday at 02:00 UTC.</Alert.Description>
-      </Alert.Root>
-      <Alert.Root live="assertive" variant="destructive">
-        <Alert.Title>Payment failed</Alert.Title>
-        <Alert.Description>Update your card to keep deployments running.</Alert.Description>
-      </Alert.Root>
-    </div>
+    <Alert.Root live="off" variant="success" style={{ "max-inline-size": "24rem" }}>
+      <Alert.Title>Deployment complete</Alert.Title>
+      <Alert.Description>Your changes are live.</Alert.Description>
+    </Alert.Root>
   );
 }
 ```
