@@ -1,6 +1,6 @@
 // The docs shell of /docs and /ui (TASK-387): search and the section navigation beside the page.
 // Below $bp.lg the navigation folds into a closed disclosure above the page, so the content comes
-// first on phones; on wide screens CSS shows the disclosure's content without its summary.
+// first on phones. Larger screens always show the same navigation links.
 //
 // The sidebar is slim (TASK-608, decision-90): mono uppercase group labels, plain links, and an
 // amber dot before the current page (with the text colour and a heavier weight, so the state is
@@ -70,9 +70,13 @@ export function DocsShell(props: {
           </a>
         )}
         <DocsSearch client:idle index={href("/search.json")} />
-        <details class="menu">
-          <summary>Menu</summary>
-          <nav aria-label={props.label}>
+        <div>
+          {/* Keep the landmark outside closed details. WebKit can paint the links on desktop
+              while still hiding their navigation role when only ::details-content is visible. */}
+          <details class="menu">
+            <summary aria-controls="docs-navigation">Menu</summary>
+          </details>
+          <nav id="docs-navigation" aria-label={props.label}>
             {props.sections.map((section) =>
               section.codes ? (
                 <details class="group" open={section.links.some((link) => link.current)}>
@@ -87,7 +91,7 @@ export function DocsShell(props: {
               ),
             )}
           </nav>
-        </details>
+        </div>
       </aside>
       <div class="page">{props.children}</div>
     </div>
@@ -122,12 +126,13 @@ export function DocsShell(props: {
       overscroll-behavior: contain;
       padding-inline-end: $space.xs;
     }
-    /* The disclosure is always open on wide screens. */
-    .menu > summary {
+    .menu {
       display: none;
     }
-    .menu::details-content {
-      content-visibility: visible;
+  }
+  @media (width < $bp.lg) {
+    .menu:not([open]) + nav {
+      display: none;
     }
   }
   .side {

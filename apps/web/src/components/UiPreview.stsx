@@ -50,6 +50,12 @@ export function UiPreview(props: {
   ) {
     color: inherit;
   }
+  /* WebKit can pair white text with a light native button face in dark mode. Only
+     the headless examples need a colour pair here. Themed controls supply their own. */
+  .preview:is([data-demo^="form-"], [data-demo^="virtual-"]) :deep(button:not([class])) {
+    background-color: var(--lu-secondary);
+    color: var(--lu-secondary-foreground);
+  }
   .preview :deep(form:not([class])) {
     display: grid;
     gap: 0.75rem;

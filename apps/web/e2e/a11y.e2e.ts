@@ -163,8 +163,15 @@ const OPEN_DEMOS: { name: string; path: string; open: (page: Page) => Promise<vo
 
 /** Waits for the islands a page hydrates on load, so axe sees their final markup. */
 async function settle(page: Page) {
-  await page.waitForLoadState("networkidle");
   const path = new URL(page.url()).pathname;
+  if (path === "/ui" || path === "/ui/") {
+    // WebKit can leave networkidle pending after every gallery request finishes.
+    // The filter marks its mount, and the remaining demos hydrate as they scroll into view.
+    await expect(page.locator(".bar[data-ready]")).toBeAttached();
+    await page.evaluate(() => document.fonts.ready);
+    return;
+  }
+  await page.waitForLoadState("networkidle");
   if (path.startsWith("/playground")) {
     await expect(page.locator(".playground .status")).toContainText("Compiled with lumiose_wasm", {
       timeout: 20_000,

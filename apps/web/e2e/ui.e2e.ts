@@ -81,6 +81,32 @@ test("the UI section opens on a gallery of every component, each cell linking to
   await expect(page).toHaveURL(/\/ui\/$/);
 });
 
+test("the docs navigation follows the mobile disclosure without JavaScript", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  try {
+    await page.goto("/ui/angle-slider/");
+    const navigation = page.getByRole("navigation", { name: "UI", exact: true });
+    const menu = page.getByText("Menu", { exact: true }).and(page.locator("summary"));
+    await expect(navigation).toHaveCount(0);
+    await menu.press("Enter");
+    await expect(navigation.getByRole("link", { name: "All components" })).toBeVisible();
+    await menu.press("Enter");
+    await expect(navigation).toHaveCount(0);
+    await page.setViewportSize({ width: 1280, height: 840 });
+    await expect(menu).toBeHidden();
+    await expect(navigation).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(navigation).toHaveCount(0);
+  } finally {
+    await page.close();
+  }
+});
+
 test("the gallery launches the editor separately from its guides", async ({ page }) => {
   await page.goto("/ui/");
   const launch = page.getByRole("link", { name: "Open theme editor", exact: true });
