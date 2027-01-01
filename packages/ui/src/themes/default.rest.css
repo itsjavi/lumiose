@@ -24,8 +24,8 @@
  * is its own edge drawn 2px thick (`outline-offset: -1px`, over the border: nothing moves). A
  * highlighted item (an option, a menu item, an open menubar trigger) is the inverted fill alone,
  * 21:1 against the items around it: that fill is its focus indicator, with no outline on top. A
- * list of items fills its popup edge to edge, and the popup of a combobox or a select shares an
- * edge with its control. Controls with no frame to reuse (buttons, toggles, switches, checkboxes,
+ * list of items fills its popup edge to edge. Square pickers share an edge with their control.
+ * Rounded pickers leave a gap. Controls with no frame to reuse (buttons, toggles, switches, checkboxes,
  * tabs, summaries) keep a ring 2px outside them.
  *
  *   .lu-button                          a button; data-variant="primary" | "destructive"

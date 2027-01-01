@@ -43,16 +43,21 @@
   .lu-command :where(input[role="combobox"])::placeholder {
     color: var(--lu-muted-foreground);
   }
-  .lu-command :where(input[role="combobox"]:focus-visible) {
+  /* The input and results share one focus frame, including when a group wraps the input. */
+  .lu-command:not(:has(> [popover])):has(input[role="combobox"]:focus-visible),
+  .lu-command :where([popover]):has(input[role="combobox"]:focus-visible) {
     outline: 2px solid var(--lu-ring);
-    outline-offset: -2px;
+    outline-offset: -1px;
+  }
+  .lu-command :where(input[role="combobox"]:focus-visible) {
+    outline: none;
   }
   .lu-command :where(input[role="combobox"]:disabled) {
     opacity: 0.5;
     cursor: not-allowed;
   }
-  /* When Command.Input sits inside an InputGroup, InputGroup owns the divider and focus frame. */
-  .lu-command > :where(.lu-input-group) {
+  /* An embedded InputGroup only draws the divider. */
+  .lu-command .lu-input-group {
     border: 0;
     border-block-end: 1px solid var(--lu-border);
     border-radius: 0;
@@ -62,7 +67,7 @@
     min-block-size: calc(2.5rem + 0.25rem * var(--lu-density, 0));
     border-block-end: 0;
   }
-  .lu-command :where(.lu-input-group > input[role="combobox"]:focus-visible) {
+  .lu-command .lu-input-group:has(input[role="combobox"]:focus-visible) {
     outline: none;
   }
   .lu-command :where([role="listbox"], [role="grid"]) {

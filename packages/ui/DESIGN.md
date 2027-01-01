@@ -37,8 +37,8 @@ covers the default theme's monochrome identity, `decision-62` covers native-HTML
   - Standalone controls (`Button`, `Toggle`, `Switch`, `Tabs`, `Collapsible`/`Accordion` summary,
     `Slider` thumb, `Toolbar` link): draw a 2px ring 2px outside the control.
   - Small hit boxes (`Checkbox`, `Radio`): draw a 2px ring around the 24px target.
-- **Popups align cleanly with their anchor.** Attached option lists (`Combobox`, `Select`) share a
-  border with their input (`--lu-side-offset: -1px`) and let options reach the popup edge. Floating
+- **Popups align cleanly with their anchor.** Square option lists (`Combobox`, `Select`) share a
+  border with their input. Curved frames need a 4px gap on either side of a flip. Floating
   popups (`Menu`, `Popover`, `NavigationMenu`, `PreviewCard`, `Tooltip`) keep a deliberate gap
   (`4px`–`8px`).
 
@@ -93,15 +93,15 @@ new list primitives such as `Command` and `InlineAutocomplete`) share one visual
   `--lu-group-label-*`). Keep `:where(html)` tokens to literal measurements — never `var()`
   references to colour or radius tokens, which must resolve dynamically inside themed subtrees.
 - **Popup frame:** `padding: 0`, `border: 1px solid var(--lu-popover-foreground)`,
-  `border-radius: calc(var(--lu-radius) - 2px)`, `background: var(--lu-popover)`,
+  `border-radius: min(var(--lu-radius) - 2px, 0.625rem)`, `background: var(--lu-popover)`,
   `color: var(--lu-popover-foreground)`, `font-size: 0.875rem`, `line-height: 1.25`. Items reach the
-  popup edge so highlighted rows never draw a box inside a box. Attached pickers (`Combobox`,
-  `Select`) share a border with their input (`--lu-side-offset: -1px`); floating popups (`Menu`,
+  popup edge so highlighted rows never draw a box inside a box. Square pickers (`Combobox`,
+  `Select`) overlap the control border by 1px. Rounded pickers and floating popups (`Menu`,
   button-triggered `Command.Popup`, caret-anchored `InlineAutocomplete.Popup`) keep a small gap
   (`0.25rem`).
 - **Item geometry:** `min-block-size: var(--lu-item-height)` (`2rem`),
   `padding: var(--lu-item-padding-block) var(--lu-item-padding-inline)` (`0.375rem 0.75rem`),
-  `gap: var(--lu-item-gap)` (`0.5rem`), `border-radius: calc(var(--lu-radius) - 4px)`,
+  `gap: var(--lu-item-gap)` (`0.5rem`), square rows clipped by the outer frame,
   `box-sizing: border-box`, flex row (`align-items: center`), `text-align: start`, `cursor: default`.
 - **Inverted highlight and focus:** Active enabled items (`[data-highlighted]:not([aria-disabled="true"])`,
   plus `[aria-expanded="true"]` for submenu triggers and `option:is(:hover, :focus-visible):not(:disabled)`

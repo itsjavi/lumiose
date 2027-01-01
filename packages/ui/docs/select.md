@@ -108,8 +108,9 @@ Style `option:checked`, `option:hover`, `option:focus-visible`, `option:disabled
 `option::checkmark`, `optgroup` and `hr`. Inside the trigger, style `selectedcontent`.
 
 The [theme](themed-components.md#import-uicss) uses `lu-select` on `Root` for `--lu-`
-colours, a focus border twice as thick shared with the picker and matching padding and
-chevron on classic controls. [Shared item styles](themed-components.md#the-components)
+colours, a focus border twice as thick and matching padding and chevron on classic controls.
+A customizable picker follows the control’s corner shape and radius. A classic picker keeps
+the platform’s appearance. [Shared item styles](themed-components.md#the-components)
 in `items.css` invert hovered and focused options without an outline, dim disabled
 options and style groups and separators. Set `--lu-selection` for the checkmark.
 On a highlighted option the mark follows the text colour, `--lu-highlight-foreground`.

@@ -1,7 +1,7 @@
 // Shared by the browser editor and both installers. A link contains choices only.
 // All CSS, package names and colour derivations come from this version of the model.
 import { palette } from "./theme-model/palette.ts";
-export { checks, palette } from "./theme-model/palette.ts";
+export { baseColor, checks, palette } from "./theme-model/palette.ts";
 
 export const fontList = [
   "System",
@@ -60,6 +60,7 @@ type ChoiceValues = { -readonly [K in keyof typeof choices]: (typeof choices)[K]
 export type Theme = ChoiceValues &
   Record<keyof typeof ranges, number> & {
     seed: string;
+    base?: string;
     mono: boolean;
     light: Record<string, string>;
     dark: Record<string, string>;
@@ -69,6 +70,7 @@ export type Theme = ChoiceValues &
 export function initial(mono = false): Theme {
   return {
     seed: mono ? "#000000" : "#2255db",
+    base: mono ? "#000000" : "#737373",
     mono,
     light: {},
     dark: {},
@@ -198,7 +200,7 @@ export function themeCss(model: Theme): string {
 }
 
 const roles = new Set(Object.keys(palette(initial(), "light")));
-const fields = Object.keys(initial());
+const fields = Object.keys(initial()).filter((key) => key !== "base");
 const maxLength = 6144;
 const editor = "/ui/theme-editor/";
 const prefix = "#v1=";
@@ -219,7 +221,8 @@ function validColor(value: unknown) {
 function validate(value: unknown): asserts value is Theme {
   requireValid(
     record(value) &&
-      Object.keys(value).length === fields.length &&
+      Object.keys(value).length === fields.length + (Object.hasOwn(value, "base") ? 1 : 0) &&
+      (!Object.hasOwn(value, "base") || validColor(value.base)) &&
       fields.every((key) => Object.hasOwn(value, key)),
   );
   requireValid(typeof value.mono === "boolean" && validColor(value.seed));

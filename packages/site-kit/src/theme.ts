@@ -39,3 +39,15 @@ export function setTheme(theme: Theme): void {
     // Not persisted; the choice still holds for this page.
   }
 }
+
+/** Follow the effective theme, including changes made outside the header toggle. */
+export function watchTheme(sync: () => void): () => void {
+  const system = matchMedia("(prefers-color-scheme: dark)");
+  system.addEventListener("change", sync);
+  const observer = new MutationObserver(sync);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => {
+    observer.disconnect();
+    system.removeEventListener("change", sync);
+  };
+}

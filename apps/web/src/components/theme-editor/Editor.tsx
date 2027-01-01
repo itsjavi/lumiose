@@ -22,8 +22,6 @@ const icons = {
   shuffle:
     "M3 6h2.5c5.5 0 7.5 12 13 12H21m-3-3 3 3-3 3M3 18h2.5c2.1 0 3.5-1.6 5-4M14 9c1.3-2 2.6-3 4.5-3H21m-3-3 3 3-3 3",
   code: "m7 6-6 6 6 6m10-12 6 6-6 6M14 4l-4 16",
-  sun: "M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4",
-  moon: "M20.5 14a9 9 0 0 1-10.4-10.5A9 9 0 1 0 20.5 14Z",
   color: "M12 21a9 9 0 1 1 9-9c0 3-2 4-5 4h-1c-2 0 1 5-3 5ZM7.5 11h.2M10 7.6h.2M14 7.6h.2M17 11h.2",
   type: "M4 7V4h16v3m-8-3v16m-4 0h8",
   adjust: "M3 6h6m4 0h8M3 18h11m4 0h3M3 12h2m4 0h12M9 4v4h4V4zM5 10v4h4v-4zM14 16v4h4v-4z",
@@ -54,16 +52,63 @@ function Icon({ name }: { name: keyof typeof icons }) {
     </svg>
   );
 }
-const themes = [
-  "#2255db",
-  "#6746c5",
-  "#a22979",
-  "#c33148",
-  "#b8450a",
-  "#8a6006",
-  "#00785d",
-  "#06688b",
-];
+const bases = {
+  Neutral: "#737373",
+  Slate: "#697482",
+  Stone: "#807770",
+  Sand: "#897b69",
+  Clay: "#8b6f70",
+  Plum: "#7f7089",
+  Sage: "#687f71",
+  Ocean: "#617b83",
+};
+const primaries = {
+  Blue: "#2255db",
+  Violet: "#6746c5",
+  Berry: "#a22979",
+  Rose: "#c33148",
+  Orange: "#b8450a",
+  Ochre: "#8a6006",
+  Emerald: "#00785d",
+  Teal: "#06688b",
+};
+
+function ColorPicker({
+  kind,
+  title,
+  options,
+}: {
+  kind: "base" | "primary";
+  title: string;
+  options: [string, string][];
+}) {
+  return (
+    <div data-color-picker={kind} role="group" aria-label={title}>
+      <div class="row">
+        <strong>{title}</strong>
+        <span data-choice="">{options[0]![0]}</span>
+      </div>
+      <div class="seeds">
+        {options.map(([label, color], i) => (
+          <button
+            class="seed"
+            aria-label={label}
+            title={label}
+            data-color={color}
+            aria-pressed={i === 0}
+            style={{ "background-color": color, "outline-color": color }}
+          >
+            <Icon name="done" />
+          </button>
+        ))}
+        <label class="chip custom-color" title={"Choose a custom " + kind + " color"}>
+          <input type="color" aria-label={"Custom " + kind + " color"} value={options[0]![1]} />
+          <span aria-hidden="true">+</span>
+        </label>
+      </div>
+    </div>
+  );
+}
 const tracks = [
   ["Night Signals", "3:52", "12,405"],
   ["Slow Orbit", "4:16", "8,210"],
@@ -248,9 +293,6 @@ function Release({ id }: { id: string }) {
                     Your new release settings will apply immediately.
                   </Dialog.Description>
                   <footer role="none">
-                    <button class="dialog-mode" type="button">
-                      Dark preview
-                    </button>
                     <Dialog.Close>Cancel</Dialog.Close>
                     <Dialog.Close class="confirm" variant="primary">
                       Save changes
@@ -271,8 +313,15 @@ function Release({ id }: { id: string }) {
 }
 function Stage({ side }: { side: string }) {
   const defaults = initial();
-  const scheme = side === "left" ? "light" : "dark";
-  const style = Object.entries({ ...palette(defaults, scheme), ...settings(defaults) })
+  const light = palette(defaults, "light");
+  const dark = palette(defaults, "dark");
+  const colors =
+    side === "right"
+      ? dark
+      : Object.fromEntries(
+          Object.entries(light).map(([key, value]) => [key, `light-dark(${value}, ${dark[key]})`]),
+        );
+  const style = Object.entries({ ...colors, ...settings(defaults) })
     .map(([key, value]) => "--lu-" + key + ":" + value)
     .join(";");
   return (
@@ -458,7 +507,7 @@ export function ThemeEditor({ status }: { status: JSX.Element }) {
             <div id="palette">
               <div class="colorstart">
                 <div class="row">
-                  <strong>Base color</strong>
+                  <strong>Preset</strong>
                   <Select.Root id="preset" aria-label="Preset">
                     <Select.Item value="blue">Blue</Select.Item>
                     <Select.Item value="mono">Monochrome</Select.Item>
@@ -467,44 +516,42 @@ export function ThemeEditor({ status }: { status: JSX.Element }) {
                     </Select.Item>
                   </Select.Root>
                 </div>
-                <div id="seeds" aria-label="Generate both palettes">
-                  {themes.map((c, i) => (
-                    <button
-                      class="seed"
-                      aria-label={
-                        ["Blue", "Violet", "Berry", "Rose", "Orange", "Ochre", "Emerald", "Teal"][i]
-                      }
-                      data-seed={c}
-                      aria-pressed={i === 0}
-                      style={{ "background-color": c, "outline-color": c }}
-                    >
-                      <Icon name="done" />
-                    </button>
-                  ))}
-                  <label
-                    class="chip custom-color"
-                    title="Choose a base color for both modes. Edit exact values below."
-                  >
-                    <input
-                      type="color"
-                      id="customColor"
-                      aria-label="Custom base color"
-                      value={themes[0]}
-                    />
-                    <span aria-hidden="true">+</span>
-                  </label>
-                </div>
+                <ColorPicker kind="base" title="Base color" options={Object.entries(bases)} />
+                <ColorPicker
+                  kind="primary"
+                  title="Primary color"
+                  options={Object.entries(primaries)}
+                />
               </div>
-              <div id="editMode" hidden>
-                <label>
-                  Edit colors in{" "}
-                  <Select.Root id="activeMode">
-                    <Select.Item value="light">Light</Select.Item>
-                    <Select.Item value="dark">Dark</Select.Item>
-                  </Select.Root>
-                </label>
+              <div class="tones">
+                <p>
+                  Base sets the surfaces and text. Primary sets the buttons, links and focus rings.
+                </p>
+                {(["light", "dark"] as const).map((mode) => (
+                  <div class="scale" data-scale={mode}>
+                    <span>{mode === "light" ? "Light" : "Dark"}</span>
+                    <div aria-hidden="true">
+                      {[
+                        "card",
+                        "background",
+                        "muted",
+                        "border",
+                        "input",
+                        "primary",
+                        "foreground",
+                      ].map((key) => (
+                        <i data-tone={key} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
-              <div id="roles"></div>
+              <details id="advanced">
+                <summary>
+                  Advanced <span id="overrides"></span>
+                </summary>
+                <div id="roles"></div>
+              </details>
             </div>
             <template id="setting-select">
               <Select.Root />
@@ -547,28 +594,15 @@ export function ThemeEditor({ status }: { status: JSX.Element }) {
                 View source
               </a>
             </div>
-            <div class="modes">
-              <button
-                aria-label="Light preview"
-                title="Light"
-                data-mode="light"
-                aria-pressed="true"
-              >
-                <Icon name="sun" />
-              </button>
-              <button aria-label="Dark preview" title="Dark" data-mode="dark" aria-pressed="false">
-                <Icon name="moon" />
-              </button>
-              <button
-                id="compare"
-                aria-label="Compare"
-                aria-pressed="false"
-                title="Compare light and dark"
-              >
-                <Icon name="compare" />
-                <span>Compare</span>
-              </button>
-            </div>
+            <button
+              id="compare"
+              aria-label="Compare"
+              aria-pressed="false"
+              title="Compare light and dark"
+            >
+              <Icon name="compare" />
+              <span>Compare</span>
+            </button>
           </div>
           <div id="canvas" data-compare="">
             <Stage side="left" />

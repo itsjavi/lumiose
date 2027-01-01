@@ -150,19 +150,10 @@
     outline: 2px solid var(--lu-ring);
     outline-offset: 1px;
   }
-  /*
-   * The popup: the List, or the Popup around it; the list scrolls. It shares an edge with the
-   * input (its border lies on the input's), so the two read as one frame, and its options reach
-   * its edge.
-   */
+  /* The popup can be the list itself or a wrapper around it. The list scrolls. */
   .lu-combobox :where([popover]) {
-    --lu-side-offset: -1px;
+    --lu-side-offset: var(--_lu-picker-gap);
     min-inline-size: 12rem;
-  }
-  /* A picker can flip to either side. Keep the shared edge square in both placements. */
-  .lu-combobox > :where(input[role="combobox"][aria-expanded="true"]),
-  .lu-combobox :where([popover]) {
-    border-radius: 0;
   }
   @supports (anchor-name: --a) {
     .lu-combobox :where([popover]) {

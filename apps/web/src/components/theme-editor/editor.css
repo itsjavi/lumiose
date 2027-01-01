@@ -1,4 +1,4 @@
-/* Keep editor chrome in site colours and the sample in a separate scheme. */
+/* Editor controls keep the site palette. Only the examples receive the draft tokens. */
 #lab {
   --bg: var(--lm-bg);
   --fg: var(--lm-text);
@@ -83,10 +83,9 @@
   .lab-foot,
   .viewbar,
   .buttons,
-  .modes,
   .tooltabs,
   .scenes,
-  #seeds,
+  .seeds,
   .stat,
   .track,
   .kicker {
@@ -98,7 +97,7 @@
   .lab-top,
   .lab-foot,
   .viewbar,
-  #seeds {
+  .seeds {
     justify-content: space-between;
   }
   .lab-top {
@@ -180,7 +179,6 @@
   }
   .tools {
     min-width: 0;
-    border-inline-end: 1px solid var(--rule);
     display: flex;
     flex-direction: column;
   }
@@ -224,14 +222,7 @@
     gap: 18px;
     height: 100%;
   }
-  .modes {
-    gap: 2px;
-  }
-  & .modes button {
-    min-height: 30px;
-    width: 34px;
-  }
-  & .modes button[aria-pressed="true"] {
+  & #compare[aria-pressed="true"] {
     background: var(--soft);
     box-shadow: inset 0 0 0 1px var(--rule);
   }
@@ -244,32 +235,32 @@
     scrollbar-width: thin;
   }
   #controls strong,
-  & #roles summary,
+  & #advanced summary,
   & .tool-label {
     font-size: 13px;
     font-weight: 600;
   }
   .colorstart {
+    display: grid;
+    gap: 20px;
     padding: 17px 20px 20px;
     border-bottom: 1px solid var(--rule);
   }
-  & :is(#preset, #activeMode, #example, .setting .lu-select) {
+  & :is(#preset, #example, .setting .lu-select) {
     font: revert-layer;
     color: revert-layer;
     min-inline-size: 0;
     cursor: pointer;
   }
-  & :is(#preset, #activeMode) {
+  & #preset {
     max-inline-size: 60%;
   }
-  & #editMode label {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+  [data-choice] {
+    color: var(--dim);
+    font-size: 12px;
   }
-  #seeds {
-    margin-top: 11px;
+  .seeds {
+    margin-top: 10px;
     gap: 5px;
   }
   & .seed {
@@ -299,11 +290,51 @@
     outline: 2px dashed;
     outline-offset: 3px;
   }
+  .tones {
+    padding: 18px 20px 21px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 13px;
+    color: var(--dim);
+  }
+  .scale {
+    display: grid;
+    grid-template-columns: 3em 1fr;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+    color: var(--fg);
+  }
+  .scale > div {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    height: 32px;
+    border-radius: 5px;
+    overflow: hidden;
+    outline: 1px solid #8884;
+    outline-offset: -1px;
+  }
+  & #advanced > summary {
+    padding-inline: 20px;
+    border-bottom: 1px solid var(--rule);
+  }
+  & #advanced > summary:hover,
+  & #advanced[open] > summary {
+    background: var(--soft);
+  }
+  & #advanced > summary:focus-visible {
+    outline-offset: -3px;
+  }
+  #overrides {
+    margin-inline-start: auto;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--dim);
+  }
   & #roles details {
     border-bottom: 1px solid var(--rule);
     padding: 0 20px;
   }
-  & #roles summary {
+  & #advanced summary {
     display: flex;
     align-items: center;
     gap: 7px;
@@ -311,10 +342,10 @@
     min-height: 46px;
     list-style: none;
   }
-  & #roles summary::-webkit-details-marker {
+  & #advanced summary::-webkit-details-marker {
     display: none;
   }
-  & #roles summary:after {
+  & #advanced summary:after {
     content: "";
     width: 6px;
     height: 6px;
@@ -324,6 +355,7 @@
     translate: 0 -1px;
     margin-inline: 3px;
   }
+  & #advanced[open] > summary:after,
   & #roles details[open] summary:after {
     rotate: 225deg;
     translate: 0 2px;
@@ -450,11 +482,6 @@
   & .warn .pass-dot {
     background: light-dark(#ad5400, #ffae38);
   }
-  @media (width >= 900px) {
-    & .choose-panel {
-      display: none;
-    }
-  }
   .stage {
     min-width: 0;
   }
@@ -473,7 +500,6 @@
     --rule: var(--lu-border);
     background: var(--lu-background);
     color: var(--lu-foreground);
-    color-scheme: light;
   }
   &:not([data-comparing]) .draft[data-side="right"] {
     display: none;
@@ -485,14 +511,6 @@
     font: var(--lu-text-size, 16px)/var(--lu-leading, 1.5) var(--lu-font-body, Arial, sans-serif);
     letter-spacing: normal;
     overflow-wrap: anywhere;
-  }
-  & .sample .dialog-mode {
-    margin-inline-end: auto;
-    color: var(--lu-link);
-    padding-inline: 0;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    font-size: 0.84em;
   }
   & .sample .invalid {
     color: var(--lu-invalid);
@@ -624,6 +642,9 @@
   }
   .art4 {
     background: repeating-linear-gradient(-30deg, #c59ae2 0 3px, #43167d 3px 5px);
+  }
+  & .sample .lu-dialog > :is(h2, p) {
+    margin: revert-layer;
   }
   .settings {
     flex: 1;
@@ -875,30 +896,32 @@
       height: 44px;
     }
     & .colorstart {
-      display: flex;
-      gap: 16px;
-      align-items: center;
-      justify-content: center;
-      padding: 11px 15px;
+      gap: 12px;
+      padding: 11px 15px 15px;
     }
-    & #seeds {
-      margin: 0;
-      gap: 5px;
+    & .seeds {
+      margin-top: 7px;
+      gap: 3px;
+    }
+    @media (width >= 630px) {
+      & .colorstart {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 24px;
+      }
+      & .colorstart > .row {
+        grid-column: 1 / -1;
+      }
     }
     & #controls {
       max-height: 330px;
       overflow: auto;
     }
-    & #roles {
+    & .tones {
       display: none;
     }
-    &[data-expanded="yes"] #roles {
-      display: block;
-    }
-    & .choose-panel {
-      display: flex;
-      padding-inline: 0;
-      font-size: 12px;
+    & #advanced > summary {
+      min-height: 38px;
+      padding-inline: 15px;
     }
     & #audit {
       min-height: 32px;
@@ -966,22 +989,6 @@
     & .lab-actions .ib {
       width: 30px;
     }
-    & .colorstart {
-      display: grid;
-      gap: 7px;
-      grid-template-columns: 1fr auto;
-      padding: 10px 14px 14px;
-    }
-    & #seeds {
-      grid-row: 2;
-      grid-column: 1/-1;
-      justify-content: space-between;
-      gap: 3px;
-    }
-    & .colorstart .row {
-      justify-content: start;
-      gap: 6px;
-    }
     & .scenes {
       gap: 4px;
     }
@@ -992,12 +999,6 @@
     & .viewbar {
       gap: 3px;
       padding: 0 7px;
-    }
-    & .modes {
-      gap: 1px;
-    }
-    & .modes button {
-      width: 28px;
     }
     & .sample {
       padding: 14px;
@@ -1015,9 +1016,6 @@
     }
     & .scenes {
       gap: 3px;
-    }
-    & .modes button {
-      width: 25px;
     }
     & .viewbar {
       padding: 0 4px;
@@ -1067,7 +1065,10 @@
       inset-block-start: 64px;
       align-self: start;
       width: 100%;
-      height: 692px;
+      height: min(692px, calc(100dvh - 68px));
+    }
+    &:not([data-collapsed]) .stage {
+      border-inline-start: 1px solid var(--rule);
     }
     & #canvas {
       height: calc(100% - 54px);
@@ -1184,16 +1185,6 @@
     padding-inline: 12px;
     gap: 6px;
   }
-  & #editMode {
-    font-size: 13px;
-    padding: 12px 20px;
-    border-bottom: 1px solid var(--rule);
-  }
-  & #editMode label {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
   &[data-collapsed] .lab-body {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1250,9 +1241,6 @@
     padding-inline: 12px;
   }
   @media (width >= 900px) {
-    & .tools {
-      height: min(692px, calc(100dvh - 68px));
-    }
     & .colorstart {
       padding-inline: 15px;
     }

@@ -29,11 +29,15 @@ describe("theme geometry and elevation", () => {
     expect(group).toContain("border-start-start-radius:");
     expect(group).toContain("border-end-end-radius:");
     expect(group).toContain("corner-shape: var(--lu-corner-shape, round)");
-    expect(component("combobox")).toContain(
-      '[aria-expanded="true"]), .lu-combobox :where([popover]) { border-radius: 0',
+    const items = component("items");
+    expect(items).toContain("--_lu-picker-gap: clamp(");
+    expect(component("combobox")).toContain("--lu-side-offset: var(--_lu-picker-gap)");
+    expect(component("select")).toContain("margin-block: var(--_lu-picker-gap)");
+    expect(component("select")).not.toContain(".lu-select:open { border-radius: 0");
+    expect(items).toContain(
+      '[role="gridcell"]) { border-radius: min(var(--lu-radius) - 4px, 0.5rem)',
     );
-    expect(component("select")).toContain(".lu-select:open { border-radius: 0");
-    expect(component("items")).toContain("min(var(--lu-radius) - 4px, 0.5rem)");
+    expect(items).not.toContain("option) { border-radius:");
     expect(component("skeleton")).toContain(
       'data-shape="circle"] { border-radius: 50%; corner-shape: round',
     );

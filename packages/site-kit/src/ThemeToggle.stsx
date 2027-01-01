@@ -5,7 +5,7 @@
 
 import { Toggle } from "@lumiose/ui";
 import { onMount, signal } from "lumiose";
-import { activeTheme, setTheme, storedTheme } from "./theme.ts";
+import { activeTheme, setTheme, storedTheme, watchTheme } from "./theme.ts";
 import { color, motion, radius } from "./tokens.ts";
 
 export function ThemeToggle(props: { class?: JSX.ClassValue }) {
@@ -16,10 +16,8 @@ export function ThemeToggle(props: { class?: JSX.ClassValue }) {
   onMount(() => {
     const stored = storedTheme();
     if (stored && document.documentElement.dataset.theme !== stored) setTheme(stored);
-    const media = matchMedia("(prefers-color-scheme: dark)");
     sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
+    return watchTheme(sync);
   });
 
   const toggle = (pressed: boolean) => {

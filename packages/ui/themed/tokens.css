@@ -26,7 +26,7 @@
     --lu-border: light-dark(#e2e2e2, #262626);
     --lu-input: light-dark(#000, #fff);
     --lu-ring: light-dark(#000, #fff);
-    --lu-radius: 0;
+    --lu-radius: 0px;
   }
 
   /*

@@ -9,10 +9,53 @@ import {
 
 const route = "/ui/theme-editor/";
 const current = ".draft[data-side=left]";
+const themeToggle = (page: Page) => page.getByRole("button", { name: "Dark theme", exact: true });
+const advanced = (page: Page) => page.locator("#advanced > summary");
+
 async function open(page: Page, path = route) {
   await page.goto(path);
   await expect(page.locator("#lab")).toHaveAttribute("data-ready", "true");
 }
+test("the base color tints both palettes and the one site switch controls the workspace on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  const preview = page.locator(current);
+  await expect(page.locator("#val-primary")).toBeHidden();
+  await expect(page.locator("#lab [data-mode], #activeMode, .dialog-mode")).toHaveCount(0);
+  const background = () => preview.evaluate((n) => getComputedStyle(n).backgroundColor);
+  const primary = () =>
+    preview.evaluate((n) => getComputedStyle(n).getPropertyValue("--lu-primary"));
+  const neutral = await background();
+  const baseChoices = page.getByRole("group", { name: "Base color" }).getByRole("button");
+  await expect(baseChoices.first()).toHaveAccessibleName("Neutral");
+  await expect(baseChoices.first()).toHaveAttribute("aria-pressed", "true");
+  await expect(baseChoices.nth(1)).toHaveAccessibleName("Slate");
+  const blue = await primary();
+  await page.getByRole("button", { name: "Sand", exact: true }).click();
+  const sand = await background();
+  expect(sand).not.toBe(neutral);
+  expect(await primary()).toBe(blue);
+  await page.getByRole("button", { name: "Emerald", exact: true }).click();
+  expect(await background()).toBe(sand);
+  expect(await primary()).not.toBe(blue);
+  await themeToggle(page).click();
+  await expect(preview).toHaveCSS("color-scheme", "dark");
+  const darkSand = await background();
+  await page.getByRole("button", { name: "Rose", exact: true }).click();
+  expect(await background()).toBe(darkSand);
+  await page.getByRole("button", { name: "Neutral", exact: true }).click();
+  expect(await background()).not.toBe(darkSand);
+  await page.reload();
+  await expect(preview).toHaveCSS("color-scheme", "dark");
+  await advanced(page).click();
+  await expect(page.locator("#val-primary")).toHaveValue(
+    palette(initial(), "dark").primary!.toUpperCase(),
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
 test("a manual hover survives new palettes, Compare and the install link until reset", async ({
   page,
 }) => {
@@ -21,11 +64,13 @@ test("a manual hover survives new palettes, Compare and the install link until r
   await expect(status).toContainText("pairs pass");
   const actions = page.locator("#roles summary").filter({ hasText: "Action states" });
   await page.locator("#compare").click();
-  await page.locator("#activeMode").selectOption("dark");
+  await themeToggle(page).click();
+  await advanced(page).click();
   await actions.click();
   const hover = page.locator("#val-primary-hover");
   await hover.fill("#081531");
   await page.getByRole("button", { name: "Emerald", exact: true }).click();
+  await page.getByLabel("Custom base color").fill("#117033");
   await expect(hover).toHaveValue("#081531");
   await expect(status).toContainText("contrast issue");
   await page.locator("#example").selectOption("States");
@@ -38,13 +83,16 @@ test("a manual hover survives new palettes, Compare and the install link until r
   expect(await codes.nth(0).innerText()).toBe("pnpm create lumiose my-app --theme '" + link + "'");
   expect(await codes.nth(1).innerText()).toBe("npx lumiose ui theme '" + link + "'");
   const model = parseThemeLink(link);
+  expect(model.base).toBe("#117033");
+  expect(model.seed).toBe("#00785d");
   expect(model.dark["primary-hover"]).toBe("#081531");
   expect(model.light["primary-hover"]).toBeUndefined();
   expect(await codes.last().textContent()).toBe(themeCss(model));
   // A share link opened over the same block is a fragment navigation.
   await open(page, link);
   await expect(page.locator("#details")).toBeHidden();
-  await page.locator(".modes [data-mode=dark]").click();
+  await page.locator("#compare").click();
+  await expect(page.locator(current)).toHaveCSS("color-scheme", "dark");
   await expect(hover).toHaveValue("#081531");
   await page.getByRole("button", { name: "Reset primary hover", exact: true }).click();
   await expect(hover).not.toHaveValue("#081531");
@@ -53,8 +101,12 @@ test("a manual hover survives new palettes, Compare and the install link until r
 
 test("low contrast blocks only shuffling, with keyboard recovery and undo", async ({ page }) => {
   await open(page);
+  await advanced(page).press("Enter");
   await page.locator("#val-primary").fill("#ffffff");
   await page.locator("#val-primary-foreground").fill("#ffffdd");
+  await advanced(page).press("Enter");
+  await expect(advanced(page)).toContainText("2 overrides");
+  await themeToggle(page).click();
   await page.locator("#random").press("Enter");
   const modal = page.locator("#details");
   await expect(modal).toContainText("Shuffle kept your theme");
@@ -64,6 +116,8 @@ test("low contrast blocks only shuffling, with keyboard recovery and undo", asyn
     .first()
     .press("Enter");
   await expect(page.locator("#val-primary")).toBeFocused();
+  await expect(themeToggle(page)).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(current)).toHaveCSS("color-scheme", "light");
   await expect(page.locator("#val-primary")).toHaveValue("#FFFFFF");
   await page.locator("#reset").click();
   await modal.getByText("Reset theme", { exact: true }).click();
@@ -79,9 +133,7 @@ test("low contrast blocks only shuffling, with keyboard recovery and undo", asyn
   await expect(page.locator("#val-primary")).toHaveValue("#FFFFFF");
 });
 
-test("spacing and effects apply to the real controls and dialog while the site keeps its theme", async ({
-  page,
-}) => {
+test("the dialog uses the site mode and the chosen spacing and effects", async ({ page }) => {
   await open(page);
   await page.locator("#example").selectOption("Feedback");
   await page.locator("[data-tool-tab=Effects]").click();
@@ -104,9 +156,12 @@ test("spacing and effects apply to the real controls and dialog while the site k
   expect(
     await dialog.evaluate((el) => getComputedStyle(el, "::backdrop").backdropFilter),
   ).toContain("6px");
-  await dialog.getByText("Dark preview").click();
+  await expect(dialog.getByRole("button")).toHaveCount(2);
+  await expect(dialog).toHaveCSS("color-scheme", "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(dialog).toHaveCSS("color-scheme", "dark");
   await expect(ui).toHaveCSS("color-scheme", "dark");
-  await expect(page.locator("html")).not.toHaveAttribute("data-theme", "dark");
+  await expect(page.locator('[aria-label="Dark theme"]')).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await page.locator("#example").selectOption("Feedback");
@@ -187,12 +242,12 @@ test("preview and CSS agree on the default tokens before and after script startu
   const noJs = await browser.newPage({ javaScriptEnabled: false, baseURL });
   await noJs.goto(route);
   await expect(noJs.locator("[data-workspace]").first()).toBeVisible();
-  await expect(noJs.locator(current)).toHaveCSS("background-color", "rgb(243, 245, 250)");
+  await expect(noJs.locator(current)).toHaveCSS("background-color", "rgb(245, 245, 245)");
   await noJs.close();
   const model = { ...initial(), seed: "#00785d" };
   await open(page, themeLink(model, new URL(route, baseURL).href));
   for (const mode of ["light", "dark"] as const) {
-    await page.locator(".modes [data-mode=" + mode + "]").click();
+    if (mode === "dark") await themeToggle(page).click();
     const colors = palette(model, mode);
     const css = await page.locator(current).evaluate(
       (el, keys) =>
@@ -207,6 +262,47 @@ test("preview and CSS agree on the default tokens before and after script startu
       Object.keys(colors),
     );
     expect(css).toEqual(colors);
+  }
+});
+
+test("one rounded frame encloses the command search and highlights, and pickers follow the radius", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1550, height: 940 });
+  await open(page);
+  const preview = page.locator(current);
+  const app = preview.locator("[data-workspace]");
+  await app.locator("[data-jump]").press("Enter");
+  const panel = app.locator(".lu-command [popover]");
+  await expect(panel).toBeVisible();
+  await expect(panel).toHaveCSS("border-radius", "10px");
+  await expect(panel).toHaveCSS("outline-width", "2px");
+  await expect(panel.locator("input")).toHaveCSS("outline-style", "none");
+  await expect(panel.getByRole("option").first()).toHaveCSS("border-radius", "0px");
+  await page.keyboard.press("Escape");
+  const select = app.locator("select:visible").first();
+  if (await page.evaluate(() => CSS.supports("appearance: base-select"))) {
+    await select.click();
+    await expect(select).toHaveCSS("border-radius", "10px");
+    expect(await select.evaluate((n) => getComputedStyle(n, "::picker(select)").borderRadius)).toBe(
+      "10px",
+    );
+    await page.keyboard.press("Escape");
+  }
+  await page.locator("#example").selectOption("team");
+  for (const [preset, radius, gap] of [
+    ["blue", "10px", "4px"],
+    ["mono", "0px", "-1px"],
+  ] as const) {
+    await page.locator("#preset").selectOption(preset);
+    await preview.locator("[data-invite]").click();
+    await preview.getByRole("button", { name: "Show contacts" }).click();
+    const picker = preview.locator("[data-team] .lu-combobox [popover]");
+    await expect(picker).toBeVisible();
+    await expect(picker).toHaveCSS("border-radius", radius);
+    await expect(picker).toHaveCSS("--lu-side-offset", gap);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
   }
 });
 
@@ -227,7 +323,7 @@ test("shell selects use the UI theme and the preview owns its focus rings", asyn
   const search = group.locator('input[type="search"]');
   const save = app.getByRole("button", { name: "Save changes" });
   for (const mode of ["light", "dark"]) {
-    await page.locator(".modes [data-mode=" + mode + "]").click();
+    if (mode === "dark") await themeToggle(page).click();
     await page.keyboard.press("Tab");
     await search.focus();
     await expect(search).toHaveCSS("outline-style", "none");

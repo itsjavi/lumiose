@@ -1,4 +1,6 @@
+import { activeTheme, setTheme, watchTheme } from "@lumiose/site-kit/theme";
 import {
+  baseColor,
   checks,
   chosen,
   fontList,
@@ -125,10 +127,14 @@ function snippet(title: string, text: string) {
 }
 
 export function mountEditor() {
-  const lab = $("#lab"),
-    seeds = all(".seed", lab).map((node) => node.dataset.seed!);
+  const lab = $("#lab");
+  const pickers = all("[data-color-picker]", lab);
+  const swatches = (kind: string) =>
+    all(`[data-color-picker="${kind}"] .seed`, lab).map((node) => node.dataset.color!);
+  const seeds = swatches("primary");
+  const bases = swatches("base");
   let state = initial(),
-    mode: Mode = "light",
+    mode = activeTheme(),
     compare = false;
   const past: Theme[] = [],
     future: Theme[] = [];
@@ -341,63 +347,81 @@ export function mountEditor() {
       $("#effectpanel").prepend(el("p", "This browser previews rounded corners only.", "tip"));
     if (matchMedia("(prefers-reduced-motion: reduce)").matches)
       $("#effectpanel").prepend(el("p", "Your system has reduced motion enabled.", "tip"));
-    $("#customColor").addEventListener("input", (e) =>
-      edit(
-        () => {
-          state.seed = (e.target as HTMLInputElement).value;
-          state.mono = false;
-        },
-        "Updated both palettes · overrides kept",
-        "seed",
-      ),
-    );
-    $("#customColor").addEventListener("change", () => {
-      last = "";
-    });
-    $(".colorstart").append(
-      button(
-        "Edit colors",
-        () => {
-          const expand = lab.dataset.expanded !== "yes";
-          lab.dataset.expanded = expand ? "yes" : "no";
-          $(".choose-panel").textContent = expand ? "Hide colors" : "Edit colors";
-          $(".choose-panel").setAttribute("aria-expanded", String(expand));
-        },
-        "choose-panel",
-      ),
-    );
+    for (const picker of pickers) {
+      const kind = picker.dataset.colorPicker;
+      function update(color: string, key = "") {
+        edit(
+          () => {
+            if (kind === "base") {
+              state.base = color;
+            } else {
+              // Leaving Monochrome through the primary picker keeps its flat surfaces.
+              if (state.mono) state.base = baseColor(state);
+              state.mono = false;
+              state.seed = color;
+            }
+          },
+          "Updated both palettes · overrides kept",
+          key,
+        );
+      }
+      for (const node of all(".seed", picker))
+        node.addEventListener("click", () => update(node.dataset.color!));
+      const input = $<HTMLInputElement>('input[type="color"]', picker);
+      input.addEventListener("input", () => update(input.value, kind));
+      input.addEventListener("change", () => {
+        last = "";
+      });
+    }
   }
   function render() {
     syncFonts();
     lab.toggleAttribute("data-comparing", compare);
     $("#compare").setAttribute("aria-pressed", String(compare));
-    $("#editMode").hidden = !compare;
-    $<HTMLSelectElement>("#activeMode").value = mode;
-    const theme = settings(state),
-      current = palette(state, mode);
+    const theme = settings(state);
+    const palettes = { light: palette(state, "light"), dark: palette(state, "dark") };
+    const current = palettes[mode];
     for (const preview of all(".draft")) {
       const m = compare ? (preview.dataset.side === "left" ? "light" : "dark") : mode;
       preview.style.colorScheme = m;
-      for (const [k, v] of Object.entries({ ...palette(state, m), ...theme }))
+      for (const [k, v] of Object.entries({ ...palettes[m], ...theme }))
         preview.style.setProperty("--lu-" + k, String(v));
-
-      const toggle = $(".dialog-mode", preview);
-      toggle.hidden = compare;
-      toggle.textContent = mode === "light" ? "Dark preview" : "Light preview";
     }
-    for (const b of all("[data-mode]"))
-      b.setAttribute("aria-pressed", String(!compare && mode === b.dataset.mode));
-    for (const b of all(".seed"))
-      b.setAttribute("aria-pressed", String(b.dataset.seed === state.seed));
+    for (const scale of all("[data-scale]")) {
+      const colors = palettes[scale.dataset.scale as Mode];
+      for (const swatch of all("[data-tone]", scale)) {
+        const key = swatch.dataset.tone!;
+        swatch.style.backgroundColor = colors[key]!;
+        swatch.title = name(key) + " · " + colors[key]!.toUpperCase();
+      }
+    }
+    const count = Object.keys(state.light).length + Object.keys(state.dark).length;
+    $("#overrides").textContent =
+      (count ? count + (count === 1 ? " override · " : " overrides · ") : "") + "Editing " + mode;
+    for (const picker of pickers) {
+      const base = picker.dataset.colorPicker === "base";
+      const color = base ? baseColor(state) : state.seed.toLowerCase();
+      const mono = base ? color === "#000000" : state.mono;
+      let label = mono ? "Monochrome" : "";
+      for (const swatch of all(".seed", picker)) {
+        const selected = !mono && swatch.dataset.color === color;
+        swatch.setAttribute("aria-pressed", String(selected));
+        if (selected) label = swatch.title;
+      }
+      $("[data-choice]", picker).textContent = label || color.toUpperCase();
+      $<HTMLInputElement>('input[type="color"]', picker).value = color;
+      const custom = $(".custom-color", picker);
+      custom.style.setProperty("--sw", color);
+      custom.classList.toggle("active", !label);
+    }
     for (const dot of all("[data-dot]")) dot.style.setProperty("--sw", current[dot.dataset.dot!]!);
-    $<HTMLInputElement>("#customColor").value = state.seed;
-    $(".custom-color").style.setProperty("--sw", state.seed);
-    $(".custom-color").classList.toggle("active", !state.mono && !seeds.includes(state.seed));
-    $<HTMLSelectElement>("#preset").value = state.mono
-      ? "mono"
-      : state.seed === seeds[0]
-        ? "blue"
-        : "custom";
+    const base = baseColor(state);
+    $<HTMLSelectElement>("#preset").value =
+      state.mono && base === "#000000"
+        ? "mono"
+        : !state.mono && state.seed === seeds[0] && base === bases[0]
+          ? "blue"
+          : "custom";
     for (const [id, { node, out, unit, clear }] of settingsFields) {
       clear.disabled = !state.locked.includes(id);
       node.value = String(state[id]);
@@ -464,8 +488,7 @@ export function mountEditor() {
   }
   function reveal(k: string) {
     setPanel(true);
-    lab.dataset.expanded = "yes";
-    $(".choose-panel").textContent = "Hide colors";
+    $<HTMLDetailsElement>("#advanced").open = true;
     tool("Palette");
     const item = fields.get(k)!;
     item.detail.open = true;
@@ -503,25 +526,8 @@ export function mountEditor() {
     compare = !compare;
     render();
   });
-  $("#activeMode").addEventListener("change", () => {
-    mode = $<HTMLSelectElement>("#activeMode").value as Mode;
-    render();
-  });
   for (const node of all("[data-tool-tab]", lab))
     node.addEventListener("click", () => tool(node.dataset.toolTab!));
-  for (const node of all(".modes [data-mode]", lab))
-    node.addEventListener("click", () => {
-      mode = node.dataset.mode as Mode;
-      compare = false;
-      render();
-    });
-  for (const node of all("[data-seed]"))
-    node.addEventListener("click", () =>
-      edit(() => {
-        state.seed = node.dataset.seed!;
-        state.mono = false;
-      }, "Updated both palettes · overrides kept"),
-    );
   function preserveEdits(next: Theme) {
     for (const id of state.locked) Object.assign(next, { [id]: state[id] });
     return { ...next, locked: state.locked, light: state.light, dark: state.dark };
@@ -550,7 +556,7 @@ export function mountEditor() {
       "Reset this theme?",
       el(
         "p",
-        "Restore the blue preset and remove your overrides in both modes. You can undo this.",
+        "Restore Neutral and Blue and remove your overrides in both modes. You can undo this.",
       ),
       button(
         "Reset theme",
@@ -608,8 +614,8 @@ export function mountEditor() {
         const key = overrideFor(m, a) || overrideFor(m, b) || a;
         const editPair = button("Edit", () => {
           modal.close();
-          mode = m;
-          render();
+          if (m !== mode) setTheme(m);
+          syncMode();
           reveal(key);
         });
         editPair.setAttribute("aria-label", "Edit " + name(key) + " in " + m + " mode");
@@ -653,12 +659,14 @@ export function mountEditor() {
   }
   $("#audit").addEventListener("click", () => report());
   $("#random").addEventListener("click", () => {
-    const candidates = seeds.filter((c) => c !== state.seed);
+    const candidates = seeds
+      .filter((c) => c !== state.seed)
+      .flatMap((seed) => bases.map((base) => ({ seed, base })));
     while (candidates.length) {
-      const [seed] = candidates.splice(Math.floor(Math.random() * candidates.length), 1);
+      const [colors] = candidates.splice(Math.floor(Math.random() * candidates.length), 1);
       const candidate = preserveEdits({
         ...state,
-        seed: seed!,
+        ...colors!,
         mono: false,
         density: pick(["Compact", "Default", "Spacious"] as const),
         radius: pick([0, 5, 9, 16, 22]),
@@ -720,10 +728,6 @@ export function mountEditor() {
     const find = <T extends HTMLElement = HTMLElement>(selector: string) => $<T>(selector, s);
     const input = find<HTMLInputElement>(".settings input.lu-input");
     const switches = all<HTMLInputElement>(".settings .lu-switch", s);
-    find(".dialog-mode").addEventListener("click", () => {
-      mode = mode === "light" ? "dark" : "light";
-      render();
-    });
     const saved = () => [input.value, ...switches.map((n) => n.checked)] as const;
     let snapshot = saved();
     const update = (title: string, message: string) => {
@@ -844,6 +848,13 @@ export function mountEditor() {
       );
     }
   }
+  function syncMode() {
+    const next = activeTheme();
+    if (mode === next) return;
+    mode = next;
+    render();
+  }
+  const stopWatching = watchTheme(syncMode);
   if (location.hash) loadLink();
   window.addEventListener("hashchange", loadLink);
   scene(new URLSearchParams(location.search).get("block") ?? "workspace");
@@ -851,6 +862,7 @@ export function mountEditor() {
   lab.dataset.ready = "true";
   return () => {
     window.removeEventListener("hashchange", loadLink);
+    stopWatching();
     for (const link of fonts.values()) link.remove();
   };
 }

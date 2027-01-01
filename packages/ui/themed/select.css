@@ -124,21 +124,16 @@
   /* Standalone rules matching the shared popup and checkmark contract in items.css: `::picker(select)`
      and `::checkmark` stay out of grouped selectors so browsers without them never drop the
      `.lu-menu` / `.lu-combobox` rules. */
-  /* Keep the shared edge square whether the picker opens above or below the control. */
-  @supports (appearance: base-select) {
-    .lu-select:open {
-      border-radius: 0;
-    }
-  }
   .lu-select::picker(select) {
     box-sizing: border-box;
     min-inline-size: anchor-size(inline);
     max-block-size: min(20rem, 100dvh - 1rem);
-    /* The picker's border lies on the control's: one frame, and the options reach its edge. */
-    margin-block: -1px;
+    margin-block: var(--_lu-picker-gap);
     padding: 0;
     border: 1px solid var(--lu-popover-foreground);
-    border-radius: 0;
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
+    overflow: auto;
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
     font-size: 0.875rem;

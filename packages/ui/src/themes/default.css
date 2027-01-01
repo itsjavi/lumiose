@@ -23,8 +23,8 @@
  * is its own edge drawn 2px thick (`outline-offset: -1px`, over the border: nothing moves). A
  * highlighted item (an option, a menu item, an open menubar trigger) is the inverted fill alone,
  * 21:1 against the items around it: that fill is its focus indicator, with no outline on top. A
- * list of items fills its popup edge to edge, and the popup of a combobox or a select shares an
- * edge with its control. Controls with no frame to reuse (buttons, toggles, switches, checkboxes,
+ * list of items fills its popup edge to edge. Square pickers share an edge with their control.
+ * Rounded pickers leave a gap. Controls with no frame to reuse (buttons, toggles, switches, checkboxes,
  * tabs, summaries) keep a ring 2px outside them.
  *
  *   .lu-button                          a button; data-variant="primary" | "destructive"
@@ -144,7 +144,7 @@
     --lu-border: light-dark(#e2e2e2, #262626);
     --lu-input: light-dark(#000, #fff);
     --lu-ring: light-dark(#000, #fff);
-    --lu-radius: 0;
+    --lu-radius: 0px;
   }
 
   /*
@@ -319,12 +319,15 @@
       backdrop-filter: blur(var(--lu-backdrop-blur, 0px));
     }
   }
+  /* Direct titles and descriptions keep their spacing inside a Card. */
+  .lu-dialog > h2,
   .lu-dialog :where(h2) {
     margin: 0 0 calc(0.5rem + 0.125rem * var(--lu-density, 0));
     font-size: 1.125rem;
     font-weight: 600;
     line-height: 1.3;
   }
+  .lu-dialog > p,
   .lu-dialog :where(p) {
     margin: 0 0 calc(1.5rem + 0.25rem * var(--lu-density, 0));
     color: var(--lu-muted-foreground);
@@ -568,7 +571,20 @@
     line-height: 1.25;
   }
 
-  /* Only floating panels cast a shadow. Attached pickers share their input's focus edge. */
+  /* Square pickers overlap the field border by 1px. Once a field has curved
+     corners, separate the frames by 4px so they can flip in either direction.
+     A typed length also gives the JS placement fallback a pixel value. */
+  @property --_lu-picker-gap {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: -1px;
+  }
+  .lu-select,
+  .lu-combobox :where([popover]) {
+    --_lu-picker-gap: clamp(-1px, (var(--lu-radius) - 2px) * 5 - 1px, 4px);
+  }
+
+  /* Only floating panels cast a shadow. */
   .lu-menu,
   .lu-inline-autocomplete :where([popover]),
   .lu-command :where([popover]) {
@@ -587,6 +603,11 @@
     min-block-size: max(24px, var(--lu-item-height) + 0.25rem * var(--lu-density, 0));
     padding: calc(var(--lu-item-padding-block) + 0.125rem * var(--lu-density, 0))
       calc(var(--lu-item-padding-inline) + 0.25rem * var(--lu-density, 0));
+  }
+  /* A highlighted row fills the frame right up to its clipped corners.
+     Grid cells are individual targets with space around them. */
+  .lu-combobox :where([role="gridcell"]),
+  .lu-command :where([role="gridcell"]) {
     border-radius: min(var(--lu-radius) - 4px, 0.5rem);
     corner-shape: var(--lu-corner-shape, round);
   }
@@ -953,19 +974,10 @@
     outline: 2px solid var(--lu-ring);
     outline-offset: 1px;
   }
-  /*
-   * The popup: the List, or the Popup around it; the list scrolls. It shares an edge with the
-   * input (its border lies on the input's), so the two read as one frame, and its options reach
-   * its edge.
-   */
+  /* The popup can be the list itself or a wrapper around it. The list scrolls. */
   .lu-combobox :where([popover]) {
-    --lu-side-offset: -1px;
+    --lu-side-offset: var(--_lu-picker-gap);
     min-inline-size: 12rem;
-  }
-  /* A picker can flip to either side. Keep the shared edge square in both placements. */
-  .lu-combobox > :where(input[role="combobox"][aria-expanded="true"]),
-  .lu-combobox :where([popover]) {
-    border-radius: 0;
   }
   @supports (anchor-name: --a) {
     .lu-combobox :where([popover]) {
@@ -1128,21 +1140,16 @@
   /* Standalone rules matching the shared popup and checkmark contract in items.css: `::picker(select)`
      and `::checkmark` stay out of grouped selectors so browsers without them never drop the
      `.lu-menu` / `.lu-combobox` rules. */
-  /* Keep the shared edge square whether the picker opens above or below the control. */
-  @supports (appearance: base-select) {
-    .lu-select:open {
-      border-radius: 0;
-    }
-  }
   .lu-select::picker(select) {
     box-sizing: border-box;
     min-inline-size: anchor-size(inline);
     max-block-size: min(20rem, 100dvh - 1rem);
-    /* The picker's border lies on the control's: one frame, and the options reach its edge. */
-    margin-block: -1px;
+    margin-block: var(--_lu-picker-gap);
     padding: 0;
     border: 1px solid var(--lu-popover-foreground);
-    border-radius: 0;
+    border-radius: min(var(--lu-radius) - 2px, 0.625rem);
+    corner-shape: var(--lu-corner-shape, round);
+    overflow: auto;
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
     font-size: 0.875rem;
@@ -4918,16 +4925,21 @@
   .lu-command :where(input[role="combobox"])::placeholder {
     color: var(--lu-muted-foreground);
   }
-  .lu-command :where(input[role="combobox"]:focus-visible) {
+  /* The input and results share one focus frame, including when a group wraps the input. */
+  .lu-command:not(:has(> [popover])):has(input[role="combobox"]:focus-visible),
+  .lu-command :where([popover]):has(input[role="combobox"]:focus-visible) {
     outline: 2px solid var(--lu-ring);
-    outline-offset: -2px;
+    outline-offset: -1px;
+  }
+  .lu-command :where(input[role="combobox"]:focus-visible) {
+    outline: none;
   }
   .lu-command :where(input[role="combobox"]:disabled) {
     opacity: 0.5;
     cursor: not-allowed;
   }
-  /* When Command.Input sits inside an InputGroup, InputGroup owns the divider and focus frame. */
-  .lu-command > :where(.lu-input-group) {
+  /* An embedded InputGroup only draws the divider. */
+  .lu-command .lu-input-group {
     border: 0;
     border-block-end: 1px solid var(--lu-border);
     border-radius: 0;
@@ -4937,7 +4949,7 @@
     min-block-size: calc(2.5rem + 0.25rem * var(--lu-density, 0));
     border-block-end: 0;
   }
-  .lu-command :where(.lu-input-group > input[role="combobox"]:focus-visible) {
+  .lu-command .lu-input-group:has(input[role="combobox"]:focus-visible) {
     outline: none;
   }
   .lu-command :where([role="listbox"], [role="grid"]) {

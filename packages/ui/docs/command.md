@@ -292,7 +292,8 @@ and `Empty` use `[hidden]`.
 The [theme](themed-components.md#import-uicss) uses `lu-command` on `Root` and `lu-button`
 on `Trigger` (`variant="primary"`, `"secondary"` or `"destructive"`). [Shared item styles](themed-components.md#the-components)
 in `items.css` frame the popup, style group labels and separators, dim disabled items
-and invert the highlight without reserving checkmark space. Directly inside `.lu-dialog`,
+and invert the highlight without reserving checkmark space. Focusing the search input draws
+one ring around the input and results. Directly inside `.lu-dialog`,
 the inline list drops its border so the dialog supplies the frame.
 
 ## Keyboard and focus

@@ -63,18 +63,71 @@ describe("derived palettes", () => {
     expect(Object.keys(dark).toSorted()).toEqual(roles.toSorted());
   });
 
-  it("passes in both schemes for Monochrome, the eight seeds and extreme custom seeds", () => {
+  it("passes in both schemes for Monochrome and different combinations of base and primary", () => {
+    const extremes = ["#ffffff", "#000000", "#ff00ff", "#ffff00", "#00ff00", "#0000ff", "#808080"];
     for (const model of [
       initial(true),
-      ...[...seeds, "#ffffff", "#000000"].map((seed) => ({ ...initial(), seed })),
+      ...[...seeds, ...extremes].flatMap((seed) => [
+        { ...initial(), seed },
+        ...extremes.map((base) => ({ ...initial(), seed, base })),
+      ]),
     ]) {
       const pairs = checks(model);
       expect(new Set(pairs.map(({ m }) => m))).toEqual(new Set(["light", "dark"]));
       expect(
         pairs.filter(({ ok }) => !ok),
-        model.seed,
+        JSON.stringify(model),
       ).toEqual([]);
     }
+  });
+
+  it("starts with Neutral and Blue and still opens the original Slate themes", () => {
+    const model = initial();
+    expect(palette(model, "light")).toMatchObject({ background: "#f5f5f5", primary: "#2255db" });
+    expect(palette(model, "dark").background).toBe("#121212");
+    delete model.base;
+    const link = site + "#v1=" + Buffer.from(JSON.stringify(model)).toString("base64url");
+    const original = parseThemeLink(link);
+    expect(palette(original, "light").background).toBe("#f3f5fa");
+    expect(palette(original, "dark").background).toBe("#0e1220");
+    expect(themeLink(original, site)).toBe(link);
+  });
+
+  it("tints both surface scales, preserves neutral seeds and respects a pinned surface", () => {
+    const green = { ...initial(), base: "#00785d" };
+    expect(parseThemeLink(themeLink(green, site))).toEqual(green);
+    for (const mode of ["light", "dark"] as const) {
+      const neutral = palette({ ...initial(), base: "#888888" }, mode);
+      const blue = palette(initial(), mode);
+      const tinted = palette(green, mode);
+      const berry = palette({ ...green, seed: "#a22979" }, mode);
+      expect(berry.primary).not.toBe(tinted.primary);
+      for (const key of ["primary", "secondary", "primary-hover", "ring", "link"]) {
+        expect(tinted[key]).toBe(blue[key]);
+      }
+      for (const key of [
+        "background",
+        "foreground",
+        "muted",
+        "muted-foreground",
+        "input",
+        "border",
+      ]) {
+        expect(tinted[key]).not.toBe(blue[key]);
+        expect(berry[key]).toBe(tinted[key]);
+        expect(neutral[key]).toMatch(/^#(..)\1\1$/);
+      }
+    }
+    // A borderline link still keeps its exact colour on a rounded, tinted surface.
+    const bright = { ...initial(), seed: "#07f99e" };
+    expect(palette({ ...bright, base: "#004422" }, "light").primary).toBe(
+      palette(bright, "light").primary,
+    );
+    green.dark.card = "#193226";
+    expect(palette(green, "dark")).toMatchObject({ card: "#193226", popover: "#193226" });
+    expect(palette(green, "light").card).toBe("#ffffff");
+    delete green.dark.card;
+    expect(palette(green, "dark").card).not.toBe(palette(initial(), "dark").card);
   });
 
   it("keeps manual roles independent across a seed change and relinks only the reset value", () => {
@@ -314,6 +367,8 @@ describe("theme links", () => {
       { dark: { "primary-hover": "#abc" } },
       { light: { background: "url(x)" } },
       { seed: "#00000000" },
+      { base: "#ff0000;" },
+      { base: null },
       { mono: 1 },
       { locked: ["seed"] },
       { locked: ["speed", "speed"] },

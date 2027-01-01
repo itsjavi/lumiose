@@ -39,6 +39,41 @@ function ratio(a: string, b: string) {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
+// Links made before the base picker used Slate or the flat monochrome surfaces.
+const legacySlate = "#64748b";
+export function baseColor(model: Theme) {
+  return model.base?.toLowerCase() ?? (model.mono ? black : legacySlate);
+}
+
+const rgb = (color: string) => [1, 3, 5].map((offset) => channel(color, offset));
+const luma = (c: number[]) => 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+const spread = (c: number[]) => Math.max(...c) - Math.min(...c);
+
+// Retain Slate's lightness steps and limit the tint to the spread of each
+// reference colour. Near greys fade to neutral instead of amplifying tiny hues.
+function tones(base: string) {
+  if (base === legacySlate) return (reference: string) => reference;
+  const channels = rgb(base);
+  const mid = luma(channels);
+  // Even a vivid custom base should leave most of the colour to the actions.
+  const range = Math.max(72, spread(channels) * 2);
+  const tint = channels.map((value) => (value - mid) / range);
+  return (reference: string) => {
+    const source = rgb(reference);
+    const level = luma(source);
+    const strength = spread(source);
+    return (
+      "#" +
+      tint
+        .map((offset) => {
+          const value = Math.round(level + offset * strength);
+          return Math.max(0, Math.min(255, value)).toString(16).padStart(2, "0");
+        })
+        .join("")
+    );
+  };
+}
+
 const feedback = {
   light: {
     info: ["#eaf1ff", "#193c86", "#4e74b7"],
@@ -59,27 +94,37 @@ export function palette(model: Theme, mode: "light" | "dark") {
   const { mono } = model;
   const bg = dark ? black : white;
   const fg = dark ? white : black;
-  const muted = dark ? "#272e42" : "#e7ebf3";
+  const surfaceColor = baseColor(model);
+  const flat = surfaceColor === black;
+  const tone = tones(surfaceColor);
+  const reference = dark ? "#272e42" : "#e7ebf3";
+  let muted = flat ? (dark ? "#1a1a1a" : "#f0f0f0") : tone(reference);
+  // Rounding a tint can put a link just below 4.5:1. Keep the surface on
+  // the safe side of the original limit so changing Base never moves Primary.
+  while (ratio(fg, muted) < ratio(fg, reference)) muted = mix(muted, bg, 0.05);
   let seed = mono ? fg : dark ? mix(model.seed, white, 0.49) : model.seed;
   // A generated link needs enough contrast even on tinted reading surfaces. Manual
   // overrides enter below, so a failed check never silently changes an author's colour.
   if (!mono) {
-    const linkSurfaces = [muted, ...Object.values(feedback[mode]).map(([fill]) => fill)];
+    const linkSurfaces = [reference, ...Object.values(feedback[mode]).map(([fill]) => fill)];
     while (linkSurfaces.some((surface) => ratio(seed, surface) < 4.5)) seed = mix(seed, fg, 0.05);
   }
 
   const colors: Record<string, string> = {};
   const set = (key: string, value: string) => (colors[key] = model[mode][key] ?? value);
-  const background = set("background", mono ? bg : dark ? "#0e1220" : "#f3f5fa");
-  const foreground = set("foreground", mono ? fg : dark ? "#f2f5ff" : "#151c2d");
-  const card = set("card", mono ? bg : dark ? "#191f30" : white);
+  const background = set("background", flat ? bg : tone(dark ? "#0e1220" : "#f3f5fa"));
+  const foreground = set("foreground", flat ? fg : tone(dark ? "#f2f5ff" : "#151c2d"));
+  const card = set("card", flat ? bg : dark ? tone("#191f30") : white);
   const cardText = set("card-foreground", foreground);
   set("popover", card);
   set("popover-foreground", cardText);
-  set("muted", mono ? (dark ? "#1a1a1a" : "#f0f0f0") : muted);
-  set("muted-foreground", mono ? (dark ? "#a3a3a3" : "#595959") : dark ? "#b2bdd6" : "#505d74");
-  const input = set("input", mono ? fg : dark ? "#8392b0" : "#747f96");
-  set("border", mono ? (dark ? "#262626" : "#e2e2e2") : dark ? "#333e58" : "#dce1ec");
+  set("muted", muted);
+  set(
+    "muted-foreground",
+    flat ? (dark ? "#a3a3a3" : "#595959") : tone(dark ? "#b2bdd6" : "#505d74"),
+  );
+  const input = set("input", flat ? fg : tone(dark ? "#8392b0" : "#747f96"));
+  set("border", flat ? (dark ? "#262626" : "#e2e2e2") : tone(dark ? "#333e58" : "#dce1ec"));
   set("accent", dark ? "#ffd27a" : "#f5a300");
   set("accent-foreground", black);
 
