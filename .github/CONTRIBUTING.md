@@ -90,8 +90,11 @@ superseded versions leave the live site alone. Set **Settings > Pages > Source**
 and allow both tag families in the `github-pages` environment.
 
 Pages selects the highest stable GitHub release of each family when the build leaves the queue.
-This keeps a slower framework release from rolling back a UI release that finished first. The
-framework tag supplies the site, frozen install, docs and playground compiler. The UI tag supplies
+If the framework version falls outside the UI package's published `lumiose` peer range, Pages keeps
+the current site live. The next stable release checks the pair again. This lets either release
+finish first when a framework minor and its matching UI version ship together.
+
+The framework tag supplies the site, frozen install, docs and playground compiler. The UI tag supplies
 `packages/ui`, its docs templates, generated demos and registry. Keep UI-specific site files in the
 paths restored by `pages.yml` so they follow the UI release. Local development and ordinary CI
 continue to use the current workspace.

@@ -38,6 +38,23 @@ jobs:
             echo "Skipping $GITHUB_REF_NAME. Current stable releases are $framework and $ui."
             exit 0
           fi
+
+          # Either release can finish first. UI's workspace:^ becomes a caret range at publish
+          # time. For stable releases the first nonzero component sets the compatibility limit.
+          peer=$(npm view "$ui" peerDependencies.lumiose)
+          if [[ ! "$peer" =~ ^\^${stable}$ ]]; then
+            echo "::error::Unexpected lumiose peer dependency for $ui ($peer)"
+            exit 1
+          fi
+          compatible=$(jq -n --arg version "${framework#v}" --arg minimum "${peer#^}" '
+            def parts: split(".") | map(tonumber);
+            ($version | parts) as $v | ($minimum | parts) as $min |
+            (if $min[0] > 0 then 1 elif $min[1] > 0 then 2 else 3 end) as $length |
+            $v >= $min and $v[:$length] == $min[:$length]')
+          if [[ "$compatible" != true ]]; then
+            echo "::notice::$ui requires lumiose $peer. Keeping the current site until a compatible release follows $framework."
+            exit 0
+          fi
           echo "framework=$framework" >> "$GITHUB_OUTPUT"
           echo "ui=$ui" >> "$GITHUB_OUTPUT"
 

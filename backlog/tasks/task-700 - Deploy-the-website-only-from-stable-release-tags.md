@@ -4,10 +4,10 @@ title: Deploy the website only from stable release tags
 status: Done
 assignee: []
 created_date: '2027-01-01T00:18:18Z'
-updated_date: '2027-01-01T00:27:25Z'
+updated_date: '2027-01-01T01:36:23Z'
 field_updated_at:
-  content: '2027-01-01T00:27:25.556Z'
   status: '2027-01-01T00:27:25.556Z'
+  content: '2027-01-01T01:36:23.843Z'
 labels: []
 dependencies: []
 decisions:
@@ -52,6 +52,8 @@ With both tag rules approved, call Pages directly from the successful GitHub rel
 
 <!-- SECTION:NOTES:BEGIN -->
 Verified github-pages allows only framework and UI release tag patterns. Checked the release selector against GitHub and fixtures covering both families, prereleases, drafts, malformed tags and older versions. A mismatched SHA and a mismatched package version failed as expected. The v0.9.1 and UI 0.3.0 production build passed six Playwright cases. A separate v0.10.0 and UI 0.3.0 prerender showed both correct versions on the home, docs, UI and Button pages.
+
+The UI 0.4.0 release finished before v0.10.0. Pages paired it with v0.9.1, whose compiler rejected the new UI event handlers. Pages now checks the published UI peer range before building. An incompatible pair leaves the site alone until the other release calls Pages. The selector passed ten fixtures covering both release orders, compatible versions and invalid metadata, and selected v0.10.0 with UI 0.4.0 against GitHub and npm. Actionlint, formatting and pnpm check passed.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
