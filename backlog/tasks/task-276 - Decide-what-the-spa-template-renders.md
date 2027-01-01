@@ -4,10 +4,10 @@ title: Decide what the spa template renders
 status: To Do
 assignee: []
 created_date: '2026-10-14T00:31:00Z'
-updated_date: '2026-12-22T03:57:10Z'
+updated_date: '2027-01-01T12:54:55Z'
 field_updated_at:
   assignee: '2026-12-22T03:54:24.024Z'
-  content: '2026-12-22T03:57:10.602Z'
+  content: '2027-01-01T12:54:55.022Z'
 labels: []
 dependencies: []
 ordinal: 278000
@@ -22,6 +22,7 @@ Found by the pre-0.4.0 docs audit (TASK-275). The spa template (packages/create/
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 The user's choice is recorded and the template, its tests and its three descriptions match it
+- [ ] #2 The spa template's root layout prerenders its pages, so the build deploys to a static host with client routing after the first page
 <!-- AC:END -->
 
 ## Questions & answers
@@ -38,4 +39,8 @@ Asked 2026-12-22T03:57:10Z
 > - (c) Server rendering as now, plus the Node server.
 >
 > Recommendation: (a), as the TASK-275 audit suggested. The template is unchanged meanwhile.
+
+Answered 2027-01-01T12:54:36Z
+
+> (a) Prerendered pages: a static deploy, a prerendered first paint, client routing (user, 2027-01-01).
 <!-- SECTION:QUESTIONS:END -->

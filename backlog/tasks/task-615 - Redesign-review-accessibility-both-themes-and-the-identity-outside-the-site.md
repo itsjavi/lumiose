@@ -1,13 +1,14 @@
 ---
 id: TASK-615
 title: 'Redesign review: accessibility, both themes, and the identity outside the site'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-17T12:29:00Z'
-updated_date: '2026-12-26T00:54:38Z'
+updated_date: '2027-01-01T12:54:32Z'
 field_updated_at:
   assignee: '2026-12-22T03:56:56.009Z'
-  content: '2026-12-26T00:54:38.489Z'
+  content: '2027-01-01T12:54:32.797Z'
+  status: '2027-01-01T12:54:32.797Z'
 labels: []
 milestone: m-16
 dependencies:
@@ -21,6 +22,11 @@ dependencies:
 references:
   - backlog/assets/redesign/b-first-light.html
 ordinal: 607000
+workflow_history:
+  - at: '2027-01-01T12:54:32Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [4]}
 ---
 
 ## Description
@@ -34,7 +40,7 @@ Final pass of the redesign: review every page type in both themes at phone and d
 - [x] #1 The a11y e2e suites pass and a contrast scan of the built site finds no text below 4.5:1
 - [x] #2 README, the VS Code extension icon and the create templates use the Corner L mark, or the mark chosen after the logo check
 - [x] #3 Final screenshots of the landing, a docs page and /ui in both themes are in backlog/assets and linked here
-- [ ] #4 The user signs off before the next release
+- [x] #4 The user signs off before the next release
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -59,6 +65,12 @@ Screenshots: backlog/assets/redesign/final-landing-dark.jpg, final-landing-light
 Lux, 2026-11-17: every other M16 task is Done (602 to 614, 617). Added after planning, at the user request: syntax colours restored in code (decision-90 amended), the dev tools restyled (TASK-617), icon glyphs of the UI theme written as CSS escapes. Open: AC #4 (the user signs off; nothing is pushed) and TASK-616 (manual logo checks). Open questions for the user are R1 to R6 in doc-10; one more from the review: the amber bars and row marker on /benchmarks are outside the accent list of decision-90 and were left.
 <!-- SECTION:NOTES:END -->
 
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The black-and-white redesign (decision-90) is live on lumiose.dev since 2026-11-18 and signed off by the user on 2027-01-01. The review pass found no old-look leftovers, the a11y suites pass with no text below 4.5:1, the README, VS Code icon and templates carry the Corner L mark, and final screenshots of both themes are in backlog/assets/redesign. The amber row marker and bars on /benchmarks stay, now listed in decision-90. TASK-616 (manual logo checks) remains open on its own.
+<!-- SECTION:FINAL_SUMMARY:END -->
+
 ## Questions & answers
 
 <!-- SECTION:QUESTIONS:BEGIN -->
@@ -68,9 +80,17 @@ Asked 2026-12-22T03:57:08Z
 
 > Do you sign off the black-and-white redesign (criterion 4)? It has been on the site since 2026-11-18. Signing off also confirms what was decided while you were away: the playground's error colour stays red (TASK-606), the docs follow the writing guide from the pilot (TASK-609), and the guides and coming-from pages keep their length because of their mapping tables (TASK-611).
 
+Answered 2027-01-01T12:54:31Z
+
+> Signed off (2027-01-01). The playground's red error colour (TASK-606), the writing guide (TASK-609) and the long guides and coming-from pages (TASK-611) stand.
+
 ### Q2
 
 Asked 2026-12-26T00:54:38Z
 
 > Keep the amber bars and Lumiose row marker on /benchmarks (which sit outside decision-90's accent list and were left during the TASK-615 review), or switch them to monochrome?
+
+Answered 2027-01-01T12:54:31Z
+
+> Keep the amber row marker and bars on /benchmarks; decision-90's accent list now names them.
 <!-- SECTION:QUESTIONS:END -->

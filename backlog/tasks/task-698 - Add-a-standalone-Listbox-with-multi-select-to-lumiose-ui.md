@@ -4,9 +4,9 @@ title: Add a standalone Listbox with multi-select to @lumiose/ui
 status: To Do
 assignee: []
 created_date: '2026-12-31T14:38:13Z'
-updated_date: '2026-12-31T14:56:04Z'
+updated_date: '2027-01-01T12:53:42Z'
 field_updated_at:
-  content: '2026-12-31T14:56:04.400Z'
+  content: '2027-01-01T12:53:42.492Z'
 labels:
   - ui
 dependencies: []
@@ -41,6 +41,8 @@ Some forms need all choices visible while people select several values. Combobox
 - [ ] #6 In single-selection mode, arrow keys and typeahead move focus without changing the value. Space, Enter or a click selects the item.
 - [ ] #7 In multiple-selection mode, click, tap, Space and Enter each toggle one item without affecting the other selections.
 - [ ] #8 In multiple-selection mode, Shift+click and Shift+Arrow select a range of items. Tests cover both gestures and verify that disabled items in the range remain unselected.
+- [ ] #9 Without JavaScript the listbox looks like its initial JS state and its form submits the initial selection through hidden inputs; the docs say changes need the script and point to Checkbox Group and Radio Group
+- [ ] #10 In multiple mode, Ctrl/Cmd+A while focus is in the listbox selects every enabled option, and clears them when all are already selected; outside the listbox the browser's select-all is unchanged
 <!-- AC:END -->
 
 ## Questions & answers
@@ -95,4 +97,24 @@ Asked 2026-12-31T14:54:35Z
 Answered 2026-12-31T14:56:02Z
 
 > Click, tap, Space or Enter toggles one item without clearing the others. Include Shift+click and Shift+Arrow for range selection in the first version.
+
+### Q6
+
+Asked 2027-01-01T12:53:39Z
+
+> What should Listbox do without JavaScript? Suggested: like Combobox. Server HTML shows the list and its initial selection as with JS, hidden inputs submit that selection, changing it needs the script, and the docs point to Checkbox Group and Radio Group for choices that must work without it.
+
+Answered 2027-01-01T12:53:40Z
+
+> Like Combobox: the same look as the initial JS state, the initial selection submitted through hidden inputs, changes need the script, and the docs point to Checkbox Group and Radio Group.
+
+### Q7
+
+Asked 2027-01-01T12:53:41Z
+
+> Which optional ARIA listbox shortcuts should the first version of multiple mode have? Suggested: Ctrl/Cmd+A only.
+
+Answered 2027-01-01T12:53:41Z
+
+> Ctrl/Cmd+A only, and only while focus is in the listbox (elsewhere the browser's select-all stays). It selects every enabled option; pressed again while all are selected, it clears them.
 <!-- SECTION:QUESTIONS:END -->

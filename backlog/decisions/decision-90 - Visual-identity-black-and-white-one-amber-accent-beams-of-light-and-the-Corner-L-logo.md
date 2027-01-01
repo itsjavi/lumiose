@@ -1,4 +1,5 @@
 ---
+updated_date: '2027-01-01T12:54:23Z'
 id: decision-90
 title: >-
   Visual identity: black and white, one amber accent, beams of light and the
@@ -7,6 +8,7 @@ date: '2026-11-17T12:28:00Z'
 status: accepted
 ---
 ## Context
+<!-- SECTION:CONTEXT:BEGIN -->
 
 On 2026-11-17 the user asked for a full redesign of the landing page, the docs, the branding and the look of `@lumiose/ui`:
 
@@ -16,8 +18,9 @@ On 2026-11-17 the user asked for a full redesign of the landing page, the docs, 
 
 Two click dummies were compared. The user chose variant B, "First light", then asked for a gallery of all components, accessible greys, no sun disc in the corner, and a new logo, chosen from four options. The agreed dummy is `backlog/assets/redesign/b-first-light.html`; the logo options are in `backlog/assets/redesign/logos.html`.
 
+<!-- SECTION:CONTEXT:END -->
 ## Decision
-
+<!-- SECTION:DECISION:BEGIN -->
 **Palette.** Black and white, one mid grey for secondary text, hairline and soft-surface greys, and one warm amber accent. Both themes exist.
 
 | Token            | Dark      | Light     |
@@ -27,7 +30,7 @@ Two click dummies were compared. The user chose variant B, "First light", then a
 | Grey (secondary) | `#a3a3a3` | `#595959` |
 | Accent           | `#ffd27a` | `#f5a300` |
 
-**The accent is rare.** It appears in the beams, the logo, the marker of the active navigation item, and emphasis in code. It is never a text colour and never a focus ring.
+**The accent is rare.** It appears in the beams, the logo, the marker of the active navigation item, emphasis in code, and Lumiose's row marker and bars on `/benchmarks` (added by the user on 2027-01-01, TASK-615). It is never a text colour and never a focus ring.
 
 **Light.** Thin amber beams and faint arcs fan out from the top-left corner, behind the logo, and pulse slowly. There is no sun disc. The beams fade before they reach body text and are dimmer on inner pages than on the landing. This replaces the three.js light source of decision-37's "Lumen" direction. The pause control and reduced-motion rule of decision-39 stay.
 
@@ -42,8 +45,9 @@ Two click dummies were compared. The user chose variant B, "First light", then a
 **Docs.** Words on the left, the code they describe on the right, and the result shown. Pages lead with an example and keep prose short; requirements and edge cases move to callouts and reference pages. Step pages get a step bar. The layout comes from the existing Markdown structure; it adds no authoring syntax.
 
 **UI library.** The default theme of `@lumiose/ui` is plain black and white with one overridable accent. `/ui` opens on a gallery of every component, live; a component page shows a preview, usage and props.
-
+<!-- SECTION:DECISION:END -->
 ## Consequences
+<!-- SECTION:CONSEQUENCES:BEGIN -->
 
 - Milestone M16 carries the work: TASK-602 to TASK-615.
 - The three.js light source and its island go away, which removes that dependency from the site if nothing else uses it.
@@ -51,3 +55,4 @@ Two click dummies were compared. The user chose variant B, "First light", then a
 - The docs rewrite touches most pages. A pilot (TASK-609) is reviewed by the user before the rest starts.
 - The dummy's copy, version label and UI usage samples are placeholders; real pages keep taking code and numbers from the compiler and the committed results.
 
+<!-- SECTION:CONSEQUENCES:END -->
