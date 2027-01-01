@@ -637,7 +637,8 @@ test("shell selects use the UI theme and the preview owns its focus rings", asyn
     await expect(release).toHaveCSS("outline-offset", "2px");
   }
   await page.locator("#source").click();
-  const live = page.locator(".block-live:visible");
+  // The unenhanced gallery initially exposes every block, including two search fields.
+  const live = page.locator("#blocks[data-ready] .block-live:visible");
   await live.getByRole("searchbox").focus();
   await expect(live.getByRole("searchbox")).toHaveCSS("outline-style", "none");
   await expect(live.locator(".lu-input-group")).toHaveCSS("outline-width", "2px");

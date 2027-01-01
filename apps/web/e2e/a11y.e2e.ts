@@ -627,9 +627,10 @@ test("pointer targets are at least 24 by 24 px, or spaced as 2.5.8 allows", asyn
       ).filter((element) => {
         const box = element.getBoundingClientRect();
         const style = getComputedStyle(element);
-        // A fully clipped control (Marquee's Pause button until focus) keeps its layout box
-        // but has no hit area, so it cannot overlap a nearby link's pointer target.
+        // Closed details can retain layout boxes for hidden code samples. Like fully
+        // clipped controls (Marquee's Pause button until focus), they have no hit area.
         return (
+          element.checkVisibility() &&
           box.width > 0 &&
           box.height > 0 &&
           style.visibility !== "hidden" &&

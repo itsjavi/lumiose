@@ -40,14 +40,18 @@ test.describe("gallery without scripts", () => {
   });
 });
 
-test("current block remains distinct in forced colors and follows history", async ({ page }) => {
-  await page.emulateMedia({ forcedColors: "active" });
+test("current block remains distinct and follows history, including in forced colors", async ({
+  page,
+  browserName,
+}) => {
+  // WebKit does not emulate forced colors. Still check selection and history there.
+  if (browserName !== "webkit") await page.emulateMedia({ forcedColors: "active" });
   await page.goto("/ui/blocks/");
   const current = page.locator("[data-block-link][aria-current=page]");
   await expect(current).toHaveText("Release workspace");
   await page.getByRole("link", { name: "Team members", exact: true }).press("Enter");
   await expect(current).toHaveText("Team members");
-  await expect(current).toHaveCSS("forced-color-adjust", "none");
+  if (browserName !== "webkit") await expect(current).toHaveCSS("forced-color-adjust", "none");
   const background = await current.evaluate((el) => getComputedStyle(el).backgroundColor);
   await expect(page.locator("[data-block-link=workspace]")).not.toHaveCSS(
     "background-color",
