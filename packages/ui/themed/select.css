@@ -140,7 +140,7 @@
     font-size: 0.875rem;
     line-height: 1.25;
   }
-  .lu-select :where(option)::checkmark {
+  .lu-select :where(option:not(selectedcontent *))::checkmark {
     content: "";
     flex: none;
     inline-size: var(--lu-item-mark-size);
@@ -149,7 +149,7 @@
     mask: var(--lu-icon-check) center / contain no-repeat;
   }
 
-  .lu-select :where(option:not(:hover, :focus-visible, :disabled))::checkmark {
+  .lu-select :where(option:not(:hover, :focus-visible, :disabled, selectedcontent *))::checkmark {
     background: var(--lu-selection, currentColor);
   }
 
@@ -158,7 +158,7 @@
     /* Customizable `<select>` pseudo-elements stay separate so browsers without them keep the
        other masked-icon rules. */
     .lu-select::picker-icon,
-    .lu-select :where(option)::checkmark {
+    .lu-select :where(option:not(selectedcontent *))::checkmark {
       forced-color-adjust: none;
       background: currentColor;
     }
@@ -166,7 +166,7 @@
 
   /* @section highlight */
   @media (forced-colors: active) {
-    .lu-select :where(option:is(:hover, :focus-visible):not(:disabled)) {
+    .lu-select :where(option:is(:hover, :focus-visible):not(:disabled, selectedcontent *)) {
       background: Highlight;
       color: HighlightText;
     }

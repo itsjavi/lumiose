@@ -13,6 +13,7 @@ import {
   smallTargets,
   TEXT_SPACING,
 } from "./a11y.ts";
+import { tabTo } from "./browsers.ts";
 
 /** Lumiose's console warnings (LUM codes), such as a hydration that fell back to rendering. */
 const lumioseWarnings = (page: Page) => {
@@ -75,6 +76,24 @@ test.describe("Toggle Group on a server page", () => {
     await expect(toggle(page, "Bold")).toBeFocused();
     await page.keyboard.press("Shift+Tab");
     await expect(toggle(page, "Left")).toBeFocused();
+  });
+
+  test("a group that upgrades in a hidden panel keeps one tab stop on reveal", async ({ page }) => {
+    await page.goto("/toggle");
+    await page.waitForFunction(() => customElements.get("lu-toggle-group"));
+    const panel = page.locator("section[aria-labelledby=align-heading]");
+    await panel.evaluate((el: HTMLElement) => {
+      el.hidden = true;
+      const group = el.querySelector("lu-toggle-group")!;
+      group.replaceWith(group.cloneNode(true));
+    });
+    await lastNavLink(page).focus();
+    await panel.evaluate((el: HTMLElement) => (el.hidden = false));
+    await expect(panel.locator("button[tabindex='0']")).toHaveCount(1);
+    await page.keyboard.press(tabTo(page));
+    await expect(toggle(page, "Left")).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(toggle(page, "Center")).toBeFocused();
   });
 
   test("vertical without loop: up and down, disabled skipped, the ends stop", async ({ page }) => {

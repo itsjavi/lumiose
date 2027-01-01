@@ -48,17 +48,40 @@ test.describe("without JavaScript", () => {
 });
 
 test.describe("Date Field", () => {
-  test("focusing the input thickens the outer frame", async ({ page }) => {
+  test("focusing each native date or time input thickens just its outer frame", async ({
+    page,
+  }) => {
     await page.goto("/date-field");
-    const input = page.getByLabel("Event date", { exact: true });
-    const group = input.locator("xpath=ancestor::lu-date-field");
+    for (const label of ["Event date", "Meeting date and time", "Alarm time"]) {
+      const input = page.getByLabel(label, { exact: true });
+      await input.focus();
+      await expect(input.locator("xpath=ancestor::lu-date-field")).toHaveCSS(
+        "outline-width",
+        "2px",
+      );
+      await expect(input).toHaveCSS("outline-style", "none");
+    }
+  });
 
-    await input.focus();
-    const inputState = await group.evaluate((el) => ({
-      groupOutline: getComputedStyle(el).outlineStyle,
-      inputOutline: getComputedStyle(el.querySelector("input")!).outlineStyle,
-    }));
-    expect(inputState).toEqual({ groupOutline: "solid", inputOutline: "none" });
+  test("native date and time inputs show focus alone and inside Input Group", async ({ page }) => {
+    await page.goto("/date-field");
+    for (const type of ["date", "datetime-local", "time"]) {
+      await page.evaluate((inputType) => {
+        const input = document.createElement("input");
+        input.className = "lu-input";
+        input.type = inputType;
+        const wrapper = document.createElement("div");
+        wrapper.append(input);
+        document.body.append(wrapper);
+      }, type);
+      const input = page.locator(`input.lu-input[type="${type}"]`);
+      await input.focus();
+      await expect(input).toHaveCSS("outline-width", "2px");
+      const frame = input.locator("..");
+      await frame.evaluate((el) => el.classList.add("lu-input-group"));
+      await expect(frame).toHaveCSS("outline-width", "2px");
+      await expect(input).toHaveCSS("outline-style", "none");
+    }
   });
 
   test("submits edited values and restores defaults on form reset", async ({ page }) => {

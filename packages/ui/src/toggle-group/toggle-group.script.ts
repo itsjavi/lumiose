@@ -44,6 +44,8 @@ function ask(item: HTMLElement, next: boolean): boolean {
 export class ToggleGroupElement extends HTMLElement {
   /** Moves the tab stop on when toggles come, go, or are disabled or enabled. */
   #observer = new MutationObserver(() => this.#rove());
+  // An ancestor can reveal the group without mutating its subtree. Recheck which items show.
+  #resize = new ResizeObserver(() => this.#rove());
 
   /** The group's own toggles: nested groups keep theirs. */
   get items(): HTMLButtonElement[] {
@@ -85,6 +87,7 @@ export class ToggleGroupElement extends HTMLElement {
     this.addEventListener("click", this.#onClick);
     this.addEventListener("keydown", this.#onKeyDown);
     this.addEventListener("focusin", this.#onFocusIn);
+    this.#resize.observe(this);
     this.#observer.observe(this, {
       subtree: true,
       childList: true,
@@ -104,6 +107,7 @@ export class ToggleGroupElement extends HTMLElement {
     this.removeEventListener("click", this.#onClick);
     this.removeEventListener("keydown", this.#onKeyDown);
     this.removeEventListener("focusin", this.#onFocusIn);
+    this.#resize.disconnect();
     this.#observer.disconnect();
   }
 
@@ -116,7 +120,9 @@ export class ToggleGroupElement extends HTMLElement {
   #rove(to?: HTMLElement): void {
     if (this.#inToolbar) return;
     const items = this.items;
-    const enabled = items.filter(usable);
+    // Keep a stop while the whole panel is hidden, ready for Tab even before the next layout.
+    const shown = items.filter(usable);
+    const enabled = shown.length ? shown : items.filter((item) => !item.disabled && !item.hidden);
     const current = enabled.find((item) => item.tabIndex === 0);
     const stop = to ?? current ?? enabled.find(pressed) ?? enabled[0];
     for (const item of items) item.tabIndex = item === stop ? 0 : -1;

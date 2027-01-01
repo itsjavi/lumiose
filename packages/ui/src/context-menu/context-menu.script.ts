@@ -147,7 +147,11 @@ export class ContextMenuElement extends HTMLElement {
   #openAtFocus(target: Node): void {
     const element = target instanceof Element ? target : target.parentElement;
     const box = (element ?? this).getBoundingClientRect();
-    this.#open(box.left, box.bottom, true);
+    // An offscreen anchor hides the popup, even when part of the trigger is still in view.
+    const { clientWidth, clientHeight } = document.documentElement;
+    const x = Math.max(0, Math.min(box.left, clientWidth - 1));
+    const y = Math.max(0, Math.min(box.bottom, clientHeight - 1));
+    this.#open(x, y, true);
   }
 
   /** Opens the menu at `x`, `y` (viewport pixels), or moves it there when it is open. */

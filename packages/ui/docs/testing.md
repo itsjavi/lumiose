@@ -120,7 +120,8 @@ Use exact accessible names or regular expressions.
   It checks that a plain item closes the menu or that a checkbox or radio changes
   to the expected checked state.
 - `chooseOption(control, label, options?)` replaces the [Select](select.md) selection,
-  including on a multiple select. It works with classic and customizable selects.
+  including on a multiple select. It works with classic and customizable selects
+  and ignores option copies inside `selectedcontent`.
 - For a [Combobox](combobox.md), [Autocomplete](autocomplete.md) or Command input, it
   types `query` (defaults to the label, required for a regular expression) and picks the
   listbox option. It checks the Combobox selection and, for single values and Autocomplete,

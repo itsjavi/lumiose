@@ -81,6 +81,21 @@ test.describe("opening", () => {
     await expect(item(page, "Rename")).toBeFocused();
   });
 
+  test("Shift+F10 keeps the menu in view when the area crosses the viewport edge", async ({
+    page,
+  }) => {
+    await page.goto("/context-menu");
+    await area(page).evaluate((el) => {
+      Object.assign(el.style, { position: "fixed", left: "-12px", bottom: "-1px", margin: "0" });
+      el.focus();
+    });
+    await page.keyboard.press("Shift+F10");
+    await expect(menu(page)).toBeInViewport({ ratio: 1 });
+    await expect(item(page, "Rename")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(area(page)).toBeFocused();
+  });
+
   test("a long press on a touch screen opens it; a move or a short tap does not", async ({
     page,
   }) => {

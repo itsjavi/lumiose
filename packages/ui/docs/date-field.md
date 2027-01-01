@@ -102,7 +102,7 @@ Style `[data-type]`, `[data-invalid]`, `[data-disabled]`, `[data-readonly]` and
 `forced-color-adjust: none` in forced colours.
 
 The [theme](themed-components.md#import-uicss) uses `lu-date-field` on `Root` for one `1px solid var(--lu-input)` frame
-like [Password Field](password-field.md). Input focus thickens it to 2px
+like [Password Field](password-field.md). The frame uses `:has(> input:focus)` to thicken it to 2px
 (`outline-offset: -1px`). Trigger focus rings only the button. Invalid fields have a
 2px edge and disabled fields use `--lu-muted`. Forced colours use `2px solid Highlight`
 for errors and dashed borders for disabled fields.

@@ -1518,7 +1518,8 @@ Use exact accessible names or regular expressions.
   It checks that a plain item closes the menu or that a checkbox or radio changes
   to the expected checked state.
 - `chooseOption(control, label, options?)` replaces the [Select](select.md) selection,
-  including on a multiple select. It works with classic and customizable selects.
+  including on a multiple select. It works with classic and customizable selects
+  and ignores option copies inside `selectedcontent`.
 - For a [Combobox](combobox.md), [Autocomplete](autocomplete.md) or Command input, it
   types `query` (defaults to the label, required for a regular expression) and picks the
   listbox option. It checks the Combobox selection and, for single values and Autocomplete,
@@ -6284,7 +6285,9 @@ Style the trigger area yourself.
 
 ## Keyboard and focus
 
-- Shift+F10 or ContextMenu opens below the focused element on the first item.
+- Shift+F10 or ContextMenu opens the menu at the bottom of the focused element
+  and focuses the first item. If the element extends off screen, the menu opens
+  at the viewport edge and flips to fit.
   Right-click or hold one finger still for 500 ms (less than 10px movement) to focus
   the popup. Right-click elsewhere in the area to move it. Right-clicks inside it do nothing.
 - The innermost enabled area handles all three gestures. Keep important commands
@@ -6299,7 +6302,7 @@ Style the trigger area yourself.
 A right-click shows the browser's own menu. The custom popup stays hidden.
 `open`, `onOpenChange` and `bind:open` need an island.
 
-> **Script:** 6.14 kB Brotli in total. Context Menu adds 0.92 kB to Menu.
+> **Script:** 6.19 kB Brotli in total. Context Menu adds 0.96 kB to Menu.
 > The [element](how-it-works.md#lu-context-menu) and Menu load once per page
 > without the Lumiose runtime, also in islands.
 
@@ -6452,7 +6455,7 @@ Style `[data-type]`, `[data-invalid]`, `[data-disabled]`, `[data-readonly]` and
 `forced-color-adjust: none` in forced colours.
 
 The [theme](themed-components.md#import-uicss) uses `lu-date-field` on `Root` for one `1px solid var(--lu-input)` frame
-like [Password Field](password-field.md). Input focus thickens it to 2px
+like [Password Field](password-field.md). The frame uses `:has(> input:focus)` to thicken it to 2px
 (`outline-offset: -1px`). Trigger focus rings only the button. Invalid fields have a
 2px edge and disabled fields use `--lu-muted`. Forced colours use `2px solid Highlight`
 for errors and dashed borders for disabled fields.
@@ -8055,6 +8058,8 @@ Style `:focus-visible`, `:disabled`, `:read-only`, `:placeholder-shown`,
 `:user-invalid` and `[aria-invalid="true"]`.
 The [theme](themed-components.md#import-uicss) uses `lu-input` for a bordered field with a muted placeholder.
 Focus and invalid states double the edge thickness over the border.
+For `date`, `time` and `datetime-local`, use `:focus` too. WebKit can skip
+`:focus-visible` even when you Tab to these inputs.
 
 ## Keyboard and focus
 
@@ -8220,7 +8225,8 @@ The [theme](themed-components.md#import-uicss) uses `lu-input-group` on `Root` f
 Inner `input`, `textarea`, `.lu-input` and `.lu-textarea` have no border or ring.
 
 - `:has(:focus-visible)` thickens the frame to 2px for text focus without moving it
-  (`outline-offset: -1px`). An addon button gets its own ring instead.
+  (`outline-offset: -1px`). Date, time and local date-time inputs use `:focus` as well.
+  An addon button gets its own ring instead.
 - `[data-invalid]` or `:has([aria-invalid="true"])` draws a 2px frame.
 - `[data-disabled]` or a disabled primary control sets a `--lu-muted` background.
   Only the control dims so addon text keeps AA contrast.
@@ -11131,7 +11137,7 @@ export function ThemePicker() {
 | ----------- | ------------------------------------------------------------------------------------------------------- |
 | `Root`      | `<select>`, the control (`role="combobox"`), with the props it is given.                                |
 | `Trigger`   | `<button type="button">`, customizable select's button. Optional; it must be the first child of `Root`. |
-| `Value`     | `<selectedcontent>`, where the browser copies the selected option's content. Inside the `Trigger`.      |
+| `Value`     | `<selectedcontent>`, where the browser shows the selected option’s content. Inside the `Trigger`.       |
 | `Item`      | `<option value="…">`.                                                                                   |
 | `Group`     | `<optgroup label="…">` of options.                                                                      |
 | `Separator` | `<hr>` between options or groups.                                                                       |
@@ -11157,6 +11163,9 @@ Style `select`, `:open`, `:focus-visible`, `:disabled`, `:invalid`, `:user-inval
 Style `option:checked`, `option:hover`, `option:focus-visible`, `option:disabled`,
 `option::checkmark`, `optgroup` and `hr`. Inside the trigger, style `selectedcontent`.
 
+> **Details:** Some browsers copy every option into `selectedcontent` and show only
+> the selected one. Use `option:not(selectedcontent *)` for picker styles and test queries.
+
 The [theme](themed-components.md#import-uicss) uses `lu-select` on `Root` for `--lu-`
 colours, a focus border twice as thick and matching padding and chevron on classic controls.
 A customizable picker follows the control’s corner shape and radius. A classic picker keeps
@@ -11180,7 +11189,7 @@ On a highlighted option the mark follows the text colour, `--lu-highlight-foregr
   border: 1px solid #e4e4e7;
   border-radius: 0.5rem;
 }
-.select option:focus-visible {
+.select option:not(selectedcontent *):focus-visible {
   background: #f4f4f5;
   outline: 2px solid #2563eb;
   outline-offset: -2px;
@@ -11267,7 +11276,8 @@ select also takes the field's name and ARIA references.
 | `label`    | `string`  |         | The option's name, for typeahead, assistive technology and the classic select, when its content starts with an icon or holds more than text. |
 
 An item with `label` renders `label`, `aria-label` and a leading `<span hidden data-label>`
-for typeahead. The hidden copy starts `option.text` and `<selectedcontent>`’s `textContent`.
+for typeahead. The hidden copy starts `option.text` and appears in `<selectedcontent>`’s
+`textContent`. Read `innerText` for the text the trigger shows.
 The picker can show rich content while `aria-label` preserves the accessible name.
 
 ### Select.Group
@@ -13045,6 +13055,7 @@ and `lu-toggle` to space buttons in a row or, with `data-orientation="vertical"`
 ## Keyboard and focus
 
 Tab enters on the last focused toggle, initially the first pressed or first enabled.
+The group keeps one tab stop even when it starts in a hidden panel.
 Tab again leaves. Arrows move focus without pressing, skipping disabled toggles.
 Use Left and Right horizontally (reversed in RTL), Up and Down vertically.
 Arrows wrap unless `loopFocus={false}`. Home and End focus the first and last enabled
@@ -13058,7 +13069,7 @@ Server HTML sets `aria-pressed` and one tab stop. Toggles show their state but d
 moves focus and changes state on server pages and in islands. To submit values use
 [Checkbox Group](checkbox-group.md) or [Radio Group](radio-group.md).
 
-> **Script:** 0.99 kB Brotli.
+> **Script:** 1.03 kB Brotli.
 
 > **Browser support:** Custom elements and `aria-pressed`: every supported browser.
 

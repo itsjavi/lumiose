@@ -18,7 +18,8 @@
     color: var(--lu-muted-foreground);
   }
   /* The focus ring is the field's own edge, 2px thick: drawn over the border, not around it. */
-  .lu-input:focus-visible {
+  .lu-input:focus-visible,
+  .lu-input:where([type="date"], [type="time"], [type="datetime-local"]):focus {
     outline: 2px solid var(--lu-ring);
     outline-offset: -1px;
   }

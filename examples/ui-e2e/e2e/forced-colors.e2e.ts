@@ -133,10 +133,13 @@ test.describe("forced colours (TASK-441 M38)", () => {
       const select = page.locator("select.lu-select").first();
       await select.focus();
       await page.keyboard.press(" ");
-      const focused = select.locator("option:focus");
+      const focused = select.locator("option:focus:not(selectedcontent *)");
       await expect(focused).toHaveCount(1);
       expect(await css(focused, "background-color")).not.toBe(
-        await css(select.locator("option:not(:focus):not(:disabled)").first(), "background-color"),
+        await css(
+          select.locator("option:not(:focus, :disabled, selectedcontent *)").first(),
+          "background-color",
+        ),
       );
     }
   });

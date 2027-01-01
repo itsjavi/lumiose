@@ -20,7 +20,8 @@
     font-size: 0.875rem;
     line-height: 1.25;
   }
-  .lu-input-group:has(:focus-visible):not(:has([data-align] :focus-visible)) {
+  .lu-input-group:has(:focus-visible):not(:has([data-align] :focus-visible)),
+  .lu-input-group:has(> input:where([type="date"], [type="time"], [type="datetime-local"]):focus) {
     outline: 2px solid var(--lu-ring);
     outline-offset: -1px;
   }
@@ -98,7 +99,8 @@
     color: var(--lu-muted-foreground);
   }
   .lu-input-group > :where(input, textarea):focus-visible,
-  .lu-input-group > :is(.lu-input, .lu-textarea):focus-visible {
+  .lu-input-group > :is(.lu-input, .lu-textarea):focus-visible,
+  .lu-input-group > input:where([type="date"], [type="time"], [type="datetime-local"]):focus {
     outline: none;
   }
   .lu-input-group > :is(input, textarea)[aria-invalid="true"] {

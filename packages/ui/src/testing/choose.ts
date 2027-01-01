@@ -67,7 +67,11 @@ export function chooseMenuItem(
 }
 
 async function chooseNative(select: Locator, name: Name, keyboard: boolean): Promise<void> {
-  const option = select.getByRole("option", { name, exact: true, includeHidden: true });
+  // WebKit can copy every option into the trigger, including its name and checked state.
+  const options = select.locator("option:not(selectedcontent *)");
+  const option = options.and(
+    select.getByRole("option", { name, exact: true, includeHidden: true }),
+  );
   await expect(option).toBeAttached();
   await expect(option).toBeEnabled();
   // A customizable Select can drop the label attribute on focus to display rich content.
@@ -92,7 +96,7 @@ async function chooseNative(select: Locator, name: Name, keyboard: boolean): Pro
   for (let i = 0; i < steps; i++) await keys.press("ArrowDown");
   if (picker) await keys.press("Enter");
   await expect(option).toHaveJSProperty("selected", true);
-  await expect(select.locator("option:checked")).toHaveCount(1);
+  await expect(options.and(select.locator(":checked"))).toHaveCount(1);
 }
 
 async function pressOption(input: Locator, list: Locator, id: string): Promise<void> {

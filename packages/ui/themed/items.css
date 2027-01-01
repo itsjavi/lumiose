@@ -49,12 +49,12 @@
     box-shadow: var(--lu-shadow-overlay, none);
   }
 
-  /* Selectable item geometry shared by menus, listboxes and customizable selects. */
+  /* Keep picker rows out of the trigger. WebKit copies options into selectedcontent. */
   .lu-menu :where([role^="menuitem"]),
   .lu-combobox :where([role="option"], [role="gridcell"]),
   .lu-inline-autocomplete :where([role="option"]),
   .lu-command :where([role="option"], [role="gridcell"]),
-  .lu-select :where(option) {
+  .lu-select :where(option:not(selectedcontent *)) {
     box-sizing: border-box;
     overflow-wrap: anywhere;
     gap: calc(var(--lu-item-gap) + 0.125rem * var(--lu-density, 0));
@@ -125,7 +125,7 @@
   .lu-combobox :where(:is([role="option"], [role="gridcell"])[aria-disabled="true"]),
   .lu-inline-autocomplete :where([role="option"][aria-disabled="true"]),
   .lu-command :where(:is([role="option"], [role="gridcell"])[aria-disabled="true"]),
-  .lu-select :where(option:disabled) {
+  .lu-select :where(option:disabled:not(selectedcontent *)) {
     color: color-mix(in srgb, var(--lu-muted-foreground) 55%, transparent);
   }
 
@@ -146,7 +146,7 @@
   .lu-inline-autocomplete :where([role="option"][data-highlighted]:not([aria-disabled="true"])),
   .lu-command
     :where(:is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])),
-  .lu-select :where(option:is(:hover, :focus-visible):not(:disabled)) {
+  .lu-select :where(option:is(:hover, :focus-visible):not(:disabled, selectedcontent *)) {
     background: var(--lu-highlight, var(--lu-primary));
     color: var(--lu-highlight-foreground, var(--lu-primary-foreground));
     outline: none;

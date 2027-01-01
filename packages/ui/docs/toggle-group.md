@@ -58,6 +58,7 @@ and `lu-toggle` to space buttons in a row or, with `data-orientation="vertical"`
 ## Keyboard and focus
 
 Tab enters on the last focused toggle, initially the first pressed or first enabled.
+The group keeps one tab stop even when it starts in a hidden panel.
 Tab again leaves. Arrows move focus without pressing, skipping disabled toggles.
 Use Left and Right horizontally (reversed in RTL), Up and Down vertically.
 Arrows wrap unless `loopFocus={false}`. Home and End focus the first and last enabled
@@ -71,7 +72,7 @@ Server HTML sets `aria-pressed` and one tab stop. Toggles show their state but d
 moves focus and changes state on server pages and in islands. To submit values use
 [Checkbox Group](checkbox-group.md) or [Radio Group](radio-group.md).
 
-> **Script:** 0.99 kB Brotli.
+> **Script:** 1.03 kB Brotli.
 
 > **Browser support:** Custom elements and `aria-pressed`: every supported browser.
 

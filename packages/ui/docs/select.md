@@ -81,7 +81,7 @@ export function ThemePicker() {
 | ----------- | ------------------------------------------------------------------------------------------------------- |
 | `Root`      | `<select>`, the control (`role="combobox"`), with the props it is given.                                |
 | `Trigger`   | `<button type="button">`, customizable select's button. Optional; it must be the first child of `Root`. |
-| `Value`     | `<selectedcontent>`, where the browser copies the selected option's content. Inside the `Trigger`.      |
+| `Value`     | `<selectedcontent>`, where the browser shows the selected option’s content. Inside the `Trigger`.       |
 | `Item`      | `<option value="…">`.                                                                                   |
 | `Group`     | `<optgroup label="…">` of options.                                                                      |
 | `Separator` | `<hr>` between options or groups.                                                                       |
@@ -107,6 +107,9 @@ Style `select`, `:open`, `:focus-visible`, `:disabled`, `:invalid`, `:user-inval
 Style `option:checked`, `option:hover`, `option:focus-visible`, `option:disabled`,
 `option::checkmark`, `optgroup` and `hr`. Inside the trigger, style `selectedcontent`.
 
+> **Details:** Some browsers copy every option into `selectedcontent` and show only
+> the selected one. Use `option:not(selectedcontent *)` for picker styles and test queries.
+
 The [theme](themed-components.md#import-uicss) uses `lu-select` on `Root` for `--lu-`
 colours, a focus border twice as thick and matching padding and chevron on classic controls.
 A customizable picker follows the control’s corner shape and radius. A classic picker keeps
@@ -130,7 +133,7 @@ On a highlighted option the mark follows the text colour, `--lu-highlight-foregr
   border: 1px solid #e4e4e7;
   border-radius: 0.5rem;
 }
-.select option:focus-visible {
+.select option:not(selectedcontent *):focus-visible {
   background: #f4f4f5;
   outline: 2px solid #2563eb;
   outline-offset: -2px;
@@ -217,7 +220,8 @@ select also takes the field's name and ARIA references.
 | `label`    | `string`  |         | The option's name, for typeahead, assistive technology and the classic select, when its content starts with an icon or holds more than text. |
 
 An item with `label` renders `label`, `aria-label` and a leading `<span hidden data-label>`
-for typeahead. The hidden copy starts `option.text` and `<selectedcontent>`’s `textContent`.
+for typeahead. The hidden copy starts `option.text` and appears in `<selectedcontent>`’s
+`textContent`. Read `innerText` for the text the trigger shows.
 The picker can show rich content while `aria-label` preserves the accessible name.
 
 ### Select.Group

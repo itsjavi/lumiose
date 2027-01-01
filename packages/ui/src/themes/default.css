@@ -592,12 +592,12 @@
     box-shadow: var(--lu-shadow-overlay, none);
   }
 
-  /* Selectable item geometry shared by menus, listboxes and customizable selects. */
+  /* Keep picker rows out of the trigger. WebKit copies options into selectedcontent. */
   .lu-menu :where([role^="menuitem"]),
   .lu-combobox :where([role="option"], [role="gridcell"]),
   .lu-inline-autocomplete :where([role="option"]),
   .lu-command :where([role="option"], [role="gridcell"]),
-  .lu-select :where(option) {
+  .lu-select :where(option:not(selectedcontent *)) {
     box-sizing: border-box;
     overflow-wrap: anywhere;
     gap: calc(var(--lu-item-gap) + 0.125rem * var(--lu-density, 0));
@@ -668,7 +668,7 @@
   .lu-combobox :where(:is([role="option"], [role="gridcell"])[aria-disabled="true"]),
   .lu-inline-autocomplete :where([role="option"][aria-disabled="true"]),
   .lu-command :where(:is([role="option"], [role="gridcell"])[aria-disabled="true"]),
-  .lu-select :where(option:disabled) {
+  .lu-select :where(option:disabled:not(selectedcontent *)) {
     color: color-mix(in srgb, var(--lu-muted-foreground) 55%, transparent);
   }
 
@@ -689,7 +689,7 @@
   .lu-inline-autocomplete :where([role="option"][data-highlighted]:not([aria-disabled="true"])),
   .lu-command
     :where(:is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])),
-  .lu-select :where(option:is(:hover, :focus-visible):not(:disabled)) {
+  .lu-select :where(option:is(:hover, :focus-visible):not(:disabled, selectedcontent *)) {
     background: var(--lu-highlight, var(--lu-primary));
     color: var(--lu-highlight-foreground, var(--lu-primary-foreground));
     outline: none;
@@ -1157,7 +1157,7 @@
     font-size: 0.875rem;
     line-height: 1.25;
   }
-  .lu-select :where(option)::checkmark {
+  .lu-select :where(option:not(selectedcontent *))::checkmark {
     content: "";
     flex: none;
     inline-size: var(--lu-item-mark-size);
@@ -1166,7 +1166,7 @@
     mask: var(--lu-icon-check) center / contain no-repeat;
   }
 
-  .lu-select :where(option:not(:hover, :focus-visible, :disabled))::checkmark {
+  .lu-select :where(option:not(:hover, :focus-visible, :disabled, selectedcontent *))::checkmark {
     background: var(--lu-selection, currentColor);
   }
 
@@ -1210,7 +1210,8 @@
     color: var(--lu-muted-foreground);
   }
   /* The focus ring is the field's own edge, 2px thick: drawn over the border, not around it. */
-  .lu-input:focus-visible {
+  .lu-input:focus-visible,
+  .lu-input:where([type="date"], [type="time"], [type="datetime-local"]):focus {
     outline: 2px solid var(--lu-ring);
     outline-offset: -1px;
   }
@@ -2757,7 +2758,7 @@
     /* Customizable `<select>` pseudo-elements stay separate so browsers without them keep the
        other masked-icon rules. */
     .lu-select::picker-icon,
-    .lu-select :where(option)::checkmark {
+    .lu-select :where(option:not(selectedcontent *))::checkmark {
       forced-color-adjust: none;
       background: currentColor;
     }
@@ -2886,7 +2887,7 @@
     .lu-inline-autocomplete :where([role="option"][data-highlighted]:not([aria-disabled="true"])),
     .lu-command
       :where(:is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])),
-    .lu-select :where(option:is(:hover, :focus-visible):not(:disabled)),
+    .lu-select :where(option:is(:hover, :focus-visible):not(:disabled, selectedcontent *)),
     .lu-navigation-menu [popover] a:is(:hover, :focus-visible) {
       background: Highlight;
       color: HighlightText;
@@ -3610,7 +3611,8 @@
     font-size: 0.875rem;
     line-height: 1.25;
   }
-  .lu-input-group:has(:focus-visible):not(:has([data-align] :focus-visible)) {
+  .lu-input-group:has(:focus-visible):not(:has([data-align] :focus-visible)),
+  .lu-input-group:has(> input:where([type="date"], [type="time"], [type="datetime-local"]):focus) {
     outline: 2px solid var(--lu-ring);
     outline-offset: -1px;
   }
@@ -3688,7 +3690,8 @@
     color: var(--lu-muted-foreground);
   }
   .lu-input-group > :where(input, textarea):focus-visible,
-  .lu-input-group > :is(.lu-input, .lu-textarea):focus-visible {
+  .lu-input-group > :is(.lu-input, .lu-textarea):focus-visible,
+  .lu-input-group > input:where([type="date"], [type="time"], [type="datetime-local"]):focus {
     outline: none;
   }
   .lu-input-group > :is(input, textarea)[aria-invalid="true"] {
@@ -4731,7 +4734,8 @@
     font-size: 0.875rem;
     line-height: 1.25;
   }
-  .lu-date-field:has(:focus-visible):not(:has(button:focus-visible)) {
+  /* WebKit can leave a focused native date or time input out of :focus-visible. */
+  .lu-date-field:has(> input:focus) {
     outline: 2px solid var(--lu-ring);
     outline-offset: -1px;
   }
@@ -4769,8 +4773,7 @@
     font-variant-numeric: tabular-nums;
     box-shadow: none;
   }
-  .lu-date-field > :where(input):focus-visible,
-  .lu-date-field > .lu-input:focus-visible {
+  .lu-date-field > input:focus {
     outline: none;
   }
   .lu-date-field > :is(input)[aria-invalid="true"] {

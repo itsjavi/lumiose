@@ -122,7 +122,8 @@ The [theme](themed-components.md#import-uicss) uses `lu-input-group` on `Root` f
 Inner `input`, `textarea`, `.lu-input` and `.lu-textarea` have no border or ring.
 
 - `:has(:focus-visible)` thickens the frame to 2px for text focus without moving it
-  (`outline-offset: -1px`). An addon button gets its own ring instead.
+  (`outline-offset: -1px`). Date, time and local date-time inputs use `:focus` as well.
+  An addon button gets its own ring instead.
 - `[data-invalid]` or `:has([aria-invalid="true"])` draws a 2px frame.
 - `[data-disabled]` or a disabled primary control sets a `--lu-muted` background.
   Only the control dims so addon text keeps AA contrast.

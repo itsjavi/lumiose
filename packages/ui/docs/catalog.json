@@ -3993,7 +3993,8 @@
         ":placeholder-shown",
         ":user-invalid",
         "[aria-invalid=\"true\"]",
-        "lu-input"
+        "lu-input",
+        ":focus"
       ],
       "indexSummary": "A native text input.",
       "capabilities": {
@@ -4041,6 +4042,7 @@
         ".lu-input",
         ".lu-textarea",
         ":has(:focus-visible)",
+        ":focus",
         "[data-invalid]",
         ":has([aria-invalid=\"true\"])",
         "[data-disabled]",
@@ -6330,7 +6332,7 @@
         },
         {
           "name": "Select.Value",
-          "renders": "`<selectedcontent>`, where the browser copies the selected option's content. Inside the `Trigger`.",
+          "renders": "`<selectedcontent>`, where the browser shows the selected option’s content. Inside the `Trigger`.",
           "elementProps": "HTMLElement"
         },
         {

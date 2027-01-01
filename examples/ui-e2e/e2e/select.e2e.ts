@@ -16,12 +16,15 @@ const customizable = (page: Page) => page.evaluate(() => CSS.supports("appearanc
 const CLASSIC =
   "no customizable select (appearance: base-select): the classic select and its native picker, as the docs say";
 
-/** Compares the text as rendered, without the hidden copy of an item's label. */
+/** WebKit can copy all options into selectedcontent. Read rendered text and target picker rows. */
 const INNER = { useInnerText: true };
+const OPTION = "option:not(selectedcontent *)";
+const pickerOption = (page: Page, name: string) =>
+  page.locator(OPTION).and(page.getByRole("option", { name, exact: true }));
 
 function fruit(page: Page) {
   const select = page.getByRole("combobox", { name: "Fruit" });
-  return { select, option: (name: string) => page.getByRole("option", { name, exact: true }) };
+  return { select, option: (name: string) => pickerOption(page, name) };
 }
 
 test.describe("without JavaScript", () => {
@@ -52,6 +55,8 @@ test.describe("customizable select", () => {
     expect(await select.evaluate((el) => getComputedStyle(el).appearance)).toBe("base-select");
     // The rendered text: a labelled item's content starts with its label's hidden copy (TASK-537).
     await expect(select.locator("selectedcontent")).toHaveText("🍐 Pear", INNER);
+    // A copy in the trigger must not add the picker row's height and padding.
+    await expect(select.locator("button")).toHaveCSS("height", "34px");
     await select.click();
     expect(await isOpen(select)).toBe(true);
     await expect(option("Pear")).toBeVisible();
@@ -143,7 +148,7 @@ test.describe("customizable select", () => {
       .poll(() => select.evaluate((el) => el === document.activeElement || el.matches(":open")))
       .toBe(true);
     if (await isOpen(select)) {
-      await expect(select.locator("option:checked")).toBeFocused();
+      await expect(select.locator(`${OPTION}:checked`)).toBeFocused();
       await page.keyboard.press("Escape");
     }
     await expect(select).toBeFocused();
@@ -208,9 +213,9 @@ test.describe("in an island", () => {
     await page.getByTestId("pick-team").click();
     await expect(select).toHaveValue("team");
     if (await customizable(page)) {
-      await expect(select.locator("selectedcontent")).toHaveText("Team");
+      await expect(select.locator("selectedcontent")).toHaveText("Team", INNER);
       await select.click();
-      await page.getByRole("option", { name: "Free" }).click();
+      await pickerOption(page, "Free").click();
     } else {
       // The classic select's picker is the system's: pick the way a user's choice arrives.
       await select.selectOption("free");
@@ -263,7 +268,7 @@ test.describe("WCAG 2.2 AA with the default theme (doc-9 section 17)", () => {
     if (!(await customizable(page))) return;
     await select.click();
     const small = await select
-      .locator("option")
+      .locator(OPTION)
       .evaluateAll((all) =>
         all.map((el) => el.getBoundingClientRect()).filter((b) => b.height < 24 || b.width < 24),
       );

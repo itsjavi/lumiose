@@ -55,6 +55,8 @@ Style `:focus-visible`, `:disabled`, `:read-only`, `:placeholder-shown`,
 `:user-invalid` and `[aria-invalid="true"]`.
 The [theme](themed-components.md#import-uicss) uses `lu-input` for a bordered field with a muted placeholder.
 Focus and invalid states double the edge thickness over the border.
+For `date`, `time` and `datetime-local`, use `:focus` too. WebKit can skip
+`:focus-visible` even when you Tab to these inputs.
 
 ## Keyboard and focus
 

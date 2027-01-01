@@ -130,7 +130,9 @@ Style the trigger area yourself.
 
 ## Keyboard and focus
 
-- Shift+F10 or ContextMenu opens below the focused element on the first item.
+- Shift+F10 or ContextMenu opens the menu at the bottom of the focused element
+  and focuses the first item. If the element extends off screen, the menu opens
+  at the viewport edge and flips to fit.
   Right-click or hold one finger still for 500 ms (less than 10px movement) to focus
   the popup. Right-click elsewhere in the area to move it. Right-clicks inside it do nothing.
 - The innermost enabled area handles all three gestures. Keep important commands
@@ -145,7 +147,7 @@ Style the trigger area yourself.
 A right-click shows the browser's own menu. The custom popup stays hidden.
 `open`, `onOpenChange` and `bind:open` need an island.
 
-> **Script:** 6.14 kB Brotli in total. Context Menu adds 0.92 kB to Menu.
+> **Script:** 6.19 kB Brotli in total. Context Menu adds 0.96 kB to Menu.
 > The [element](how-it-works.md#lu-context-menu) and Menu load once per page
 > without the Lumiose runtime, also in islands.
 
