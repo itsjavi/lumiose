@@ -2,6 +2,21 @@
 
 @lumiose/ui has its own versions, outside the lockstep version of the other Lumiose packages.
 
+## 0.5.0 (2027-01-01)
+
+### Features
+
+- **ui:** default Angle Slider to a ring with centred content (TASK-736) (e4a8faa4)
+- **ui:** ship the M20 theme editor, reusable blocks and installers (TASK-712) (a9bd1ee0)
+
+### Fixes
+
+- **ui:** give Context Menu examples named trigger areas (TASK-739) (53b0b766)
+- **ui:** preserve theme drafts and validate preset contrast (TASK-732) (5cf00eb0)
+- **ui:** preserve keyboard access and native field geometry (TASK-731) (33819a80)
+- **ui:** align popup borders, scale shadows and improve editor accessibility (TASK-730) (39515266)
+- **ui:** separate base and primary colors and round theme pickers (TASK-729) (77c20404)
+
 ## 0.4.0 (2027-01-01)
 
 ### Breaking changes
