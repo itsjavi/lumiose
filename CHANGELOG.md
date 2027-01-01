@@ -2,6 +2,40 @@
 
 All Lumiose packages share one version, except those released outside lockstep (@lumiose/ui), which keep their own changelog in their directory.
 
+## 0.10.0 (2027-01-01)
+
+### Features
+
+- **server,ui:** deferred server attributes; Field links its parts in any order without JavaScript (TASK-690, TASK-679) (c44a0cf9)
+- **ui,cli,web:** the component registry on lumiose.dev and shadcn CLI installs (TASK-663 phase 2) (33fb4b88)
+- **ui,cli:** themed Button, Badge and Card, a generated default.css, and `lumiose ui add` (TASK-663 phase 1) (87b0dc18)
+- **web:** a Preview/Code switch on every UI example and a sticky On this page nav (TASK-672) (55f6d54c)
+- **check:** LUM4012 for UI parts passed into an island, LUM3022 for missing UI structural CSS (TASK-674, TASK-673) (b2cc36f1)
+- **cli:** index installed UI components and resolve named MCP calls (TASK-653) (9105fc25)
+
+### Fixes
+
+- **ui,vite:** virtual lists keep focus, linked installs ship their scripts, popups place under partial anchor support (TASK-687, TASK-688, TASK-686) (a83e63c3)
+- **compiler:** harden CSS value validation, nesting limits, and Markdown script filtering (#29) (2c1876b4)
+- **create:** --ui works when create-lumiose runs on its own (TASK-694) (34869efc)
+- **vite,compiler:** scaffolded --ui apps build again, and quoted destructured keys compile (TASK-693, TASK-691) (98be2c55)
+- **cli:** report LUM4002 only on JSX elements with client directives (TASK-666) (28b46843)
+- **compiler:** fix CSS, SVG, and content crate edge cases from code review (#28) (aaa40450)
+- **web:** render the Clipboard snippet demo as a wrapping code element (0414387e)
+- **web:** give UI preview full inline width so VirtualGrid renders multiple columns (2640ee77)
+- **site-kit:** handle regex literals and unmatched chars in highlightScript (526bd6c1)
+
+### Scale
+
+The large-app benchmark (1,500 routes, 5,000 components), working tree against v0.9.1 (6cb56145), medians of 3 rounds on Apple M1 Max (10 cores, 32 GB, darwin 27.0.0 arm64, Node v26.15.1). The release gate stops at a ratio above 1.2.
+
+| Metric | Previous | This release | Ratio |
+| ------ | -------- | ------------ | ----- |
+| Production build (ms) | 25959.1 | 25633.2 | 0.987 |
+| Dev cold start (ms) | 929.4 | 900 | 0.968 |
+| HMR latency (ms) | 91 | 92.9 | 1.021 |
+| Server memory, peak RSS (MB) | 497 | 496.4 | 0.999 |
+
 ## 0.9.1 (2026-12-29)
 
 ### Features
