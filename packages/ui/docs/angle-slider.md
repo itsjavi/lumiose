@@ -1,6 +1,6 @@
 # Angle Slider
 
-> Use the dial to choose an angle clockwise from 0° at twelve o’clock. You can also type the number of degrees.
+> Choose an angle clockwise from 0° at the top of the ring. Add a number input for typing and form submission.
 
 ## Examples
 
@@ -10,34 +10,44 @@ npx lumiose ui add angle-slider
 
 ```tsx check
 import { AngleSlider } from "#/components/ui/angle-slider.tsx";
-import { signal } from "lumiose";
 
-const MARKERS = [0, 45, 90, 135, 180, 225, 270, 315];
-
-export function RotationAngleDial() {
-  const angle = signal(45);
+export function RotationAngle() {
   return (
-    <div style={{ "inline-size": "12rem", "max-inline-size": "100%" }}>
-      <AngleSlider.Root name="rotation" bind:value={angle} step={5}>
-        <AngleSlider.Label>Rotation</AngleSlider.Label>
+    <AngleSlider.Root aria-label="Rotation" defaultValue={135} step={5}>
+      <AngleSlider.Control>
+        <AngleSlider.Thumb />
         <AngleSlider.Value />
-        <AngleSlider.Control>
-          <AngleSlider.Thumb />
-          <AngleSlider.MarkerGroup>
-            {MARKERS.map((deg) => (
-              <AngleSlider.Marker value={deg} />
-            ))}
-          </AngleSlider.MarkerGroup>
-        </AngleSlider.Control>
-        <AngleSlider.Input />
-      </AngleSlider.Root>
-    </div>
+      </AngleSlider.Control>
+    </AngleSlider.Root>
   );
 }
 ```
 
-### Turn in 15° steps
+### Put content in the centre
 
+Place a label, icon or value beside `Thumb` inside `Control`. Only the thumb rotates.
+Keep buttons and other interactive elements outside the control.
+
+```tsx check
+import { AngleSlider } from "#/components/ui/angle-slider.tsx";
+
+export function HuePicker() {
+  return (
+    <AngleSlider.Root variant="ring" aria-label="Hue" defaultValue={285}>
+      <AngleSlider.Control>
+        <AngleSlider.Thumb />
+        <span>Hue</span>
+        <AngleSlider.Value />
+      </AngleSlider.Control>
+    </AngleSlider.Root>
+  );
+}
+```
+
+### Use a dial with a number input
+
+Set `variant="dial"` to keep the original clock face. Either variant accepts
+`AngleSlider.Input`. Include it to submit the angle in a form or edit it without JavaScript.
 Add the label with `npx lumiose ui add field`.
 
 ```tsx check
@@ -46,23 +56,26 @@ import { Field } from "#/components/ui/field.tsx";
 
 export function GradientAnglePicker() {
   return (
-    <div style={{ "inline-size": "12rem", "max-inline-size": "100%" }}>
-      <Field.Root name="gradientAngle">
-        <Field.Label>Gradient angle</Field.Label>
-        <AngleSlider.Root defaultValue={135} step={15} largeStep={45}>
-          <AngleSlider.Value />
-          <AngleSlider.Control>
-            <AngleSlider.Thumb />
-            <AngleSlider.MarkerGroup>
-              {[0, 90, 180, 270].map((deg) => (
-                <AngleSlider.Marker value={deg} />
-              ))}
-            </AngleSlider.MarkerGroup>
-          </AngleSlider.Control>
-          <AngleSlider.Input />
-        </AngleSlider.Root>
-      </Field.Root>
-    </div>
+    <Field.Root name="gradientAngle">
+      <Field.Label>Gradient angle</Field.Label>
+      <AngleSlider.Root
+        variant="dial"
+        defaultValue={135}
+        step={15}
+        largeStep={45}
+        style={{ "justify-self": "center" }}
+      >
+        <AngleSlider.Control>
+          <AngleSlider.Thumb />
+          <AngleSlider.MarkerGroup>
+            {[0, 90, 180, 270].map((deg) => (
+              <AngleSlider.Marker value={deg} />
+            ))}
+          </AngleSlider.MarkerGroup>
+        </AngleSlider.Control>
+        <AngleSlider.Input />
+      </AngleSlider.Root>
+    </Field.Root>
   );
 }
 ```
@@ -70,19 +83,11 @@ export function GradientAnglePicker() {
 ## Anatomy
 
 ```tsx
-<AngleSlider.Root>
-  <AngleSlider.Label />
-  <AngleSlider.Value />
+<AngleSlider.Root aria-label="Rotation">
   <AngleSlider.Control>
     <AngleSlider.Thumb />
-    <AngleSlider.MarkerGroup>
-      <AngleSlider.Marker value={0} />
-      <AngleSlider.Marker value={90} />
-      <AngleSlider.Marker value={180} />
-      <AngleSlider.Marker value={270} />
-    </AngleSlider.MarkerGroup>
+    <AngleSlider.Value />
   </AngleSlider.Control>
-  <AngleSlider.Input />
 </AngleSlider.Root>
 ```
 
@@ -91,7 +96,7 @@ export function GradientAnglePicker() {
 | `Root`        | `<lu-angle-slider>` with `--lu-angle`, `data-disabled`, `data-readonly`, `data-invalid`, and `data-dragging`.              |
 | `Label`       | `<label for>` the native input; once upgraded, clicking it focuses `Thumb` (`[role="slider"]`).                            |
 | `Value`       | `<output aria-live="off" data-value="">` displaying the formatted degree value (kept live on server pages too).            |
-| `Control`     | `<div data-control="">` interactive dial surface (`touch-action: none`); single-pointer click or drag sets the angle.      |
+| `Control`     | `<div data-control="">` interactive slider surface (`touch-action: none`); single-pointer click or drag sets the angle.    |
 | `Thumb`       | `<div role="slider" data-thumb="">` indicator rotated by `--lu-angle`, with ARIA slider attributes and keys once upgraded. |
 | `MarkerGroup` | `<div aria-hidden="true" data-marker-group="">` decorative container for angle tick marks.                                 |
 | `Marker`      | `<div data-marker="">` positioned via `--lu-marker-value` with live `data-state="at-value \| under-value \| over-value"`.  |
@@ -108,25 +113,23 @@ The optional `@lumiose/ui/angle-slider.css` entry in `lu.core` rotates `[data-th
 and `[data-marker]` using `--lu-angle` and `--lu-marker-value`. Only `[data-control]`
 gets `touch-action: none`. Style `[data-label]`, `[data-marker-group]`, `[data-value]`,
 and `[data-input]`. Target `[data-disabled]`, `[data-readonly]`, `[data-invalid]`
-and `[data-dragging]` on `Root`. The dial accepts pointer input after `:defined`.
+and `[data-dragging]` on `Root`. The control accepts pointer input after `:defined`.
 
-The [theme](themed-components.md#import-uicss) uses `lu-angle-slider` on `Root`. The 5rem (80px) dial uses
-`--lu-angle-slider-size`, a `--lu-input` edge and a `--lu-primary` arm and pivot.
-Ticks darken below the angle and lengthen at it. Thumb focus rings the dial
-with a 2px outline offset by 2px.
+The [theme](themed-components.md#import-uicss) uses `lu-angle-slider` on `Root`.
+The ring fills from the top in `--lu-primary` over `--lu-border`. Set `data-variant="dial"`
+for an arm and pivot. Set `--lu-angle-slider-size` to change the diameter (7.5rem
+for the ring, 5rem for the dial).
 
-- The 1.75rem (28px) editor sits at the label's end or centred above the dial.
-  It hides spinners and thickens its border on focus. The theme hides `Value` beside
-  it because static text cannot follow edits.
-- Invalid dials have a 2px edge, read-only a dotted ring on `--lu-muted` and disabled
-  a dashed ring, including inside disabled fieldsets. Forced colours use `CanvasText`,
-  `Highlight` and `GrayText` for the arm, pivot and ticks.
+- The input sits beside the label or above the control. It replaces a `Value`
+  placed directly under `Root`.
+- Focus outlines the control. An invalid control has a 2px edge, a read-only one
+  has a dotted edge and a disabled one has a dashed edge.
 
 ## Keyboard and focus
 
-Tab and either label focus the thumb. Click anywhere on the dial to set the angle
-without dragging (WCAG 2.5.1 and 2.5.7). Click the number to edit it. Assistive
-technology then announces the input instead. The dial snaps as you type and the
+Tab focuses the thumb. Click anywhere on the control to set the angle
+without dragging (WCAG 2.5.1 and 2.5.7). Click the optional number input to edit it. Assistive
+technology then announces the input instead. The thumb snaps as you type and the
 editor shows the snapped value when you finish.
 
 - Right and Up turn clockwise. Left and Down turn back. Both directions wrap.
@@ -137,11 +140,12 @@ editor shows the snapped value when you finish.
 
 ## Without JavaScript
 
-People type a value or step it with the arrow keys in the labelled number input.
-Forms still submit and reset.
-The dial and ticks show the server value. The thumb stays outside keyboard navigation
-and the accessibility tree. The [script](how-it-works.md#lu-angle-slider) enables
-pointer and keyboard control and follows edits without shifting the layout.
+The ring or dial shows the initial angle. Without `Input` the example is display-only.
+People type a value or step it with the arrow keys in the labelled number input
+when present. Forms still submit and reset.
+The thumb stays outside keyboard navigation and the accessibility tree.
+The [script](how-it-works.md#lu-angle-slider) enables pointer and keyboard control
+and follows edits without shifting the layout.
 
 > **Browser support:**
 >
@@ -176,6 +180,9 @@ pointer and keyboard control and follows edits without shifting the layout.
 | `id`               | `string`                   |               | Native input id for `<label for>`. Default: generated, or the Field's.                        |
 | `format`           | `Intl.NumberFormatOptions` | narrow degree | Formats `AngleSlider.Value` and `aria-valuetext` (default `45°`). Invalid options fall back.  |
 | `locale`           | `string`                   | the runtime's | BCP 47 locale for formatted degree values.                                                    |
+
+The themed root defaults to `variant="ring"`. Use `variant="dial"` for the clock face.
+Without a visible label, give the slider an accessible name with `aria-label` or `aria-labelledby`.
 
 Every other prop passes through to `<lu-angle-slider>`, with `aria-label`, `aria-labelledby`, and
 `aria-describedby` forwarded to `Thumb` (and `Input` when no label is rendered).

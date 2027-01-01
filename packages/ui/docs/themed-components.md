@@ -191,13 +191,14 @@ export function Confirm() {
 }
 ```
 
-| Part          | Prop      | Values                                              | Exported type     |
-| ------------- | --------- | --------------------------------------------------- | ----------------- |
-| Button        | `variant` | `"primary"`, `"secondary"`, `"destructive"`         | `ButtonVariant`   |
-| Badge         | `variant` | `"secondary"`, `"outline"`, `"destructive"`         | `BadgeVariant`    |
-| Alert.Root    | `variant` | `"info"`, `"success"`, `"warning"`, `"destructive"` | `AlertVariant`    |
-| Progress.Root | `variant` | `"circle"` with `Progress.Circle`                   | `ProgressVariant` |
-| Spinner       | `size`    | `"sm"`, `"md"`, `"lg"`                              | `SpinnerSize`     |
+| Part             | Prop      | Values                                              | Exported type        |
+| ---------------- | --------- | --------------------------------------------------- | -------------------- |
+| Button           | `variant` | `"primary"`, `"secondary"`, `"destructive"`         | `ButtonVariant`      |
+| Badge            | `variant` | `"secondary"`, `"outline"`, `"destructive"`         | `BadgeVariant`       |
+| Alert.Root       | `variant` | `"info"`, `"success"`, `"warning"`, `"destructive"` | `AlertVariant`       |
+| AngleSlider.Root | `variant` | `"ring"` (default), `"dial"`                        | `AngleSliderVariant` |
+| Progress.Root    | `variant` | `"circle"` with `Progress.Circle`                   | `ProgressVariant`    |
+| Spinner          | `size`    | `"sm"`, `"md"`, `"lg"`                              | `SpinnerSize`        |
 
 The button parts of Dialog, Drawer, Popover, Tooltip, Menu, Command and FileUpload take
 `ButtonVariant`, as do `Toolbar.Button` and `Toast.Action`. The app imports this type from

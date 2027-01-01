@@ -6,8 +6,9 @@ import { ShippingFaq } from "./accordion-1.tsx";
 import { SettingsSections } from "./accordion-2.tsx";
 import { StatusAlert } from "./alert-1.tsx";
 import { AlertVariants } from "./alert-2.tsx";
-import { RotationAngleDial } from "./angle-slider-1.tsx";
-import { GradientAnglePicker } from "./angle-slider-2.tsx";
+import { RotationAngle } from "./angle-slider-1.tsx";
+import { HuePicker } from "./angle-slider-2.tsx";
+import { GradientAnglePicker } from "./angle-slider-3.tsx";
 import { TopicSearch } from "./autocomplete-1.tsx";
 import { Reviewers } from "./avatar-1.tsx";
 import { ProfilePicture } from "./avatar-2.tsx";
@@ -143,8 +144,10 @@ function demoById(id: string) {
     case "alert-2":
       return <AlertVariants client:visible />;
     case "angle-slider-1":
-      return <RotationAngleDial client:visible />;
+      return <RotationAngle />;
     case "angle-slider-2":
+      return <HuePicker />;
+    case "angle-slider-3":
       return <GradientAnglePicker />;
     case "autocomplete-1":
       return <TopicSearch client:visible />;

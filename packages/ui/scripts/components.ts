@@ -32,13 +32,13 @@ export const components: Record<string, Entry> = {
   },
   "angle-slider": {
     summary: "A rotary angle picker.",
-    withoutJavaScript: "The dial shows its value; type, step and submit degrees",
+    withoutJavaScript: "Shows the angle. Add `Input` to edit and submit degrees",
     evidence: "People type a value or step it with the arrow keys",
     withoutIsland: "Yes",
     bindings: ["value"],
     section: "API",
     difference:
-      "Extra component. The dial has a number input. Markers use `data-state` for their position relative to the value.",
+      "Extra component. Choose a ring or dial. Add a number input for forms and markers for ticks.",
     serverRendered: true,
   },
   autocomplete: {

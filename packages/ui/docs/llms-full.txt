@@ -128,7 +128,7 @@ your app. They apply the theme’s classes and accessibility attributes, and you
 | [Progress](progress.md)                       | Available: native `<progress>`, indeterminate when unknown, no script                     |
 | [Meter](meter.md)                             | Available: native `<meter>`, no script                                                    |
 | [Slider](slider.md)                           | Available: native range inputs, `<lu-slider>` adds ranges and Page Up and Page Down       |
-| [Angle Slider](angle-slider.md)               | Available: `<lu-angle-slider>`, rotary 0°–359° dial with native numeric input fallback    |
+| [Angle Slider](angle-slider.md)               | Available: `<lu-angle-slider>`, 0°–359° ring or dial with optional numeric input          |
 | [Number Field](number-field.md)               | Available: native number input, or a formatted spinbutton; press-and-hold buttons         |
 | [Autocomplete](autocomplete.md)               | Available: free text with suggestions, on Combobox's `<lu-combobox>`                      |
 | [OTP Field](otp-field.md)                     | Available: one native input under visual slots; autofill, paste, validation natively      |
@@ -1256,7 +1256,7 @@ a long list and choose a different value without an island.
 | ------------------------------------------------------------------------------ | ----------- | ------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------- |
 | [Accordion](accordion.md#without-javascript-and-the-elements-script)           | Yes         | Native panels open and close                            | Yes                               | `value`                                                                |
 | [Alert](alert.md#without-javascript)                                           | Yes         | The full banner and its role                            | Yes                               | —                                                                      |
-| [Angle Slider](angle-slider.md#without-javascript)                             | Yes         | The dial shows its value; type, step and submit degrees | Yes                               | `value`                                                                |
+| [Angle Slider](angle-slider.md#without-javascript)                             | Yes         | Shows the angle. Add `Input` to edit and submit degrees | Yes                               | `value`                                                                |
 | [Autocomplete](autocomplete.md#without-javascript-and-the-elements-script)     | Yes         | Submits typed text without suggestions                  | Yes, except virtual views         | `value`, `open`                                                        |
 | [Avatar](avatar.md#without-javascript-and-the-client-script)                   | Yes         | Image, or fallback without a source                     | Yes                               | —                                                                      |
 | [Breadcrumb](breadcrumb.md#without-javascript)                                 | Yes         | Links and current page                                  | Yes                               | —                                                                      |
@@ -1327,7 +1327,7 @@ components outside that Base UI set. For table styling, use
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | [Accordion](accordion.md#anatomy)                            | Each item is a `<details>`. The `Header` heading sits inside `<summary>`.                                        |
 | [Alert](alert.md#api)                                        | Extra component. Set `live` to choose a status, alert or static note.                                            |
-| [Angle Slider](angle-slider.md#api)                          | Extra component. The dial has a number input. Markers use `data-state` for their position relative to the value. |
+| [Angle Slider](angle-slider.md#api)                          | Extra component. Choose a ring or dial. Add a number input for forms and markers for ticks.                      |
 | [Autocomplete](autocomplete.md#api)                          | Write suggestions as children. The input submits its text and shares Combobox’s script.                          |
 | [Avatar](avatar.md#api)                                      | The image stays mounted and starts loading in the server HTML.                                                   |
 | [Breadcrumb](breadcrumb.md#anatomy)                          | Extra component. A navigation landmark contains an ordered list of links.                                        |
@@ -1785,13 +1785,14 @@ export function Confirm() {
 }
 ```
 
-| Part          | Prop      | Values                                              | Exported type     |
-| ------------- | --------- | --------------------------------------------------- | ----------------- |
-| Button        | `variant` | `"primary"`, `"secondary"`, `"destructive"`         | `ButtonVariant`   |
-| Badge         | `variant` | `"secondary"`, `"outline"`, `"destructive"`         | `BadgeVariant`    |
-| Alert.Root    | `variant` | `"info"`, `"success"`, `"warning"`, `"destructive"` | `AlertVariant`    |
-| Progress.Root | `variant` | `"circle"` with `Progress.Circle`                   | `ProgressVariant` |
-| Spinner       | `size`    | `"sm"`, `"md"`, `"lg"`                              | `SpinnerSize`     |
+| Part             | Prop      | Values                                              | Exported type        |
+| ---------------- | --------- | --------------------------------------------------- | -------------------- |
+| Button           | `variant` | `"primary"`, `"secondary"`, `"destructive"`         | `ButtonVariant`      |
+| Badge            | `variant` | `"secondary"`, `"outline"`, `"destructive"`         | `BadgeVariant`       |
+| Alert.Root       | `variant` | `"info"`, `"success"`, `"warning"`, `"destructive"` | `AlertVariant`       |
+| AngleSlider.Root | `variant` | `"ring"` (default), `"dial"`                        | `AngleSliderVariant` |
+| Progress.Root    | `variant` | `"circle"` with `Progress.Circle`                   | `ProgressVariant`    |
+| Spinner          | `size`    | `"sm"`, `"md"`, `"lg"`                              | `SpinnerSize`        |
 
 The button parts of Dialog, Drawer, Popover, Tooltip, Menu, Command and FileUpload take
 `ButtonVariant`, as do `Toolbar.Button` and `Toast.Action`. The app imports this type from
@@ -2150,7 +2151,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | ------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `lu-accordion`           | `Accordion.Root`                               | Items between borders; styles the triggers and animates the panels                                           |
 | `lu-alert`               | `Alert.Root`                                   | Inline status banner; `data-variant="info" \| "success" \| "warning" \| "destructive"`                       |
-| `lu-angle-slider`        | `AngleSlider.Root`                             | A circular 80px dial with rotating indicator arm, tick markers and circular focus ring                       |
+| `lu-angle-slider`        | `AngleSlider.Root`                             | Ring with centred content by default, `data-variant="dial"` for a clock face                                 |
 | `lu-avatar`              | `Avatar.Root`                                  | A 40px square on a muted surface, the image covering it, the initials centred                                |
 | `lu-badge`               | `<span>`, `<a>`, `<button>`                    | An inline label; `data-variant="secondary"`, `"outline"` or `"destructive"`                                  |
 | `lu-breadcrumb`          | `Breadcrumb.Root`                              | A wrapping trail of links, current page in full weight, RTL-mirrored chevron separators                      |
@@ -3684,7 +3685,7 @@ Place both inside `Alert.Root`. They take all `<div>` and `<p>` props respective
 
 # Angle Slider
 
-> Use the dial to choose an angle clockwise from 0° at twelve o’clock. You can also type the number of degrees.
+> Choose an angle clockwise from 0° at the top of the ring. Add a number input for typing and form submission.
 
 ## Examples
 
@@ -3694,34 +3695,44 @@ npx lumiose ui add angle-slider
 
 ```tsx check
 import { AngleSlider } from "#/components/ui/angle-slider.tsx";
-import { signal } from "lumiose";
 
-const MARKERS = [0, 45, 90, 135, 180, 225, 270, 315];
-
-export function RotationAngleDial() {
-  const angle = signal(45);
+export function RotationAngle() {
   return (
-    <div style={{ "inline-size": "12rem", "max-inline-size": "100%" }}>
-      <AngleSlider.Root name="rotation" bind:value={angle} step={5}>
-        <AngleSlider.Label>Rotation</AngleSlider.Label>
+    <AngleSlider.Root aria-label="Rotation" defaultValue={135} step={5}>
+      <AngleSlider.Control>
+        <AngleSlider.Thumb />
         <AngleSlider.Value />
-        <AngleSlider.Control>
-          <AngleSlider.Thumb />
-          <AngleSlider.MarkerGroup>
-            {MARKERS.map((deg) => (
-              <AngleSlider.Marker value={deg} />
-            ))}
-          </AngleSlider.MarkerGroup>
-        </AngleSlider.Control>
-        <AngleSlider.Input />
-      </AngleSlider.Root>
-    </div>
+      </AngleSlider.Control>
+    </AngleSlider.Root>
   );
 }
 ```
 
-### Turn in 15° steps
+### Put content in the centre
 
+Place a label, icon or value beside `Thumb` inside `Control`. Only the thumb rotates.
+Keep buttons and other interactive elements outside the control.
+
+```tsx check
+import { AngleSlider } from "#/components/ui/angle-slider.tsx";
+
+export function HuePicker() {
+  return (
+    <AngleSlider.Root variant="ring" aria-label="Hue" defaultValue={285}>
+      <AngleSlider.Control>
+        <AngleSlider.Thumb />
+        <span>Hue</span>
+        <AngleSlider.Value />
+      </AngleSlider.Control>
+    </AngleSlider.Root>
+  );
+}
+```
+
+### Use a dial with a number input
+
+Set `variant="dial"` to keep the original clock face. Either variant accepts
+`AngleSlider.Input`. Include it to submit the angle in a form or edit it without JavaScript.
 Add the label with `npx lumiose ui add field`.
 
 ```tsx check
@@ -3730,23 +3741,26 @@ import { Field } from "#/components/ui/field.tsx";
 
 export function GradientAnglePicker() {
   return (
-    <div style={{ "inline-size": "12rem", "max-inline-size": "100%" }}>
-      <Field.Root name="gradientAngle">
-        <Field.Label>Gradient angle</Field.Label>
-        <AngleSlider.Root defaultValue={135} step={15} largeStep={45}>
-          <AngleSlider.Value />
-          <AngleSlider.Control>
-            <AngleSlider.Thumb />
-            <AngleSlider.MarkerGroup>
-              {[0, 90, 180, 270].map((deg) => (
-                <AngleSlider.Marker value={deg} />
-              ))}
-            </AngleSlider.MarkerGroup>
-          </AngleSlider.Control>
-          <AngleSlider.Input />
-        </AngleSlider.Root>
-      </Field.Root>
-    </div>
+    <Field.Root name="gradientAngle">
+      <Field.Label>Gradient angle</Field.Label>
+      <AngleSlider.Root
+        variant="dial"
+        defaultValue={135}
+        step={15}
+        largeStep={45}
+        style={{ "justify-self": "center" }}
+      >
+        <AngleSlider.Control>
+          <AngleSlider.Thumb />
+          <AngleSlider.MarkerGroup>
+            {[0, 90, 180, 270].map((deg) => (
+              <AngleSlider.Marker value={deg} />
+            ))}
+          </AngleSlider.MarkerGroup>
+        </AngleSlider.Control>
+        <AngleSlider.Input />
+      </AngleSlider.Root>
+    </Field.Root>
   );
 }
 ```
@@ -3754,19 +3768,11 @@ export function GradientAnglePicker() {
 ## Anatomy
 
 ```tsx
-<AngleSlider.Root>
-  <AngleSlider.Label />
-  <AngleSlider.Value />
+<AngleSlider.Root aria-label="Rotation">
   <AngleSlider.Control>
     <AngleSlider.Thumb />
-    <AngleSlider.MarkerGroup>
-      <AngleSlider.Marker value={0} />
-      <AngleSlider.Marker value={90} />
-      <AngleSlider.Marker value={180} />
-      <AngleSlider.Marker value={270} />
-    </AngleSlider.MarkerGroup>
+    <AngleSlider.Value />
   </AngleSlider.Control>
-  <AngleSlider.Input />
 </AngleSlider.Root>
 ```
 
@@ -3775,7 +3781,7 @@ export function GradientAnglePicker() {
 | `Root`        | `<lu-angle-slider>` with `--lu-angle`, `data-disabled`, `data-readonly`, `data-invalid`, and `data-dragging`.              |
 | `Label`       | `<label for>` the native input; once upgraded, clicking it focuses `Thumb` (`[role="slider"]`).                            |
 | `Value`       | `<output aria-live="off" data-value="">` displaying the formatted degree value (kept live on server pages too).            |
-| `Control`     | `<div data-control="">` interactive dial surface (`touch-action: none`); single-pointer click or drag sets the angle.      |
+| `Control`     | `<div data-control="">` interactive slider surface (`touch-action: none`); single-pointer click or drag sets the angle.    |
 | `Thumb`       | `<div role="slider" data-thumb="">` indicator rotated by `--lu-angle`, with ARIA slider attributes and keys once upgraded. |
 | `MarkerGroup` | `<div aria-hidden="true" data-marker-group="">` decorative container for angle tick marks.                                 |
 | `Marker`      | `<div data-marker="">` positioned via `--lu-marker-value` with live `data-state="at-value \| under-value \| over-value"`.  |
@@ -3792,25 +3798,23 @@ The optional `@lumiose/ui/angle-slider.css` entry in `lu.core` rotates `[data-th
 and `[data-marker]` using `--lu-angle` and `--lu-marker-value`. Only `[data-control]`
 gets `touch-action: none`. Style `[data-label]`, `[data-marker-group]`, `[data-value]`,
 and `[data-input]`. Target `[data-disabled]`, `[data-readonly]`, `[data-invalid]`
-and `[data-dragging]` on `Root`. The dial accepts pointer input after `:defined`.
+and `[data-dragging]` on `Root`. The control accepts pointer input after `:defined`.
 
-The [theme](themed-components.md#import-uicss) uses `lu-angle-slider` on `Root`. The 5rem (80px) dial uses
-`--lu-angle-slider-size`, a `--lu-input` edge and a `--lu-primary` arm and pivot.
-Ticks darken below the angle and lengthen at it. Thumb focus rings the dial
-with a 2px outline offset by 2px.
+The [theme](themed-components.md#import-uicss) uses `lu-angle-slider` on `Root`.
+The ring fills from the top in `--lu-primary` over `--lu-border`. Set `data-variant="dial"`
+for an arm and pivot. Set `--lu-angle-slider-size` to change the diameter (7.5rem
+for the ring, 5rem for the dial).
 
-- The 1.75rem (28px) editor sits at the label's end or centred above the dial.
-  It hides spinners and thickens its border on focus. The theme hides `Value` beside
-  it because static text cannot follow edits.
-- Invalid dials have a 2px edge, read-only a dotted ring on `--lu-muted` and disabled
-  a dashed ring, including inside disabled fieldsets. Forced colours use `CanvasText`,
-  `Highlight` and `GrayText` for the arm, pivot and ticks.
+- The input sits beside the label or above the control. It replaces a `Value`
+  placed directly under `Root`.
+- Focus outlines the control. An invalid control has a 2px edge, a read-only one
+  has a dotted edge and a disabled one has a dashed edge.
 
 ## Keyboard and focus
 
-Tab and either label focus the thumb. Click anywhere on the dial to set the angle
-without dragging (WCAG 2.5.1 and 2.5.7). Click the number to edit it. Assistive
-technology then announces the input instead. The dial snaps as you type and the
+Tab focuses the thumb. Click anywhere on the control to set the angle
+without dragging (WCAG 2.5.1 and 2.5.7). Click the optional number input to edit it. Assistive
+technology then announces the input instead. The thumb snaps as you type and the
 editor shows the snapped value when you finish.
 
 - Right and Up turn clockwise. Left and Down turn back. Both directions wrap.
@@ -3821,11 +3825,12 @@ editor shows the snapped value when you finish.
 
 ## Without JavaScript
 
-People type a value or step it with the arrow keys in the labelled number input.
-Forms still submit and reset.
-The dial and ticks show the server value. The thumb stays outside keyboard navigation
-and the accessibility tree. The [script](how-it-works.md#lu-angle-slider) enables
-pointer and keyboard control and follows edits without shifting the layout.
+The ring or dial shows the initial angle. Without `Input` the example is display-only.
+People type a value or step it with the arrow keys in the labelled number input
+when present. Forms still submit and reset.
+The thumb stays outside keyboard navigation and the accessibility tree.
+The [script](how-it-works.md#lu-angle-slider) enables pointer and keyboard control
+and follows edits without shifting the layout.
 
 > **Browser support:**
 >
@@ -3860,6 +3865,9 @@ pointer and keyboard control and follows edits without shifting the layout.
 | `id`               | `string`                   |               | Native input id for `<label for>`. Default: generated, or the Field's.                        |
 | `format`           | `Intl.NumberFormatOptions` | narrow degree | Formats `AngleSlider.Value` and `aria-valuetext` (default `45°`). Invalid options fall back.  |
 | `locale`           | `string`                   | the runtime's | BCP 47 locale for formatted degree values.                                                    |
+
+The themed root defaults to `variant="ring"`. Use `variant="dial"` for the clock face.
+Without a visible label, give the slider an accessible name with `aria-label` or `aria-labelledby`.
 
 Every other prop passes through to `<lu-angle-slider>`, with `aria-label`, `aria-labelledby`, and
 `aria-describedby` forwarded to `Thumb` (and `Input` when no label is rendered).

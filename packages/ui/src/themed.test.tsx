@@ -547,12 +547,17 @@ describe("themed primitives", () => {
     const html = await renderToString(() => (
       <>
         <Alert.Root variant="warning" />
+        <AngleSlider.Root variant="dial" />
         <Spinner size="lg" />
         <Progress.Root variant="circle" value={50} class="custom" />
         <Toast.Root toast={{ type: "error" }} />
       </>
     ));
     expect(attrs(html, "div")).toMatchObject({ class: "lu-alert", "data-variant": "warning" });
+    expect(attrs(html, "lu-angle-slider")).toMatchObject({
+      class: "lu-angle-slider",
+      "data-variant": "dial",
+    });
     expect(attrs(html, "span")).toMatchObject({ class: "lu-spinner", "data-size": "lg" });
     expect(html).toContain('class="lu-progress-circle custom"');
     expect(attrs(html, "div", (a) => a["class"] === "lu-toast")).toMatchObject({

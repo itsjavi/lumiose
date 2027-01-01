@@ -124,6 +124,48 @@ for (const width of [1024, 390]) {
   });
 }
 
+test("Angle Slider centres the ring and dial in the gallery and docs", async ({ page }) => {
+  for (const path of ["/ui/", "/ui/angle-slider/"]) {
+    await page.goto(path);
+    const controls = page.locator(".preview lu-angle-slider [data-control]");
+    await expect(controls).toHaveCount(path === "/ui/" ? 1 : 3);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 840 });
+      const offsets = await controls.evaluateAll((elements) =>
+        elements.map((element) => {
+          const stage = element.closest(".preview")!.getBoundingClientRect();
+          const control = element.getBoundingClientRect();
+          return Math.abs(control.x + control.width / 2 - (stage.x + stage.width / 2));
+        }),
+      );
+      expect(Math.max(...offsets)).toBeLessThan(1);
+    }
+    const ring = controls.first();
+    const thumb = ring.getByRole("slider", { name: "Rotation" });
+    await expect(page.locator('[data-demo="angle-slider-1"] input')).toHaveCount(0);
+    await expect(ring.locator("output")).toHaveText("135°");
+    expect(await ring.evaluate((el) => getComputedStyle(el, "::before").backgroundImage)).toContain(
+      "conic-gradient",
+    );
+    await thumb.press("ArrowRight");
+    await expect(ring.locator("output")).toHaveText("140°");
+    await expect(ring).toHaveCSS("outline-style", "solid");
+    const box = (await ring.boundingBox())!;
+    await ring.click({ position: { x: box.width - 8, y: box.height / 2 } });
+    await expect(thumb).toHaveAttribute("aria-valuenow", "90");
+    await expect(ring.locator("output")).toHaveText("90°");
+  }
+
+  const custom = preview(page, "angle-slider-2");
+  await custom.getByRole("slider", { name: "Hue" }).press("Home");
+  await expect(custom.locator("output")).toHaveText("0°");
+  await expect(custom.getByText("Hue", { exact: true })).toBeVisible();
+  const dial = preview(page, "angle-slider-3").locator('[data-variant="dial"]');
+  await dial.getByRole("slider", { name: "Gradient angle" }).press("ArrowLeft");
+  await expect(dial.locator("input")).toHaveValue("120");
+});
+
 test("the gallery's demos are live", async ({ page }) => {
   await page.goto("/ui");
   // A server-rendered demo: the native dialog opens from its cell.

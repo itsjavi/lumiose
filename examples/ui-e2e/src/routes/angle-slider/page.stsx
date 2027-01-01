@@ -29,6 +29,7 @@ export default function AngleSliderPage() {
             largeStep={15}
             locale="en-US"
             class="lu-angle-slider"
+            data-variant="dial"
             data-testid="rotation-dial"
           >
             <AngleSlider.Label>Rotation</AngleSlider.Label>

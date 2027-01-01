@@ -1210,7 +1210,7 @@
       "name": "angle-slider",
       "type": "registry:ui",
       "title": "AngleSlider",
-      "description": "A circular dial with a numeric readout.",
+      "description": "A ring or dial for choosing an angle, with an optional number input.",
       "dependencies": ["@lumiose/ui"],
       "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
       "files": [

@@ -123,6 +123,7 @@ export type AngleSliderInputProps = Omit<
 >;
 
 interface AngleSliderContextValue {
+  rootId: string;
   inputId: string;
   labelId: string;
   initial: number;
@@ -146,6 +147,8 @@ interface AngleSliderContextValue {
 }
 
 const AngleSliderContext = createContext<AngleSliderContextValue>();
+// A readout inside Control belongs to the slider itself, even without a native Input.
+const ControlOwner = createContext<string>();
 
 function useAngleSlider(part: string): AngleSliderContextValue {
   const context = useContext(AngleSliderContext);
@@ -223,6 +226,7 @@ function Root({
   const formatJson = () => (format ? JSON.stringify(format) : null);
 
   const context: AngleSliderContextValue = {
+    rootId: generated,
     inputId,
     labelId: `${generated}-label`,
     initial,
@@ -308,10 +312,10 @@ function Label({ children, ...rest }: AngleSliderLabelProps) {
 }
 
 function Control({ children, ...rest }: AngleSliderControlProps) {
-  useAngleSlider("Control");
+  const slider = useAngleSlider("Control");
   return (
     <div {...rest} data-control="">
-      {children}
+      <ControlOwner value={slider.rootId}>{children}</ControlOwner>
     </div>
   );
 }
@@ -377,9 +381,10 @@ function Marker({ value, style, children, ...rest }: AngleSliderMarkerProps) {
 
 function Value({ children, ...rest }: AngleSliderValueProps) {
   const slider = useAngleSlider("Value");
+  const owner = useContext(ControlOwner) ?? slider.inputId;
   return (
     // Not a live region: `AngleSlider.Thumb` announces its value (doc-9 §18).
-    <output aria-live="off" {...rest} data-value="" for={children ? undefined : slider.inputId}>
+    <output aria-live="off" {...rest} data-value="" for={children ? undefined : owner}>
       {children ? children(slider.formatted(), slider.value()) : slider.formatted()}
     </output>
   );

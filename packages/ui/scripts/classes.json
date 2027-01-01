@@ -90,7 +90,7 @@
   ],
   "lu-angle-slider": [
     "`AngleSlider.Root`",
-    "A circular 80px dial with rotating indicator arm, tick markers and circular focus ring"
+    "Ring with centred content by default, `data-variant=\"dial\"` for a clock face"
   ],
   "lu-number-field": [
     "`NumberField.Root`",

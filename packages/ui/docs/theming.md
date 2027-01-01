@@ -132,7 +132,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | ------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `lu-accordion`           | `Accordion.Root`                               | Items between borders; styles the triggers and animates the panels                                           |
 | `lu-alert`               | `Alert.Root`                                   | Inline status banner; `data-variant="info" \| "success" \| "warning" \| "destructive"`                       |
-| `lu-angle-slider`        | `AngleSlider.Root`                             | A circular 80px dial with rotating indicator arm, tick markers and circular focus ring                       |
+| `lu-angle-slider`        | `AngleSlider.Root`                             | Ring with centred content by default, `data-variant="dial"` for a clock face                                 |
 | `lu-avatar`              | `Avatar.Root`                                  | A 40px square on a muted surface, the image covering it, the initials centred                                |
 | `lu-badge`               | `<span>`, `<a>`, `<button>`                    | An inline label; `data-variant="secondary"`, `"outline"` or `"destructive"`                                  |
 | `lu-breadcrumb`          | `Breadcrumb.Root`                              | A wrapping trail of links, current page in full weight, RTL-mirrored chevron separators                      |

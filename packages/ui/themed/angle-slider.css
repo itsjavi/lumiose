@@ -6,7 +6,7 @@
      `data-disabled` (decision-107). */
 
   .lu-angle-slider {
-    --lu-angle-slider-size: 5rem;
+    --lu-angle-slider-size: 7.5rem;
     display: inline-grid;
     grid-template-columns: minmax(0, 1fr) auto;
     justify-self: start;
@@ -18,6 +18,9 @@
     color: var(--lu-foreground);
     font-size: 0.875rem;
     line-height: 1.25;
+  }
+  .lu-angle-slider:where([data-variant="dial"]) {
+    --lu-angle-slider-size: 5rem;
   }
   .lu-angle-slider:not(:has(> label)) {
     grid-template-columns: auto;
@@ -98,7 +101,7 @@
     justify-self: center;
     inline-size: var(--lu-angle-slider-size);
     block-size: var(--lu-angle-slider-size);
-    border: 1px solid var(--lu-input);
+    border: 1px solid transparent;
     border-radius: 50%;
     background: var(--lu-background);
     cursor: grab;
@@ -117,23 +120,84 @@
     outline-offset: 2px;
   }
   .lu-angle-slider [data-thumb] {
-    inline-size: 1.5rem;
-    block-size: calc(100% - 1.5rem);
-    min-block-size: 1.5rem;
     outline: none;
+    z-index: 1;
   }
   .lu-angle-slider [data-thumb]::before {
     content: "";
     position: absolute;
     inset-block-start: 0;
-    inset-inline-start: 50%;
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+
+  /* Only the thumb rotates. The track and its round start cap leave the centre free. */
+  .lu-angle-slider:where(:not([data-variant="dial"])) [data-control] {
+    --lu-thickness: 0.625rem;
+    --lu-track: var(--lu-border);
+    --lu-range: var(--lu-primary);
+    display: grid;
+    place-items: center;
+    align-content: center;
+  }
+  .lu-angle-slider:where(:not([data-variant="dial"])) [data-control]::before {
+    content: "";
+    position: absolute;
+    inset: 0.125rem;
+    border-radius: 50%;
+    background: conic-gradient(var(--lu-range) var(--lu-angle), var(--lu-track) 0);
+    mask: radial-gradient(
+      closest-side,
+      transparent calc(100% - var(--lu-thickness) - 0.5px),
+      black calc(100% - var(--lu-thickness) + 0.5px)
+    );
+  }
+  .lu-angle-slider:where(:not([data-variant="dial"])) [data-control]::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 0.125rem;
+    inset-inline: 0;
+    margin-inline: auto;
+    inline-size: var(--lu-thickness);
+    block-size: var(--lu-thickness);
+    border-radius: 50%;
+    background: var(--lu-range);
+  }
+  .lu-angle-slider:where(:not([data-variant="dial"])) [data-thumb] {
+    inline-size: 1.5rem;
+  }
+  .lu-angle-slider:where(:not([data-variant="dial"])) [data-thumb]::before {
+    box-sizing: border-box;
+    inline-size: calc(var(--lu-thickness) + 0.25rem);
+    block-size: calc(var(--lu-thickness) + 0.25rem);
+    border: 0.1875rem solid var(--lu-range);
+    border-radius: 50%;
+    background: var(--lu-background);
+  }
+  .lu-angle-slider:where(:not([data-variant="dial"])) [data-control] [data-value] {
+    font-size: 1.375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .lu-angle-slider:where(:not([data-variant="dial"])) [data-marker-group] {
+    inset: calc(var(--lu-thickness) + 0.125rem);
+  }
+
+  .lu-angle-slider:where([data-variant="dial"]) [data-control] {
+    border-color: var(--lu-input);
+  }
+  .lu-angle-slider:where([data-variant="dial"]) [data-thumb] {
+    inline-size: 1.5rem;
+    block-size: calc(100% - 1.5rem);
+    min-block-size: 1.5rem;
+  }
+  .lu-angle-slider:where([data-variant="dial"]) [data-thumb]::before {
     inline-size: 2px;
     block-size: 50%;
-    translate: -50% 0;
     border-radius: 1px;
     background: var(--lu-primary);
   }
-  .lu-angle-slider [data-thumb]::after {
+  .lu-angle-slider:where([data-variant="dial"]) [data-thumb]::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -169,6 +233,7 @@
     box-shadow: 0 0 0 1px var(--lu-invalid, var(--lu-destructive));
   }
   .lu-angle-slider[data-readonly] [data-control] {
+    border-color: var(--lu-input);
     border-style: dotted;
     background: var(--lu-muted);
     cursor: default;
@@ -205,6 +270,17 @@
     .lu-angle-slider [data-thumb]::after {
       forced-color-adjust: none;
       background: CanvasText;
+    }
+    .lu-angle-slider:where(:not([data-variant="dial"])) [data-control] {
+      --lu-track: GrayText;
+      --lu-range: CanvasText;
+    }
+    .lu-angle-slider [data-control]::before,
+    .lu-angle-slider [data-control]::after {
+      forced-color-adjust: none;
+    }
+    .lu-angle-slider:where(:not([data-variant="dial"])) [data-thumb]::before {
+      background: Canvas;
     }
     .lu-angle-slider [data-marker]::before {
       forced-color-adjust: none;

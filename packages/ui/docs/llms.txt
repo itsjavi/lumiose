@@ -24,7 +24,7 @@ Find the Lumiose docs in `node_modules/lumiose/docs/llms.txt`.
 
 - [Accordion](accordion.md): Accordion lets readers expand one section at a time.
 - [Alert](alert.md): Alert keeps a message visible beside the content it concerns.
-- [Angle Slider](angle-slider.md): Use the dial to choose an angle clockwise from 0° at twelve o’clock.
+- [Angle Slider](angle-slider.md): Choose an angle clockwise from 0° at the top of the ring.
 - [Autocomplete](autocomplete.md): Autocomplete suggests completions for free text such as a search query, tag or address.
 - [Avatar](avatar.md): Avatar shows a person's picture or a fallback such as their initials.
 - [Breadcrumb](breadcrumb.md): Breadcrumb shows where the current page sits in a site and links to its parent pages.

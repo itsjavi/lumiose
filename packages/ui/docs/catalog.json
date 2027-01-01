@@ -224,7 +224,7 @@
       "name": "AngleSlider",
       "aliases": ["Angle Slider", "angle-slider"],
       "topic": "ui/angle-slider",
-      "summary": "Use the dial to choose an angle clockwise from 0° at twelve o’clock. You can also type the number of degrees.",
+      "summary": "Choose an angle clockwise from 0° at the top of the ring. Add a number input for typing and form submission.",
       "imports": [
         "import { AngleSlider } from \"@lumiose/ui\"; // or \"@lumiose/ui/angle-slider\""
       ],
@@ -241,7 +241,7 @@
         },
         {
           "name": "AngleSlider.Control",
-          "renders": "`<div data-control=\"\">` interactive dial surface (`touch-action: none`); single-pointer click or drag sets the angle.",
+          "renders": "`<div data-control=\"\">` interactive slider surface (`touch-action: none`); single-pointer click or drag sets the angle.",
           "elementProps": "HTMLDivElement"
         },
         {
@@ -426,15 +426,15 @@
         "[data-dragging]",
         ":defined",
         "lu-angle-slider",
-        "--lu-angle-slider-size",
-        "--lu-input",
         "--lu-primary",
-        "--lu-muted"
+        "--lu-border",
+        "data-variant=\"dial\"",
+        "--lu-angle-slider-size"
       ],
       "indexSummary": "A rotary angle picker.",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "The dial shows its value; type, step and submit degrees",
+        "withoutJavaScript": "Shows the angle. Add `Input` to edit and submit degrees",
         "withoutIsland": "Yes",
         "bindings": ["value"]
       }

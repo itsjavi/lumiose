@@ -99,6 +99,22 @@ describe("AngleSlider math and formatting", () => {
 });
 
 describe("AngleSlider on the server", () => {
+  it("associates a centred readout with the slider when there is no input", async () => {
+    const html = await renderToString(() => (
+      <AngleSlider.Root aria-label="Rotation" defaultValue={135}>
+        <AngleSlider.Control>
+          <AngleSlider.Thumb />
+          <AngleSlider.Value />
+        </AngleSlider.Control>
+      </AngleSlider.Root>
+    ));
+    const root = attrs(html, "lu-angle-slider");
+    expect(root.id).toBeTruthy();
+    expect(attrs(html, "output").for).toBe(root.id);
+    expect(html).toContain(">135°</output>");
+    expect(html).not.toContain("<input");
+  });
+
   it.each([
     [11, 359, 0, 352],
     [0.7, -0.2, 359.8, 359.8],
