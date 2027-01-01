@@ -1,7 +1,7 @@
 // Shared by the browser editor and both installers. A link contains choices only.
 // All CSS, package names and colour derivations come from this version of the model.
 import { palette } from "./theme-model/palette.ts";
-export { baseColor, checks, palette } from "./theme-model/palette.ts";
+export { baseColor, checks, contrastInk, palette } from "./theme-model/palette.ts";
 
 export const fontList = [
   "System",
@@ -36,7 +36,12 @@ export const fontList = [
   "Atkinson Hyperlegible Next",
 ] as const;
 
+export const borderStyles = ["Subtle", "Default", "Bold", "Primary"] as const;
+export const shadowSizes = [25, 250, 25] as const;
+const effectDefaults = { borders: "Default", shadowSize: 100 } as const;
+
 const choices = {
+  borders: borderStyles,
   body: fontList,
   heading: ["Follow body", ...fontList],
   code: ["System mono", "Geist Mono", "JetBrains Mono"],
@@ -47,6 +52,7 @@ const choices = {
 } as const;
 
 const ranges = {
+  shadowSize: shadowSizes,
   radius: [0, 28, 1],
   blur: [0, 24, 1],
   size: [14, 20, 1],
@@ -69,6 +75,7 @@ export type Theme = ChoiceValues &
 
 export function initial(mono = false): Theme {
   return {
+    ...effectDefaults,
     seed: mono ? "#000000" : "#2255db",
     base: mono ? "#000000" : "#737373",
     mono,
@@ -136,7 +143,8 @@ export function fontPackages(model: Theme): string[] {
 export function settings(model: Theme, local = false) {
   const scale = model.motion === "Off" ? 0 : 100 / model.speed;
   const duration = (ms: number) => Math.round(ms * scale) + "ms";
-  const shadow = (n: number) => {
+  const shadow = (elevation: number) => {
+    const n = (elevation * model.shadowSize) / 100;
     if (model.depth === "None" || !model.strength) return "none";
     return model.depth === "Hard"
       ? `${n * 3}px ${n * 3}px 0 rgb(0 0 0 / ${model.strength}%)`
@@ -271,7 +279,13 @@ export function themeLink(model: Theme, baseUrl: string): string {
   const block = url.searchParams.get("block");
   url.search = "";
   if (block && /^[a-z0-9-]+$/i.test(block)) url.searchParams.set("block", block);
-  url.hash = prefix + encode(JSON.stringify(model));
+  // Keep the original payload for themes that use the default border and shadow settings.
+  const data = {
+    ...model,
+    borders: model.borders === effectDefaults.borders ? undefined : model.borders,
+    shadowSize: model.shadowSize === effectDefaults.shadowSize ? undefined : model.shadowSize,
+  };
+  url.hash = prefix + encode(JSON.stringify(data));
   // These links are pasted between single quotes in both setup commands.
   const link = url.href.replaceAll("'", "%27");
   requireValid(link.length <= maxLength);
@@ -299,7 +313,8 @@ export function parseThemeLink(link: string): Theme {
   } catch {
     throw new Error(invalidLink);
   }
-  validate(model);
-  requireValid(data === encode(JSON.stringify(model)));
-  return model;
+  requireValid(record(model) && data === encode(JSON.stringify(model)));
+  const theme = { ...effectDefaults, ...model };
+  validate(theme);
+  return theme;
 }

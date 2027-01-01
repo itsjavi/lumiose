@@ -9,7 +9,7 @@
     inline-size: max-content;
     max-inline-size: min(20rem, 100vw - 1rem);
     padding: calc(1rem + 0.25rem * var(--lu-density, 0));
-    border: 1px solid var(--lu-popover-foreground);
+    border: 1px solid var(--lu-input);
     border-radius: min(var(--lu-radius), 1rem);
     corner-shape: var(--lu-corner-shape, round);
     box-shadow: var(--lu-shadow-overlay, none);

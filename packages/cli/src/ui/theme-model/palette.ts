@@ -39,6 +39,11 @@ function ratio(a: string, b: string) {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
+/** Readable ink for a swatch, including the custom colour picker. */
+export function contrastInk(color: string) {
+  return ratio(color, white) >= 4.5 ? white : black;
+}
+
 // Links made before the base picker used Slate or the flat monochrome surfaces.
 const legacySlate = "#64748b";
 export function baseColor(model: Theme) {
@@ -123,8 +128,29 @@ export function palette(model: Theme, mode: "light" | "dark") {
     "muted-foreground",
     flat ? (dark ? "#a3a3a3" : "#595959") : tone(dark ? "#b2bdd6" : "#505d74"),
   );
-  const input = set("input", flat ? fg : tone(dark ? "#8392b0" : "#747f96"));
-  set("border", flat ? (dark ? "#262626" : "#e2e2e2") : tone(dark ? "#333e58" : "#dce1ec"));
+  // Generate both edges before applying individual colour overrides. The divider
+  // is also a pressed fill, so it stays much closer to the surface than the control.
+  let edge = flat ? fg : tone(dark ? "#8392b0" : "#747f96");
+  let divider = flat ? (dark ? "#262626" : "#e2e2e2") : tone(dark ? "#333e58" : "#dce1ec");
+  if (model.borders === "Subtle") {
+    divider = mix(divider, muted, 0.6);
+    const fills = [muted, ...Object.values(feedback[mode]).map(([fill]) => fill)];
+    // Soften the control only as far as the least contrasting surface permits.
+    const original = edge;
+    for (let step = 1; step <= 20; step++) {
+      const softer = mix(original, bg, step / 40);
+      if (fills.some((fill) => ratio(softer, fill) < 3)) break;
+      edge = softer;
+    }
+  } else if (model.borders === "Bold") {
+    edge = mix(edge, fg, 0.65);
+    divider = mix(divider, fg, 0.2);
+  } else if (model.borders === "Primary") {
+    edge = model[mode].primary ?? seed;
+    divider = mix(bg, edge, 0.3);
+  }
+  const input = set("input", edge);
+  set("border", divider);
   set("accent", dark ? "#ffd27a" : "#f5a300");
   set("accent-foreground", black);
 
@@ -135,10 +161,7 @@ export function palette(model: Theme, mode: "light" | "dark") {
     const base = colors[action]!;
     const secondary = action === "secondary";
     const text = action + "-foreground";
-    const on = set(
-      text,
-      secondary ? (mono ? fg : mix(primary, fg, 0.38)) : ratio(base, white) >= 4.5 ? white : black,
-    );
+    const on = set(text, secondary ? (mono ? fg : mix(primary, fg, 0.38)) : contrastInk(base));
     const toward = mono ? on : secondary ? primary : on === white ? black : white;
     set(action + "-hover", mix(base, toward, secondary ? 0.1 : 0.15));
     const pressed = set(action + "-pressed", mix(base, toward, secondary ? 0.17 : 0.3));
@@ -151,11 +174,11 @@ export function palette(model: Theme, mode: "light" | "dark") {
   set("link", primary);
   set("ring", primary);
   set("invalid", destructive);
-  for (const [status, [fill, text, edge]] of Object.entries(feedback[mode])) {
+  for (const [status, [fill, text, statusEdge]] of Object.entries(feedback[mode])) {
     const danger = status === "danger";
     set(status, mono ? background : fill);
     set(status + "-foreground", mono ? (danger ? destructive : foreground) : text);
-    set(status + "-border", mono ? (danger ? destructive : input) : edge);
+    set(status + "-border", mono ? (danger ? destructive : input) : statusEdge);
   }
   return colors;
 }
@@ -195,6 +218,8 @@ export function checks(model: Theme) {
       }
     }
     for (const key of ["selection", "highlight"]) list.push(pair(key + "-foreground", key));
+    // Initials on accent avatars, and the marker inside a selected table row.
+    list.push(pair("accent-foreground", "accent"), pair("selection", "secondary", 3));
     // Alerts and toasts have independent link and message text colours.
     // Toast actions and close controls also put edges and focus rings on the tint.
     for (const status of Object.keys(feedback[m])) {

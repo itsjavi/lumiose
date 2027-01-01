@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  borderStyles,
   checks,
   chosen,
+  contrastInk,
   fontList,
   fontPackages,
   initial,
@@ -86,8 +88,10 @@ describe("derived palettes", () => {
     expect(palette(model, "light")).toMatchObject({ background: "#f5f5f5", primary: "#2255db" });
     expect(palette(model, "dark").background).toBe("#121212");
     delete model.base;
-    const link = site + "#v1=" + Buffer.from(JSON.stringify(model)).toString("base64url");
+    const legacy = { ...model, borders: undefined, shadowSize: undefined };
+    const link = site + "#v1=" + Buffer.from(JSON.stringify(legacy)).toString("base64url");
     const original = parseThemeLink(link);
+    expect(original).toMatchObject({ borders: "Default", shadowSize: 100 });
     expect(palette(original, "light").background).toBe("#f3f5fa");
     expect(palette(original, "dark").background).toBe("#0e1220");
     expect(themeLink(original, site)).toBe(link);
@@ -128,6 +132,58 @@ describe("derived palettes", () => {
     expect(palette(green, "light").card).toBe("#ffffff");
     delete green.dark.card;
     expect(palette(green, "dark").card).not.toBe(palette(initial(), "dark").card);
+  });
+
+  it("derives distinct accessible edges for both modes without moving pinned colours", () => {
+    for (const mode of ["light", "dark"] as const) {
+      const frames = new Set<string>();
+      const dividers = new Set<string>();
+      for (const borders of borderStyles) {
+        const model = { ...initial(), borders };
+        const colors = palette(model, mode);
+        frames.add(colors.input!);
+        dividers.add(colors.border!);
+        expect(checks(model).filter((pair) => !pair.ok)).toEqual([]);
+        if (borders === "Primary") {
+          expect(colors.input).toBe(colors.primary);
+          model[mode].primary = "#893481";
+          expect(palette(model, mode).input).toBe("#893481");
+        }
+        model[mode].input = "#844593";
+        model[mode].border = "#cdabeb";
+        expect(palette(model, mode)).toMatchObject({ input: "#844593", border: "#cdabeb" });
+      }
+      expect(frames.size).toBe(borderStyles.length);
+      expect(dividers.size).toBe(borderStyles.length);
+    }
+  });
+
+  it("contrasts swatch symbols even at the middle grey where inversion disappears", () => {
+    expect(contrastInk("#767676")).toBe("#ffffff");
+    expect(contrastInk("#777777")).toBe("#000000");
+    expect(contrastInk("#808080")).toBe("#000000");
+    expect(contrastInk("#0000ff")).toBe("#ffffff");
+    expect(contrastInk("#ffff00")).toBe("#000000");
+  });
+
+  it("reports invisible accent initials and selected row markers", () => {
+    const model = initial();
+    const { accent, selection } = palette(model, "light");
+    model.light["accent-foreground"] = accent!;
+    model.light.secondary = selection!;
+    const failures = checks(model).filter(({ ok }) => !ok);
+    expect(failures).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          m: "light",
+          a: "accent-foreground",
+          b: "accent",
+          t: 4.5,
+          value: 1,
+        }),
+        expect.objectContaining({ m: "light", a: "selection", b: "secondary", t: 3, value: 1 }),
+      ]),
+    );
   });
 
   it("keeps manual roles independent across a seed change and relinks only the reset value", () => {
@@ -276,6 +332,20 @@ describe("installed theme", () => {
     }
   });
 
+  it("scales both levels of elevation independently of opacity", () => {
+    const model = { ...initial(), strength: 25, shadowSize: 50 };
+    expect(settings(model)).toMatchObject({
+      shadow: "0 1px 3.5px -0.5px rgb(11 22 46 / 25%)",
+      "shadow-overlay": "0 3px 10.5px -1.5px rgb(11 22 46 / 25%)",
+    });
+    model.depth = "Hard";
+    model.shadowSize = 200;
+    expect(themeCss(model)).toContain("--lu-shadow-overlay: 18px 18px 0 rgb(0 0 0 / 25%);");
+    expect(settings(model).shadow).toBe("6px 6px 0 rgb(0 0 0 / 25%)");
+    expect(settings({ ...model, strength: 0 }).shadow).toBe("none");
+    expect(settings({ ...model, depth: "None" })["shadow-overlay"]).toBe("none");
+  });
+
   it("disables shadows, backdrop blur and all motion, including the pulse", () => {
     expect(settings({ ...initial(true), motion: "Off" })).toMatchObject({
       shadow: "none",
@@ -304,10 +374,12 @@ describe("theme links", () => {
       shape: "Scoop",
       depth: "Hard",
       strength: 60,
+      shadowSize: 250,
+      borders: "Primary",
       blur: 24,
       speed: 175,
       motion: "Expressive",
-      locked: ["body", "heading", "density", "speed"],
+      locked: ["body", "heading", "density", "speed", "borders", "shadowSize"],
     };
     for (const model of [initial(), initial(true), full]) {
       for (const [density, css] of [
@@ -380,6 +452,10 @@ describe("theme links", () => {
       { radius: -1 },
       { blur: 25 },
       { strength: 60.5 },
+      { borders: "None" },
+      { shadowSize: 0 },
+      { shadowSize: 99 },
+      { shadowSize: 275 },
       { size: 13 },
       { leading: 1.51 },
       { speed: 51 },

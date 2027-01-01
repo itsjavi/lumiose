@@ -2028,14 +2028,19 @@ text and borders. Pick **Primary color** for buttons, links, focus rings and the
 For example, try Sand with Emerald. The editor generates both palettes and the site’s theme
 switch changes the examples, including dialogs.
 
-Open **Advanced** to pin a colour in the current mode. In Compare, the site’s theme switch
+In **Advanced → Borders**, try **Subtle** for quieter dividers, **Bold** for stronger outlines
+or **Primary** to tint the frames with the action colour. **Default** follows the base. The
+preset changes both modes. Pin **Controls & popups** or **Divider** to override one of them
+in just the current mode.
+
+Open **Advanced** to pin any other colour in the current mode. In Compare, the site’s theme switch
 chooses which palette you edit. Each override stays pinned until you reset it.
 Shuffle keeps pinned values and checks both palettes. Undo restores the previous theme.
 If the editor cannot find a passing combination, review the conflicting overrides in Contrast.
 
 The editor warns about low contrast and lets you export manual choices. It checks known opaque
-colour pairs, including hover, press and focus. Check your own backgrounds, overlays and text
-sizes in the app too.
+colour pairs, including hover, press, focus, initials on accent backgrounds and the marker on
+a selected table row. Check your own backgrounds, overlays and text sizes in the app too.
 
 ## Cascade layers
 
@@ -2072,6 +2077,11 @@ The default has square corners, no shadows and no blur. A positive radius enable
 Try `round`, `squircle`, `bevel` or `scoop`. Browsers without corner shapes keep rounded corners.
 Tight controls limit the radius to protect text and indicators. Backdrop blur applies behind
 modal dialogs and drawers.
+
+In **Effects**, choose **Soft** or **Hard** shadows. **Shadow strength** changes opacity.
+**Shadow size** scales the offset from 25% to 250% and also scales blur and spread on soft
+shadows. At 100% you get the original size. The Card and Popup samples show both levels
+of elevation. Choose **None** to hide both without losing your settings.
 
 ### Motion
 
@@ -2114,12 +2124,11 @@ An action that deletes a release uses `--lu-destructive` instead.
 
 ## The default theme
 
-`@lumiose/ui/themes/default.css` is a ready look with no opinions, for demos, prototypes and getting
-started: black, white and greys, square corners, no shadows, light and dark. A dialog, a menu or
-any other layer is told from the page by an edge in its text colour. A state is a shape or an
-inversion, not a hue: a highlighted menu item and a pressed toggle swap text and background, an
-invalid field has an edge twice as thick, and the selected tab has a bar. One colour, `--lu-accent`,
-is yours to set ([The accent](#the-accent)).
+`@lumiose/ui/themes/default.css` uses black, white and greys in light and dark modes, with
+square corners and no shadows. Dialogs, menus and other layers use the same edge colour as
+outlined controls. A highlighted menu item and a pressed toggle swap text and background.
+An invalid field has an edge twice as thick, and the selected tab has a bar. Set
+[`--lu-accent`](#the-accent) to add colour.
 
 It styles a few classes, which you put on the parts through their `class` prop:
 
@@ -2203,13 +2212,13 @@ Its colours and radius are custom properties with shadcn/ui's names and a `--lu-
 | ------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | `--lu-background`, `--lu-foreground`              | Page-level surfaces and text: white and black, black and white in dark               |
 | `--lu-card`, `--lu-card-foreground`               | Cards                                                                                |
-| `--lu-popover`, `--lu-popover-foreground`         | Dialogs, popovers, menus, and the edge that tells them from the page                 |
+| `--lu-popover`, `--lu-popover-foreground`         | Surfaces and text for dialogs, popovers and menus                                    |
 | `--lu-primary`, `--lu-primary-foreground`         | Primary actions and inverted states (highlighted, pressed, checked): the text colour |
 | `--lu-secondary`, `--lu-secondary-foreground`     | Secondary surfaces, such as a combobox's chips                                       |
 | `--lu-muted`, `--lu-muted-foreground`             | Hover and subdued surfaces, secondary text (`#595959`, `#a3a3a3` in dark)            |
 | `--lu-accent`, `--lu-accent-foreground`           | The one colour, for decoration (`#f5a300`, `#ffd27a` in dark), and text on it        |
 | `--lu-destructive`, `--lu-destructive-foreground` | Destructive actions, errors and invalid edges: the text colour by default            |
-| `--lu-border`, `--lu-input`, `--lu-ring`          | Hairlines, the edges of fields and controls, focus rings                             |
+| `--lu-border`, `--lu-input`, `--lu-ring`          | Hairlines, the edges of controls and popups, focus rings                             |
 | `--lu-radius`                                     | Corner radius: `0` by default                                                        |
 
 The theme sets `color-scheme: light dark` on `:root` and every colour with `light-dark()`, so it
@@ -2325,10 +2334,12 @@ No control or state draws a rectangle inside another. The focus indicator, alway
 
 The ring of a text control replaces its border (`outline-offset: -1px`), so nothing moves and no
 second rectangle appears around the field. An invalid field's edge is 2px too, drawn outwards;
-focused, it is 3px. Popups have one hairline edge in their text colour. The items of a menu, a
-listbox or a select's picker reach that edge, so the highlighted one is a continuous band across
-the popup. Square comboboxes and customizable selects share a border with their
-picker. Rounded pickers leave a 4px gap so both frames keep their shape when the list opens
+focused, it is 3px.
+
+Popups use the same 1px `--lu-input` edge as their triggers. Menu items, listbox options and
+select options reach that edge, so the highlight spans the full width of the popup.
+Square comboboxes and customizable selects share a border with their picker.
+Rounded pickers leave a 4px gap so both frames keep their shape when the list opens
 above or below the control. A menu, a popover and a navigation menu's content also keep a
 4px gap to their trigger. In forced colours the inverted fill is `Highlight` with
 `HighlightText`, and rings are system colours.
@@ -2362,7 +2373,7 @@ changed:
 - `--lu-accent` changed meaning: it was the hover surface, a grey, and is now the decorative
   colour. Hover surfaces use `--lu-muted`. If you set `--lu-accent` to restyle hovers, set
   `--lu-muted` instead.
-- Layers have no shadow, and their edge is `--lu-popover-foreground` (it was `--lu-border`).
+- Layers have no shadow by default. Their edge follows `--lu-input` (it was `--lu-border`).
 - A highlighted menu item or option and the open menu of a menubar are inverted: the text colour
   as their background.
 - Errors and invalid controls are not red: an error is full-strength text in a medium weight, and

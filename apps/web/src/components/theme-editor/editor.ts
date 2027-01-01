@@ -1,14 +1,17 @@
 import { activeTheme, setTheme, watchTheme } from "@lumiose/site-kit/theme";
 import {
   baseColor,
+  borderStyles,
   checks,
   chosen,
+  contrastInk,
   fontList,
   fontPackages,
   initial,
   palette,
   parseThemeLink,
   settings,
+  shadowSizes,
   themeCss,
   themeLink,
   type Theme,
@@ -43,6 +46,7 @@ const groups = {
     "destructive",
     "destructive-foreground",
   ],
+  Borders: ["input", "border"],
   Surfaces: [
     "background",
     "foreground",
@@ -50,7 +54,6 @@ const groups = {
     "card-foreground",
     "popover",
     "popover-foreground",
-    "border",
     "muted",
     "muted-foreground",
     "accent",
@@ -63,7 +66,6 @@ const groups = {
     "selection-foreground",
     "highlight",
     "highlight-foreground",
-    "input",
     "ring",
     "invalid",
   ],
@@ -72,7 +74,7 @@ const groups = {
 const names: Record<string, string> = {
   background: "Page",
   foreground: "Page text",
-  input: "Control edge",
+  input: "Controls & popups",
   ring: "Focus ring",
   invalid: "Invalid field",
   border: "Divider",
@@ -175,6 +177,8 @@ export function mountEditor() {
       detail.open = section === "Actions";
       summary.append(dots);
       detail.append(summary);
+      if (section === "Borders")
+        detail.append(makeSetting("borders", "Border preset", borderStyles));
       roles.forEach((k) => {
         if (!k.includes("-") || k.endsWith("-hover")) {
           const dot = el("i");
@@ -325,12 +329,16 @@ export function mountEditor() {
       makeSetting("size", "Text size", [14, 20, 1], "px"),
       makeSetting("leading", "Line height", [1.3, 1.9, 0.05]),
     );
+    const shadows = el("div", undefined, "shadow-sample");
+    shadows.append(el("span", "Card", "lu-card"), el("span", "Popup", "lu-popover"));
     $("#effectpanel").append(
       makeSetting("density", "Spacing", ["Compact", "Default", "Spacious"]),
       makeSetting("shape", "Corner shape", ["Round", "Squircle", "Bevel", "Scoop"]),
       makeSetting("radius", "Radius", [0, 28, 1], "px"),
       makeSetting("depth", "Shadows", ["None", "Soft", "Hard"]),
+      shadows,
       makeSetting("strength", "Shadow strength", [0, 60, 1], "%"),
+      makeSetting("shadowSize", "Shadow size", shadowSizes, "%"),
       makeSetting("blur", "Backdrop blur", [0, 24, 1], "px"),
       makeSetting("motion", "Motion", ["Off", "Natural", "Linear", "Expressive"]),
       makeSetting("speed", "Speed", [50, 175, 25], "%"),
@@ -381,8 +389,13 @@ export function mountEditor() {
     const theme = settings(state);
     const palettes = { light: palette(state, "light"), dark: palette(state, "dark") };
     const current = palettes[mode];
-    for (const preview of all(".draft")) {
-      const m = compare ? (preview.dataset.side === "left" ? "light" : "dark") : mode;
+    for (const preview of all(".draft, .shadow-sample", lab)) {
+      const m =
+        compare && preview.dataset.side
+          ? preview.dataset.side === "left"
+            ? "light"
+            : "dark"
+          : mode;
       preview.style.colorScheme = m;
       for (const [k, v] of Object.entries({ ...palettes[m], ...theme }))
         preview.style.setProperty("--lu-" + k, String(v));
@@ -412,6 +425,7 @@ export function mountEditor() {
       $<HTMLInputElement>('input[type="color"]', picker).value = color;
       const custom = $(".custom-color", picker);
       custom.style.setProperty("--sw", color);
+      custom.style.setProperty("--sw-ink", contrastInk(color));
       custom.classList.toggle("active", !label);
     }
     for (const dot of all("[data-dot]")) dot.style.setProperty("--sw", current[dot.dataset.dot!]!);
@@ -426,11 +440,13 @@ export function mountEditor() {
       clear.disabled = !state.locked.includes(id);
       node.value = String(state[id]);
       out.textContent = state[id] + unit;
+      if (unit) node.setAttribute("aria-valuetext", out.textContent);
     }
     $(".specimen b").style.fontFamily = theme["font-heading"];
     $(".specimen span").style.fontFamily = theme["font-body"];
     $(".specimen small").style.fontFamily = theme["font-code"];
-    $<HTMLInputElement>("#setting-strength").disabled = state.depth === "None";
+    for (const node of all<HTMLInputElement>("#setting-strength, #setting-shadowSize"))
+      node.disabled = state.depth === "None";
     $<HTMLInputElement>("#setting-speed").disabled = state.motion === "Off";
     const results = checks(state),
       errors = results.filter((item) => !item.ok);
@@ -572,6 +588,8 @@ export function mountEditor() {
   );
   function overrideFor(m: Mode, k: string): string | null {
     if (state[m][k]) return k;
+    if (state.borders === "Primary" && (k === "border" || k === "input"))
+      return overrideFor(m, "primary");
     const parent =
       (
         {
@@ -673,6 +691,8 @@ export function mountEditor() {
         shape: pick(["Round", "Bevel", "Squircle"] as const),
         depth: pick(["Soft", "Hard", "None"] as const),
         strength: pick([10, 16, 25]),
+        shadowSize: pick([50, 75, 100, 150, 200]),
+        borders: pick(borderStyles),
         blur: pick([0, 4, 10]),
         motion: pick(["Natural", "Expressive", "Linear"] as const),
         heading: pick(["Follow body", "Fraunces", "Space Grotesk", "Pixelify Sans"] as const),
@@ -809,6 +829,18 @@ export function mountEditor() {
       );
   }
 
+  function validateEmail(input: HTMLInputElement) {
+    const message = $(".invalid", input.closest(".samples")!);
+    message.hidden = input.validity.valid;
+    if (message.hidden) {
+      input.removeAttribute("aria-invalid");
+      input.removeAttribute("aria-describedby");
+    } else {
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", message.id);
+    }
+  }
+
   const samples = all(".sample", lab);
   for (const sample of samples) {
     const other = samples.find((copy) => copy !== sample)!;
@@ -818,6 +850,10 @@ export function mountEditor() {
       input.addEventListener("input", () => {
         if (input.type === "checkbox" || input.type === "radio") target.checked = input.checked;
         else target.value = input.value;
+        if (input.matches('.samples input[type="email"]')) {
+          validateEmail(input);
+          validateEmail(target);
+        }
         if (input.classList.contains("period")) target.dispatchEvent(new Event("change"));
       });
     });

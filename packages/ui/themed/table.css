@@ -64,7 +64,17 @@
   }
   :is(table.lu-table, .lu-table > :where(table))
     :where(tbody tr:is([data-selected], [aria-selected="true"]) > :is(th, td):first-child) {
+    /* A collapsed cell border would also indent all the other rows and the header. */
+    position: relative;
+  }
+  :is(table.lu-table, .lu-table > :where(table))
+    :where(tbody tr:is([data-selected], [aria-selected="true"]) > :is(th, td):first-child)::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
     border-inline-start: 3px solid var(--lu-selection, var(--lu-primary));
+    pointer-events: none;
   }
   :is(table.lu-table, .lu-table > :where(table)) :where(tbody th, tbody td) {
     text-align: start;
@@ -95,7 +105,7 @@
 
   @media (forced-colors: active) {
     :is(table.lu-table, .lu-table > :where(table))
-      :where(tbody tr:is([data-selected], [aria-selected="true"]) > :is(th, td):first-child) {
+      :where(tbody tr:is([data-selected], [aria-selected="true"]) > :is(th, td):first-child)::before {
       border-inline-start-color: Highlight;
     }
   }

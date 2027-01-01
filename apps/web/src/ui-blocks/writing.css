@@ -88,7 +88,8 @@
 }
 
 [data-writing] pre {
-  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   max-inline-size: 100%;
   box-sizing: border-box;
 }

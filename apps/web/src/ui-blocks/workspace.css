@@ -165,8 +165,15 @@
 }
 
 .ws-main .lu-scroll-area {
+  /* The table owns the frame. A larger scroll radius clips its corners. */
   border: 0;
+  border-radius: 0;
   min-block-size: 0;
+}
+
+.ws-main [data-viewport]:focus-visible {
+  border-radius: min(var(--lu-radius), 0.625rem);
+  corner-shape: var(--lu-corner-shape, round);
 }
 
 .ws-main [data-viewport] > div {

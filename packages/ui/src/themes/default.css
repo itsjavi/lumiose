@@ -9,7 +9,7 @@
  * layers wins, so set a property on `:root` (or any subtree) to restyle everything.
  *
  * The look has no opinions (decision-90): black, white and greys, square corners, no shadows, and
- * a layer told from the page by an edge in its text colour. --lu-accent is the one colour, a
+ * a shared edge colour for controls and popups (--lu-input). --lu-accent is the one colour, a
  * decoration: never text, a control's edge or a focus ring (the light one is 2:1 on white). A
  * state is a shape or an inversion, not a hue: a filled box, a thicker edge, a bar, a mark.
  *
@@ -304,7 +304,7 @@
     inline-size: min(32rem, 100vw - 2rem);
     max-block-size: calc(100dvh - 2rem);
     padding: calc(1.5rem + 0.25rem * var(--lu-density, 0));
-    border: 1px solid var(--lu-popover-foreground);
+    border: 1px solid var(--lu-input);
     border-radius: var(--lu-radius);
     corner-shape: var(--lu-corner-shape, round);
     box-shadow: var(--lu-shadow-overlay, none);
@@ -380,7 +380,7 @@
     inline-size: max-content;
     max-inline-size: min(20rem, 100vw - 1rem);
     padding: calc(1rem + 0.25rem * var(--lu-density, 0));
-    border: 1px solid var(--lu-popover-foreground);
+    border: 1px solid var(--lu-input);
     border-radius: min(var(--lu-radius), 1rem);
     corner-shape: var(--lu-corner-shape, round);
     box-shadow: var(--lu-shadow-overlay, none);
@@ -562,7 +562,7 @@
   .lu-command :where([popover]) {
     box-sizing: border-box;
     padding: 0;
-    border: 1px solid var(--lu-popover-foreground);
+    border: 1px solid var(--lu-input);
     border-radius: min(var(--lu-radius) - 2px, 0.625rem);
     corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-popover);
@@ -586,6 +586,7 @@
 
   /* Only floating panels cast a shadow. */
   .lu-menu,
+  .lu-combobox :where([popover]),
   .lu-inline-autocomplete :where([popover]),
   .lu-command :where([popover]) {
     box-shadow: var(--lu-shadow-overlay, none);
@@ -1146,10 +1147,11 @@
     max-block-size: min(20rem, 100dvh - 1rem);
     margin-block: var(--_lu-picker-gap);
     padding: 0;
-    border: 1px solid var(--lu-popover-foreground);
+    border: 1px solid var(--lu-input);
     border-radius: min(var(--lu-radius) - 2px, 0.625rem);
     corner-shape: var(--lu-corner-shape, round);
     overflow: auto;
+    box-shadow: var(--lu-shadow-overlay, none);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
     font-size: 0.875rem;
@@ -1506,7 +1508,7 @@
     padding-block: calc(0.875rem + 0.25rem * var(--lu-density, 0));
     padding-inline: calc(1rem + 0.25rem * var(--lu-density, 0))
       calc(0.75rem + 0.25rem * var(--lu-density, 0));
-    border: 1px solid var(--lu-popover-foreground);
+    border: 1px solid var(--lu-input);
     border-radius: min(var(--lu-radius), 0.875rem);
     corner-shape: var(--lu-corner-shape, round);
     box-shadow: var(--lu-shadow-overlay, none);
@@ -1571,7 +1573,7 @@
     text-decoration: underline;
   }
   .lu-toast[data-type="info"] {
-    border-color: var(--lu-info-border, var(--lu-popover-foreground));
+    border-color: var(--lu-info-border, var(--lu-input));
     background: var(--lu-info, var(--lu-popover));
     color: var(--lu-info-foreground, var(--lu-popover-foreground));
   }
@@ -1579,7 +1581,7 @@
     color: var(--lu-info-foreground, var(--lu-muted-foreground));
   }
   .lu-toast[data-type="success"] {
-    border-color: var(--lu-success-border, var(--lu-popover-foreground));
+    border-color: var(--lu-success-border, var(--lu-input));
     background: var(--lu-success, var(--lu-popover));
     color: var(--lu-success-foreground, var(--lu-popover-foreground));
   }
@@ -1587,7 +1589,7 @@
     color: var(--lu-success-foreground, var(--lu-muted-foreground));
   }
   .lu-toast[data-type="warning"] {
-    border-color: var(--lu-warning-border, var(--lu-popover-foreground));
+    border-color: var(--lu-warning-border, var(--lu-input));
     background: var(--lu-warning, var(--lu-popover));
     color: var(--lu-warning-foreground, var(--lu-popover-foreground));
   }
@@ -1595,7 +1597,7 @@
     color: var(--lu-warning-foreground, var(--lu-muted-foreground));
   }
   .lu-toast[data-type="error"] {
-    border-color: var(--lu-danger-border, var(--lu-popover-foreground));
+    border-color: var(--lu-danger-border, var(--lu-input));
     border-inline-start: 4px solid var(--lu-danger-border, var(--lu-destructive));
     background: var(--lu-danger, var(--lu-popover));
     color: var(--lu-danger-foreground, var(--lu-popover-foreground));
@@ -1922,7 +1924,7 @@
     box-sizing: border-box;
     padding: calc(1.5rem + 0.25rem * var(--lu-density, 0));
     corner-shape: var(--lu-corner-shape, round);
-    border: 1px solid var(--lu-popover-foreground);
+    border: 1px solid var(--lu-input);
     box-shadow: var(--lu-shadow-overlay, none);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
@@ -2316,7 +2318,7 @@
     inline-size: max-content;
     max-inline-size: min(20rem, 100vw - 1rem);
     padding: calc(1rem + 0.25rem * var(--lu-density, 0));
-    border: 1px solid var(--lu-popover-foreground);
+    border: 1px solid var(--lu-input);
     border-radius: min(var(--lu-radius), 1rem);
     corner-shape: var(--lu-corner-shape, round);
     box-shadow: var(--lu-shadow-overlay, none);
@@ -2671,7 +2673,7 @@
     max-inline-size: min(28rem, 100vw - 1rem);
     /* No padding: the links reach the edge, so the inverted one is not a box inside a box. */
     padding: 0;
-    border: 1px solid var(--lu-popover-foreground);
+    border: 1px solid var(--lu-input);
     border-radius: min(var(--lu-radius), 0.625rem);
     corner-shape: var(--lu-corner-shape, round);
     box-shadow: var(--lu-shadow-overlay, none);
@@ -2787,6 +2789,8 @@
 
   @media (forced-colors: active) {
     .lu-toggle[aria-pressed="true"] {
+      /* Keep the browser's text backplate from covering the system highlight. */
+      forced-color-adjust: none;
       border-color: Highlight;
       background: Highlight;
       color: HighlightText;
@@ -3472,7 +3476,17 @@
   }
   :is(table.lu-table, .lu-table > :where(table))
     :where(tbody tr:is([data-selected], [aria-selected="true"]) > :is(th, td):first-child) {
+    /* A collapsed cell border would also indent all the other rows and the header. */
+    position: relative;
+  }
+  :is(table.lu-table, .lu-table > :where(table))
+    :where(tbody tr:is([data-selected], [aria-selected="true"]) > :is(th, td):first-child)::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
     border-inline-start: 3px solid var(--lu-selection, var(--lu-primary));
+    pointer-events: none;
   }
   :is(table.lu-table, .lu-table > :where(table)) :where(tbody th, tbody td) {
     text-align: start;
@@ -3566,7 +3580,7 @@
 
   @media (forced-colors: active) {
     :is(table.lu-table, .lu-table > :where(table))
-      :where(tbody tr:is([data-selected], [aria-selected="true"]) > :is(th, td):first-child) {
+      :where(tbody tr:is([data-selected], [aria-selected="true"]) > :is(th, td):first-child)::before {
       border-inline-start-color: Highlight;
     }
   }
@@ -4878,7 +4892,7 @@
   .lu-command:not(:has(> [popover])) {
     inline-size: min(24rem, 100%);
     max-inline-size: 100%;
-    border: 1px solid var(--lu-popover-foreground);
+    border: 1px solid var(--lu-input);
     border-radius: min(var(--lu-radius) - 2px, 0.625rem);
     corner-shape: var(--lu-corner-shape, round);
     overflow: clip;

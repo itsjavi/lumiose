@@ -19,7 +19,7 @@
   .lu-command :where([popover]) {
     box-sizing: border-box;
     padding: 0;
-    border: 1px solid var(--lu-popover-foreground);
+    border: 1px solid var(--lu-input);
     border-radius: min(var(--lu-radius) - 2px, 0.625rem);
     corner-shape: var(--lu-corner-shape, round);
     background: var(--lu-popover);
@@ -43,6 +43,7 @@
 
   /* Only floating panels cast a shadow. */
   .lu-menu,
+  .lu-combobox :where([popover]),
   .lu-inline-autocomplete :where([popover]),
   .lu-command :where([popover]) {
     box-shadow: var(--lu-shadow-overlay, none);

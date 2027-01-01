@@ -73,7 +73,7 @@
     :where(button, input, select, summary, a):not(
       :where(.example *, .lu-prose *, .lu-dialog *, [class^="lu-"])
     ):focus-visible {
-    outline: 2px solid currentColor;
+    outline: 2px solid var(--fg);
     outline-offset: 2px;
   }
   & .row,
@@ -275,7 +275,7 @@
     opacity: 0;
   }
   & .seed[aria-pressed="true"] {
-    outline: 1.5px solid;
+    outline: 1.5px solid var(--fg);
     outline-offset: 2px;
   }
   & .seed[aria-pressed="true"] svg {
@@ -283,11 +283,11 @@
     stroke-width: 2.5;
   }
   & .seed:hover {
-    outline: 1px solid;
+    outline: 1px solid var(--fg);
     outline-offset: 2px;
   }
   & .seed:focus-visible {
-    outline: 2px dashed;
+    outline: 2px dashed var(--fg);
     outline-offset: 3px;
   }
   .tones {
@@ -310,7 +310,7 @@
     height: 32px;
     border-radius: 5px;
     overflow: hidden;
-    outline: 1px solid #8884;
+    outline: 1px solid var(--rule);
     outline-offset: -1px;
   }
   & #advanced > summary {
@@ -412,22 +412,29 @@
     height: auto;
     aspect-ratio: 1;
     background: var(--bg);
+    box-shadow: inset 0 0 0 1px var(--dim);
     color: var(--fg);
-    font: 16px/1 var(--mono);
     cursor: pointer;
   }
   & .custom-color.active {
     background: var(--sw);
-    outline: 1.5px solid var(--sw);
+    color: var(--sw-ink);
+    outline: 1.5px solid var(--fg);
     outline-offset: 2px;
   }
-  & .custom-color.active span {
-    color: white;
-    mix-blend-mode: difference;
+  & .custom-color .lab-icon {
+    pointer-events: none;
+    stroke-width: 2.5;
   }
   & .chip:focus-within {
-    outline: 2px solid;
-    outline-offset: 2px;
+    outline: 2px dashed var(--fg);
+    outline-offset: 3px;
+  }
+  @media (forced-colors: active) {
+    & .custom-color.active {
+      background: Canvas;
+      color: CanvasText;
+    }
   }
   & .hex {
     direction: ltr;
@@ -729,6 +736,33 @@
     padding: 20px;
     display: grid;
     gap: 12px;
+  }
+  & #roles .setting {
+    margin-bottom: 10px;
+  }
+  .shadow-sample {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    background: var(--lu-background);
+    border: 1px solid var(--rule);
+    padding: 18px 12px 26px;
+    overflow: clip;
+  }
+  & .shadow-sample > span {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    inline-size: 5rem;
+    block-size: 2.5rem;
+    font: 500 13px/1.2 var(--lu-font-body);
+  }
+  /* Show the popup specimen at rest, outside the open/close animation. */
+  & .shadow-sample .lu-popover {
+    opacity: 1;
+    scale: none;
+    transition: none;
   }
   & .setting {
     display: grid;
@@ -1163,6 +1197,9 @@
     color: var(--dim);
     text-underline-offset: 0.2em;
   }
+  & #source .lab-icon {
+    display: none;
+  }
   & #example {
     font-weight: 550;
     min-inline-size: 0;
@@ -1211,8 +1248,16 @@
   }
   @container stage (width < 560px) {
     & #source {
-      display: none;
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 32px;
+      height: 32px;
     }
+    & #source .lab-icon {
+      display: block;
+    }
+    & #source span,
     & #compare span {
       display: none;
     }

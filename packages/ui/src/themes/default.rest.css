@@ -10,7 +10,7 @@
  * layers wins, so set a property on `:root` (or any subtree) to restyle everything.
  *
  * The look has no opinions (decision-90): black, white and greys, square corners, no shadows, and
- * a layer told from the page by an edge in its text colour. --lu-accent is the one colour, a
+ * a shared edge colour for controls and popups (--lu-input). --lu-accent is the one colour, a
  * decoration: never text, a control's edge or a focus ring (the light one is 2:1 on white). A
  * state is a shape or an inversion, not a hue: a filled box, a thicker edge, a bar, a mark.
  *

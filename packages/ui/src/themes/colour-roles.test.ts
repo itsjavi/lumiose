@@ -50,6 +50,24 @@ describe("optional theme colours", () => {
     }
   });
 
+  it("frames popup surfaces with the same edge as the controls that open them", () => {
+    for (const name of [
+      "items",
+      "command",
+      "select",
+      "navigation-menu",
+      "popover",
+      "preview-card",
+      "dialog",
+      "drawer",
+      "toast",
+    ]) {
+      const frame = rules(name).find((rule) => rule.includes("background:var(--lu-popover)"));
+      expect(frame, name).toContain("border:1pxsolidvar(--lu-input)");
+      expect(frame, name).toContain("color:var(--lu-popover-foreground)");
+    }
+  });
+
   it("keeps persistent selection independent of the highlighted row and focus ring", () => {
     for (const name of ["checkbox", "switch", "toggle", "pagination"]) {
       const css = rules(name).join("");
@@ -92,7 +110,7 @@ describe("optional theme colours", () => {
         .join("");
       expect(toast).toContain(`background:var(--lu-${role},var(--lu-popover))`);
       expect(toast).toContain(`color:var(--lu-${role}-foreground,var(--lu-popover-foreground))`);
-      expect(toast).toContain(`var(--lu-${role}-border,var(--lu-popover-foreground))`);
+      expect(toast).toContain(`var(--lu-${role}-border,var(--lu-input))`);
       for (const css of [alert.join(""), toast]) {
         expect(css).toContain(`color:var(--lu-${role}-foreground,var(--lu-muted-foreground))`);
       }

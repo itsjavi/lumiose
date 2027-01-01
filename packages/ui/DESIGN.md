@@ -37,7 +37,8 @@ covers the default theme's monochrome identity, `decision-62` covers native-HTML
   - Standalone controls (`Button`, `Toggle`, `Switch`, `Tabs`, `Collapsible`/`Accordion` summary,
     `Slider` thumb, `Toolbar` link): draw a 2px ring 2px outside the control.
   - Small hit boxes (`Checkbox`, `Radio`): draw a 2px ring around the 24px target.
-- **Popups align cleanly with their anchor.** Square option lists (`Combobox`, `Select`) share a
+- **Popups align cleanly with their anchor.** Use `--lu-input` for both outlines so changing
+  popup text preserves the control edge. Square option lists (`Combobox`, `Select`) share a
   border with their input. Curved frames need a 4px gap on either side of a flip. Floating
   popups (`Menu`, `Popover`, `NavigationMenu`, `PreviewCard`, `Tooltip`) keep a deliberate gap
   (`4px`–`8px`).
@@ -92,7 +93,7 @@ new list primitives such as `Command` and `InlineAutocomplete`) share one visual
   section of `default.css` and reuse the internal `:where(html)` geometry tokens (`--lu-item-*`,
   `--lu-group-label-*`). Keep `:where(html)` tokens to literal measurements — never `var()`
   references to colour or radius tokens, which must resolve dynamically inside themed subtrees.
-- **Popup frame:** `padding: 0`, `border: 1px solid var(--lu-popover-foreground)`,
+- **Popup frame:** `padding: 0`, `border: 1px solid var(--lu-input)`,
   `border-radius: min(var(--lu-radius) - 2px, 0.625rem)`, `background: var(--lu-popover)`,
   `color: var(--lu-popover-foreground)`, `font-size: 0.875rem`, `line-height: 1.25`. Items reach the
   popup edge so highlighted rows never draw a box inside a box. Square pickers (`Combobox`,

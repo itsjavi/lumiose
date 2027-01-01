@@ -7,13 +7,14 @@ import { Select } from "../../../../../packages/ui/themed/select.tsx";
 import { Skeleton } from "../../../../../packages/ui/themed/skeleton.tsx";
 import { Switch } from "../../../../../packages/ui/themed/switch.tsx";
 import { link } from "../../lib/site.ts";
-import { initial, palette, settings } from "@lumiose/cli/internal/ui/theme-model.ts";
+import { contrastInk, initial, palette, settings } from "@lumiose/cli/internal/ui/theme-model.ts";
 import { blocks } from "../../content/blocks.ts";
 import { BlockPreview } from "../BlockPreview.tsx";
 import { PageMeta } from "../PageMeta.tsx";
 import "./editor.css";
 
 const icons = {
+  plus: "M5 12h14M12 5v14",
   panel: "M3 4h18v16H3zM9 4v16",
   compare: "M2 5h8v14H2zM14 5h8v14h-8z",
   undo: "M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-2",
@@ -96,14 +97,14 @@ function ColorPicker({
             title={label}
             data-color={color}
             aria-pressed={i === 0}
-            style={{ "background-color": color, "outline-color": color }}
+            style={{ "background-color": color, color: contrastInk(color) }}
           >
             <Icon name="done" />
           </button>
         ))}
         <label class="chip custom-color" title={"Choose a custom " + kind + " color"}>
           <input type="color" aria-label={"Custom " + kind + " color"} value={options[0]![1]} />
-          <span aria-hidden="true">+</span>
+          <Icon name="plus" />
         </label>
       </div>
     </div>
@@ -437,9 +438,17 @@ function Stage({ side }: { side: string }) {
           ))}
           <label class="stack">
             Contact email
-            <Input type="email" aria-invalid="true" defaultValue="studio@" />
+            <Input
+              type="email"
+              required
+              aria-invalid="true"
+              aria-describedby={side + "-email-error"}
+              defaultValue="studio@"
+            />
           </label>
-          <p class="invalid">Enter a complete email address.</p>
+          <p id={side + "-email-error"} class="invalid">
+            Enter a complete email address.
+          </p>
           <fieldset class="audience">
             <legend>Audience</legend>
             {["Everyone", "Followers", "Only me"].map((item, i) => (
@@ -469,7 +478,7 @@ export function ThemeEditor({ status }: { status: JSX.Element }) {
       <div class="lab-top">
         <div class="lab-heading">
           <a href={link("/ui/")}>UI</a>
-          <span>/</span>
+          <span aria-hidden="true">/</span>
           <h1>Theme editor</h1>
         </div>
         <div class="lab-actions">
@@ -590,8 +599,14 @@ export function ThemeEditor({ status }: { status: JSX.Element }) {
                   <Select.Item value="States">Control states</Select.Item>
                 </Select.Group>
               </Select.Root>
-              <a id="source" href={link("/ui/blocks/?block=workspace")}>
-                View source
+              <a
+                id="source"
+                href={link("/ui/blocks/?block=workspace")}
+                aria-label="View source"
+                title="View source"
+              >
+                <Icon name="code" />
+                <span>View source</span>
               </a>
             </div>
             <button

@@ -12,7 +12,7 @@
     box-sizing: border-box;
     padding: calc(1.5rem + 0.25rem * var(--lu-density, 0));
     corner-shape: var(--lu-corner-shape, round);
-    border: 1px solid var(--lu-popover-foreground);
+    border: 1px solid var(--lu-input);
     box-shadow: var(--lu-shadow-overlay, none);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);

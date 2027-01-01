@@ -40,6 +40,9 @@ test.describe("forced colours (TASK-441 M38)", () => {
     const other = page.getByRole("button", { name: "Center", exact: true });
     await expect(pressed).toHaveAttribute("aria-pressed", "true");
     expect(await css(pressed, "background-color")).not.toBe(await css(other, "background-color"));
+    // A forced text backplate can cover HighlightText even when both computed colours are right.
+    await expect(pressed).toHaveCSS("forced-color-adjust", "none");
+    expect(await css(pressed, "color")).not.toBe(await css(pressed, "background-color"));
   });
 
   test("only the selected tab has a bar, in both orientations", async ({ page }) => {

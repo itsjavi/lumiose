@@ -9,7 +9,7 @@
   .lu-command:not(:has(> [popover])) {
     inline-size: min(24rem, 100%);
     max-inline-size: 100%;
-    border: 1px solid var(--lu-popover-foreground);
+    border: 1px solid var(--lu-input);
     border-radius: min(var(--lu-radius) - 2px, 0.625rem);
     corner-shape: var(--lu-corner-shape, round);
     overflow: clip;

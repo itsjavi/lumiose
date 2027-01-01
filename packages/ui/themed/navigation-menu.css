@@ -86,7 +86,7 @@
     max-inline-size: min(28rem, 100vw - 1rem);
     /* No padding: the links reach the edge, so the inverted one is not a box inside a box. */
     padding: 0;
-    border: 1px solid var(--lu-popover-foreground);
+    border: 1px solid var(--lu-input);
     border-radius: min(var(--lu-radius), 0.625rem);
     corner-shape: var(--lu-corner-shape, round);
     box-shadow: var(--lu-shadow-overlay, none);

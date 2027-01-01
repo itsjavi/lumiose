@@ -46,7 +46,15 @@ describe("theme geometry and elevation", () => {
 
   it("keeps decorative shadows separate from state cues and filters only modal backdrops", () => {
     expect(component("card")).toContain("box-shadow: var(--lu-shadow, none)");
-    for (const panel of ["items", "toast", "dialog", "drawer", "popover", "preview-card"]) {
+    for (const panel of [
+      "items",
+      "select",
+      "toast",
+      "dialog",
+      "drawer",
+      "popover",
+      "preview-card",
+    ]) {
       expect(component(panel)).toContain("box-shadow: var(--lu-shadow-overlay, none)");
     }
     for (const control of ["input", "tabs", "checkbox"]) {

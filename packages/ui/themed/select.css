@@ -130,10 +130,11 @@
     max-block-size: min(20rem, 100dvh - 1rem);
     margin-block: var(--_lu-picker-gap);
     padding: 0;
-    border: 1px solid var(--lu-popover-foreground);
+    border: 1px solid var(--lu-input);
     border-radius: min(var(--lu-radius) - 2px, 0.625rem);
     corner-shape: var(--lu-corner-shape, round);
     overflow: auto;
+    box-shadow: var(--lu-shadow-overlay, none);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
     font-size: 0.875rem;

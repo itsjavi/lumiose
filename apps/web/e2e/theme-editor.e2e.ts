@@ -23,6 +23,9 @@ test("the base color tints both palettes and the one site switch controls the wo
   await open(page);
   const preview = page.locator(current);
   await expect(page.locator("#val-primary")).toBeHidden();
+  const source = page.getByRole("link", { name: "View source", exact: true });
+  await expect(source).toBeVisible();
+  await expect(source).toHaveAttribute("href", /block=workspace#source-workspace/);
   await expect(page.locator("#lab [data-mode], #activeMode, .dialog-mode")).toHaveCount(0);
   const background = () => preview.evaluate((n) => getComputedStyle(n).backgroundColor);
   const primary = () =>
@@ -54,6 +57,138 @@ test("the base color tints both palettes and the one site switch controls the wo
     palette(initial(), "dark").primary!.toUpperCase(),
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("picker glyphs and Get theme focus stay legible in both site modes", async ({ page }) => {
+  await open(page);
+  await page.getByLabel("Custom base color").fill("#808080");
+  await page.getByLabel("Custom primary color").fill("#131347");
+  for (const scheme of ["light", "dark"]) {
+    if (scheme === "dark") await themeToggle(page).click();
+    const plus = page.locator(".custom-color.active svg");
+    await expect(plus.first()).toHaveCSS("color", "rgb(0, 0, 0)");
+    await expect(plus.last()).toHaveCSS("color", "rgb(255, 255, 255)");
+    await page.locator("#random").press("Tab");
+    const install = page.locator("#export");
+    await expect(install).toBeFocused();
+    await expect(install).toHaveCSS("outline-width", "2px");
+    await expect(install).toHaveCSS(
+      "outline-color",
+      await page.locator("#lab").evaluate((n) => getComputedStyle(n).color),
+    );
+  }
+});
+
+test("the release table owns its corners and selection never indents the header", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1550, height: 940 });
+  await open(page);
+  await page.locator("[data-tool-tab=Effects]").click();
+  await page.locator("#setting-density").selectOption("Spacious");
+  await page.locator("#setting-radius").fill("28");
+  const app = page.locator(current).locator("[data-workspace]");
+  const scroller = app.locator(".ws-main .lu-scroll-area");
+  await expect(scroller).toHaveCSS("border-radius", "0px");
+  const table = app.locator(".lu-table");
+  expect(
+    await table.evaluate(
+      (n) =>
+        n.querySelector("thead th")!.getBoundingClientRect().left - n.getBoundingClientRect().left,
+    ),
+  ).toBe(1);
+  expect(
+    await table
+      .locator("tr[data-selected] > :first-child")
+      .evaluate((n) => getComputedStyle(n, "::before").borderInlineStartWidth),
+  ).toBe("3px");
+  const viewport = scroller.locator("[data-viewport]");
+  for (const shape of ["Round", "Squircle", "Bevel", "Scoop"]) {
+    await page.locator("#setting-shape").selectOption(shape);
+    await page.keyboard.press("Tab");
+    await viewport.focus();
+    await expect(viewport).toHaveCSS("outline-width", "2px");
+    await expect(viewport).toHaveCSS(
+      "border-radius",
+      await table.evaluate((n) => getComputedStyle(n).borderRadius),
+    );
+    await expect(viewport).toHaveCSS(
+      "corner-shape",
+      await table.evaluate((n) => getComputedStyle(n).getPropertyValue("corner-shape")),
+    );
+  }
+});
+
+test("popup frames and shadow samples follow the installed theme", async ({ page }) => {
+  await page.setViewportSize({ width: 1550, height: 940 });
+  await page.route("https://fonts.googleapis.com/**", (request) => request.abort());
+  await open(page);
+  await advanced(page).click();
+  await page.locator("#roles summary").filter({ hasText: "Borders" }).click();
+  await page.locator("#setting-borders").selectOption("Primary");
+  const app = page.locator(current).locator("[data-workspace]");
+  const select = app.locator("select:visible").first();
+  await expect(select).toHaveCSS("border-color", "rgb(34, 85, 219)");
+  await page.locator("#val-input").fill("#441166");
+  await page.locator("#setting-borders").selectOption("Bold");
+  await expect(select).toHaveCSS("border-color", "rgb(68, 17, 102)");
+  await page.locator("[data-tool-tab=Effects]").click();
+  const size = page.locator("#setting-shadowSize");
+  await page.locator("#setting-depth").selectOption("None");
+  await expect(size).toBeDisabled();
+  await page.locator("#setting-depth").selectOption("Soft");
+  await size.fill("200");
+  const sample = page.locator(".shadow-sample .lu-popover");
+  await expect(sample).toHaveCSS("opacity", "1");
+  await expect(sample).toHaveCSS("box-shadow", /0px 12px 42px -6px/);
+  const shadow = await sample.evaluate((n) => getComputedStyle(n).boxShadow);
+  if (await page.evaluate(() => CSS.supports("appearance: base-select"))) {
+    await select.click();
+    expect(
+      await select.evaluate((n) => {
+        const picker = getComputedStyle(n, "::picker(select)");
+        return [picker.borderColor, picker.boxShadow];
+      }),
+    ).toEqual(["rgb(68, 17, 102)", shadow]);
+    await page.keyboard.press("Escape");
+  }
+  const trigger = app.getByRole("button", { name: "All statuses" });
+  await trigger.click();
+  const menu = app.locator(".lu-menu:popover-open");
+  await expect(menu).toHaveCSS(
+    "border-color",
+    await trigger.evaluate((n) => getComputedStyle(n).borderColor),
+  );
+  await expect(menu).toHaveCSS("box-shadow", shadow);
+  await page.keyboard.press("Escape");
+  await page.locator("#random").click();
+  await expect(size).toHaveValue("200");
+  await expect(page.locator("#setting-borders")).toHaveValue("Bold");
+  await page.locator("#undo").click();
+  await page.locator("#export").click();
+  const model = parseThemeLink(await page.locator("#details pre").nth(2).innerText());
+  expect(model).toMatchObject({ shadowSize: 200, borders: "Bold", light: { input: "#441166" } });
+  expect(themeCss(model)).toContain("--lu-shadow-overlay: 0 12px 42px -6px");
+});
+
+test("a corrected contact email clears its error in both previews", async ({ page }) => {
+  await open(page);
+  await page.locator("#example").selectOption("States");
+  await page.locator("#compare").click();
+  const emails = page.locator(".samples input[type=email]");
+  const message = "Enter a complete email address.";
+  await expect(emails.first()).toHaveAccessibleDescription(message);
+  await emails.first().fill("user@example.org");
+  for (const email of await emails.all()) {
+    await expect(email).toHaveValue("user@example.org");
+    await expect(email).not.toHaveAttribute("aria-invalid", "true");
+    await expect(email).toHaveAccessibleDescription("");
+  }
+  await expect(page.locator(".samples .invalid:visible")).toHaveCount(0);
+  await emails.last().fill("studio@");
+  await expect(emails.first()).toHaveAttribute("aria-invalid", "true");
+  await expect(emails.last()).toHaveAccessibleDescription(message);
+  await expect(page.locator(".samples .invalid:visible")).toHaveCount(2);
 });
 
 test("a manual hover survives new palettes, Compare and the install link until reset", async ({
@@ -300,6 +435,12 @@ test("one rounded frame encloses the command search and highlights, and pickers 
     const picker = preview.locator("[data-team] .lu-combobox [popover]");
     await expect(picker).toBeVisible();
     await expect(picker).toHaveCSS("border-radius", radius);
+    await expect(picker).toHaveCSS(
+      "border-color",
+      await preview
+        .getByRole("combobox", { name: "Contact", exact: true })
+        .evaluate((n) => getComputedStyle(n).borderColor),
+    );
     await expect(picker).toHaveCSS("--lu-side-offset", gap);
     await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
