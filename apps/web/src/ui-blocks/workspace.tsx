@@ -168,7 +168,7 @@ function Navigation() {
 
 function Details() {
   return (
-    <form class="ws-form" autocomplete="off">
+    <form class="ws-form" method="dialog" autocomplete="off">
       <div class="ws-art" data-cover={first.art} aria-hidden="true" />
       <div>
         <strong class="ws-selected">{first.title}</strong>

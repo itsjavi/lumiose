@@ -34,7 +34,8 @@ export const blocks = catalogue.map(([slug, title, description]) => {
     tsx.matchAll(/from ["']\.\/ui\/([\w-]+)\.tsx["']/g),
     (match) => match[1]!,
   );
-  if (/\blu-(?:prose|text|link|code|h[1-6])\b/.test(tsx)) components.push("typography");
+  // Typography also sets component fonts, including implicit headings like Steps.Title.
+  components.push("typography");
   const headless = Array.from(
     tsx.matchAll(/from ["']@lumiose\/ui\/([\w-]+)["']/g),
     (match) => match[1]!,

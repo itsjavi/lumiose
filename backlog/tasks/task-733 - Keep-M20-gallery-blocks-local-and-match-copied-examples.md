@@ -4,6 +4,9 @@ title: Keep M20 gallery blocks local and match copied examples
 status: In Progress
 assignee: []
 created_date: '2027-01-01T19:36:32Z'
+updated_date: '2027-01-01T19:44:47Z'
+field_updated_at:
+  content: '2027-01-01T19:44:47.877Z'
 labels: []
 milestone: m-20
 dependencies: []
@@ -32,3 +35,9 @@ Workspace can submit drafts without scripts. Block sources, fonts, checkout vali
 <!-- SECTION:PLAN:BEGIN -->
 Correct the copy setup and local examples, synchronize registry metadata, and cover accessibility and no-script behavior in app tests.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Gallery and block changes prepared for integration. Chromium opened all eight setup panels without scripts. Enter and Save in Workspace left the draft in place without a navigation request. Verified fractional checkout rejection and no console errors or LUM4006 in development and prerendered builds. Copy kept its dimensions and position during fallback at 320 and 390 px. Both routes passed the light and dark axe checks, which also logged contrast items needing manual review. Six unit tests and the web type check passed. Of 14 targeted Playwright cases, 12 passed after fixing no-script anchor navigation. Both new Workspace-to-Analytics Tab cases reproduced tabindex=-1 on the pressed period and await the separate ToggleGroup fix and integrated suite. Registry metadata updated without changing the release snapshot.
+<!-- SECTION:NOTES:END -->

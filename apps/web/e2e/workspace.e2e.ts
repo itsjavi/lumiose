@@ -100,7 +100,7 @@ test.describe("narrow release workspace", () => {
     await button(dialog, "Save changes").tap();
     await expect(details).toBeFocused();
     await expect(button(app, /Half Light II/)).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+    expect(await page.locator("html").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
       true,
     );
   });

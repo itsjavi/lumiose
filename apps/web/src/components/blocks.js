@@ -1,7 +1,11 @@
 const gallery = document.getElementById("blocks");
+const links = gallery.querySelectorAll("[data-block-link]");
+// Without scripts the links scroll to each example. Keep the picker in view once enhanced.
+for (const link of links) link.href = "?block=" + link.dataset.blockLink;
 function selectExample() {
-  const links = gallery.querySelectorAll("[data-block-link]");
-  const name = new URLSearchParams(location.search).get("block");
+  const name = location.hash.startsWith("#block-")
+    ? location.hash.slice(7)
+    : new URLSearchParams(location.search).get("block");
   const current = Array.from(links).find((a) => a.dataset.blockLink === name) || links[0];
   for (const link of links) {
     if (link === current) link.setAttribute("aria-current", "page");
@@ -32,19 +36,20 @@ gallery.addEventListener("click", async (event) => {
   }
   const button = event.target.closest(".block-file button");
   if (!button) return;
-  const code = button.closest(".block-file").querySelector("code");
-  const status = button.closest("details").querySelector('[role="status"]');
+  const file = button.closest(".block-file");
+  const code = file.querySelector("code");
+  const status = file.querySelector('[role="status"]');
+  const previous = gallery.querySelector('.block-file [role="status"]:not(:empty)');
+  if (previous) previous.textContent = "";
   try {
     await navigator.clipboard.writeText(code.textContent);
-    button.textContent = "Copied";
-    status.textContent = button.getAttribute("aria-label").slice(5) + " copied.";
-    setTimeout(() => (button.textContent = "Copy"), 1800);
+    status.textContent = "Copied.";
   } catch {
     code.parentElement.focus();
     getSelection()?.selectAllChildren(code);
-    button.textContent = "Selected";
-    status.textContent = "Clipboard unavailable. Use your keyboard to copy the selection.";
+    status.textContent = "Selected. Use your keyboard to copy.";
   }
 });
 addEventListener("popstate", selectExample);
 selectExample();
+gallery.dataset.ready = "true";

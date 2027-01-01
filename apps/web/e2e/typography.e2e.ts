@@ -53,8 +53,8 @@ for (const scheme of ["light", "dark"] as const) {
     await expect(page.locator("h2").last()).toHaveCSS("font-family", "serif");
     await page.keyboard.press("Tab");
     await expect(page.locator("a").first()).toHaveCSS("outline-width", "2px");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-      320,
+    expect(await page.locator("html").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+      true,
     );
   });
 }

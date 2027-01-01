@@ -24,7 +24,7 @@
       "meta": {
         "lumiose": {
           "variants": {
-            "Button": ["primary", "destructive"]
+            "Button": ["primary", "secondary", "destructive"]
           }
         }
       },
@@ -49,8 +49,8 @@
       "meta": {
         "lumiose": {
           "variants": {
-            "Dialog.Trigger": ["primary", "destructive"],
-            "Dialog.Close": ["primary", "destructive"]
+            "Dialog.Trigger": ["primary", "secondary", "destructive"],
+            "Dialog.Close": ["primary", "secondary", "destructive"]
           }
         }
       },
@@ -78,8 +78,8 @@
       "meta": {
         "lumiose": {
           "variants": {
-            "Popover.Trigger": ["primary", "destructive"],
-            "Popover.Close": ["primary", "destructive"]
+            "Popover.Trigger": ["primary", "secondary", "destructive"],
+            "Popover.Close": ["primary", "secondary", "destructive"]
           }
         }
       },
@@ -107,7 +107,7 @@
       "meta": {
         "lumiose": {
           "variants": {
-            "Tooltip.Trigger": ["primary", "destructive"]
+            "Tooltip.Trigger": ["primary", "secondary", "destructive"]
           }
         }
       },
@@ -167,7 +167,7 @@
       "meta": {
         "lumiose": {
           "variants": {
-            "Menu.Trigger": ["primary", "destructive"]
+            "Menu.Trigger": ["primary", "secondary", "destructive"]
           }
         }
       },
@@ -459,7 +459,7 @@
       "meta": {
         "lumiose": {
           "variants": {
-            "Toast.Action": ["primary", "destructive"]
+            "Toast.Action": ["primary", "secondary", "destructive"]
           }
         }
       },
@@ -590,8 +590,8 @@
       "meta": {
         "lumiose": {
           "variants": {
-            "Drawer.Trigger": ["primary", "destructive"],
-            "Drawer.Close": ["primary", "destructive"]
+            "Drawer.Trigger": ["primary", "secondary", "destructive"],
+            "Drawer.Close": ["primary", "secondary", "destructive"]
           }
         }
       },
@@ -709,7 +709,7 @@
       "meta": {
         "lumiose": {
           "variants": {
-            "Toolbar.Button": ["primary", "destructive"]
+            "Toolbar.Button": ["primary", "secondary", "destructive"]
           }
         }
       },
@@ -1062,8 +1062,8 @@
       "meta": {
         "lumiose": {
           "variants": {
-            "FileUpload.Trigger": ["primary", "destructive"],
-            "FileUpload.Clear": ["primary", "destructive"]
+            "FileUpload.Trigger": ["primary", "secondary", "destructive"],
+            "FileUpload.Clear": ["primary", "secondary", "destructive"]
           }
         }
       },
@@ -1150,7 +1150,7 @@
       "meta": {
         "lumiose": {
           "variants": {
-            "Command.Trigger": ["primary", "destructive"]
+            "Command.Trigger": ["primary", "secondary", "destructive"]
           }
         }
       },

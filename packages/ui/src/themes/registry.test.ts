@@ -12,6 +12,30 @@ describe("the release registry", () => {
     expect(() => validateRegistry({ ...result, "dialog.json": {} })).toThrow("dialog.json");
   });
 
+  it("advertises every Button variant on the parts that accept ButtonVariant", () => {
+    const variants = Object.fromEntries(
+      index.items.flatMap((item) => Object.entries(item.meta.lumiose.variants ?? {})),
+    );
+    for (const part of [
+      "Button",
+      "Dialog.Trigger",
+      "Dialog.Close",
+      "Popover.Trigger",
+      "Popover.Close",
+      "Tooltip.Trigger",
+      "Menu.Trigger",
+      "Toast.Action",
+      "Drawer.Trigger",
+      "Drawer.Close",
+      "Toolbar.Button",
+      "FileUpload.Trigger",
+      "FileUpload.Clear",
+      "Command.Trigger",
+    ]) {
+      expect(variants[part], part).toEqual(["primary", "secondary", "destructive"]);
+    }
+  });
+
   it("pins the release and inlines only the standalone files, targeting aliases.ui", () => {
     for (const item of index.items) {
       expect(item.dependencies).toContain("@lumiose/ui@1.2.3");

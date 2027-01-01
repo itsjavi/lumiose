@@ -9,10 +9,11 @@
   const error = find("[role=alert]");
   const saved = [...root.querySelectorAll("[role=option]")].map((item) => item.textContent);
   const money = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format;
+  const validQuantity = () => copies.input.validity.valid && Number.isInteger(copies.value);
 
   function render(message = "") {
     const review = steps.step === 1;
-    const valid = copies.input.validity.valid;
+    const valid = validQuantity();
     const subtotal = copies.value * 24;
     const cost = Number(shipping.value);
     copies.hidden = review;
@@ -48,7 +49,7 @@
   }
   root.addEventListener("input", () => change());
   find("[data-review]").addEventListener("click", () => {
-    if (!copies.input.validity.valid) {
+    if (!validQuantity()) {
       change("Enter a whole number from 1 to 5.");
       copies.input.focus();
     } else if (!saved.includes(address.value)) {

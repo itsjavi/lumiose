@@ -3,6 +3,15 @@ import { expect, it } from "vitest";
 import { blocks } from "./blocks.ts";
 import { uiGallery } from "./ui-gallery.ts";
 
+it("includes typography once for component fonts as well as explicit prose classes", () => {
+  for (const block of blocks) {
+    expect(
+      block.components.filter((name) => name === "typography"),
+      block.slug,
+    ).toHaveLength(1);
+  }
+});
+
 it("shows the running files with only the local UI imports adapted for copying", () => {
   for (const block of blocks) {
     const files = new Map(block.files.map(({ filename, code }) => [filename, code]));

@@ -125,6 +125,14 @@ test("checkout validates quantities and addresses and ends at an editable review
   await address.fill("Bristol");
   await app.getByRole("option", { name: /Studio A/ }).click();
   await app.getByLabel("Delivery speed").selectOption("9");
+  await copies.fill("1.5");
+  await expect(app.locator("[data-subtotal]")).toHaveText("—");
+  await expect(app.locator("[data-total]")).toHaveText("—");
+  await review.click();
+  await expect(copies).toBeFocused();
+  await expect(copies).toHaveAttribute("aria-invalid", "true");
+  await expect(app.getByRole("alert")).toContainText("whole number");
+  await copies.fill("2");
   await review.click();
   await expect(app.getByRole("heading", { name: "Review delivery" })).toBeFocused();
   await expect(app.locator("[data-address]")).toHaveText("Studio A, 24 Signal Street, Bristol");

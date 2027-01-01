@@ -40,6 +40,8 @@ const PAGES = [
   { name: "showcase and demos", path: "/showcase" },
   { name: "playground", path: "/playground" },
   { name: "404", path: "/docs/nope" },
+  { name: "UI blocks", path: "/ui/blocks" },
+  { name: "UI theme editor", path: "/ui/theme-editor" },
   ...UI_PAGES,
 ];
 

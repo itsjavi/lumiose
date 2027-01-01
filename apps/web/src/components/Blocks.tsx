@@ -9,7 +9,9 @@ function Source({ file, code }: { file: string; code: string }) {
   return (
     <div class="block-file">
       <div>
-        <strong>{file}</strong>
+        <span>
+          <strong>{file}</strong> <span role="status"></span>
+        </span>
         <button type="button" aria-label={"Copy " + file}>
           Copy
         </button>
@@ -52,7 +54,6 @@ function Setup({ block }: { block: Block }) {
       {block.files.map((file) => (
         <Source file={"src/components/" + file.filename} code={file.code} />
       ))}
-      <span role="status"></span>
     </details>
   );
 }
@@ -68,18 +69,14 @@ export function Blocks() {
         <a href={link("/ui/")}>UI</a> / <h1>Blocks</h1>
       </header>
       <nav aria-label="Blocks">
-        {blocks.map((block, i) => (
-          <a
-            href={link("/ui/blocks/?block=" + block.slug)}
-            data-block-link={block.slug}
-            aria-current={i === 0 ? "page" : undefined}
-          >
+        {blocks.map((block) => (
+          <a href={"#block-" + block.slug} data-block-link={block.slug}>
             {block.title}
           </a>
         ))}
       </nav>
-      {blocks.map((block, i) => (
-        <section data-example={block.slug} hidden={i !== 0}>
+      {blocks.map((block) => (
+        <section id={"block-" + block.slug} data-example={block.slug}>
           <header>
             <div>
               <h2>{block.title}</h2>
