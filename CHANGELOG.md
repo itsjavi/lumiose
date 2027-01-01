@@ -2,6 +2,37 @@
 
 All Lumiose packages share one version, except those released outside lockstep (@lumiose/ui), which keep their own changelog in their directory.
 
+## 0.11.0 (2027-01-01)
+
+### Features
+
+- **web:** prototype the theme editor and record the M20 design (TASK-712) (83e27922)
+
+### Fixes
+
+- **cli:** keep plain UI starters compatible with framework 0.11 (TASK-740) (44004d0f)
+- **web:** expose docs navigation and pair gallery button colours in WebKit (TASK-738) (c4bac7ee)
+- **web:** show installed component imports in Anatomy (TASK-737) (da9817da)
+- **web:** put Theme editor after UI and above the gallery (TASK-735) (a3194a22)
+- **cli:** require UI 0.5.0 for themed starters and automatic installs (TASK-734) (566a4c38)
+- **cli:** check a hoisted UI against the app before installing fonts (TASK-734) (e827d386)
+- **web:** keep block drafts local and match installed examples (TASK-733) (25ffd3fe)
+- **cli:** check uninstalled UI before adding theme dependencies (TASK-734) (9d60f0fb)
+- **ci:** wait for both theme releases and restore the UI site sources (TASK-734) (d228a5bb)
+- **vscode:** the bundled language server starts without Vite; stsx mode verified in VS Code (TASK-702, TASK-582) (23b47893)
+- **ci:** wait for compatible framework and UI releases before deploying Pages (TASK-700) (848576dd)
+
+### Scale
+
+The large-app benchmark (1,500 routes, 5,000 components), working tree against v0.10.0 (bb0306cb), medians of 3 rounds on Apple M1 Max (10 cores, 32 GB, darwin 27.0.0 arm64, Node v24.24.0). The release gate stops at a ratio above 1.2.
+
+| Metric | Previous | This release | Ratio |
+| ------ | -------- | ------------ | ----- |
+| Production build (ms) | 26571.8 | 26481.6 | 0.997 |
+| Dev cold start (ms) | 987.4 | 971.4 | 0.984 |
+| HMR latency (ms) | 88.4 | 86.5 | 0.978 |
+| Server memory, peak RSS (MB) | 567.6 | 566 | 0.997 |
+
 ## 0.10.0 (2027-01-01)
 
 ### Features
