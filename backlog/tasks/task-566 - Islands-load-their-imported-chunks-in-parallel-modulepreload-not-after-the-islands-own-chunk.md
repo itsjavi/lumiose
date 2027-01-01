@@ -3,12 +3,14 @@ id: TASK-566
 title: >-
   Islands load their imported chunks in parallel (modulepreload), not after the
   island's own chunk
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-24T16:45:00Z'
-updated_date: '2026-12-22T03:56:14Z'
+updated_date: '2027-01-01T12:24:01Z'
 field_updated_at:
   assignee: '2026-12-22T03:56:14.304Z'
+  status: '2027-01-01T12:24:01.909Z'
+  content: '2027-01-01T12:24:01.909Z'
 labels:
   - vite
   - islands
@@ -16,6 +18,10 @@ labels:
 dependencies: []
 priority: medium
 ordinal: 558000
+workflow_history:
+  - at: '2027-01-01T12:24:01Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -55,4 +61,12 @@ A/B (port at 82f4a12, Lumiose packed from 010428c5 vs this branch, scripts/matri
 Checks: pnpm check (vitest 2574 passed, 2 skipped; cargo, size OK); islands-e2e 10/10; spa-router-e2e 38/38; ui-e2e Chromium 1030 passed (24 skipped); ssr-styles-e2e 10/10; ssg-spa-e2e 19/19 (1 skipped); examples build. Tests: build.test.ts (preload links = the island chunk's static closure incl. a chain format -> units, the loader's map lists the visible island's chunk and imports, nothing for it in the HTML, none on a page without islands, base /sub/, csp: no nonce in prerendered pages, the response nonce on every preload of a server page, stylesheet before preloads), island.test.ts (load/only vs visible, loader closure with nonce, streamed island without the shell's), server-renderer.test.ts (stylesheets before the loader and preloads, both documents).
 
 Not Done yet: waits for the merge into main. For Lux: doc-2's island() row says "the modulepreload hint for load": now load and only, with the chunks the island imports. decision-9's "client:load islands get a modulepreload hint" likewise.
+
+2027-01-01 (orchestrator): the branch commit 5c5ccb9b is on main and first shipped in v0.7.1. doc-2's island() row and decision-9 describe the new hints (load and only, with the chunk's static import closure), and packages/lumiose/docs describe how island chunks load. Nothing is left.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+client:load and client:only islands modulepreload their chunk and its static import closure, after the page's stylesheets, so shared chunks load in parallel with the island's own chunk instead of in a second wave. Shipped in 0.7.1 (commit 5c5ccb9b); measured with an alternating A/B on the itsjavi.com port (tracker interactive 2.11 to 1.58 s on slow 4G, no change on pages without islands). doc-2, decision-9 and the docs are current.
+<!-- SECTION:FINAL_SUMMARY:END -->

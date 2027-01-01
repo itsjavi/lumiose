@@ -208,6 +208,7 @@ describe("spread", () => {
     const first = [mark("a"), false, mark("b")];
     const props = signal<Record<string, unknown>>({ attach: first, id: "x" });
     const owner = root(() => spread(el, () => props()));
+    expect(log).toEqual([]);
     flush(); // attachments are effects
     expect(log).toEqual(["a li", "b li"]);
     expect(el.getAttributeNames()).toEqual(["id"]);

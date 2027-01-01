@@ -1,18 +1,24 @@
 ---
 id: TASK-486
 title: 'itsjavi.com port: switch to ?client and record its scorecard'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-20T21:22:00Z'
-updated_date: '2026-12-22T03:55:14Z'
+updated_date: '2027-01-01T12:24:03Z'
 field_updated_at:
   assignee: '2026-12-22T03:55:14.362Z'
+  status: '2027-01-01T12:24:03.647Z'
+  content: '2027-01-01T12:24:03.647Z'
 labels: []
 milestone: m-13
 dependencies:
   - TASK-485
 priority: medium
 ordinal: 482000
+workflow_history:
+  - at: '2027-01-01T12:24:03Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -44,4 +50,12 @@ Worker session (Lux, standalone worker started by the orchestrator) took TASK-48
 - **Waits on the user:** creating the port's remote, pushing it and deploying it to itsjavi.com. The Astro site's release cache was replaced with the port's so both builds show the same releases (a cache under node_modules; nothing committed there).
 
 2026-10-21 (Lux): the user keeps the port local for now; deploying it to itsjavi.com (replacing the Astro site) is postponed until they decide.
+
+2027-01-01 (orchestrator): closing. Every criterion is met: the port uses ?client for its small scripts, doc-11 holds the scorecard, and the gaps became TASK-517 to TASK-520. Deploying the port to itsjavi.com was never a criterion and stays the user's call (postponed on 2026-10-21); doc-11 says so.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The itsjavi.com port moved its small-script islands (theme toggle, search, screenshot viewer, copy button, comments, CodePen embeds) to ?client custom elements on 0.5.0, keeping only the live editor as an island. JS per page dropped from about 14 kB to about 2 kB gzip; the scorecard against the Astro site is in doc-11 and the gaps are TASK-517 to TASK-520. The port remains local; its deployment is a separate decision.
+<!-- SECTION:FINAL_SUMMARY:END -->

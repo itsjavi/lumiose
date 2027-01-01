@@ -140,6 +140,43 @@ afterEach(() => {
 });
 
 describe("hydrate", () => {
+  it("runs written and spread attachments on the claimed row without writing attach (TASK-568)", async () => {
+    const { client, server } = await load(`
+      import { signal } from "lumiose";
+      export const log = [];
+      export const forwarded = signal(true);
+      export const shown = signal(true);
+      const observe = (name, el) => {
+        log.push([name, el, el.isConnected]);
+        return () => log.push(["stop", name]);
+      };
+      function Row(props) {
+        return <li {...props.itemProps?.(0)} data-row={0} attach={[(el) => observe("row", el)]} />;
+      }
+      export function List() {
+        const itemProps = () => forwarded() ? { attach: [(el) => observe("spread", el)] } : {};
+        return <ul>{shown() && <Row itemProps={itemProps} />}</ul>;
+      }`);
+    await serve(server, [["List", {}]]);
+    const row = document.querySelector("li")!;
+    expect(row.getAttributeNames()).toEqual(["data-row"]);
+    expect(server.log).toEqual([]);
+    const write = vi.spyOn(row, "setAttribute");
+    await hydrateAll(client);
+    expect(document.querySelector("li")).toBe(row);
+    expect(client.log).toHaveLength(2);
+    expect(client.log).toContainEqual(["row", row, true]);
+    expect(client.log).toContainEqual(["spread", row, true]);
+    client.forwarded.set(false);
+    flush();
+    expect(client.log.slice(2)).toEqual([["stop", "spread"]]);
+    client.shown.set(false);
+    flush();
+    expect(client.log.slice(3)).toEqual([["stop", "row"]]);
+    expect(write).not.toHaveBeenCalledWith("attach", expect.anything());
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it("keeps quoted props live through destructuring and hydration (TASK-691)", async () => {
     const { client, server } = await load(`
       import { signal } from "lumiose";

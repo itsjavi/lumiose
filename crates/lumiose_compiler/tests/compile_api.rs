@@ -124,11 +124,13 @@ fn attach_next_to_a_spread_never_goes_through_it() {
         assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
         let code = result.code;
         assert!(!code.contains("attach:"), "{target:?}: {code}");
-        let calls = code.matches("attach(").count();
-        match target {
-            Target::Client => assert_eq!(calls, 2, "{code}"),
-            _ => assert_eq!(calls, 0, "{code}"),
-        }
+        let expected = if matches!(target, Target::Client) {
+            2
+        } else {
+            0
+        };
+        assert_eq!(code.matches("attach(").count(), expected, "{code}");
+        assert_eq!(code.matches("el.focus()").count(), expected, "{code}");
     }
 }
 

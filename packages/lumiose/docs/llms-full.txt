@@ -17901,6 +17901,11 @@ one insertion, and only then do the attachments inside it run. The exception is 
 `<Suspense>` holds back while it shows its fallback: it waits in a fragment, so its attachments run
 before it is in the document (`el.isConnected` is `false`), and do not run again when it appears.
 
+On the server, `attach` never appears in the HTML. During hydration, attachments run on the
+existing element. In `<li {...props} attach={[observe]} />`, removing `props.attach` runs the
+cleanups for the spread's attachments without restarting `observe`. Its own cleanup runs
+before `observe` runs again or when the row is removed.
+
 The attachments and effects that one update queues all run before the DOM shows their own writes.
 When each attachment measures (`getBoundingClientRect`) and then sets a signal the page renders,
 every measurement reads the same layout, and the writes reach the DOM together after the last
