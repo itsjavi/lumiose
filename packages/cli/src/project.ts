@@ -2,7 +2,9 @@
 // (decision-21), which set the route defaults (mode, `ssr`, `prerender`) that route diagnostics and `lumiose routes` use.
 
 import { existsSync, realpathSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
 import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import {
   findViteConfig,
   projectOptions,
@@ -10,6 +12,12 @@ import {
 } from "@lumiose/vite/internal/app/project.ts";
 import type { CreateRouteManifestOptions } from "lumiose/internal/app/routes/manifest.ts";
 import { CheckFailure } from "./check/diagnostics.ts";
+
+/** The CLI has a Vite peer. The bundled editor server can only use the project's copy. */
+export function viteEntry(root?: string): string {
+  const paths = root === undefined ? [import.meta.dirname] : [import.meta.dirname, root];
+  return pathToFileURL(createRequire(import.meta.url).resolve("vite", { paths })).href;
+}
 
 /** The real path of an existing project root directory; a tool failure otherwise. */
 export function projectRoot(root: string): string {
@@ -29,7 +37,7 @@ export function projectRoot(root: string): string {
 export async function loadProjectOptions(root: string, command: string): Promise<ProjectOptions> {
   const configFile = findViteConfig(root);
   if (configFile === false) return {};
-  const { resolveConfig } = await import("vite");
+  const { resolveConfig }: typeof import("vite") = await import(viteEntry(root));
   let config;
   try {
     config = await resolveConfig({ root, configFile, logLevel: "silent" }, "serve");

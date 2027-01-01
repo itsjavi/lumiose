@@ -1,6 +1,6 @@
 // Lumiose diagnostics as LSP diagnostics, and filtering of TypeScript diagnostics on the shadow.
 
-import { islandSites, plainPropMessage } from "@lumiose/cli/internal/check/island-sites.ts";
+import { plainPropMessage } from "@lumiose/cli/internal/check/island-props.ts";
 import type { Diagnostic as CompilerDiagnostic, StyleBlock } from "@lumiose/compiler";
 import {
   CodeActionKind,
@@ -16,6 +16,7 @@ import {
   islandPropRange,
   LUM_ISLAND_PROP,
 } from "@lumiose/cli/tooling";
+import { islandSites } from "./jsx.ts";
 
 /** Converts a compiler-shaped diagnostic (UTF-16 span) of `document` to an LSP diagnostic. */
 export function toLspDiagnostic(

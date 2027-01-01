@@ -26,6 +26,7 @@ import {
   islandPropMessage,
   islandPropProblem,
   islandPropRange,
+  plainPropMessage,
   LUM_ISLAND_PROP,
   type IslandPropProblem,
 } from "./island-props.ts";
@@ -248,7 +249,7 @@ export async function check(options: CheckOptions): Promise<CheckResult> {
     let message = diagnostic.message;
     const problem = islandPropProblem(message);
     if (problem) {
-      const { islandSites, plainPropMessage } = await import("./island-sites.ts");
+      const { islandSites } = await import("./island-sites.ts");
       let sites = sitesByFile.get(key);
       if (!sites) {
         sites = islandSites(shadowed?.scan.masked ?? text.text);

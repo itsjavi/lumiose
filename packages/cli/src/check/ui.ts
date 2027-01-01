@@ -1,11 +1,24 @@
 // Resolve JSX tags against the file's value imports. A slot belongs to the caller's
 // render tree, including when a Root wraps the island or is itself part of the slot.
 import type { Diagnostic } from "@lumiose/compiler";
+import { viteEntry } from "../project.ts";
 
 export const UI_ENTRY = /^@lumiose\/ui(?:\/[\w-]+)?$/;
 
-export async function uiUsage(tsx: string) {
-  const { parseSync, Visitor } = await import("vite");
+export async function uiUsage(tsx: string, root?: string) {
+  const diagnostics: Diagnostic[] = [];
+  const components = new Set<string>();
+  let entry: string;
+  try {
+    entry = viteEntry(root);
+  } catch (error) {
+    // Without a project parser the bundled server still reports all compiler diagnostics.
+    if ((error as NodeJS.ErrnoException).code === "MODULE_NOT_FOUND")
+      return { components, diagnostics };
+    throw error;
+  }
+  const { parseSync, Visitor }: typeof import("vite") = await import(entry);
+  if (!parseSync || !Visitor) return { components, diagnostics };
   const { program } = parseSync("source.tsx", tsx);
   const named = new Map<string, string>();
   const namespaces = new Set<string>();
@@ -28,8 +41,6 @@ export async function uiUsage(tsx: string) {
     }
   }
 
-  const diagnostics: Diagnostic[] = [];
-  const components = new Set<string>();
   const ancestors: { root?: string; island?: string }[] = [];
   new Visitor({
     JSXElement({ openingElement: { name, attributes } }) {

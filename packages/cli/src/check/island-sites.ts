@@ -22,8 +22,3 @@ export function islandSites(tsx: string): Map<number, boolean> {
   }).visit(program);
   return sites;
 }
-
-/** Keep TypeScript's expected type and elaboration, omitting the island-only union member. */
-export function plainPropMessage(message: string): string {
-  return message.replace(/NotSerializable<"[^"]+"> \| | \| NotSerializable<"[^"]+">/g, "");
-}

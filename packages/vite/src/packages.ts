@@ -21,9 +21,13 @@
 // `node_modules` is named by its package.
 
 import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, posix, sep } from "node:path";
 import type { PackageRoot } from "@lumiose/compiler";
-import { normalizePath } from "vite";
+
+// Match Vite's path normalization without loading Vite in the editor's shadow layout.
+function normalizePath(path: string): string {
+  return posix.normalize(sep === "/" ? path : path.replaceAll(sep, "/"));
+}
 
 interface PackageJson {
   name?: string;

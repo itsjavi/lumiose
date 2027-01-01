@@ -25,6 +25,10 @@ the `stsx` language and bundles the Lumiose language server, which every editor 
   **TypeScript and JavaScript Language Features**, **Disable (Workspace)**, then reload the window).
   With `lumiose.takeover` set to `off`, it serves `.stsx` files only.
 
+> **Vite** is optional for the bundled server. In Lumiose projects it uses the project's Vite
+> installation to read route defaults from the Vite config and check
+> [UI parts passed into islands](../errors/LUM4012.md).
+
 **Lumiose: Restart Language Server** restarts it, and the extension's
 [README](https://github.com/itsjavi/lumiose/tree/main/packages/vscode#readme) lists its settings
 and how to build it from source.

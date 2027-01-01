@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { jsxStructure } from "./jsx.ts";
+import { islandSites, jsxStructure } from "./jsx.ts";
 
 /** Each element as `name: source text`, in source order. */
 function elements(text: string): string[] {
@@ -72,5 +72,31 @@ export const C = () => <i>{\`<b>\${1}</b>\`}</i>;`;
     expect(context("text")).toBe("jsx-children");
     expect(context("value")).toBe("jsx-expression");
     expect(context("\n", 1)).toBeUndefined();
+  });
+});
+
+describe("islandSites", () => {
+  it("recognizes a directive separated by trivia on a default export", () => {
+    const text = "export default <Button client : load onDone={fn} />;";
+    expect(islandSites(text)).toEqual(
+      new Map([
+        [text.indexOf("Button"), true],
+        [text.indexOf("client"), true],
+        [text.indexOf("onDone"), true],
+      ]),
+    );
+  });
+
+  it("only counts directives on the same opening tag, including in nested JSX", () => {
+    const text = `const page = <Outer label="client:load" {...props} icon={
+      <Menu.Item<Option> run={fn} client:idle />
+    } save={fn} />;`;
+    const sites = islandSites(text);
+    expect(sites.get(text.indexOf("Outer"))).toBe(false);
+    expect(sites.get(text.indexOf("save"))).toBe(false);
+    expect(sites.get(text.indexOf("Menu.Item"))).toBe(true);
+    expect(sites.get(text.indexOf("run"))).toBe(true);
+    expect(sites.get(text.indexOf("props"))).toBeUndefined();
+    expect(sites.get(text.indexOf("fn"))).toBeUndefined();
   });
 });

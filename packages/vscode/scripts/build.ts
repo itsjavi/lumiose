@@ -10,6 +10,7 @@
 //   node scripts/build.ts [--target <vsce target>]   default: this machine's platform
 
 import { copyFile, mkdir, readdir, rm } from "node:fs/promises";
+import { isBuiltin } from "node:module";
 import { fileURLToPath } from "node:url";
 import { build } from "rolldown";
 import { hostTarget, NAPI_PLATFORMS, parseTarget } from "./targets.ts";
@@ -33,12 +34,12 @@ await build({
   logLevel: "warn",
 });
 
-await build({
+const server = await build({
   cwd: fileURLToPath(new URL("../../language-server/", import.meta.url)),
   input: "src/bin.ts",
   platform: "node",
-  // `lumiose check` loads the project's Vite config (`import("vite")` in @lumiose/cli/tooling); the server
-  // never does, so Vite stays out of the bundle.
+  // Vite includes native dependencies. Route and UI checks resolve it on demand from the project.
+  // Keep any accidental direct import external so the check below catches it.
   external: ["vite"],
   // The ESM builds: the UMD builds of the vscode-* packages hide their requires from bundlers.
   resolve: { mainFields: ["module", "main"] },
@@ -49,6 +50,16 @@ await build({
     if (log.code !== "INEFFECTIVE_DYNAMIC_IMPORT") handler(level, log);
   },
 });
+
+// The VSIX ships only bin.mjs and the native compiler, even when packaging for another
+// platform. Check the emitted imports without running a foreign binary (TASK-702).
+for (const chunk of server.output) {
+  if (chunk.type !== "chunk") continue;
+  for (const id of [...chunk.imports, ...chunk.dynamicImports]) {
+    if (!isBuiltin(id))
+      throw new Error(`The bundled language server imports ${id} outside the VSIX.`);
+  }
+}
 
 const binary = `compiler.${NAPI_PLATFORMS[target]}.node`;
 const available = (await readdir(compilerDir)).filter((name) => name.endsWith(".node"));

@@ -12,6 +12,10 @@ export interface JsxElement {
   name: string;
   /** The name's start, as the scanner reports a block's parent (fragments: `start`). */
   nameStart: number;
+  /** Offsets of this tag's attribute names, excluding spreads and nested elements. */
+  attributeStarts: number[];
+  /** Whether this opening tag carries a client:* directive. */
+  island: boolean;
   /** After the opening tag's `>` (or `/>`). */
   openEnd: number;
   /** After the closing tag (`openEnd` when self-closing); before a mismatched closing tag. */
@@ -69,9 +73,24 @@ export function jsxStructure(text: string): JsxStructure {
   return new JsxStructure(lexer.elements, lexer.regions);
 }
 
+/**
+ * TypeScript reports island prop errors at the tag name or an attribute name. Use the
+ * editor's lexer here so the bundled server needs no Vite parser (TASK-702).
+ */
+export function islandSites(text: string): Map<number, boolean> {
+  const sites = new Map<number, boolean>();
+  for (const { name, nameStart, attributeStarts, island } of jsxStructure(text).elements) {
+    if (!name) continue;
+    sites.set(nameStart, island);
+    for (const start of attributeStarts) sites.set(start, island);
+  }
+  return sites;
+}
+
 /** Keywords after which an expression (a regex or JSX) may start. */
 const EXPRESSION_KEYWORDS = new Set([
   "return",
+  "default",
   "typeof",
   "instanceof",
   "in",
@@ -299,7 +318,15 @@ class Lexer {
   #element(lt: number): number | undefined {
     const { text } = this;
     let i = this.#skipTrivia(lt + 1);
-    const element: JsxElement = { start: lt, name: "", nameStart: lt, openEnd: -1, end: -1 };
+    const element: JsxElement = {
+      start: lt,
+      name: "",
+      nameStart: lt,
+      attributeStarts: [],
+      island: false,
+      openEnd: -1,
+      end: -1,
+    };
     this.elements.push(element);
     const tag = this.#region("jsx-tag", lt + 1);
     if (text[i] !== ">") {
@@ -332,8 +359,18 @@ class Lexer {
           const end = this.#element(i); // `attr=<b />`
           if (end === undefined) return undefined;
           i = end;
-        } else if (c === "=" || JSX_NAME_PART.test(c)) {
+        } else if (c === "=") {
           i++;
+        } else if (JSX_NAME_PART.test(c)) {
+          const start = i;
+          element.attributeStarts.push(start);
+          while (i < text.length && text[i] !== ":" && JSX_NAME_PART.test(text[i]!)) i++;
+          const colon = this.#skipTrivia(i);
+          if (text[colon] === ":") {
+            if (text.slice(start, i) === "client") element.island = true;
+            i = this.#skipTrivia(colon + 1);
+            while (i < text.length && JSX_NAME_PART.test(text[i]!)) i++;
+          }
         } else {
           return undefined;
         }

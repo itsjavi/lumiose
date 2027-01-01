@@ -124,7 +124,7 @@ async function compileChecked(
   );
   if (result.meta.imports?.some(({ specifier }) => UI_ENTRY.test(specifier))) {
     const masked = options.masked ?? (await loadCompiler()).scan(text, filename).masked;
-    const usage = await uiUsage(masked);
+    const usage = await uiUsage(masked, options.root);
     diagnostics.push(...usage.diagnostics);
     return { result, diagnostics, components: usage.components };
   }

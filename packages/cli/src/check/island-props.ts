@@ -80,3 +80,8 @@ export function islandPropRange(
   }
   return undefined;
 }
+
+/** Keep TypeScript's expected type and elaboration, omitting the island-only union member. */
+export function plainPropMessage(message: string): string {
+  return message.replace(/NotSerializable<"[^"]+"> \| | \| NotSerializable<"[^"]+">/g, "");
+}
