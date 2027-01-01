@@ -4,9 +4,10 @@ title: First publish of the VS Code extension to the Marketplace and Open VSX
 status: To Do
 assignee: []
 created_date: '2026-10-25T17:09:00Z'
-updated_date: '2026-12-22T03:56:45Z'
+updated_date: '2027-01-01T01:36:07Z'
 field_updated_at:
   assignee: '2026-12-22T03:56:45.504Z'
+  content: '2027-01-01T01:36:07.673Z'
 labels: []
 dependencies:
   - TASK-594
@@ -39,4 +40,16 @@ The Marketplace job now uses trusted publishing (vsce publish --oidc) instead of
 Marketplace trusted publishing has not launched (2026-10-25): vsce 4's --oidc is hidden and unannounced, and the Marketplace's token exchange still answers TrustedPublishingNotSupportedException (microsoft/vscode-vsce#1275; the Marketplace team targeted the week of 2026-10-30). The Marketplace job warns until the repository variable VSCE_TRUSTED_PUBLISHING is true.
 
 Docs (2026-10-25, the user is publishing the extension): the Editors guide (docs/guides/editors) has a VS Code section (Marketplace install, the .vsix for forks, TypeScript 7, the bundled or workspace server, takeover mode); getting started, the extension README and the STSX pages (README, type-checking) link to it, without the 'until then, build it' wording.
+
+The Open VSX job for v0.9.1 published successfully with trusted publishing. For v0.10.0, Open VSX issued the trusted token but rejected the uploads at the Eclipse Publisher Agreement check. The VS Code Marketplace succeeded. After checking the account, rerun only the failed Open VSX job at https://github.com/itsjavi/lumiose/actions/runs/53063065662/job/164316553030.
 <!-- SECTION:NOTES:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2027-01-01T01:36:07Z
+
+> Does the Open VSX publisher profile show a linked Eclipse account and a signed Publisher Agreement for the publishing account?
+<!-- SECTION:QUESTIONS:END -->
