@@ -1893,20 +1893,19 @@ Each `@lumiose/ui` release publishes a snapshot. The [index](https://lumiose.dev
 lists its components. Use a registry you trust, since you will run its code in your app.
 The command prints the snapshot version. Install that version of `@lumiose/ui` to match.
 
-> **Availability:** The first snapshot ships with the first UI release after 0.3.0.
-> Until then the public index is empty.
-
 ### Use the shadcn CLI
 
 ```sh
+npm install @lumiose/ui
 npx lumiose ui add tokens
 npx shadcn add https://lumiose.dev/r/button.json
 ```
 
-Run the first command once to set up [the project files](#setup-files) and
-[import ui.css](#import-uicss) in the root layout. Skip `shadcn init`, which expects Tailwind.
-The second command installs the snapshot's `@lumiose/ui` dependency, copies Button and merges
-its CSS import into `ui.css`. You can also use `npx shadcn add @lumiose/button` with that setup.
+Run the first two commands once: `lumiose ui add` copies from the installed package, and
+`tokens` sets up [the project files](#setup-files). Then [import ui.css](#import-uicss) in the
+root layout. Skip `shadcn init`, which expects Tailwind. `shadcn add` installs the snapshot's
+`@lumiose/ui` version, copies Button and merges its CSS import into `ui.css`. You can also use
+`npx shadcn add @lumiose/button` with that setup.
 
 > **Existing files:** shadcn can drop a leading comment and ask to replace `tokens.css` even
 > when its rules match. Choose No to keep your copy.

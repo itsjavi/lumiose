@@ -1,13 +1,13 @@
 ---
 id: TASK-663
 title: 'Copy-in themed components: propose and build the command'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-30T23:36:19Z'
-updated_date: '2026-12-31T21:02:10Z'
+updated_date: '2027-01-01T12:57:20Z'
 field_updated_at:
-  status: '2026-12-31T00:46:52.739Z'
-  content: '2026-12-31T21:02:10.909Z'
+  status: '2027-01-01T12:57:20.903Z'
+  content: '2027-01-01T12:57:20.903Z'
 labels:
   - ui
   - dx
@@ -40,6 +40,10 @@ workflow_history:
     checked: {ac: [2, 3]}
   - at: '2026-12-31T21:02:10Z'
     checked: {ac: [5]}
+  - at: '2027-01-01T12:57:20Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [6]}
 ---
 
 ## Description
@@ -55,7 +59,7 @@ decision-93: primitives stay headless, and the opt-in default theme ships as the
 - [x] #3 Themed components take a typed `variant`, and authors never write `data-variant`
 - [x] #4 TASK-545 is answered by the approved design
 - [x] #5 The UI docs, the examples and `create-lumiose --ui` use the themed components
-- [ ] #6 `npx shadcn add https://lumiose.dev/r/<component>.json` installs a themed component into a Lumiose app, from a registry that apps/web serves on lumiose.dev
+- [x] #6 `npx shadcn add https://lumiose.dev/r/<component>.json` installs a themed component into a Lumiose app, from a registry that apps/web serves on lumiose.dev
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -111,6 +115,10 @@ Phase 3 (decision-106, AC 2 and 3):
 Phase 3 is on main as one commit: wrappers for all 55 themed component entries plus tokens and items (registry.json validates 62 entries), the default theme split into themed/*.css with the same 948 rules and rules hash, typed variant/size props, `lumiose ui add --all`, and `create-lumiose --ui` scaffolding Button and Card with `#/*`, components.json and ui.css. During integration the registry items for the pattern components were reordered to match the theme, and the guide merged the wrapper table with the pattern sections. Checked after the rebase: UI typecheck, 1,423 UI tests, apps/web, CLI and scripts tests (229), create-lumiose tests (27), docs:check for ui and lumiose, lumiose check. Not rerun after the rebase: the Playwright suites and the packed-starter smoke tests (the agent ran them before). AC #5 remains for TASK-671 (docs and examples; the starter part is done). AC #6 waits on a UI release and the lumiose.dev deployment.
 
 AC #5 is met: every component page leads with the themed example and its ui add line (TASK-671), the themed-components guide covers the wrappers and patterns, and create-lumiose --ui scaffolds Button and Card. AC #6 still waits on a UI release and the lumiose.dev deployment.
+
+2027-01-01 (orchestrator): AC #6 verified against the published packages. A fresh app from create-lumiose 0.10.0 (minimal template, npm), then `npm install @lumiose/ui` (0.4.0), `npx lumiose ui add tokens`, and `npx shadcn@latest add https://lumiose.dev/r/button.json --yes` (shadcn 4.24.1): it created src/components/ui/button.tsx and button.css and added `@import "./button.css"` to ui.css; it asked to overwrite tokens.css, as the docs warn, and No kept the copy. A page using `<Button variant="primary">` passed `lumiose check` and built: the HTML has `<button class="lu-button" data-variant="primary">` and the CSS bundle has the lu-button rules. The live index lists 62 items.
+
+Found on the way: `lumiose ui add tokens` stops with "@lumiose/ui is not installed" in an app without the package, and the shadcn section of themed-components.md started with that command. The page now installs `@lumiose/ui` first, and the stale note that the index is empty until the first release after 0.3.0 is gone.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -124,6 +132,12 @@ User suggestion, 2026-12-30: host our own component registry on lumiose.dev, ser
 
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Copy-in themed components: every component the default theme styles has a themed wrapper with a typed variant, installed with lumiose ui add or create-lumiose --ui, and the docs and examples use them. Each UI release publishes a registry snapshot on lumiose.dev/r/, and npx shadcn add https://lumiose.dev/r/<component>.json installs a themed component into a Lumiose app (verified with 0.4.0 and shadcn 4.24.1).
+<!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Questions & answers
 
