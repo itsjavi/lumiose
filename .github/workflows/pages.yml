@@ -24,6 +24,13 @@ jobs:
       framework: ${{ steps.tags.outputs.framework }}
       ui: ${{ steps.tags.outputs.ui }}
     steps:
+      # Inspect the trees of both published tags without downloading the site assets.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          sparse-checkout: .github
+          persist-credentials: false
+
       - name: Select the highest published stable version of each package
         id: tags
         env:
@@ -53,6 +60,14 @@ jobs:
             $v >= $min and $v[:$length] == $min[:$length]')
           if [[ "$compatible" != true ]]; then
             echo "::notice::$ui requires lumiose $peer. Keeping the current site until a compatible release follows $framework."
+            exit 0
+          fi
+          # A compatible runtime peer alone doesn't guarantee both theme commands exist.
+          # Wait for the matching release in either order, even within a framework minor.
+          model=$(git ls-tree "refs/tags/$framework" -- packages/cli/src/ui/theme-model.ts)
+          editor=$(git ls-tree "refs/tags/$ui" -- apps/web/src/routes/ui/theme-editor)
+          if [[ -z "$model" || -z "$editor" ]]; then
+            echo "::notice::Waiting for theme support in both releases. Keeping the current site."
             exit 0
           fi
           echo "framework=$framework" >> "$GITHUB_OUTPUT"
@@ -108,12 +123,12 @@ jobs:
           git restore --source="refs/tags/$UI" --worktree -- packages/ui apps/web/scripts/ui-demos.ts \
             apps/web/src/ui-demos apps/web/src/routes/ui 'apps/web/src/content/ui-*' \
             'apps/web/src/components/Ui*' 'apps/web/src/islands/Ui*'
-          # UI 0.3.0 predates the registry and the component page navigation.
-          for path in apps/web/src/registry apps/web/src/routes/r apps/web/src/islands/OnThisPage.stsx; do
-            if git cat-file -e "refs/tags/$UI:$path" 2>/dev/null; then
-              git restore --source="refs/tags/$UI" --worktree -- "$path"
-            fi
-          done
+          git restore --source="refs/tags/$UI" --worktree -- apps/web/src/registry \
+            apps/web/src/routes/r apps/web/src/islands/OnThisPage.stsx \
+            apps/web/src/components/theme-editor apps/web/src/components/preview-reset.css \
+            apps/web/src/components/Blocks.tsx apps/web/src/components/BlockPreview.tsx \
+            apps/web/src/components/blocks.css apps/web/src/components/blocks.js \
+            apps/web/src/content/blocks.ts apps/web/src/ui-blocks
           test "v$(jq -r .version packages/lumiose/package.json)" = "$FRAMEWORK"
           test "@lumiose/ui@$(jq -r .version packages/ui/package.json)" = "$UI"
           node apps/web/scripts/ui-demos.ts --check

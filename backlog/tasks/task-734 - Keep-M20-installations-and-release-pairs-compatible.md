@@ -4,6 +4,9 @@ title: Keep M20 installations and release pairs compatible
 status: In Progress
 assignee: []
 created_date: '2027-01-01T19:36:35Z'
+updated_date: '2027-01-01T19:41:51Z'
+field_updated_at:
+  content: '2027-01-01T19:41:51.679Z'
 labels: []
 milestone: m-20
 dependencies: []
@@ -32,3 +35,19 @@ An incompatible UI install can mutate the manifest and lockfile. Pages and creat
 <!-- SECTION:PLAN:BEGIN -->
 Validate compatibility before dependency changes. Exercise mixed release inputs, the packed generator, and reapplication without publishing.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+The runtime peer range can include a framework without the theme commands. Pages now checks both tag trees and keeps the existing site until both releases support themes. The UI tag supplies the complete editor and block files. Actionlint passed. Verified the restore paths against the working revision and tested seven selector cases with local refs and simulated release metadata, including both release orders and the previous stable tags. No deployment.
+<!-- SECTION:NOTES:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2027-01-01T19:38:30Z by @codex
+
+> The published UI 0.4.0 lacks theme support. If the framework ships first, its generator would keep asking for ^0.4.0, excluding a later 0.5.x. Should the themed generator and automatic UI install require ^0.5.0 as their first supported line? Recommended for the M20 feature release. The other option is to accept both a 0.4.1 patch and a 0.5.x minor. Ordinary --ui projects keep the existing version policy. This sets the dependency range only and does not publish anything.
+<!-- SECTION:QUESTIONS:END -->

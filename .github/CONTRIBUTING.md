@@ -94,10 +94,14 @@ If the framework version falls outside the UI package's published `lumiose` peer
 the current site live. The next stable release checks the pair again. This lets either release
 finish first when a framework minor and its matching UI version ship together.
 
+Pages also waits until the framework ships the theme model and the UI tag ships the editor.
+This keeps the editor and its install commands available together even when the previous
+framework release satisfies the UI peer range.
+
 The framework tag supplies the site, frozen install, docs and playground compiler. The UI tag supplies
-`packages/ui`, its docs templates, generated demos and registry. Keep UI-specific site files in the
-paths restored by `pages.yml` so they follow the UI release. Local development and ordinary CI
-continue to use the current workspace.
+`packages/ui`, its docs templates, generated demos, registry, editor and reusable blocks.
+Keep UI-specific site files in the paths restored by `pages.yml` so they follow the UI release.
+Local development and ordinary CI continue to use the current workspace.
 
 The README's headline numbers and stack comparison table are generated from the same committed results as the landing page (`apps/web/src/content/readme.ts`), between `<!-- generated:… -->` markers. After committing new benchmark results (`benchmarks/*/RESULTS.md`, `benchmarks/fullstack/results/`) or editing the stack facts in `apps/web/src/content/stacks.ts`, run `pnpm readme:gen` and commit the README with them; the website's content tests fail while it is stale.
 
