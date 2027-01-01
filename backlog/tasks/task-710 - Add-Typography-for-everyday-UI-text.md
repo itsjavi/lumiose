@@ -4,6 +4,9 @@ title: Add Typography for everyday UI text
 status: To Do
 assignee: []
 created_date: '2027-01-01T13:02:03Z'
+updated_date: '2027-01-01T13:05:09Z'
+field_updated_at:
+  content: '2027-01-01T13:05:09.624Z'
 labels:
   - ui
   - typography
@@ -20,6 +23,7 @@ documentation:
 decisions:
   - decision-62
   - decision-106
+  - decision-110
 type: feature
 ordinal: 704000
 workflow_history:

@@ -4,6 +4,9 @@ title: Map theme controls to CSS tokens and component states
 status: To Do
 assignee: []
 created_date: '2027-01-01T13:01:08Z'
+updated_date: '2027-01-01T13:05:08Z'
+field_updated_at:
+  content: '2027-01-01T13:05:08.510Z'
 labels:
   - ui
   - theme
@@ -23,6 +26,7 @@ decisions:
   - decision-87
   - decision-90
   - decision-106
+  - decision-110
 type: task
 ordinal: 699000
 workflow_history:

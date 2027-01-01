@@ -4,6 +4,9 @@ title: Apply theme motion presets without changing interaction behaviour
 status: To Do
 assignee: []
 created_date: '2027-01-01T13:01:20Z'
+updated_date: '2027-01-01T13:05:09Z'
+field_updated_at:
+  content: '2027-01-01T13:05:09.404Z'
 labels:
   - ui
   - theme
@@ -20,6 +23,7 @@ documentation:
 decisions:
   - decision-106
   - decision-107
+  - decision-110
 type: feature
 ordinal: 703000
 workflow_history:

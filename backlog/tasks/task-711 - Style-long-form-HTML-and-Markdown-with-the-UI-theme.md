@@ -4,6 +4,9 @@ title: Style long-form HTML and Markdown with the UI theme
 status: To Do
 assignee: []
 created_date: '2027-01-01T13:02:06Z'
+updated_date: '2027-01-01T13:05:09Z'
+field_updated_at:
+  content: '2027-01-01T13:05:09.847Z'
 labels:
   - ui
   - typography
@@ -18,6 +21,7 @@ documentation:
   - packages/ui/DESIGN.md
 decisions:
   - decision-106
+  - decision-110
 type: feature
 ordinal: 705000
 workflow_history:

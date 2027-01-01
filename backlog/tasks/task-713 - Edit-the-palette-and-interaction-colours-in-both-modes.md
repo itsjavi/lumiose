@@ -4,6 +4,9 @@ title: Edit the palette and interaction colours in both modes
 status: To Do
 assignee: []
 created_date: '2027-01-01T13:02:12Z'
+updated_date: '2027-01-01T13:05:10Z'
+field_updated_at:
+  content: '2027-01-01T13:05:10.292Z'
 labels:
   - web
   - ui
@@ -24,6 +27,7 @@ decisions:
   - decision-87
   - decision-91
   - decision-102
+  - decision-110
 type: feature
 ordinal: 707000
 workflow_history:

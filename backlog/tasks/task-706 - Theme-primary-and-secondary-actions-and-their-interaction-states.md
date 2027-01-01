@@ -4,6 +4,9 @@ title: Theme primary and secondary actions and their interaction states
 status: To Do
 assignee: []
 created_date: '2027-01-01T13:01:11Z'
+updated_date: '2027-01-01T13:05:08Z'
+field_updated_at:
+  content: '2027-01-01T13:05:08.729Z'
 labels:
   - ui
   - theme
@@ -20,6 +23,7 @@ documentation:
 decisions:
   - decision-91
   - decision-106
+  - decision-110
 type: feature
 ordinal: 700000
 workflow_history:
