@@ -4,9 +4,9 @@ title: Keep M20 installations and release pairs compatible
 status: In Progress
 assignee: []
 created_date: '2027-01-01T19:36:35Z'
-updated_date: '2027-01-01T19:41:51Z'
+updated_date: '2027-01-01T19:42:33Z'
 field_updated_at:
-  content: '2027-01-01T19:41:51.679Z'
+  content: '2027-01-01T19:42:33.991Z'
 labels: []
 milestone: m-20
 dependencies: []
@@ -40,6 +40,8 @@ Validate compatibility before dependency changes. Exercise mixed release inputs,
 
 <!-- SECTION:NOTES:BEGIN -->
 The runtime peer range can include a framework without the theme commands. Pages now checks both tag trees and keeps the existing site until both releases support themes. The UI tag supplies the complete editor and block files. Actionlint passed. Verified the restore paths against the working revision and tested seven selector cases with local refs and simulated release metadata, including both release orders and the previous stable tags. No deployment.
+
+An uninstalled UI declaration can resolve to an older version through the lockfile. Check the range before invoking a package manager, keep checking actual package support for installed copies, and ask for an install first when the declaration is ambiguous. Seven targeted checkout regressions passed. The CLI rejected an offline fresh app pinned to UI 0.4.0 with Inter and left package.json unchanged, with no lockfile, node_modules or theme stylesheet created.
 <!-- SECTION:NOTES:END -->
 
 ## Questions & answers

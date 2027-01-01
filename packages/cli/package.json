@@ -52,6 +52,7 @@
     "@lumiose/vite": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "lumiose": "workspace:*",
+    "semver": "^7.8.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -70,6 +71,7 @@
     "@sentry/vite-plugin": "11.30.0",
     "@testing-library/dom": "10.4.2",
     "@testing-library/user-event": "14.6.15",
+    "@types/semver": "^7.8.0",
     "posthog-js": "1.467.18",
     "posthog-node": "5.74.0",
     "stripe": "23.4.0",

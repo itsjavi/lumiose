@@ -2,6 +2,7 @@
 // regenerates ui.css, tokens.css or the app's local component copies (decision-111).
 import { existsSync, lstatSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
+import semver from "semver";
 import { parseSync } from "vite";
 import { detectPackageManager } from "../agents/index.ts";
 import { CheckFailure } from "../check/diagnostics.ts";
@@ -137,6 +138,23 @@ function checkUi(dir: string) {
   }
 }
 
+// A clean checkout can have a lockfile but no node_modules. Adding a font would
+// also install the locked UI and change the manifest before checkUi could run.
+// Only proceed when every version the declaration allows is new enough.
+function checkUninstalledUi(spec: unknown) {
+  const range = typeof spec === "string" && semver.validRange(spec);
+  if (range && !semver.intersects(range, "<=0.4.0")) return;
+  if (range && !semver.intersects(range, ">0.4.0")) {
+    throw new CheckFailure(`${UI_PACKAGE} ${spec} does not support editor themes.`, {
+      help: "Update @lumiose/ui and the Lumiose CLI, then apply the theme again.",
+    });
+  }
+  // A workspace reference, tag or broad range needs the actual package.
+  throw new CheckFailure("Cannot verify editor theme support in the declared @lumiose/ui.", {
+    help: "Install the project's dependencies first, then apply the theme again.",
+  });
+}
+
 // A workspace usually keeps its lockfile above the app. The nearest one wins,
 // even when npx launched the command inside another package manager's checkout.
 function workspaceManager(root: string) {
@@ -163,6 +181,7 @@ function ensureDependencies(root: string, fonts: string[]) {
   const add = required.filter((name) => !Object.hasOwn(declared, name));
   const ui = packageDir(root, UI_PACKAGE);
   if (ui) checkUi(ui);
+  else if (Object.hasOwn(declared, UI_PACKAGE)) checkUninstalledUi(declared[UI_PACKAGE]);
   if (add.length || required.some((name) => !packageDir(root, name))) {
     const pm = detectPackageManager(
       (file) =>

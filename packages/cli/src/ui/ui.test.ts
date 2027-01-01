@@ -616,6 +616,41 @@ export default`);
     expect(install).not.toHaveBeenCalled();
   });
 
+  it.each(["0.4.0", "^0.3.0", "^0.4.0", "*", "workspace:*", "0.4.0 || ^0.5.0"])(
+    "keeps a clean checkout intact when UI %s could lack theme support",
+    async (spec) => {
+      const install = vi.spyOn(installer, "installDependencies").mockImplementation(() => {});
+      const pkg = JSON.stringify({ dependencies: { "@lumiose/ui": spec } });
+      const root = project({
+        ui: false,
+        files: { "package.json": pkg, "package-lock.json": "{}" },
+      });
+      const url = themeLink({ ...initial(), body: "Inter" }, editor);
+      const result = await runJson(root, "ui", "theme", url);
+      expect(result.code).toBe(2);
+      expect(result.json.failure.message).toContain("@lumiose/ui");
+      expect(result.json.failure.help).toBeTruthy();
+      expect(install).not.toHaveBeenCalled();
+      expect(read(root, "package.json")).toBe(pkg);
+      expect(read(root, "package-lock.json")).toBe("{}");
+      expect(read(root, entry)).toBe(LAYOUT);
+      expect(existsSync(join(root, css))).toBe(false);
+    },
+  );
+
+  it("installs a compatible declaration in a clean checkout without replacing its range", async () => {
+    const pkg = JSON.stringify({ devDependencies: { "@lumiose/ui": "^0.5.0" } });
+    const root = project({ ui: false, files: { "package.json": pkg } });
+    const install = vi.spyOn(installer, "installDependencies").mockImplementation(() => {
+      mkdirSync(join(root, "node_modules/@lumiose"), { recursive: true });
+      symlinkSync(UI, join(root, "node_modules/@lumiose/ui"), "junction");
+    });
+    expect((await runJson(root, "ui", "theme", link)).code).toBe(0);
+    expect(install).toHaveBeenCalledWith(root, "npm", []);
+    expect(read(root, "package.json")).toBe(pkg);
+    expect(read(root, css)).toBe(themeCss(initial()));
+  });
+
   it("honours a shared pnpm workspace and won't overwrite edits made during installation", async () => {
     const root = project({
       ui: false,

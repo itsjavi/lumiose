@@ -76,6 +76,10 @@ add those styles to `ui.css`.
 > **Troubleshooting:** Copy the complete link, including the part after `#`. For an unsupported
 > version, update the CLI and UI package or copy a fresh link from the editor.
 
+On a fresh checkout, the command checks the declared UI version before adding fonts.
+If the range allows an older UI or refers to a workspace package, install the project's
+dependencies first so the command can check the actual package.
+
 ## Import the stylesheets
 
 Import the structural CSS once in the root layout (`src/routes/layout.stsx`) so every page
