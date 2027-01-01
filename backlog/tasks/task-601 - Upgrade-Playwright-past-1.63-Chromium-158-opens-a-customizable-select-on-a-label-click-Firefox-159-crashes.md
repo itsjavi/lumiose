@@ -3,14 +3,14 @@ id: TASK-601
 title: >-
   Upgrade Playwright past 1.63: Chromium 158 opens a customizable select on a
   label click, Firefox 159 crashes
-status: In Progress
+status: To Do
 assignee: []
 created_date: '2026-11-10T16:56:00Z'
-updated_date: '2027-01-01T13:25:35Z'
+updated_date: '2027-01-01T13:26:32Z'
 field_updated_at:
-  status: '2027-01-01T12:25:16.068Z'
+  status: '2027-01-01T13:26:32.953Z'
   assignee: '2026-12-22T03:56:50.547Z'
-  content: '2027-01-01T13:25:35.343Z'
+  content: '2027-01-01T13:26:32.953Z'
 labels:
   - ui
   - e2e
@@ -42,6 +42,9 @@ workflow_history:
   - at: '2027-01-01T12:25:16Z'
     from: To Do
     status: In Progress
+  - at: '2027-01-01T13:26:32Z'
+    from: In Progress
+    status: To Do
 ---
 
 ## Description
@@ -138,4 +141,6 @@ WebKit returns `[true, false, "none"]` even after two animation frames. The fixt
 Leave AC #1 unchecked. Keep the 1.66.1 changes on the task branch for investigation. Check both standalone repros and the Menu case again with a newer WebKit before merging.
 
 Final local check passed once with pnpm check, including the compiler build, type checks, lint, example formatting, Vitest, script tests, size and Rust tests. GitHub-hosted CI, Linux Chromium and Windows smoke remain unverified.
+
+2027-01-01 (orchestrator): the 1.66.1 bump stays off main; only these notes and the maintenance log landed. Back to To Do: it waits for a Playwright release with a newer WebKit, then re-run ui-e2e in all three browsers and look at the Menu scroll failure again (menu.e2e.ts:620) if it still appears.
 <!-- SECTION:NOTES:END -->
