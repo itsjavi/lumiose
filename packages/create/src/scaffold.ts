@@ -10,7 +10,11 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { agentsInit, type AgentFile, type PackageManager } from "@lumiose/cli/agents";
-import { THEME_FILE, type readTheme } from "@lumiose/cli/internal/ui/theme-install.ts";
+import {
+  THEME_FILE,
+  themeUiRange,
+  type readTheme,
+} from "@lumiose/cli/internal/ui/theme-install.ts";
 import cliPackage from "@lumiose/cli/package.json" with { type: "json" };
 import lumiosePackage from "lumiose/package.json" with { type: "json" };
 import { formatTsconfig } from "@lumiose/cli/tooling";
@@ -152,7 +156,7 @@ export async function scaffold(options: ScaffoldOptions): Promise<ScaffoldResult
       );
     }
   }
-  files.set("package.json", packageJson(name, template, !!uiEntry, options.theme?.fonts));
+  files.set("package.json", packageJson(name, template, !!uiEntry, options.theme));
   files.set("tsconfig.json", formatTsconfig());
   files.set("vite.config.ts", viteConfig(template));
   files.set(".gitignore", "node_modules\ndist\n.lumiose\n");
@@ -215,7 +219,12 @@ export function isValidPackageName(name: string): boolean {
   return /^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/.test(name) && name.length <= 214;
 }
 
-function packageJson(name: string, template: Template, ui: boolean, fonts: string[] = []): string {
+function packageJson(
+  name: string,
+  template: Template,
+  ui: boolean,
+  theme?: ScaffoldOptions["theme"],
+): string {
   const server = template.mode === "server";
   // The adapter serves `lumiose preview` everywhere and is the production server of `ssr`.
   const adapter = { "@lumiose/adapter-node": VERSIONS.lumiose };
@@ -235,9 +244,9 @@ function packageJson(name: string, template: Template, ui: boolean, fonts: strin
       fmt: "lumiose fmt",
     },
     dependencies: {
-      ...Object.fromEntries(fonts.map((font) => [font, "^5.0.0"])),
+      ...Object.fromEntries((theme?.fonts ?? []).map((font) => [font, "^5.0.0"])),
       ...(server ? adapter : {}),
-      ...(ui ? { "@lumiose/ui": `^${uiVersion}` } : {}),
+      ...(ui ? { "@lumiose/ui": theme ? themeUiRange(uiVersion) : `^${uiVersion}` } : {}),
       lumiose: VERSIONS.lumiose,
     },
     devDependencies: {

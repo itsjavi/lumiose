@@ -554,7 +554,8 @@ and the copied or bundled UI styles. Copied components and tokens stay intact. R
 a link leaves an unchanged setup alone. Another link can replace an unedited generated file.
 If the file has local edits, move it aside or merge the new theme manually.
 
-If `package.json` already declares UI, the CLI checks for theme support before adding
+If `package.json` has no UI dependency, the CLI requests `@lumiose/ui@^0.5.0`.
+Otherwise it keeps the declared range and checks for theme support before adding
 fonts. On a fresh checkout, a workspace reference or a range that allows older versions
 can leave the version uncertain. Install the project's dependencies first so the CLI can
 check the installed package.

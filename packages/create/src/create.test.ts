@@ -414,6 +414,13 @@ function cspProblems(path: string, header: string | null, html: string): string[
 }
 
 describe("create-lumiose --theme", () => {
+  it("requests a UI with theme support in either release order", () => {
+    expect(installer.themeUiRange("0.4.0")).toBe("^0.5.0");
+    expect(installer.themeUiRange("0.5.0")).toBe("^0.5.0");
+    expect(installer.themeUiRange("0.5.2")).toBe("^0.5.2");
+    expect(installer.themeUiRange("0.6.0")).toBe("^0.6.0");
+  });
+
   const model = {
     ...initial(),
     body: "Inter",
@@ -448,7 +455,7 @@ import "#/ui-theme.css";`);
     expect(read(page)).toContain('<Button variant="primary"');
     expect(read("src/ui-theme.css")).toBe(themeCss(model));
     expect(JSON.parse(read("package.json")).dependencies).toMatchObject({
-      "@lumiose/ui": `^${uiPackage.version}`,
+      "@lumiose/ui": installer.themeUiRange(uiPackage.version),
       "@fontsource-variable/inter": "^5.0.0",
       "@fontsource/instrument-serif": "^5.0.0",
     });

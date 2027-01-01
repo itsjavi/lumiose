@@ -152,6 +152,7 @@ cd my-app
 pnpm dev
 ```
 
-`--theme` includes `--ui` and runs the install step. It loads `src/ui-theme.css` after
-the component styles. The file imports the selected fonts from local Fontsource packages.
+`--theme` includes `--ui` and runs the install step. The starter requests `@lumiose/ui`
+version `^0.5.0` or a newer range matching its component copies. It loads `src/ui-theme.css`
+after the component styles. The file imports the selected fonts from local Fontsource packages.
 If installation fails, run `pnpm install` in the generated app and then `pnpm dev`.

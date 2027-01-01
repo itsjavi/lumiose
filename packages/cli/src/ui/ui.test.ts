@@ -535,7 +535,10 @@ describe("lumiose ui theme", () => {
       ok: true,
       added: ["@lumiose/ui", "@fontsource-variable/inter"],
     });
-    expect(install).toHaveBeenCalledWith(root, "pnpm", result.json.added);
+    expect(install).toHaveBeenCalledWith(root, "pnpm", [
+      "@lumiose/ui@^0.5.0",
+      "@fontsource-variable/inter",
+    ]);
     expect(read(root, css)).toBe(themeCss(model));
     expect(read(root, entry)).toContain(`import "@lumiose/ui/styles.css";
 import "@lumiose/ui/themes/default.css";
@@ -616,7 +619,7 @@ export default`);
     expect(install).not.toHaveBeenCalled();
   });
 
-  it.each(["0.4.0", "^0.3.0", "^0.4.0", "*", "workspace:*", "0.4.0 || ^0.5.0"])(
+  it.each(["0.4.0", "^0.3.0", "^0.4.0", "^0.4.1", "*", "workspace:*", "0.4.0 || ^0.5.0"])(
     "keeps a clean checkout intact when UI %s could lack theme support",
     async (spec) => {
       const install = vi.spyOn(installer, "installDependencies").mockImplementation(() => {});
@@ -680,7 +683,7 @@ export default`);
       writeFileSync(join(app, entry), "// edited while installing");
     });
     const result = await runJson(app, "ui", "theme", link);
-    expect(install).toHaveBeenCalledWith(app, "pnpm", ["@lumiose/ui"]);
+    expect(install).toHaveBeenCalledWith(app, "pnpm", ["@lumiose/ui@^0.5.0"]);
     expect(result.json.failure.message).toContain("changed during installation");
     expect(read(app, entry)).toBe("// edited while installing");
     expect(existsSync(join(app, css))).toBe(false);
@@ -703,7 +706,7 @@ export default`);
       symlinkSync(UI, join(app, "node_modules/@lumiose/ui"), "junction");
     });
     expect((await runJson(app, "ui", "theme", link)).code).toBe(0);
-    expect(install).toHaveBeenCalledWith(app, "npm", ["@lumiose/ui"]);
+    expect(install).toHaveBeenCalledWith(app, "npm", ["@lumiose/ui@^0.5.0"]);
   });
 
   it("keeps app sources intact when the package manager fails", async () => {
@@ -712,7 +715,7 @@ export default`);
     try {
       const result = await runJson(root, "ui", "theme", link);
       expect(result.code).toBe(2);
-      expect(result.json.failure.message).toContain("npm install @lumiose/ui");
+      expect(result.json.failure.message).toContain("npm install @lumiose/ui@^0.5.0");
     } finally {
       vi.unstubAllEnvs();
     }

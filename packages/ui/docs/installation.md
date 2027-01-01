@@ -31,6 +31,10 @@ pnpm create lumiose my-app --theme '<link>'
 npx lumiose ui theme '<link>'
 ```
 
+Editor themes require `@lumiose/ui` 0.5.0 or later. Both commands request `^0.5.0`
+when adding UI. A newer starter can request a newer range to match its component copies.
+In an existing app, the CLI keeps the UI dependency you already declared.
+
 Both commands read the selection locally. Installing `@lumiose/ui` and the selected
 Fontsource packages may need a registry connection. The root layout, or the only page
 in a minimal app, imports `src/ui-theme.css` after the UI stylesheets. The same selection

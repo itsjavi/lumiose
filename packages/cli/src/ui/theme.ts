@@ -11,7 +11,13 @@ import { UI_PACKAGE } from "../docs/ui.ts";
 import { EXIT_OK, formatEnvelope, type OutputFormat } from "../output.ts";
 import { projectRoot } from "../project.ts";
 import { failed, jsonObject, packageDir, resolveDir, UI_CSS } from "./index.ts";
-import { installDependencies, readTheme, THEME_FILE } from "./theme-install.ts";
+import {
+  installDependencies,
+  readTheme,
+  THEME_FILE,
+  THEME_UI_MINIMUM,
+  themeUiRange,
+} from "./theme-install.ts";
 import { isGeneratedThemeCss } from "./theme-model.ts";
 
 const STRUCTURE = "@lumiose/ui/styles.css";
@@ -143,8 +149,8 @@ function checkUi(dir: string) {
 // Only proceed when every version the declaration allows is new enough.
 function checkUninstalledUi(spec: unknown) {
   const range = typeof spec === "string" && semver.validRange(spec);
-  if (range && !semver.intersects(range, "<=0.4.0")) return;
-  if (range && !semver.intersects(range, ">0.4.0")) {
+  if (range && !semver.intersects(range, "<" + THEME_UI_MINIMUM)) return;
+  if (range && !semver.intersects(range, ">=" + THEME_UI_MINIMUM)) {
     throw new CheckFailure(`${UI_PACKAGE} ${spec} does not support editor themes.`, {
       help: "Update @lumiose/ui and the Lumiose CLI, then apply the theme again.",
     });
@@ -199,7 +205,8 @@ function ensureDependencies(root: string, fonts: string[]) {
         file === "package.json" ? manifest : existsSync(join(root, file)) ? "" : undefined,
       workspaceManager(root),
     );
-    installDependencies(root, pm, add);
+    const packages = add.map((name) => (name === UI_PACKAGE ? `${name}@${themeUiRange()}` : name));
+    installDependencies(root, pm, packages);
     for (const name of required) {
       const installed = packageDir(root, name);
       if (!installed)
