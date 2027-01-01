@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2027-01-01T12:58:15Z'
-updated_date: '2027-01-01T13:06:42Z'
+updated_date: '2027-01-01T13:08:12Z'
 field_updated_at:
   status: '2027-01-01T13:05:13.103Z'
   assignee: '2027-01-01T13:05:13.103Z'
-  content: '2027-01-01T13:06:42.951Z'
+  content: '2027-01-01T13:08:12.752Z'
 labels:
   - ui
   - web
@@ -28,6 +28,8 @@ decisions:
   - decision-90
   - decision-106
   - decision-110
+modified_files:
+  - GLOSSARY.md
 type: task
 ordinal: 698000
 workflow_history:
@@ -79,6 +81,8 @@ The product questions live here. Decision-110 records what carries across the UI
 | [TASK-722](./task-722%20-%20Show-one-command-setup-and-the-Fontsource-steps-in-the-editor.md) and [TASK-723](./task-723%20-%20Verify-that-installed-themes-match-the-live-examples.md) | Show the command and Fontsource instructions. Compare installed examples with the editor in both modes. |
 
 The editor and token review can start independently once the scope is agreed. Use `backlog task flow -m m-20` for current dependencies.
+
+Planning checks on 2027-01-01. Verified all 20 tasks in M20 have acceptance criteria and resolvable dependencies, and checked all local source and task links. The glossary formatting check and pnpm check passed. Scope is planning only. No UI, CLI or starter behaviour has changed, so the real-app and screenshot checks are part of the delivery tasks.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
