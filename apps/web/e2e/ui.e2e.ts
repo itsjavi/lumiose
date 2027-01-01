@@ -150,6 +150,24 @@ for (const width of [1024, 390]) {
   });
 }
 
+test("Context Menu names both trigger areas and returns focus after keyboard use", async ({
+  page,
+}) => {
+  await page.goto("/ui/context-menu/");
+  const file = preview(page).getByRole("group", { name: "report.pdf" });
+  await file.press("Shift+F10");
+  const actions = page.getByRole("menu", { name: "File actions" });
+  await expect(actions.getByRole("menuitem", { name: "Rename" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(file).toBeFocused();
+
+  const gallery = preview(page, "context-menu-2").getByRole("group", { name: "Gallery" });
+  await expect(gallery).toHaveAttribute("tabindex", "0");
+  await gallery.click({ button: "right" });
+  await expect(page.getByRole("menu", { name: "View options" })).toBeVisible();
+  await expect(actions).toBeHidden();
+});
+
 test("Angle Slider centres the ring and dial in the gallery and docs", async ({ page }) => {
   for (const path of ["/ui/", "/ui/angle-slider/"]) {
     await page.goto(path);

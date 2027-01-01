@@ -16,6 +16,7 @@ export function FileActions() {
     <ContextMenu.Root>
       <ContextMenu.Trigger
         class="file"
+        role="group"
         tabindex={0}
         aria-label="report.pdf"
         style={{
@@ -55,7 +56,7 @@ export function GalleryOptions() {
   return (
     <>
       <ContextMenu.Root>
-        <ContextMenu.Trigger class="gallery" tabindex={0} aria-label="Gallery">
+        <ContextMenu.Trigger class="gallery" role="group" tabindex={0} aria-label="Gallery">
           Right-click the gallery
         </ContextMenu.Trigger>
         <ContextMenu.Popup aria-label="View options">
@@ -79,8 +80,10 @@ export function GalleryOptions() {
 
 ```tsx
 <ContextMenu.Root>
-  <ContextMenu.Trigger />
-  <ContextMenu.Popup>
+  <ContextMenu.Trigger role="group" tabindex={0} aria-label="Files">
+    Right-click a file
+  </ContextMenu.Trigger>
+  <ContextMenu.Popup aria-label="File actions">
     <ContextMenu.Item />
     <ContextMenu.LinkItem />
     <ContextMenu.CheckboxItem />
@@ -108,8 +111,8 @@ export function GalleryOptions() {
 | `Popup`                   | Menu's `<lu-menu>` with its `<div role="menu" popover="auto" data-side="…" data-align="…">`, anchored to a zero-size `<span aria-hidden="true">` at the pointer. |
 | `Item` … `SubmenuTrigger` | Menu's parts, as [Menu](menu.md#anatomy) renders them.                                                                                                           |
 
-The popup has no trigger button to be named by: give it an `aria-label`. Inside a `SubmenuRoot`,
-`Popup` is the submenu's, placed next to its trigger as in Menu.
+Give the top-level `Popup` its own `aria-label` to name the actions it contains.
+Inside a `SubmenuRoot`, the popup takes its name from the submenu trigger.
 
 ## Headless
 
@@ -187,8 +190,10 @@ Menu's [popup props](menu.md#menupopup), from the pointer: `side` (default `"bot
 Each part takes the props of the element it renders (`class`, `style`, `aria-*`, `data-*`, event
 handlers, `ref`) and passes them through.
 
-- **`Trigger`**: for the keys, focus must be in the area: give it `tabindex={0}` (and a name, such
-  as `aria-label`), or focusable content.
+- To open the menu from the keyboard, focus `Trigger` or a control inside it.
+  For a standalone area, use `role="group"`, `tabindex={0}` and an `aria-label` that names
+  the area. A plain `<div>` does not support an accessible name. If the area already
+  contains focusable controls, you can leave the wrapper out of the tab order.
 - **The items**: Menu's `Item`, `LinkItem`, `CheckboxItem`, `RadioGroup`, `RadioItem`, `Group`,
   `GroupLabel`, `Separator`, `SubmenuRoot` and `SubmenuTrigger`, with
   [Menu's props](menu.md#api): `disabled`, `label`, `closeOnClick`, `checked` and

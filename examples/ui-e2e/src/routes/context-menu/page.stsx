@@ -10,6 +10,7 @@ export default function ContextMenuPage() {
       <ContextMenu.Root>
         <ContextMenu.Trigger
           class="area"
+          role="group"
           tabindex={0}
           aria-label="Project files"
           data-testid="area"
@@ -41,10 +42,22 @@ export default function ContextMenuPage() {
       </ContextMenu.Root>
       {/* A context menu inside another's area: the inner one opens there (TASK-437 M15). */}
       <ContextMenu.Root>
-        <ContextMenu.Trigger class="area" tabindex={0} aria-label="Board" data-testid="board">
+        <ContextMenu.Trigger
+          class="area"
+          role="group"
+          tabindex={0}
+          aria-label="Board"
+          data-testid="board"
+        >
           Board
           <ContextMenu.Root>
-            <ContextMenu.Trigger class="area" tabindex={0} aria-label="Card" data-testid="card">
+            <ContextMenu.Trigger
+              class="area"
+              role="group"
+              tabindex={0}
+              aria-label="Card"
+              data-testid="card"
+            >
               Card
             </ContextMenu.Trigger>
             <ContextMenu.Popup class="lu-menu" aria-label="Card actions">

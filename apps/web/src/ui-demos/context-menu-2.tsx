@@ -9,7 +9,7 @@ export function GalleryOptions() {
   return (
     <>
       <ContextMenu.Root>
-        <ContextMenu.Trigger class="gallery" tabindex={0} aria-label="Gallery">
+        <ContextMenu.Trigger class="gallery" role="group" tabindex={0} aria-label="Gallery">
           Right-click the gallery
         </ContextMenu.Trigger>
         <ContextMenu.Popup aria-label="View options">

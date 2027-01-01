@@ -12,7 +12,13 @@ export function ContextMenuSignals() {
         Close from the signal
       </button>
       <ContextMenu.Root bind:open={open}>
-        <ContextMenu.Trigger class="area" tabindex={0} aria-label="Gallery" data-testid="area">
+        <ContextMenu.Trigger
+          class="area"
+          role="group"
+          tabindex={0}
+          aria-label="Gallery"
+          data-testid="area"
+        >
           The gallery
         </ContextMenu.Trigger>
         <ContextMenu.Popup class="lu-menu" aria-label="View options">

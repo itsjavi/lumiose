@@ -7,6 +7,7 @@ export function FileActions() {
     <ContextMenu.Root>
       <ContextMenu.Trigger
         class="file"
+        role="group"
         tabindex={0}
         aria-label="report.pdf"
         style={{

@@ -118,7 +118,9 @@ const OPEN_DEMOS: { name: string; path: string; open: (page: Page) => Promise<vo
     name: "Context Menu",
     path: "/ui/context-menu",
     open: async (page) => {
-      await page.locator(".hero .preview [tabindex='0']").focus();
+      const file = page.locator(".hero .preview").getByRole("group", { name: "report.pdf" });
+      await expect(file).toHaveAttribute("tabindex", "0");
+      await file.focus();
       await page.keyboard.press("Shift+F10");
       await expect(page.getByRole("menuitem", { name: "Rename" }).first()).toBeFocused();
     },

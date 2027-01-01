@@ -41,8 +41,9 @@ export interface ContextMenuRootProps {
 }
 
 /**
- * The `<div>` area whose right-click, long press, Shift+F10 or ContextMenu key opens the menu. For
- * the keys, focus must be in it: give it `tabindex={0}`, or focusable content.
+ * The `<div>` where right-click, long press, Shift+F10 or the ContextMenu key opens the menu.
+ * For keyboard access, provide focusable content or give a standalone area `role="group"`,
+ * `tabindex={0}` and an accessible name.
  */
 export type ContextMenuTriggerProps = JSX.IntrinsicElements["div"];
 
@@ -146,8 +147,10 @@ function Popup(props: ContextMenuPopupProps) {
  *
  * @example
  * <ContextMenu.Root>
- *   <ContextMenu.Trigger tabindex={0}>Right-click here</ContextMenu.Trigger>
- *   <ContextMenu.Popup>
+ *   <ContextMenu.Trigger role="group" tabindex={0} aria-label="Files">
+ *     Right-click a file
+ *   </ContextMenu.Trigger>
+ *   <ContextMenu.Popup aria-label="File actions">
  *     <ContextMenu.Item>Copy</ContextMenu.Item>
  *     <ContextMenu.Item>Paste</ContextMenu.Item>
  *   </ContextMenu.Popup>
