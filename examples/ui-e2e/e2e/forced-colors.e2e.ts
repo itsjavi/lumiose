@@ -41,7 +41,10 @@ test.describe("forced colours (TASK-441 M38)", () => {
     await expect(pressed).toHaveAttribute("aria-pressed", "true");
     expect(await css(pressed, "background-color")).not.toBe(await css(other, "background-color"));
     // A forced text backplate can cover HighlightText even when both computed colours are right.
-    await expect(pressed).toHaveCSS("forced-color-adjust", "none");
+    // WebKit can emulate the palette without implementing forced-color-adjust.
+    if (await page.evaluate(() => CSS.supports("forced-color-adjust", "none"))) {
+      await expect(pressed).toHaveCSS("forced-color-adjust", "none");
+    }
     expect(await css(pressed, "color")).not.toBe(await css(pressed, "background-color"));
   });
 
