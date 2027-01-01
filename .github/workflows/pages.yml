@@ -6,25 +6,62 @@
 name: Pages
 
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# One deployment at a time; a newer push supersedes a queued one, never an in-progress deploy.
+# Resolve both releases inside the queue. UI can publish before an earlier framework tag finishes.
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  build:
+  releases:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
+    outputs:
+      framework: ${{ steps.tags.outputs.framework }}
+      ui: ${{ steps.tags.outputs.ui }}
+    steps:
+      - name: Select the highest published stable version of each package
+        id: tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          stable='(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' | sort -V)
+          framework=$(grep -E "^v${stable}$" <<< "$tags" | tail -1)
+          ui=$(grep -E "^@lumiose/ui@${stable}$" <<< "$tags" | tail -1)
+          if [[ "$GITHUB_REF_NAME" != "$framework" && "$GITHUB_REF_NAME" != "$ui" ]]; then
+            echo "Skipping $GITHUB_REF_NAME. Current stable releases are $framework and $ui."
+            exit 0
+          fi
+          echo "framework=$framework" >> "$GITHUB_OUTPUT"
+          echo "ui=$ui" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: releases
+    if: needs.releases.outputs.framework != ''
+    runs-on: ubuntu-latest
+    env:
+      FRAMEWORK: ${{ needs.releases.outputs.framework }}
+      UI: ${{ needs.releases.outputs.ui }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ needs.releases.outputs.framework }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the triggering commit and read the released compiler's wasm-bindgen pin
+        id: compiler
+        run: |
+          test "$(git rev-parse "refs/tags/$GITHUB_REF_NAME^{commit}")" = "$GITHUB_SHA"
+          bindgen=$(sed -n 's/^wasm-bindgen = "=\([0-9.]*\)"$/\1/p' Cargo.toml)
+          test -n "$bindgen"
+          echo "bindgen=$bindgen" >> "$GITHUB_OUTPUT"
 
       # rust-toolchain.toml selects the toolchain; the playground needs the wasm target.
       - name: Rust toolchain
@@ -34,10 +71,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
-      # Must match the workspace's wasm-bindgen pin in Cargo.toml.
       - uses: taiki-e/install-action@2e53f2042a857e0917426871cbe3f2a9280eba17 # v2.91.14
         with:
-          tool: wasm-bindgen@0.2.132
+          tool: wasm-bindgen@${{ steps.compiler.outputs.bindgen }}
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
@@ -48,8 +84,28 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # Each UI release ships a particular Markdown layout. Its renderer, generated demos and
+      # registry snapshot must match it, even when the framework release is newer.
+      - name: Load the released UI and its docs
+        run: |
+          git restore --source="refs/tags/$UI" --worktree -- packages/ui apps/web/scripts/ui-demos.ts \
+            apps/web/src/ui-demos apps/web/src/routes/ui 'apps/web/src/content/ui-*' \
+            'apps/web/src/components/Ui*' 'apps/web/src/islands/Ui*'
+          # UI 0.3.0 predates the registry and the component page navigation.
+          for path in apps/web/src/registry apps/web/src/routes/r apps/web/src/islands/OnThisPage.stsx; do
+            if git cat-file -e "refs/tags/$UI:$path" 2>/dev/null; then
+              git restore --source="refs/tags/$UI" --worktree -- "$path"
+            fi
+          done
+          test "v$(jq -r .version packages/lumiose/package.json)" = "$FRAMEWORK"
+          test "@lumiose/ui@$(jq -r .version packages/ui/package.json)" = "$UI"
+          node apps/web/scripts/ui-demos.ts --check
+
       # The site is at the root of its custom domain (TASK-596), whatever path GitHub reports.
       - run: pnpm build:site --base / --site-url https://lumiose.dev/
+        env:
+          # Keep the frozen install above even if the UI tag has different devDependencies.
+          pnpm_config_verify_deps_before_run: "false"
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
@@ -58,6 +114,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

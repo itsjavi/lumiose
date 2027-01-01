@@ -84,7 +84,17 @@ Pages set their title, description, canonical URL and Open Graph tags with `Page
 
 `--skip-compiler` reuses an existing native compiler build. Each example gets `PUBLIC_LUMIOSE_SITE` (the site's base) and shows a small "Made with Lumiose" link back to the site when it is set; the static benchmark viewers get the same link. GitHub Pages answers every missing path with the root `404.html`; below an example that has its own `404.html` (an SPA's shell, the journal's 404 page), that page renders the example's instead, so deep links work. The old `/examples/<folder>/…` URLs redirect to the new homes with the same path, query and hash, through a stub at each old root and the root `404.html`, with a meta refresh and a canonical link without JavaScript. The showcase's real apps, Dotmatrix Pocket and Dotmatrix Advanced, live in their own repository, [itsjavi/dotmatrix](https://github.com/itsjavi/dotmatrix), which deploys them to https://itsjavi.com/dotmatrix/ and https://itsjavi.com/dotmatrix/advanced/ (decision-73); their old URLs here (`/showcase/dotmatrix/…` and `/showcase/chiptune-tracker/…`, and the `/examples/spa-dotmatrix/…` and `/examples/spa-chiptune/…` ones before them) redirect there the same way (Dotmatrix share links carry the song in `?song=…`). The website's build also builds the playground's WebAssembly compiler (`apps/web/scripts/playground-assets.ts`), which needs `rustup target add wasm32-unknown-unknown` and `cargo install wasm-bindgen-cli --version 0.2.132 --locked` (the version must match the workspace's `wasm-bindgen` pin). `pnpm demo web` builds it too when the toolchain is installed; without it the rest of the site runs and the playground page reports the missing compiler.
 
-`.github/workflows/pages.yml` runs the same build on every push to `main` (or manually) and deploys `apps/web/dist/site` to GitHub Pages, with the base taken from the Pages configuration. To enable it, set **Settings > Pages > Source** to **GitHub Actions** on the repository.
+After npm publication and GitHub release creation, `release.yml` calls `pages.yml` for stable
+`vX.Y.Z` and `@lumiose/ui@X.Y.Z` tags. Pushes to `main`, manual runs, prereleases and reruns of
+superseded versions leave the live site alone. Set **Settings > Pages > Source** to **GitHub Actions**
+and allow both tag families in the `github-pages` environment.
+
+Pages selects the highest stable GitHub release of each family when the build leaves the queue.
+This keeps a slower framework release from rolling back a UI release that finished first. The
+framework tag supplies the site, frozen install, docs and playground compiler. The UI tag supplies
+`packages/ui`, its docs templates, generated demos and registry. Keep UI-specific site files in the
+paths restored by `pages.yml` so they follow the UI release. Local development and ordinary CI
+continue to use the current workspace.
 
 The README's headline numbers and stack comparison table are generated from the same committed results as the landing page (`apps/web/src/content/readme.ts`), between `<!-- generated:… -->` markers. After committing new benchmark results (`benchmarks/*/RESULTS.md`, `benchmarks/fullstack/results/`) or editing the stack facts in `apps/web/src/content/stacks.ts`, run `pnpm readme:gen` and commit the README with them; the website's content tests fail while it is stale.
 

@@ -80,8 +80,8 @@ Docs ship inside the packages and agents read them from there, so a stale page m
   follow progress. Never `git add -A`; commit only what belongs to the change, and leave edits you
   didn't make alone.
 - Add commits rather than amending, resetting or rewriting existing ones.
-- Push branches and open pull requests freely; merging is the user's. Batch pushes to `main` (it
-  deploys the website) and don't push backlog-only commits on their own.
+- Push branches and open pull requests freely; merging is the user's. Batch pushes to `main`
+  and don't push backlog-only commits on their own. Stable framework and UI releases deploy the website.
 - Tag, publish or release only when the user asks, and only through
   `pnpm release:framework <x.y.z>` / `pnpm release <x.y.z>` (or `pnpm release:ui <x.y.z>` for the
   UI package). It writes the versions, the changelogs, `packages/compiler/index.js` and `llms.txt`,

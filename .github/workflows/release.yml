@@ -3,6 +3,7 @@
 # binary, then scripts/publish.ts packs every package (the binaries go into their
 # @lumiose/compiler-<platform> packages) and publishes them to npm with provenance, platform packages
 # first, and the github-release job creates the tag's GitHub release with its changelog section.
+# Stable framework and UI releases then update the website through pages.yml.
 # A package outside lockstep has its own tags (`pnpm release:ui <x.y.z>` / `pnpm release <x.y.z> --package @lumiose/ui`
 # tags @lumiose/ui@X.Y.Z, decision-54): pushing one publishes that package alone, without the
 # Binaries workflow, and creates its GitHub release from its own CHANGELOG.md.
@@ -257,3 +258,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: gh release upload "$TAG" vsix/*.vsix --clobber
+
+  pages:
+    needs: github-release
+    # UI releases skip binaries and vscode, so check the release job's result explicitly.
+    if: ${{ !cancelled() && needs.github-release.result == 'success' && !github.event.deleted && !contains(github.ref_name, '-') }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
