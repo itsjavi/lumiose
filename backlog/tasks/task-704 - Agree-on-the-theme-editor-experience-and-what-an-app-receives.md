@@ -1,19 +1,19 @@
 ---
 id: TASK-704
 title: Agree on the theme editor experience and what an app receives
-status: In Progress
+status: Done
 assignee:
   - '@codex'
 created_date: '2027-01-01T12:58:15Z'
-updated_date: '2027-01-01T13:10:42Z'
+updated_date: '2027-01-01T13:11:11Z'
 field_updated_at:
-  status: '2027-01-01T13:05:13.103Z'
+  status: '2027-01-01T13:11:11.351Z'
   assignee: '2027-01-01T13:05:13.103Z'
-  content: '2027-01-01T13:10:42.482Z'
+  content: '2027-01-01T13:11:11.351Z'
+  labels: '2027-01-01T13:11:11.351Z'
 labels:
   - ui
   - web
-  - needs-decision
 milestone: m-20
 dependencies: []
 references:
@@ -40,6 +40,10 @@ workflow_history:
     from: To Do
     status: In Progress
     checked: {ac: [2]}
+  - at: '2027-01-01T13:11:11Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 3]}
 ---
 
 ## Description
@@ -50,9 +54,9 @@ A person choosing a palette needs to know what changes in the preview, what will
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Record the answers for the default look, the relationship between light and dark colours, and how much control the editor offers over states and effects.
+- [x] #1 Record the answers for the default look, the relationship between light and dark colours, and how much control the editor offers over states and effects.
 - [x] #2 Confirm what developers get for UI text and long-form content and how they apply a theme in new and existing apps.
-- [ ] #3 Map each agreed choice to its delivery tasks. Leave exact public tokens, components, variant names, editor controls and installation syntax for explicit approval on the relevant task before building them.
+- [x] #3 Map each agreed choice to its delivery tasks. Leave exact public tokens, components, variant names, editor controls and installation syntax for explicit approval on the relevant task before building them.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -100,6 +104,12 @@ Q2 clarification requested. Picking blue could generate readable button text, ho
 
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+All seven scope questions and the three installer questions are answered. Decisions 110 and 111, the glossary and the delivery map capture the agreed scope. Checked the task links and dependency graph. The public token proposal and editor design are next in TASK-705 and TASK-712. No implementation was requested in this planning session.
+<!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Questions & answers
 

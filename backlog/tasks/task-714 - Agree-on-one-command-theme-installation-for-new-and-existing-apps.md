@@ -1,20 +1,20 @@
 ---
 id: TASK-714
 title: Agree on one-command theme installation for new and existing apps
-status: In Progress
+status: Done
 assignee:
   - '@codex'
 created_date: '2027-01-01T13:03:09Z'
-updated_date: '2027-01-01T13:10:43Z'
+updated_date: '2027-01-01T13:11:10Z'
 field_updated_at:
-  status: '2027-01-01T13:05:15.897Z'
+  status: '2027-01-01T13:11:10.358Z'
   assignee: '2027-01-01T13:05:15.897Z'
-  content: '2027-01-01T13:10:43.428Z'
+  content: '2027-01-01T13:11:10.358Z'
+  labels: '2027-01-01T13:11:10.358Z'
 labels:
   - ui
   - cli
   - web
-  - needs-decision
 milestone: m-20
 dependencies: []
 references:
@@ -36,6 +36,10 @@ workflow_history:
   - at: '2027-01-01T13:05:15Z'
     from: To Do
     status: In Progress
+  - at: '2027-01-01T13:11:10Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -46,9 +50,9 @@ TASK-704 Q5 includes a one-command installer. A theme edited on a static website
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Confirm how an editor selection travels to a command, what the new and existing app flows install, and how to handle existing edits, repeat installs and unsupported versions.
-- [ ] #2 Get explicit approval for command examples, the public theme representation, the files developers see and the messages for common conflicts before implementation.
-- [ ] #3 Link the approved choices to the editor, CLI and project creation tasks. Document which steps still require network access, and keep the Fontsource instructions visible.
+- [x] #1 Confirm how an editor selection travels to a command, what the new and existing app flows install, and how to handle existing edits, repeat installs and unsupported versions.
+- [x] #2 Get explicit approval for command examples, the public theme representation, the files developers see and the messages for common conflicts before implementation.
+- [x] #3 Link the approved choices to the editor, CLI and project creation tasks. Document which steps still require network access, and keep the Fontsource instructions visible.
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -66,6 +70,12 @@ The current scaffolder declares dependencies and prints the install step. The co
 
 Decision-111 records both command lines and the exact local-edit diagnostic. The same link can be opened or read locally without a hosted theme lookup. TASK-719 through TASK-723 carry the approved handoff, dependency installation, conflict protection and Fontsource examples. Setup commands remain planned work.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The three installation decisions are approved in the answers and decision-111. Confirmed the commands, the self-contained link, dependency installation, stylesheet order, protection of local changes and conflict guidance in TASK-719 to TASK-723. This closes the design task only. The commands still need implementation and app verification.
+<!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Questions & answers
 
