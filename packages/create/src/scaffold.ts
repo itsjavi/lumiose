@@ -246,7 +246,7 @@ function packageJson(
     dependencies: {
       ...Object.fromEntries((theme?.fonts ?? []).map((font) => [font, "^5.0.0"])),
       ...(server ? adapter : {}),
-      ...(ui ? { "@lumiose/ui": theme ? themeUiRange(uiVersion) : `^${uiVersion}` } : {}),
+      ...(ui ? { "@lumiose/ui": themeUiRange(uiVersion) } : {}),
       lumiose: VERSIONS.lumiose,
     },
     devDependencies: {

@@ -29,6 +29,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { themeUiRange } from "../packages/cli/src/ui/theme-install.ts";
 
 const REPO = fileURLToPath(new URL("..", import.meta.url));
 /**
@@ -274,7 +275,7 @@ function smoke(packed: Packed[], out: string): void {
     ) as Required<Manifest>;
     // Check the standalone generator's choice before replacing dependencies with tarballs.
     const ui = packed.find((p) => p.name === "@lumiose/ui")!;
-    strictEqual(manifest.dependencies["@lumiose/ui"], `^${ui.manifest.version}`);
+    strictEqual(manifest.dependencies["@lumiose/ui"], themeUiRange(ui.manifest.version));
     for (const deps of [manifest.dependencies, manifest.devDependencies]) {
       for (const name of Object.keys(deps)) if (name in overrides) deps[name] = overrides[name]!;
     }

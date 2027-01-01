@@ -458,7 +458,8 @@ The templates do the steps above, and add:
   the [Lumiose MCP server](reference/mcp.md) for Claude Code (`.mcp.json`) and Codex
   (`.codex/config.toml`).
 - **The UI components, with `--ui`.** Accept the UI prompt or pass `--ui` to install
-  `@lumiose/ui` and use the themed Button and Card on the home page. The generator writes
+  `@lumiose/ui` and use the themed Button and Card on the home page. The starter requests
+  `^0.5.0` or a newer range matching its component copies. The generator writes
   `components.json`, sets up the `#/*` import and copies the components to `src/components/ui/`.
   The root layout (the page in `minimal`) imports `@lumiose/ui/styles.css` followed by
   `#/components/ui/ui.css`. [Add more components](reference/cli.md#lumiose-ui-add) with

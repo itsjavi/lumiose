@@ -1104,8 +1104,9 @@ with the app's own code, and `lumiose` is its peer dependency. Install it from n
 pnpm add @lumiose/ui
 ```
 
-A new app can start with it: `create-lumiose --ui` adds the dependency, imports the stylesheets in
-the root layout and adds the UI agent files (the `lumiose-ui` skill and a UI part in `AGENTS.md`).
+For a new app, `create-lumiose --ui` requests `@lumiose/ui` at `^0.5.0` or a newer range
+matching its component copies. It imports the stylesheets in the root layout and adds
+the UI agent files (the `lumiose-ui` skill and a UI part in `AGENTS.md`).
 In an app that already depends on it, `lumiose agents init` adds those agent files.
 
 ## Install an editor theme

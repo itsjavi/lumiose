@@ -21,6 +21,9 @@ to add `@lumiose/ui`, the `lumiose-ui` skill and a home page using Button and Ca
 Lumiose MCP server for Claude Code and Codex. `create-lumiose --help` lists every option
 (`--yes`, `--force`, `--mcp`, `--ui`, `--theme`, `--format json`).
 
+Both `--ui` and `--theme` request `@lumiose/ui` at `^0.5.0` or a newer range matching the
+starter's component copies.
+
 Replace `<link>` with the full link from the [theme editor](https://lumiose.dev/ui/theme-editor/).
 `--theme` includes the UI starter, installs dependencies and loads `src/ui-theme.css` after
 the component CSS. Selected fonts load locally through Fontsource. The link works offline,

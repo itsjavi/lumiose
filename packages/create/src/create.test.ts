@@ -152,7 +152,7 @@ describe("create-lumiose CLI", () => {
     expect(asked.out.stdout).toContain("lumiose-ui skill");
     const dir = join(tmp, "asked-ui");
     const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
-    expect(manifest.dependencies["@lumiose/ui"]).toBe(`^${uiPackage.version}`);
+    expect(manifest.dependencies["@lumiose/ui"]).toBe(installer.themeUiRange(uiPackage.version));
     expect(manifest.imports).toEqual({ "#/*": "./src/*" });
     // The minimal template has no layout: its page imports the styles.
     expect(readFileSync(join(dir, "src/routes/page.stsx"), "utf8")).toMatch(
@@ -309,6 +309,9 @@ describe.skipIf(!binding)("template static with @lumiose/ui (TASK-393)", () => {
     expect(result).toMatchObject({ ok: true, template: "static", ui: true });
     expect(result.files).toContain(".claude/skills/lumiose-ui/SKILL.md");
     const read = (file: string) => readFileSync(join(root, file), "utf8");
+    expect(JSON.parse(read("package.json")).dependencies["@lumiose/ui"]).toBe(
+      installer.themeUiRange(uiPackage.version),
+    );
     expect(read("src/routes/layout.stsx")).toMatch(
       /^import "@lumiose\/ui\/styles.css";\nimport "#\/components\/ui\/ui.css";\n/,
     );
