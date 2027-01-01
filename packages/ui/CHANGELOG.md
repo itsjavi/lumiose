@@ -2,6 +2,73 @@
 
 @lumiose/ui has its own versions, outside the lockstep version of the other Lumiose packages.
 
+## 0.4.0 (2027-01-01)
+
+### Breaking changes
+
+- **ui:** Editable onEditChange → onEditingChange, onValueCommit → onValueCommitted, editchange → editingchange, valuecommit → valuecommitted, EditableEditChangeDetail → EditableEditingChangeDetail, data-placeholder-shown → data-placeholder, Command loop → loopFocus and closeOnSelect → closeOnClick, Combobox getItemLabel → itemToStringLabel, Steps data-state → data-complete/data-current/data-incomplete, lu-table data-state="selected" → data-selected (TASK-665) (5ca4d820)
+
+### Features
+
+- **ui:** themed wrappers for every component and create-lumiose --ui (TASK-663) (67ef7f3f)
+- **ui:** themed Card, Badge, Kbd, ButtonGroup, Label, Table and Skeleton (TASK-663.1, TASK-663.1.1) (e3c05a87)
+- **ui:** export typed element classes and event maps from @lumiose/ui/elements (TASK-696) (7a3debd8)
+- **ui:** lu-* tags leave JSX autocomplete; @lumiose/ui/elements types them, and a How it works page (TASK-664) (615265e4)
+- **ui:** @lumiose/ui/testing, experimental Playwright helpers for apps (TASK-676) (6dce1f05)
+- **ui:** built-in labels default to the page's language (TASK-675) (3cdb1365)
+- **ui:** Marquee pauses on click or tap and keeps a focused link in view (TASK-662) (0a912e06)
+- **ui:** generate and check the component catalog from TypeScript exports (TASK-653) (fbaa39c8)
+- **ui:** add icons and stacked buttons options to NumberField (3280db77)
+- **ui:** add Marquee accessible infinite-scroll primitive (TASK-649) (83ae1bc6)
+- **ui:** add Steps horizontal and vertical stepper primitive (TASK-650) (f7d1c4a7)
+- **ui:** add Editable inline text editing primitive (TASK-648) (de9e39aa)
+- **ui:** add AngleSlider rotary angle dial primitive (TASK-647) (e2ceb253)
+- **ui:** add ColorField cross-browser native color swatch primitive (TASK-645) (e61e3dee)
+- **ui:** add Clipboard primitive with value and target copy support (TASK-644) (3133f11f)
+- **ui:** add DateField native date, datetime-local, and time primitive (TASK-646) (176d5146)
+- **ui:** extend Progress with circular SVG ring parts (TASK-643) (a76fe733)
+- **ui:** consolidate --lu-icon-* tokens and add M18 icons and locale labels (TASK-642) (563d0bff)
+
+### Fixes
+
+- **ui:** Combobox restores selections on WebKit back navigation and hydrates an empty chip list (TASK-685, TASK-699) (ae3d5d95)
+- **ui:** FileUpload fits narrow Firefox forms; Badge and disabled PasswordField hold up in forced colours and Linux Chromium (TASK-695, TASK-663.1) (b44fa454)
+- **ui:** keep a focused Marquee link in view in WebKit (9a54a7bc)
+- **ui:** keep chained listeners stable across prop updates (TASK-692) (7134fc2b)
+- **ui:** FileUpload, Avatar and ScrollArea look the same before the script loads (TASK-695) (5a266ed3)
+- **ui:** virtual components render their first window and reserve their size on the server (TASK-695) (bdf5d0a7)
+- **ui:** Combobox renders its selection and OTP Field its slots before the script loads (TASK-685, TASK-695) (7c18eed4)
+- **ui:** components look the same with and without JavaScript, checked on every fixture (TASK-695) (94e7490d)
+- **ui:** account for CSS zoom when WebKit places popups without currentCSSZoom (TASK-686) (465e1026)
+- **ui:** parts that drop element props keep their typed on: handlers (TASK-681) (72d76d75)
+- **ui:** generated-id parts reject id, lu-field and lu-input-group are elements, footers aren't landmarks, Splitter handles are named (TASK-681, TASK-682, TASK-684, TASK-677) (723ad475)
+- **ui:** Steps renders its progress on the server and keeps focus; Slider and AngleSlider report what they can reach (TASK-678, TASK-680) (3066a185)
+- **ui:** Editable has one tab stop per action and a named preview; the theme paints the page (TASK-660, TASK-670) (9ddf81c5)
+- **ui:** reveal panels before focusing the first invalid field (TASK-657) (08192d66)
+- **ui:** reconnect pending Field controls and preserve native labels and radio validation (TASK-651) (7a031a75)
+- **ui:** align picker roles and preserve multiline suggestions (TASK-661) (83e8a583)
+- **ui:** preserve native Command link behavior before upgrade (TASK-659) (aaaf7fd4)
+- **ui:** keep Toolbar commands reachable and guard disabled inputs (TASK-658) (13ec6618)
+- **ui:** let a cancelled toast close be asked again (TASK-652) (3c7cbbbd)
+- **ui:** honour a cancelled press in a ToggleGroup, all or nothing (TASK-652) (1433dac6)
+- **ui:** keep `this` and both errors in chained handlers (TASK-652) (aaf7bbdf)
+- **ui:** export FormValues from the package root (TASK-669) (9e35327c)
+- **ui:** run callers' native handlers with the parts' own (TASK-652) (cb490ba9)
+- **ui:** connect Field labels and errors to the control id (TASK-651) (c8cdf161)
+- **ui:** Base UI 1.10 parity fixes for Combobox, Popover, Dialog, Drawer, Toast, and Tabs (#27) (ae14417b)
+- **ui:** give stacked NumberField buttons 24px targets (8c0276f4)
+- **ui:** remove leftover conflict markers in default.css header comment (efd3797c)
+- **ui:** open the next DateField picker in Safari after closing one (f0e6a3d3)
+- **ui:** stop a DateField trigger from leaving Safari's picker stuck (034e498f)
+- **ui:** show the DateField trigger in Safari again (3948c9d9)
+- **ui:** place submenus beside their trigger on a scrolled page in Safari (1e2012d1)
+- **ui:** focus the DateField input before opening its picker (3fdcbb65)
+- **ui:** show one DateField picker button in Firefox (cad7cb66)
+- **ui:** give Firefox's classic Select the same padding and chevron as Chrome's (838fee7c)
+- **ui:** keep a finished Marquee loop finished when hydration re-sets its count (a6018e6e)
+- **ui:** render Clipboard's live region on the server so islands hydrate (99e30114)
+- **ui:** keep a copy-only Clipboard from shrinking below its trigger (4d5e15f8)
+
 ## 0.3.0 (2026-12-29)
 
 ### Features
