@@ -5,11 +5,11 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2027-01-01T13:19:56Z'
-updated_date: '2027-01-02T19:06:06Z'
+updated_date: '2027-01-02T19:19:38Z'
 field_updated_at:
   status: '2027-01-02T19:06:06.218Z'
   assignee: '2027-01-02T18:45:29.919Z'
-  content: '2027-01-02T19:06:06.218Z'
+  content: '2027-01-02T19:19:38.536Z'
 labels:
   - ui
   - dx
@@ -60,6 +60,8 @@ Combine anchor names, separate hover delays and replace tag-dependent selectors.
 Combined anchor names for string and object styles, taught placement to match individual names, separated tooltip timing and click attributes and migrated affected selectors and theme rules. Updated selector assertions and reviewed the theme hash. Linux Chromium found the new slider grid and moved its thumb with ArrowRight. Shared trigger end-to-end checks follow the render integration.
 
 Checked the selector migration against the inventory, including input-group buttons, step controls, clipboard status and menu links. The shared Menu, Dialog and Toggle examples passed placement and interaction checks in Linux Chromium, Firefox and WebKit with inline and stylesheet anchors. Also built a production app with strict CSP, verified the nonce policy response and ran the three checks against that app in Linux Chromium.
+
+A server regression test exposed a tooltip passing an undefined type into its action, which could submit a surrounding form. Omit the default key entirely for a custom renderer. Both focused server cases and all eight shared-trigger cases passed in Linux Chromium, Firefox and WebKit. Regenerated the Composition guide and checked UI docs and types.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

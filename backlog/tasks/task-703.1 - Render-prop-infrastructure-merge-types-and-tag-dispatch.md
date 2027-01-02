@@ -5,11 +5,11 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2027-01-01T13:19:54Z'
-updated_date: '2027-01-02T19:06:04Z'
+updated_date: '2027-01-02T19:19:40Z'
 field_updated_at:
   status: '2027-01-02T19:06:04.402Z'
   assignee: '2027-01-02T18:42:35.880Z'
-  content: '2027-01-02T19:06:04.402Z'
+  content: '2027-01-02T19:19:40.252Z'
 labels:
   - ui
   - dx
@@ -65,6 +65,8 @@ Baseline from the UI size report, Brotli kB of island code excluding Lumiose: Bu
 Added a typed dispatch helper. Dynamic receives compiled tag functions to claim existing markup during hydration. Four merge, typing and server tests passed. A scaffolded app showed default, tag and function headings in Chromium with JavaScript on and off, without diagnostics. Integrated size and hydration checks follow once parts use it.
 
 The helper preserves the default native elements, semantics and JS-off output. The separate selector migration in TASK-703.2 adds part attributes and renames tooltip timing hooks, so serialized HTML for those parts differs. In a Linux Chromium island all 172 default part tags matched the appendix before and after hydration. The size report measures island Brotli kB of 1.50 for Button (+1.09), 3.96 for Dialog (+1.40), 8.41 for Menu (+1.42), 4.81 for Tooltip (+0.99) and 87.58 for the complete library (+0.71). The opt-in non-native Button scripts total 0.78 kB, versus 0.23 for Button.
+
+Final integrated size after the shared button fix, Brotli kB of island code: Button 1.50 (+1.09), Dialog 3.97 (+1.41), Menu 8.43 (+1.44), Tooltip 4.82 (+1.00), all components 87.53 (+0.66). All server-page scripts total 81.81 (+0.89), core CSS 5.13 (-0.03), default theme 16.64 (+0.04).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

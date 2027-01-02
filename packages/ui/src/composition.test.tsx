@@ -74,6 +74,7 @@ it("shares an action with a tooltip without losing either anchor or description"
     </Menu.Root>
   ));
   const button = attrs(html, "button");
+  expect(button.type).toBe("button");
   expect(button["aria-describedby"]).toBe(attrs(html, "span").id + " hint");
   expect(button.style).toMatch(/anchor-name:\s*--lu-[\w-]+,\s*--lu-[\w-]+/);
   expect(html.match(/<button/g)).toHaveLength(1);

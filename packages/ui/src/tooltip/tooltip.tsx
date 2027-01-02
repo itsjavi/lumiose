@@ -106,7 +106,7 @@ function Trigger({ children, delay, closeDelay, closeOnClick, ...rest }: Tooltip
     [tooltip.popupId, rest["aria-describedby"]].filter(Boolean).join(" ") || undefined;
   return (
     <TooltipTarget
-      type={rest.render == null || rest.render === "button" ? "button" : undefined}
+      {...(rest.render == null || rest.render === "button" ? { type: "button" } : {})}
       {...rest}
       aria-describedby={described()}
       style={withStyle(rest.style, { "anchor-name": anchorName(tooltip.id) })}

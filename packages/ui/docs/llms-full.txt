@@ -446,8 +446,9 @@ export function FileCommands() {
 ```
 
 A dialog trigger, popover trigger or toggle can also share its element with a
-tooltip. Keep one action per trigger. To open a dialog from a menu, put the
-action on a menu item.
+tooltip. The action keeps its button type, so opening the menu inside a form
+doesn’t submit it. Keep one action per trigger. To open a dialog from a menu,
+put the action on a menu item.
 
 ## Keep the wiring
 

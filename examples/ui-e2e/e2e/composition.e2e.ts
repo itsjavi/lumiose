@@ -87,6 +87,7 @@ for (const strict of [false, true]) {
       ["Bold", "Make bold"],
     ] as const) {
       const button = page.getByRole("button", { name, exact: true });
+      await expect(button).toHaveAttribute("type", "button");
       await button.hover();
       const tooltip = page.getByRole("tooltip");
       await expect(tooltip).toHaveText(tip);
