@@ -1753,4 +1753,31 @@ export default function Gone() { notFound(); }
       "src/routes/gone/page.stsx (/gone): responded 404; prerendered routes must respond 200 or redirect.",
     ]);
   });
+
+  it("rejects malformed or non-http(s) redirect locations during prerender", async () => {
+    const root = project({
+      "src/middleware.ts": `import type { Middleware } from "lumiose";
+const middleware: Middleware = (ctx, next) => {
+  if (ctx.url.pathname === "/js-redir") {
+    return new Response(null, { status: 302, headers: { location: "javascript:alert(1)" } });
+  }
+  if (ctx.url.pathname === "/bad-url") {
+    return new Response(null, { status: 302, headers: { location: "http://[::1" } });
+  }
+  return next();
+};
+export default middleware;
+`,
+      "src/routes/js-redir/page.stsx": `export default function Bad() { return <h1>Bad</h1>; }\n`,
+      "src/routes/bad-url/page.stsx": `export default function Malformed() { return <h1>Malformed</h1>; }\n`,
+    });
+    const failure = await build({ root, ...quiet() }).catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(PrerenderError);
+    expect((failure as PrerenderError).problems).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining("unsupported redirect scheme"),
+        expect.stringContaining("invalid location"),
+      ]),
+    );
+  });
 });

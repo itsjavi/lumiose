@@ -3,18 +3,21 @@ id: TASK-601
 title: >-
   Upgrade Playwright past 1.63: Chromium 158 opens a customizable select on a
   label click, Firefox 159 crashes
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-10T16:56:00Z'
-updated_date: '2027-01-01T16:53:49Z'
+updated_date: '2027-01-02T11:09:44Z'
 field_updated_at:
-  status: '2027-01-01T13:26:32.953Z'
+  status: '2027-01-02T11:09:44.183Z'
   assignee: '2026-12-22T03:56:50.547Z'
-  content: '2027-01-01T16:53:49.972Z'
+  content: '2027-01-02T11:09:44.183Z'
 labels:
   - ui
   - e2e
 dependencies: []
+references:
+  - backlog/assets/task-601-menu-light.png
+  - backlog/assets/task-601-menu-dark.png
 modified_files:
   - apps/web/package.json
   - benchmarks/custom-elements-everywhere/package.json
@@ -36,6 +39,12 @@ modified_files:
   - packages/ui/package.json
   - pnpm-lock.yaml
   - docs/maintenance/log.md
+  - examples/ui-e2e/e2e/menu.e2e.ts
+  - packages/ui/src/menu/menu.script.ts
+  - packages/ui/docs/menu.md
+  - packages/ui/docs/menubar.md
+  - packages/ui/docs/context-menu.md
+  - packages/ui/docs/llms-full.txt
 priority: medium
 ordinal: 593000
 workflow_history:
@@ -45,6 +54,13 @@ workflow_history:
   - at: '2027-01-01T13:26:32Z'
     from: In Progress
     status: To Do
+  - at: '2027-01-02T09:53:43Z'
+    from: To Do
+    status: In Progress
+  - at: '2027-01-02T11:09:44Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1]}
 ---
 
 ## Description
@@ -58,7 +74,7 @@ Playwright 1.65.0 (Chromium 158.0.8127, Firefox 159.0) broke two things in examp
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 ui-e2e passes in Chromium, Firefox and WebKit on the newest Playwright
+- [x] #1 ui-e2e passes in Chromium, Firefox and WebKit on the newest Playwright
 - [x] #2 The label-click behaviour of a customizable select is decided and documented
 - [x] #3 The cause of the Firefox crashes is recorded, with an upstream report proposed if it is a browser bug
 <!-- AC:END -->
@@ -69,6 +85,8 @@ Playwright 1.65.0 (Chromium 158.0.8127, Firefox 159.0) broke two things in examp
 1. Update all exact Playwright pins and the lockfile to 1.66.1, preserving the UI peer range.
 2. Check the Firefox role selector repro first. Run the CI browser suites sequentially and investigate the WebKit select failure in the maintenance log with standalone HTML.
 3. Run pnpm check and record results. Leave AC #1 open if a browser bug blocks the upgrade.
+
+4. Recheck TASK-731 in full Linux browser runs, include the M20 site suites on Chromium and run the packed app smoke tests.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -151,4 +169,79 @@ Select: not a WebKit bug to wait out. WebKit implements a proposed spec change: 
 Date Field: WebKit 27.2 never matches :focus-visible on type=date, time or datetime-local, by Tab or click (month and text do on click); :focus matches. Chromium 161 and Firefox 162 match :focus-visible on those inputs on click as well as Tab, so using :focus for them in date-field.css (and .lu-input of those types) fixes WebKit without a visible change elsewhere. No WebKit bug report found for it.
 
 Menu: menu.e2e.ts:620's scenario did not fail in 40 isolated runs on macOS WebKit 27.2 or 60 in the Linux image (Delete scrolled into view each time). It needs the suite's load or timing to appear; no change proposed until it reproduces.
+
+2027-01-02 (orchestrator): the Select and Date Field fixes above landed with TASK-731 (33819a80): picker styles, chooseOption and the ui-e2e select queries skip selectedcontent copies, and DateField, Input and Input Group use :focus for native date and time inputs. Menu code is unchanged. Still open: the bump (1.66.1 is still the newest release; the same 18 pins; redo it on the current lockfile instead of cherry-picking c78ee9c7) and a full run of every suite, including the M20 apps/web suites that have not run on Chromium 161.
+
+2027-01-02, after TASK-731. Rebuilt the Playwright 1.66.1 update from the current lockfile with pnpm (5121191b). All 18 exact pins changed. The UI peer stays at `>=1.50.0 <2`. CI keys already use the installed version and the contributor guide uses a Docker image placeholder. The standalone Firefox role selector repro above returned one list and `['a']` on Linux Firefox 162.0.1 without crashing.
+
+Chromium 161.0.8219.4 on macOS, one suite at a time. Both smoke examples ran once.
+
+| Suite | Passed | Failed | Skipped |
+| --- | ---: | ---: | ---: |
+| vite-counter (smoke) | 10 | 0 | 4 |
+| islands-e2e (smoke) | 10 | 0 | 0 |
+| spa-router-e2e | 38 | 0 | 0 |
+| ssg-spa-e2e | 19 | 0 | 1 |
+| ssg-travel-journal | 17 | 0 | 0 |
+| ssr-auth | 6 | 0 | 0 |
+| ssr-bookshelf | 17 | 0 | 0 |
+| ssr-i18n-i18next | 5 | 0 | 0 |
+| ssr-i18n-paraglide | 5 | 0 | 0 |
+| ssr-realtime | 9 | 0 | 1 |
+| ssr-styles-e2e | 10 | 0 | 0 |
+| ui-e2e dev | 938 | 0 | 34 |
+| ui-e2e build | 970 | 0 | 2 |
+| apps/web static | 310 | 0 | 4 |
+| apps/web dev | 4 | 0 | 0 |
+
+The static total includes all 21 theme-editor tests and six each in account-blocks, blocks and studio-blocks. The Select label click, native date and time focus ring and Menu scrolling at 200% zoom passed in both UI projects.
+
+Linux production runs in the Playwright 1.66.1 Noble image, one browser at a time. Firefox 162.0.1 passed 839, failed 0 and skipped 133. WebKit 27.2 (build 2413) initially passed 848, failed 1 and skipped 123. All eleven Select and Date Field failures from before TASK-731 passed.
+
+The failure was `menu.e2e.ts:620`, the 200% zoom check. After End, Delete kept focus. A scroll event showed the menu at 151 px with Delete's bottom at 398.67 px. The next event showed 0 px and 549.67 px. The menu's client height stayed 201 px, so ResizeObserver never saw a size change. Disabling the observer's scrollIntoView did not prevent the reset. Fixed insets and a fixed height avoided it.
+
+Standalone repro without Lumiose, in a Playwright page at 640 × 400:
+
+```js
+await page.setContent(`<!doctype html><style>
+body { margin: 0 }
+#a { anchor-name: --a; margin-top: 160px; height: 34px }
+#p { inset: auto; margin: 0; position-anchor: --a; top: calc(anchor(bottom) + 4px);
+  left: 0; position-try-fallbacks: --fit; overflow: auto; padding: 0; border: 1px solid }
+@position-try --fit { bottom: 0; top: calc(anchor(bottom) + 4px); height: auto }
+#p button { height: 32px; display: block; width: 120px }
+</style><button id=a>Actions</button><div id=p popover=manual>${'<button>item</button>'.repeat(11)}</div>`)
+await page.evaluate(async () => {
+  const frame = () => new Promise(requestAnimationFrame)
+  const p = document.querySelector('#p'), item = p.lastElementChild
+  const state = () => [p.clientHeight, p.scrollTop, item.getBoundingClientRect().bottom]
+  p.showPopover()
+  await frame()
+  await frame()
+  item.focus()
+  await frame()
+  await frame()
+  const before = state()
+  p.style.paddingLeft = '1px'
+  await frame()
+  await frame()
+  return [before, state()]
+})
+```
+
+Recomputing the CSS anchor fallback after the padding change took WebKit and Chromium from `[200, 152, 399]` to `[200, 0, 551]`. Firefox kept the original values. A fixed top and bottom with no anchor or fallback preserved the scroll position in all three engines.
+
+Menu now handles a reset to the top during keyboard navigation, alongside the existing resize handling. Wheel, pointer presses and Page Up or Page Down allow intentional scrolling. The regression test forces another layout after End and checks that a wheel scroll can still return to the top. An earlier experimental IntersectionObserver missed two consecutive resets before it could report the item visible again. The final scroll handler passed 16 rapid layout probes at 390 px in Linux WebKit.
+
+In the production fixture at 640 and 390 px, Chromium and WebKit kept Delete focused with its bottom at 398.67 px. Enter on disabled Delete left the menu open. A simulated wheel scroll stayed at the top, keyboard navigation resumed, and Escape returned focus to Actions. No browser errors or hydration warnings. Screenshots from Chromium: [light](../assets/task-601-menu-light.png) and [dark](../assets/task-601-menu-dark.png). WebKit's screenshot capture itself triggered layout, so the WebKit checks used DOM geometry.
+
+After 021efef1, the full Linux WebKit 27.2 production run passed 849, failed 0 and skipped 123. The affected Menu, Menubar and Context Menu suites passed in Chromium dev (57 passed, 0 failed, 2 skipped), Chromium build (59 passed, 0 failed, 0 skipped) and Linux Firefox (59 passed, 0 failed, 0 skipped). No retries, new skips or timeout changes. Removed the obsolete Playwright hold from the maintenance log.
+
+Final checks passed. pnpm pack:check --smoke checked 16 packages and the packed app in Chromium 161.0.8219.4 (two tests in each of dev and build, 4 passed, 0 failed, 0 skipped). The docs checks passed for lumiose, @lumiose/ui and @lumiose/stsx. pnpm check passed once, including 3,873 Vitest passes, one expected failure, two skips, 54 script tests, size checks and Rust workspace tests. The recursive type check and lint included the evals sources. No evaluation or validate run. No Rust changes. Hosted CI, Linux Chromium, Windows and released Safari were outside this run.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Upgraded Playwright to 1.66.1 across 18 manifests and regenerated the lockfile. Verified TASK-731 in Linux WebKit and fixed Menu losing the focused item when CSS anchor layout resets scrolling. All requested suites passed on Chromium 161, Firefox 162 and WebKit 27.2 with existing skips. The packed app, docs checks and pnpm check passed.
+<!-- SECTION:FINAL_SUMMARY:END -->

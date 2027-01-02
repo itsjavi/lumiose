@@ -11,8 +11,8 @@ interface Entry extends UiCapabilities {
 // Source for the two Installation tables and the compact ui_components index.
 export const components: Record<string, Entry> = {
   accordion: {
-    summary: "A group of disclosures.",
-    withoutJavaScript: "Native panels open and close",
+    summary: "Grouped disclosures",
+    withoutJavaScript: "Native disclosures",
     evidence: "Opening and closing, one open item at a time",
     withoutIsland: "Yes",
     bindings: ["value"],
@@ -21,8 +21,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   alert: {
-    summary: "A persistent banner.",
-    withoutJavaScript: "The full banner and its role",
+    summary: "Persistent banner",
+    withoutJavaScript: "Banner and role",
     evidence: "renders semantic HTML",
     withoutIsland: "Yes",
     bindings: [],
@@ -31,8 +31,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   "angle-slider": {
-    summary: "A rotary angle picker.",
-    withoutJavaScript: "Shows the angle. Add `Input` to edit and submit degrees",
+    summary: "Rotary angle picker",
+    withoutJavaScript: "Angle shown. `Input` edits and submits degrees",
     evidence: "People type a value or step it with the arrow keys",
     withoutIsland: "Yes",
     bindings: ["value"],
@@ -42,8 +42,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   autocomplete: {
-    summary: "Free text with suggestions.",
-    withoutJavaScript: "Submits typed text without suggestions",
+    summary: "Text with suggestions",
+    withoutJavaScript: "Text submits. No suggestions",
     evidence: "the suggestions need it",
     withoutIsland: "Yes, except virtual views",
     bindings: ["value", "open"],
@@ -53,8 +53,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   avatar: {
-    summary: "An image with a fallback.",
-    withoutJavaScript: "Image, or fallback without a source",
+    summary: "Image with fallback",
+    withoutJavaScript: "Fallback if no image source",
     evidence: "shows the fallback",
     withoutIsland: "Yes",
     bindings: [],
@@ -63,7 +63,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   breadcrumb: {
-    summary: "A navigation trail.",
+    summary: "Navigation trail",
     withoutJavaScript: "Links and current page",
     evidence: "Every part is native HTML",
     withoutIsland: "Yes",
@@ -73,7 +73,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   button: {
-    summary: "A native button.",
+    summary: "Native button",
     withoutJavaScript: "Submit and reset. Focusable disabled buttons can act",
     evidence: "such a button still acts",
     withoutIsland: "Yes",
@@ -84,7 +84,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   checkbox: {
-    summary: "A native checkbox.",
+    summary: "Native checkbox",
     withoutJavaScript: "Toggles and submits. Read-only needs JS",
     evidence: "a read-only one toggles",
     withoutIsland: "Yes",
@@ -94,7 +94,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   "checkbox-group": {
-    summary: "A set of checkboxes.",
+    summary: "Checkbox set",
     withoutJavaScript: "Boxes submit. Parent cannot toggle them",
     evidence: "checks nothing until",
     withoutIsland: "Yes",
@@ -105,8 +105,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   clipboard: {
-    summary: "A copy button.",
-    withoutJavaScript: "Copy text manually from Input",
+    summary: "Copy button",
+    withoutJavaScript: "Manual copy from Input",
     evidence: "value can be copied manually",
     withoutIsland: "Copy in a secure context",
     bindings: ["value"],
@@ -115,8 +115,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   collapsible: {
-    summary: "A disclosure.",
-    withoutJavaScript: "Native panel opens and closes",
+    summary: "Disclosure",
+    withoutJavaScript: "Native disclosure",
     evidence: "Opening and closing, the exclusive group",
     withoutIsland: "Yes",
     bindings: ["open"],
@@ -125,8 +125,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   "color-field": {
-    summary: "A native color picker.",
-    withoutJavaScript: "Pick, submit and reset a color",
+    summary: "Native color picker",
+    withoutJavaScript: "Pick, submit and reset",
     evidence: "picking a color",
     withoutIsland: "Yes",
     bindings: ["value"],
@@ -134,9 +134,20 @@ export const components: Record<string, Entry> = {
     difference: "Extra component. The native color input always has a value, even with `required`.",
     serverRendered: true,
   },
+  listbox: {
+    summary: "Visible single or multi-select",
+    withoutJavaScript: "Initial selection shown and submitted",
+    evidence: "hidden inputs submit the initial selection",
+    withoutIsland: "Yes",
+    bindings: ["value"],
+    section: "API",
+    difference:
+      "Use string values and the theme’s selection mark. With `multiple`, each choice toggles independently.",
+    serverRendered: true,
+  },
   combobox: {
-    summary: "A searchable picker.",
-    withoutJavaScript: "Shows and submits the selection, no popup",
+    summary: "Searchable picker",
+    withoutJavaScript: "Selection shown and submitted. No popup",
     evidence: "The form submits each selected value once",
     withoutIsland: "Yes, except virtual views",
     bindings: ["value", "open"],
@@ -146,7 +157,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   command: {
-    summary: "A command palette.",
+    summary: "Command palette",
     withoutJavaScript: "Popup and links only",
     evidence: "Tab reaches each enabled",
     withoutIsland: "Filtering and links",
@@ -157,7 +168,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   "context-menu": {
-    summary: "A pointer menu.",
+    summary: "Pointer menu",
     withoutJavaScript: "Browser menu only",
     evidence: "browser's own menu",
     withoutIsland: "Navigation and selection",
@@ -167,8 +178,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   "date-field": {
-    summary: "A date or time picker.",
-    withoutJavaScript: "Native picker and submission",
+    summary: "Date or time picker",
+    withoutJavaScript: "Native picker submits",
     evidence: "picker indicator, validation, and form submission",
     withoutIsland: "Yes",
     bindings: ["Input.value"],
@@ -178,7 +189,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   dialog: {
-    summary: "A modal or alert dialog.",
+    summary: "Modal or alert dialog",
     withoutJavaScript: "Invokers work. Initial open waits for hydration",
     evidence: "the close buttons, Escape",
     withoutIsland: "Yes",
@@ -189,8 +200,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   drawer: {
-    summary: "A sliding modal panel.",
-    withoutJavaScript: "Dialog controls with invokers. No swipe",
+    summary: "Sliding modal panel",
+    withoutJavaScript: "Dialog invokers. No swipe",
     evidence: "the close buttons, Escape",
     withoutIsland: "Yes",
     bindings: ["open"],
@@ -200,8 +211,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   editable: {
-    summary: "An inline editor.",
-    withoutJavaScript: "Edit and submit directly",
+    summary: "Inline editor",
+    withoutJavaScript: "Edit and submit",
     evidence: "remain editable and submittable",
     withoutIsland: "Yes",
     bindings: ["value", "editing"],
@@ -211,7 +222,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   field: {
-    summary: "A labelled form control.",
+    summary: "Labelled control",
     withoutJavaScript: "Native validation and server errors",
     evidence: "the browser validates on submit",
     withoutIsland: "Built-in checks and inline errors",
@@ -222,7 +233,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   fieldset: {
-    summary: "A group of controls.",
+    summary: "Grouped controls",
     withoutJavaScript: "Legend and disabled state",
     evidence: "the group, its name, and `disabled`",
     withoutIsland: "Yes",
@@ -232,8 +243,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   "file-upload": {
-    summary: "A file picker and dropzone.",
-    withoutJavaScript: "Native picker, filename and multipart upload",
+    summary: "File picker and dropzone",
+    withoutJavaScript: "Picker, filename and multipart upload",
     evidence: "browser validation work as usual",
     withoutIsland: "Yes",
     bindings: ["files"],
@@ -243,7 +254,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   form: {
-    summary: "A form for server actions.",
+    summary: "Server action form",
     withoutJavaScript: "Post, show errors and refill",
     evidence: "the server's errors show",
     withoutIsland: "Yes",
@@ -254,8 +265,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   "inline-autocomplete": {
-    summary: "Suggestions at the caret.",
-    withoutJavaScript: "Text submits without suggestions",
+    summary: "Caret suggestions",
+    withoutJavaScript: "Text submits. No suggestions",
     evidence: "Trigger detection and popup suggestions",
     withoutIsland: "Yes",
     bindings: ["open", "Input.value", "Textarea.value"],
@@ -265,7 +276,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   input: {
-    summary: "A native text input.",
+    summary: "Native text input",
     withoutJavaScript: "Type, validate and submit",
     evidence: "typing, autofill, validation and submission",
     withoutIsland: "Yes",
@@ -275,8 +286,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   "input-group": {
-    summary: "A control with addons.",
-    withoutJavaScript: "Layout and input work. No click-to-focus on icons",
+    summary: "Control with addons",
+    withoutJavaScript: "Input works. Icons cannot focus it",
     evidence: "native form submission all work",
     withoutIsland: "Yes",
     bindings: [],
@@ -285,8 +296,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   marquee: {
-    summary: "A moving strip of items.",
-    withoutJavaScript: "Scroll a single copy by hand",
+    summary: "Scrolling strip",
+    withoutJavaScript: "Scroll one copy manually",
     evidence: "natively scrollable flex strip",
     withoutIsland: "Yes",
     bindings: ["paused"],
@@ -295,7 +306,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   menu: {
-    summary: "A menu of actions and links.",
+    summary: "Actions and links",
     withoutJavaScript: "Popup and links. No commands or arrow keys",
     evidence: "links work",
     withoutIsland: "Navigation and selection",
@@ -306,8 +317,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   menubar: {
-    summary: "A bar of menus.",
-    withoutJavaScript: "Tab to each trigger and open its menu",
+    summary: "Menu bar",
+    withoutJavaScript: "Tab to each trigger to open its menu",
     evidence: "every trigger is a tab stop",
     withoutIsland: "Yes",
     bindings: [],
@@ -317,8 +328,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   meter: {
-    summary: "A measurement in a range.",
-    withoutJavaScript: "Full reading and label",
+    summary: "Bounded measurement",
+    withoutJavaScript: "Reading and label",
     evidence: "value, range, label and text",
     withoutIsland: "Yes",
     bindings: [],
@@ -327,7 +338,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   "navigation-menu": {
-    summary: "Site navigation with panels.",
+    summary: "Site links with panels",
     withoutJavaScript: "Links and click-to-open panels",
     evidence: "each trigger opens its content",
     withoutIsland: "Yes",
@@ -337,7 +348,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   "number-field": {
-    summary: "A numeric input.",
+    summary: "Numeric input",
     withoutJavaScript: "Native number. Formatted input submits typed text",
     evidence: "submits its text as typed",
     withoutIsland: "Yes",
@@ -348,8 +359,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   "otp-field": {
-    summary: "A one-time code input.",
-    withoutJavaScript: "Slots, native editing, autofill and submission",
+    summary: "One-time code input",
+    withoutJavaScript: "Slots, editing, autofill and submission",
     evidence: "Focus reveals the native input",
     withoutIsland: "Yes",
     bindings: ["value"],
@@ -358,8 +369,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   pagination: {
-    summary: "Page links or buttons.",
-    withoutJavaScript: "Links work. Buttons need an island",
+    summary: "Page links or buttons",
+    withoutJavaScript: "Links only",
     evidence: "controls for client-side islands",
     withoutIsland: "Links only",
     bindings: [],
@@ -368,7 +379,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   "password-field": {
-    summary: "A password with a reveal button.",
+    summary: "Revealable password",
     withoutJavaScript: "Masked input submits. No reveal",
     evidence: "plain masked",
     withoutIsland: "Yes",
@@ -378,8 +389,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   popover: {
-    summary: "An anchored popup.",
-    withoutJavaScript: "Click to open and dismiss. No hover",
+    summary: "Anchored popup",
+    withoutJavaScript: "Click only. No hover",
     evidence: "Opening on hover needs",
     withoutIsland: "Yes",
     bindings: ["open"],
@@ -389,8 +400,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   "preview-card": {
-    summary: "A link preview.",
-    withoutJavaScript: "Link works. No preview",
+    summary: "Link preview",
+    withoutJavaScript: "Link only",
     evidence: "the card never opens",
     withoutIsland: "Yes",
     bindings: ["open"],
@@ -400,7 +411,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   progress: {
-    summary: "Task progress.",
+    summary: "Task progress",
     withoutJavaScript: "Initial bar or circle",
     evidence: "the SVG ring",
     withoutIsland: "Yes",
@@ -422,7 +433,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   "scroll-area": {
-    summary: "A scrollable region.",
+    summary: "Scroll region",
     withoutJavaScript: "Native scrolling. Start at the end where supported",
     evidence: "scrolls with its native scrollbars",
     withoutIsland: "Yes",
@@ -432,7 +443,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   select: {
-    summary: "A native single-choice picker.",
+    summary: "Native single select",
     withoutJavaScript: "Pick, validate, reset and submit",
     evidence: "It submits under its `name`",
     withoutIsland: "Yes",
@@ -443,7 +454,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   separator: {
-    summary: "A divider.",
+    summary: "Divider",
     withoutJavaScript: "Full divider",
     evidence: "A native `<hr>`",
     withoutIsland: "Yes",
@@ -453,7 +464,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   slider: {
-    summary: "One or more range thumbs.",
+    summary: "Range thumbs",
     withoutJavaScript: "Ranges submit. Thumbs can cross and labels stay fixed",
     evidence: "a range's thumbs can cross",
     withoutIsland: "Yes",
@@ -464,7 +475,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   spinner: {
-    summary: "A loading indicator.",
+    summary: "Loading indicator",
     withoutJavaScript: "Status and label",
     evidence: "visually-hidden label",
     withoutIsland: "Yes",
@@ -474,7 +485,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   splitter: {
-    summary: "Resizable panels.",
+    summary: "Resizable panels",
     withoutJavaScript: "Initial sizes only",
     evidence: "panels render as a flex row or column",
     withoutIsland: "Yes",
@@ -484,7 +495,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   steps: {
-    summary: "A step tracker or wizard.",
+    summary: "Steps or wizard",
     withoutJavaScript: "Links and current panel only",
     evidence: "Only the active panel is visible",
     withoutIsland: "Yes",
@@ -495,7 +506,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   switch: {
-    summary: "An on/off control.",
+    summary: "On/off control",
     withoutJavaScript: "Toggles and submits. Read-only needs JS",
     evidence: "toggling, submission",
     withoutIsland: "Yes",
@@ -505,8 +516,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   tabs: {
-    summary: "A tabbed view.",
-    withoutJavaScript: "Selected panel only. Cannot switch",
+    summary: "Tabbed view",
+    withoutJavaScript: "Selected panel only",
     evidence: "Selecting another tab needs",
     withoutIsland: "Yes",
     bindings: ["value"],
@@ -515,8 +526,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   textarea: {
-    summary: "A multiline text field.",
-    withoutJavaScript: "Native editing and submission",
+    summary: "Multiline input",
+    withoutJavaScript: "Native edit and submit",
     evidence: "submission work with no script",
     withoutIsland: "Yes",
     bindings: ["value"],
@@ -525,8 +536,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   toast: {
-    summary: "Transient notices.",
-    withoutJavaScript: "Stays until navigation. Cannot close",
+    summary: "Transient notices",
+    withoutJavaScript: "Stays until navigation",
     evidence: "button does nothing",
     withoutIsland: "Server notices only",
     bindings: [],
@@ -536,7 +547,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   toggle: {
-    summary: "A pressed-state button.",
+    summary: "Toggle button",
     withoutJavaScript: "Initial state only",
     evidence: "it needs an island",
     withoutIsland: "In a group only",
@@ -547,7 +558,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   "toggle-group": {
-    summary: "A set of toggle buttons.",
+    summary: "Toggle button set",
     withoutJavaScript: "Initial states only",
     evidence: "show their state but do not change",
     withoutIsland: "Yes",
@@ -557,8 +568,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   toolbar: {
-    summary: "A row of controls.",
-    withoutJavaScript: "Tab to each item individually",
+    summary: "Control row",
+    withoutJavaScript: "Tab to each item",
     evidence: "Tab reaches each focusable item individually",
     withoutIsland: "Yes",
     bindings: [],
@@ -568,8 +579,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   tooltip: {
-    summary: "A trigger description.",
-    withoutJavaScript: "Accessible description. No visible tip",
+    summary: "Trigger description",
+    withoutJavaScript: "Accessible description only",
     evidence: "the tip never shows",
     withoutIsland: "Yes",
     bindings: ["open"],
@@ -579,8 +590,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   "virtual-grid": {
-    summary: "A windowed grid.",
-    withoutJavaScript: "Initial cells and estimated grid height",
+    summary: "Windowed grid",
+    withoutJavaScript: "Initial cells and estimated height",
     evidence: "first `initial` cells",
     withoutIsland: "No",
     bindings: [],
@@ -589,8 +600,8 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   "virtual-list": {
-    summary: "A windowed list.",
-    withoutJavaScript: "Initial rows and estimated list height",
+    summary: "Windowed list",
+    withoutJavaScript: "Initial rows and estimated height",
     evidence: "first `initial` rows",
     withoutIsland: "No",
     bindings: [],
@@ -599,7 +610,7 @@ export const components: Record<string, Entry> = {
     serverRendered: true,
   },
   "virtual-table": {
-    summary: "A windowed table.",
+    summary: "Windowed table",
     withoutJavaScript: "Header, initial rows and a spacer",
     evidence: "first `initial` rows",
     withoutIsland: "No",

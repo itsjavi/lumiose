@@ -2,6 +2,7 @@ import { renderToString } from "lumiose";
 import { describe, expect, it } from "vitest";
 import { ButtonGroup } from "../themed/button-group.tsx";
 import { Kbd, KbdGroup } from "../themed/kbd.tsx";
+import { Empty } from "../themed/empty.tsx";
 import { Label } from "../themed/label.tsx";
 import { Skeleton } from "../themed/skeleton.tsx";
 import { Table } from "../themed/table.tsx";
@@ -132,4 +133,36 @@ describe("themed patterns", () => {
       "aria-labelledby": "title",
     });
   });
+});
+
+it("keeps Empty static by default and forwards title wiring to tags and functions", async () => {
+  const html = await renderToString(() => (
+    <Empty.Root class="results">
+      <Empty.Header>
+        <Empty.Media variant="icon">Icon</Empty.Media>
+        <Empty.Title>Nothing here</Empty.Title>
+        <Empty.Description>Clear the filter.</Empty.Description>
+      </Empty.Header>
+      <Empty.Content>
+        <button type="button">Clear</button>
+      </Empty.Content>
+    </Empty.Root>
+  ));
+  expect(attrs(html, "div")).toEqual({ class: "lu-empty results" });
+  expect(attrs(html, "div", (a) => a["data-variant"] === "icon")).toBeTruthy();
+  expect(attrs(html, "h3")).toHaveProperty("data-title");
+  const live = await renderToString(() => (
+    <Empty.Root role="status">
+      <Empty.Title render="h2" id="heading">
+        Heading
+      </Empty.Title>
+      <Empty.Title render={(props) => <p {...props} />} class="title">
+        Message
+      </Empty.Title>
+    </Empty.Root>
+  ));
+  expect(attrs(live, "div").role).toBe("status");
+  expect(attrs(live, "h2").id).toBe("heading");
+  expect(attrs(live, "p")).toMatchObject({ class: "title", "data-title": "" });
+  expect(live).toContain("Message");
 });

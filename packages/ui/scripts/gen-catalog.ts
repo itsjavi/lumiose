@@ -117,6 +117,18 @@ const patterns: Record<
   string,
   { file: string; renders: Record<string, string>; hooks?: string[] }
 > = {
+  Empty: {
+    file: "empty",
+    renders: {
+      Root: "div",
+      Header: "header",
+      Media: "div",
+      Title: "h3 by default",
+      Description: "p",
+      Content: "div",
+    },
+    hooks: ["data-variant", "data-title", "data-description"],
+  },
   Card: {
     file: "card",
     renders: {

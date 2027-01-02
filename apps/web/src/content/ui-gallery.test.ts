@@ -24,9 +24,11 @@ function componentEntries(): string[] {
     .map((entry) => entry.slice(2));
 }
 
+const componentCells = () => uiGallery().filter(({ page }) => isComponentPage(page));
+
 describe("the /ui gallery", () => {
   const cells = uiGallery();
-  const paths = cells.map((cell) => cell.page.path);
+  const paths = componentCells().map((cell) => cell.page.path);
 
   it("has a cell for every component @lumiose/ui exports", () => {
     // Not components: the virtualizer is the headless primitive under the three virtual
@@ -47,8 +49,14 @@ describe("the /ui gallery", () => {
     expect(paths).not.toContain("installation");
   });
 
+  it("links Empty to the live example in the themed guide", () => {
+    const cell = cells.find(({ page }) => page.label === "Empty")!;
+    expect(cell.page.url).toBe(findUiPage("themed-components")!.url + "#empty");
+    expect(pageExamples(cell.page)).toContainEqual({ label: "Empty", id: cell.demo.id });
+  });
+
   it("runs the first live demo of each page, once", () => {
-    for (const cell of cells) {
+    for (const cell of componentCells()) {
       expect(cell.demo).toEqual(firstDemo(cell.page));
       expect(cell.demo.id.startsWith(`${cell.page.path}-`), cell.demo.id).toBe(true);
     }
@@ -78,7 +86,7 @@ describe("a component page's layout", () => {
   });
 
   it("uses the installed files for every themed Anatomy and preserves Headless", () => {
-    for (const { page } of uiGallery()) {
+    for (const { page } of componentCells()) {
       const { usage, afterUsage } = componentLayout(page);
       const headless = afterUsage.find((block) => block.kind === "code" && block.lang === "ts");
       if (headless?.kind !== "code") throw new Error(page.path + ": missing Headless import");
@@ -130,7 +138,7 @@ describe("a component page's layout", () => {
   });
 
   it("finds usage and props on every component page", () => {
-    const missing = uiGallery().flatMap(({ page }) => {
+    const missing = componentCells().flatMap(({ page }) => {
       const layout = componentLayout(page);
       return layout.usage === undefined || layout.props === undefined || layout.demo === undefined
         ? [page.path]
@@ -164,7 +172,7 @@ describe("a component page's examples (TASK-672)", () => {
   });
 
   it("names each example of every component page, without repeating a name on a page", () => {
-    for (const { page } of uiGallery()) {
+    for (const { page } of componentCells()) {
       const examples = pageExamples(page);
       expect(examples.length, page.path).toBeGreaterThan(0);
       expect(examples[0]!.id, page.path).toBe(firstDemo(page)!.id);

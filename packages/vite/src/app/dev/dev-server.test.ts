@@ -699,3 +699,76 @@ export function Counter() {
     expect(await secret.text()).not.toContain("not imported");
   });
 });
+
+describe.skipIf(!binding)("lumiose dev: virtual CSS and .html HMR", () => {
+  it("links virtual CSS modules via /@id/ and invalidates .html components on edit", async () => {
+    const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "lumiose-dev-hmr-")));
+    const files: Record<string, string> = {
+      "package.json": `{ "name": "app", "private": true, "type": "module" }\n`,
+      "vite.config.ts": `import lumiose from "@lumiose/vite";
+const virtualCss = {
+  name: "test-virtual-css",
+  resolveId(id: string) {
+    const clean = id.split("?", 1)[0];
+    if (clean === "virtual:theme.css") return id;
+    if (clean === "virtual:null.css") return "\\0plugin:style.css" + id.slice(clean.length);
+  },
+  load(id: string) {
+    const clean = id.split("?", 1)[0];
+    if (clean === "virtual:theme.css") return ".theme { color: coral; }";
+    if (clean === "\\0plugin:style.css") return ".null-theme { color: navy; }";
+  },
+};
+export default { plugins: [virtualCss, lumiose({ include: /\\/routes\\//, html: true })] };
+`,
+      "src/card.html": `<style>.card { color: indigo; }</style><p>v1</p>\n`,
+      "src/routes/page.stsx": `import "virtual:theme.css";
+import "virtual:null.css";
+import Card from "../card.html";
+export default function Home() { return <main><Card /></main>; }
+`,
+    };
+    for (const [name, code] of Object.entries(files)) {
+      mkdirSync(dirname(join(dir, name)), { recursive: true });
+      writeFileSync(join(dir, name), code);
+    }
+    linkLumiose(dir);
+    const server = await createDevServer({
+      root: dir,
+      port: 0,
+      customLogger: createLogger("silent"),
+    });
+    try {
+      const html1 = await (await fetch(server.url)).text();
+      expect(html1).toMatch(/<p\b[^>]*>v1<\/p>/);
+      // Both virtual CSS modules must be linked with intact /@id/ URLs (not truncated).
+      const links = [...html1.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((match) =>
+        match[1]!.replaceAll("&amp;", "&"),
+      );
+      expect(links).toEqual(
+        expect.arrayContaining(["/@id/virtual:theme.css", "/@id/__x00__plugin:style.css"]),
+      );
+      for (const href of ["/@id/virtual:theme.css", "/@id/__x00__plugin:style.css"]) {
+        const res = await fetch(new URL(href, server.url), { headers: { accept: "text/css" } });
+        expect([href, res.status]).toEqual([href, 200]);
+      }
+      // Linked CSS HMR on an .html module outside `include` must still match content.moduleFilter.
+      const cardCss = await fetch(new URL("/src/card.html.stsx?t=1", server.url), {
+        headers: { accept: "text/css,*/*;q=0.1" },
+      });
+      expect(cardCss.status).toBe(200);
+      expect(await cardCss.text()).toContain("color: indigo");
+
+      // Edit src/card.html and trigger Vite's watcher pipeline: SSR runner must invalidate it.
+      const cardPath = join(dir, "src/card.html");
+      writeFileSync(cardPath, "<style>.card { color: indigo; }</style><p>v2</p>\n");
+      server.vite.watcher.emit("change", cardPath);
+      await expect
+        .poll(async () => await (await fetch(server.url)).text(), { timeout: 5000 })
+        .toMatch(/<p\b[^>]*>v2<\/p>/);
+    } finally {
+      await server.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

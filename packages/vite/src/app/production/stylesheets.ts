@@ -94,9 +94,12 @@ export async function styleTags(
   };
   const merge = async (hrefs: readonly string[], name: string): Promise<string | undefined> => {
     const parts: string[] = [];
-    for (const href of hrefs) {
-      const css = await source(href);
+    for (let i = 0; i < hrefs.length; i++) {
+      const css = await source(hrefs[i]!);
       if (css === undefined) return undefined;
+      // `@import` rules are only valid at the start of a stylesheet: concatenating one after
+      // earlier rules would cause browsers to ignore it.
+      if (i > 0 && /@import\b/i.test(css)) return undefined;
       parts.push(css.endsWith("\n") ? css : `${css}\n`);
     }
     const css = parts.join("");
@@ -143,7 +146,12 @@ export async function styleTags(
     if (rest.length === 0 || key in tags.rest) continue;
     const css = await Promise.all(rest.map(source));
     const covers = escapeAttr(key);
-    if (css.every((text) => text !== undefined && !/<\/style/i.test(text))) {
+    if (
+      css.every(
+        (text, i) =>
+          text !== undefined && !/<\/style/i.test(text) && (i === 0 || !/@import\b/i.test(text)),
+      )
+    ) {
       const text = css.join("");
       if (Buffer.byteLength(text) <= INLINE_LIMIT) {
         tags.rest[key] = `<style data-l-css="${covers}">${text}</style>`;

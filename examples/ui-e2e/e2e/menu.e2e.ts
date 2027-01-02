@@ -623,14 +623,29 @@ test.describe("WCAG 2.2 AA with the default theme (doc-9 section 17)", () => {
     // 1280 by 800 at 200%.
     await page.setViewportSize({ width: 640, height: 400 });
     await page.goto("/menu");
-    const { trigger, item } = actions(page);
+    const { trigger, menu, item } = actions(page);
     await trigger.focus();
     await page.keyboard.press("Enter");
     await expect(item("Rename")).toBeFocused();
     await page.keyboard.press("End");
     await expect(item("Delete")).toBeFocused();
-    await expect.poll(() => inView(page, page.getByRole("menu").first())).toBe(true);
+    await expect.poll(() => inView(page, menu)).toBe(true);
     await expect.poll(() => inView(page, item("Delete"))).toBe(true);
+    // Recomputing the anchor fallback can reset the popup's scroll position without
+    // resizing it. Force another layout after End has already scrolled (TASK-601).
+    await menu.evaluate((popup) => {
+      popup.style.paddingInlineStart = "1px";
+    });
+    await expect.poll(() => inView(page, item("Delete"))).toBe(true);
+    // Let a wheel scroll back to the top without moving focus or snapping back to Delete.
+    const top = await menu.evaluate(async (popup) => {
+      popup.dispatchEvent(new WheelEvent("wheel", { bubbles: true, deltaY: -400 }));
+      popup.scrollTop = 0;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return popup.scrollTop;
+    });
+    expect(top).toBe(0);
+    await expect(item("Delete")).toBeFocused();
   });
 
   for (const scheme of SCHEMES) {

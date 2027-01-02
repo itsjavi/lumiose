@@ -146,10 +146,10 @@
         "::details-content",
         "lu-accordion"
       ],
-      "indexSummary": "A group of disclosures.",
+      "indexSummary": "Grouped disclosures",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Native panels open and close",
+        "withoutJavaScript": "Native disclosures",
         "withoutIsland": "Yes",
         "bindings": ["value"]
       }
@@ -212,10 +212,10 @@
         "--lu-warning",
         "--lu-link"
       ],
-      "indexSummary": "A persistent banner.",
+      "indexSummary": "Persistent banner",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "The full banner and its role",
+        "withoutJavaScript": "Banner and role",
         "withoutIsland": "Yes",
         "bindings": []
       }
@@ -431,10 +431,10 @@
         "data-variant=\"dial\"",
         "--lu-angle-slider-size"
       ],
-      "indexSummary": "A rotary angle picker.",
+      "indexSummary": "Rotary angle picker",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Shows the angle. Add `Input` to edit and submit degrees",
+        "withoutJavaScript": "Angle shown. `Input` edits and submits degrees",
         "withoutIsland": "Yes",
         "bindings": ["value"]
       }
@@ -727,10 +727,10 @@
         "--lu-align-offset",
         "lu-combobox"
       ],
-      "indexSummary": "Free text with suggestions.",
+      "indexSummary": "Text with suggestions",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Submits typed text without suggestions",
+        "withoutJavaScript": "Text submits. No suggestions",
         "withoutIsland": "Yes, except virtual views",
         "bindings": ["value", "open"]
       }
@@ -793,10 +793,10 @@
         "--lu-radius",
         "lu-avatar-delay"
       ],
-      "indexSummary": "An image with a fallback.",
+      "indexSummary": "Image with fallback",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Image, or fallback without a source",
+        "withoutJavaScript": "Fallback if no image source",
         "withoutIsland": "Yes",
         "bindings": []
       }
@@ -854,7 +854,7 @@
         "[dir=\"rtl\"]",
         "--lu-icon-ellipsis"
       ],
-      "indexSummary": "A navigation trail.",
+      "indexSummary": "Navigation trail",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Links and current page",
@@ -899,7 +899,7 @@
         "--lu-primary",
         "--lu-destructive"
       ],
-      "indexSummary": "A native button.",
+      "indexSummary": "Native button",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Submit and reset. Focusable disabled buttons can act",
@@ -1001,7 +1001,7 @@
         "--lu-selection",
         "--lu-invalid"
       ],
-      "indexSummary": "A native checkbox.",
+      "indexSummary": "Native checkbox",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Toggles and submits. Read-only needs JS",
@@ -1070,7 +1070,7 @@
         }
       ],
       "styling": ["lu-fieldset", "lu-checkbox", "[data-parent]"],
-      "indexSummary": "A set of checkboxes.",
+      "indexSummary": "Checkbox set",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Boxes submit. Parent cannot toggle them",
@@ -1246,10 +1246,10 @@
         "--lu-icon-x",
         "[data-failed]"
       ],
-      "indexSummary": "A copy button.",
+      "indexSummary": "Copy button",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Copy text manually from Input",
+        "withoutJavaScript": "Manual copy from Input",
         "withoutIsland": "Copy in a secure context",
         "bindings": ["value"]
       }
@@ -1334,10 +1334,10 @@
         "::details-content",
         "lu-collapsible"
       ],
-      "indexSummary": "A disclosure.",
+      "indexSummary": "Disclosure",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Native panel opens and closes",
+        "withoutJavaScript": "Native disclosure",
         "withoutIsland": "Yes",
         "bindings": ["open"]
       }
@@ -1519,10 +1519,10 @@
         "--lu-color",
         ".lu-color-field"
       ],
-      "indexSummary": "A native color picker.",
+      "indexSummary": "Native color picker",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Pick, submit and reset a color",
+        "withoutJavaScript": "Pick, submit and reset",
         "withoutIsland": "Yes",
         "bindings": ["value"]
       }
@@ -1817,10 +1817,10 @@
         "lu-combobox",
         "--lu-"
       ],
-      "indexSummary": "A searchable picker.",
+      "indexSummary": "Searchable picker",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Shows and submits the selection, no popup",
+        "withoutJavaScript": "Selection shown and submitted. No popup",
         "withoutIsland": "Yes, except virtual views",
         "bindings": ["value", "open"]
       }
@@ -2132,7 +2132,7 @@
         "lu-button",
         ".lu-dialog"
       ],
-      "indexSummary": "A command palette.",
+      "indexSummary": "Command palette",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Popup and links only",
@@ -2481,7 +2481,7 @@
         "[aria-disabled]",
         "lu-menu"
       ],
-      "indexSummary": "A pointer menu.",
+      "indexSummary": "Pointer menu",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Browser menu only",
@@ -2643,10 +2643,10 @@
         "lu-date-field",
         "--lu-muted"
       ],
-      "indexSummary": "A date or time picker.",
+      "indexSummary": "Date or time picker",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Native picker and submission",
+        "withoutJavaScript": "Native picker submits",
         "withoutIsland": "Yes",
         "bindings": ["Input.value"]
       }
@@ -2744,7 +2744,7 @@
         "data-variant=\"destructive\"",
         "--lu-"
       ],
-      "indexSummary": "A modal or alert dialog.",
+      "indexSummary": "Modal or alert dialog",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Invokers work. Initial open waits for hydration",
@@ -2848,10 +2848,10 @@
         "lu-drawer",
         "--lu-radius"
       ],
-      "indexSummary": "A sliding modal panel.",
+      "indexSummary": "Sliding modal panel",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Dialog controls with invokers. No swipe",
+        "withoutJavaScript": "Dialog invokers. No swipe",
         "withoutIsland": "Yes",
         "bindings": ["open"]
       }
@@ -3126,10 +3126,10 @@
         "--lu-primary",
         "--lu-primary-foreground"
       ],
-      "indexSummary": "An inline editor.",
+      "indexSummary": "Inline editor",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Edit and submit directly",
+        "withoutJavaScript": "Edit and submit",
         "withoutIsland": "Yes",
         "bindings": ["value", "editing"]
       }
@@ -3274,7 +3274,7 @@
         "--lu-invalid",
         "--lu-destructive"
       ],
-      "indexSummary": "A labelled form control.",
+      "indexSummary": "Labelled control",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Native validation and server errors",
@@ -3303,7 +3303,7 @@
       "props": [],
       "events": [],
       "styling": ["fieldset:disabled", ":disabled", "lu-fieldset"],
-      "indexSummary": "A group of controls.",
+      "indexSummary": "Grouped controls",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Legend and disabled state",
@@ -3521,10 +3521,10 @@
         "data-invalid",
         "--lu-icon-x"
       ],
-      "indexSummary": "A file picker and dropzone.",
+      "indexSummary": "File picker and dropzone",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Native picker, filename and multipart upload",
+        "withoutJavaScript": "Picker, filename and multipart upload",
         "withoutIsland": "Yes",
         "bindings": ["files"]
       }
@@ -3568,7 +3568,7 @@
       ],
       "events": [],
       "styling": ["form:invalid", "form:has(:user-invalid)"],
-      "indexSummary": "A form for server actions.",
+      "indexSummary": "Server action form",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Post, show errors and refill",
@@ -3933,10 +3933,10 @@
         "lu-input",
         "lu-textarea"
       ],
-      "indexSummary": "Suggestions at the caret.",
+      "indexSummary": "Caret suggestions",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Text submits without suggestions",
+        "withoutJavaScript": "Text submits. No suggestions",
         "withoutIsland": "Yes",
         "bindings": ["open", "Input.value", "Textarea.value"]
       }
@@ -3996,7 +3996,7 @@
         "lu-input",
         ":focus"
       ],
-      "indexSummary": "A native text input.",
+      "indexSummary": "Native text input",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Type, validate and submit",
@@ -4048,12 +4048,138 @@
         "[data-disabled]",
         "--lu-muted"
       ],
-      "indexSummary": "A control with addons.",
+      "indexSummary": "Control with addons",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Layout and input work. No click-to-focus on icons",
+        "withoutJavaScript": "Input works. Icons cannot focus it",
         "withoutIsland": "Yes",
         "bindings": []
+      }
+    },
+    {
+      "name": "Listbox",
+      "aliases": ["listbox"],
+      "topic": "ui/listbox",
+      "summary": "Keep the options visible while people choose one or several values.",
+      "imports": ["import { Listbox } from \"@lumiose/ui\"; // or \"@lumiose/ui/listbox\""],
+      "parts": [
+        {
+          "name": "Listbox.Root",
+          "renders": "`<lu-listbox>` around the label and list.",
+          "elementProps": "ListboxElement"
+        },
+        {
+          "name": "Listbox.Label",
+          "renders": "A `<div>` before the list that names it.",
+          "elementProps": "HTMLDivElement"
+        },
+        {
+          "name": "Listbox.List",
+          "renders": "The focusable `<div role=\"listbox\">`. Supply `aria-label` here if you omit the label.",
+          "elementProps": "HTMLDivElement"
+        },
+        {
+          "name": "Listbox.Item",
+          "renders": "A `<div role=\"option\">`. Keep links and buttons outside options.",
+          "elementProps": "HTMLDivElement"
+        },
+        {
+          "name": "Listbox.Group",
+          "renders": "A `<div role=\"group\">` around related options.",
+          "elementProps": "HTMLDivElement"
+        },
+        {
+          "name": "Listbox.GroupLabel",
+          "renders": "A `<div role=\"presentation\">` that names the group.",
+          "elementProps": "HTMLDivElement"
+        }
+      ],
+      "props": [
+        {
+          "part": "Listbox.Root",
+          "name": "value",
+          "type": "ListboxValue<Multiple>",
+          "required": false,
+          "description": "The current selection. Pair with `onValueChange` or use `bind:value`."
+        },
+        {
+          "part": "Listbox.Root",
+          "name": "defaultValue",
+          "type": "ListboxValue<Multiple>",
+          "required": false,
+          "description": "Initial selection when value is omitted."
+        },
+        {
+          "part": "Listbox.Root",
+          "name": "onValueChange",
+          "type": "(value: ListboxValue<Multiple>) => void",
+          "required": false,
+          "description": "Receives the selection after a user change or a form reset."
+        },
+        {
+          "part": "Listbox.Root",
+          "name": "multiple",
+          "type": "Multiple",
+          "required": false,
+          "default": "false",
+          "description": "Allow more than one selected option. Default: `false`."
+        },
+        {
+          "part": "Listbox.Root",
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "Submit one form entry under this name for each selected option."
+        },
+        {
+          "part": "Listbox.Root",
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Disable the whole list and omit it from form submission."
+        },
+        {
+          "part": "Listbox.Root",
+          "name": "children",
+          "type": "Renderable",
+          "required": false,
+          "description": "The label and the list."
+        },
+        {
+          "part": "Listbox.Item",
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "A nonempty string, unique in this list."
+        },
+        {
+          "part": "Listbox.Item",
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Skip this option during navigation and selection."
+        }
+      ],
+      "events": [
+        {
+          "part": "Listbox.Root",
+          "name": "onValueChange",
+          "type": "(value: ListboxValue<Multiple>) => void",
+          "description": "Receives the selection after a user change or a form reset."
+        }
+      ],
+      "styling": [
+        "lu-listbox",
+        "[data-highlighted]",
+        "[aria-selected=\"true\"]",
+        "[aria-disabled=\"true\"]"
+      ],
+      "indexSummary": "Visible single or multi-select",
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Initial selection shown and submitted",
+        "withoutIsland": "Yes",
+        "bindings": ["value"]
       }
     },
     {
@@ -4262,10 +4388,10 @@
         "--lu-icon-pause",
         "--lu-icon-play"
       ],
-      "indexSummary": "A moving strip of items.",
+      "indexSummary": "Scrolling strip",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Scroll a single copy by hand",
+        "withoutJavaScript": "Scroll one copy manually",
         "withoutIsland": "Yes",
         "bindings": ["paused"]
       }
@@ -4616,7 +4742,7 @@
         "--lu-",
         "lu-button"
       ],
-      "indexSummary": "A menu of actions and links.",
+      "indexSummary": "Actions and links",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Popup and links. No commands or arrow keys",
@@ -4667,10 +4793,10 @@
         "--lu-highlight-foreground",
         "--lu-highlight"
       ],
-      "indexSummary": "A bar of menus.",
+      "indexSummary": "Menu bar",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Tab to each trigger and open its menu",
+        "withoutJavaScript": "Tab to each trigger to open its menu",
         "withoutIsland": "Yes",
         "bindings": []
       }
@@ -4771,10 +4897,10 @@
         "lu-meter",
         "--lu-input"
       ],
-      "indexSummary": "A measurement in a range.",
+      "indexSummary": "Bounded measurement",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Full reading and label",
+        "withoutJavaScript": "Reading and label",
         "withoutIsland": "Yes",
         "bindings": []
       }
@@ -4944,7 +5070,7 @@
         "--lu-highlight-foreground",
         "--lu-highlight"
       ],
-      "indexSummary": "Site navigation with panels.",
+      "indexSummary": "Site links with panels",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Links and click-to-open panels",
@@ -5201,7 +5327,7 @@
         "[data-scrubbing]",
         "lu-number-field"
       ],
-      "indexSummary": "A numeric input.",
+      "indexSummary": "Numeric input",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Native number. Formatted input submits typed text",
@@ -5413,10 +5539,10 @@
         ":has(input:disabled)",
         "lu-otp-field"
       ],
-      "indexSummary": "A one-time code input.",
+      "indexSummary": "One-time code input",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Slots, native editing, autofill and submission",
+        "withoutJavaScript": "Slots, editing, autofill and submission",
         "withoutIsland": "Yes",
         "bindings": ["value"]
       }
@@ -5508,10 +5634,10 @@
         "[dir=\"rtl\"]",
         "--lu-icon-ellipsis"
       ],
-      "indexSummary": "Page links or buttons.",
+      "indexSummary": "Page links or buttons",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Links work. Buttons need an island",
+        "withoutJavaScript": "Links only",
         "withoutIsland": "Links only",
         "bindings": []
       }
@@ -5682,7 +5808,7 @@
         "lu-password-field",
         "--lu-muted"
       ],
-      "indexSummary": "A password with a reveal button.",
+      "indexSummary": "Revealable password",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Masked input submits. No reveal",
@@ -5834,10 +5960,10 @@
         "--lu-",
         "lu-button"
       ],
-      "indexSummary": "An anchored popup.",
+      "indexSummary": "Anchored popup",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Click to open and dismiss. No hover",
+        "withoutJavaScript": "Click only. No hover",
         "withoutIsland": "Yes",
         "bindings": ["open"]
       }
@@ -5951,10 +6077,10 @@
         "--lu-align-offset",
         "lu-preview-card"
       ],
-      "indexSummary": "A link preview.",
+      "indexSummary": "Link preview",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Link works. No preview",
+        "withoutJavaScript": "Link only",
         "withoutIsland": "Yes",
         "bindings": ["open"]
       }
@@ -6077,7 +6203,7 @@
         "lu-progress-circle",
         "--lu-border"
       ],
-      "indexSummary": "Task progress.",
+      "indexSummary": "Task progress",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Initial bar or circle",
@@ -6305,7 +6431,7 @@
         "--lu-muted-foreground",
         "--lu-icon-arrow-down"
       ],
-      "indexSummary": "A scrollable region.",
+      "indexSummary": "Scroll region",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Native scrolling. Start at the end where supported",
@@ -6437,7 +6563,7 @@
         "--lu-selection",
         "--lu-highlight-foreground"
       ],
-      "indexSummary": "A native single-choice picker.",
+      "indexSummary": "Native single select",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Pick, validate, reset and submit",
@@ -6470,7 +6596,7 @@
       ],
       "events": [],
       "styling": ["[data-orientation]", "lu-separator", "--lu-border"],
-      "indexSummary": "A divider.",
+      "indexSummary": "Divider",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Full divider",
@@ -6693,7 +6819,7 @@
         "--lu-input",
         "--lu-selection"
       ],
-      "indexSummary": "One or more range thumbs.",
+      "indexSummary": "Range thumbs",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Ranges submit. Thumbs can cross and labels stay fixed",
@@ -6732,7 +6858,7 @@
       ],
       "events": [],
       "styling": ["lu-spinner", "data-size=\"sm\"", "data-size=\"md\"", "data-size=\"lg\""],
-      "indexSummary": "A loading indicator.",
+      "indexSummary": "Loading indicator",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Status and label",
@@ -6954,7 +7080,7 @@
         "--lu-icon-chevron-down",
         "[dir=\"rtl\"]"
       ],
-      "indexSummary": "Resizable panels.",
+      "indexSummary": "Resizable panels",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Initial sizes only",
@@ -7164,7 +7290,7 @@
         "--lu-muted-foreground",
         "--lu-icon-chevron-right"
       ],
-      "indexSummary": "A step tracker or wizard.",
+      "indexSummary": "Steps or wizard",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Links and current panel only",
@@ -7250,7 +7376,7 @@
         "--lu-selection",
         "--lu-selection-foreground"
       ],
-      "indexSummary": "An on/off control.",
+      "indexSummary": "On/off control",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Toggles and submits. Read-only needs JS",
@@ -7389,10 +7515,10 @@
         "lu-tabs",
         "--lu-selection"
       ],
-      "indexSummary": "A tabbed view.",
+      "indexSummary": "Tabbed view",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Selected panel only. Cannot switch",
+        "withoutJavaScript": "Selected panel only",
         "withoutIsland": "Yes",
         "bindings": ["value"]
       }
@@ -7460,10 +7586,10 @@
         "textarea[data-auto-resize]",
         "lu-textarea"
       ],
-      "indexSummary": "A multiline text field.",
+      "indexSummary": "Multiline input",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Native editing and submission",
+        "withoutJavaScript": "Native edit and submit",
         "withoutIsland": "Yes",
         "bindings": ["value"]
       }
@@ -7581,10 +7707,10 @@
         "lu-button",
         "--lu-destructive"
       ],
-      "indexSummary": "Transient notices.",
+      "indexSummary": "Transient notices",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Stays until navigation. Cannot close",
+        "withoutJavaScript": "Stays until navigation",
         "withoutIsland": "Server notices only",
         "bindings": []
       }
@@ -7650,7 +7776,7 @@
         "--lu-selection-foreground",
         "--lu-selection"
       ],
-      "indexSummary": "A pressed-state button.",
+      "indexSummary": "Toggle button",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Initial state only",
@@ -7750,7 +7876,7 @@
         "lu-toggle",
         "data-orientation=\"vertical\""
       ],
-      "indexSummary": "A set of toggle buttons.",
+      "indexSummary": "Toggle button set",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Initial states only",
@@ -7859,10 +7985,10 @@
         "lu-toggle-group",
         "lu-toggle"
       ],
-      "indexSummary": "A row of controls.",
+      "indexSummary": "Control row",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Tab to each item individually",
+        "withoutJavaScript": "Tab to each item",
         "withoutIsland": "Yes",
         "bindings": []
       }
@@ -7994,10 +8120,10 @@
         "lu-tooltip",
         "lu-button"
       ],
-      "indexSummary": "A trigger description.",
+      "indexSummary": "Trigger description",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Accessible description. No visible tip",
+        "withoutJavaScript": "Accessible description only",
         "withoutIsland": "Yes",
         "bindings": ["open"]
       }
@@ -8136,10 +8262,10 @@
       ],
       "events": [],
       "styling": ["li[data-row]", "[data-spacer]", ":deep()", "[data-row]", "data-mounted"],
-      "indexSummary": "A windowed grid.",
+      "indexSummary": "Windowed grid",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Initial cells and estimated grid height",
+        "withoutJavaScript": "Initial cells and estimated height",
         "withoutIsland": "No",
         "bindings": []
       }
@@ -8248,10 +8374,10 @@
       ],
       "events": [],
       "styling": [":deep()", "data-mounted"],
-      "indexSummary": "A windowed list.",
+      "indexSummary": "Windowed list",
       "capabilities": {
         "serverRendered": true,
-        "withoutJavaScript": "Initial rows and estimated list height",
+        "withoutJavaScript": "Initial rows and estimated height",
         "withoutIsland": "No",
         "bindings": []
       }
@@ -8377,11 +8503,50 @@
       ],
       "events": [],
       "styling": ["[data-spacer]", ":deep()"],
-      "indexSummary": "A windowed table.",
+      "indexSummary": "Windowed table",
       "capabilities": {
         "serverRendered": true,
         "withoutJavaScript": "Header, initial rows and a spacer",
         "withoutIsland": "No",
+        "bindings": []
+      }
+    },
+    {
+      "name": "Empty",
+      "aliases": [],
+      "topic": "ui/themed-components",
+      "summary": "lumiose ui add empty",
+      "imports": ["import { Empty } from \"#/components/ui/empty.tsx\";"],
+      "parts": [
+        { "name": "Empty.Root", "renders": "div", "elementProps": "HTMLDivElement" },
+        { "name": "Empty.Header", "renders": "header", "elementProps": "HTMLElement" },
+        { "name": "Empty.Media", "renders": "div", "elementProps": "HTMLDivElement" },
+        { "name": "Empty.Title", "renders": "h3 by default", "elementProps": "HTMLHeadingElement" },
+        { "name": "Empty.Description", "renders": "p", "elementProps": "HTMLParagraphElement" },
+        { "name": "Empty.Content", "renders": "div", "elementProps": "HTMLDivElement" }
+      ],
+      "props": [
+        {
+          "part": "Empty.Media",
+          "name": "variant",
+          "type": "\"icon\"",
+          "required": false,
+          "description": "Give a small icon a muted background. Omit for plain media."
+        },
+        {
+          "part": "Empty.Title",
+          "name": "render",
+          "type": "\"div\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"p\" | \"span\" | ((props: HTMLProps<HTMLHeadingElement>) => Renderable)",
+          "required": false,
+          "description": "Change the heading level or forward the prepared props to a custom element."
+        }
+      ],
+      "events": [],
+      "styling": ["lu-empty", "data-variant", "data-title", "data-description"],
+      "capabilities": {
+        "serverRendered": true,
+        "withoutJavaScript": "Yes",
+        "withoutIsland": "Yes",
         "bindings": []
       }
     },
