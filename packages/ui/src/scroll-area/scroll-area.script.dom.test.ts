@@ -430,4 +430,30 @@ describe("ScrollArea stick-to-bottom", () => {
     expect(viewport.scrollTop).toBe(300);
     expect(root.hasAttribute("data-at-bottom")).toBe(true);
   });
+
+  it("still updates overflow state when a visible content child collapses to 0x0", async () => {
+    let resizeCb: ((entries: Partial<ResizeObserverEntry>[]) => void) | undefined;
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(cb: (entries: Partial<ResizeObserverEntry>[]) => void) {
+          resizeCb = cb;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const { root, content, state } = await setup({
+      stickToBottom: false,
+      scrollHeight: 500,
+      clientHeight: 200,
+    });
+    expect(root.hasAttribute("data-has-overflow-y")).toBe(true);
+
+    // Content child shrinks to 0x0 while the viewport remains visible and fixed-size.
+    state.scrollHeight = 200;
+    resizeCb!([{ target: content, contentRect: new DOMRect(0, 0, 0, 0) }]);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(root.hasAttribute("data-has-overflow-y")).toBe(false);
+  });
 });

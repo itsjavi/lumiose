@@ -134,8 +134,11 @@ it("attaches the non-passive touchmove listener only while a drawer is open", ()
     document.body.innerHTML = `<dialog id="drawer" data-swipe-direction="down"><div id="body">Body</div></dialog>`;
     const drawer = document.getElementById("drawer") as HTMLDialogElement;
     box(drawer);
-    drawer.setAttribute("open", "");
+    // Real browser order: `beforetoggle` fires before `open` is set, then `open` + `toggle`.
     drawer.dispatchEvent(Object.assign(new Event("beforetoggle"), { newState: "open" }));
+    expect(added.filter((each) => each.type === "touchmove")).toEqual([]);
+    drawer.setAttribute("open", "");
+    drawer.dispatchEvent(Object.assign(new Event("toggle"), { newState: "open" }));
     expect(added.filter((each) => each.type === "touchmove")).toEqual([
       { type: "touchmove", options: { capture: true, passive: false } },
     ]);

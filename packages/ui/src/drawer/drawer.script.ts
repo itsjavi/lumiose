@@ -239,8 +239,10 @@ on("touchend", () => end());
 on("touchcancel", () => end());
 on("beforetoggle", (event) => {
   const dialog = event.target;
-  if (dialog instanceof HTMLDialogElement) {
-    trackDrawer(dialog, (event as ToggleEvent).newState === "open");
+  // `beforetoggle` fires before `dialog.open` flips to true on open, so track closing here and
+  // opening on `toggle` (or `touchstart`).
+  if (dialog instanceof HTMLDialogElement && (event as ToggleEvent).newState === "closed") {
+    trackDrawer(dialog, false);
   }
 });
 // A drawer that opens again starts from its edge.

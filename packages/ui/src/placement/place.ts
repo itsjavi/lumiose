@@ -281,8 +281,11 @@ function watch(popup: HTMLElement, anchor: Element): void {
 
 function onToggle(event: Event): void {
   const popup = event.target;
-  if (!(popup instanceof HTMLElement) || !popup.matches("[popover][data-side]")) return;
-  if ((event as ToggleEvent).newState === "open") {
+  if (!(popup instanceof HTMLElement)) return;
+  const open = (event as ToggleEvent).newState === "open";
+  if (!open) unplace(popup);
+  if (!popup.matches("[popover][data-side]")) return;
+  if (open) {
     const anchor = anchorOf(popup);
     if (!anchor) return;
     watch(popup, anchor);
@@ -293,7 +296,6 @@ function onToggle(event: Event): void {
     }
     return;
   }
-  unplace(popup);
   if (fixedAnchored.delete(popup) && fixedAnchored.size === 0) follow(false);
   popup.removeAttribute("data-anchor-hidden");
   for (const [anchor, popups] of anchored) {
@@ -305,7 +307,7 @@ function onToggle(event: Event): void {
 
 function onClose(event: Event): void {
   const popup = event.target;
-  if (popup instanceof HTMLElement && popup.matches("dialog[data-side]")) unplace(popup);
+  if (popup instanceof HTMLDialogElement) unplace(popup);
 }
 
 // `toggle` and `close` do not bubble: the capture phase sees every popup's.

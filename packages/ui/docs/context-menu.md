@@ -150,7 +150,7 @@ Style the trigger area yourself.
 A right-click shows the browser's own menu. The custom popup stays hidden.
 `open`, `onOpenChange` and `bind:open` need an island.
 
-> **Script:** 6.63 kB Brotli in total. Context Menu adds 1.00 kB to Menu.
+> **Script:** 6.64 kB Brotli in total. Context Menu adds 1.00 kB to Menu.
 > The [element](how-it-works.md#lu-context-menu) and Menu load once per page
 > without the Lumiose runtime, also in islands.
 

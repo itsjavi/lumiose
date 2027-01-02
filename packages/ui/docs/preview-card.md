@@ -77,7 +77,7 @@ popover surface 8px from the link. It fades unless the user prefers reduced moti
 
 The link works and the card never opens. Use `bind:open` in an island to follow the card.
 
-> **Script:** 4.35 kB Brotli, once per page without the Lumiose runtime, also in islands.
+> **Script:** 4.36 kB Brotli, once per page without the Lumiose runtime, also in islands.
 > It sets `data-popup-open` and shares hover and focus timing, dismissal and placement with Popover.
 
 > **Browser support:** Popover and CSS anchor positioning as in [Popover](popover.md#without-javascript-and-the-client-script): the script places

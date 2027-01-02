@@ -135,13 +135,13 @@ export class ScrollAreaElement extends HTMLElement {
     this.#resize ??= new ResizeObserver((entries) => {
       const viewport = this.viewport;
       if (!viewport || !this.#visible(viewport)) return;
-      if (
-        entries.length > 0 &&
-        entries.every((entry) => entry.contentRect.width === 0 && entry.contentRect.height === 0)
-      ) {
-        return;
-      }
       if (!this.#measured) {
+        if (
+          entries.length > 0 &&
+          entries.every((entry) => entry.contentRect.width === 0 && entry.contentRect.height === 0)
+        ) {
+          return;
+        }
         this.#initViewport(viewport);
         return;
       }
@@ -191,6 +191,7 @@ export class ScrollAreaElement extends HTMLElement {
       this.#observeMutations();
       if (!viewport || !this.#visible(viewport)) {
         this.#stuck = false;
+        if (this.stickToBottom) this.#measured = false;
         return;
       }
       if (this.stickToBottom) {
@@ -298,6 +299,7 @@ export class ScrollAreaElement extends HTMLElement {
 
   #initViewport(viewport: HTMLElement): void {
     this.#measured = true;
+    this.#observe();
     if (this.stickToBottom) {
       // Respect an earlier scroll, including a history entry restored at the very top.
       // Re-reading the position also keeps the first resize from undoing restoration.

@@ -170,7 +170,7 @@ With `stickToBottom`, supporting browsers start at the last line. Others start a
 Use `scrollbar-color`, `scrollbar-width` and `scrollbar-gutter` for native colour, thickness
 and space. Custom shapes, overlays and hover-only visibility need the script.
 
-> **Script:** 3.35 kB Brotli.
+> **Script:** 3.36 kB Brotli.
 > The [element](how-it-works.md#lu-scroll-area) adds draggable thumbs, track presses,
 > overflow state and live following. It scrolls to the end if needed and respects positions
 > restored by Back and Forward.
