@@ -6,11 +6,11 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-10T16:56:00Z'
-updated_date: '2027-01-01T16:53:49Z'
+updated_date: '2027-01-02T08:57:53Z'
 field_updated_at:
   status: '2027-01-01T13:26:32.953Z'
   assignee: '2026-12-22T03:56:50.547Z'
-  content: '2027-01-01T16:53:49.972Z'
+  content: '2027-01-02T08:57:53.241Z'
 labels:
   - ui
   - e2e
@@ -151,4 +151,6 @@ Select: not a WebKit bug to wait out. WebKit implements a proposed spec change: 
 Date Field: WebKit 27.2 never matches :focus-visible on type=date, time or datetime-local, by Tab or click (month and text do on click); :focus matches. Chromium 161 and Firefox 162 match :focus-visible on those inputs on click as well as Tab, so using :focus for them in date-field.css (and .lu-input of those types) fixes WebKit without a visible change elsewhere. No WebKit bug report found for it.
 
 Menu: menu.e2e.ts:620's scenario did not fail in 40 isolated runs on macOS WebKit 27.2 or 60 in the Linux image (Delete scrolled into view each time). It needs the suite's load or timing to appear; no change proposed until it reproduces.
+
+2027-01-02 (orchestrator): the Select and Date Field fixes above landed with TASK-731 (33819a80): picker styles, chooseOption and the ui-e2e select queries skip selectedcontent copies, and DateField, Input and Input Group use :focus for native date and time inputs. Menu code is unchanged. Still open: the bump (1.66.1 is still the newest release; the same 18 pins; redo it on the current lockfile instead of cherry-picking c78ee9c7) and a full run of every suite, including the M20 apps/web suites that have not run on Chromium 161.
 <!-- SECTION:NOTES:END -->
