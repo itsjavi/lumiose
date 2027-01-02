@@ -1,4 +1,3 @@
-import { setButtonDisabled } from "../button-disabled.ts";
 // Number Field's client script (decision-62, decision-63): it defines `<lu-number-field>`, the
 // light-DOM element NumberField.Root renders. Its input is native, so typing, `required`, the
 // form's value, reset and a disabled fieldset are the platform's:
@@ -238,7 +237,13 @@ export class NumberFieldElement extends HTMLElement {
       const limit = up ? this.#max : this.#min;
       const atLimit =
         value !== null && limit !== undefined && (up ? value >= limit : value <= limit);
-      setButtonDisabled(button, !usable || atLimit);
+      // Steppers stay out of the tab order even when enabled. The input owns
+      // keyboard interaction, so do not restore a tab stop as other buttons do.
+      button.disabled = !usable || atLimit;
+      if (button.hasAttribute("data-non-native-button")) {
+        if (button.disabled) button.setAttribute("aria-disabled", "true");
+        else button.removeAttribute("aria-disabled");
+      }
     }
   }
 

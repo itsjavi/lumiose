@@ -5,11 +5,11 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2027-01-01T13:20:01Z'
-updated_date: '2027-01-02T19:17:21Z'
+updated_date: '2027-01-02T19:45:22Z'
 field_updated_at:
   status: '2027-01-02T19:06:09.812Z'
   assignee: '2027-01-02T18:53:17.632Z'
-  content: '2027-01-02T19:17:21.234Z'
+  content: '2027-01-02T19:45:22.764Z'
 labels:
   - ui
   - dx
@@ -25,6 +25,7 @@ modified_files:
   - packages/ui/src/non-native-button.script.ts
   - examples/ui-e2e/src/islands/Composition.tsx
   - packages/vite/src/client-scripts.test.ts
+  - packages/ui/src/number-field/number-field.script.ts
 parent_task_id: TASK-703
 type: feature
 ordinal: 721000
@@ -64,6 +65,8 @@ Forward button and link props to native renderers and load a keyboard and comman
 All 55 button and link parts forwarded to a native design button or router link in the inventory app. Checked the default and custom elements, roles, names, generated ids, command and link attributes before and after hydration. The 20 Playwright composition cases passed on Linux Chromium dev and production, Firefox and WebKit. They cover a non-native div and anchor, one activation for Enter and Space, disabled controls, form submission and dialog commands. Both reactive pagination tests pass after retaining live props around Dynamic.
 
 Verified with a production Vite fixture that native Tabs load only the Tabs script. A second page using a div as a tab loads both Tabs and the optional non-native button script. The focused build test passed.
+
+CI found that Number Field loaded an extra shared button helper. Steppers keep the keyboard stop on the input, so they now update disabled state without restoring tabindex or importing the helper. Verified that the native page still loads only Field and Number Field and that a custom stepper keeps tabindex -1 after reaching and leaving the limit. The focused field suite passed 11 checks with one existing skip in Chromium, Firefox and WebKit.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

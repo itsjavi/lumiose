@@ -138,7 +138,7 @@ placing Chromium's spinners in the padding. A formatted field submits its text a
 The [script](how-it-works.md#lu-number-field) adds buttons, extended keys, scrubbing,
 wheel support and clamping. It formats and submits numbers and follows form resets.
 
-> **Script:** 3.55 kB Brotli.
+> **Script:** 3.42 kB Brotli.
 
 > **Browser support:** Native number inputs and `Intl.NumberFormat` (with `formatToParts`): every supported browser.
 > Scrubbing uses pointer capture, without pointer lock.
@@ -188,6 +188,8 @@ wheel support and clamping. It formats and submits numbers and follows form rese
 `min`, `max`, `step`, `name`, `required`, `readonly`, `id`: the Root's). `Increment` and
 `Decrement` take `<button>` props. Their labels use the page's language. Set `lang` on `Root`
 or either button to change the language, or supply an `aria-label` on the button.
+Both steppers stay out of the tab order by default, including when you use a
+non-native button. Use the arrow keys on the input to change the value.
 The `locale` prop controls number formatting separately. Inside a
 [Field](field.md), the input takes the field's name, description and error. The label points at
 the `id` you give `Root` or the one Field generates.

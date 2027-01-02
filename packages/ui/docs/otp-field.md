@@ -92,12 +92,13 @@ The server fills the slots at their final size. Focus reveals the native input o
 them. It stays visible after editing or autofill, showing dots for `mask`. Typing,
 paste, arrows, Backspace, SMS autofill, length, pattern and required checks, submission
 and reset work. The [script](how-it-works.md#lu-otp-field) filters text, updates slots
-even after reset, reports completion and handles auto-submit.
+even after reset, reports completion and handles auto-submit. In an island, a code
+entered before hydration survives the upgrade, including with custom slots.
 
 Numeric codes use `dir="ltr"` even on RTL pages. Other codes follow the page unless
 you set `dir`.
 
-> **Script:** 1.55 kB Brotli.
+> **Script:** 1.61 kB Brotli.
 
 > **Browser support:** `autocomplete="one-time-code"`: Safari (iOS, macOS) and Chrome on Android offer received codes;
 > elsewhere the field is a plain one. The transparent input over the slots is 16px, so iOS Safari

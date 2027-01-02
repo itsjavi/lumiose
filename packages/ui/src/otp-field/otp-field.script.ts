@@ -184,7 +184,13 @@ export class OTPFieldElement extends HTMLElement {
     this.slots.forEach((slot, i) => {
       const char = value[i] ?? "";
       const text = char && mask ? "•" : char;
-      if (slot.textContent !== text) slot.textContent = text;
+      // The element can upgrade before the island adopts a pre-hydration edit.
+      // Update only the character, preserving the comments around the slot's text.
+      if (slot.textContent !== text) {
+        const character = [...slot.childNodes].find((node) => node.nodeType === Node.TEXT_NODE);
+        if (character) character.nodeValue = text;
+        else slot.insertBefore(document.createTextNode(text), slot.lastChild);
+      }
       slot.toggleAttribute("data-filled", char !== "");
       slot.toggleAttribute("data-active", focused && i === caret);
     });

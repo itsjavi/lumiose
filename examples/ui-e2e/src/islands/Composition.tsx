@@ -6,6 +6,7 @@ import {
   Clipboard,
   Dialog,
   Menu,
+  NumberField,
   Pagination,
   Toggle,
   Tooltip,
@@ -135,6 +136,12 @@ export function Composition() {
           <Pagination.Ellipsis render="small" />
         </Pagination.Root>
         <output>{presses()}</output>
+        <NumberField.Root defaultValue={1} min={0} max={2}>
+          <NumberField.Input aria-label="Quantity" />
+          <NumberField.Increment nativeButton={false} render={(p) => <div {...p} />}>
+            +
+          </NumberField.Increment>
+        </NumberField.Root>
       </section>
     </div>
   );

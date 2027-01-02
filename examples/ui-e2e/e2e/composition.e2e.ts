@@ -108,6 +108,21 @@ for (const strict of [false, true]) {
   });
 }
 
+test("a non-native stepper stays out of the tab order as its limit changes", async ({ page }) => {
+  await page.goto("/composition");
+  await expect(page.locator("[data-ready]")).toBeAttached();
+  const step = page.getByRole("button", { name: "Increase" });
+  const input = page.getByRole("spinbutton", { name: "Quantity" });
+  await expect(step).toHaveAttribute("tabindex", "-1");
+  await step.click();
+  await expect(input).toHaveValue("2");
+  await expect(step).toHaveAttribute("aria-disabled", "true");
+  await input.press("ArrowDown");
+  await expect(input).toHaveValue("1");
+  await expect(step).toBeEnabled();
+  await expect(step).toHaveAttribute("tabindex", "-1");
+});
+
 test("non-native buttons activate only once and respect disabled state", async ({ page }) => {
   await page.goto("/composition");
   await expect(page.locator("[data-ready]")).toBeAttached();
