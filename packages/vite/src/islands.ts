@@ -9,7 +9,9 @@
 // module under the project root once, because route modules (where most call sites live) are in
 // the server graph, which is built after the client.
 
+import { relative } from "node:path";
 import type { IslandMeta } from "@lumiose/compiler";
+import { normalizePath } from "vite";
 import type { ScannedModule } from "./scan.ts";
 
 export const ISLANDS = "virtual:lumiose/islands";
@@ -22,24 +24,82 @@ interface Island {
 
 export class IslandRegistry {
   readonly #islands = new Map<string, Island>();
+  readonly #byCaller = new Map<string, Map<string, Island>>();
   #scanned = false;
 
-  /** Records call sites; true when one of them is new. */
-  add(islands: readonly IslandMeta[]): boolean {
-    let added = false;
-    for (const island of islands) {
-      if (this.#islands.has(island.ref)) continue;
-      this.#islands.set(island.ref, { module: island.module, export: island.export });
-      added = true;
+  /** Replaces the call sites recorded for `caller`; true when the manifest entries changed. */
+  set(caller: string, islands: readonly IslandMeta[]): boolean {
+    if (islands.length === 0) {
+      if (!this.#byCaller.delete(caller)) return false;
+      return this.#rebuild();
     }
-    return added;
+    const next = new Map<string, Island>();
+    for (const island of islands) {
+      next.set(island.ref, { module: island.module, export: island.export });
+    }
+    const prev = this.#byCaller.get(caller);
+    if (
+      prev !== undefined &&
+      prev.size === next.size &&
+      [...next].every(
+        ([ref, item]) =>
+          prev.get(ref)?.module === item.module && prev.get(ref)?.export === item.export,
+      )
+    ) {
+      return false;
+    }
+    this.#byCaller.set(caller, next);
+    return this.#rebuild();
+  }
+
+  /** Removes entries owned by or targeting a deleted `file`; true when the manifest changed. */
+  delete(file: string, root: string): boolean {
+    const normalized = normalizePath(file);
+    const rel = normalizePath(relative(root, normalized));
+    const rootModule = !rel.startsWith("../") && !/^[a-zA-Z]:/.test(rel) ? `/${rel}` : undefined;
+    let touched = this.#byCaller.delete(normalized);
+    for (const [caller, entries] of this.#byCaller) {
+      for (const [ref, island] of entries) {
+        if (
+          island.module === normalized ||
+          (rootModule !== undefined && island.module === rootModule)
+        ) {
+          entries.delete(ref);
+          touched = true;
+        }
+      }
+      if (entries.size === 0) this.#byCaller.delete(caller);
+    }
+    return touched && this.#rebuild();
   }
 
   /** Records the call sites of every Lumiose module under the root (./scan.ts), once. */
   scan(project: () => readonly ScannedModule[]): void {
     if (this.#scanned) return;
     this.#scanned = true;
-    for (const module of project()) this.add(module.islands);
+    for (const module of project()) this.set(normalizePath(module.file), module.islands);
+  }
+
+  #rebuild(): boolean {
+    const next = new Map<string, Island>();
+    for (const entries of this.#byCaller.values()) {
+      for (const [ref, island] of entries) {
+        if (!next.has(ref)) next.set(ref, island);
+      }
+    }
+    if (
+      next.size === this.#islands.size &&
+      [...next].every(
+        ([ref, item]) =>
+          this.#islands.get(ref)?.module === item.module &&
+          this.#islands.get(ref)?.export === item.export,
+      )
+    ) {
+      return false;
+    }
+    this.#islands.clear();
+    for (const [ref, island] of next) this.#islands.set(ref, island);
+    return true;
   }
 
   /** The module of each island ref (`<module>#<export>`) → the specifier the manifest imports. */
