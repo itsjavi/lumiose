@@ -66,7 +66,7 @@ export class DateFieldElement extends HTMLElement {
   }
 
   get trigger(): HTMLButtonElement | null {
-    return this.querySelector<HTMLButtonElement>('button[data-action="picker"]');
+    return this.querySelector<HTMLButtonElement>('[data-action="picker"]');
   }
 
   connectedCallback(): void {
@@ -182,7 +182,7 @@ export class DateFieldElement extends HTMLElement {
 
   #onClick = (event: MouseEvent): void => {
     if (!(event.target instanceof Element)) return;
-    const button = event.target.closest<HTMLButtonElement>('button[data-action="picker"]');
+    const button = event.target.closest<HTMLButtonElement>('[data-action="picker"]');
     if (!button || button.disabled || !this.contains(button)) return;
     const input = this.input;
     if (!input || isDisabled(input) || input.readOnly) return;

@@ -139,16 +139,16 @@ describe("themed Card", () => {
     ));
     expect(html).toBe(
       '<div id="prod" class="lu-card wide">' +
-        '<header role="none"><h3>Production</h3><p>Deployed 2 minutes ago</p></header>' +
+        '<header role="none" data-header=""><h3 data-title="">Production</h3><p data-description="">Deployed 2 minutes ago</p></header>' +
         "<div>All health checks are passing.</div>" +
-        '<footer role="none"><button type="button" class="lu-button" data-variant="primary">Promote</button></footer>' +
+        '<footer role="none" data-footer=""><button type="button" class="lu-button" data-variant="primary">Promote</button></footer>' +
         "</div>",
     );
   });
 
   it("lets the author give the header or footer another role", async () => {
     const html = await renderToString(() => <Card.Footer role="group">Actions</Card.Footer>);
-    expect(html).toBe('<footer role="group">Actions</footer>');
+    expect(html).toBe('<footer role="group" data-footer="">Actions</footer>');
   });
 });
 

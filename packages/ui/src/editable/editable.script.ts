@@ -178,17 +178,17 @@ export class EditableElement extends HTMLElement {
 
   /** The edit trigger button (`Editable.EditTrigger`), if rendered. */
   get editTrigger(): HTMLButtonElement | null {
-    return this.#own<HTMLButtonElement>('button[data-action="edit"]')[0] ?? null;
+    return this.#own<HTMLButtonElement>('[data-action="edit"]')[0] ?? null;
   }
 
   /** The submit trigger button (`Editable.SubmitTrigger`), if rendered. */
   get submitTrigger(): HTMLButtonElement | null {
-    return this.#own<HTMLButtonElement>('button[data-action="submit"]')[0] ?? null;
+    return this.#own<HTMLButtonElement>('[data-action="submit"]')[0] ?? null;
   }
 
   /** The cancel trigger button (`Editable.CancelTrigger`), if rendered. */
   get cancelTrigger(): HTMLButtonElement | null {
-    return this.#own<HTMLButtonElement>('button[data-action="cancel"]')[0] ?? null;
+    return this.#own<HTMLButtonElement>('[data-action="cancel"]')[0] ?? null;
   }
 
   /** Current text value held by the control. */
@@ -618,7 +618,7 @@ export class EditableElement extends HTMLElement {
       cancel: labels.cancel,
     };
     for (const hint of this.#own<HTMLElement>("[data-hint]")) writeText(hint, labels.edit);
-    for (const button of this.#own<HTMLButtonElement>("button[data-action]")) {
+    for (const button of this.#own<HTMLButtonElement>("[data-action]")) {
       if (
         button.hasAttribute("data-custom-label") ||
         (button.hasAttribute("aria-labelledby") &&
@@ -646,7 +646,7 @@ export class EditableElement extends HTMLElement {
     this.#syncSemantics();
 
     const blockEdit = disabled || readOnly;
-    for (const button of this.#own<HTMLButtonElement>("button[data-action]")) {
+    for (const button of this.#own<HTMLButtonElement>("[data-action]")) {
       if (blockEdit && !button.disabled) {
         button.disabled = true;
         this.#forcedDisabled.add(button);
@@ -739,7 +739,7 @@ export class EditableElement extends HTMLElement {
     if (event.target.closest(TAG) !== this) return;
     if (!this.#editing) return;
     const actionBtn = event.target.closest<HTMLButtonElement>(
-      'button[data-action="cancel"], button[data-action="submit"]',
+      '[data-action="cancel"], [data-action="submit"]',
     );
     if (actionBtn && actionBtn.closest(TAG) === this) {
       this.#armPointerGuard();
@@ -751,7 +751,7 @@ export class EditableElement extends HTMLElement {
     if (event.target.closest(TAG) !== this) return;
     if (!this.#editing) return;
     const actionBtn = event.target.closest<HTMLButtonElement>(
-      'button[data-action="cancel"], button[data-action="submit"]',
+      '[data-action="cancel"], [data-action="submit"]',
     );
     if (actionBtn && actionBtn.closest(TAG) === this) {
       this.#armPointerGuard();
@@ -765,7 +765,7 @@ export class EditableElement extends HTMLElement {
     if (event.defaultPrevented || !(event.target instanceof Element)) return;
     if (event.target.closest(TAG) !== this) return;
 
-    const button = event.target.closest<HTMLButtonElement>("button[data-action]");
+    const button = event.target.closest<HTMLButtonElement>("[data-action]");
     if (button && button.closest(TAG) === this) {
       if (button.disabled) return;
       const action = button.getAttribute("data-action");

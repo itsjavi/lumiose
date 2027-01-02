@@ -338,7 +338,7 @@
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
-  .lu-steps :where(button[data-prev], button[data-next]) {
+  .lu-steps :where([data-prev], [data-next]) {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
@@ -360,43 +360,43 @@
     line-height: 1.25;
     cursor: pointer;
   }
-  .lu-steps :where(button[data-prev]:empty, button[data-next]:empty) {
+  .lu-steps :where([data-prev]:empty, [data-next]:empty) {
     padding: 0;
   }
-  .lu-steps :where(button[data-prev]:hover:not(:disabled, [aria-disabled="true"])) {
+  .lu-steps :where([data-prev]:hover:not(:disabled, [aria-disabled="true"])) {
     background: var(--lu-muted);
   }
-  .lu-steps :where(button[data-prev]:active:not(:disabled, [aria-disabled="true"])) {
+  .lu-steps :where([data-prev]:active:not(:disabled, [aria-disabled="true"])) {
     background: var(--lu-border);
   }
-  .lu-steps :where(button[data-next]) {
+  .lu-steps :where([data-next]) {
     border-color: transparent;
     background: var(--lu-primary);
     color: var(--lu-primary-foreground);
   }
-  .lu-steps :where(button[data-next]:hover:not(:disabled, [aria-disabled="true"])) {
+  .lu-steps :where([data-next]:hover:not(:disabled, [aria-disabled="true"])) {
     background: var(
       --lu-primary-hover,
       color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground))
     );
   }
-  .lu-steps :where(button[data-next]:active:not(:disabled, [aria-disabled="true"])) {
+  .lu-steps :where([data-next]:active:not(:disabled, [aria-disabled="true"])) {
     background: var(
       --lu-primary-pressed,
       color-mix(in srgb, var(--lu-primary) 72%, var(--lu-primary-foreground))
     );
   }
-  .lu-steps :where(button[data-prev], button[data-next]):focus-visible {
+  .lu-steps :where([data-prev], [data-next]):focus-visible {
     outline: 2px solid var(--lu-ring);
     outline-offset: 2px;
   }
-  .lu-steps :where(button[data-prev], button[data-next]):is(:disabled, [aria-disabled="true"]) {
+  .lu-steps :where([data-prev], [data-next]):is(:disabled, [aria-disabled="true"]) {
     color: var(--lu-muted-foreground);
     background: var(--lu-muted);
     border-color: var(--lu-border);
     cursor: not-allowed;
   }
-  .lu-steps :where(button[data-prev]:empty, button[data-next]:empty)::before {
+  .lu-steps :where([data-prev]:empty, [data-next]:empty)::before {
     content: "";
     flex: none;
     inline-size: 0.875rem;
@@ -404,28 +404,27 @@
     background: currentColor;
     mask: var(--lu-icon-chevron-right) center / contain no-repeat;
   }
-  .lu-steps :where(button[data-prev]:empty)::before {
+  .lu-steps :where([data-prev]:empty)::before {
     scale: -1 1;
   }
-  :where([dir="rtl"]) .lu-steps :where(button[data-prev]:empty)::before,
-  .lu-steps[dir="rtl"] :where(button[data-prev]:empty)::before {
+  :where([dir="rtl"]) .lu-steps :where([data-prev]:empty)::before,
+  .lu-steps[dir="rtl"] :where([data-prev]:empty)::before {
     scale: none;
   }
-  :where([dir="rtl"]) .lu-steps :where(button[data-next]:empty)::before,
-  .lu-steps[dir="rtl"] :where(button[data-next]:empty)::before {
+  :where([dir="rtl"]) .lu-steps :where([data-next]:empty)::before,
+  .lu-steps[dir="rtl"] :where([data-next]:empty)::before {
     scale: -1 1;
   }
-  :where([dir="rtl"]) :where([dir="ltr"]) .lu-steps :where(button[data-prev]:empty)::before,
-  .lu-steps[dir="ltr"] :where(button[data-prev]:empty)::before {
+  :where([dir="rtl"]) :where([dir="ltr"]) .lu-steps :where([data-prev]:empty)::before,
+  .lu-steps[dir="ltr"] :where([data-prev]:empty)::before {
     scale: -1 1;
   }
-  :where([dir="rtl"]) :where([dir="ltr"]) .lu-steps :where(button[data-next]:empty)::before,
-  .lu-steps[dir="ltr"] :where(button[data-next]:empty)::before {
+  :where([dir="rtl"]) :where([dir="ltr"]) .lu-steps :where([data-next]:empty)::before,
+  .lu-steps[dir="ltr"] :where([data-next]:empty)::before {
     scale: none;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .lu-steps
-      :where([data-trigger], [data-link], [data-indicator], button[data-prev], button[data-next]) {
+    .lu-steps :where([data-trigger], [data-link], [data-indicator], [data-prev], [data-next]) {
       transition:
         background-color var(--lu-duration, 150ms) var(--lu-ease, ease),
         border-color var(--lu-duration, 150ms) var(--lu-ease, ease),
@@ -449,7 +448,7 @@
       color: HighlightText;
     }
     .lu-steps :where([data-indicator][data-complete]:empty)::before,
-    .lu-steps :where(button[data-prev]:empty, button[data-next]:empty)::before {
+    .lu-steps :where([data-prev]:empty, [data-next]:empty)::before {
       forced-color-adjust: none;
       background: currentColor;
     }
@@ -469,15 +468,15 @@
       border-color: GrayText;
       color: GrayText;
     }
-    .lu-steps :where(button[data-next]) {
+    .lu-steps :where([data-next]) {
       border-color: Highlight;
       background: Highlight;
       color: HighlightText;
     }
-    .lu-steps :where(button[data-next]:focus-visible) {
+    .lu-steps :where([data-next]:focus-visible) {
       outline-color: CanvasText;
     }
-    .lu-steps :where(button[data-prev], button[data-next]):is(:disabled, [aria-disabled="true"]) {
+    .lu-steps :where([data-prev], [data-next]):is(:disabled, [aria-disabled="true"]) {
       border-style: dashed;
       border-color: GrayText;
       background: Canvas;

@@ -259,7 +259,11 @@ function anchorOf(popup: HTMLElement): Element | undefined {
   const name = declared(popup, "position-anchor");
   if (!name || name === "auto") return undefined;
   return [...document.querySelectorAll("[style*='anchor-name'], [data-l-v]")].find(
-    (element) => element !== popup && declared(element, "anchor-name") === name,
+    (element) =>
+      element !== popup &&
+      declared(element, "anchor-name")
+        .split(/\s*,\s*/)
+        .includes(name),
   );
 }
 

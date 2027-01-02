@@ -324,7 +324,11 @@ function Root({
 
 function Group({ children, ...rest }: NumberFieldGroupProps) {
   useNumberField("Group");
-  return <div {...rest}>{children}</div>;
+  return (
+    <div {...rest} data-group="">
+      {children}
+    </div>
+  );
 }
 
 function Input(props: NumberFieldInputProps) {

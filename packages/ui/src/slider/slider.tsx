@@ -314,6 +314,7 @@ function Control({ children, ...rest }: SliderControlProps) {
         range && labelled && rest["aria-label"] === undefined ? slider.labelId : undefined
       }
       {...rest}
+      data-control=""
     >
       {children}
     </div>
@@ -322,12 +323,16 @@ function Control({ children, ...rest }: SliderControlProps) {
 
 function Track({ children, ...rest }: SliderTrackProps) {
   useSlider("Track");
-  return <div {...rest}>{children}</div>;
+  return (
+    <div {...rest} data-track="">
+      {children}
+    </div>
+  );
 }
 
 function Indicator(props: SliderIndicatorProps) {
   useSlider("Indicator");
-  return <div {...props} />;
+  return <div {...props} data-indicator="" />;
 }
 
 function Thumb(props: SliderThumbProps) {

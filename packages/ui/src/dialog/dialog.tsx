@@ -176,7 +176,7 @@ function Title({ children, ...rest }: DialogTitleProps) {
   if (rest.id) dialog.titleId = rest.id;
   register(dialog.titles);
   return (
-    <h2 {...rest} id={dialog.titleId}>
+    <h2 {...rest} data-title="" id={dialog.titleId}>
       {children}
     </h2>
   );
@@ -188,7 +188,7 @@ function Description({ children, ...rest }: DialogDescriptionProps) {
   if (rest.id) dialog.descriptionId = rest.id;
   register(dialog.descriptions);
   return (
-    <p {...rest} id={dialog.descriptionId}>
+    <p {...rest} data-description="" id={dialog.descriptionId}>
       {children}
     </p>
   );

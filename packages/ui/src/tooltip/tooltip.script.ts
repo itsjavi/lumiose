@@ -3,14 +3,14 @@
 // `[popover][role=tooltip]`; the innermost one under the pointer wins. It follows Base UI and Zag
 // (doc-9, section 4):
 //
-// - Opens after the trigger's `data-delay` (600 ms) of hover by a mouse or pen, never by touch, or
+// - Opens after the trigger's `data-tooltip-delay` (600 ms) of hover by a mouse or pen, never by touch, or
 //   at once on keyboard focus (`:focus-visible`). Within 400 ms of another tooltip, it opens at
 //   once. Only one tooltip is open at a time.
 // - A press before the delay cancels it. Closes on Escape (only the tooltip: the keydown is
 //   cancelled, so a dialog around it stays open), on a press, on a click of its trigger (unless
-//   `data-close-on-click="false"`), on blur, and when an ancestor of the trigger scrolls.
+//   `data-tooltip-close-on-click="false"`), on blur, and when an ancestor of the trigger scrolls.
 // - Hoverable (WCAG 1.4.13): it stays open while the pointer moves onto it, unless the popup has
-//   `data-disable-hoverable-popup`, and closes `data-close-delay` (0 ms) after the pointer leaves.
+//   `data-disable-hoverable-popup`, and closes `data-tooltip-close-delay` (0 ms) after the pointer leaves.
 // - Placement where CSS anchor positioning is missing (placement/place.ts).
 //
 // It must not import `lumiose`: server-rendered pages load it without the runtime.
@@ -101,7 +101,7 @@ function schedule(trigger: HTMLElement) {
   if (pending?.trigger === trigger) return;
   clearTimeout(pending?.timer);
   const warm = current !== undefined || performance.now() - closedAt < GROUP;
-  const delay = warm ? 0 : ms(trigger, "data-delay", 600);
+  const delay = warm ? 0 : ms(trigger, "data-tooltip-delay", 600);
   if (delay === 0) show(trigger);
   else pending = { trigger, timer: setTimeout(() => show(trigger), delay) };
 }
@@ -130,7 +130,7 @@ on("pointerout", (event) => {
     trigger.contains(node) || (hoverable(popup) && popup.contains(node));
   if (inside(from) && !inside(to)) {
     clearTimeout(closing);
-    const delay = ms(trigger, "data-close-delay", 0);
+    const delay = ms(trigger, "data-tooltip-close-delay", 0);
     closing = setTimeout(hide, hoverable(popup) ? Math.max(delay, GRACE) : delay);
   }
 });
@@ -142,7 +142,7 @@ on("pointerdown", (event) => {
   if (!current || current.popup.contains(target)) return;
   const { trigger } = current;
   if (trigger.contains(target)) {
-    if (trigger.getAttribute("data-close-on-click") === "false") return;
+    if (trigger.getAttribute("data-tooltip-close-on-click") === "false") return;
     suppressed = trigger;
   }
   hide();
@@ -151,7 +151,7 @@ on("pointerdown", (event) => {
 // A click on the trigger, from the keyboard (Enter or Space) too.
 on("click", (event) => {
   if (!current || !current.trigger.contains(event.target as Node)) return;
-  if (current.trigger.getAttribute("data-close-on-click") === "false") {
+  if (current.trigger.getAttribute("data-tooltip-close-on-click") === "false") {
     // The browser light-dismisses a hint on a press outside it, its trigger included: undo it.
     if (!current.popup.matches(":popover-open")) show(current.trigger);
     return;

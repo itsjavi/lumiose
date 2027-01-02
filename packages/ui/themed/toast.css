@@ -46,12 +46,12 @@
   .lu-toast > * {
     grid-column: 1;
   }
-  .lu-toast :where(h2) {
+  .lu-toast :where([data-title]) {
     margin: 0;
     font-size: 0.875rem;
     font-weight: 600;
   }
-  .lu-toast :where(p) {
+  .lu-toast :where([data-description]) {
     margin: 0;
     color: var(--lu-muted-foreground);
   }
@@ -102,7 +102,7 @@
     background: var(--lu-info, var(--lu-popover));
     color: var(--lu-info-foreground, var(--lu-popover-foreground));
   }
-  .lu-toast[data-type="info"] :where(p, [command="--close-toast"]:not(:hover)) {
+  .lu-toast[data-type="info"] :where([data-description], [command="--close-toast"]:not(:hover)) {
     color: var(--lu-info-foreground, var(--lu-muted-foreground));
   }
   .lu-toast[data-type="success"] {
@@ -110,7 +110,7 @@
     background: var(--lu-success, var(--lu-popover));
     color: var(--lu-success-foreground, var(--lu-popover-foreground));
   }
-  .lu-toast[data-type="success"] :where(p, [command="--close-toast"]:not(:hover)) {
+  .lu-toast[data-type="success"] :where([data-description], [command="--close-toast"]:not(:hover)) {
     color: var(--lu-success-foreground, var(--lu-muted-foreground));
   }
   .lu-toast[data-type="warning"] {
@@ -118,7 +118,7 @@
     background: var(--lu-warning, var(--lu-popover));
     color: var(--lu-warning-foreground, var(--lu-popover-foreground));
   }
-  .lu-toast[data-type="warning"] :where(p, [command="--close-toast"]:not(:hover)) {
+  .lu-toast[data-type="warning"] :where([data-description], [command="--close-toast"]:not(:hover)) {
     color: var(--lu-warning-foreground, var(--lu-muted-foreground));
   }
   .lu-toast[data-type="error"] {
@@ -127,7 +127,7 @@
     background: var(--lu-danger, var(--lu-popover));
     color: var(--lu-danger-foreground, var(--lu-popover-foreground));
   }
-  .lu-toast[data-type="error"] :where(p, [command="--close-toast"]:not(:hover)) {
+  .lu-toast[data-type="error"] :where([data-description], [command="--close-toast"]:not(:hover)) {
     color: var(--lu-danger-foreground, var(--lu-muted-foreground));
   }
   @media (prefers-reduced-motion: no-preference) {

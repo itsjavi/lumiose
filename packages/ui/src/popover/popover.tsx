@@ -289,7 +289,7 @@ function Title({ children, ...rest }: PopoverTitleProps) {
   if (rest.id) popover.titleId = rest.id;
   register(popover.titles);
   return (
-    <h2 {...rest} id={popover.titleId}>
+    <h2 {...rest} data-title="" id={popover.titleId}>
       {children}
     </h2>
   );
@@ -301,7 +301,7 @@ function Description({ children, ...rest }: PopoverDescriptionProps) {
   if (rest.id) popover.descriptionId = rest.id;
   register(popover.descriptions);
   return (
-    <p {...rest} id={popover.descriptionId}>
+    <p {...rest} data-description="" id={popover.descriptionId}>
       {children}
     </p>
   );

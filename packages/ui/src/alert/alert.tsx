@@ -60,7 +60,11 @@ function Title({ children, ...rest }: AlertTitleProps) {
 
 function Description({ children, ...rest }: AlertDescriptionProps) {
   useAlert("Description");
-  return <p {...rest}>{children}</p>;
+  return (
+    <p {...rest} data-description="">
+      {children}
+    </p>
+  );
 }
 
 /**

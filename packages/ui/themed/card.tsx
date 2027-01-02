@@ -19,7 +19,7 @@ function Root({ class: className, children, ...rest }: Props<"div">) {
  */
 function Header({ children, ...rest }: Props<"header">) {
   return (
-    <header role="none" {...rest}>
+    <header role="none" {...rest} data-header="">
       {children}
     </header>
   );
@@ -27,12 +27,20 @@ function Header({ children, ...rest }: Props<"header">) {
 
 /** The card's heading: an `<h3>`. Edit your copy for another level. */
 function Title({ children, ...rest }: Props<"h3">) {
-  return <h3 {...rest}>{children}</h3>;
+  return (
+    <h3 {...rest} data-title="">
+      {children}
+    </h3>
+  );
 }
 
 /** A line under the Title, in muted text: a `<p>`. */
 function Description({ children, ...rest }: Props<"p">) {
-  return <p {...rest}>{children}</p>;
+  return (
+    <p {...rest} data-description="">
+      {children}
+    </p>
+  );
 }
 
 /** The body: a `<div>`, padded like the header and the footer. */
@@ -46,7 +54,7 @@ function Content({ children, ...rest }: Props<"div">) {
  */
 function Footer({ children, ...rest }: Props<"footer">) {
   return (
-    <footer role="none" {...rest}>
+    <footer role="none" {...rest} data-footer="">
       {children}
     </footer>
   );

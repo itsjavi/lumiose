@@ -92,7 +92,7 @@ Base UI suggests at most one input, last.
 Tab reaches each focusable item individually. Disabled checkboxes and radios start natively disabled,
 so they cannot toggle and submit nothing. The theme dims `:disabled` and `[aria-disabled="true"]` alike.
 
-> **Script:** 1.50 kB Brotli.
+> **Script:** 1.52 kB Brotli.
 > With Button's script, it adds arrow navigation, sets one tab stop and makes disabled
 > checkboxes and radios focusable when `focusableWhenDisabled` is true.
 

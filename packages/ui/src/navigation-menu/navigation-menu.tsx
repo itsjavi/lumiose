@@ -227,6 +227,7 @@ function Link({ children, active, closeOnClick, ...rest }: NavigationMenuLinkPro
   return (
     <a
       {...rest}
+      data-link=""
       aria-current={active ? "page" : rest["aria-current"]}
       data-active={active || undefined}
       data-close-on-click={closeOnClick ? "true" : undefined}

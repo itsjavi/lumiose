@@ -234,7 +234,7 @@ function Value({ children, ...rest }: ProgressValueProps) {
   const progress = useProgress("Value");
   const inCircle = useContext(CircleContext);
   return (
-    <span aria-hidden={inCircle ? "true" : undefined} {...rest}>
+    <span aria-hidden={inCircle ? "true" : undefined} {...rest} data-value="">
       {children ? children(progress.text() ?? "", progress.value()) : progress.text()}
     </span>
   );

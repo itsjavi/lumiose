@@ -122,7 +122,11 @@ function Track(props: MeterTrackProps) {
 
 function Value({ children, ...rest }: MeterValueProps) {
   const meter = useMeter("Value");
-  return <span {...rest}>{children ? children(meter.text(), meter.value()) : meter.text()}</span>;
+  return (
+    <span {...rest} data-value="">
+      {children ? children(meter.text(), meter.value()) : meter.text()}
+    </span>
+  );
 }
 
 /**

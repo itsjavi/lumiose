@@ -372,13 +372,29 @@ function Content({ children, ...rest }: ToastContentProps) {
 function Title({ children, ...rest }: ToastTitleProps) {
   const item = useToastItem();
   const content = () => children ?? item.toast.title;
-  return <>{content() ? <h2 {...rest}>{content()}</h2> : null}</>;
+  return (
+    <>
+      {content() ? (
+        <h2 {...rest} data-title="">
+          {content()}
+        </h2>
+      ) : null}
+    </>
+  );
 }
 
 function Description({ children, ...rest }: ToastDescriptionProps) {
   const item = useToastItem();
   const content = () => children ?? item.toast.description;
-  return <>{content() ? <p {...rest}>{content()}</p> : null}</>;
+  return (
+    <>
+      {content() ? (
+        <p {...rest} data-description="">
+          {content()}
+        </p>
+      ) : null}
+    </>
+  );
 }
 
 /**

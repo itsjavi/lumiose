@@ -249,7 +249,13 @@ function Trigger({ children, ...rest }: AccordionTriggerProps) {
       aria-disabled={item.disabled() ? "true" : undefined}
       tabindex={item.disabled() ? -1 : rest.tabindex}
     >
-      {header ? <h3 {...header}>{children}</h3> : children}
+      {header ? (
+        <h3 {...header} data-header="">
+          {children}
+        </h3>
+      ) : (
+        children
+      )}
     </summary>
   );
 }

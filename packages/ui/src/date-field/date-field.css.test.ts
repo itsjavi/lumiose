@@ -9,7 +9,7 @@ const css = readFileSync(new URL("./date-field.css", import.meta.url), "utf8");
 describe("date-field.css", () => {
   it("hides the trigger only in Firefox, not wherever the WebKit indicator is missing", () => {
     const rule =
-      /@supports ([^{]+)\{\s*lu-date-field > button\[data-action="picker"\]\s*\{\s*display: none;/.exec(
+      /@supports ([^{]+)\{\s*lu-date-field > \[data-action="picker"\]\s*\{\s*display: none;/.exec(
         css,
       );
     expect(rule?.[1]).toContain("(-moz-appearance: none)");

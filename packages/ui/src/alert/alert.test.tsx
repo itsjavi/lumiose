@@ -20,7 +20,7 @@ describe("Alert on the server", () => {
     });
     expect(attrs(html, "div", (a) => "data-title" in a)).toEqual({ "data-title": "" });
     expect(html).toContain(">Deployment queued</div>");
-    expect(html).toContain("<p>Your build will start shortly.</p>");
+    expect(html).toContain('<p data-description="">Your build will start shortly.</p>');
   });
 
   it("switches to role=alert when live is assertive", async () => {
@@ -71,7 +71,7 @@ describe("Alert on the server", () => {
       class: "heading",
       "data-title": "",
     });
-    expect(attrs(html, "p")).toEqual({ id: "custom-desc", class: "body" });
+    expect(attrs(html, "p")).toEqual({ id: "custom-desc", class: "body", "data-description": "" });
   });
 
   it("throws when Alert.Title or Alert.Description is rendered outside Alert.Root", async () => {

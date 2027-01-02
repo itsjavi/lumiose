@@ -343,7 +343,7 @@ Use [Select](select.md) for a choice people can change without it.
 With JavaScript, going back to the form restores the last selection. Reset returns to the
 selection the server rendered.
 
-> **Script:** 9.74 kB Brotli.
+> **Script:** 9.77 kB Brotli.
 > The [element](how-it-works.md#lu-combobox) upgrades in place once per page without
 > the Lumiose runtime, also in islands. It shares placement and dismissal with Menu and Popover.
 

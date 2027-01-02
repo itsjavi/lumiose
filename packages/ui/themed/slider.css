@@ -23,32 +23,32 @@
     font-variant-numeric: tabular-nums;
   }
   /* The control: a 24px tall strip (the thumbs' target), the full width. */
-  .lu-slider > :where(div) {
+  .lu-slider > :where([data-control]) {
     grid-column: 1 / -1;
     block-size: 1.5rem;
   }
   /* Center alignment: the thumbs overhang the control, inside the slider's box. */
-  .lu-slider[data-thumb-alignment="center"] > :where(div) {
+  .lu-slider[data-thumb-alignment="center"] > :where([data-control]) {
     margin-inline: calc(var(--lu-slider-thumb-size) / 2);
   }
-  .lu-slider[data-orientation="vertical"] > :where(div) {
+  .lu-slider[data-orientation="vertical"] > :where([data-control]) {
     grid-column: auto;
     inline-size: 1.5rem;
     block-size: 10rem;
   }
   /* The track: --lu-input at its edge (3:1), the selected part in the selection colour. */
-  .lu-slider > div > :where(div) {
+  .lu-slider > [data-control] > :where([data-track]) {
     box-sizing: border-box;
     block-size: 0.5rem;
     border: 1px solid var(--lu-input);
     border-radius: var(--lu-radius);
     background: var(--lu-background);
   }
-  .lu-slider[data-orientation="vertical"] > div > :where(div) {
+  .lu-slider[data-orientation="vertical"] > [data-control] > :where([data-track]) {
     inline-size: 0.5rem;
     block-size: auto;
   }
-  .lu-slider > div > div > :where(div) {
+  .lu-slider > [data-control] > [data-track] > :where([data-indicator]) {
     border-radius: inherit;
     background: var(--lu-bar);
   }
@@ -92,7 +92,7 @@
   }
 
   @media (forced-colors: active) {
-    .lu-slider > div > div > :where(div) {
+    .lu-slider > [data-control] > [data-track] > :where([data-indicator]) {
       background: Highlight;
     }
   }

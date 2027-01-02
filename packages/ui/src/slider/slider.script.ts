@@ -346,7 +346,9 @@ export class SliderElement extends HTMLElement {
       document.addEventListener("pointercancel", end, true);
       return;
     }
-    const control = (event.target as Element).closest?.<HTMLElement>(`div:has(> ${THUMB})`);
+    const control = (event.target as Element).closest?.<HTMLElement>(
+      `[data-control]:has(> ${THUMB})`,
+    );
     if (!control || !this.contains(control)) return;
     const value = this.#valueAt(event, thumbs[0]!);
     // The nearest thumb; between two at the same distance, the one the press is past.

@@ -20,7 +20,8 @@
 // It must not import `lumiose`: server-rendered pages load it without the runtime.
 import { afterAnimations } from "../animation/animation.ts";
 
-const CONTROLS = "button, a[href], input, select, textarea, [contenteditable], [data-swipe-ignore]";
+const CONTROLS =
+  "[data-non-native-button], button, a[href], input, select, textarea, [contenteditable], [data-swipe-ignore]";
 /** Pixels a drag moves before it counts, and the share of the drawer's size that dismisses it. */
 const SLOP = 6;
 const DISMISS = 0.4;

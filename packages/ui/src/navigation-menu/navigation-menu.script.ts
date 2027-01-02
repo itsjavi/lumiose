@@ -314,7 +314,7 @@ export class NavigationMenuElement extends HTMLElement {
   #onClick(event: MouseEvent): void {
     const target = event.target as Element;
     // A `closeOnClick` link closes the content it is in, at every level of nested menus.
-    const link = target.closest<HTMLElement>("a[data-close-on-click=true]");
+    const link = target.closest<HTMLElement>("[data-close-on-click=true]");
     if (link && this.contains(link) && this.#openItem()?.contains(link)) {
       this.#close();
       return;

@@ -131,7 +131,7 @@ The trigger, the close buttons, Escape and outside clicks use native HTML. A liv
 `aria-expanded`, `open`, `onOpenChange` and `bind:open` need an island.
 Even `open={true}` waits for hydration.
 
-> **Script:** 1.66 kB Brotli, once per page without the Lumiose runtime, including in islands.
+> **Script:** 1.65 kB Brotli, once per page without the Lumiose runtime, including in islands.
 > It handles [focus, dismissal and nested dialogs](how-it-works.md#native-dialogs) for every `<dialog>`.
 
 ## Related

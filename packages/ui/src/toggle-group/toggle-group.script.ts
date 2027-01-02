@@ -24,7 +24,7 @@ export interface ToggleChangeDetail {
   pressed: boolean;
 }
 
-const ITEM = "button[aria-pressed]";
+const ITEM = "[aria-pressed]";
 
 const pressed = (item: Element) => item.getAttribute("aria-pressed") === "true";
 /** Whether focus can move to `item`: not natively disabled, nor hidden. */

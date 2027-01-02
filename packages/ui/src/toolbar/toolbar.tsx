@@ -98,7 +98,7 @@ function ToolbarButton({ disabled, focusableWhenDisabled, children, ...rest }: T
 function Link({ children, ...rest }: ToolbarLinkProps) {
   const toolbar = useToolbar("Link");
   return (
-    <a {...rest} data-orientation={toolbar.orientation()}>
+    <a {...rest} data-link="" data-orientation={toolbar.orientation()}>
       {children}
     </a>
   );

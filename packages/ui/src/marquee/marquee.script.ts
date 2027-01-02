@@ -15,7 +15,7 @@ const TAG = "lu-marquee";
 const DEFAULT_SPEED = 50;
 const MAX_CLONES = 32;
 /** The author's `Marquee.Toggle` and the focus-revealed button Root renders without one. */
-const TOGGLES = "button[data-toggle], button[data-focus-toggle]";
+const TOGGLES = "[data-toggle], button[data-focus-toggle]";
 /** A pointer that moved this far between press and release was dragging or scrolling. */
 const DRAG_DISTANCE = 8;
 /** Content inside the strip whose clicks keep their own meaning (`pauseOnClick` skips them). */
@@ -193,7 +193,7 @@ export class MarqueeElement extends HTMLElement {
 
   /** The pause/play toggle button (`Marquee.Toggle`), if rendered. */
   get toggleButton(): HTMLButtonElement | null {
-    return this.#own<HTMLButtonElement>("button[data-toggle]")[0] ?? null;
+    return this.#own<HTMLButtonElement>("[data-toggle]")[0] ?? null;
   }
 
   /** Direction the marquee scrolls toward (`"start"`, `"end"`, `"top"`, or `"bottom"`). */
@@ -725,7 +725,7 @@ export class MarqueeElement extends HTMLElement {
   #onMouseEnter = (event: MouseEvent): void => {
     if (!this.pauseOnInteraction || this.#hoverSuppressed) return;
     if (this.#isInsideToggle(event.target)) return;
-    if (this.#own<HTMLButtonElement>("button[data-toggle]").some((btn) => btn.matches(":hover"))) {
+    if (this.#own<HTMLButtonElement>("[data-toggle]").some((btn) => btn.matches(":hover"))) {
       return;
     }
     this.#hoverPaused = true;

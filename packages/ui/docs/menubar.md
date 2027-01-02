@@ -151,7 +151,7 @@ and `lu-menu` on each [Menu.Popup](menu.md#headless). The open trigger uses
 Without the script, every trigger is a tab stop. Enter, Space or a click opens its menu through
 `popovertarget`. The browser handles outside clicks and Escape.
 
-> **Script:** 6.86 kB Brotli in total. Menubar adds 1.12 kB to Menu.
+> **Script:** 6.87 kB Brotli in total. Menubar adds 1.12 kB to Menu.
 > The [bar](how-it-works.md#lu-menubar) and Menu load once per page without the
 > Lumiose runtime, also in islands.
 

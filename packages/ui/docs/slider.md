@@ -67,7 +67,7 @@ import { Slider } from "@lumiose/ui"; // or "@lumiose/ui/slider"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/slider.css` (0.39 kB brotli) stacks inputs over the track.
+The optional `@lumiose/ui/slider.css` (0.41 kB brotli) stacks inputs over the track.
 Only the thumbs of a range take pointer input. Style `::-webkit-slider-thumb`,
 `::-moz-range-thumb`, `[data-orientation="vertical"]`, `:disabled` and `:focus-visible`.
 With a Track, `appearance: none` makes native tracks transparent.

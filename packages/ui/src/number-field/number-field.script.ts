@@ -232,7 +232,7 @@ export class NumberFieldElement extends HTMLElement {
       else input.setAttribute("aria-valuetext", formatNumber(value, this.#format()));
     }
     const usable = this.#usable();
-    for (const button of this.querySelectorAll<HTMLButtonElement>("button[data-action]")) {
+    for (const button of this.querySelectorAll<HTMLButtonElement>("[data-action]")) {
       const up = button.dataset.action === "increment";
       const limit = up ? this.#max : this.#min;
       const atLimit =
@@ -423,7 +423,7 @@ export class NumberFieldElement extends HTMLElement {
   #onPress = (event: PointerEvent) => {
     if (event.button !== 0 || !event.isPrimary || !this.#usable()) return;
     const target = event.target as Element;
-    const button = target.closest?.<HTMLButtonElement>("button[data-action]");
+    const button = target.closest?.<HTMLButtonElement>("[data-action]");
     if (button && this.contains(button) && !button.disabled) {
       // No focus on the button. A mouse puts it in the input, so the arrow keys go on stepping
       // (TASK-447, L18); a touch leaves it where it is, so no virtual keyboard opens.
@@ -462,7 +462,7 @@ export class NumberFieldElement extends HTMLElement {
   }
 
   #onClick = (event: MouseEvent) => {
-    const button = (event.target as Element).closest?.<HTMLButtonElement>("button[data-action]");
+    const button = (event.target as Element).closest?.<HTMLButtonElement>("[data-action]");
     if (!button || !this.contains(button)) return;
     // The click that ends a pointer press already stepped; one from a key or a screen reader steps.
     if (this.#pressed) {

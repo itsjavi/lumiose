@@ -48,7 +48,8 @@ const SWIPE_THRESHOLD = 40;
 const SWIPE_REVERSAL = 10;
 /** U+2060, invisible: the change that makes VoiceOver read a new toast. */
 const WORD_JOINER = String.fromCodePoint(0x2060);
-const CONTROLS = "button, a[href], input, select, textarea, [contenteditable]";
+const CONTROLS =
+  "[data-non-native-button], button, a[href], input, select, textarea, [contenteditable]";
 
 interface Timer {
   remaining: number;
@@ -387,7 +388,7 @@ export class ToastViewportElement extends HTMLElement {
   /** Where the browser lacks invoker commands, the close button's click does it. */
   #onClick = (event: MouseEvent) => {
     if ("command" in HTMLButtonElement.prototype) return;
-    const button = (event.target as Element | null)?.closest?.("button[command]");
+    const button = (event.target as Element | null)?.closest?.("[command]");
     if (button?.getAttribute("command") !== CLOSE_COMMAND) return;
     const toast = this.#toastOf(button);
     if (toast) this.close(toast);

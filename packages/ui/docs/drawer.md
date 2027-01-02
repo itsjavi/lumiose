@@ -147,7 +147,7 @@ As in [Dialog](dialog.md#without-javascript-and-the-client-script), the trigger,
 the close buttons, Escape and outside clicks work in server HTML. CSS places the panel at its edge.
 `open`, `onOpenChange` and `bind:open` need an island.
 
-> **Script:** 3.22 kB Brotli in total. Drawer adds 1.57 kB to Dialog.
+> **Script:** 3.23 kB Brotli in total. Drawer adds 1.58 kB to Dialog.
 > Both load once without the Lumiose runtime, also in islands. Drawer shares animation code
 > with Toast and tracks pointer events for mouse and pen. Touch events take over from
 > scrolling only when a swipe starts.

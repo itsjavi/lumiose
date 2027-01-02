@@ -24,7 +24,7 @@
     min-inline-size: 0;
   }
   /* At least 24×24px pointer targets (WCAG 2.5.8). */
-  .lu-breadcrumb :where(a) {
+  .lu-breadcrumb :where([data-link]) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -36,12 +36,12 @@
     color: var(--lu-muted-foreground);
     text-decoration: none;
   }
-  .lu-breadcrumb :where(a):hover {
+  .lu-breadcrumb :where([data-link]):hover {
     color: var(--lu-foreground);
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
-  .lu-breadcrumb :where(a):focus-visible {
+  .lu-breadcrumb :where([data-link]):focus-visible {
     outline: 2px solid var(--lu-ring);
     outline-offset: 2px;
     color: var(--lu-foreground);
@@ -77,18 +77,18 @@
   .lu-breadcrumb[dir="ltr"] :where(li[aria-hidden="true"]:empty)::before {
     scale: none;
   }
-  .lu-breadcrumb :where(span[aria-hidden="true"]) {
+  .lu-breadcrumb :where([data-ellipsis]) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     user-select: none;
   }
-  .lu-breadcrumb :where(li > span[aria-hidden="true"]) {
+  .lu-breadcrumb :where(li > [data-ellipsis]) {
     min-inline-size: 1.5rem;
     min-block-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
     color: var(--lu-muted-foreground);
   }
-  .lu-breadcrumb :where(span[aria-hidden="true"]:empty)::before {
+  .lu-breadcrumb :where([data-ellipsis]:empty)::before {
     content: "";
     inline-size: 0.875rem;
     block-size: 0.875rem;
@@ -99,7 +99,7 @@
   /* @section icons */
   @media (forced-colors: active) {
     .lu-breadcrumb :where(li[aria-hidden="true"]:empty)::before,
-    .lu-breadcrumb :where(span[aria-hidden="true"]:empty)::before {
+    .lu-breadcrumb :where([data-ellipsis]:empty)::before {
       forced-color-adjust: none;
       background: currentColor;
     }

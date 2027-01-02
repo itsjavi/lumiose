@@ -44,7 +44,7 @@
     font-weight: 600;
     line-height: 1.4;
   }
-  .lu-alert :where(p) {
+  .lu-alert :where([data-description]) {
     margin: 0;
     color: var(--lu-info-foreground, var(--lu-muted-foreground));
   }
@@ -57,7 +57,7 @@
     background: var(--lu-success, var(--lu-background));
     color: var(--lu-success-foreground, var(--lu-foreground));
   }
-  .lu-alert[data-variant="success"] :where(p) {
+  .lu-alert[data-variant="success"] :where([data-description]) {
     color: var(--lu-success-foreground, var(--lu-muted-foreground));
   }
   .lu-alert[data-variant="success"]::before {
@@ -69,7 +69,7 @@
     background: var(--lu-warning, var(--lu-background));
     color: var(--lu-warning-foreground, var(--lu-foreground));
   }
-  .lu-alert[data-variant="warning"] :where(p) {
+  .lu-alert[data-variant="warning"] :where([data-description]) {
     color: var(--lu-warning-foreground, var(--lu-muted-foreground));
   }
   .lu-alert[data-variant="warning"]::before {
@@ -81,8 +81,8 @@
     background: var(--lu-danger, var(--lu-background));
     color: var(--lu-danger-foreground, var(--lu-destructive));
   }
-  .lu-alert[role="alert"]:not([data-variant]) :where(p),
-  .lu-alert[data-variant="destructive"] :where(p) {
+  .lu-alert[role="alert"]:not([data-variant]) :where([data-description]),
+  .lu-alert[data-variant="destructive"] :where([data-description]) {
     color: var(--lu-danger-foreground, var(--lu-muted-foreground));
   }
   .lu-alert[role="alert"]:not([data-variant])::before,

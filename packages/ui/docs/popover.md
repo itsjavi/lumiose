@@ -187,7 +187,7 @@ gesture. Menu, Combobox and Tooltip share dismissal or placement code. Fallback 
 accounts for CSS `zoom` on the popup and ancestors and updates on scroll and resize.
 Opening on hover needs JavaScript. Only `openOnHover` loads [Preview Card’s](preview-card.md) hover timing.
 
-> **Script:** 4.22 kB Brotli. `openOnHover` adds 0.96 kB.
+> **Script:** 4.24 kB Brotli. `openOnHover` adds 0.96 kB.
 > The modules load once per page without the Lumiose runtime, also in islands.
 
 > **Browser support:**

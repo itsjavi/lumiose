@@ -67,7 +67,11 @@ function Item({ children, ...rest }: BreadcrumbItemProps) {
 }
 
 function Link({ children, ...rest }: BreadcrumbLinkProps) {
-  return <a {...rest}>{children}</a>;
+  return (
+    <a {...rest} data-link="">
+      {children}
+    </a>
+  );
 }
 
 function Page({ children, ...rest }: BreadcrumbPageProps) {
@@ -88,7 +92,7 @@ function Separator({ children, ...rest }: BreadcrumbSeparatorProps) {
 
 function Ellipsis({ children, ...rest }: BreadcrumbEllipsisProps) {
   return (
-    <span role="presentation" aria-hidden="true" {...rest}>
+    <span role="presentation" aria-hidden="true" {...rest} data-ellipsis="">
       {children}
     </span>
   );

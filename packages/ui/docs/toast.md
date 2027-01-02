@@ -205,7 +205,7 @@ Server HTML includes the region and its notices, text, roles and buttons at the 
 bottom end. Notices stay until navigation. The close button does nothing.
 Use an island to add, update and close notices through a manager.
 
-> **Script:** 2.79 kB Brotli.
+> **Script:** 2.80 kB Brotli.
 > Loaded once per page, including in islands. The [viewport](how-it-works.md#lu-toast-viewport)
 > handles the top layer, announcements, modals, timing, limits, dismissal and focus.
 

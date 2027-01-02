@@ -17,8 +17,8 @@
   .lu-meter > :where(label) {
     font-weight: 500;
   }
-  .lu-progress > :where(span),
-  .lu-meter > :where(span) {
+  .lu-progress > :where([data-value]),
+  .lu-meter > :where([data-value]) {
     color: var(--lu-muted-foreground);
     font-variant-numeric: tabular-nums;
   }
@@ -100,11 +100,11 @@
   .lu-progress-circle > :where(label) {
     font-weight: 500;
   }
-  .lu-progress-circle > :where(span) {
+  .lu-progress-circle > :where([data-value]) {
     color: var(--lu-muted-foreground);
     font-variant-numeric: tabular-nums;
   }
-  .lu-progress-circle [data-circle] > :where(span) {
+  .lu-progress-circle [data-circle] > :where([data-value]) {
     color: var(--lu-foreground);
     font-size: 0.75rem;
     font-weight: 500;

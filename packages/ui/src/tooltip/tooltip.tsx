@@ -110,9 +110,9 @@ function Trigger({ children, delay, closeDelay, closeOnClick, ...rest }: Tooltip
       {...rest}
       aria-describedby={described()}
       style={withStyle(rest.style, { "anchor-name": anchorName(tooltip.id) })}
-      data-delay={delay}
-      data-close-delay={closeDelay}
-      data-close-on-click={closeOnClick === false ? "false" : undefined}
+      data-tooltip-delay={delay}
+      data-tooltip-close-delay={closeDelay}
+      data-tooltip-close-on-click={closeOnClick === false ? "false" : undefined}
       data-trigger-disabled={tooltip.props.disabled ? "" : undefined}
     >
       {children}

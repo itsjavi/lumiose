@@ -15,7 +15,7 @@
     font-weight: 500;
   }
   /* The group: one bordered control with the input between its buttons; focused, its edge is 2px. */
-  .lu-number-field > :where(div),
+  .lu-number-field > :where([data-group]),
   .lu-number-field > :where(input:not([type="hidden"]):not([data-value-input])) {
     display: inline-flex;
     align-items: stretch;
@@ -25,13 +25,14 @@
     background: var(--lu-background);
     color: var(--lu-foreground);
   }
-  .lu-number-field > :where(div) {
+  .lu-number-field > :where([data-group]) {
     overflow: hidden;
   }
-  .lu-number-field:is([data-buttons="stacked-end"], [data-buttons="stacked-start"]) > :where(div) {
+  .lu-number-field:is([data-buttons="stacked-end"], [data-buttons="stacked-start"])
+    > :where([data-group]) {
     display: inline-grid;
   }
-  .lu-number-field > div:focus-within,
+  .lu-number-field > [data-group]:focus-within,
   .lu-number-field > input:not([data-value-input]):focus-visible {
     outline: 2px solid var(--lu-ring);
     outline-offset: -1px;
@@ -60,18 +61,18 @@
       margin: 0;
     }
   }
-  .lu-number-field > div > :where(input) {
+  .lu-number-field > [data-group] > :where(input) {
     border: 0;
     background: transparent;
     color: inherit;
   }
-  .lu-number-field > div > input:focus-visible {
+  .lu-number-field > [data-group] > input:focus-visible {
     outline: none;
   }
   .lu-number-field :where(input:not([type="hidden"]):not([data-value-input])):disabled {
     opacity: 0.5;
   }
-  .lu-number-field :where(button[data-action]) {
+  .lu-number-field :where([data-action]) {
     box-sizing: border-box;
     display: grid;
     place-items: center;
@@ -84,72 +85,72 @@
     font-size: 1rem;
     cursor: pointer;
   }
-  .lu-number-field :where(button[data-action="decrement"]) {
+  .lu-number-field :where([data-action="decrement"]) {
     border-inline-end: 1px solid var(--lu-input);
   }
-  .lu-number-field :where(button[data-action="increment"]) {
+  .lu-number-field :where([data-action="increment"]) {
     border-inline-start: 1px solid var(--lu-input);
   }
-  .lu-number-field :where(button[data-action="decrement"]:empty)::before {
+  .lu-number-field :where([data-action="decrement"]:empty)::before {
     content: "";
     inline-size: 0.875rem;
     block-size: 0.875rem;
     background: currentColor;
     mask: var(--lu-icon-minus) center / contain no-repeat;
   }
-  .lu-number-field :where(button[data-action="increment"]:empty)::before {
+  .lu-number-field :where([data-action="increment"]:empty)::before {
     content: "";
     inline-size: 0.875rem;
     block-size: 0.875rem;
     background: currentColor;
     mask: var(--lu-icon-plus) center / contain no-repeat;
   }
-  .lu-number-field[data-icons="chevrons"] :where(button[data-action="decrement"]:empty)::before {
+  .lu-number-field[data-icons="chevrons"] :where([data-action="decrement"]:empty)::before {
     mask: var(--lu-icon-chevron-down) center / contain no-repeat;
   }
-  .lu-number-field[data-icons="chevrons"] :where(button[data-action="increment"]:empty)::before {
+  .lu-number-field[data-icons="chevrons"] :where([data-action="increment"]:empty)::before {
     mask: var(--lu-icon-chevron-down) center / contain no-repeat;
     rotate: 180deg;
   }
   /* Stacked, the field is 48px tall so each button keeps a 24px target (WCAG 2.5.8). */
   .lu-number-field:is([data-buttons="stacked-end"], [data-buttons="stacked-start"])
-    > div
+    > [data-group]
     > :where(input) {
     min-block-size: 3rem;
     text-align: start;
   }
   .lu-number-field:is([data-buttons="stacked-end"], [data-buttons="stacked-start"])
-    :where(button[data-action]) {
+    :where([data-action]) {
     min-inline-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
     min-block-size: max(24px, 1.5rem);
     font-size: 0.75rem;
     line-height: 1;
   }
   .lu-number-field:is([data-buttons="stacked-end"], [data-buttons="stacked-start"])
-    :where(button[data-action]:empty)::before {
+    :where([data-action]:empty)::before {
     inline-size: 0.75rem;
     block-size: 0.75rem;
   }
-  .lu-number-field[data-buttons="stacked-end"] :where(button[data-action="increment"]) {
+  .lu-number-field[data-buttons="stacked-end"] :where([data-action="increment"]) {
     border-inline-start: 1px solid var(--lu-input);
     border-block-end: 1px solid var(--lu-input);
   }
-  .lu-number-field[data-buttons="stacked-end"] :where(button[data-action="decrement"]) {
+  .lu-number-field[data-buttons="stacked-end"] :where([data-action="decrement"]) {
     border-inline-start: 1px solid var(--lu-input);
     border-inline-end: 0;
   }
-  .lu-number-field[data-buttons="stacked-start"] :where(button[data-action="increment"]) {
+  .lu-number-field[data-buttons="stacked-start"] :where([data-action="increment"]) {
     border-inline-start: 0;
     border-inline-end: 1px solid var(--lu-input);
     border-block-end: 1px solid var(--lu-input);
   }
-  .lu-number-field[data-buttons="stacked-start"] :where(button[data-action="decrement"]) {
+  .lu-number-field[data-buttons="stacked-start"] :where([data-action="decrement"]) {
     border-inline-end: 1px solid var(--lu-input);
   }
-  .lu-number-field button[data-action]:hover:not(:disabled) {
+  .lu-number-field [data-action]:hover:not(:disabled) {
     background: var(--lu-border);
   }
-  .lu-number-field button[data-action]:disabled {
+  .lu-number-field [data-action]:disabled {
     color: var(--lu-muted-foreground);
     cursor: not-allowed;
   }
@@ -161,8 +162,8 @@
 
   /* @section icons */
   @media (forced-colors: active) {
-    .lu-number-field :where(button[data-action="decrement"]:empty)::before,
-    .lu-number-field :where(button[data-action="increment"]:empty)::before {
+    .lu-number-field :where([data-action="decrement"]:empty)::before,
+    .lu-number-field :where([data-action="increment"]:empty)::before {
       forced-color-adjust: none;
       background: currentColor;
     }

@@ -99,6 +99,7 @@ function Link({ href, active, disabled, children, onClick, ...rest }: Pagination
     <Dynamic
       component={isLink() ? "a" : "button"}
       {...rest}
+      data-page=""
       type={isLink() ? undefined : "button"}
       href={isLink() && !isDisabled() ? href : undefined}
       role={isLink() && isDisabled() ? (rest.role ?? "link") : rest.role}

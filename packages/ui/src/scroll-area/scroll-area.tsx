@@ -133,7 +133,11 @@ function Viewport({ children, ...rest }: ScrollAreaViewportProps) {
 }
 
 function Content({ children, ...rest }: ScrollAreaContentProps) {
-  return <div {...rest}>{children}</div>;
+  return (
+    <div {...rest} data-content="">
+      {children}
+    </div>
+  );
 }
 
 function Scrollbar({ orientation, keepMounted, children, ...rest }: ScrollAreaScrollbarProps) {

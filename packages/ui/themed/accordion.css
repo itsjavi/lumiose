@@ -1,7 +1,7 @@
 @layer lu.core, lu.theme;
 
 @layer lu.theme {
-  .lu-accordion > details > summary > :is(h1, h2, h3, h4, h5, h6) {
+  .lu-accordion > details > summary > [data-header] {
     margin: 0;
     font: inherit;
   }

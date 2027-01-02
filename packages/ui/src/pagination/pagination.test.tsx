@@ -45,6 +45,7 @@ describe("Pagination on the server", () => {
     // Disabled Previous link omits `href` so it cannot navigate without JS, and keeps `role="link"`.
     const prev = attrs(html, "a", (a) => a["data-action"] === "previous");
     expect(prev).toEqual({
+      "data-page": "",
       role: "link",
       "aria-disabled": "true",
       "data-disabled": "",
@@ -55,14 +56,17 @@ describe("Pagination on the server", () => {
     expect(html).toContain(">Previous</a>");
 
     expect(attrs(html, "a", (a) => a.href === "?page=1")).toEqual({
+      "data-page": "",
       href: "?page=1",
       "aria-current": "page",
       "data-active": "",
     });
     expect(attrs(html, "a", (a) => a.href === "?page=2" && !a["data-action"])).toEqual({
+      "data-page": "",
       href: "?page=2",
     });
     expect(attrs(html, "a", (a) => a["data-action"] === "next")).toEqual({
+      "data-page": "",
       href: "?page=2",
       rel: "next",
       "data-action": "next",
@@ -95,17 +99,20 @@ describe("Pagination on the server", () => {
 
     expect(attrs(html, "nav")).toEqual({ "aria-labelledby": "pager-heading" });
     expect(attrs(html, "button", (a) => a["data-action"] === "previous")).toEqual({
+      "data-page": "",
       type: "button",
       disabled: "",
       "data-disabled": "",
       "data-action": "previous",
     });
     expect(attrs(html, "button", (a) => a["aria-current"] === "page")).toEqual({
+      "data-page": "",
       type: "button",
       "aria-current": "page",
       "data-active": "",
     });
     expect(attrs(html, "button", (a) => a["data-action"] === "next")).toEqual({
+      "data-page": "",
       type: "button",
       "data-action": "next",
     });

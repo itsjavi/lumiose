@@ -382,7 +382,7 @@ export class SplitterElement extends HTMLElement {
     for (const panel of panels) {
       if (!panel.id) continue;
       const collapsed = panel.hasAttribute("data-collapsed");
-      const selector = `button[command="${TOGGLE_PANEL_COMMAND}"][commandfor="${cssEscape(panel.id)}"]`;
+      const selector = `[command="${TOGGLE_PANEL_COMMAND}"][commandfor="${cssEscape(panel.id)}"]`;
       for (const button of document.querySelectorAll<HTMLButtonElement>(selector)) {
         const owner = this.#ownerOf(button, panel.id);
         if (owner !== panel) continue;
@@ -814,7 +814,7 @@ export class SplitterElement extends HTMLElement {
 function handleFallbackClick(event: MouseEvent): void {
   if ("command" in HTMLButtonElement.prototype) return;
   const button = (event.target as Element | null)?.closest?.<HTMLButtonElement>(
-    `button[command="${TOGGLE_PANEL_COMMAND}"][commandfor]`,
+    `[command="${TOGGLE_PANEL_COMMAND}"][commandfor]`,
   );
   if (!button || button.disabled || button.getAttribute("aria-disabled") === "true") return;
   const targetId = button.getAttribute("commandfor");

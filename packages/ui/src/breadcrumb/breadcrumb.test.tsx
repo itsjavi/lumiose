@@ -31,8 +31,8 @@ describe("Breadcrumb on the server", () => {
       "aria-label": "Breadcrumb",
     });
     expect(attrs(html, "ol")).toEqual({});
-    expect(attrs(html, "a", (a) => a.href === "/")).toEqual({ href: "/" });
-    expect(attrs(html, "a", (a) => a.href === "/docs")).toEqual({ href: "/docs" });
+    expect(attrs(html, "a", (a) => a.href === "/")).toEqual({ "data-link": "", href: "/" });
+    expect(attrs(html, "a", (a) => a.href === "/docs")).toEqual({ "data-link": "", href: "/docs" });
     expect(attrs(html, "li", (a) => a.role === "presentation")).toEqual({
       role: "presentation",
       "aria-hidden": "true",
@@ -66,8 +66,11 @@ describe("Breadcrumb on the server", () => {
     expect(attrs(labelled, "span", (a) => a.role === "presentation")).toEqual({
       role: "presentation",
       "aria-hidden": "true",
+      "data-ellipsis": "",
     });
-    expect(labelled).toContain('<span role="presentation" aria-hidden="true"></span>');
+    expect(labelled).toContain(
+      '<span role="presentation" aria-hidden="true" data-ellipsis=""></span>',
+    );
     expect(attrs(labelled, "span", (a) => a["aria-current"] === "location")).toEqual({
       "aria-current": "location",
     });
