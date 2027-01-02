@@ -246,6 +246,60 @@ it("restores data-highlighted when a highlighted option is re-rendered and clear
   expect(input.getAttribute("aria-activedescendant")).toBeNull();
 });
 
+it("opens by pointer or `open` with only the selection highlighted, as in Base UI (#7)", async () => {
+  const cb = mount();
+  await Promise.resolve();
+  const input = cb.querySelector<HTMLInputElement>("input[role=combobox]")!;
+  const toggle = cb.querySelector<HTMLButtonElement>("button[command='--toggle']")!;
+  const enter = () => {
+    const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    input.dispatchEvent(event);
+    return event;
+  };
+
+  // Empty: a click on the input, the trigger or `open` highlights nothing, and Enter chooses nothing.
+  cb.value = "";
+  input.value = "";
+  input.focus();
+  input.click();
+  expect(cb.open).toBe(true);
+  expect(input.getAttribute("aria-activedescendant")).toBeNull();
+  expect(cb.querySelector("[data-highlighted]")).toBeNull();
+  expect(enter().defaultPrevented).toBe(false);
+  expect(cb.value).toBe("");
+  expect(cb.open).toBe(false);
+
+  toggle.click();
+  expect(cb.open).toBe(true);
+  expect(input.getAttribute("aria-activedescendant")).toBeNull();
+  toggle.click();
+  expect(cb.open).toBe(false);
+
+  cb.open = true;
+  expect(input.getAttribute("aria-activedescendant")).toBeNull();
+  cb.open = false;
+
+  // With a selection, each of them highlights it.
+  cb.value = "banana";
+  input.click();
+  expect(input.getAttribute("aria-activedescendant")).toBe("opt-banana");
+  cb.open = false;
+  toggle.click();
+  expect(input.getAttribute("aria-activedescendant")).toBe("opt-banana");
+  cb.open = false;
+  cb.open = true;
+  expect(input.getAttribute("aria-activedescendant")).toBe("opt-banana");
+  cb.open = false;
+
+  // The arrow keys still open on the first or last option without a selection.
+  cb.value = "";
+  input.value = "";
+  input.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true }),
+  );
+  expect(input.getAttribute("aria-activedescendant")).toBe("opt-banana");
+});
+
 it("chooses the highlighted option on Space when the input is empty and the popup is open (#5997)", async () => {
   const cb = mount();
   await Promise.resolve();

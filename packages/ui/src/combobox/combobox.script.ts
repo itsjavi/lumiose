@@ -254,7 +254,7 @@ export class ComboboxElement extends HTMLElement {
 
   set open(value: boolean | undefined) {
     if (typeof value !== "boolean" || value === this.open) return;
-    if (value) this.#show(true);
+    if (value) this.#show("selected");
     else this.#close();
   }
 
@@ -653,8 +653,12 @@ export class ComboboxElement extends HTMLElement {
 
   // Opening and closing -----------------------------------------------------------------------
 
-  /** Opens the popup with every option, scrolling to (and when `highlight`, highlighting) the selected one. */
-  #show(highlight: boolean, edge: "first" | "last" = "first"): void {
+  /**
+   * Opens the popup with every option, scrolling to the selected one. `highlight` also highlights
+   * it, or without a selection the option at `edge`. `"selected"` highlights only a selection: as
+   * in Base UI, only the arrow keys move the highlight to an edge when opening.
+   */
+  #show(highlight: boolean | "selected", edge: "first" | "last" = "first"): void {
     if (this.#disabled() || this.#readOnly()) return;
     const input = this.input;
     // The label of the selection is not a search: show every option. A free text is one.
@@ -672,6 +676,7 @@ export class ComboboxElement extends HTMLElement {
     if (virtual) {
       const count = virtual.count();
       const selected = this.#selectedVirtualIndex(virtual);
+      if (highlight === "selected" && selected < 0) return;
       if (highlight) {
         if (count > 0) {
           this.#highlightVirtual(
@@ -694,6 +699,7 @@ export class ComboboxElement extends HTMLElement {
     }
     const reachable = this.#reachable();
     const selected = reachable.find((o) => this.#values.includes(o.dataset.value ?? ""));
+    if (highlight === "selected" && !selected) return;
     this.#highlight(
       selected ?? (edge === "first" ? reachable[0] : reachable.at(-1)),
       selected ? "center" : "nearest",
@@ -1272,7 +1278,7 @@ export class ComboboxElement extends HTMLElement {
     // `open-on-input-click`).
     if (target === this.input) {
       const opens = !this.#free || this.hasAttribute("open-on-input-click");
-      if (!this.open && event.button === 0 && opens) this.#show(!this.#free);
+      if (!this.open && event.button === 0 && opens) this.#show(!this.#free && "selected");
       return;
     }
     // Invoker commands where the browser lacks them.
@@ -1290,7 +1296,7 @@ export class ComboboxElement extends HTMLElement {
       const outside = source !== null && !this.contains(source);
       if (outside && !this.open && performance.now() - this.#dismissed < 400) return;
       if (this.open) this.#close();
-      else this.#show(true);
+      else this.#show("selected");
       this.input?.focus();
     } else if (command === "--clear") {
       this.#clear();

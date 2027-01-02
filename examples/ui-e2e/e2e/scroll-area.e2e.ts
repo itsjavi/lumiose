@@ -394,16 +394,36 @@ test.describe("in an island", () => {
         log.evaluate((el) => Math.max(0, el.scrollHeight - el.clientHeight - el.scrollTop)),
       )
       .toBeLessThanOrEqual(1);
-    await log.focus();
-    await page.keyboard.press("Home");
+    // Leave the bottom the way Home does, without the browser's key scroll: it animates even under
+    // reduced motion, can stop short of the top on a busy machine and can still move the viewport
+    // after the jump. Home's keydown pauses the stick at once, and the scroll lands on the top.
+    // (Scrolling up with the keyboard is covered above.)
+    await log.evaluate((el) => {
+      el.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+      el.scrollTo({ top: 0, behavior: "instant" });
+    });
     await expect.poll(() => scrollTop(log)).toBe(0);
     await settled(log);
     await expect(logArea).not.toHaveAttribute("data-at-bottom");
+    // Chromium can acknowledge the click before the page handles it, so wait for the jump, then
+    // check every position it went through: an instant jump has no steps before the bottom. Only
+    // scrolls after the click count: Playwright may scroll the button into view before it.
+    await log.evaluate((el) => {
+      const distances: number[] = [];
+      (window as unknown as { distances: number[] }).distances = distances;
+      let clicked = false;
+      document.addEventListener("click", () => (clicked = true), { capture: true, once: true });
+      el.addEventListener("scroll", () => {
+        if (clicked) distances.push(Math.max(0, el.scrollHeight - el.clientHeight - el.scrollTop));
+      });
+    });
+    const recorded = () =>
+      page.evaluate(() => (window as unknown as { distances: number[] }).distances);
     await jump.click();
-    expect(
-      await log.evaluate((el) => Math.max(0, el.scrollHeight - el.clientHeight - el.scrollTop)),
-    ).toBeLessThanOrEqual(1);
     await expect(logArea).toHaveAttribute("data-at-bottom", "");
+    // The scroll event follows on the next frame.
+    await expect.poll(async () => (await recorded()).length).toBeGreaterThan(0);
+    expect((await recorded()).filter((distance) => distance > 1)).toEqual([]);
   });
 });
 

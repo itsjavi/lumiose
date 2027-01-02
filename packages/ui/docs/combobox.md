@@ -317,6 +317,8 @@ with list autocomplete and manual selection. Focus stays in the input while
   When closed and empty it reaches the page, for example to close a dialog.
   Tab closes and moves on.
 - Click the input to open, hover to highlight and click an option to choose.
+  A click on the input or `Trigger`, or `open`, highlights the selection and
+  otherwise nothing, so Enter chooses only what the user pointed at or moved to.
   Popup and button presses keep input focus. An outside click closes the popup.
   A right-click or second finger leaves it open.
 - With `multiple`, Backspace in an empty input removes the last chip. Left at the
@@ -341,7 +343,7 @@ Use [Select](select.md) for a choice people can change without it.
 With JavaScript, going back to the form restores the last selection. Reset returns to the
 selection the server rendered.
 
-> **Script:** 9.71 kB Brotli.
+> **Script:** 9.74 kB Brotli.
 > The [element](how-it-works.md#lu-combobox) upgrades in place once per page without
 > the Lumiose runtime, also in islands. It shares placement and dismissal with Menu and Popover.
 
