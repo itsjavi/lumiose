@@ -38,6 +38,7 @@
  *                                       and the panels
  *   .lu-menu                            a Menu.Popup (submenus too): surface, items, checkbox
  *                                       and radio marks, separators, group labels
+ *   .lu-listbox                         a Listbox.Root with an always-visible option list
  *   .lu-combobox                        a Combobox.Root: the field (label, chips, input, trigger
  *                                       and clear buttons), the popup, options, groups, states
  *   .lu-field                           a Field.Root: label, description and errors in a column
@@ -84,6 +85,7 @@
  *   .lu-textarea                        a Textarea: a multiline text field, single-frame focus
  *   .lu-inline-autocomplete             an InlineAutocomplete.Root: caret-anchored popup, shared
  *                                       selectable-item contract (no leading check gutter)
+ *   .lu-empty                           an empty state with optional media and actions
  *   .lu-card                            a structural card: surface, header, body and footer
  *   .lu-badge                           an inline status label; data-variant="secondary" |
  *                                       "outline" | "destructive"
@@ -556,6 +558,7 @@
 
   /* Rows meet the edge of the popup. Limit scooped corners to the space around the label
      so the first and last items stay readable even in compact menus. */
+  .lu-listbox :where([role="listbox"]),
   .lu-menu,
   .lu-combobox :where([popover]),
   .lu-inline-autocomplete :where([popover]),
@@ -594,6 +597,7 @@
 
   /* Keep picker rows out of the trigger. WebKit copies options into selectedcontent. */
   .lu-menu :where([role^="menuitem"]),
+  .lu-listbox :where([role="option"]),
   .lu-combobox :where([role="option"], [role="gridcell"]),
   .lu-inline-autocomplete :where([role="option"]),
   .lu-command :where([role="option"], [role="gridcell"]),
@@ -613,6 +617,7 @@
     corner-shape: var(--lu-corner-shape, round);
   }
   .lu-menu :where([role^="menuitem"]),
+  .lu-listbox :where([role="option"]),
   .lu-combobox :where([role="option"], [role="gridcell"]),
   .lu-inline-autocomplete :where([role="option"]),
   .lu-command :where([role="option"], [role="gridcell"]) {
@@ -630,6 +635,7 @@
   /* Group labels and `<optgroup>` wrappers: declared before disabled dimming and inverted
      highlight so grouped `<option>` states win in the cascade. */
   .lu-menu :where([role="group"] > [role="presentation"]),
+  .lu-listbox :where([role="group"] > [role="presentation"]),
   .lu-combobox :where([role="group"] > [role="presentation"]),
   .lu-inline-autocomplete :where([role="group"] > [role="presentation"]),
   .lu-command :where([role="group"] > [role="presentation"]),
@@ -641,6 +647,7 @@
     line-height: var(--lu-group-label-line-height);
   }
   .lu-menu :where([role="group"] > [role="presentation"]),
+  .lu-listbox :where([role="group"] > [role="presentation"]),
   .lu-combobox :where([role="group"] > [role="presentation"]),
   .lu-inline-autocomplete :where([role="group"] > [role="presentation"]),
   .lu-command :where([role="group"] > [role="presentation"]) {
@@ -666,6 +673,7 @@
      ring (TASK-455, L34). */
   .lu-menu :where([role^="menuitem"][aria-disabled="true"]),
   .lu-combobox :where(:is([role="option"], [role="gridcell"])[aria-disabled="true"]),
+  .lu-listbox :where([role="option"][aria-disabled="true"]),
   .lu-inline-autocomplete :where([role="option"][aria-disabled="true"]),
   .lu-command :where(:is([role="option"], [role="gridcell"])[aria-disabled="true"]),
   .lu-select :where(option:disabled:not(selectedcontent *)) {
@@ -686,6 +694,7 @@
     ),
   .lu-combobox
     :where(:is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])),
+  .lu-listbox :where([role="option"][data-highlighted]:not([aria-disabled="true"])),
   .lu-inline-autocomplete :where([role="option"][data-highlighted]:not([aria-disabled="true"])),
   .lu-command
     :where(:is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])),
@@ -699,6 +708,7 @@
      empty gutter so narrow multi-column tiles stay centered and unclipped, showing a compact mark
      and inset frame only when selected. */
   .lu-menu :where([role="menuitemcheckbox"], [role="menuitemradio"])::before,
+  .lu-listbox :where([role="option"])::before,
   .lu-combobox :where([role="option"])::before {
     content: "";
     flex: none;
@@ -706,6 +716,7 @@
     block-size: var(--lu-item-mark-size);
   }
   .lu-menu :where([role="menuitemcheckbox"][aria-checked="true"])::before,
+  .lu-listbox :where([role="option"][aria-selected="true"])::before,
   .lu-combobox :where([role="option"][aria-selected="true"])::before {
     background: currentColor;
     mask: var(--lu-icon-check) center / contain no-repeat;
@@ -720,6 +731,10 @@
             [aria-expanded="true"],
             [aria-disabled="true"]
           )
+      )::before,
+    .lu-listbox
+      :where(
+        [role="option"][aria-selected="true"]:not([data-highlighted], [aria-disabled="true"])
       )::before,
     .lu-combobox
       :where(
@@ -1015,6 +1030,43 @@
       .lu-combobox :where([popover]:popover-open) {
         opacity: 0;
       }
+    }
+  }
+
+  .lu-listbox {
+    display: inline-grid;
+    inline-size: min(18rem, 100%);
+    min-inline-size: 0;
+    gap: calc(0.375rem + 0.125rem * var(--lu-density, 0));
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+  .lu-listbox > :where([data-label]) {
+    font-weight: 500;
+  }
+  .lu-listbox :where([role="listbox"]) {
+    max-block-size: 16rem;
+    min-inline-size: 0;
+  }
+  .lu-listbox :where([role="listbox"]:focus-visible) {
+    outline: 2px solid var(--lu-ring);
+    outline-offset: -1px;
+  }
+  .lu-listbox :where([role="listbox"][aria-disabled="true"]) {
+    color: var(--lu-muted-foreground);
+  }
+  .lu-listbox :where([role="option"]:hover:not([aria-disabled="true"], [data-highlighted])) {
+    background: var(--lu-muted);
+    color: var(--lu-muted-foreground);
+  }
+  @media (forced-colors: active) {
+    .lu-listbox :where([role="option"][aria-selected="true"])::before {
+      forced-color-adjust: none;
+      background: currentColor;
+    }
+    .lu-listbox :where([role="option"][data-highlighted]) {
+      background: Highlight;
+      color: HighlightText;
     }
   }
 
@@ -3204,6 +3256,55 @@
   :where(a.lu-card):focus-visible {
     outline: 2px solid var(--lu-ring);
     outline-offset: 2px;
+  }
+
+  .lu-empty {
+    box-sizing: border-box;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 1rem;
+    padding: 1.5rem 1rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+    color: var(--lu-foreground);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .lu-empty > :where(header) {
+    display: grid;
+    justify-items: center;
+    max-inline-size: 36ch;
+    gap: 0.375rem;
+  }
+  .lu-empty :where([data-variant="icon"]) {
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    margin-block-end: 0.5rem;
+    background: var(--lu-muted);
+    border-radius: min(var(--lu-radius), 1.25rem);
+    corner-shape: var(--lu-corner-shape, round);
+  }
+  .lu-empty :where([data-title]) {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .lu-empty :where([data-description]) {
+    margin: 0;
+    color: var(--lu-muted-foreground);
+    text-wrap: pretty;
+  }
+  .lu-empty > :where(div) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
   }
 
   /* Badge: four variants told apart by fill, surface and border weight, never hue alone. */

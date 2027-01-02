@@ -81,7 +81,7 @@ custom properties, named as in shadcn/ui, are listed in [Theming](theming.md#the
 ### Themed components
 
 The [themed components](themed-components.md) include Card, Badge, Kbd, KbdGroup, ButtonGroup,
-Label, Table and Skeleton. Run `lumiose ui add card table skeleton` to copy those three into
+Label, Empty, Table and Skeleton. Run `lumiose ui add card table skeleton` to copy those three into
 your app. They apply the theme’s classes and accessibility attributes, and you own the files.
 
 ## Components
@@ -92,6 +92,7 @@ your app. They apply the theme’s classes and accessibility attributes, and you
 | [Popover](popover.md)                         | Available: native popover, works without JavaScript                                       |
 | [Tooltip](tooltip.md)                         | Available: native hint popover, opened by its script                                      |
 | [Menu](menu.md)                               | Available: popover menu, opens without JavaScript                                         |
+| [Listbox](listbox.md)                         | Available. An inline list for picking one or several values.                              |
 | [Combobox](combobox.md)                       | Available: `<lu-combobox>`, a form control that filters its options                       |
 | [Select](select.md)                           | Available: native `<select>`, customizable where supported, no script but for `label`s    |
 | [Tabs](tabs.md)                               | Available: server HTML with the full state, `<lu-tabs>` adds the keys                     |

@@ -1,0 +1,14 @@
+@layer lu.core, lu.theme;
+
+@layer lu.core {
+  lu-listbox {
+    display: block;
+  }
+  lu-listbox [role="listbox"] {
+    overflow: auto;
+    user-select: none;
+  }
+  lu-listbox [hidden] {
+    display: none !important;
+  }
+}

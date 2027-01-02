@@ -42,7 +42,14 @@ test("the UI section opens on a gallery of every component, each cell linking to
   expect(COMPONENTS.length).toBeGreaterThan(30);
   const cells = page.getByRole("list", { name: "Components" }).getByRole("listitem");
   // One cell per component, in the docs' order, each titled at the top above its live demo.
-  await expect(cells.locator(".card-head")).toHaveText(COMPONENTS.map(({ name }) => `${name}→`));
+  await expect(cells.locator(".card-head")).toHaveText([
+    ...COMPONENTS.map(({ name }) => `${name}→`),
+    "Empty→",
+  ]);
+  await expect(cell(page, "Empty").locator(".card-head")).toHaveAttribute(
+    "href",
+    "/ui/themed-components/#empty",
+  );
   const firstHead = (await cells.first().locator(".card-head").boundingBox())!;
   const firstLive = (await cells.first().locator(".live").boundingBox())!;
   expect(firstHead.y).toBeLessThan(firstLive.y);
@@ -247,7 +254,7 @@ test("the gallery filters by category and text, and keeps menu hover text readab
   await expect(page.locator(".bar[data-ready]")).toBeAttached();
   const visibleCells = () =>
     page.getByRole("list", { name: "Components" }).locator("> li:not([hidden])");
-  expect(await visibleCells().count()).toBe(COMPONENTS.length);
+  expect(await visibleCells().count()).toBe(COMPONENTS.length + 1);
 
   await page.getByRole("button", { name: /Overlays & Menus/ }).click();
   expect(await visibleCells().count()).toBeLessThan(COMPONENTS.length);

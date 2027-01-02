@@ -34,6 +34,8 @@
     "every `Menu.Popup`",
     "Styles the items, their checkbox and radio marks, separators and labels"
   ],
+  "lu-empty": ["`Empty.Root`", "An empty state with optional media and actions"],
+  "lu-listbox": ["`Listbox.Root`", "An inline list with a checkmark on each selected option"],
   "lu-combobox": [
     "`Combobox.Root`, `Autocomplete.Root`",
     "Lays out the field (label, chips, input, buttons) and styles the popup"

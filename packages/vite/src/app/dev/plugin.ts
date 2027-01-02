@@ -325,7 +325,7 @@ export function lumioseDev(options: LumioseDevOptions = {}): Plugin {
     const linked = stylesheets(entries);
     for (const mod of linked) {
       if (mod.id !== null) allowInBrowser(server.environments.client, mod.id);
-      const href = base + mod.url.slice(1);
+      const href = mod.url.startsWith("/") ? base + mod.url.slice(1) : virtualUrl(base, mod.url);
       html += `<link rel="stylesheet" href="${escapeAttr(href)}" data-vite-dev-id="${escapeAttr(mod.id ?? mod.url)}">`;
     }
     return linked.length === 0 ? html : html + STYLESHEETS_LOADED;
@@ -527,7 +527,7 @@ if (import.meta.hot) import.meta.hot.accept((next) => {
         // Instead of Vite's ssr full reload (which clears the runner and eagerly re-imports every
         // entry, deleted route files included), invalidate the file and its importers: the next
         // request re-imports them; unrelated server modules (a database client) stay loaded.
-        invalidateRunner(file);
+        invalidateRunner(file, modules);
         // The handler holds the instrumentation it loaded: a new one loads the edited file.
         if (
           app.instrumentation !== undefined &&
@@ -541,7 +541,7 @@ if (import.meta.hot) import.meta.hot.accept((next) => {
           return [];
         }
         const styles = modules.filter((mod) => isStylesheet(mod.url));
-        if (styles.length < modules.length && isClientCode(file)) {
+        if (styles.length < modules.length && isClientCode(file, modules)) {
           schedule("reload");
           return [];
         }
@@ -596,46 +596,74 @@ if (import.meta.hot) import.meta.hot.accept((next) => {
   }
 
   /**
-   * Whether `file` is client code: a module the browser loaded (stylesheets aside), or one that an
-   * island module or an SPA page or layout imports, from the server's module graph (islands that
-   * did not hydrate yet).
+   * Whether `file` (or any generated/watched module in `modules`) is client code: a module the
+   * browser loaded (stylesheets aside), or one that an island module or an SPA page or layout
+   * imports, from the server's module graph (islands that did not hydrate yet).
    */
-  function isClientCode(file: string): boolean {
-    for (const mod of server.environments.client.moduleGraph.getModulesByFile(file) ?? []) {
-      if (!isStylesheet(mod.url)) return true;
+  function isClientCode(file: string, modules: readonly EnvironmentModuleNode[]): boolean {
+    const clientGraph = server.environments.client.moduleGraph;
+    const files = new Set<string>([file]);
+    for (const mod of modules) {
+      if (isStylesheet(mod.url)) continue;
+      if (mod.file !== null) files.add(mod.file);
+      if (mod.id !== null) {
+        const clientMod = clientGraph.getModuleById(mod.id);
+        if (clientMod !== undefined && !isStylesheet(clientMod.url)) return true;
+      }
+    }
+    for (const candidate of files) {
+      for (const mod of clientGraph.getModulesByFile(candidate) ?? []) {
+        if (!isStylesheet(mod.url)) return true;
+      }
     }
     const spa = spaRouteFiles(root, app.manifest);
-    const queue = [...(server.environments.ssr.moduleGraph.getModulesByFile(file) ?? [])];
-    const seen = new Set(queue);
+    const ssrGraph = server.environments.ssr.moduleGraph;
+    const queue: EnvironmentModuleNode[] = [];
+    const seen = new Set<EnvironmentModuleNode>();
+    const enqueue = (mod: EnvironmentModuleNode | undefined): void => {
+      if (mod !== undefined && !seen.has(mod)) {
+        seen.add(mod);
+        queue.push(mod);
+      }
+    };
+    for (const candidate of files) {
+      for (const mod of ssrGraph.getModulesByFile(candidate) ?? []) enqueue(mod);
+    }
+    for (const mod of modules) {
+      if (!isStylesheet(mod.url)) enqueue(mod);
+    }
     for (const mod of queue) {
       if (mod.file !== null && (spa.has(mod.file) || islandModuleOf(mod.file) !== undefined)) {
         return true;
       }
-      for (const importer of mod.importers) {
-        if (!seen.has(importer)) {
-          seen.add(importer);
-          queue.push(importer);
-        }
-      }
+      for (const importer of mod.importers) enqueue(importer);
     }
     return false;
   }
 
-  function invalidateRunner(file: string): void {
+  function invalidateRunner(file: string, modules: readonly EnvironmentModuleNode[]): void {
     const ssr = server.environments.ssr;
     if (!isRunnableDevEnvironment(ssr)) return;
     const graph = ssr.runner.evaluatedModules;
-    const queue = [...(graph.getModulesByFile(file) ?? [])];
-    const seen = new Set(queue);
-    for (const node of queue) {
-      graph.invalidateModule(node);
-      for (const id of node.importers) {
-        const importer = graph.getModuleById(id);
-        if (importer !== undefined && !seen.has(importer)) {
-          seen.add(importer);
-          queue.push(importer);
-        }
+    const queue: ReturnType<typeof graph.getModuleById>[] = [];
+    const seen = new Set<NonNullable<ReturnType<typeof graph.getModuleById>>>();
+    const enqueue = (node: ReturnType<typeof graph.getModuleById>): void => {
+      if (node !== undefined && !seen.has(node)) {
+        seen.add(node);
+        queue.push(node);
       }
+    };
+    for (const node of graph.getModulesByFile(file) ?? []) enqueue(node);
+    for (const mod of modules) {
+      if (mod.id !== null) enqueue(graph.getModuleById(mod.id));
+      if (mod.file !== null && !isStylesheet(mod.url)) {
+        for (const node of graph.getModulesByFile(mod.file) ?? []) enqueue(node);
+      }
+    }
+    for (const node of queue) {
+      if (node === undefined) continue;
+      graph.invalidateModule(node);
+      for (const id of node.importers) enqueue(graph.getModuleById(id));
     }
   }
 }
