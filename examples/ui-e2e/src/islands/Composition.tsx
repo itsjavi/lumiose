@@ -136,11 +136,13 @@ export function Composition() {
           <Pagination.Ellipsis render="small" />
         </Pagination.Root>
         <output>{presses()}</output>
-        <NumberField.Root defaultValue={1} min={0} max={2}>
-          <NumberField.Input aria-label="Quantity" />
-          <NumberField.Increment nativeButton={false} render={(p) => <div {...p} />}>
-            +
-          </NumberField.Increment>
+        <NumberField.Root defaultValue={1} min={0} max={2} class="lu-number-field">
+          <NumberField.Group>
+            <NumberField.Input aria-label="Quantity" />
+            <NumberField.Increment nativeButton={false} render={(p) => <div {...p} />}>
+              +
+            </NumberField.Increment>
+          </NumberField.Group>
         </NumberField.Root>
       </section>
     </div>

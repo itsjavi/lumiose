@@ -5,11 +5,11 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2027-01-01T13:20:01Z'
-updated_date: '2027-01-02T19:45:22Z'
+updated_date: '2027-01-02T20:10:31Z'
 field_updated_at:
   status: '2027-01-02T19:06:09.812Z'
   assignee: '2027-01-02T18:53:17.632Z'
-  content: '2027-01-02T19:45:22.764Z'
+  content: '2027-01-02T20:10:31.313Z'
 labels:
   - ui
   - dx
@@ -67,6 +67,8 @@ All 55 button and link parts forwarded to a native design button or router link 
 Verified with a production Vite fixture that native Tabs load only the Tabs script. A second page using a div as a tab loads both Tabs and the optional non-native button script. The focused build test passed.
 
 CI found that Number Field loaded an extra shared button helper. Steppers keep the keyboard stop on the input, so they now update disabled state without restoring tabindex or importing the helper. Verified that the native page still loads only Field and Number Field and that a custom stepper keeps tabindex -1 after reaching and leaving the limit. The focused field suite passed 11 checks with one existing skip in Chromium, Firefox and WebKit.
+
+CI parity found that Chromium resized the unstyled number input in the new composition fixture when removing its native spinners. Used the same themed group as the Number Field examples. The unchanged comparison passed in both themes for dev and production Chromium and the custom stepper check passed in all three Linux browsers.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
