@@ -7,6 +7,7 @@
 // keyboard activation and screen-reader semantics, and keeps exactly one tab stop. Without
 // JavaScript, the real `<input type="color">` stays visible (`opacity: 1`) and the decorative
 // swatch stays hidden.
+import { Inline, type PartProps } from "../render.tsx";
 import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, isServer, ref, signal, untrack, useContext, useId } from "lumiose";
 import { chained } from "../batched.ts";
@@ -96,7 +97,7 @@ export type ColorFieldTriggerProps = JSX.IntrinsicElements["span"];
  * Decorative `<span aria-hidden="true" data-swatch="" />` painted with `var(--lu-color)` (and an
  * optional subtle checkerboard underneath when `alpha` is enabled).
  */
-export type ColorFieldSwatchProps = Without<JSX.IntrinsicElements["span"], "children"> & {
+export type ColorFieldSwatchProps = Without<PartProps<"Inline", "span">, "children"> & {
   /** Swatch is decorative and accepts no children. */
   children?: never;
 };
@@ -333,7 +334,7 @@ function Trigger({ children, ...rest }: ColorFieldTriggerProps) {
 
 function Swatch(props: ColorFieldSwatchProps) {
   useColorField("Swatch");
-  return <span {...props} aria-hidden="true" data-swatch="" />;
+  return <Inline {...props} aria-hidden="true" data-swatch="" />;
 }
 
 function Value({ children, ...rest }: ColorFieldValueProps) {

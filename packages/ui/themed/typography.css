@@ -66,8 +66,8 @@
     margin: 0;
   }
 
-  .lu-card > :where(header) :where(h1, h2, h3, h4, h5, h6),
-  :is(.lu-dialog, .lu-drawer, .lu-popover, .lu-toast) :where(h2),
+  .lu-card > :where([data-header]) :where([data-title]),
+  :is(.lu-dialog, .lu-drawer, .lu-popover, .lu-toast) :where([data-title]),
   :is(.lu-alert, .lu-steps) :where([data-title]),
   :is(.lu-h1, .lu-h2, .lu-h3, .lu-h4, .lu-h5, .lu-h6),
   :where(.lu-prose :is(h1, h2, h3, h4, h5, h6):not(.lu-not-prose, .lu-not-prose *)) {

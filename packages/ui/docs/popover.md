@@ -187,7 +187,7 @@ gesture. Menu, Combobox and Tooltip share dismissal or placement code. Fallback 
 accounts for CSS `zoom` on the popup and ancestors and updates on scroll and resize.
 Opening on hover needs JavaScript. Only `openOnHover` loads [Preview Card’s](preview-card.md) hover timing.
 
-> **Script:** 4.22 kB Brotli. `openOnHover` adds 0.96 kB.
+> **Script:** 4.24 kB Brotli. `openOnHover` adds 0.96 kB.
 > The modules load once per page without the Lumiose runtime, also in islands.
 
 > **Browser support:**
@@ -259,9 +259,17 @@ at (see [Ids](README.md#ids)), and `popover` and `popovertarget` stay the parts'
 - **`Popup`**: native events work as on any popover: `on:toggle` and `on:beforetoggle`. A popup
   without a `Title` needs an `aria-label`.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Close` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's Popover.** No `Portal`, `Positioner`, `Backdrop`, `Viewport`, or
 `Arrow` parts: the top layer and CSS anchor positioning replace them, and placement props (`side`,
 `align`, `sideOffset`, `alignOffset`) sit directly on `Popup`. Style a modal popover's backdrop
 through `::backdrop`, and any arrow pointer with a CSS pseudo-element matching `data-side`. There
 are no detached triggers (`handle`/`payload`), `actionsRef`, `initialFocus`, `finalFocus`,
-`onOpenChangeComplete`, or `render` props.
+`onOpenChangeComplete` props.

@@ -78,7 +78,7 @@ export class ClipboardElement extends HTMLElement {
 
   /** The copy button (`Clipboard.Trigger`), if rendered. */
   get trigger(): HTMLButtonElement | null {
-    return this.#own<HTMLButtonElement>("button[data-trigger]")[0] ?? null;
+    return this.#own<HTMLButtonElement>("[data-trigger]")[0] ?? null;
   }
 
   /** Whether copied feedback is currently active. */
@@ -102,7 +102,8 @@ export class ClipboardElement extends HTMLElement {
     const input = this.input;
     if (input && input.value !== str) input.value = str;
     for (const node of this.#own<HTMLElement>("[data-value][data-auto-value]")) {
-      node.textContent = str;
+      // Replacing identical text would remove an island's hydration markers.
+      if (node.textContent !== str) node.textContent = str;
     }
   }
 
@@ -235,7 +236,7 @@ export class ClipboardElement extends HTMLElement {
 
   #syncTarget(): void {
     const targetId = this.target;
-    for (const trigger of this.#own<HTMLButtonElement>("button[data-trigger]")) {
+    for (const trigger of this.#own<HTMLButtonElement>("[data-trigger]")) {
       if (targetId) {
         trigger.setAttribute("command", COPY_COMMAND);
         trigger.setAttribute("commandfor", targetId);
@@ -248,7 +249,7 @@ export class ClipboardElement extends HTMLElement {
 
   #syncTriggerLabel(): void {
     const label = resolveLabels(this).copy;
-    for (const trigger of this.#own<HTMLButtonElement>("button[data-trigger]")) {
+    for (const trigger of this.#own<HTMLButtonElement>("[data-trigger]")) {
       if (trigger.hasAttribute("data-custom-label") || trigger.hasAttribute("aria-labelledby")) {
         continue;
       }
@@ -283,7 +284,10 @@ export class ClipboardElement extends HTMLElement {
   }
 
   #explicitStatus(): HTMLElement | null {
-    return this.#own<HTMLElement>("[data-status]").find((node) => !node.closest("button")) ?? null;
+    return (
+      this.#own<HTMLElement>("[data-status]").find((node) => !node.closest("[data-trigger]")) ??
+      null
+    );
   }
 
   #ensureLiveRegion(): HTMLElement | null {
@@ -366,7 +370,7 @@ export class ClipboardElement extends HTMLElement {
 
   #onClick = (event: MouseEvent): void => {
     if (event.defaultPrevented || !(event.target instanceof Element)) return;
-    const button = event.target.closest<HTMLButtonElement>("button[data-trigger]");
+    const button = event.target.closest<HTMLButtonElement>("[data-trigger]");
     if (
       !button ||
       button.disabled ||
@@ -391,7 +395,7 @@ export class ClipboardElement extends HTMLElement {
     if (!(target instanceof HTMLInputElement) || target !== this.input) return;
     this.#value = target.value;
     for (const node of this.#own<HTMLElement>("[data-value][data-auto-value]")) {
-      node.textContent = target.value;
+      if (node.textContent !== target.value) node.textContent = target.value;
     }
   };
 }
@@ -407,10 +411,10 @@ if (typeof customElements !== "undefined" && !customElements.get(TAG)) {
         const commandEvent = event as Event & { command?: string; source?: Element | null };
         if (commandEvent.command !== COPY_COMMAND) return;
         const source = commandEvent.source;
-        if (!(source instanceof HTMLButtonElement) || !source.matches("button[data-trigger]")) {
+        if (!(source instanceof HTMLElement) || !source.matches("[data-trigger]")) {
           return;
         }
-        if (source.disabled || source.getAttribute("aria-disabled") === "true") return;
+        if (source.matches(":disabled") || source.getAttribute("aria-disabled") === "true") return;
         const host = source.closest(TAG);
         if (!(host instanceof ClipboardElement)) return;
         const target = event.target instanceof Element ? event.target : null;

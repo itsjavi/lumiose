@@ -169,9 +169,10 @@ later rules win for the same header). `lumiose dev`, `lumiose preview` and `@lum
 them on every response, static files included, and `lumiose build` writes them to
 `dist/client/_headers`, the file Netlify and Cloudflare Pages read (`**` becomes `*`, a `*`
 segment a `:name` placeholder). Headers that middleware, endpoints or `response().setHeader()` set
-win. Two headers are sent by default, as Rails and Django do: `X-Content-Type-Options: nosniff` and
-`Referrer-Policy: strict-origin-when-cross-origin`; give them another value in `headers`, or `""`
-to remove one (`_headers` gets `! name`).
+win. The defaults are `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`
+and `X-Frame-Options: SAMEORIGIN`. Give a header another value to override it or `""` to remove it
+(`_headers` gets `! name`). To let another origin embed the app, set
+`headers: { "x-frame-options": "" }` and [check your CSP](security.md#default-response-headers).
 
 Per-response headers that depend on the request belong in middleware or `response().setHeader()`.
 

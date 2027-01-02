@@ -186,6 +186,12 @@ For the DOM event, use [`on:loadingstatuschange`](how-it-works.md#lu-avatar).
 
 `Root` and `Fallback` pass through native props, including `class`, `style`, `aria-*`, `data-*` and handlers.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Fallback` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's Avatar.** The image is always in the page, as with Base UI's
 `keepMounted`: it starts loading with the server HTML, supports `loading="lazy"`, and shows without
-JavaScript. Without either `src` or `srcset`, the status is `"error"`. No `render`.
+JavaScript. Without either `src` or `srcset`, the status is `"error"`.

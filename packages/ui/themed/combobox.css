@@ -55,7 +55,7 @@
     cursor: not-allowed;
   }
   /* The trigger and clear buttons: 28px targets inside the field; a glyph when they are empty. */
-  .lu-combobox > :where(button[command]) {
+  .lu-combobox > :where([command]) {
     grid-row: field;
     z-index: 1;
     display: inline-grid;
@@ -72,28 +72,27 @@
     font: inherit;
     cursor: default;
   }
-  .lu-combobox > :where(button[command="--toggle"]) {
+  .lu-combobox > :where([command="--toggle"]) {
     grid-column: 3;
   }
-  .lu-combobox > :where(button[command="--clear"]) {
+  .lu-combobox > :where([command="--clear"]) {
     grid-column: 2;
   }
-  .lu-combobox > :where(button[command]:hover) {
+  .lu-combobox > :where([command]:hover) {
     background: var(--lu-muted);
     color: var(--lu-foreground);
   }
-  .lu-combobox > :where(button[command="--toggle"]:empty)::before {
+  .lu-combobox > :where([command="--toggle"]:empty)::before {
     content: "";
     inline-size: 0.875rem;
     block-size: 0.875rem;
     background: currentColor;
     mask: var(--lu-icon-chevron-down) center / contain no-repeat;
   }
-  .lu-combobox:has(> input[aria-expanded="true"])
-    > :where(button[command="--toggle"]:empty)::before {
+  .lu-combobox:has(> input[aria-expanded="true"]) > :where([command="--toggle"]:empty)::before {
     rotate: 180deg;
   }
-  .lu-combobox > :where(button[command="--clear"]:empty)::before {
+  .lu-combobox > :where([command="--clear"]:empty)::before {
     content: "";
     inline-size: 0.875rem;
     block-size: 0.875rem;
@@ -174,7 +173,7 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .lu-combobox > :where(button[command="--toggle"]:empty)::before {
+    .lu-combobox > :where([command="--toggle"]:empty)::before {
       transition: rotate var(--lu-duration, 150ms) var(--lu-ease, ease);
     }
     .lu-combobox :where([popover]) {
@@ -195,8 +194,8 @@
 
   /* @section icons */
   @media (forced-colors: active) {
-    .lu-combobox > :where(button[command="--toggle"]:empty)::before,
-    .lu-combobox > :where(button[command="--clear"]:empty)::before,
+    .lu-combobox > :where([command="--toggle"]:empty)::before,
+    .lu-combobox > :where([command="--clear"]:empty)::before,
     .lu-combobox :where([role="listitem"] > button)::before,
     .lu-combobox :where(:is([role="option"], [role="gridcell"])[aria-selected="true"])::before {
       forced-color-adjust: none;

@@ -90,6 +90,13 @@ Every other native button prop passes through: `disabled`, `id`, `class`, `aria-
 `onClick` (`type` is always `"button"`). An `on:click` you pass runs before the press; outside a
 group, `event.preventDefault()` in it cancels the press.
 
-**Differences from Base UI's Toggle.** No `nativeButton` or `render`. `onPressedChange` gets the new
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Toggle` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Toggle` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+
+**Differences from Base UI's Toggle.** `onPressedChange` gets the new
 state only; in a group, a `pressedchange` listener can cancel the press with
 `event.preventDefault()`.

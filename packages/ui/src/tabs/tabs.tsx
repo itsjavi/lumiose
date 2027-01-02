@@ -4,6 +4,8 @@
 // `aria-labelledby`, and `hidden` on the other panels. The element's DOM is the state: the
 // component renders it, `value` drives it when it changes, and the element's `valuechange` event
 // reports back through `onValueChange`.
+import { NativeButton, type NativeProps } from "../native.tsx";
+import { Box, Inline, ListPart, type PartProps } from "../render.tsx";
 import {
   createContext,
   effect,
@@ -54,7 +56,7 @@ export interface TabsRootProps extends Without<ElementProps, "children"> {
 }
 
 /** The `<div role="tablist">` around the tabs. Name it with `aria-label` or `aria-labelledby`. */
-export type TabsListProps = JSX.IntrinsicElements["div"] & {
+export type TabsListProps = PartProps<"List", "div"> & {
   /** Selecting a tab when it receives focus (automatic activation). Default `false`: manual. */
   activateOnFocus?: boolean;
   /** The arrow keys go from the last tab to the first and back. Default `true`. */
@@ -62,7 +64,7 @@ export type TabsListProps = JSX.IntrinsicElements["div"] & {
 };
 
 /** A `<button role="tab">`, paired with the `Tabs.Panel` of the same `value`. */
-export type TabsTabProps = Without<JSX.IntrinsicElements["button"], "value"> & {
+export type TabsTabProps = Without<NativeProps<"button">, "value"> & {
   /** Identifies the tab and its panel. */
   value: string;
   /** Takes focus but cannot be selected. */
@@ -70,7 +72,7 @@ export type TabsTabProps = Without<JSX.IntrinsicElements["button"], "value"> & {
 };
 
 /** A `<div role="tabpanel">`, shown while the tab of the same `value` is selected. */
-export type TabsPanelProps = Without<JSX.IntrinsicElements["div"], "id"> & {
+export type TabsPanelProps = Without<PartProps<"Box", "div">, "id"> & {
   /** The value of the tab that shows the panel. */
   value: string;
 };
@@ -80,7 +82,7 @@ export type TabsPanelProps = Without<JSX.IntrinsicElements["div"], "id"> & {
  * box, placed from the server HTML on: style it as an underline or a highlight that slides from
  * tab to tab.
  */
-export type TabsIndicatorProps = Without<JSX.IntrinsicElements["span"], "children">;
+export type TabsIndicatorProps = Without<PartProps<"Inline", "span">, "children">;
 
 interface TabRecord {
   value: string;
@@ -193,7 +195,7 @@ function Root({
 function List({ children, activateOnFocus, loopFocus, ...rest }: TabsListProps) {
   const tabs = useTabs();
   return (
-    <div
+    <ListPart
       role="tablist"
       aria-orientation={tabs.orientation() === "vertical" ? "vertical" : undefined}
       data-activate-on-focus={activateOnFocus ? "" : undefined}
@@ -201,7 +203,7 @@ function List({ children, activateOnFocus, loopFocus, ...rest }: TabsListProps) 
       {...rest}
     >
       {children}
-    </div>
+    </ListPart>
   );
 }
 
@@ -234,7 +236,7 @@ function Tab({ children, value, disabled, ...rest }: TabsTabProps) {
     return selected() || (tabs.current() === undefined && tabs.tabs()[0] === record);
   };
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       role="tab"
@@ -246,21 +248,21 @@ function Tab({ children, value, disabled, ...rest }: TabsTabProps) {
       tabindex={stop() ? 0 : -1}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 
 function Indicator(props: TabsIndicatorProps) {
   const tabs = useTabs();
   return (
-    <span {...props} aria-hidden="true" data-indicator="" hidden={tabs.current() === undefined} />
+    <Inline {...props} aria-hidden="true" data-indicator="" hidden={tabs.current() === undefined} />
   );
 }
 
 function Panel({ children, value, ...rest }: TabsPanelProps) {
   const tabs = useTabs();
   return (
-    <div
+    <Box
       tabindex={0}
       {...rest}
       role="tabpanel"
@@ -269,7 +271,7 @@ function Panel({ children, value, ...rest }: TabsPanelProps) {
       hidden={tabs.current() !== value}
     >
       {children}
-    </div>
+    </Box>
   );
 }
 

@@ -26,6 +26,7 @@ export function headerRules(option: HeadersOption): readonly HeaderRule[] {
 export const DEFAULT_HEADERS: Readonly<Record<string, string>> = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
+  "x-frame-options": "SAMEORIGIN",
 };
 
 /** The default headers' rule followed by the rules of `option`. */

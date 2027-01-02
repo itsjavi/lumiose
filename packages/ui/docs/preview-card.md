@@ -27,6 +27,32 @@ export function SignalsLink() {
 }
 ```
 
+### Use a router link
+
+Forward the trigger props to Lumiose’s `Link`. It renders a single anchor that can
+navigate before JavaScript loads.
+
+```tsx check
+import { PreviewCard } from "#/components/ui/preview-card.tsx";
+import { Link } from "lumiose/router";
+
+export function RoutingPreview() {
+  return (
+    <PreviewCard.Root>
+      <PreviewCard.Trigger
+        render={(props) => <Link {...props} href="/docs/reference/router/" />}
+      >
+        Router reference
+      </PreviewCard.Trigger>
+      <PreviewCard.Popup>
+        <strong>Client navigation</strong>
+        <p>Prefetch routes and keep the current page marked.</p>
+      </PreviewCard.Popup>
+    </PreviewCard.Root>
+  );
+}
+```
+
 ## Anatomy
 
 ```tsx
@@ -77,7 +103,7 @@ popover surface 8px from the link. It fades unless the user prefers reduced moti
 
 The link works and the card never opens. Use `bind:open` in an island to follow the card.
 
-> **Script:** 4.36 kB Brotli, once per page without the Lumiose runtime, also in islands.
+> **Script:** 4.37 kB Brotli, once per page without the Lumiose runtime, also in islands.
 > It sets `data-popup-open` and shares hover and focus timing, dismissal and placement with Popover.
 
 > **Browser support:** Popover and CSS anchor positioning as in [Popover](popover.md#without-javascript-and-the-client-script): the script places
@@ -111,6 +137,13 @@ Every other `<a>` prop passes through: `href`, `target`, `class`, `aria-*`.
 
 `side`, `align`, `sideOffset` and `alignOffset`, as on [Popover.Popup](popover.md#popoverpopup);
 every other `<div>` prop passes through.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native link. |
+| `render` | `Popup` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's PreviewCard.** The top layer and CSS anchors replace `Portal`,
 `Positioner` and `Viewport`. Style `.lu-preview-card::backdrop` directly. Use `::before` with

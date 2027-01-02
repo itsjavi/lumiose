@@ -210,3 +210,9 @@ bounds. `Input` takes `<input>` props except the type, value, bounds, step, name
 required attributes owned by `Root`. Inside a [Field](field.md), `AngleSlider` takes the field's
 label, name, description, error, disabled, and invalid states automatically. The field's label
 points at the `id` you give `Root` or the one Field generates.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Control`, `Thumb`, `MarkerGroup`, `Marker` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |

@@ -133,7 +133,7 @@ describe.skipIf(!binding)("client scripts of Lumiose packages", () => {
     expect(built).toEqual(["lu-dialog.element", "lu-menu.element", "lu-tabs.element"]);
   });
 
-  it("builds one @lumiose/ui script for an app that renders Tabs", async () => {
+  it("loads the extra button script only on pages that render non-native Tabs", async () => {
     const root = fixture(
       {
         "app/package.json": JSON.stringify({
@@ -151,15 +151,33 @@ export default function Home() {
   );
 }
 `,
+        "app/src/routes/custom/page.stsx": `import { Tabs } from "@lumiose/ui";
+export default function Custom() {
+  return (
+    <Tabs.Root defaultValue="a">
+      <Tabs.List>
+        <Tabs.Tab value="a" nativeButton={false} render={(props) => <div {...props} />}>A</Tabs.Tab>
+      </Tabs.List>
+      <Tabs.Panel value="a">Panel</Tabs.Panel>
+    </Tabs.Root>
+  );
+}
+`,
       },
       { "@lumiose/ui": realpathSync(join(LUMIOSE_ROOT, "../ui")) },
     );
     const warnings = await buildQuietly(root);
     expect(warnings.filter((message) => message.includes("client script"))).toEqual([]);
     const built = assets(root).filter((file) => /\.script-[\w-]{8}\.js$/.test(file));
-    expect(built).toEqual([expect.stringMatching(/^tabs\.script-/)]);
+    expect(built).toEqual([
+      expect.stringMatching(/^non-native-button\.script-/),
+      expect.stringMatching(/^tabs\.script-/),
+    ]);
     const html = readFileSync(join(root, "dist/client/index.html"), "utf8");
-    expect(scripts(html)).toEqual([`/assets/${built[0]}`]);
+    expect(scripts(html)).toEqual([`/assets/${built[1]}`]);
+    const custom = readFileSync(join(root, "dist/client/custom/index.html"), "utf8");
+    expect(custom).toMatch(/<div [^>]*role="tab"[^>]*>A<\/div>/);
+    expect(scripts(custom).toSorted()).toEqual(built.map((file) => `/assets/${file}`));
   });
 });
 

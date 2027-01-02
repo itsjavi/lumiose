@@ -6,6 +6,8 @@
 // `change` and `openchange` events report back through `onValueChange` and `onOpenChange`. The
 // input shows the selected option's label; the form gets its value. Ported from Timeless's
 // approach (https://timeless.build).
+import { NativeButton, type NativeProps } from "../native.tsx";
+import { mergeRefs, liveProps, Box, ListItem, ListPart, type PartProps } from "../render.tsx";
 import {
   createContext,
   effect,
@@ -121,25 +123,25 @@ export type ComboboxInputProps = Without<JSX.IntrinsicElements["input"], "id" | 
  * A `<button>` that opens and closes the popup (`command="--toggle"`), out of the tab order: name
  * it with `aria-label` or its content.
  */
-export type ComboboxTriggerProps = JSX.IntrinsicElements["button"];
+export type ComboboxTriggerProps = NativeProps<"button">;
 
 /**
  * A `<button>` that clears the value and the text (`command="--clear"`), out of the tab order and
  * hidden while there is nothing to clear: name it with `aria-label` or its content.
  */
-export type ComboboxClearProps = JSX.IntrinsicElements["button"];
+export type ComboboxClearProps = NativeProps<"button">;
 
 /**
  * A `<div popover>` around the `List`, for an empty state, a status or anything else beside the
  * options. Without it, the `List` is the popup. Placed next to the input.
  */
-export type ComboboxPopupProps = Without<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
+export type ComboboxPopupProps = Without<PartProps<"Box", "div">, "id"> & PlacementProps;
 
 /** The `<div role="listbox">` of options: the popup itself, unless it is inside a `Popup`. */
-export type ComboboxListProps = Without<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
+export type ComboboxListProps = Without<PartProps<"List", "div">, "id"> & PlacementProps;
 
 /** A `<div role="option">`. */
-export type ComboboxItemProps = Without<JSX.IntrinsicElements["div"], "value"> & {
+export type ComboboxItemProps = Without<PartProps<"Item", "div">, "value"> & {
   /** The value the combobox takes, and submits, when the option is chosen. */
   value: string;
   /** The text the input shows and typing matches, when the option's text content is not it. */
@@ -149,22 +151,22 @@ export type ComboboxItemProps = Without<JSX.IntrinsicElements["div"], "value"> &
 };
 
 /** A `<div role="group">` of options, named by its `GroupLabel`; hidden while none matches. */
-export type ComboboxGroupProps = JSX.IntrinsicElements["div"];
+export type ComboboxGroupProps = PartProps<"Box", "div">;
 
 /** A `<div role="presentation">` that names its group. */
-export type ComboboxGroupLabelProps = Without<JSX.IntrinsicElements["div"], "id">;
+export type ComboboxGroupLabelProps = Without<PartProps<"Box", "div">, "id">;
 
 /**
  * A `<div role="status">` shown instead of the options when none matches the text; the popup stays
  * open to show it. Put it in a `Popup`, next to the `List`.
  */
-export type ComboboxEmptyProps = Without<JSX.IntrinsicElements["div"], "id">;
+export type ComboboxEmptyProps = Without<PartProps<"Box", "div">, "id">;
 
 /**
  * A `<div role="status">` whose text changes are announced, for a loading or result-count
  * message. Put it in a `Popup`, next to the `List`.
  */
-export type ComboboxStatusProps = JSX.IntrinsicElements["div"];
+export type ComboboxStatusProps = PartProps<"Box", "div">;
 
 /**
  * The `<div role="list">` of selected values, with `multiple`: a chip for each
@@ -394,7 +396,7 @@ function Input({ style, ...rest }: ComboboxInputProps) {
 function Trigger({ children, ...rest }: ComboboxTriggerProps) {
   const combobox = useCombobox();
   return combobox.list.control(() => (
-    <button
+    <NativeButton
       type="button"
       tabindex={-1}
       {...rest}
@@ -407,7 +409,7 @@ function Trigger({ children, ...rest }: ComboboxTriggerProps) {
       commandfor={combobox.id}
     >
       {children}
-    </button>
+    </NativeButton>
   ));
 }
 
@@ -418,7 +420,7 @@ function Clear({ children, ...rest }: ComboboxClearProps) {
     combobox.text ? !combobox.text.initial : combobox.selected().length === 0,
   );
   return (
-    <button
+    <NativeButton
       type="button"
       tabindex={-1}
       hidden={empty}
@@ -428,7 +430,7 @@ function Clear({ children, ...rest }: ComboboxClearProps) {
       commandfor={combobox.id}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 
@@ -444,19 +446,21 @@ function Popup({
   const combobox = useCombobox();
   return (
     <ComboboxContext value={{ ...combobox, popup: true }}>
-      <div
+      <Box
         {...rest}
         id={`${combobox.id}-popup`}
         popover="manual"
-        {...placement(
-          { side, align, sideOffset, alignOffset, style },
-          combobox.id,
-          "bottom",
-          "start",
+        {...liveProps(() =>
+          placement(
+            { side, align, sideOffset, alignOffset, style },
+            combobox.id,
+            "bottom",
+            "start",
+          ),
         )}
       >
         {children}
-      </div>
+      </Box>
     </ComboboxContext>
   );
 }
@@ -495,14 +499,14 @@ function ListElement({
   const { virtual, role } = untrack(() => combobox.list);
   const isGrid = () => role() === "grid";
   return (
-    <div
-      ref={listEl}
+    <ListPart
       // Named by the Label, or in a field by the field's (TASK-454, L32).
       aria-labelledby={
         combobox.labels() > 0 ? (combobox.labelId ?? `${combobox.id}-label`) : labelledBy(field)
       }
       {...rest}
-      {...popover()}
+      {...liveProps(() => popover())}
+      ref={mergeRefs(listEl, rest.ref)}
       id={`${combobox.id}-list`}
       role={role()}
       data-virtual={virtual() ? "" : undefined}
@@ -512,7 +516,7 @@ function ListElement({
       aria-multiselectable={combobox.multiple() || undefined}
     >
       {isServer ? content : children}
-    </div>
+    </ListPart>
   );
 }
 
@@ -560,7 +564,7 @@ function Item({ children, value, label, disabled, ...rest }: ComboboxItemProps) 
   const virtualItem = useVirtualOptionItem();
   const isGrid = () => virtualItem?.mode === "grid";
   const option = (
-    <div
+    <ListItem
       {...rest}
       // Nothing points at an option before the script highlights it: a caller's `id` names it.
       id={rest.id ?? `${combobox.id}-option-${fragment(value)}`}
@@ -576,7 +580,7 @@ function Item({ children, value, label, disabled, ...rest }: ComboboxItemProps) 
       aria-disabled={disabled || undefined}
     >
       {children}
-    </div>
+    </ListItem>
   );
   if (isServer && combobox.selection && combobox.selected().includes(value)) {
     const { items } = combobox.selection;
@@ -611,9 +615,9 @@ function GroupElement({
   // needs that order) and updates the reference when the label registers.
   const content = isServer ? untrack(() => children) : undefined;
   return (
-    <div aria-labelledby={group.labels() > 0 ? group.labelId : undefined} {...rest} role="group">
+    <Box aria-labelledby={group.labels() > 0 ? group.labelId : undefined} {...rest} role="group">
       {isServer ? content : children}
-    </div>
+    </Box>
   );
 }
 
@@ -622,9 +626,9 @@ function GroupLabel({ children, ...rest }: ComboboxGroupLabelProps) {
   if (!group) throw notInside("Combobox.GroupLabel", "<Combobox.Group>");
   register(group.labels);
   return (
-    <div role="presentation" {...rest} id={group.labelId}>
+    <Box role="presentation" {...rest} id={group.labelId}>
       {children}
-    </div>
+    </Box>
   );
 }
 
@@ -632,18 +636,18 @@ function Empty({ children, ...rest }: ComboboxEmptyProps) {
   const combobox = useCombobox();
   // Shown by the script when no option matches.
   return (
-    <div {...rest} id={`${combobox.id}-empty`} role="status" hidden>
+    <Box {...rest} id={`${combobox.id}-empty`} role="status" hidden>
       {children}
-    </div>
+    </Box>
   );
 }
 
 function Status({ children, ...rest }: ComboboxStatusProps) {
   useCombobox();
   return (
-    <div {...rest} role="status">
+    <Box {...rest} role="status">
       {children}
-    </div>
+    </Box>
   );
 }
 

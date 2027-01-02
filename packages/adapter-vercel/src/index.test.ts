@@ -125,7 +125,7 @@ describe.skipIf(!binding)("@lumiose/adapter-vercel, Node.js runtime", () => {
     expect(config.version).toBe(3);
     const routes = config.routes as Array<Record<string, unknown>>;
     expect(routes[0]).toMatchObject({
-      headers: { "x-content-type-options": "nosniff" },
+      headers: { "x-content-type-options": "nosniff", "x-frame-options": "SAMEORIGIN" },
       continue: true,
     });
     expect(routes[1]).toMatchObject({ headers: { "x-app": "1" }, continue: true });
@@ -282,7 +282,7 @@ describe("config.json helpers", () => {
     });
     expect(config.routes[0]).toEqual({
       src: "^(?:/[^/]+)*/?$",
-      headers: { "x-content-type-options": "nosniff" },
+      headers: { "x-content-type-options": "nosniff", "x-frame-options": "SAMEORIGIN" },
       continue: true,
     });
     expect(config.routes.at(-1)).toEqual({ src: "^/.*$", dest: "/404.html", status: 404 });

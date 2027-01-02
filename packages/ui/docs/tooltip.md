@@ -21,6 +21,25 @@ export function BoldButton() {
 }
 ```
 
+### Describe a link
+
+The link keeps its destination and takes one tab stop. Its description is in the HTML.
+
+```tsx check
+import { Tooltip } from "#/components/ui/tooltip.tsx";
+
+export function CompositionLink() {
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger render="a" href="/ui/composition/">
+        Composing components
+      </Tooltip.Trigger>
+      <Tooltip.Popup>Learn how to share a trigger</Tooltip.Popup>
+    </Tooltip.Root>
+  );
+}
+```
+
 ## Anatomy
 
 ```tsx
@@ -52,7 +71,8 @@ Style `class`, `:popover-open`, `[data-side]` and `[data-align]`. Adjust `--lu-s
 and `--lu-align-offset` as for [Popover](popover.md#headless), which shares the placement CSS.
 
 The [theme](themed-components.md#import-uicss) uses `lu-tooltip` on `Popup` for inverted
-colours, a 6px gap and a fade. `Trigger` uses `lu-button` and accepts `variant="primary"`,
+colours, a 6px gap and a fade. A custom trigger keeps its own appearance unless you
+pass a button variant. The default trigger uses `lu-button` and accepts `variant="primary"`,
 `"secondary"` or `"destructive"`.
 
 ## Keyboard and focus
@@ -77,7 +97,7 @@ since the rest of the page is inert.
 Screen readers still announce the description, though the tip never shows.
 In an island, `bind:open` keeps a signal in sync.
 
-> **Script:** 3.02 kB Brotli, once per page without the Lumiose runtime, also in islands.
+> **Script:** 3.04 kB Brotli, once per page without the Lumiose runtime, also in islands.
 > It opens and closes every tip and shares fallback placement with Popover and Menu.
 
 > **Browser support:**
@@ -93,6 +113,10 @@ In an island, `bind:open` keeps a signal in sync.
 - [Popover](popover.md): a popup with interactive content, opened by a click.
 
 ## API
+
+Use `<Tooltip.Trigger render="a" href="/docs">Docs</Tooltip.Trigger>` for a link.
+It keeps its destination and accessible description without JavaScript. A function can
+forward the same props to a router link or one action such as a menu trigger.
 
 ### Tooltip.Root
 
@@ -113,8 +137,8 @@ In an island, `bind:open` keeps a signal in sync.
 | `closeOnClick` | `boolean` | `true`  | A click (or Enter, or Space) on the trigger closes the tip.            |
 
 The trigger takes a `<button>`'s props too; an `aria-describedby` you pass is kept, after the tip.
-These props reach the client script as attributes of the trigger: `data-delay`,
-`data-close-delay`, `data-close-on-click="false"`, and `data-trigger-disabled` from `Root`'s
+These props reach the client script as attributes of the trigger: `data-tooltip-delay`,
+`data-tooltip-close-delay`, `data-tooltip-close-on-click="false"`, and `data-trigger-disabled` from `Root`'s
 `disabled`.
 
 ### Tooltip.Popup
@@ -122,7 +146,13 @@ These props reach the client script as attributes of the trigger: `data-delay`,
 The placement props of [Popover.Popup](popover.md#popoverpopup): `side` (default `"top"`),
 `align`, `sideOffset` and `alignOffset`.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Popup` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's Tooltip.** Every tip shares the 400 ms delay rule without
 a `Provider`. Native `popover="hint"` (or `"manual"`) and CSS anchors replace `Portal`,
 `Positioner`, `Viewport` and `Arrow`. Server HTML already sets `aria-describedby`.
-No `trackCursorAxis`, detached `handle` or `payload`, `actionsRef`, `onOpenChangeComplete` or `render`.
+No `trackCursorAxis`, detached `handle` or `payload`, `actionsRef`, `onOpenChangeComplete`.

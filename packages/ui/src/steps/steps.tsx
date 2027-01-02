@@ -6,6 +6,8 @@
 // `Steps.CompletedContent` + `Steps.PrevTrigger`/`Steps.NextTrigger`), multi-page routed steppers
 // (`Steps.Link`), progress-only trackers, `linear` enforcement, and both vertical sidebar and
 // vertical nested-item layouts.
+import { NativeButton, NativeLink, type NativeProps } from "../native.tsx";
+import { Box, Inline, InlineTitle, type PartProps } from "../render.tsx";
 import { labelLanguage } from "../locale/language.ts";
 import {
   createContext,
@@ -103,14 +105,14 @@ export type StepsItemProps = JSX.IntrinsicElements["li"] & {
  * wizards. Sets `aria-current="step"` when active, disables jumping ahead in `linear` mode, and
  * announces a localized visually-hidden `"Completed"` status on finished steps.
  */
-export type StepsTriggerProps = JSX.IntrinsicElements["button"];
+export type StepsTriggerProps = NativeProps<"button">;
 
 /**
  * `Steps.Link` renders an `<a data-link="">` for multi-page routed steppers. Works with zero
  * JavaScript as a normal link, sets `aria-current="step"` when active, and announces a localized
  * visually-hidden `"Completed"` status on finished steps.
  */
-export type StepsLinkProps = JSX.IntrinsicElements["a"] & {
+export type StepsLinkProps = NativeProps<"a"> & {
   /** Disables navigation by omitting `href` and setting `role="link"` and `aria-disabled="true"`. */
   disabled?: boolean;
 };
@@ -120,25 +122,25 @@ export type StepsLinkProps = JSX.IntrinsicElements["a"] & {
  * the 1-based step number (`data-step`) and switches to `--lu-icon-check` on `data-complete`;
  * custom children are preserved untouched.
  */
-export type StepsIndicatorProps = JSX.IntrinsicElements["span"];
+export type StepsIndicatorProps = PartProps<"Inline", "span">;
 
 /** `Steps.Title` renders `<span data-title="">` for the step's primary label. */
-export type StepsTitleProps = JSX.IntrinsicElements["span"];
+export type StepsTitleProps = PartProps<"Title", "span">;
 
 /** `Steps.Description` renders `<span data-description="">` for a secondary step subtitle. */
-export type StepsDescriptionProps = JSX.IntrinsicElements["span"];
+export type StepsDescriptionProps = PartProps<"Inline", "span">;
 
 /**
  * `Steps.Separator` renders `<span data-separator="" aria-hidden="true">`, the connector line
  * between steps reflecting the state of its item.
  */
-export type StepsSeparatorProps = JSX.IntrinsicElements["span"];
+export type StepsSeparatorProps = PartProps<"Inline", "span">;
 
 /**
  * `Steps.Content` renders `<div data-content="">`, visible when `step === index` and `hidden`
  * otherwise. Works both as a sibling of `Steps.List` and nested directly inside `Steps.Item`.
  */
-export type StepsContentProps = JSX.IntrinsicElements["div"] & {
+export type StepsContentProps = PartProps<"Box", "div"> & {
   /**
    * 0-based step index matching its `Steps.Item`. Optional: inherited from an enclosing
    * `Steps.Item` or auto-derived in render order (`0, 1, 2, …`) when omitted.
@@ -150,21 +152,21 @@ export type StepsContentProps = JSX.IntrinsicElements["div"] & {
  * `Steps.CompletedContent` renders `<div data-completed-content="">`, visible when all steps are
  * completed (`step === count`) and `hidden` otherwise.
  */
-export type StepsCompletedContentProps = JSX.IntrinsicElements["div"];
+export type StepsCompletedContentProps = PartProps<"Box", "div">;
 
 /**
  * `Steps.PrevTrigger` renders `<button type="button" data-prev="">` that steps backward and
  * disables at step `0`. Leave empty for the default theme's RTL-mirrored chevron and localized
  * `"Previous"` `aria-label`.
  */
-export type StepsPrevTriggerProps = JSX.IntrinsicElements["button"];
+export type StepsPrevTriggerProps = NativeProps<"button">;
 
 /**
  * `Steps.NextTrigger` renders `<button type="button" data-next="">` that steps forward up to
  * `count` and disables once completed. Leave empty for the default theme's RTL-mirrored chevron
  * and localized `"Next"` `aria-label`.
  */
-export type StepsNextTriggerProps = JSX.IntrinsicElements["button"];
+export type StepsNextTriggerProps = NativeProps<"button">;
 
 interface StepsContextValue {
   step: () => number;
@@ -390,7 +392,7 @@ function Trigger({ children, disabled, ...rest }: StepsTriggerProps) {
   const state = () => item.state();
   const blocked = () => disabled === true || (steps.linear() && item.index() > steps.step());
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       data-trigger=""
@@ -403,7 +405,7 @@ function Trigger({ children, disabled, ...rest }: StepsTriggerProps) {
     >
       {children}
       <Status />
-    </button>
+    </NativeButton>
   );
 }
 
@@ -414,7 +416,7 @@ function Link({ children, href, disabled, ...rest }: StepsLinkProps) {
   const state = () => item.state();
   const blocked = () => disabled === true || (steps.linear() && item.index() > steps.step());
   return (
-    <a
+    <NativeLink
       {...rest}
       href={blocked() ? undefined : href}
       data-href={blocked() && href !== undefined ? href : undefined}
@@ -429,7 +431,7 @@ function Link({ children, href, disabled, ...rest }: StepsLinkProps) {
     >
       {children}
       <Status />
-    </a>
+    </NativeLink>
   );
 }
 
@@ -437,7 +439,7 @@ function Indicator({ children, ...rest }: StepsIndicatorProps) {
   const item = useItem("Indicator");
   const state = () => item.state();
   return (
-    <span
+    <Inline
       {...rest}
       aria-hidden="true"
       data-indicator=""
@@ -447,25 +449,25 @@ function Indicator({ children, ...rest }: StepsIndicatorProps) {
       data-incomplete={state() === "incomplete" ? "" : undefined}
     >
       {children}
-    </span>
+    </Inline>
   );
 }
 
 function Title({ children, ...rest }: StepsTitleProps) {
   useSteps("Title");
   return (
-    <span {...rest} data-title="">
+    <InlineTitle {...rest} data-title="">
       {children}
-    </span>
+    </InlineTitle>
   );
 }
 
 function Description({ children, ...rest }: StepsDescriptionProps) {
   useSteps("Description");
   return (
-    <span {...rest} data-description="">
+    <Inline {...rest} data-description="">
       {children}
-    </span>
+    </Inline>
   );
 }
 
@@ -474,7 +476,7 @@ function Separator({ children, ...rest }: StepsSeparatorProps) {
   const item = useItem("Separator");
   const state = () => item.state();
   return (
-    <span
+    <Inline
       {...rest}
       aria-hidden="true"
       data-separator=""
@@ -484,7 +486,7 @@ function Separator({ children, ...rest }: StepsSeparatorProps) {
       data-incomplete={state() === "incomplete" ? "" : undefined}
     >
       {children}
-    </span>
+    </Inline>
   );
 }
 
@@ -495,7 +497,7 @@ function Content({ index, children, ...rest }: StepsContentProps) {
   const resolvedIndex = () => (index !== undefined ? index : item ? item.index() : allocated!);
   const state = () => stateOf(resolvedIndex(), steps.step());
   return (
-    <div
+    <Box
       {...rest}
       data-content=""
       data-index={resolvedIndex()}
@@ -505,7 +507,7 @@ function Content({ index, children, ...rest }: StepsContentProps) {
       hidden={steps.step() !== resolvedIndex() || undefined}
     >
       {children}
-    </div>
+    </Box>
   );
 }
 
@@ -516,9 +518,9 @@ function CompletedContent({ children, ...rest }: StepsCompletedContentProps) {
     return total > 0 && steps.step() >= total;
   };
   return (
-    <div {...rest} data-completed-content="" hidden={!visible() || undefined}>
+    <Box {...rest} data-completed-content="" hidden={!visible() || undefined}>
       {children}
-    </div>
+    </Box>
   );
 }
 
@@ -528,7 +530,7 @@ function PrevTrigger({ children, disabled, ...rest }: StepsPrevTriggerProps) {
   const label = () =>
     !custom() && children === undefined ? stepsLabels(steps.lang()).previous : undefined;
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       data-prev=""
@@ -539,7 +541,7 @@ function PrevTrigger({ children, disabled, ...rest }: StepsPrevTriggerProps) {
       aria-disabled={steps.step() <= 0 ? "true" : undefined}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 
@@ -553,7 +555,7 @@ function NextTrigger({ children, disabled, ...rest }: StepsNextTriggerProps) {
     return total > 0 && steps.step() >= total;
   };
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       data-next=""
@@ -564,7 +566,7 @@ function NextTrigger({ children, disabled, ...rest }: StepsNextTriggerProps) {
       aria-disabled={atEnd() ? "true" : undefined}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 

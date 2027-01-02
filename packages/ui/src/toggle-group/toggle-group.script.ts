@@ -24,11 +24,12 @@ export interface ToggleChangeDetail {
   pressed: boolean;
 }
 
-const ITEM = "button[aria-pressed]";
+const ITEM = "[aria-pressed]";
 
 const pressed = (item: Element) => item.getAttribute("aria-pressed") === "true";
 /** Whether focus can move to `item`: not natively disabled, nor hidden. */
-const usable = (item: HTMLButtonElement) => !item.disabled && (item.checkVisibility?.() ?? true);
+const usable = (item: HTMLButtonElement) =>
+  !item.matches(":disabled, [aria-disabled=true]") && (item.checkVisibility?.() ?? true);
 
 /** Asks with a cancelable `pressedchange` whether `item` may become `next`. */
 function ask(item: HTMLElement, next: boolean): boolean {
@@ -59,14 +60,14 @@ export class ToggleGroupElement extends HTMLElement {
    * to the current one changes nothing and measures nothing (TASK-539).
    */
   get value(): string[] {
-    return this.items.filter(pressed).map((item) => item.value);
+    return this.items.filter(pressed).map((item) => item.getAttribute("value") ?? "");
   }
 
   set value(next: readonly string[] | null | undefined) {
     const values = next ?? [];
     let changed = false;
     for (const item of this.items) {
-      const on = String(values.includes(item.value));
+      const on = String(values.includes(item.getAttribute("value") ?? ""));
       if (item.getAttribute("aria-pressed") === on) continue;
       item.setAttribute("aria-pressed", on);
       changed = true;
@@ -91,7 +92,7 @@ export class ToggleGroupElement extends HTMLElement {
     this.#observer.observe(this, {
       subtree: true,
       childList: true,
-      attributeFilter: ["disabled", "hidden"],
+      attributeFilter: ["disabled", "aria-disabled", "hidden"],
     });
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", () => this.#start(), { once: true });
@@ -122,7 +123,9 @@ export class ToggleGroupElement extends HTMLElement {
     const items = this.items;
     // Keep a stop while the whole panel is hidden, ready for Tab even before the next layout.
     const shown = items.filter(usable);
-    const enabled = shown.length ? shown : items.filter((item) => !item.disabled && !item.hidden);
+    const enabled = shown.length
+      ? shown
+      : items.filter((item) => !item.matches(":disabled, [aria-disabled=true]") && !item.hidden);
     const current = enabled.find((item) => item.tabIndex === 0);
     const stop = to ?? current ?? enabled.find(pressed) ?? enabled[0];
     for (const item of items) item.tabIndex = item === stop ? 0 : -1;

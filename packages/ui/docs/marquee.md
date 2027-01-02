@@ -228,3 +228,11 @@ Fades hide without JavaScript, in forced colours and with reduced motion.
 Override the localized “Pause” and “Play” names with `pauseLabel` and `playLabel`.
 The accessible name changes with the action, so the button omits `aria-pressed`.
 Leave it empty for the theme icons.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Toggle` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Toggle` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Viewport`, `Content`, `Item`, `Edge` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |

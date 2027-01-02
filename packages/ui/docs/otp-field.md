@@ -92,12 +92,13 @@ The server fills the slots at their final size. Focus reveals the native input o
 them. It stays visible after editing or autofill, showing dots for `mask`. Typing,
 paste, arrows, Backspace, SMS autofill, length, pattern and required checks, submission
 and reset work. The [script](how-it-works.md#lu-otp-field) filters text, updates slots
-even after reset, reports completion and handles auto-submit.
+even after reset, reports completion and handles auto-submit. In an island, a code
+entered before hydration survives the upgrade, including with custom slots.
 
 Numeric codes use `dir="ltr"` even on RTL pages. Other codes follow the page unless
 you set `dir`.
 
-> **Script:** 1.55 kB Brotli.
+> **Script:** 1.61 kB Brotli.
 
 > **Browser support:** `autocomplete="one-time-code"`: Safari (iOS, macOS) and Chrome on Android offer received codes;
 > elsewhere the field is a plain one. The transparent input over the slots is 16px, so iOS Safari
@@ -140,7 +141,13 @@ through. `Slot` and `Separator` take `<div>` props. Inside a [Field](field.md), 
 field's name, description and error. The label points at the `id` you give `Root` or the one
 Field generates.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Slot`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's OTPField.** `Slot` replaces the per-character `Input`s; the
 `Separator` is visual (`aria-hidden`). `normalizeValue` (`(text) => text.toUpperCase()`, say)
 works in an island, where Root hands it to the element: a server page's script cannot receive a
-function. No `inputRef`, no `render`.
+function. No `inputRef`.

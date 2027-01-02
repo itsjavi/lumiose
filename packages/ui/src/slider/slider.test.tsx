@@ -100,7 +100,11 @@ describe("Slider on the server", () => {
       "data-thumb-alignment": "center",
       "thumb-collision-behavior": "swap",
     });
-    expect(attrs(range, "div")).toEqual({ role: "group", "aria-labelledby": `${root.id}-label` });
+    expect(attrs(range, "div")).toEqual({
+      "data-control": "",
+      role: "group",
+      "aria-labelledby": `${root.id}-label`,
+    });
     // One thumb: no group.
     const single = await renderToString(() => (
       <Slider.Root>
@@ -110,7 +114,7 @@ describe("Slider on the server", () => {
         </Slider.Control>
       </Slider.Root>
     ));
-    expect(attrs(single, "div")).toEqual({});
+    expect(attrs(single, "div")).toEqual({ "data-control": "" });
   });
 
   it("renders a vertical, disabled slider, and Value content of your own without for", async () => {

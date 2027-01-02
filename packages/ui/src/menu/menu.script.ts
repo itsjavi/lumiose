@@ -454,7 +454,7 @@ export class MenuElement extends HTMLElement {
         // Space runs the item, except while typing, where it is part of the text. A link has no
         // Space of its own (TASK-437 M16).
         if (event.key === " " && !typing) {
-          if (!target.matches(`a${ITEM}`)) return;
+          if (!target.hasAttribute("href")) return;
           event.preventDefault();
           target.click();
           return;
@@ -537,7 +537,7 @@ export class MenuElement extends HTMLElement {
         this.#check(item, true);
       }
     } else if (
-      item.localName === "a" &&
+      item.hasAttribute("href") &&
       (event.ctrlKey || event.metaKey || event.shiftKey || item.hasAttribute("download"))
     ) {
       // The link opens elsewhere: the menu stays, as in Zag.

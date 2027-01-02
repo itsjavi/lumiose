@@ -104,7 +104,7 @@ Focus stays in the input. `aria-activedescendant` tracks the highlighted option 
 Typing, submission, `required` and reset work without JavaScript. Only the suggestions need it.
 Use `bind:value` in an island to track the text.
 
-> **Script:** 9.74 kB Brotli.
+> **Script:** 9.77 kB Brotli.
 > The [Combobox element](how-it-works.md#lu-combobox) filters, opens, highlights
 > and fills suggestions and handles inline completion, even without an island.
 
@@ -149,6 +149,14 @@ when loading server results.
 As in [Combobox](combobox.md#the-other-parts). An `Item`'s `value` is the text it fills in (and its
 `label`, when the shown text differs, what typing matches). Inside a [Field](field.md), the input
 takes the field's id, name, description and error, and the field shows its validation.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Clear` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Clear` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Autocomplete.** The suggestions are markup, not an `items` array, and
 filtering compares their text (`mode="none"` hands it to you, as Base UI's `filter={null}`).

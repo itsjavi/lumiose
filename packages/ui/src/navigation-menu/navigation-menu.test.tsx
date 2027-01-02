@@ -55,10 +55,11 @@ describe("NavigationMenu on the server", () => {
     });
     expect(attrs(html, "a", (a) => a.href === "/pricing")).toEqual({
       href: "/pricing",
+      "data-link": "",
       "aria-current": "page",
       "data-active": "",
     });
-    expect(attrs(html, "a")).toEqual({ href: "/analytics" });
+    expect(attrs(html, "a")).toEqual({ href: "/analytics", "data-link": "" });
   });
 
   it("places a vertical menu's contents at the inline end, and nests a menu as a div", async () => {

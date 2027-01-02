@@ -20,7 +20,7 @@
     display: inline-flex;
     align-items: center;
   }
-  .lu-pagination :where(a, button) {
+  .lu-pagination :where([data-page]) {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
@@ -44,18 +44,18 @@
     padding-inline: calc(0.75rem + 0.25rem * var(--lu-density, 0));
   }
   .lu-pagination
-    :where(a, button):not([aria-current="page"], :disabled, [aria-disabled="true"]):hover {
+    :where([data-page]):not([aria-current="page"], :disabled, [aria-disabled="true"]):hover {
     border-color: var(--lu-border);
     background: var(--lu-muted);
   }
   /* The current page shares the pressed toggle’s selection colours. */
-  .lu-pagination :where(a, button)[aria-current="page"] {
+  .lu-pagination :where([data-page])[aria-current="page"] {
     border-color: var(--lu-selection, var(--lu-primary));
     background: var(--lu-selection, var(--lu-primary));
     color: var(--lu-selection-foreground, var(--lu-primary-foreground));
   }
   .lu-pagination
-    :where(a, button)[aria-current="page"]:where(:hover:not(:disabled, [aria-disabled="true"])) {
+    :where([data-page])[aria-current="page"]:where(:hover:not(:disabled, [aria-disabled="true"])) {
     background: var(
       --lu-selection,
       var(
@@ -64,11 +64,11 @@
       )
     );
   }
-  .lu-pagination :where(a, button):focus-visible {
+  .lu-pagination :where([data-page]):focus-visible {
     outline: 2px solid var(--lu-ring);
     outline-offset: 2px;
   }
-  .lu-pagination :where(a, button):is(:disabled, [aria-disabled="true"]) {
+  .lu-pagination :where([data-page]):is(:disabled, [aria-disabled="true"]) {
     opacity: 0.5;
     cursor: not-allowed;
   }
@@ -106,7 +106,7 @@
   .lu-pagination[dir="ltr"] :where([data-action="next"]:not(:has(svg, img)))::after {
     scale: none;
   }
-  .lu-pagination :where(span[aria-hidden="true"]) {
+  .lu-pagination :where([aria-hidden="true"]) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -115,7 +115,7 @@
     color: var(--lu-muted-foreground);
     user-select: none;
   }
-  .lu-pagination :where(span[aria-hidden="true"]:empty)::before {
+  .lu-pagination :where([aria-hidden="true"]:empty)::before {
     content: "";
     inline-size: 0.875rem;
     block-size: 0.875rem;
@@ -127,7 +127,7 @@
   @media (forced-colors: active) {
     .lu-pagination :where([data-action="previous"]:not(:has(svg, img)))::before,
     .lu-pagination :where([data-action="next"]:not(:has(svg, img)))::after,
-    .lu-pagination :where(span[aria-hidden="true"]:empty)::before {
+    .lu-pagination :where([aria-hidden="true"]:empty)::before {
       forced-color-adjust: none;
       background: currentColor;
     }
@@ -135,15 +135,15 @@
 
   /* @section forced-colors */
   @media (forced-colors: active) {
-    .lu-pagination :where(a, button)[aria-current="page"] {
+    .lu-pagination :where([data-page])[aria-current="page"] {
       border-color: Highlight;
       background: Highlight;
       color: HighlightText;
     }
-    .lu-pagination :where(a, button)[aria-current="page"]:focus-visible {
+    .lu-pagination :where([data-page])[aria-current="page"]:focus-visible {
       outline-color: CanvasText;
     }
-    .lu-pagination :where(a, button):is(:disabled, [aria-disabled="true"]) {
+    .lu-pagination :where([data-page]):is(:disabled, [aria-disabled="true"]) {
       opacity: 1;
       color: GrayText;
     }

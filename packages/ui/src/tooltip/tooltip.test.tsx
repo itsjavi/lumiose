@@ -29,8 +29,8 @@ describe("Tooltip on the server", () => {
       "aria-describedby": tip.id,
     });
     // Defaults are the client script's: no attributes for them.
-    expect(trigger).not.toHaveProperty("data-delay");
-    expect(trigger).not.toHaveProperty("data-close-on-click");
+    expect(trigger).not.toHaveProperty("data-tooltip-delay");
+    expect(trigger).not.toHaveProperty("data-tooltip-close-on-click");
     const anchor = /anchor-name:\s*(--lu-[\w-]+)/.exec(trigger.style!)![1];
     expect(tip.style).toMatch(new RegExp(`position-anchor:\\s*${anchor}`));
   });
@@ -47,9 +47,9 @@ describe("Tooltip on the server", () => {
     const trigger = attrs(html, "button");
     const tip = attrs(html, "span");
     expect(trigger).toMatchObject({
-      "data-delay": "200",
-      "data-close-delay": "100",
-      "data-close-on-click": "false",
+      "data-tooltip-delay": "200",
+      "data-tooltip-close-delay": "100",
+      "data-tooltip-close-on-click": "false",
       "data-trigger-disabled": "",
       // The caller's description is kept, after the tip.
       "aria-describedby": `${tip.id} hint`,

@@ -147,3 +147,9 @@ Native `<div>` props pass through, including `class`, `style`, `id`, `role`, `ar
 ### Alert.Title and Alert.Description
 
 Place both inside `Alert.Root`. They take all `<div>` and `<p>` props respectively.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Root`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |

@@ -95,6 +95,19 @@ Leave `variant` out for the plain look. A value the theme has no style for, such
 `variant="danger"`, is a type error in `lumiose check`. Your `class` comes after the theme's:
 `<Button class="wide">` renders `class="lu-button wide"`.
 
+## Change a part’s element
+
+The copies forward [`render` and `nativeButton`](composition.md) to their headless
+parts. Keep using `variant` for the look. These copy-in parts also accept `render`.
+
+| Part | Example |
+| --- | --- |
+| `Badge` | `<Badge render="a" href="/news">New</Badge>` |
+| `ButtonGroup`, `KbdGroup` | `<ButtonGroup render="section" aria-label="Actions" />` |
+| `Card.Root`, `Header`, `Title`, `Description`, `Content`, `Footer` | `<Card.Title render="h2">Release</Card.Title>` |
+| `Skeleton.Root`, `Item` | `<Skeleton.Item render="span" />` |
+| `Table.Root` | `<Table.Root render="section" aria-label="Orders" />` changes the scroll region around the table. |
+
 ## The components
 
 ```sh

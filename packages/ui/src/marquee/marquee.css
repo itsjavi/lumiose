@@ -44,7 +44,7 @@
   }
 
   /* A Toggle keeps its grid track until upgrade, unless motion is reduced. */
-  lu-marquee:not(:has(> button[data-toggle])) > [data-viewport] {
+  lu-marquee:not(:has(> [data-toggle])) > [data-viewport] {
     grid-column: 1 / -1;
   }
 
@@ -123,7 +123,7 @@
     inset-block-end: 0;
   }
 
-  lu-marquee > button[data-toggle] {
+  lu-marquee > [data-toggle] {
     grid-column: 2;
     grid-row: 1;
     display: inline-flex;
@@ -132,7 +132,7 @@
     flex: 0 0 auto;
     box-sizing: border-box;
   }
-  lu-marquee[data-orientation="vertical"] > button[data-toggle] {
+  lu-marquee[data-orientation="vertical"] > [data-toggle] {
     grid-column: 1;
     grid-row: 2;
     justify-self: end;
@@ -180,12 +180,12 @@
     justify-self: start;
   }
   /* An author's Marquee.Toggle replaces it. */
-  lu-marquee:has(button[data-toggle]) > button[data-focus-toggle] {
+  lu-marquee:has([data-toggle]) > button[data-focus-toggle] {
     display: none;
   }
 
   /* Without JavaScript (:not(:defined)), there is no animation to pause: hide Toggle and clones. */
-  lu-marquee:not(:defined) button[data-toggle] {
+  lu-marquee:not(:defined) [data-toggle] {
     visibility: hidden;
   }
   lu-marquee:not(:defined) button[data-focus-toggle],
@@ -199,7 +199,7 @@
   /* Reduced motion: stop animation, hide clones/toggle, and keep the viewport natively scrollable. */
   @media (prefers-reduced-motion: reduce) {
     lu-marquee [data-clone],
-    lu-marquee button[data-toggle],
+    lu-marquee [data-toggle],
     lu-marquee button[data-focus-toggle] {
       display: none !important;
     }
@@ -215,7 +215,7 @@
   }
   lu-marquee[data-reduced-motion] [data-clone],
   lu-marquee[data-reduced-motion] button[data-focus-toggle],
-  lu-marquee[data-reduced-motion] button[data-toggle] {
+  lu-marquee[data-reduced-motion] [data-toggle] {
     display: none !important;
   }
   lu-marquee[data-reduced-motion] > [data-viewport] {

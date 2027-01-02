@@ -1,3 +1,5 @@
+import { Inline, type PartProps } from "@lumiose/ui/internal/themed";
+
 /** A single key in a keyboard shortcut. */
 export function Kbd({ class: className, children, ...rest }: JSX.IntrinsicElements["kbd"]) {
   return (
@@ -8,10 +10,10 @@ export function Kbd({ class: className, children, ...rest }: JSX.IntrinsicElemen
 }
 
 /** A sequence of key hints and their separators. */
-export function KbdGroup({ class: className, children, ...rest }: JSX.IntrinsicElements["span"]) {
+export function KbdGroup({ class: className, children, ...rest }: PartProps<"Inline", "span">) {
   return (
-    <span {...rest} class={["lu-kbd-group", className]}>
+    <Inline {...rest} class={["lu-kbd-group", className]}>
       {children}
-    </span>
+    </Inline>
   );
 }

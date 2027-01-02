@@ -13,7 +13,7 @@ pnpm create lumiose my-app --theme '<link>'
 | `minimal` | One page                                                    |
 | `static`  | A layout, pages, a blog with `staticPaths()` and a 404 page |
 | `ssr`     | Streaming, a form action, a JSON endpoint and a Node server |
-| `spa`     | Pages and a persistent layout rendered in the browser       |
+| `spa`     | Prerendered pages, client routing and a persistent layout    |
 
 Every project starts agent-ready: `AGENTS.md`, `CLAUDE.md` and the `lumiose` skill. Use `--ui`
 to add `@lumiose/ui`, the `lumiose-ui` skill and a home page using Button and Card. Edit them in

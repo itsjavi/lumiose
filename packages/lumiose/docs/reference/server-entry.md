@@ -23,7 +23,7 @@ A request goes through, in order:
    (`<Suspense>`). The request's `signal` aborts the render when the client goes away. Bodies are
    bounded by `lumiose({ limits })` (`413`).
 3. **Headers**: `lumiose({ headers })` for the path, and Lumiose's defaults
-   (`X-Content-Type-Options`, `Referrer-Policy`), go on every response that does not set them
+   (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`), go on every response that does not set them
    itself.
 
 It does not compress the app's responses on the fly (static files use their precompressed

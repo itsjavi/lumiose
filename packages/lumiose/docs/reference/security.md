@@ -56,9 +56,9 @@ With `lumiose({ csp: "strict" })`:
   `<meta http-equiv="Content-Security-Policy">`, first in `<head>`, with the SHA-256 hash of each
   inline script and style that Lumiose or your JSX wrote (the same ones that get a nonce per
   request) and `'self'` for scripts and stylesheets of your origin. It works on any static host.
-  Browsers ignore `frame-ancestors` in a `<meta>` policy, so it is left out there: to keep other
-  sites from framing prerendered pages, send `X-Frame-Options: SAMEORIGIN` or a
-  `Content-Security-Policy: frame-ancestors 'self'` header from your host or `lumiose({ headers })`.
+  Browsers ignore `frame-ancestors` in a `<meta>` policy, so Lumiose leaves it out there.
+  If your static host ignores `_headers`, configure it to send `X-Frame-Options: SAMEORIGIN` or
+  `Content-Security-Policy: frame-ancestors 'self'` itself.
 - **`style` props** render as rules of a nonce'd (or hashed) `<style>` that target a `data-l-v`
   attribute, instead of `style="…"` attributes, which a strict policy refuses. In the browser,
   styles are set through the CSSOM, which the policy allows. How the server writes them:
@@ -273,13 +273,23 @@ Sizes are bytes or a string such as `"512kb"` or `"1mb"` ([`lumiose()` options](
 
 ## Default response headers
 
-Two headers go on every response; override them in `lumiose({ headers })`, or remove one with
-`""`.
+To let another origin embed your app, remove the default framing restriction.
+
+```ts
+lumiose({ headers: { "x-frame-options": "" } });
+```
+
+If you send a Content Security Policy, its `frame-ancestors` directive must allow the embedding
+origin too. The strict policy for pages rendered per request allows only `'self'`.
+
+These defaults apply to every response. Override a value in `lumiose({ headers })` or remove it
+with `""`.
 
 | Header                   | Value                             | Effect                                |
 | ------------------------ | --------------------------------- | ------------------------------------- |
 | `X-Content-Type-Options` | `nosniff`                         | No MIME sniffing of uploads and JSON. |
 | `Referrer-Policy`        | `strict-origin-when-cross-origin` | No full URLs to other sites.          |
+| `X-Frame-Options`        | `SAMEORIGIN`                      | Only the same origin can frame pages. |
 
 ## Server-only code
 

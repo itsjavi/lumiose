@@ -47,9 +47,9 @@ it("closes on Escape, but not on the Escape that ends a composition", () => {
 
 it("does not open after a pending hover delay if the trigger becomes disabled", () => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  // Move past the 400ms warm-group window left by the previous test so data-delay applies.
+  // Move past the 400ms warm-group window left by the previous test so data-tooltip-delay applies.
   vi.spyOn(performance, "now").mockReturnValue(performance.now() + 1000);
-  document.body.innerHTML = `<button type="button" id="btn" aria-describedby="tip" data-delay="300">Help</button><span id="tip" popover="hint" role="tooltip">Tip</span>`;
+  document.body.innerHTML = `<button type="button" id="btn" aria-describedby="tip" data-tooltip-delay="300">Help</button><span id="tip" popover="hint" role="tooltip">Tip</span>`;
   const btn = document.getElementById("btn")!;
   const tip = document.getElementById("tip")!;
   btn.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }));

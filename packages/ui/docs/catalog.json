@@ -19,8 +19,7 @@
         },
         {
           "name": "Accordion.Header",
-          "renders": "`<h3>` around the trigger's label: inside the `<summary>`, where HTML allows a heading.",
-          "elementProps": "HTMLHeadingElement"
+          "renders": "`<h3>` around the trigger's label: inside the `<summary>`, where HTML allows a heading."
         },
         {
           "name": "Accordion.Trigger",
@@ -29,8 +28,7 @@
         },
         {
           "name": "Accordion.Panel",
-          "renders": "`<div role=\"region\" aria-labelledby=\"…\">`, labelled by its trigger; the browser hides it while the item is closed.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"region\" aria-labelledby=\"…\">`, labelled by its trigger; the browser hides it while the item is closed."
         }
       ],
       "props": [
@@ -120,6 +118,20 @@
           "type": "Renderable",
           "required": false,
           "description": "The `Accordion.Header` with the `Accordion.Trigger`, then the `Accordion.Panel`."
+        },
+        {
+          "part": "Accordion.Header",
+          "name": "render",
+          "type": "\"div\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"p\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Accordion.Panel",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [
@@ -163,21 +175,22 @@
       "parts": [
         {
           "name": "Alert.Root",
-          "renders": "`<div role=\"status\" aria-atomic=\"true\">`, or `role=\"alert\"`, or `<div role=\"note\">`.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"status\" aria-atomic=\"true\">`, or `role=\"alert\"`, or `<div role=\"note\">`."
         },
         {
           "name": "Alert.Title",
-          "renders": "`<div>`, the alert's heading text without altering the page's heading outline.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div>`, the alert's heading text without altering the page's heading outline."
         },
-        {
-          "name": "Alert.Description",
-          "renders": "`<p>`, the alert's body text.",
-          "elementProps": "HTMLParagraphElement"
-        }
+        { "name": "Alert.Description", "renders": "`<p>`, the alert's body text." }
       ],
       "props": [
+        {
+          "part": "Alert.Root",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
         {
           "part": "Alert.Root",
           "name": "live",
@@ -185,6 +198,20 @@
           "required": false,
           "default": "\"polite\"",
           "description": "Live-region politeness: `\"polite\"` (`role=\"status\"`, announced when idle), `\"assertive\"` (`role=\"alert\"`, announced immediately), or `\"off\"` (`role=\"note\"`, static callout without live announcements). Default `\"polite\"`."
+        },
+        {
+          "part": "Alert.Title",
+          "name": "render",
+          "type": "\"div\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"p\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Alert.Description",
+          "name": "render",
+          "type": "\"div\" | \"p\" | \"small\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [],
@@ -241,23 +268,19 @@
         },
         {
           "name": "AngleSlider.Control",
-          "renders": "`<div data-control=\"\">` interactive slider surface (`touch-action: none`); single-pointer click or drag sets the angle.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div data-control=\"\">` interactive slider surface (`touch-action: none`); single-pointer click or drag sets the angle."
         },
         {
           "name": "AngleSlider.Thumb",
-          "renders": "`<div role=\"slider\" data-thumb=\"\">` indicator rotated by `--lu-angle`, with ARIA slider attributes and keys once upgraded.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"slider\" data-thumb=\"\">` indicator rotated by `--lu-angle`, with ARIA slider attributes and keys once upgraded."
         },
         {
           "name": "AngleSlider.MarkerGroup",
-          "renders": "`<div aria-hidden=\"true\" data-marker-group=\"\">` decorative container for angle tick marks.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div aria-hidden=\"true\" data-marker-group=\"\">` decorative container for angle tick marks."
         },
         {
           "name": "AngleSlider.Marker",
-          "renders": "`<div data-marker=\"\">` positioned via `--lu-marker-value` with live `data-state=\"at-value | under-value | over-value\"`.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div data-marker=\"\">` positioned via `--lu-marker-value` with live `data-state=\"at-value | under-value | over-value\"`."
         },
         {
           "name": "AngleSlider.Value",
@@ -382,6 +405,34 @@
           "description": "The parts: `Label`, `Value`, `Control` (`Thumb`, `MarkerGroup`/`Marker`), and `Input`."
         },
         {
+          "part": "AngleSlider.Control",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "AngleSlider.Thumb",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "AngleSlider.MarkerGroup",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "AngleSlider.Marker",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
           "part": "AngleSlider.Marker",
           "name": "value",
           "type": "number",
@@ -475,38 +526,31 @@
         },
         {
           "name": "Autocomplete.Popup",
-          "renders": "Optional `<div popover>` around a `<div role=\"listbox\">` or `<div role=\"grid\">`",
-          "elementProps": "HTMLDivElement"
+          "renders": "Optional `<div popover>` around a `<div role=\"listbox\">` or `<div role=\"grid\">`"
         },
         {
           "name": "Autocomplete.List",
-          "renders": "Optional `<div popover>` around a `<div role=\"listbox\">` or `<div role=\"grid\">`",
-          "elementProps": "HTMLDivElement"
+          "renders": "Optional `<div popover>` around a `<div role=\"listbox\">` or `<div role=\"grid\">`"
         },
         {
           "name": "Autocomplete.Item",
-          "renders": "`<div role=\"option\" data-value>` or `role=\"gridcell\"` in a grid",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"option\" data-value>` or `role=\"gridcell\"` in a grid"
         },
         {
           "name": "Autocomplete.Group",
-          "renders": "`<div role=\"group\">` named by its `<div role=\"presentation\">`",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"group\">` named by its `<div role=\"presentation\">`"
         },
         {
           "name": "Autocomplete.GroupLabel",
-          "renders": "`<div role=\"group\">` named by its `<div role=\"presentation\">`",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"group\">` named by its `<div role=\"presentation\">`"
         },
         {
           "name": "Autocomplete.Empty",
-          "renders": "`<div role=\"status\">`: shown when nothing matches, or a message you update",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"status\">`: shown when nothing matches, or a message you update"
         },
         {
           "name": "Autocomplete.Status",
-          "renders": "`<div role=\"status\">`: shown when nothing matches, or a message you update",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"status\">`: shown when nothing matches, or a message you update"
         }
       ],
       "props": [
@@ -624,6 +668,41 @@
           "description": "The other parts: `Label`, `Input`, the buttons, and the `List` or `Popup`."
         },
         {
+          "part": "Autocomplete.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Autocomplete.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "Autocomplete.Clear",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Autocomplete.Clear",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "Autocomplete.Popup",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
           "part": "Autocomplete.Popup",
           "name": "side",
           "type": "Side",
@@ -654,6 +733,13 @@
         },
         {
           "part": "Autocomplete.List",
+          "name": "render",
+          "type": "\"div\" | \"ol\" | \"ul\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Autocomplete.List",
           "name": "side",
           "type": "Side",
           "required": false,
@@ -680,6 +766,13 @@
           "type": "number",
           "required": false,
           "description": "A shift along the side, away from the aligned edge, in CSS pixels."
+        },
+        {
+          "part": "Autocomplete.Item",
+          "name": "render",
+          "type": "\"div\" | \"li\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Autocomplete.Item",
@@ -701,6 +794,34 @@
           "type": "boolean",
           "required": false,
           "description": "The option cannot be chosen, and the arrow keys skip it (`aria-disabled`)."
+        },
+        {
+          "part": "Autocomplete.Group",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Autocomplete.GroupLabel",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Autocomplete.Empty",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Autocomplete.Status",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [
@@ -754,8 +875,7 @@
         },
         {
           "name": "Avatar.Fallback",
-          "renders": "`<span data-fallback>`, hidden once the image has loaded.",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span data-fallback>`, hidden once the image has loaded."
         }
       ],
       "props": [
@@ -765,6 +885,13 @@
           "type": "(status: AvatarLoadingStatus) => void",
           "required": false,
           "description": "Called when the image's loading status changes: `\"loading\"`, `\"loaded\"`, or `\"error\"` (it failed, or has no `src`). In an island it also reports the status the image had when the island hydrated."
+        },
+        {
+          "part": "Avatar.Fallback",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Avatar.Fallback",
@@ -830,8 +957,7 @@
         },
         {
           "name": "Breadcrumb.Page",
-          "renders": "`<span aria-current=\"page\">`, the non-interactive current page at the end of the trail.",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span aria-current=\"page\">`, the non-interactive current page at the end of the trail."
         },
         {
           "name": "Breadcrumb.Separator",
@@ -840,11 +966,32 @@
         },
         {
           "name": "Breadcrumb.Ellipsis",
-          "renders": "`<span role=\"presentation\" aria-hidden=\"true\">`, a gap indicator for collapsed intermediate steps.",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span role=\"presentation\" aria-hidden=\"true\">`, a gap indicator for collapsed intermediate steps."
         }
       ],
-      "props": [],
+      "props": [
+        {
+          "part": "Breadcrumb.Link",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
+          "required": false,
+          "description": "Forward the prepared props to one native link."
+        },
+        {
+          "part": "Breadcrumb.Page",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Breadcrumb.Ellipsis",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        }
+      ],
       "events": [],
       "styling": [
         "[aria-current=\"page\"]",
@@ -876,6 +1023,20 @@
         }
       ],
       "props": [
+        {
+          "part": "Button",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Button",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
         {
           "part": "Button",
           "name": "focusableWhenDisabled",
@@ -1097,8 +1258,7 @@
         },
         {
           "name": "Clipboard.Control",
-          "renders": "`<div data-control>` framing `Clipboard.Input` (or `Clipboard.Value`) alongside `Clipboard.Trigger`.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div data-control>` framing `Clipboard.Input` (or `Clipboard.Value`) alongside `Clipboard.Trigger`."
         },
         {
           "name": "Clipboard.Input",
@@ -1107,8 +1267,7 @@
         },
         {
           "name": "Clipboard.Value",
-          "renders": "`<span data-value>` displaying the current copyable value (accepts an optional render function).",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span data-value>` displaying the current copyable value (accepts an optional render function)."
         },
         {
           "name": "Clipboard.Trigger",
@@ -1117,13 +1276,11 @@
         },
         {
           "name": "Clipboard.Indicator",
-          "renders": "`<span data-indicator>` swapping idle, `copied`, and `failed` content in place without an island.",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span data-indicator>` swapping idle, `copied`, and `failed` content in place without an island."
         },
         {
           "name": "Clipboard.Status",
-          "renders": "`<span role=\"status\">` outside the button for visible or custom live status announcements.",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span role=\"status\">` outside the button for visible or custom live status announcements."
         }
       ],
       "props": [
@@ -1193,11 +1350,46 @@
           "description": "The `Clipboard` parts (`Label`, `Control`, `Input`, `Value`, `Trigger`, `Indicator`, `Status`)."
         },
         {
+          "part": "Clipboard.Control",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Clipboard.Value",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
           "part": "Clipboard.Value",
           "name": "children",
           "type": "((value: string) => Renderable) | Renderable",
           "required": false,
           "description": "Optional custom content or render function receiving the current value."
+        },
+        {
+          "part": "Clipboard.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Clipboard.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "Clipboard.Indicator",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Clipboard.Indicator",
@@ -1212,6 +1404,13 @@
           "type": "Renderable",
           "required": false,
           "description": "Content shown while `data-failed` is active."
+        },
+        {
+          "part": "Clipboard.Status",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [
@@ -1273,8 +1472,7 @@
         },
         {
           "name": "Collapsible.Panel",
-          "renders": "`<div>`, the rest of the `<details>`: the browser hides it while the `<details>` is closed.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div>`, the rest of the `<details>`: the browser hides it while the `<details>` is closed."
         }
       ],
       "props": [
@@ -1313,6 +1511,13 @@
           "type": "Renderable",
           "required": false,
           "description": "The other parts: the `Collapsible.Trigger` first, then the `Collapsible.Panel`."
+        },
+        {
+          "part": "Collapsible.Panel",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [
@@ -1361,8 +1566,7 @@
         },
         {
           "name": "ColorField.Swatch",
-          "renders": "`<span aria-hidden=\"true\" data-swatch=\"\" />`, painted with `var(--lu-color)`.",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span aria-hidden=\"true\" data-swatch=\"\" />`, painted with `var(--lu-color)`."
         },
         {
           "name": "ColorField.Value",
@@ -1480,6 +1684,13 @@
         },
         {
           "part": "ColorField.Swatch",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "ColorField.Swatch",
           "name": "children",
           "type": "undefined",
           "required": false,
@@ -1566,38 +1777,31 @@
         },
         {
           "name": "Combobox.Popup",
-          "renders": "`<div popover=\"manual\" data-side=\"…\" data-align=\"…\">` around the `List`, for an empty state or a status beside it. Optional.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div popover=\"manual\" data-side=\"…\" data-align=\"…\">` around the `List`, for an empty state or a status beside it. Optional."
         },
         {
           "name": "Combobox.List",
-          "renders": "`<div role=\"listbox\">` or `<div role=\"grid\">` with `VirtualGrid`. The popover itself (`popover=\"manual\"`, `data-side`, `data-align`) when there is no `Popup`.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"listbox\">` or `<div role=\"grid\">` with `VirtualGrid`. The popover itself (`popover=\"manual\"`, `data-side`, `data-align`) when there is no `Popup`."
         },
         {
           "name": "Combobox.Item",
-          "renders": "`<div role=\"option\" data-value=\"…\" aria-selected=\"…\">` with `role=\"gridcell\"` in a grid.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"option\" data-value=\"…\" aria-selected=\"…\">` with `role=\"gridcell\"` in a grid."
         },
         {
           "name": "Combobox.Group",
-          "renders": "`<div role=\"group\">` of options, named by its `GroupLabel`, hidden while none of its options matches.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"group\">` of options, named by its `GroupLabel`, hidden while none of its options matches."
         },
         {
           "name": "Combobox.GroupLabel",
-          "renders": "`<div role=\"presentation\">`, which names its `Group`.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"presentation\">`, which names its `Group`."
         },
         {
           "name": "Combobox.Empty",
-          "renders": "`<div role=\"status\" hidden>`, shown instead of the options when none matches the text. Inside a `Popup`.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"status\" hidden>`, shown instead of the options when none matches the text. Inside a `Popup`."
         },
         {
           "name": "Combobox.Status",
-          "renders": "`<div role=\"status\">` for a message whose changes are announced, such as \"Searching…\". Inside a `Popup`, or anywhere in the `Root`.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"status\">` for a message whose changes are announced, such as \"Searching…\". Inside a `Popup`, or anywhere in the `Root`."
         }
       ],
       "props": [
@@ -1693,6 +1897,34 @@
           "description": "The other parts: `Label`, `Input`, the buttons, `Chips`, and the `List` or `Popup`."
         },
         {
+          "part": "Combobox.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Combobox.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "Combobox.Clear",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Combobox.Clear",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
           "part": "Combobox.Chips",
           "name": "removeLabel",
           "type": "string",
@@ -1701,6 +1933,13 @@
         },
         {
           "part": "Combobox.Popup",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Combobox.Popup",
           "name": "side",
           "type": "Side",
           "required": false,
@@ -1730,6 +1969,13 @@
         },
         {
           "part": "Combobox.List",
+          "name": "render",
+          "type": "\"div\" | \"ol\" | \"ul\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Combobox.List",
           "name": "side",
           "type": "Side",
           "required": false,
@@ -1756,6 +2002,13 @@
           "type": "number",
           "required": false,
           "description": "A shift along the side, away from the aligned edge, in CSS pixels."
+        },
+        {
+          "part": "Combobox.Item",
+          "name": "render",
+          "type": "\"div\" | \"li\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Combobox.Item",
@@ -1777,6 +2030,34 @@
           "type": "boolean",
           "required": false,
           "description": "The option cannot be chosen, and the arrow keys skip it (`aria-disabled`)."
+        },
+        {
+          "part": "Combobox.Group",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Combobox.GroupLabel",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Combobox.Empty",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Combobox.Status",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [
@@ -1844,8 +2125,7 @@
         },
         {
           "name": "Command.Popup",
-          "renders": "`<div popover role=\"dialog\" aria-modal=\"false\">`: anchored floating command surface",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div popover role=\"dialog\" aria-modal=\"false\">`: anchored floating command surface"
         },
         {
           "name": "Command.Input",
@@ -1854,33 +2134,27 @@
         },
         {
           "name": "Command.List",
-          "renders": "`<div role=\"listbox\">` or `<div role=\"grid\">` with `VirtualGrid`",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"listbox\">` or `<div role=\"grid\">` with `VirtualGrid`"
         },
         {
           "name": "Command.Empty",
-          "renders": "`<div role=\"status\">`: shown when nothing matches, or for async/result messages",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"status\">`: shown when nothing matches, or for async/result messages"
         },
         {
           "name": "Command.Status",
-          "renders": "`<div role=\"status\">`: shown when nothing matches, or for async/result messages",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"status\">`: shown when nothing matches, or for async/result messages"
         },
         {
           "name": "Command.Group",
-          "renders": "`<div role=\"group\">` labelled by its `<div role=\"presentation\">`; auto-hides empty",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"group\">` labelled by its `<div role=\"presentation\">`; auto-hides empty"
         },
         {
           "name": "Command.GroupLabel",
-          "renders": "`<div role=\"group\">` labelled by its `<div role=\"presentation\">`; auto-hides empty",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"group\">` labelled by its `<div role=\"presentation\">`; auto-hides empty"
         },
         {
           "name": "Command.Item",
-          "renders": "`<div role=\"option\" data-value>` or `role=\"gridcell\"` in a grid",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"option\" data-value>` or `role=\"gridcell\"` in a grid"
         },
         {
           "name": "Command.LinkItem",
@@ -1889,13 +2163,11 @@
         },
         {
           "name": "Command.Separator",
-          "renders": "`<div role=\"presentation\">`: decorative divider; collapses next to hidden groups",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"presentation\">`: decorative divider; collapses next to hidden groups"
         },
         {
           "name": "Command.Shortcut",
-          "renders": "`<span aria-hidden=\"true\">`: trailing keyboard shortcut hint inside an item",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span aria-hidden=\"true\">`: trailing keyboard shortcut hint inside an item"
         }
       ],
       "props": [
@@ -1971,6 +2243,27 @@
           "description": "Command parts: `Trigger`, `Popup`, `Input`, `List`, `Empty`, `Status`, `Group`, `Item`, etc."
         },
         {
+          "part": "Command.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Command.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "Command.Popup",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
           "part": "Command.Popup",
           "name": "side",
           "type": "Side",
@@ -1998,6 +2291,48 @@
           "type": "number",
           "required": false,
           "description": "A shift along the side, away from the aligned edge, in CSS pixels."
+        },
+        {
+          "part": "Command.List",
+          "name": "render",
+          "type": "\"div\" | \"ol\" | \"ul\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Command.Empty",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Command.Status",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Command.Group",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Command.GroupLabel",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Command.Item",
+          "name": "render",
+          "type": "\"div\" | \"li\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Command.Item",
@@ -2044,6 +2379,13 @@
         },
         {
           "part": "Command.LinkItem",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
+          "required": false,
+          "description": "Forward the prepared props to one native link."
+        },
+        {
+          "part": "Command.LinkItem",
           "name": "value",
           "type": "string",
           "required": false,
@@ -2084,6 +2426,20 @@
           "type": "(value: string) => void",
           "required": false,
           "description": "Called when this link is activated via click or Enter, with its `value`."
+        },
+        {
+          "part": "Command.Separator",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Command.Shortcut",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [
@@ -2155,13 +2511,11 @@
         },
         {
           "name": "ContextMenu.Trigger",
-          "renders": "`<div>`: the area whose right-click, long press or keys open the menu.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div>`: the area whose right-click, long press or keys open the menu."
         },
         {
           "name": "ContextMenu.Popup",
-          "renders": "Menu's `<lu-menu>` with its `<div role=\"menu\" popover=\"auto\" data-side=\"…\" data-align=\"…\">`, anchored to a zero-size `<span aria-hidden=\"true\">` at the pointer.",
-          "elementProps": "HTMLDivElement"
+          "renders": "Menu's `<lu-menu>` with its `<div role=\"menu\" popover=\"auto\" data-side=\"…\" data-align=\"…\">`, anchored to a zero-size `<span aria-hidden=\"true\">` at the pointer."
         },
         {
           "name": "ContextMenu.Item",
@@ -2180,8 +2534,7 @@
         },
         {
           "name": "ContextMenu.RadioGroup",
-          "renders": "Menu's parts, as [Menu](menu.md#anatomy) renders them.",
-          "elementProps": "HTMLDivElement"
+          "renders": "Menu's parts, as [Menu](menu.md#anatomy) renders them."
         },
         {
           "name": "ContextMenu.RadioItem",
@@ -2190,18 +2543,15 @@
         },
         {
           "name": "ContextMenu.Group",
-          "renders": "Menu's parts, as [Menu](menu.md#anatomy) renders them.",
-          "elementProps": "HTMLDivElement"
+          "renders": "Menu's parts, as [Menu](menu.md#anatomy) renders them."
         },
         {
           "name": "ContextMenu.GroupLabel",
-          "renders": "Menu's parts, as [Menu](menu.md#anatomy) renders them.",
-          "elementProps": "HTMLDivElement"
+          "renders": "Menu's parts, as [Menu](menu.md#anatomy) renders them."
         },
         {
           "name": "ContextMenu.Separator",
-          "renders": "Menu's parts, as [Menu](menu.md#anatomy) renders them.",
-          "elementProps": "HTMLDivElement"
+          "renders": "Menu's parts, as [Menu](menu.md#anatomy) renders them."
         },
         {
           "name": "ContextMenu.SubmenuRoot",
@@ -2243,6 +2593,20 @@
           "description": "The other parts: the `ContextMenu.Trigger` and the `ContextMenu.Popup`."
         },
         {
+          "part": "ContextMenu.Trigger",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "ContextMenu.Popup",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
           "part": "ContextMenu.Popup",
           "name": "side",
           "type": "Side",
@@ -2273,6 +2637,20 @@
         },
         {
           "part": "ContextMenu.Item",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "ContextMenu.Item",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "ContextMenu.Item",
           "name": "disabled",
           "type": "boolean",
           "required": false,
@@ -2295,6 +2673,13 @@
         },
         {
           "part": "ContextMenu.LinkItem",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
+          "required": false,
+          "description": "Forward the prepared props to one native link."
+        },
+        {
+          "part": "ContextMenu.LinkItem",
           "name": "label",
           "type": "string",
           "required": false,
@@ -2307,6 +2692,20 @@
           "required": false,
           "default": "true",
           "description": "Whether running the item closes the menu. Default `true` for items and links, `false` for checkbox and radio items."
+        },
+        {
+          "part": "ContextMenu.CheckboxItem",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "ContextMenu.CheckboxItem",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "ContextMenu.CheckboxItem",
@@ -2353,6 +2752,13 @@
         },
         {
           "part": "ContextMenu.RadioGroup",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "ContextMenu.RadioGroup",
           "name": "value",
           "type": "string",
           "required": false,
@@ -2371,6 +2777,20 @@
           "type": "(value: string) => void",
           "required": false,
           "description": "Called with the `value` of the radio item a click, Enter or Space checks."
+        },
+        {
+          "part": "ContextMenu.RadioItem",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "ContextMenu.RadioItem",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "ContextMenu.RadioItem",
@@ -2402,6 +2822,27 @@
           "description": "The value its `RadioGroup` takes when it is checked."
         },
         {
+          "part": "ContextMenu.Group",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "ContextMenu.GroupLabel",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "ContextMenu.Separator",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
           "part": "ContextMenu.SubmenuRoot",
           "name": "open",
           "type": "boolean",
@@ -2429,6 +2870,20 @@
           "type": "Renderable",
           "required": false,
           "description": "The other parts: a `Trigger` (or `SubmenuTrigger`) and the `Popup`."
+        },
+        {
+          "part": "ContextMenu.SubmenuTrigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "ContextMenu.SubmenuTrigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "ContextMenu.SubmenuTrigger",
@@ -2620,6 +3075,20 @@
           "type": "(value: string) => void",
           "required": false,
           "description": "Called with the new value string on every edit (and on form reset when changed)."
+        },
+        {
+          "part": "DateField.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "DateField.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         }
       ],
       "events": [
@@ -2673,16 +3142,8 @@
           "renders": "`<dialog closedby=\"…\">`, labelled by its `Title` and described by its `Description`; `role=\"alertdialog\"` for an alert dialog",
           "elementProps": "HTMLDialogElement"
         },
-        {
-          "name": "Dialog.Title",
-          "renders": "`<h2>`, which names the dialog.",
-          "elementProps": "HTMLHeadingElement"
-        },
-        {
-          "name": "Dialog.Description",
-          "renders": "`<p>`, which describes it.",
-          "elementProps": "HTMLParagraphElement"
-        },
+        { "name": "Dialog.Title", "renders": "`<h2>`, which names the dialog." },
+        { "name": "Dialog.Description", "renders": "`<p>`, which describes it." },
         {
           "name": "Dialog.Close",
           "renders": "`<button type=\"button\" command=\"close\" commandfor=\"…\">`: its `value` becomes the dialog's `returnValue`.",
@@ -2718,6 +3179,48 @@
           "type": "Renderable",
           "required": false,
           "description": "The other parts: a `Dialog.Trigger` and the `Dialog.Popup`, anywhere inside."
+        },
+        {
+          "part": "Dialog.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Dialog.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "Dialog.Title",
+          "name": "render",
+          "type": "\"div\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"p\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Dialog.Description",
+          "name": "render",
+          "type": "\"div\" | \"p\" | \"small\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Dialog.Close",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Dialog.Close",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         }
       ],
       "events": [
@@ -2776,19 +3279,10 @@
         },
         {
           "name": "Drawer.Content",
-          "renders": "`<div>` around the drawer's content, which may scroll.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div>` around the drawer's content, which may scroll."
         },
-        {
-          "name": "Drawer.Title",
-          "renders": "`<h2>`, which names the drawer.",
-          "elementProps": "HTMLHeadingElement"
-        },
-        {
-          "name": "Drawer.Description",
-          "renders": "`<p>`, which describes it.",
-          "elementProps": "HTMLParagraphElement"
-        },
+        { "name": "Drawer.Title", "renders": "`<h2>`, which names the drawer." },
+        { "name": "Drawer.Description", "renders": "`<p>`, which describes it." },
         {
           "name": "Drawer.Close",
           "renders": "`<button type=\"button\" command=\"close\" commandfor=\"…\">`, as Dialog's.",
@@ -2824,6 +3318,55 @@
           "type": "Renderable",
           "required": false,
           "description": "The other parts: a `Drawer.Trigger` and the `Drawer.Popup`, anywhere inside."
+        },
+        {
+          "part": "Drawer.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Drawer.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "Drawer.Content",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Drawer.Title",
+          "name": "render",
+          "type": "\"div\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"p\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Drawer.Description",
+          "name": "render",
+          "type": "\"div\" | \"p\" | \"small\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Drawer.Close",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Drawer.Close",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         }
       ],
       "events": [
@@ -2876,13 +3419,11 @@
         },
         {
           "name": "Editable.Area",
-          "renders": "`<div data-area>` holding `Editable.Preview` alongside `Editable.Input` or `Editable.Textarea`.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div data-area>` holding `Editable.Preview` alongside `Editable.Input` or `Editable.Textarea`."
         },
         {
           "name": "Editable.Preview",
-          "renders": "`<span data-preview>` showing the value or `placeholder` (with `data-placeholder`). Without an `EditTrigger`, an activatable preview is a `role=\"button\"` tab stop, named by the label and the value.",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span data-preview>` showing the value or `placeholder` (with `data-placeholder`). Without an `EditTrigger`, an activatable preview is a `role=\"button\"` tab stop, named by the label and the value."
         },
         {
           "name": "Editable.Input",
@@ -2896,8 +3437,7 @@
         },
         {
           "name": "Editable.Control",
-          "renders": "`<div data-control>` grouping `EditTrigger`, `SubmitTrigger`, and `CancelTrigger`.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div data-control>` grouping `EditTrigger`, `SubmitTrigger`, and `CancelTrigger`."
         },
         {
           "name": "Editable.EditTrigger",
@@ -3072,6 +3612,69 @@
           "type": "Renderable",
           "required": false,
           "description": "The `Editable` parts (`Label`, `Area`, `Preview`, `Input` or `Textarea`, `Control`, triggers)."
+        },
+        {
+          "part": "Editable.Area",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Editable.Preview",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Editable.Control",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Editable.EditTrigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Editable.EditTrigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "Editable.SubmitTrigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Editable.SubmitTrigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "Editable.CancelTrigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Editable.CancelTrigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         }
       ],
       "events": [
@@ -3159,8 +3762,7 @@
         },
         {
           "name": "Field.Description",
-          "renders": "`<p>` that describes the control; several get ids of their own, and the control is described by each.",
-          "elementProps": "HTMLParagraphElement"
+          "renders": "`<p>` that describes the control; several get ids of their own, and the control is described by each."
         },
         {
           "name": "Field.Error",
@@ -3236,6 +3838,13 @@
           "type": "(value: string) => void",
           "required": false,
           "description": "Called with the new value on every edit."
+        },
+        {
+          "part": "Field.Description",
+          "name": "render",
+          "type": "\"div\" | \"p\" | \"small\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Field.Error",
@@ -3326,8 +3935,7 @@
         },
         {
           "name": "FileUpload.Dropzone",
-          "renders": "`<div data-dropzone>`: click or drop target; `role=\"button\"` and `tabindex=\"0\"` when it contains no interactive descendant",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div data-dropzone>`: click or drop target; `role=\"button\"` and `tabindex=\"0\"` when it contains no interactive descendant"
         },
         {
           "name": "FileUpload.Trigger",
@@ -3356,13 +3964,11 @@
         },
         {
           "name": "FileUpload.ItemName",
-          "renders": "`<span data-item-name>`: the item's `file.name` or custom children",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span data-item-name>`: the item's `file.name` or custom children"
         },
         {
           "name": "FileUpload.ItemSize",
-          "renders": "`<span data-item-size>`: formatted byte size or custom children",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span data-item-size>`: formatted byte size or custom children"
         },
         {
           "name": "FileUpload.ItemRemove",
@@ -3484,11 +4090,74 @@
           "description": "The parts: `Dropzone`, `Trigger`, `Input`, `List`, `Clear`."
         },
         {
+          "part": "FileUpload.Dropzone",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "FileUpload.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "FileUpload.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "FileUpload.Clear",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "FileUpload.Clear",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
           "part": "FileUpload.Item",
           "name": "file",
           "type": "File",
           "required": false,
           "description": "The `File` represented by this row, read by `ItemName`, `ItemSize` and `ItemRemove`."
+        },
+        {
+          "part": "FileUpload.ItemName",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "FileUpload.ItemSize",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "FileUpload.ItemRemove",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "FileUpload.ItemRemove",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         }
       ],
       "events": [
@@ -3603,38 +4272,31 @@
         },
         {
           "name": "InlineAutocomplete.Popup",
-          "renders": "`<div popover=\"manual\">` placed near the active trigger/caret",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div popover=\"manual\">` placed near the active trigger/caret"
         },
         {
           "name": "InlineAutocomplete.List",
-          "renders": "`<div role=\"listbox\">`, optionally scoped with `trigger`",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"listbox\">`, optionally scoped with `trigger`"
         },
         {
           "name": "InlineAutocomplete.Group",
-          "renders": "`<div role=\"group\">`, optionally scoped with `trigger`",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"group\">`, optionally scoped with `trigger`"
         },
         {
           "name": "InlineAutocomplete.GroupLabel",
-          "renders": "`<div role=\"presentation\">` naming its group",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"presentation\">` naming its group"
         },
         {
           "name": "InlineAutocomplete.Item",
-          "renders": "`<div role=\"option\">` with `data-value`, `data-label` and `data-keywords`",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"option\">` with `data-value`, `data-label` and `data-keywords`"
         },
         {
           "name": "InlineAutocomplete.Empty",
-          "renders": "`<div role=\"status\" hidden>` shown when zero items match",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"status\" hidden>` shown when zero items match"
         },
         {
           "name": "InlineAutocomplete.Status",
-          "renders": "`<div role=\"status\">` for loading or result-count messages",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"status\">` for loading or result-count messages"
         }
       ],
       "props": [
@@ -3784,6 +4446,13 @@
         },
         {
           "part": "InlineAutocomplete.Popup",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "InlineAutocomplete.Popup",
           "name": "side",
           "type": "Side",
           "required": false,
@@ -3810,6 +4479,13 @@
           "type": "number",
           "required": false,
           "description": "A shift along the side, away from the aligned edge, in CSS pixels."
+        },
+        {
+          "part": "InlineAutocomplete.List",
+          "name": "render",
+          "type": "\"div\" | \"ol\" | \"ul\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "InlineAutocomplete.List",
@@ -3849,10 +4525,31 @@
         },
         {
           "part": "InlineAutocomplete.Group",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "InlineAutocomplete.Group",
           "name": "trigger",
           "type": "string",
           "required": false,
           "description": "Restrict this group to one trigger string (e.g. `\"@\"` or `\"/\"`)."
+        },
+        {
+          "part": "InlineAutocomplete.GroupLabel",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "InlineAutocomplete.Item",
+          "name": "render",
+          "type": "\"div\" | \"li\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "InlineAutocomplete.Item",
@@ -3881,6 +4578,20 @@
           "type": "boolean",
           "required": false,
           "description": "Prevents selecting the item and skips it during keyboard navigation."
+        },
+        {
+          "part": "InlineAutocomplete.Empty",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "InlineAutocomplete.Status",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [
@@ -4019,11 +4730,17 @@
         },
         {
           "name": "InputGroup.Addon",
-          "renders": "`<div data-align=\"…\">` for icons, text prefixes/suffixes, `<kbd>` hints, or buttons.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div data-align=\"…\">` for icons, text prefixes/suffixes, `<kbd>` hints, or buttons."
         }
       ],
       "props": [
+        {
+          "part": "InputGroup.Addon",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
         {
           "part": "InputGroup.Addon",
           "name": "align",
@@ -4197,23 +4914,19 @@
         },
         {
           "name": "Marquee.Viewport",
-          "renders": "`<div data-viewport>` overflow container that scrolls natively without JavaScript or under `prefers-reduced-motion: reduce`.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div data-viewport>` overflow container that scrolls natively without JavaScript or under `prefers-reduced-motion: reduce`."
         },
         {
           "name": "Marquee.Content",
-          "renders": "`<div data-content>` flex track cloned by the script with `data-clone`, `aria-hidden=\"true\"`, and `inert`.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div data-content>` flex track cloned by the script with `data-clone`, `aria-hidden=\"true\"`, and `inert`."
         },
         {
           "name": "Marquee.Item",
-          "renders": "`<div data-item>` individual item wrapper inside `Marquee.Content`.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div data-item>` individual item wrapper inside `Marquee.Content`."
         },
         {
           "name": "Marquee.Edge",
-          "renders": "`<div data-edge data-side=\"start | end\" aria-hidden=\"true\">` decorative fade mask at a logical viewport edge.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div data-edge data-side=\"start | end\" aria-hidden=\"true\">` decorative fade mask at a logical viewport edge."
         },
         {
           "name": "Marquee.Toggle",
@@ -4329,11 +5042,53 @@
           "description": "The `Marquee` parts (`Viewport`, `Content`, `Item`, `Edge`, `Toggle`)."
         },
         {
+          "part": "Marquee.Viewport",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Marquee.Content",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Marquee.Item",
+          "name": "render",
+          "type": "\"div\" | \"li\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Marquee.Edge",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
           "part": "Marquee.Edge",
           "name": "side",
           "type": "MarqueeEdgeSide",
           "required": true,
           "description": "Which logical edge to mask: `\"start\"` or `\"end\"`."
+        },
+        {
+          "part": "Marquee.Toggle",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Marquee.Toggle",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Marquee.Toggle",
@@ -4415,8 +5170,7 @@
         },
         {
           "name": "Menu.Popup",
-          "renders": "`<div role=\"menu\" popover=\"auto\" tabindex=\"-1\" data-side=\"…\" data-align=\"…\">`, labelled by its trigger; `popover=\"manual\"` once the script opens it.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"menu\" popover=\"auto\" tabindex=\"-1\" data-side=\"…\" data-align=\"…\">`, labelled by its trigger; `popover=\"manual\"` once the script opens it."
         },
         {
           "name": "Menu.Item",
@@ -4433,25 +5187,18 @@
           "renders": "`<button type=\"button\" role=\"menuitemcheckbox\" aria-checked=\"…\">`",
           "elementProps": "HTMLButtonElement"
         },
-        {
-          "name": "Menu.Separator",
-          "renders": "`<div role=\"separator\">`",
-          "elementProps": "HTMLDivElement"
-        },
+        { "name": "Menu.Separator", "renders": "`<div role=\"separator\">`" },
         {
           "name": "Menu.Group",
-          "renders": "`<div role=\"group\">`, labelled by its `GroupLabel`.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"group\">`, labelled by its `GroupLabel`."
         },
         {
           "name": "Menu.GroupLabel",
-          "renders": "`<div role=\"presentation\">`, which names its `Group` or `RadioGroup`.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"presentation\">`, which names its `Group` or `RadioGroup`."
         },
         {
           "name": "Menu.RadioGroup",
-          "renders": "`<div role=\"group\">` of radio items, one of them checked.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"group\">` of radio items, one of them checked."
         },
         {
           "name": "Menu.RadioItem",
@@ -4496,6 +5243,27 @@
           "description": "The other parts: a `Trigger` (or `SubmenuTrigger`) and the `Popup`."
         },
         {
+          "part": "Menu.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Menu.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "Menu.Popup",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
           "part": "Menu.Popup",
           "name": "side",
           "type": "Side",
@@ -4526,6 +5294,20 @@
         },
         {
           "part": "Menu.Item",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Menu.Item",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "Menu.Item",
           "name": "disabled",
           "type": "boolean",
           "required": false,
@@ -4548,6 +5330,13 @@
         },
         {
           "part": "Menu.LinkItem",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
+          "required": false,
+          "description": "Forward the prepared props to one native link."
+        },
+        {
+          "part": "Menu.LinkItem",
           "name": "label",
           "type": "string",
           "required": false,
@@ -4560,6 +5349,20 @@
           "required": false,
           "default": "true",
           "description": "Whether running the item closes the menu. Default `true` for items and links, `false` for checkbox and radio items."
+        },
+        {
+          "part": "Menu.CheckboxItem",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Menu.CheckboxItem",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Menu.CheckboxItem",
@@ -4605,6 +5408,34 @@
           "description": "Called after a click, Enter or Space checks or unchecks it."
         },
         {
+          "part": "Menu.Separator",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Menu.Group",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Menu.GroupLabel",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Menu.RadioGroup",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
           "part": "Menu.RadioGroup",
           "name": "value",
           "type": "string",
@@ -4624,6 +5455,20 @@
           "type": "(value: string) => void",
           "required": false,
           "description": "Called with the `value` of the radio item a click, Enter or Space checks."
+        },
+        {
+          "part": "Menu.RadioItem",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Menu.RadioItem",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Menu.RadioItem",
@@ -4682,6 +5527,20 @@
           "type": "Renderable",
           "required": false,
           "description": "The other parts: a `Trigger` (or `SubmenuTrigger`) and the `Popup`."
+        },
+        {
+          "part": "Menu.SubmenuTrigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Menu.SubmenuTrigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Menu.SubmenuTrigger",
@@ -4809,11 +5668,7 @@
       "summary": "Meter shows a measurement within a known range, such as storage used, password strength or a rating.",
       "imports": ["import { Meter } from \"@lumiose/ui\"; // or \"@lumiose/ui/meter\""],
       "parts": [
-        {
-          "name": "Meter.Root",
-          "renders": "`<div>` with `--lu-value` (`0%` to `100%`)",
-          "elementProps": "HTMLElement"
-        },
+        { "name": "Meter.Root", "renders": "`<div>` with `--lu-value` (`0%` to `100%`)" },
         {
           "name": "Meter.Label",
           "renders": "`<label for>` the track",
@@ -4824,13 +5679,16 @@
           "renders": "`<meter value min max aria-valuetext>`: the bar",
           "elementProps": "HTMLMeterElement"
         },
-        {
-          "name": "Meter.Value",
-          "renders": "`<span>` with the formatted value",
-          "elementProps": "HTMLSpanElement"
-        }
+        { "name": "Meter.Value", "renders": "`<span>` with the formatted value" }
       ],
       "props": [
+        {
+          "part": "Meter.Root",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
         {
           "part": "Meter.Root",
           "name": "value",
@@ -4877,6 +5735,13 @@
           "required": false,
           "default": "the formatted value",
           "description": "The text assistive technology reads for the value. Default: the formatted value."
+        },
+        {
+          "part": "Meter.Value",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Meter.Value",
@@ -4937,13 +5802,11 @@
         },
         {
           "name": "NavigationMenu.Icon",
-          "renders": "`<span aria-hidden=\"true\">` inside the trigger, such as a chevron.",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span aria-hidden=\"true\">` inside the trigger, such as a chevron."
         },
         {
           "name": "NavigationMenu.Content",
-          "renders": "`<div popover=\"auto\" data-side=\"…\" data-align=\"…\">` of links, anchored to its trigger.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div popover=\"auto\" data-side=\"…\" data-align=\"…\">` of links, anchored to its trigger."
         },
         {
           "name": "NavigationMenu.Link",
@@ -5006,6 +5869,34 @@
           "description": "The value `Root`'s `value` names this item by. Default: a generated id."
         },
         {
+          "part": "NavigationMenu.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "NavigationMenu.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "NavigationMenu.Icon",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "NavigationMenu.Content",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
           "part": "NavigationMenu.Content",
           "name": "side",
           "type": "Side",
@@ -5033,6 +5924,13 @@
           "required": false,
           "default": "\"center\"",
           "description": "How the panel aligns with the trigger. Default `\"center\"` in a horizontal menu and `\"start\"` in a vertical one."
+        },
+        {
+          "part": "NavigationMenu.Link",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
+          "required": false,
+          "description": "Forward the prepared props to one native link."
         },
         {
           "part": "NavigationMenu.Link",
@@ -5093,11 +5991,7 @@
           "renders": "`<lu-number-field>` with the range and format as attributes, and an `<input type=\"hidden\">` (or visually hidden `<input type=\"number\">` with `format` + `allowOutOfRange`) that submits the number",
           "elementProps": "NumberFieldElement"
         },
-        {
-          "name": "NumberField.Group",
-          "renders": "`<div>` around the input and the buttons",
-          "elementProps": "HTMLDivElement"
-        },
+        { "name": "NumberField.Group", "renders": "`<div>` around the input and the buttons" },
         {
           "name": "NumberField.Input",
           "renders": "`<input type=\"number\" inputmode min max step>`, or with `format` `<input type=\"text\" role=\"spinbutton\" aria-value…>`",
@@ -5115,8 +6009,7 @@
         },
         {
           "name": "NumberField.ScrubArea",
-          "renders": "`<span data-scrub>`: dragging across it steps the number (usually around the label)",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span data-scrub>`: dragging across it steps the number (usually around the label)"
         }
       ],
       "props": [
@@ -5287,6 +6180,48 @@
           "description": "The other parts: a `Group` with the `Input` and the buttons, a `ScrubArea`."
         },
         {
+          "part": "NumberField.Group",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "NumberField.Increment",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "NumberField.Increment",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "NumberField.Decrement",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "NumberField.Decrement",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "NumberField.ScrubArea",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
           "part": "NumberField.ScrubArea",
           "name": "direction",
           "type": "\"horizontal\" | \"vertical\"",
@@ -5355,13 +6290,11 @@
         },
         {
           "name": "OTPField.Slot",
-          "renders": "`<div aria-hidden=\"true\" data-slot>`: the next character (a dot with `mask`), `data-filled`, `data-active` at the caret",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div aria-hidden=\"true\" data-slot>`: the next character (a dot with `mask`), `data-filled`, `data-active` at the caret"
         },
         {
           "name": "OTPField.Separator",
-          "renders": "`<div aria-hidden=\"true\" data-orientation>`: a dash or a gap between slots",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div aria-hidden=\"true\" data-orientation>`: a dash or a gap between slots"
         }
       ],
       "props": [
@@ -5502,6 +6435,20 @@
           "description": "The `Input` and the `Slot`s (with `Separator`s between them)."
         },
         {
+          "part": "OTPField.Slot",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "OTPField.Separator",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
           "part": "OTPField.Separator",
           "name": "orientation",
           "type": "\"horizontal\" | \"vertical\"",
@@ -5587,11 +6534,31 @@
         },
         {
           "name": "Pagination.Ellipsis",
-          "renders": "`<span role=\"presentation\" aria-hidden=\"true\">`, a visual gap indicator for omitted page numbers.",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span role=\"presentation\" aria-hidden=\"true\">`, a visual gap indicator for omitted page numbers."
         }
       ],
       "props": [
+        {
+          "part": "Pagination.Link",
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "A destination chooses link mode. Omit it for a button."
+        },
+        {
+          "part": "Pagination.Link",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes> | ((p: HTMLProps<HTMLButtonElement> & ButtonAttributes) => Renderable) | ((p: HTMLProps<HTMLElement>) => Renderable)",
+          "required": false,
+          "description": "Forward the prepared props to the link or button for this page."
+        },
+        {
+          "part": "Pagination.Link",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "In button mode, set to false for a non-native button."
+        },
         {
           "part": "Pagination.Link",
           "name": "active",
@@ -5608,6 +6575,27 @@
         },
         {
           "part": "Pagination.Previous",
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "A destination chooses link mode. Omit it for a button."
+        },
+        {
+          "part": "Pagination.Previous",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes> | ((p: HTMLProps<HTMLButtonElement> & ButtonAttributes) => Renderable) | ((p: HTMLProps<HTMLElement>) => Renderable)",
+          "required": false,
+          "description": "Forward the prepared props to the link or button for this page."
+        },
+        {
+          "part": "Pagination.Previous",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "In button mode, set to false for a non-native button."
+        },
+        {
+          "part": "Pagination.Previous",
           "name": "disabled",
           "type": "boolean",
           "required": false,
@@ -5615,10 +6603,38 @@
         },
         {
           "part": "Pagination.Next",
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "A destination chooses link mode. Omit it for a button."
+        },
+        {
+          "part": "Pagination.Next",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes> | ((p: HTMLProps<HTMLButtonElement> & ButtonAttributes) => Renderable) | ((p: HTMLProps<HTMLElement>) => Renderable)",
+          "required": false,
+          "description": "Forward the prepared props to the link or button for this page."
+        },
+        {
+          "part": "Pagination.Next",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "In button mode, set to false for a non-native button."
+        },
+        {
+          "part": "Pagination.Next",
           "name": "disabled",
           "type": "boolean",
           "required": false,
           "description": "Disables navigation: omits `href` and sets `role=\"link\"` and `aria-disabled=\"true\"` on a link (preventing navigation without JavaScript), or sets native `disabled` on a button."
+        },
+        {
+          "part": "Pagination.Ellipsis",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [],
@@ -5771,6 +6787,20 @@
         },
         {
           "part": "PasswordField.Toggle",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "PasswordField.Toggle",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "PasswordField.Toggle",
           "name": "showLabel",
           "type": "string",
           "required": false,
@@ -5838,16 +6868,8 @@
           "renders": "`<div popover=\"auto\" role=\"dialog\" data-side=\"…\" data-align=\"…\">`, labelled by its `Title` and described by its `Description`; `popover=\"manual\"` once the script opens it.",
           "elementProps": "HTMLDivElement"
         },
-        {
-          "name": "Popover.Title",
-          "renders": "`<h2>`, which names the popup.",
-          "elementProps": "HTMLHeadingElement"
-        },
-        {
-          "name": "Popover.Description",
-          "renders": "`<p>`, which describes it.",
-          "elementProps": "HTMLParagraphElement"
-        },
+        { "name": "Popover.Title", "renders": "`<h2>`, which names the popup." },
+        { "name": "Popover.Description", "renders": "`<p>`, which describes it." },
         {
           "name": "Popover.Close",
           "renders": "`<button type=\"button\" popovertarget=\"…\" popovertargetaction=\"hide\">`.",
@@ -5882,6 +6904,20 @@
           "type": "Renderable",
           "required": false,
           "description": "The other parts: a `Popover.Trigger` and the `Popover.Popup`, anywhere inside."
+        },
+        {
+          "part": "Popover.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Popover.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Popover.Trigger",
@@ -5934,6 +6970,34 @@
           "type": "number",
           "required": false,
           "description": "A shift along the side, away from the aligned edge, in CSS pixels."
+        },
+        {
+          "part": "Popover.Title",
+          "name": "render",
+          "type": "\"div\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"p\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Popover.Description",
+          "name": "render",
+          "type": "\"div\" | \"p\" | \"small\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Popover.Close",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Popover.Close",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         }
       ],
       "events": [
@@ -5989,8 +7053,7 @@
         },
         {
           "name": "PreviewCard.Popup",
-          "renders": "`<div popover=\"manual\" data-side data-align>`, placed next to the link",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div popover=\"manual\" data-side data-align>`, placed next to the link"
         }
       ],
       "props": [
@@ -6017,6 +7080,13 @@
         },
         {
           "part": "PreviewCard.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
+          "required": false,
+          "description": "Forward the prepared props to one native link."
+        },
+        {
+          "part": "PreviewCard.Trigger",
           "name": "delay",
           "type": "number",
           "required": false,
@@ -6030,6 +7100,13 @@
           "required": false,
           "default": "300",
           "description": "How long the card stays after the pointer leaves the link and the card, in ms. Default `300`."
+        },
+        {
+          "part": "PreviewCard.Popup",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "PreviewCard.Popup",
@@ -6095,8 +7172,7 @@
       "parts": [
         {
           "name": "Progress.Root",
-          "renders": "`<div>` with `--lu-value` (`0%` to `100%`; unset while indeterminate) and `data-indeterminate`",
-          "elementProps": "HTMLElement"
+          "renders": "`<div>` with `--lu-value` (`0%` to `100%`; unset while indeterminate) and `data-indeterminate`"
         },
         {
           "name": "Progress.Label",
@@ -6125,11 +7201,17 @@
         },
         {
           "name": "Progress.Value",
-          "renders": "`<span>` with the formatted value (empty while indeterminate; `aria-hidden=\"true\"` inside `Circle`)",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span>` with the formatted value (empty while indeterminate; `aria-hidden=\"true\"` inside `Circle`)"
         }
       ],
       "props": [
+        {
+          "part": "Progress.Root",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
         {
           "part": "Progress.Root",
           "name": "value",
@@ -6176,6 +7258,13 @@
           "required": false,
           "default": "the formatted value",
           "description": "The text assistive technology reads for the value. Default: the formatted value."
+        },
+        {
+          "part": "Progress.Value",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Progress.Value",
@@ -6324,28 +7413,20 @@
         },
         {
           "name": "ScrollArea.Viewport",
-          "renders": "`<div tabindex=\"0\" data-viewport>`: scrolls natively; `tabindex=\"-1\"` while nothing overflows",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div tabindex=\"0\" data-viewport>`: scrolls natively; `tabindex=\"-1\"` while nothing overflows"
         },
-        {
-          "name": "ScrollArea.Content",
-          "renders": "`<div>`, at least as wide as what it holds",
-          "elementProps": "HTMLDivElement"
-        },
+        { "name": "ScrollArea.Content", "renders": "`<div>`, at least as wide as what it holds" },
         {
           "name": "ScrollArea.Scrollbar",
-          "renders": "`<div aria-hidden=\"true\" data-scrollbar data-orientation>` over an edge; hidden while its axis fits",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div aria-hidden=\"true\" data-scrollbar data-orientation>` over an edge; hidden while its axis fits"
         },
         {
           "name": "ScrollArea.Thumb",
-          "renders": "`<div data-thumb>`, sized and moved by the script",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div data-thumb>`, sized and moved by the script"
         },
         {
           "name": "ScrollArea.Corner",
-          "renders": "`<div data-corner hidden>`, where the scrollbars meet, shown while both axes overflow",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div data-corner hidden>`, where the scrollbars meet, shown while both axes overflow"
         },
         {
           "name": "ScrollArea.JumpToBottom",
@@ -6386,6 +7467,27 @@
           "description": "Called when whether the viewport is at the bottom changes (`atbottomchange` event)."
         },
         {
+          "part": "ScrollArea.Viewport",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "ScrollArea.Content",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "ScrollArea.Scrollbar",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
           "part": "ScrollArea.Scrollbar",
           "name": "orientation",
           "type": "\"horizontal\" | \"vertical\"",
@@ -6398,6 +7500,34 @@
           "type": "boolean",
           "required": false,
           "description": "Keeps the scrollbar shown while its axis does not overflow."
+        },
+        {
+          "part": "ScrollArea.Thumb",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "ScrollArea.Corner",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "ScrollArea.JumpToBottom",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "ScrollArea.JumpToBottom",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         }
       ],
       "events": [
@@ -6629,18 +7759,12 @@
         },
         {
           "name": "Slider.Control",
-          "renders": "`<div>`: the track and the thumbs stacked in one place; presses on it move a thumb. A range's is a `role=\"group\"` the Label names",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div>`: the track and the thumbs stacked in one place; presses on it move a thumb. A range's is a `role=\"group\"` the Label names"
         },
-        {
-          "name": "Slider.Track",
-          "renders": "`<div>`: the rail",
-          "elementProps": "HTMLDivElement"
-        },
+        { "name": "Slider.Track", "renders": "`<div>`: the rail" },
         {
           "name": "Slider.Indicator",
-          "renders": "`<div>`: the selected part, from `--lu-slider-start` to `--lu-slider-end`",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div>`: the selected part, from `--lu-slider-start` to `--lu-slider-end`"
         },
         {
           "name": "Slider.Thumb",
@@ -6790,6 +7914,27 @@
           "type": "(formattedValues: string[], values: number[]) => Renderable",
           "required": false,
           "description": "Renders the values your way, from the formatted values and the numbers."
+        },
+        {
+          "part": "Slider.Control",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Slider.Track",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Slider.Indicator",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [
@@ -6837,11 +7982,17 @@
       "parts": [
         {
           "name": "Spinner",
-          "renders": "`<span role=\"status\">` containing a visually-hidden label span (or `aria-hidden=\"true\"` when decorative).",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span role=\"status\">` containing a visually-hidden label span (or `aria-hidden=\"true\"` when decorative)."
         }
       ],
       "props": [
+        {
+          "part": "Spinner",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
         {
           "part": "Spinner",
           "name": "label",
@@ -6881,13 +8032,11 @@
         },
         {
           "name": "Splitter.Panel",
-          "renders": "`<div data-panel>` sized with `--lu-splitter-size`; sets `data-collapsed` and `inert` when collapsed to `0`",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div data-panel>` sized with `--lu-splitter-size`; sets `data-collapsed` and `inert` when collapsed to `0`"
         },
         {
           "name": "Splitter.ResizeTrigger",
-          "renders": "`<div role=\"separator\" tabindex=\"0\">` with `aria-orientation`, `aria-controls`, `aria-value*`",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"separator\" tabindex=\"0\">` with `aria-orientation`, `aria-controls`, `aria-value*`"
         },
         {
           "name": "Splitter.CollapseTrigger",
@@ -6966,6 +8115,20 @@
         },
         {
           "part": "Splitter.Panel",
+          "name": "children",
+          "type": "Renderable",
+          "required": false,
+          "description": "Panel contents."
+        },
+        {
+          "part": "Splitter.Panel",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Splitter.Panel",
           "name": "minSize",
           "type": "number",
           "required": false,
@@ -7019,11 +8182,11 @@
           "description": "Called when the panel collapses (`true`) or expands (`false`)."
         },
         {
-          "part": "Splitter.Panel",
-          "name": "children",
-          "type": "Renderable",
+          "part": "Splitter.ResizeTrigger",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": "Panel contents."
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Splitter.ResizeTrigger",
@@ -7039,6 +8202,20 @@
           "type": "Renderable",
           "required": false,
           "description": "Optional custom handle content; when omitted, the default theme draws a grip indicator."
+        },
+        {
+          "part": "Splitter.CollapseTrigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Splitter.CollapseTrigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Splitter.CollapseTrigger",
@@ -7123,33 +8300,24 @@
         },
         {
           "name": "Steps.Indicator",
-          "renders": "`<span data-indicator aria-hidden=\"true\">` showing the 1-based step number or `--lu-icon-check` when empty.",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span data-indicator aria-hidden=\"true\">` showing the 1-based step number or `--lu-icon-check` when empty."
         },
-        {
-          "name": "Steps.Title",
-          "renders": "`<span data-title>` for the step's primary label.",
-          "elementProps": "HTMLSpanElement"
-        },
+        { "name": "Steps.Title", "renders": "`<span data-title>` for the step's primary label." },
         {
           "name": "Steps.Description",
-          "renders": "`<span data-description>` for a secondary step subtitle.",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span data-description>` for a secondary step subtitle."
         },
         {
           "name": "Steps.Separator",
-          "renders": "`<span data-separator aria-hidden=\"true\">` connector line reflecting its item’s state.",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span data-separator aria-hidden=\"true\">` connector line reflecting its item’s state."
         },
         {
           "name": "Steps.Content",
-          "renders": "`<div data-content>` visible when `step === index`, `hidden` otherwise (sibling of `List` or inside `Item`).",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div data-content>` visible when `step === index`, `hidden` otherwise (sibling of `List` or inside `Item`)."
         },
         {
           "name": "Steps.CompletedContent",
-          "renders": "`<div data-completed-content>` visible when all steps are finished (`step === count`), `hidden` otherwise.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div data-completed-content>` visible when all steps are finished (`step === count`), `hidden` otherwise."
         },
         {
           "name": "Steps.PrevTrigger",
@@ -7236,6 +8404,27 @@
           "description": "0-based step index. Optional: auto-derived in render order (`0, 1, 2, …`) when omitted."
         },
         {
+          "part": "Steps.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Steps.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "Steps.Link",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
+          "required": false,
+          "description": "Forward the prepared props to one native link."
+        },
+        {
           "part": "Steps.Link",
           "name": "disabled",
           "type": "boolean",
@@ -7243,11 +8432,81 @@
           "description": "Disables navigation by omitting `href` and setting `role=\"link\"` and `aria-disabled=\"true\"`."
         },
         {
+          "part": "Steps.Indicator",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Steps.Title",
+          "name": "render",
+          "type": "\"div\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"p\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Steps.Description",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Steps.Separator",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Steps.Content",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
           "part": "Steps.Content",
           "name": "index",
           "type": "number",
           "required": false,
           "description": "0-based step index matching its `Steps.Item`. Optional: inherited from an enclosing `Steps.Item` or auto-derived in render order (`0, 1, 2, …`) when omitted."
+        },
+        {
+          "part": "Steps.CompletedContent",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Steps.PrevTrigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Steps.PrevTrigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "Steps.NextTrigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Steps.NextTrigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         }
       ],
       "events": [
@@ -7399,8 +8658,7 @@
         },
         {
           "name": "Tabs.List",
-          "renders": "`<div role=\"tablist\">`, with `aria-orientation=\"vertical\"` when vertical. Name it with `aria-label` or `aria-labelledby`.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"tablist\">`, with `aria-orientation=\"vertical\"` when vertical. Name it with `aria-label` or `aria-labelledby`."
         },
         {
           "name": "Tabs.Tab",
@@ -7409,13 +8667,11 @@
         },
         {
           "name": "Tabs.Indicator",
-          "renders": "`<span aria-hidden=\"true\" data-indicator>`, over the selected tab's box and behind its text. Optional.",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span aria-hidden=\"true\" data-indicator>`, over the selected tab's box and behind its text. Optional."
         },
         {
           "name": "Tabs.Panel",
-          "renders": "`<div role=\"tabpanel\" tabindex=\"0\" aria-labelledby=\"…\">`, `hidden` unless its tab is selected.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"tabpanel\" tabindex=\"0\" aria-labelledby=\"…\">`, `hidden` unless its tab is selected."
         }
       ],
       "props": [
@@ -7458,6 +8714,13 @@
         },
         {
           "part": "Tabs.List",
+          "name": "render",
+          "type": "\"div\" | \"ol\" | \"ul\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Tabs.List",
           "name": "activateOnFocus",
           "type": "boolean",
           "required": false,
@@ -7481,10 +8744,38 @@
         },
         {
           "part": "Tabs.Tab",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Tabs.Tab",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "Tabs.Tab",
           "name": "value",
           "type": "string",
           "required": true,
           "description": "Identifies the tab and its panel."
+        },
+        {
+          "part": "Tabs.Indicator",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Tabs.Panel",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Tabs.Panel",
@@ -7613,23 +8904,16 @@
         },
         {
           "name": "Toast.Root",
-          "renders": "`<div role=\"status\" aria-atomic=\"true\">`, a toast: `role=\"alert\"` for a high-priority one.",
-          "elementProps": "HTMLDivElement"
+          "renders": "`<div role=\"status\" aria-atomic=\"true\">`, a toast: `role=\"alert\"` for a high-priority one."
         },
-        {
-          "name": "Toast.Content",
-          "renders": "`<div>`, around the text.",
-          "elementProps": "HTMLDivElement"
-        },
+        { "name": "Toast.Content", "renders": "`<div>`, around the text." },
         {
           "name": "Toast.Title",
-          "renders": "`<h2>`: its children, or else the toast's `title`; nothing without either.",
-          "elementProps": "HTMLHeadingElement"
+          "renders": "`<h2>`: its children, or else the toast's `title`; nothing without either."
         },
         {
           "name": "Toast.Description",
-          "renders": "`<p>`: its children, or else the toast's `description`; nothing without either.",
-          "elementProps": "HTMLParagraphElement"
+          "renders": "`<p>`: its children, or else the toast's `description`; nothing without either."
         },
         {
           "name": "Toast.Action",
@@ -7676,6 +8960,13 @@
         },
         {
           "part": "Toast.Root",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Toast.Root",
           "name": "toast",
           "type": "ToastObject | (ToastOptions & { id?: string | undefined; })",
           "required": true,
@@ -7688,6 +8979,55 @@
           "required": false,
           "default": "[\"down\", \"right\"]",
           "description": "The directions a swipe closes it in. Default `[\"down\", \"right\"]`; `[]` turns swiping off."
+        },
+        {
+          "part": "Toast.Content",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Toast.Title",
+          "name": "render",
+          "type": "\"div\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"p\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Toast.Description",
+          "name": "render",
+          "type": "\"div\" | \"p\" | \"small\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Toast.Action",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Toast.Action",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "Toast.Close",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Toast.Close",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         }
       ],
       "events": [{ "part": "Toast.Root", "name": "on:close" }],
@@ -7730,6 +9070,20 @@
         }
       ],
       "props": [
+        {
+          "part": "Toggle",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Toggle",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
         {
           "part": "Toggle",
           "name": "pressed",
@@ -7908,11 +9262,7 @@
           "renders": "A native `<input>`. Disabled text fields stay focusable and read-only by default.",
           "elementProps": "HTMLInputElement"
         },
-        {
-          "name": "Toolbar.Group",
-          "renders": "`<div role=\"group\">`",
-          "elementProps": "HTMLDivElement"
-        },
+        { "name": "Toolbar.Group", "renders": "`<div role=\"group\">`" },
         {
           "name": "Toolbar.Separator",
           "renders": "A [Separator](separator.md), `<hr>`, across the toolbar: vertical in a row, horizontal in a column",
@@ -7944,10 +9294,31 @@
         },
         {
           "part": "Toolbar.Button",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": "Set to false when the render function returns a non-native button. Default true."
+        },
+        {
+          "part": "Toolbar.Button",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
+        },
+        {
+          "part": "Toolbar.Button",
           "name": "focusableWhenDisabled",
           "type": "boolean",
           "required": false,
           "description": "Keeps the button focusable while `disabled`: it becomes `aria-disabled=\"true\"` instead of natively disabled, so focus stays on it (a loading state, say) and screen readers still find it; its clicks are ignored."
+        },
+        {
+          "part": "Toolbar.Link",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
+          "required": false,
+          "description": "Forward the prepared props to one native link."
         },
         {
           "part": "Toolbar.Input",
@@ -7956,6 +9327,13 @@
           "required": false,
           "default": "true",
           "description": "Keeps a disabled input focusable. Checkboxes and radios need the script for this. Default `true`."
+        },
+        {
+          "part": "Toolbar.Group",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Toolbar.Group",
@@ -8004,13 +9382,11 @@
         { "name": "Tooltip.Root", "renders": "No element. Holds the ids the parts share." },
         {
           "name": "Tooltip.Trigger",
-          "renders": "`<button type=\"button\" aria-describedby=\"…\">`, with an `anchor-name` in its `style`.",
-          "elementProps": "HTMLButtonElement"
+          "renders": "`<button type=\"button\" aria-describedby=\"…\">`, with an `anchor-name` in its `style`."
         },
         {
           "name": "Tooltip.Popup",
-          "renders": "`<span popover=\"hint\" role=\"tooltip\" data-side=\"…\" data-align=\"…\">`: a `<span>`, so it fits in a paragraph.",
-          "elementProps": "HTMLSpanElement"
+          "renders": "`<span popover=\"hint\" role=\"tooltip\" data-side=\"…\" data-align=\"…\">`: a `<span>`, so it fits in a paragraph."
         }
       ],
       "props": [
@@ -8052,6 +9428,13 @@
         },
         {
           "part": "Tooltip.Trigger",
+          "name": "render",
+          "type": "\"a\" | \"button\" | \"div\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Tooltip.Trigger",
           "name": "delay",
           "type": "number",
           "required": false,
@@ -8073,6 +9456,13 @@
           "required": false,
           "default": "true",
           "description": "Clicking the trigger closes the tooltip. Default `true`."
+        },
+        {
+          "part": "Tooltip.Popup",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Tooltip.Popup",
@@ -8558,14 +9948,57 @@
       "summary": "lumiose ui add card",
       "imports": ["import { Card } from \"#/components/ui/card.tsx\";"],
       "parts": [
-        { "name": "Card.Root", "renders": "div", "elementProps": "HTMLDivElement" },
-        { "name": "Card.Header", "renders": "header", "elementProps": "HTMLElement" },
-        { "name": "Card.Title", "renders": "h3", "elementProps": "HTMLHeadingElement" },
-        { "name": "Card.Description", "renders": "p", "elementProps": "HTMLParagraphElement" },
-        { "name": "Card.Content", "renders": "div", "elementProps": "HTMLDivElement" },
-        { "name": "Card.Footer", "renders": "footer", "elementProps": "HTMLElement" }
+        { "name": "Card.Root", "renders": "div" },
+        { "name": "Card.Header", "renders": "header" },
+        { "name": "Card.Title", "renders": "h3" },
+        { "name": "Card.Description", "renders": "p" },
+        { "name": "Card.Content", "renders": "div" },
+        { "name": "Card.Footer", "renders": "footer" }
       ],
-      "props": [],
+      "props": [
+        {
+          "part": "Card.Root",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Card.Header",
+          "name": "render",
+          "type": "\"div\" | \"header\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Card.Title",
+          "name": "render",
+          "type": "\"div\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"p\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Card.Description",
+          "name": "render",
+          "type": "\"div\" | \"p\" | \"small\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Card.Content",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Card.Footer",
+          "name": "render",
+          "type": "\"div\" | \"footer\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        }
+      ],
       "events": [],
       "styling": ["lu-card"],
       "capabilities": {
@@ -8581,8 +10014,15 @@
       "topic": "ui/themed-components",
       "summary": "lumiose ui add badge",
       "imports": ["import { Badge } from \"#/components/ui/badge.tsx\";"],
-      "parts": [{ "name": "Badge", "renders": "span", "elementProps": "HTMLSpanElement" }],
+      "parts": [{ "name": "Badge", "renders": "span" }],
       "props": [
+        {
+          "part": "Badge",
+          "name": "render",
+          "type": "\"a\" | \"button\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
         {
           "part": "Badge",
           "name": "variant",
@@ -8623,8 +10063,16 @@
       "topic": "ui/themed-components",
       "summary": "lumiose ui add kbd",
       "imports": ["import { KbdGroup } from \"#/components/ui/kbd.tsx\";"],
-      "parts": [{ "name": "KbdGroup", "renders": "span", "elementProps": "HTMLSpanElement" }],
-      "props": [],
+      "parts": [{ "name": "KbdGroup", "renders": "span" }],
+      "props": [
+        {
+          "part": "KbdGroup",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        }
+      ],
       "events": [],
       "styling": ["lu-kbd-group"],
       "capabilities": {
@@ -8643,11 +10091,17 @@
       "parts": [
         {
           "name": "ButtonGroup",
-          "renders": "div role=\"group\" (requires aria-label or aria-labelledby)",
-          "elementProps": "HTMLDivElement"
+          "renders": "div role=\"group\" (requires aria-label or aria-labelledby)"
         }
       ],
       "props": [
+        {
+          "part": "ButtonGroup",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
         {
           "part": "ButtonGroup",
           "name": "aria-label",
@@ -8713,14 +10167,20 @@
       "parts": [
         {
           "name": "Table.Root",
-          "renders": "table inside a focusable region (requires aria-label or aria-labelledby)",
-          "elementProps": "HTMLDivElement"
+          "renders": "table inside a focusable region (requires aria-label or aria-labelledby)"
         },
         { "name": "Table.Row", "renders": "tr", "elementProps": "HTMLTableRowElement" },
         { "name": "Table.Head", "renders": "th", "elementProps": "HTMLTableCellElement" },
         { "name": "Table.Cell", "renders": "td", "elementProps": "HTMLTableCellElement" }
       ],
       "props": [
+        {
+          "part": "Table.Root",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
         {
           "part": "Table.Root",
           "name": "aria-label",
@@ -8775,16 +10235,25 @@
       "parts": [
         {
           "name": "Skeleton.Root",
-          "renders": "div role=\"status\" aria-busy=\"true\" with a localized name",
-          "elementProps": "HTMLDivElement"
+          "renders": "div role=\"status\" aria-busy=\"true\" with a localized name"
         },
-        {
-          "name": "Skeleton.Item",
-          "renders": "div aria-hidden=\"true\"",
-          "elementProps": "HTMLDivElement"
-        }
+        { "name": "Skeleton.Item", "renders": "div aria-hidden=\"true\"" }
       ],
       "props": [
+        {
+          "part": "Skeleton.Root",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Skeleton.Item",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
         {
           "part": "Skeleton.Item",
           "name": "shape",

@@ -176,7 +176,7 @@ Pick a template, then open the URL that `pnpm dev` prints. The rendering mode ca
 | `minimal` | `static`            | One page.                                                    |
 | `static`  | `static`            | A layout, pages, a blog with `staticPaths()` and a 404 page. |
 | `ssr`     | `server`            | Streaming, a form action, a JSON endpoint and a Node server. |
-| `spa`     | `spa`               | Pages and a persistent layout rendered in the browser.       |
+| `spa`     | `spa`               | Prerendered pages, client routing and a persistent layout.    |
 
 > **Requirements:** Node.js 24, TypeScript 7 and Vite 8. Platforms and the WebAssembly fallback:
 > [Requirements](requirements.md).
@@ -6037,8 +6037,8 @@ Content-Security-Policy: script-src 'nonce-…'
   `<script>` and `<style>` that Lumiose or your JSX wrote, and this header (one line). They also
   get `Cache-Control: private, no-store` unless the page sets its own.
 - **Prerendered pages** get the policy as a `<meta>`, with the SHA-256 hash of each inline script
-  and style. Browsers ignore `frame-ancestors` there: send it, or `X-Frame-Options: SAMEORIGIN`,
-  as a header.
+  and style. Browsers ignore `frame-ancestors` there. Make sure your static host serves
+  the default `X-Frame-Options` header from `_headers`.
 - **`style` props and `style="…"` strings** render as rules of a nonce'd or hashed `<style>`, not
   as attributes.
 - **Raw HTML strings** (`innerHTML`) never get a nonce or a hash: a script injected through one
@@ -6129,7 +6129,9 @@ Each line links to its rules.
 - **[Request URLs](../reference/security.md#request-urls):** built from the server's origin, so
   a request cannot choose another host. Behind a proxy that rewrites the host, set `ORIGIN`.
 - **[Default response headers](../reference/security.md#default-response-headers):**
-  `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`.
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and
+  `X-Frame-Options: SAMEORIGIN`. For cross-origin embeds, set `headers: { "x-frame-options": "" }`
+  and allow the embedding origin in your CSP.
 - **[Server-only code](../reference/security.md#server-only-code)** (`*.server.*`, `src/server/`)
   never reaches the browser (`LUM4003`), and only `PUBLIC_*` variables reach client code.
 - **[What the page sends](../reference/security.md#what-the-page-sends):** island props, values
@@ -10484,8 +10486,8 @@ that URL's host. Behind a proxy, the app's `clientAddress` is the proxy's: read
   other file, prerendered pages included, gets `public, max-age=0, must-revalidate` with an `ETag`
   and `Last-Modified`, answered with `304` when unchanged. Pages rendered per request send what
   the app sets (`response().setHeader("cache-control", …)`).
-- **Headers.** `lumiose({ headers })` and the default `X-Content-Type-Options` and
-  `Referrer-Policy` go on static files and pages alike.
+- **Headers.** `lumiose({ headers })` and the default `X-Content-Type-Options`,
+  `Referrer-Policy` and `X-Frame-Options` go on static files and pages alike.
 
 So the proxy only adds TLS, HTTP/2 and connection limits. A proxy that serves `dist/client`
 itself would have to repeat the caching rules and the headers of this list. With compression on
@@ -14903,9 +14905,9 @@ With `lumiose({ csp: "strict" })`:
   `<meta http-equiv="Content-Security-Policy">`, first in `<head>`, with the SHA-256 hash of each
   inline script and style that Lumiose or your JSX wrote (the same ones that get a nonce per
   request) and `'self'` for scripts and stylesheets of your origin. It works on any static host.
-  Browsers ignore `frame-ancestors` in a `<meta>` policy, so it is left out there: to keep other
-  sites from framing prerendered pages, send `X-Frame-Options: SAMEORIGIN` or a
-  `Content-Security-Policy: frame-ancestors 'self'` header from your host or `lumiose({ headers })`.
+  Browsers ignore `frame-ancestors` in a `<meta>` policy, so Lumiose leaves it out there.
+  If your static host ignores `_headers`, configure it to send `X-Frame-Options: SAMEORIGIN` or
+  `Content-Security-Policy: frame-ancestors 'self'` itself.
 - **`style` props** render as rules of a nonce'd (or hashed) `<style>` that target a `data-l-v`
   attribute, instead of `style="…"` attributes, which a strict policy refuses. In the browser,
   styles are set through the CSSOM, which the policy allows. How the server writes them:
@@ -15120,13 +15122,23 @@ Sizes are bytes or a string such as `"512kb"` or `"1mb"` ([`lumiose()` options](
 
 ## Default response headers
 
-Two headers go on every response; override them in `lumiose({ headers })`, or remove one with
-`""`.
+To let another origin embed your app, remove the default framing restriction.
+
+```ts
+lumiose({ headers: { "x-frame-options": "" } });
+```
+
+If you send a Content Security Policy, its `frame-ancestors` directive must allow the embedding
+origin too. The strict policy for pages rendered per request allows only `'self'`.
+
+These defaults apply to every response. Override a value in `lumiose({ headers })` or remove it
+with `""`.
 
 | Header                   | Value                             | Effect                                |
 | ------------------------ | --------------------------------- | ------------------------------------- |
 | `X-Content-Type-Options` | `nosniff`                         | No MIME sniffing of uploads and JSON. |
 | `Referrer-Policy`        | `strict-origin-when-cross-origin` | No full URLs to other sites.          |
+| `X-Frame-Options`        | `SAMEORIGIN`                      | Only the same origin can frame pages. |
 
 ## Server-only code
 
@@ -16640,9 +16652,10 @@ later rules win for the same header). `lumiose dev`, `lumiose preview` and `@lum
 them on every response, static files included, and `lumiose build` writes them to
 `dist/client/_headers`, the file Netlify and Cloudflare Pages read (`**` becomes `*`, a `*`
 segment a `:name` placeholder). Headers that middleware, endpoints or `response().setHeader()` set
-win. Two headers are sent by default, as Rails and Django do: `X-Content-Type-Options: nosniff` and
-`Referrer-Policy: strict-origin-when-cross-origin`; give them another value in `headers`, or `""`
-to remove one (`_headers` gets `! name`).
+win. The defaults are `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`
+and `X-Frame-Options: SAMEORIGIN`. Give a header another value to override it or `""` to remove it
+(`_headers` gets `! name`). To let another origin embed the app, set
+`headers: { "x-frame-options": "" }` and [check your CSP](security.md#default-response-headers).
 
 Per-response headers that depend on the request belong in middleware or `response().setHeader()`.
 
@@ -19182,7 +19195,7 @@ A request goes through, in order:
    (`<Suspense>`). The request's `signal` aborts the render when the client goes away. Bodies are
    bounded by `lumiose({ limits })` (`413`).
 3. **Headers**: `lumiose({ headers })` for the path, and Lumiose's defaults
-   (`X-Content-Type-Options`, `Referrer-Policy`), go on every response that does not set them
+   (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`), go on every response that does not set them
    itself.
 
 It does not compress the app's responses on the fly (static files use their precompressed

@@ -343,7 +343,7 @@ Use [Select](select.md) for a choice people can change without it.
 With JavaScript, going back to the form restores the last selection. Reset returns to the
 selection the server rendered.
 
-> **Script:** 9.74 kB Brotli.
+> **Script:** 9.77 kB Brotli.
 > The [element](how-it-works.md#lu-combobox) upgrades in place once per page without
 > the Lumiose runtime, also in islands. It shares placement and dismissal with Menu and Popover.
 
@@ -439,6 +439,14 @@ roles, ARIA references, commands and anchors.
 - **`Group`**: `aria-labelledby` points at its `GroupLabel` while one renders.
 - **`List`**: named by the `Label`, or inside a [Field](field.md) by the field's label.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Clear` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Clear` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's Combobox.** The top layer and CSS anchors replace `Portal`,
 `Positioner`, `Backdrop` and `Arrow`. Style `[aria-selected="true"]` for the mark.
 No `Value`, `Icon`, `ItemIndicator`, `Row`, `Collection` or `Separator`. Use markup for
@@ -447,5 +455,5 @@ options and `label` for filtering, `itemToStringLabel` for unmounted values.
 
 Chips update without an island. Combobox has its own `Label` alongside `Field.Label`.
 Arrows skip disabled options as in Zag. No controlled `inputValue`, `actionsRef`,
-`render` or `autoHighlight`. [Autocomplete](autocomplete.md) supports `autoHighlight`
+or `autoHighlight`. [Autocomplete](autocomplete.md) supports `autoHighlight`
 and `inline` for free text.

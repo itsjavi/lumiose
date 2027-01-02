@@ -6,6 +6,8 @@
 // Ellipsis is a `<span role="presentation" aria-hidden="true">` for collapsed trails. Zero client
 // JavaScript and no core CSS of its own.
 
+import { NativeLink, type NativeProps } from "../native.tsx";
+import { Inline, type PartProps } from "../render.tsx";
 import { breadcrumbLabel } from "../locale/labels.ts";
 import { labelLanguage } from "../locale/language.ts";
 
@@ -22,13 +24,13 @@ export type BreadcrumbListProps = JSX.IntrinsicElements["ol"];
 export type BreadcrumbItemProps = JSX.IntrinsicElements["li"];
 
 /** `Breadcrumb.Link` renders an `<a>` to an ancestor page in the trail. */
-export type BreadcrumbLinkProps = JSX.IntrinsicElements["a"];
+export type BreadcrumbLinkProps = NativeProps<"a">;
 
 /**
  * `Breadcrumb.Page` renders a `<span aria-current="page">` for the current page at the end of the
  * trail.
  */
-export type BreadcrumbPageProps = JSX.IntrinsicElements["span"];
+export type BreadcrumbPageProps = PartProps<"Inline", "span">;
 
 /**
  * `Breadcrumb.Separator` renders an `<li role="presentation" aria-hidden="true">` between items.
@@ -41,7 +43,7 @@ export type BreadcrumbSeparatorProps = JSX.IntrinsicElements["li"];
  * collapsed items in a long trail. Leave it empty for the default theme's ellipsis icon, or pass
  * custom children.
  */
-export type BreadcrumbEllipsisProps = JSX.IntrinsicElements["span"];
+export type BreadcrumbEllipsisProps = PartProps<"Inline", "span">;
 
 // Children are rendered explicitly: a spread does not pass them on (TASK-347).
 function Root({ children, ...rest }: BreadcrumbRootProps) {
@@ -67,14 +69,18 @@ function Item({ children, ...rest }: BreadcrumbItemProps) {
 }
 
 function Link({ children, ...rest }: BreadcrumbLinkProps) {
-  return <a {...rest}>{children}</a>;
+  return (
+    <NativeLink {...rest} data-link="">
+      {children}
+    </NativeLink>
+  );
 }
 
 function Page({ children, ...rest }: BreadcrumbPageProps) {
   return (
-    <span {...rest} aria-current={rest["aria-current"] ?? "page"}>
+    <Inline {...rest} aria-current={rest["aria-current"] ?? "page"}>
       {children}
-    </span>
+    </Inline>
   );
 }
 
@@ -88,9 +94,9 @@ function Separator({ children, ...rest }: BreadcrumbSeparatorProps) {
 
 function Ellipsis({ children, ...rest }: BreadcrumbEllipsisProps) {
   return (
-    <span role="presentation" aria-hidden="true" {...rest}>
+    <Inline role="presentation" aria-hidden="true" {...rest} data-ellipsis="">
       {children}
-    </span>
+    </Inline>
   );
 }
 

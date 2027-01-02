@@ -5,6 +5,8 @@
 // data attributes and CSS variables, and follows appended or resized content when `stickToBottom`
 // is set. The Viewport scrolls natively, is focusable while it overflows (keyboard scrolling) and
 // traps nothing; without JavaScript its native scrollbars show.
+import { NativeButton, type NativeProps } from "../native.tsx";
+import { Box, type PartProps } from "../render.tsx";
 import { jumpToBottomLabel } from "../locale/labels.ts";
 import { labelLanguage } from "../locale/language.ts";
 import { createContext, untrack, useContext, useId } from "lumiose";
@@ -49,13 +51,13 @@ export type ScrollAreaRootProps = JSX.HTMLProps<ScrollAreaElement> & {
  * so the keyboard scrolls it. Give it an `aria-label` (and `role="region"`) when it holds a
  * landmark-worthy section.
  */
-export type ScrollAreaViewportProps = JSX.IntrinsicElements["div"];
+export type ScrollAreaViewportProps = PartProps<"Box", "div">;
 
 /** A `<div>` around the content, sized to it. */
-export type ScrollAreaContentProps = JSX.IntrinsicElements["div"];
+export type ScrollAreaContentProps = PartProps<"Box", "div">;
 
 /** A custom scrollbar, `<div data-scrollbar aria-hidden="true">` over an edge of the viewport. */
-export type ScrollAreaScrollbarProps = JSX.IntrinsicElements["div"] & {
+export type ScrollAreaScrollbarProps = PartProps<"Box", "div"> & {
   /** The edge and axis: `"vertical"` (default, the inline end) or `"horizontal"` (the bottom). */
   orientation?: "vertical" | "horizontal";
   /** Keeps the scrollbar shown while its axis does not overflow. */
@@ -63,17 +65,17 @@ export type ScrollAreaScrollbarProps = JSX.IntrinsicElements["div"] & {
 };
 
 /** The scrollbar's `<div data-thumb>`, sized and moved by the script; drag it to scroll. */
-export type ScrollAreaThumbProps = JSX.IntrinsicElements["div"];
+export type ScrollAreaThumbProps = PartProps<"Box", "div">;
 
 /** A `<div data-corner>` where the two scrollbars meet, shown while both axes overflow. */
-export type ScrollAreaCornerProps = JSX.IntrinsicElements["div"];
+export type ScrollAreaCornerProps = PartProps<"Box", "div">;
 
 /**
  * A `<button>` that scrolls the viewport to the bottom and re-engages `stickToBottom`
  * (`command="--scroll-to-bottom"`). Hidden automatically while `data-at-bottom` is set on
  * `ScrollArea.Root`. An empty button uses the page's language (`"Jump to bottom"` in English).
  */
-export type ScrollAreaJumpToBottomProps = JSX.IntrinsicElements["button"];
+export type ScrollAreaJumpToBottomProps = NativeProps<"button">;
 
 interface ScrollAreaContextValue {
   id: string;
@@ -126,19 +128,23 @@ function Root({
 
 function Viewport({ children, ...rest }: ScrollAreaViewportProps) {
   return (
-    <div tabindex={0} {...rest} data-viewport="">
+    <Box tabindex={0} {...rest} data-viewport="">
       {children}
-    </div>
+    </Box>
   );
 }
 
 function Content({ children, ...rest }: ScrollAreaContentProps) {
-  return <div {...rest}>{children}</div>;
+  return (
+    <Box {...rest} data-content="">
+      {children}
+    </Box>
+  );
 }
 
 function Scrollbar({ orientation, keepMounted, children, ...rest }: ScrollAreaScrollbarProps) {
   return (
-    <div
+    <Box
       {...rest}
       aria-hidden="true"
       data-scrollbar=""
@@ -146,22 +152,22 @@ function Scrollbar({ orientation, keepMounted, children, ...rest }: ScrollAreaSc
       data-keep-mounted={keepMounted ? "" : undefined}
     >
       {children}
-    </div>
+    </Box>
   );
 }
 
 function Thumb(props: ScrollAreaThumbProps) {
-  return <div {...props} data-thumb="" />;
+  return <Box {...props} data-thumb="" />;
 }
 
 function Corner(props: ScrollAreaCornerProps) {
-  return <div {...props} data-corner="" hidden />;
+  return <Box {...props} data-corner="" hidden />;
 }
 
 function JumpToBottom({ children, ...rest }: ScrollAreaJumpToBottomProps) {
   const area = useScrollArea();
   return (
-    <button
+    <NativeButton
       type="button"
       aria-label={
         children === undefined
@@ -174,7 +180,7 @@ function JumpToBottom({ children, ...rest }: ScrollAreaJumpToBottomProps) {
       commandfor={area.id}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 

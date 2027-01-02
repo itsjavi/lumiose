@@ -229,6 +229,12 @@ children point at the control's `id`, whether you set it or let Field generate i
 > but the label's `for` waits for the
 > [script](#without-javascript-and-the-fields-script).
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's Field.** The control is native and so is validation: `validate`
 returns one message (not a list) and gets no other form values, and there is no `dirty`, `touched`,
 `actionsRef` or `Field.Item`. State is exposed the platform's way, `aria-invalid` on the control

@@ -20,7 +20,7 @@
   .lu-navigation-menu > ul > li {
     display: flex;
   }
-  .lu-navigation-menu > ul > li > :is(button, a) {
+  .lu-navigation-menu > ul > li > :is([popovertarget], [data-link]) {
     display: inline-flex;
     align-items: center;
     gap: calc(0.25rem + 0.0625rem * var(--lu-density, 0));
@@ -38,7 +38,10 @@
     text-decoration: none;
     cursor: pointer;
   }
-  .lu-navigation-menu > ul > li > :is(button, a):is(:hover, [aria-expanded="true"]) {
+  .lu-navigation-menu
+    > ul
+    > li
+    > :is([popovertarget], [data-link]):is(:hover, [aria-expanded="true"]) {
     background: var(--lu-muted);
   }
   /*
@@ -46,11 +49,11 @@
    * before it is the theme's one use of --lu-accent: a decoration, which the underline does not
    * depend on (the light accent is 2:1 on white).
    */
-  .lu-navigation-menu a[aria-current="page"] {
+  .lu-navigation-menu [data-link][aria-current="page"] {
     text-decoration: underline 2px;
     text-underline-offset: 0.35em;
   }
-  .lu-navigation-menu a[aria-current="page"]::before {
+  .lu-navigation-menu [data-link][aria-current="page"]::before {
     content: "";
     display: inline-block;
     flex: none;
@@ -60,23 +63,23 @@
     background: var(--lu-accent);
     vertical-align: 0.125em;
   }
-  .lu-navigation-menu :is(button, a):focus-visible {
+  .lu-navigation-menu :is([popovertarget], [data-link]):focus-visible {
     outline: 2px solid var(--lu-ring);
     outline-offset: 2px;
   }
-  .lu-navigation-menu button > [aria-hidden="true"] {
+  .lu-navigation-menu [popovertarget] > [aria-hidden="true"] {
     display: inline-grid;
     place-items: center;
     flex: none;
   }
-  .lu-navigation-menu button > [aria-hidden="true"]:empty {
+  .lu-navigation-menu [popovertarget] > [aria-hidden="true"]:empty {
     inline-size: 0.875rem;
     block-size: 0.875rem;
     color: var(--lu-muted-foreground);
     background: currentColor;
     mask: var(--lu-icon-chevron-down) center / contain no-repeat;
   }
-  .lu-navigation-menu button[aria-expanded="true"] > [aria-hidden="true"] {
+  .lu-navigation-menu [popovertarget][aria-expanded="true"] > [aria-hidden="true"] {
     rotate: 180deg;
   }
   .lu-navigation-menu [popover] {
@@ -93,7 +96,7 @@
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
   }
-  .lu-navigation-menu [popover] a {
+  .lu-navigation-menu [popover] [data-link] {
     display: block;
     padding: calc(0.5rem + 0.125rem * var(--lu-density, 0))
       calc(0.75rem + 0.25rem * var(--lu-density, 0));
@@ -104,7 +107,7 @@
     text-decoration: none;
   }
   /* A content's focused link inverts: the fill is its focus indicator, with no ring around it. */
-  .lu-navigation-menu [popover] a:is(:hover, :focus-visible) {
+  .lu-navigation-menu [popover] [data-link]:is(:hover, :focus-visible) {
     background: var(--lu-highlight, var(--lu-primary));
     color: var(--lu-highlight-foreground, var(--lu-primary-foreground));
     outline: none;
@@ -112,7 +115,7 @@
   /* Fade in and out, sliding in from where the previous content was; `overlay` keeps a content in
      the top layer while it fades out, in Chromium only. */
   @media (prefers-reduced-motion: no-preference) {
-    .lu-navigation-menu button > [aria-hidden="true"] {
+    .lu-navigation-menu [popovertarget] > [aria-hidden="true"] {
       transition: rotate var(--lu-duration, 150ms) var(--lu-ease, ease);
     }
     .lu-navigation-menu [popover] {
@@ -141,7 +144,7 @@
 
   /* @section icons */
   @media (forced-colors: active) {
-    .lu-navigation-menu button > [aria-hidden="true"]:empty {
+    .lu-navigation-menu [popovertarget] > [aria-hidden="true"]:empty {
       forced-color-adjust: none;
       background: currentColor;
     }
@@ -149,7 +152,7 @@
 
   /* @section highlight */
   @media (forced-colors: active) {
-    .lu-navigation-menu [popover] a:is(:hover, :focus-visible) {
+    .lu-navigation-menu [popover] [data-link]:is(:hover, :focus-visible) {
       background: Highlight;
       color: HighlightText;
     }

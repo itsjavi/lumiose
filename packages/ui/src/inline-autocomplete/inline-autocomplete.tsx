@@ -4,6 +4,7 @@
 // server HTML with zero hydration and in async islands. Root renders `<lu-inline-autocomplete>`,
 // whose script detects triggers before the caret, anchors the popup to the caret rect using
 // `place()`, arbitrates Arrow/Enter/Tab/Escape only while open, and inserts `item.value` undo-safely.
+import { liveProps, Box, ListItem, ListPart, type PartProps } from "../render.tsx";
 import {
   createContext,
   effect,
@@ -116,14 +117,13 @@ export type InlineAutocompleteTextareaProps = TextareaProps;
  * A `<div popover="manual">` around `List`, for an `Empty` state or `Status` alongside the
  * suggestions. Placed near the active caret.
  */
-export type InlineAutocompletePopupProps = Without<JSX.IntrinsicElements["div"], "id"> &
-  PlacementProps;
+export type InlineAutocompletePopupProps = Without<PartProps<"Box", "div">, "id"> & PlacementProps;
 
 /**
  * A `<div role="listbox">` of inline suggestions. When rendered directly under `Root`, it is the
  * popover itself. Pass `trigger` to limit this list to one trigger in static multi-trigger SSR.
  */
-export type InlineAutocompleteListProps = JSX.IntrinsicElements["div"] &
+export type InlineAutocompleteListProps = PartProps<"List", "div"> &
   PlacementProps & {
     /** Restrict this list to one trigger string (e.g. `"@"` or `"/"`). */
     trigger?: string;
@@ -133,16 +133,16 @@ export type InlineAutocompleteListProps = JSX.IntrinsicElements["div"] &
  * A `<div role="group">` of suggestions, optionally restricted to one `trigger` in static
  * multi-trigger SSR.
  */
-export type InlineAutocompleteGroupProps = JSX.IntrinsicElements["div"] & {
+export type InlineAutocompleteGroupProps = PartProps<"Box", "div"> & {
   /** Restrict this group to one trigger string (e.g. `"@"` or `"/"`). */
   trigger?: string;
 };
 
 /** A `<div role="presentation">` that labels its `InlineAutocomplete.Group`. */
-export type InlineAutocompleteGroupLabelProps = Without<JSX.IntrinsicElements["div"], "id">;
+export type InlineAutocompleteGroupLabelProps = Without<PartProps<"Box", "div">, "id">;
 
 /** A suggestion (`<div role="option">`): its `value` replaces `<trigger><query>` when chosen. */
-export type InlineAutocompleteItemProps = Without<JSX.IntrinsicElements["div"], "value"> & {
+export type InlineAutocompleteItemProps = Without<PartProps<"Item", "div">, "value"> & {
   /** Text inserted in place of `<trigger><query>` when selected (e.g. `"@ada"` or `"/help"`). */
   value: string;
   /** Display/match label when the option's text content differs or includes icons. */
@@ -154,10 +154,10 @@ export type InlineAutocompleteItemProps = Without<JSX.IntrinsicElements["div"], 
 };
 
 /** A `<div role="status">` shown when zero items match while the popup is open. */
-export type InlineAutocompleteEmptyProps = Without<JSX.IntrinsicElements["div"], "id">;
+export type InlineAutocompleteEmptyProps = Without<PartProps<"Box", "div">, "id">;
 
 /** A `<div role="status">` for loading or result-count messages inside `Popup`. */
-export type InlineAutocompleteStatusProps = JSX.IntrinsicElements["div"];
+export type InlineAutocompleteStatusProps = PartProps<"Box", "div">;
 
 function placementAttrs(props: PlacementProps & { style?: string | JSX.CSSProperties }) {
   return {
@@ -297,14 +297,14 @@ function Popup({
   const inner = { ...ctx, popup: true };
   return (
     <InlineAutocompleteContext value={inner}>
-      <div
+      <Box
         {...rest}
-        {...placementAttrs({ side, align, sideOffset, alignOffset, style })}
+        {...liveProps(() => placementAttrs({ side, align, sideOffset, alignOffset, style }))}
         id={`${ctx.id}-popup`}
         popover="manual"
       >
         {children}
-      </div>
+      </Box>
     </InlineAutocompleteContext>
   );
 }
@@ -329,16 +329,16 @@ function List({
           ...placementAttrs({ side, align, sideOffset, alignOffset, style }),
         };
   return (
-    <div
+    <ListPart
       aria-labelledby={labelledBy(field)}
       {...rest}
-      {...popover()}
+      {...liveProps(() => popover())}
       id={rest.id ?? (trigger ? `${ctx.id}-list-${fragment(trigger)}` : `${ctx.id}-list`)}
       role="listbox"
       data-trigger={trigger}
     >
       {children}
-    </div>
+    </ListPart>
   );
 }
 
@@ -361,14 +361,14 @@ function GroupElement({
 }: InlineAutocompleteGroupProps & { group: { labelId: string; labels: Signal<number> } }) {
   const content = isServer ? untrack(() => children) : undefined;
   return (
-    <div
+    <Box
       aria-labelledby={group.labels() > 0 ? group.labelId : undefined}
       {...rest}
       role="group"
       data-trigger={trigger}
     >
       {isServer ? content : children}
-    </div>
+    </Box>
   );
 }
 
@@ -377,9 +377,9 @@ function GroupLabel({ children, ...rest }: InlineAutocompleteGroupLabelProps) {
   if (!group) throw notInside("InlineAutocomplete.GroupLabel", "<InlineAutocomplete.Group>");
   register(group.labels);
   return (
-    <div role="presentation" {...rest} id={group.labelId}>
+    <Box role="presentation" {...rest} id={group.labelId}>
       {children}
-    </div>
+    </Box>
   );
 }
 
@@ -393,7 +393,7 @@ function Item({
 }: InlineAutocompleteItemProps) {
   const ctx = useInlineAutocomplete();
   return (
-    <div
+    <ListItem
       {...rest}
       id={rest.id ?? `${ctx.id}-option-${fragment(value)}`}
       role="option"
@@ -403,25 +403,25 @@ function Item({
       aria-disabled={disabled || undefined}
     >
       {children}
-    </div>
+    </ListItem>
   );
 }
 
 function Empty({ children, ...rest }: InlineAutocompleteEmptyProps) {
   const ctx = useInlineAutocomplete();
   return (
-    <div {...rest} id={`${ctx.id}-empty`} role="status" hidden>
+    <Box {...rest} id={`${ctx.id}-empty`} role="status" hidden>
       {children}
-    </div>
+    </Box>
   );
 }
 
 function Status({ children, ...rest }: InlineAutocompleteStatusProps) {
   useInlineAutocomplete();
   return (
-    <div {...rest} role="status">
+    <Box {...rest} role="status">
       {children}
-    </div>
+    </Box>
   );
 }
 

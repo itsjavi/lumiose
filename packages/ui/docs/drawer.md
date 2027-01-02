@@ -147,7 +147,7 @@ As in [Dialog](dialog.md#without-javascript-and-the-client-script), the trigger,
 the close buttons, Escape and outside clicks work in server HTML. CSS places the panel at its edge.
 `open`, `onOpenChange` and `bind:open` need an island.
 
-> **Script:** 3.22 kB Brotli in total. Drawer adds 1.57 kB to Dialog.
+> **Script:** 3.23 kB Brotli in total. Drawer adds 1.58 kB to Dialog.
 > Both load once without the Lumiose runtime, also in islands. Drawer shares animation code
 > with Toast and tracks pointer events for mouse and pen. Touch events take over from
 > scrolling only when a swipe starts.
@@ -190,6 +190,14 @@ Close buttons pass their `value` to the dialog.
   links and fields. The toasts' region has it, so a toast's swipe never swipes a drawer it sits in.
 - A swipe starts only in the drawer's box: a drag that starts on the backdrop does nothing. A
   mouse or pen drag in `Content` selects its text and never swipes (a touch swipe still does).
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Close` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Content`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Drawer.** No snap points, swipe area to open from the edge,
 indented backgrounds, virtual keyboard provider, detached triggers (`createHandle`) or

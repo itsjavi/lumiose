@@ -31,8 +31,8 @@ describe("Toast on the server", () => {
       "data-timeout": "5000",
       "data-swipe-directions": "down right",
     });
-    expect(html).toContain("<h2>Saved</h2>");
-    expect(html).toContain("<p>Your changes are live.</p>");
+    expect(html).toContain('<h2 data-title="">Saved</h2>');
+    expect(html).toContain('<p data-description="">Your changes are live.</p>');
     // No action without actionProps.
     expect([...html.matchAll(/<button/g)]).toHaveLength(1);
     expect(attrs(html, "button")).toMatchObject({

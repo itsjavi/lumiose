@@ -135,3 +135,9 @@ When `label=""` (with no `aria-label` or `aria-labelledby`) or `aria-hidden="tru
 spinner marks itself decorative and omits `role="status"` so surrounding text (such as a button's
 label) is not announced twice. For an icon-only loading button, put `aria-label` on the button and
 `label=""` on the `Spinner` inside it (`role="status"` does not reliably name a parent button).
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Spinner` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |

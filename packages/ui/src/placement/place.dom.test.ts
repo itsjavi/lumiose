@@ -36,7 +36,7 @@ const toggle = (popup: HTMLElement, newState: "open" | "closed") =>
   popup.dispatchEvent(Object.assign(new Event("toggle"), { newState }));
 
 it("finds the trigger by the anchor names in style attributes", () => {
-  document.body.innerHTML = `<button id="t" style="anchor-name: --lu-a">Open</button>
+  document.body.innerHTML = `<button id="t" style="anchor-name: --lu-tip, --lu-a">Open</button>
     <div id="p" popover data-side="bottom" style="position-anchor: --lu-a">Popup</div>`;
   const popup = document.getElementById("p")!;
   toggle(popup, "open");

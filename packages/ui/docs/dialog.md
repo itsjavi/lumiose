@@ -131,7 +131,7 @@ The trigger, the close buttons, Escape and outside clicks use native HTML. A liv
 `aria-expanded`, `open`, `onOpenChange` and `bind:open` need an island.
 Even `open={true}` waits for hydration.
 
-> **Script:** 1.66 kB Brotli, once per page without the Lumiose runtime, including in islands.
+> **Script:** 1.65 kB Brotli, once per page without the Lumiose runtime, including in islands.
 > It handles [focus, dismissal and nested dialogs](how-it-works.md#native-dialogs) for every `<dialog>`.
 
 ## Related
@@ -170,11 +170,19 @@ and the labelling attributes. The parts own `command`, `commandfor` and the
 - **`Title`** and **`Description`** supply the ids for `aria-labelledby` and `aria-describedby`
   only when present. An island tracks changes. Without a title, give `Popup` an `aria-label`.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Close` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's Dialog.** One component covers both Dialog and AlertDialog through
 `role="alertdialog"` on `Dialog.Root`. No `Portal`, `Backdrop`, or `Viewport` parts: native
 `<dialog>` renders in the browser's top layer, where `::backdrop` styles the layer behind it.
 Dialogs are always modal (`showModal()`), `closedby` (`"any"`, `"closerequest"`, `"none"`)
 controls Escape and outside-click dismissal, and native `autofocus` controls initial focus; there
 are no `modal`, `disablePointerDismissal`, `initialFocus`, `finalFocus`, `actionsRef`, detached
-trigger `handle`/`payload`, `onOpenChangeComplete`, or `render` props (use `on:close` and
+trigger `handle`/`payload`, `onOpenChangeComplete` props (use `on:close` and
 `event.currentTarget.returnValue` on `Dialog.Popup`).

@@ -237,28 +237,28 @@ describe("NumberField CSS options", () => {
     expect(coreCss).toContain("display: inline-grid;");
     expect(coreCss).toContain("grid-template-rows: 1fr 1fr;");
     expect(coreCss).toMatch(
-      /\[data-buttons="stacked-end"\] > div > button\[data-action="increment"\]\s*\{[^}]*grid-column:\s*2;[^}]*grid-row:\s*1;/,
+      /\[data-buttons="stacked-end"\] > \[data-group\] > \[data-action="increment"\]\s*\{[^}]*grid-column:\s*2;[^}]*grid-row:\s*1;/,
     );
     expect(coreCss).toMatch(
-      /\[data-buttons="stacked-end"\] > div > button\[data-action="decrement"\]\s*\{[^}]*grid-column:\s*2;[^}]*grid-row:\s*2;/,
+      /\[data-buttons="stacked-end"\] > \[data-group\] > \[data-action="decrement"\]\s*\{[^}]*grid-column:\s*2;[^}]*grid-row:\s*2;/,
     );
     expect(coreCss).toMatch(
-      /\[data-buttons="stacked-start"\] > div > button\[data-action="increment"\]\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*1;/,
+      /\[data-buttons="stacked-start"\] > \[data-group\] > \[data-action="increment"\]\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*1;/,
     );
     expect(coreCss).toMatch(
-      /\[data-buttons="stacked-start"\] > div > button\[data-action="decrement"\]\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*2;/,
+      /\[data-buttons="stacked-start"\] > \[data-group\] > \[data-action="decrement"\]\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*2;/,
     );
   });
 
   it("styles chevrons and stacked button placement independently in the default theme", () => {
     expect(themeCss).toMatch(
-      /\.lu-number-field\[data-icons="chevrons"\] :where\(button\[data-action="decrement"\]:empty\)::before\s*\{[^}]*--lu-icon-chevron-down/,
+      /\.lu-number-field\[data-icons="chevrons"\] :where\(\[data-action="decrement"\]:empty\)::before\s*\{[^}]*--lu-icon-chevron-down/,
     );
     expect(themeCss).toMatch(
-      /\.lu-number-field\[data-icons="chevrons"\] :where\(button\[data-action="increment"\]:empty\)::before\s*\{[^}]*--lu-icon-chevron-down[^}]*rotate:\s*180deg;/,
+      /\.lu-number-field\[data-icons="chevrons"\] :where\(\[data-action="increment"\]:empty\)::before\s*\{[^}]*--lu-icon-chevron-down[^}]*rotate:\s*180deg;/,
     );
-    expect(themeCss).toContain(
-      '.lu-number-field:is([data-buttons="stacked-end"], [data-buttons="stacked-start"]) > :where(div)',
+    expect(themeCss.replace(/\s+/g, " ")).toContain(
+      '.lu-number-field:is([data-buttons="stacked-end"], [data-buttons="stacked-start"]) > :where([data-group])',
     );
     expect(themeCss).toContain('.lu-number-field[data-buttons="stacked-end"]');
     expect(themeCss).toContain('.lu-number-field[data-buttons="stacked-start"]');

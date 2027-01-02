@@ -17,7 +17,7 @@ Pick a template, then open the URL that `pnpm dev` prints. The rendering mode ca
 | `minimal` | `static`            | One page.                                                    |
 | `static`  | `static`            | A layout, pages, a blog with `staticPaths()` and a 404 page. |
 | `ssr`     | `server`            | Streaming, a form action, a JSON endpoint and a Node server. |
-| `spa`     | `spa`               | Pages and a persistent layout rendered in the browser.       |
+| `spa`     | `spa`               | Prerendered pages, client routing and a persistent layout.    |
 
 > **Requirements:** Node.js 24, TypeScript 7 and Vite 8. Platforms and the WebAssembly fallback:
 > [Requirements](requirements.md).

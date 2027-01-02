@@ -4,6 +4,7 @@
 import { Loading } from "./README-1.tsx";
 import { ShippingFaq } from "./accordion-1.tsx";
 import { SettingsSections } from "./accordion-2.tsx";
+import { DeliveryHeading } from "./accordion-3.tsx";
 import { StatusAlert } from "./alert-1.tsx";
 import { AlertVariants } from "./alert-2.tsx";
 import { RotationAngle } from "./angle-slider-1.tsx";
@@ -34,6 +35,7 @@ import { CommandPopover } from "./command-2.tsx";
 import { CommandPalette } from "./command-3.tsx";
 import { VirtualCommandPalette } from "./command-4.tsx";
 import { VirtualSwatchGrid } from "./command-5.tsx";
+import { FileCommands } from "./composition-1.tsx";
 import { FileActions } from "./context-menu-1.tsx";
 import { GalleryOptions } from "./context-menu-2.tsx";
 import { ScheduleDateFields } from "./date-field-1.tsx";
@@ -79,6 +81,7 @@ import { Filters } from "./popover-2.tsx";
 import { HoverProfile } from "./popover-3.tsx";
 import { RenameFile } from "./popover-4.tsx";
 import { SignalsLink } from "./preview-card-1.tsx";
+import { RoutingPreview } from "./preview-card-2.tsx";
 import { UploadProgress } from "./progress-1.tsx";
 import { CircularProgress } from "./progress-2.tsx";
 import { ShippingChoice } from "./radio-group-1.tsx";
@@ -123,6 +126,7 @@ import { PinToggle } from "./toggle-1.tsx";
 import { TextAlignment } from "./toggle-group-1.tsx";
 import { FormattingToolbar } from "./toolbar-1.tsx";
 import { BoldButton } from "./tooltip-1.tsx";
+import { CompositionLink } from "./tooltip-2.tsx";
 import { InstallInstructions } from "./typography-1.tsx";
 import { BuildNotifications } from "./typography-2.tsx";
 import { BuildReport } from "./typography-3.tsx";
@@ -144,6 +148,8 @@ function demoById(id: string) {
       return <ShippingFaq />;
     case "accordion-2":
       return <SettingsSections client:visible />;
+    case "accordion-3":
+      return <DeliveryHeading />;
     case "alert-1":
       return <StatusAlert />;
     case "alert-2":
@@ -204,6 +210,8 @@ function demoById(id: string) {
       return <VirtualCommandPalette client:visible />;
     case "command-5":
       return <VirtualSwatchGrid client:visible />;
+    case "composition-1":
+      return <FileCommands client:visible />;
     case "context-menu-1":
       return <FileActions />;
     case "context-menu-2":
@@ -294,6 +302,8 @@ function demoById(id: string) {
       return <RenameFile />;
     case "preview-card-1":
       return <SignalsLink />;
+    case "preview-card-2":
+      return <RoutingPreview client:visible />;
     case "progress-1":
       return <UploadProgress client:visible />;
     case "progress-2":
@@ -382,6 +392,8 @@ function demoById(id: string) {
       return <FormattingToolbar />;
     case "tooltip-1":
       return <BoldButton />;
+    case "tooltip-2":
+      return <CompositionLink />;
     case "typography-1":
       return <InstallInstructions />;
     case "typography-2":

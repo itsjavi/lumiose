@@ -20,7 +20,7 @@ import { openLayer } from "../layer/layer.ts";
 import { anchoring, place } from "../placement/place.ts";
 import { hoverIntent } from "../popover/hover.ts";
 
-const TRIGGER = "a[data-preview-card]";
+const TRIGGER = "[data-preview-card]";
 
 /** Stops dismissing each open card (layer/layer.ts). */
 const layers = new Map<HTMLElement, () => void>();

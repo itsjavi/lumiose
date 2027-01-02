@@ -19,14 +19,14 @@
     flex: 1 1 auto;
     min-inline-size: 0;
   }
-  lu-date-field > button[data-action="picker"] {
+  lu-date-field > [data-action="picker"] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
     box-sizing: border-box;
   }
-  lu-date-field:not(:defined) > button[data-action="picker"] {
+  lu-date-field:not(:defined) > [data-action="picker"] {
     visibility: hidden;
   }
   lu-date-field:defined:has([data-action="picker"]) input::-webkit-calendar-picker-indicator {
@@ -39,7 +39,7 @@
    * button of its own, so it keeps the trigger.
    */
   @supports (-moz-appearance: none) and (not selector(::-webkit-calendar-picker-indicator)) {
-    lu-date-field > button[data-action="picker"] {
+    lu-date-field > [data-action="picker"] {
       display: none;
     }
   }

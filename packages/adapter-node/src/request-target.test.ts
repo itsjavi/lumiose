@@ -61,6 +61,7 @@ describe("request targets", () => {
     for (const path of ["/robots.txt", "/page"]) {
       const response = await raw(`GET ${path} HTTP/1.1`);
       expect(response.text).toMatch(/x-content-type-options: nosniff/i);
+      expect(response.text).toMatch(/x-frame-options: SAMEORIGIN/i);
       expect(response.text).toMatch(/referrer-policy: strict-origin-when-cross-origin/i);
     }
   });

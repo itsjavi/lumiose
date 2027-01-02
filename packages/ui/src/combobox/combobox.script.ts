@@ -1063,7 +1063,11 @@ export class ComboboxElement extends HTMLElement {
       if (!this.open) this.#show(true, down ? "first" : "last");
       else this.#stepOption(down);
     } else if (event.key === "Enter" || event.key === " ") {
-      if (this.#disabled() || this.#readOnly() || (event.target as Element).closest("button")) {
+      if (
+        this.#disabled() ||
+        this.#readOnly() ||
+        (event.target as Element).closest("button, [data-non-native-button]")
+      ) {
         return false;
       }
       this.input?.focus();
@@ -1282,7 +1286,7 @@ export class ComboboxElement extends HTMLElement {
       return;
     }
     // Invoker commands where the browser lacks them.
-    const invoker = target.closest<HTMLButtonElement>("button[command^='--']");
+    const invoker = target.closest<HTMLButtonElement>("[command^='--']");
     if (!invokers && invoker && this.contains(invoker)) {
       this.#onCommand(invoker.getAttribute("command")!);
     }
@@ -1317,7 +1321,10 @@ export class ComboboxElement extends HTMLElement {
   #onPress(event: PointerEvent): void {
     const target = event.target as Element;
     // Presses in the popup and on the buttons keep focus in the input.
-    if (target !== this.input && (this.popup?.contains(target) || target.closest("button"))) {
+    if (
+      target !== this.input &&
+      (this.popup?.contains(target) || target.closest("button, [data-non-native-button]"))
+    ) {
       event.preventDefault();
     }
   }

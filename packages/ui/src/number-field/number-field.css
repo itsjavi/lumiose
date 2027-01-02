@@ -29,7 +29,7 @@
     user-select: none;
     opacity: 0;
   }
-  lu-number-field:not(:defined) button[data-action] {
+  lu-number-field:not(:defined) [data-action] {
     visibility: hidden;
   }
   lu-number-field:defined input[type="number"] {
@@ -41,7 +41,7 @@
     margin: 0;
   }
   /* Held, a button must not select text or open a touch callout. */
-  lu-number-field button[data-action] {
+  lu-number-field [data-action] {
     user-select: none;
     -webkit-touch-callout: none;
     touch-action: manipulation;
@@ -55,38 +55,38 @@
     cursor: ns-resize;
   }
   /* Stacked stepper buttons: Increment on top, Decrement below, independent of child order. */
-  lu-number-field:is([data-buttons="stacked-end"], [data-buttons="stacked-start"]) > div {
+  lu-number-field:is([data-buttons="stacked-end"], [data-buttons="stacked-start"]) > [data-group] {
     display: inline-grid;
     grid-template-rows: 1fr 1fr;
     align-items: stretch;
   }
-  lu-number-field[data-buttons="stacked-end"] > div {
+  lu-number-field[data-buttons="stacked-end"] > [data-group] {
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  lu-number-field[data-buttons="stacked-start"] > div {
+  lu-number-field[data-buttons="stacked-start"] > [data-group] {
     grid-template-columns: auto minmax(0, 1fr);
   }
-  lu-number-field[data-buttons="stacked-end"] > div > input {
+  lu-number-field[data-buttons="stacked-end"] > [data-group] > input {
     grid-column: 1;
     grid-row: 1 / -1;
   }
-  lu-number-field[data-buttons="stacked-end"] > div > button[data-action="increment"] {
+  lu-number-field[data-buttons="stacked-end"] > [data-group] > [data-action="increment"] {
     grid-column: 2;
     grid-row: 1;
   }
-  lu-number-field[data-buttons="stacked-end"] > div > button[data-action="decrement"] {
+  lu-number-field[data-buttons="stacked-end"] > [data-group] > [data-action="decrement"] {
     grid-column: 2;
     grid-row: 2;
   }
-  lu-number-field[data-buttons="stacked-start"] > div > input {
+  lu-number-field[data-buttons="stacked-start"] > [data-group] > input {
     grid-column: 2;
     grid-row: 1 / -1;
   }
-  lu-number-field[data-buttons="stacked-start"] > div > button[data-action="increment"] {
+  lu-number-field[data-buttons="stacked-start"] > [data-group] > [data-action="increment"] {
     grid-column: 1;
     grid-row: 1;
   }
-  lu-number-field[data-buttons="stacked-start"] > div > button[data-action="decrement"] {
+  lu-number-field[data-buttons="stacked-start"] > [data-group] > [data-action="decrement"] {
     grid-column: 1;
     grid-row: 2;
   }

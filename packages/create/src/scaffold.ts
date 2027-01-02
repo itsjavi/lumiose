@@ -45,7 +45,7 @@ export const TEMPLATES: readonly Template[] = [
   {
     name: "spa",
     mode: "spa",
-    description: "A client-rendered app: pages and a persistent layout running in the browser",
+    description: "Prerendered pages for static hosting with client routing and a persistent layout",
   },
 ];
 
@@ -271,7 +271,7 @@ export default defineConfig({
   plugins: [
     lumiose({
       // The default mode of every route: "static" (built HTML), "server" (rendered per request) or
-      // "spa" (rendered in the browser). A route or layout overrides it with \`export const mode\`.
+      // "spa" (client routing). A route or layout overrides it with \`export const mode\`.
       mode: "${template.mode}",
       // A strict Content Security Policy: a nonce on pages rendered per request, hashes on
       // prerendered ones. The scripts and styles Lumiose and your JSX write get them.

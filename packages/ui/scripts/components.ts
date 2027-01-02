@@ -575,7 +575,7 @@ export const components: Record<string, Entry> = {
     bindings: [],
     section: "API",
     difference:
-      "Place Menu and Popover triggers directly in the bar. There is no `nativeButton` prop.",
+      "Place Menu and Popover triggers directly in the bar. Use `nativeButton={false}` for a non-native button.",
     serverRendered: true,
   },
   tooltip: {

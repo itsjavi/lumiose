@@ -47,7 +47,7 @@
     margin: calc(0.25rem + 0.125rem * var(--lu-density, 0)) 0;
   }
   /* A link is an item like the buttons: as tall, with room around its text (2.5.8). */
-  .lu-toolbar :where(a) {
+  .lu-toolbar :where([data-link]) {
     display: inline-flex;
     align-items: center;
     min-block-size: calc(2.25rem + 0.25rem * var(--lu-density, 0));
@@ -60,7 +60,7 @@
     color: var(--lu-link, var(--lu-foreground));
     text-decoration: underline;
   }
-  .lu-toolbar :where(a):focus-visible {
+  .lu-toolbar :where([data-link]):focus-visible {
     outline: 2px solid var(--lu-ring);
     outline-offset: 2px;
   }

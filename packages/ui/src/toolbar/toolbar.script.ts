@@ -18,7 +18,8 @@
 //
 // It must not import `lumiose`: server-rendered pages load it without the runtime.
 
-const ITEM = "button, a[href], input:not([type=hidden]), select, textarea, [data-toolbar-item]";
+const ITEM =
+  "[data-non-native-button], button, a[href], input:not([type=hidden]), select, textarea, [data-toolbar-item]";
 const DISABLED_TOGGLE = "input[data-lu-disabled][aria-disabled=true]";
 
 /** Cancel before the input's handlers see the tentative checked state, including label clicks. */

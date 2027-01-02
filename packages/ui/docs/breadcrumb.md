@@ -169,3 +169,10 @@ Each part renders its native HTML element and passes every prop through: `href` 
 pass custom text or an icon (`<Breadcrumb.Separator>/</Breadcrumb.Separator>`). Leave `Ellipsis`
 empty for the default theme's ellipsis icon or place it inside a menu trigger to reveal collapsed
 items.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Link` | — | A function that forwards props to the native link. |
+| `render` | `Page`, `Ellipsis` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |

@@ -10,7 +10,7 @@ import { isPopover, useHover } from "./popover.script.ts";
 useHover(
   hoverIntent({
     triggerAt: (node) =>
-      node.closest?.<HTMLElement>("button[data-open-on-hover][popovertarget]") ?? undefined,
+      node.closest?.<HTMLElement>("[data-open-on-hover][popovertarget]") ?? undefined,
     popupOf: (trigger) => {
       const popup = document.getElementById(trigger.getAttribute("popovertarget")!);
       return isPopover(popup) ? popup : undefined;

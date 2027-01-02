@@ -172,6 +172,12 @@ to its visually-hidden native `<progress>` (use `aria-label` when there is no `L
 `stroke-dasharray`) and must be rendered inside `Circle`. Size the ring through `--lu-size`
 (default `3rem`, `4rem` in `.lu-progress-circle`) and `--lu-thickness` (default `0.25rem`).
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Root`, `Value` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's Progress.** The linear `<progress>` element is the track and the
 indicator: there is no `Progress.Indicator` (style the element's value pseudo-elements, or use
 `--lu-value`). Root has no `role`; the native `<progress>` has it.

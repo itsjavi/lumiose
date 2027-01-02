@@ -366,3 +366,12 @@ Takes `PlacementProps` (`side`, `align`, `sideOffset`, `alignOffset`). Defaults 
 | `onSelect`     | `(value: string) => void` |         | Called when this item is activated via Enter or click, with its `value`.                     |
 
 See [How it works](how-it-works.md#lu-command) for cancelling dismissal on selection.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `LinkItem` | — | A function that forwards props to the native link. |
+| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status`, `Separator`, `Shortcut` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |

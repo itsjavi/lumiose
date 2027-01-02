@@ -7,6 +7,8 @@
 // stops into one (TASK-437 M12).
 // `disabled` reaches every item but links: Menu and Popover triggers and Toggles render
 // `aria-disabled`, and button.script.ts cancels their clicks (TASK-437 M13).
+import { NativeLink, type NativeProps } from "../native.tsx";
+import { Box, type PartProps } from "../render.tsx";
 import { isServer, useContext } from "lumiose";
 import { Button, type ButtonProps } from "../button/button.tsx";
 import buttonScript from "../button/button.script.ts?client";
@@ -33,7 +35,7 @@ export type ToolbarRootProps = JSX.HTMLProps<ToolbarElement> & {
 export type ToolbarButtonProps = ButtonProps;
 
 /** An `<a>` item. */
-export type ToolbarLinkProps = JSX.IntrinsicElements["a"];
+export type ToolbarLinkProps = NativeProps<"a">;
 
 /** A native input. Left and Right move on at a text boundary or when the caret cannot be read. */
 export type ToolbarInputProps = JSX.IntrinsicElements["input"] & {
@@ -42,7 +44,7 @@ export type ToolbarInputProps = JSX.IntrinsicElements["input"] & {
 };
 
 /** A `<div role="group">` of items, which `disabled` disables together. */
-export type ToolbarGroupProps = JSX.IntrinsicElements["div"] & {
+export type ToolbarGroupProps = PartProps<"Box", "div"> & {
   /** Disables the group's items; they stay focusable. */
   disabled?: boolean;
 };
@@ -98,9 +100,9 @@ function ToolbarButton({ disabled, focusableWhenDisabled, children, ...rest }: T
 function Link({ children, ...rest }: ToolbarLinkProps) {
   const toolbar = useToolbar("Link");
   return (
-    <a {...rest} data-orientation={toolbar.orientation()}>
+    <NativeLink {...rest} data-link="" data-orientation={toolbar.orientation()}>
       {children}
-    </a>
+    </NativeLink>
   );
 }
 
@@ -130,14 +132,14 @@ function Group({ disabled, children, ...rest }: ToolbarGroupProps) {
   };
   return (
     <ToolbarContext value={context}>
-      <div
+      <Box
         {...rest}
         role="group"
         data-orientation={toolbar.orientation()}
         data-disabled={context.disabled() ? "" : undefined}
       >
         {children}
-      </div>
+      </Box>
     </ToolbarContext>
   );
 }

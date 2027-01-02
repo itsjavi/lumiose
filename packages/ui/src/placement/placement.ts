@@ -34,6 +34,28 @@ export const anchorName = (id: string) => `--lu-${id}`;
 
 /** `style` with `extra` in front, so the caller's own declarations win. */
 export function withStyle(style: Style, extra: JSX.CSSProperties): string | JSX.CSSProperties {
+  // A tooltip can share the action's element. Neither anchor may overwrite the other.
+  const anchor = extra["anchor-name"];
+  if (anchor) {
+    if (typeof style === "string") {
+      const declaration = /(^|;)\s*anchor-name\s*:\s*([^;]+)/i;
+      if (declaration.test(style)) {
+        return style.replace(
+          declaration,
+          (_, start, names) =>
+            `${start}anchor-name: ${anchor}${names.trim() === "none" ? "" : `, ${names}`}`,
+        );
+      }
+    } else {
+      const other = style?.["anchor-name"];
+      if (other)
+        return {
+          ...style,
+          ...extra,
+          "anchor-name": other === "none" ? anchor : `${anchor}, ${other}`,
+        };
+    }
+  }
   if (typeof style === "string") {
     const ours = Object.entries(extra)
       .filter(([, value]) => value !== undefined)

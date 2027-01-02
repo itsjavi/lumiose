@@ -167,6 +167,10 @@ const COMPONENTS: Component[] = [
     css: "toast/toast.css",
   },
   { name: "button", module: "button/button.tsx", scripts: ["button/button.script.ts"] },
+  {
+    name: "button, nativeButton=false",
+    scripts: ["button/button.script.ts", "non-native-button.script.ts"],
+  },
   { name: "toggle", module: "toggle/toggle.tsx", scripts: [] },
   {
     name: "toggle-group",

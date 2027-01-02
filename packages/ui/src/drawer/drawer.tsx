@@ -3,6 +3,7 @@
 // an invoker command, so it works in server HTML with no JavaScript); Popup adds
 // `data-swipe-direction`, which drawer.css turns into the edge it sits on, and the client script
 // (./drawer.script.ts) the swipe. Ported from Timeless's approach (https://timeless.build).
+import { Box, type PartProps } from "../render.tsx";
 import { createContext, useContext } from "lumiose";
 import {
   Dialog,
@@ -45,7 +46,7 @@ export type DrawerTriggerProps = DialogTriggerProps;
 /** The drawer: a `<dialog>` with `data-swipe-direction`, against that edge of the window. */
 export type DrawerPopupProps = DialogPopupProps;
 /** A `<div>` around the drawer's content, which may scroll: a swipe inside it waits for its top. */
-export type DrawerContentProps = JSX.IntrinsicElements["div"];
+export type DrawerContentProps = PartProps<"Box", "div">;
 /** The `<h2>` that names the drawer. */
 export type DrawerTitleProps = DialogTitleProps;
 /** The `<p>` that describes the drawer. */
@@ -80,9 +81,9 @@ function Popup({ children, ...rest }: DrawerPopupProps) {
 function Content({ children, ...rest }: DrawerContentProps) {
   // A mouse or pen drag here selects text: it never swipes the drawer (drawer.script.ts).
   return (
-    <div {...rest} data-drawer-content="">
+    <Box {...rest} data-drawer-content="">
       {children}
-    </div>
+    </Box>
   );
 }
 

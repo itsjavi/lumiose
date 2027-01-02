@@ -8,6 +8,7 @@
 // pointer-captured drags, full APG slider keyboard navigation on `AngleSlider.Thumb`, live
 // `--lu-angle`, marker `data-state`, and `AngleSlider.Value` updates, while keeping the input
 // synced for native form submission and reset.
+import { Box, type PartProps } from "../render.tsx";
 import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
 import { chained } from "../batched.ts";
 import {
@@ -84,21 +85,21 @@ export interface AngleSliderRootProps extends Omit<
 export type AngleSliderLabelProps = JSX.IntrinsicElements["label"];
 
 /** The interactive dial surface (`<div data-control="">`) capturing pointer clicks and drags. */
-export type AngleSliderControlProps = JSX.IntrinsicElements["div"];
+export type AngleSliderControlProps = PartProps<"Box", "div">;
 
 /**
  * The focusable `role="slider"` thumb indicator (`<div data-thumb="">`) rotated by `--lu-angle`.
  */
 export type AngleSliderThumbProps = Omit<
-  JSX.IntrinsicElements["div"],
+  PartProps<"Box", "div">,
   "role" | "aria-valuemin" | "aria-valuemax" | "aria-valuenow"
 >;
 
 /** A decorative container (`<div aria-hidden="true" data-marker-group="">`) for angle tick marks. */
-export type AngleSliderMarkerGroupProps = JSX.IntrinsicElements["div"];
+export type AngleSliderMarkerGroupProps = PartProps<"Box", "div">;
 
 /** A single tick mark at `value` degrees, exposing `--lu-marker-value` and `data-state`. */
-export type AngleSliderMarkerProps = JSX.IntrinsicElements["div"] & {
+export type AngleSliderMarkerProps = PartProps<"Box", "div"> & {
   /** The angle in degrees where this marker sits on the dial. */
   value: number;
 };
@@ -314,9 +315,9 @@ function Label({ children, ...rest }: AngleSliderLabelProps) {
 function Control({ children, ...rest }: AngleSliderControlProps) {
   const slider = useAngleSlider("Control");
   return (
-    <div {...rest} data-control="">
+    <Box {...rest} data-control="">
       <ControlOwner value={slider.rootId}>{children}</ControlOwner>
-    </div>
+    </Box>
   );
 }
 
@@ -334,7 +335,7 @@ function Thumb({ children, ...rest }: AngleSliderThumbProps) {
     slider.describedBy(rest["aria-describedby"] ?? slider.rootAriaDescribedBy());
 
   return (
-    <div
+    <Box
       {...rest}
       data-thumb=""
       role="slider"
@@ -351,23 +352,23 @@ function Thumb({ children, ...rest }: AngleSliderThumbProps) {
       aria-describedby={resolvedDescribedBy()}
     >
       {children}
-    </div>
+    </Box>
   );
 }
 
 function MarkerGroup({ children, ...rest }: AngleSliderMarkerGroupProps) {
   useAngleSlider("MarkerGroup");
   return (
-    <div {...rest} aria-hidden="true" data-marker-group="">
+    <Box {...rest} aria-hidden="true" data-marker-group="">
       {children}
-    </div>
+    </Box>
   );
 }
 
 function Marker({ value, style, children, ...rest }: AngleSliderMarkerProps) {
   const slider = useAngleSlider("Marker");
   return (
-    <div
+    <Box
       {...rest}
       data-marker=""
       data-value={String(value)}
@@ -375,7 +376,7 @@ function Marker({ value, style, children, ...rest }: AngleSliderMarkerProps) {
       style={withStyle(style, { "--lu-marker-value": `${value}deg` })}
     >
       {children}
-    </div>
+    </Box>
   );
 }
 

@@ -1,3 +1,4 @@
+import { setButtonDisabled } from "../button-disabled.ts";
 // FileUpload's client script (decision-62, decision-63, decision-91): it defines
 // `<lu-file-upload>`, the light-DOM element FileUpload.Root renders around a real native
 // `<input type="file">`, an optional dropzone, trigger/clear buttons, and file list. Without
@@ -315,8 +316,8 @@ export class FileUploadElement extends HTMLElement {
     for (const button of this.#own<HTMLButtonElement>(
       "[data-trigger], [data-clear], [data-item-remove]",
     )) {
-      if (disabled) button.disabled = true;
-      else if (!button.hasAttribute("data-own-disabled")) button.disabled = false;
+      if (disabled) setButtonDisabled(button, true);
+      else if (!button.hasAttribute("data-own-disabled")) setButtonDisabled(button, false);
     }
   }
 

@@ -21,7 +21,7 @@ table below lists them as they land.
 These pages ship in the package, in `node_modules/@lumiose/ui/docs`, so they match the installed
 version, and the Lumiose site renders them with a live demo of each example at
 [lumiose.dev/ui](https://lumiose.dev/ui/). Start with [Installation](installation.md),
-[Themed components](themed-components.md), [Theming](theming.md), [Typography](typography.md)
+[Themed components](themed-components.md), [Composition](composition.md), [Theming](theming.md), [Typography](typography.md)
 and [Testing](testing.md). For coding agents, `llms.txt` indexes them and `llms-full.txt` holds them all.
 Run `lumiose docs ui` for the index or `lumiose docs dialog` for one page. With the MCP server,
 call `ui_components()` for export names, summaries, topics and
@@ -370,6 +370,113 @@ to run the same axe rules on a page or a single component in Playwright.
 
 - [Theming](theming.md#contrast): the default theme's contrast ratios.
 - [UI components](README.md#approach): the native-first approach behind the semantics.
+
+<!-- source: composition.md -->
+
+# Composition
+
+> Change a part’s element with `render` or give one action a tooltip without nesting interactive elements.
+
+## Choose a tag
+
+Choose a heading level that fits the page. A different heading keeps the title’s
+id and its connection to the dialog.
+
+```tsx
+<Dialog.Title render="h3">Delivery address</Dialog.Title>
+```
+
+The part’s API table lists where you can use `render`. TypeScript suggests suitable
+tags and checks their attributes, event targets and refs. For example, a
+[tooltip trigger](tooltip.md#describe-a-link) can be a link with an `href`.
+A list can use `ul` or `ol` with `li` items. Choose valid HTML for the children.
+Omit `render` to get the element in the Anatomy table.
+
+Native controls, dialog surfaces, disclosure summaries and custom elements that
+a script upgrades keep their tags. Context providers have no element to change.
+
+## Forward props to one element
+
+A function receives the prepared props, including children. Spread them onto
+one element or a component that forwards them. Pass the function itself.
+An already rendered JSX value such as `render={<h3 />}` is a type error.
+
+```tsx
+<Dialog.Trigger render={(props) => <MyButton {...props} />}>
+  Edit address
+</Dialog.Trigger>
+```
+
+Button and link parts accept only the function form. Return a native button for
+a button part and an anchor for a link part. This keeps disabled handling, form
+submission and invoker commands working in the browser. See the
+[router link example](preview-card.md#use-a-router-link).
+
+If the result must be a non-native button, set `nativeButton={false}` on the
+button part. It gets a button role and a tab stop unless the widget supplies
+more specific semantics. A disabled button gets `aria-disabled`. JavaScript
+handles clicks, Enter on keydown and Space on keyup. Use a real button for a
+form action or a dialog that must open without JavaScript.
+
+## Share a trigger
+
+Give a single action a description. Put the action inside the tooltip’s
+`render` function so the two parts share one focus stop and one accessible name.
+
+```tsx check
+import { Menu } from "#/components/ui/menu.tsx";
+import { Tooltip } from "#/components/ui/tooltip.tsx";
+
+export function FileCommands() {
+  return (
+    <Menu.Root>
+      <Tooltip.Root>
+        <Tooltip.Trigger render={(props) => <Menu.Trigger {...props} />}>
+          File
+        </Tooltip.Trigger>
+        <Tooltip.Popup>Show file actions</Tooltip.Popup>
+      </Tooltip.Root>
+      <Menu.Popup>
+        <Menu.Item>Print</Menu.Item>
+        <Menu.Item>Download</Menu.Item>
+      </Menu.Popup>
+    </Menu.Root>
+  );
+}
+```
+
+A dialog trigger, popover trigger or toggle can also share its element with a
+tooltip. The action keeps its button type, so opening the menu inside a form
+doesn’t submit it. Keep one action per trigger. To open a dialog from a menu,
+put the action on a menu item.
+
+## Keep the wiring
+
+The part applies defaults, your props and then the attributes it needs to work.
+A supported custom id also updates the attributes that refer to it.
+
+- Forward classes, styles, ARIA and data attributes. To add a class, use
+  `class={[props.class, "wide"]}`. Keep placement styles and anchor names intact.
+- Keep the supplied children. Writing new children replaces those from a spread.
+- A native handler you pass to the part runs before its own handler. Writing
+  the same handler key after a spread in your callback replaces the supplied one.
+- Forward refs and attachments so the part and its caller reach the same node
+  and attachment cleanups run. The part removes content overrides such as
+  `innerHTML` and `srcdoc` from the props it prepares.
+
+## Server pages and islands
+
+On a server page the callback runs on the server. An upgrade script works with
+the HTML it receives. It cannot run your callback again to create private
+elements such as automatically generated file rows.
+
+A tag name can cross an island boundary. Functions cannot be serialized as
+island props. Define the callback inside the island or render the complete
+component on the server and pass its output as children.
+
+The callback receives only props. Style live state with selectors such as
+`[aria-expanded="true"]`, `[data-highlighted]` and `:popover-open`. Inside
+an island, use signals, bindings or change handlers to drive other UI.
 
 <!-- source: how-it-works.md -->
 
@@ -1318,7 +1425,7 @@ a long list and choose a different value without an island.
 ## Differences from Base UI
 
 When porting from Base UI 1.9, use the element shown in each component’s Anatomy section.
-There is no polymorphic `render` prop or `asChild`. Native dialogs and popovers use the
+Parts that accept `render` list it in their API table. There is no `asChild`. Native dialogs and popovers use the
 browser’s top layer. Use `::backdrop` and placement props on the popup in place of separate
 `Portal`, `Backdrop` and `Positioner` parts.
 
@@ -1381,7 +1488,7 @@ components outside that Base UI set. For table styling, use
 | [Toast](toast.md#api)                                        | Use `status` or `alert` live regions in place of non-modal dialogs. The manager runs in an island.               |
 | [Toggle](toggle.md#without-javascript)                       | A standalone Toggle needs an island to change. Toggle Group can manage it on a server page.                      |
 | [Toggle Group](toggle-group.md#api)                          | Native disabled buttons drop out of the arrow-key order.                                                         |
-| [Toolbar](toolbar.md#api)                                    | Place Menu and Popover triggers directly in the bar. There is no `nativeButton` prop.                            |
+| [Toolbar](toolbar.md#api)                                    | Place Menu and Popover triggers directly in the bar. Use `nativeButton={false}` for a non-native button.         |
 | [Tooltip](tooltip.md#api)                                    | Tooltips share timing without a `Provider`. The trigger always references its description.                       |
 | [Virtual Grid](virtual-grid.md#api)                          | Extra component. Supply a cell function and fixed or responsive columns.                                         |
 | [Virtual List](virtual-list.md#api)                          | Extra component. Supply a keyed row function and a fixed or measured size.                                       |
@@ -1692,6 +1799,19 @@ export function Deployment() {
 Leave `variant` out for the plain look. A value the theme has no style for, such as
 `variant="danger"`, is a type error in `lumiose check`. Your `class` comes after the theme's:
 `<Button class="wide">` renders `class="lu-button wide"`.
+
+## Change a part’s element
+
+The copies forward [`render` and `nativeButton`](composition.md) to their headless
+parts. Keep using `variant` for the look. These copy-in parts also accept `render`.
+
+| Part | Example |
+| --- | --- |
+| `Badge` | `<Badge render="a" href="/news">New</Badge>` |
+| `ButtonGroup`, `KbdGroup` | `<ButtonGroup render="section" aria-label="Actions" />` |
+| `Card.Root`, `Header`, `Title`, `Description`, `Content`, `Footer` | `<Card.Title render="h2">Release</Card.Title>` |
+| `Skeleton.Root`, `Item` | `<Skeleton.Item render="span" />` |
+| `Table.Root` | `<Table.Root render="section" aria-label="Orders" />` changes the scroll region around the table. |
 
 ## The components
 
@@ -3507,6 +3627,27 @@ export function SettingsSections() {
 }
 ```
 
+### Choose the heading level
+
+Use a heading that fits the surrounding page. The trigger stays a native summary.
+
+```tsx check
+import { Accordion } from "#/components/ui/accordion.tsx";
+
+export function DeliveryHeading() {
+  return (
+    <Accordion.Root defaultValue={["delivery"]}>
+      <Accordion.Item value="delivery">
+        <Accordion.Header render="h2">
+          <Accordion.Trigger>Delivery options</Accordion.Trigger>
+        </Accordion.Header>
+        <Accordion.Panel>Choose pickup or home delivery at checkout.</Accordion.Panel>
+      </Accordion.Item>
+    </Accordion.Root>
+  );
+}
+```
+
 ## Anatomy
 
 ```tsx
@@ -3529,7 +3670,7 @@ export function SettingsSections() {
 | `Panel`   | `<div role="region" aria-labelledby="…">`, labelled by its trigger; the browser hides it while the item is closed. |
 
 The browser exposes `<summary>` as a button with its expanded state. HTML allows a heading
-inside it, so `Header` puts the trigger label in an `<h3>` there. Use `aria-level` for another level.
+inside it, so `Header` puts the trigger label in an `<h3>` there. Use `render="h2"` for a different heading or `aria-level` to override the announced level.
 
 ## Headless
 
@@ -3618,6 +3759,12 @@ Native props pass through, including `class`, `style`, `aria-*`, `data-*`, handl
 
 A disabled `Trigger` gets `aria-disabled="true"` and `tabindex="-1"`.
 See [Headless](#headless) for the panel's animation hooks.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Header`, `Panel` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: alert.md -->
 
@@ -3770,6 +3917,12 @@ Native `<div>` props pass through, including `class`, `style`, `id`, `role`, `ar
 ### Alert.Title and Alert.Description
 
 Place both inside `Alert.Root`. They take all `<div>` and `<p>` props respectively.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Root`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: angle-slider.md -->
 
@@ -3986,6 +4139,12 @@ required attributes owned by `Root`. Inside a [Field](field.md), `AngleSlider` t
 label, name, description, error, disabled, and invalid states automatically. The field's label
 points at the `id` you give `Root` or the one Field generates.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Control`, `Thumb`, `MarkerGroup`, `Marker` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 <!-- source: autocomplete.md -->
 
 # Autocomplete
@@ -4094,7 +4253,7 @@ Focus stays in the input. `aria-activedescendant` tracks the highlighted option 
 Typing, submission, `required` and reset work without JavaScript. Only the suggestions need it.
 Use `bind:value` in an island to track the text.
 
-> **Script:** 9.74 kB Brotli.
+> **Script:** 9.77 kB Brotli.
 > The [Combobox element](how-it-works.md#lu-combobox) filters, opens, highlights
 > and fills suggestions and handles inline completion, even without an island.
 
@@ -4139,6 +4298,14 @@ when loading server results.
 As in [Combobox](combobox.md#the-other-parts). An `Item`'s `value` is the text it fills in (and its
 `label`, when the shown text differs, what typing matches). Inside a [Field](field.md), the input
 takes the field's id, name, description and error, and the field shows its validation.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Clear` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Clear` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Autocomplete.** The suggestions are markup, not an `items` array, and
 filtering compares their text (`mode="none"` hands it to you, as Base UI's `filter={null}`).
@@ -4336,9 +4503,15 @@ For the DOM event, use [`on:loadingstatuschange`](how-it-works.md#lu-avatar).
 
 `Root` and `Fallback` pass through native props, including `class`, `style`, `aria-*`, `data-*` and handlers.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Fallback` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's Avatar.** The image is always in the page, as with Base UI's
 `keepMounted`: it starts loading with the server HTML, supports `loading="lazy"`, and shows without
-JavaScript. Without either `src` or `srcset`, the status is `"error"`. No `render`.
+JavaScript. Without either `src` or `srcset`, the status is `"error"`.
 
 <!-- source: breadcrumb.md -->
 
@@ -4514,6 +4687,13 @@ pass custom text or an icon (`<Breadcrumb.Separator>/</Breadcrumb.Separator>`). 
 empty for the default theme's ellipsis icon or place it inside a menu trigger to reveal collapsed
 items.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Link` | — | A function that forwards props to the native link. |
+| `render` | `Page`, `Ellipsis` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 <!-- source: button.md -->
 
 # Button
@@ -4627,6 +4807,15 @@ With `focusableWhenDisabled`, the button gets `aria-disabled`. Without the scrip
 
 ## API
 
+To use a design system button, pass `render={(props) => <MyButton {...props} />}`.
+Forward every prop to one native button to keep submission, disabled state and
+invoker commands working before JavaScript loads.
+
+With `nativeButton={false}`, the callback may return a different element. It gets
+a button role, a tab stop and disabled semantics in the HTML. The script activates
+it on Enter or on release of Space. A non-native button needs JavaScript for
+commands and cannot submit or reset a form like a native button.
+
 ### Button
 
 | Prop                    | Type      | Default    |                                                                                                                     |
@@ -4639,7 +4828,14 @@ The themed button takes `variant="primary"`, `"secondary"` or `"destructive"`.
 Native props pass through, including `name`, `value`, `form`, `command`, `commandfor`,
 `popovertarget`, `id`, `class`, `aria-*`, `onClick`.
 
-**Differences from Base UI's Button.** It is always a `<button>`: no `nativeButton` or `render`. For
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Button` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Button` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+
+**Differences from Base UI's Button.** For
 a link that looks like a button, style an `<a>` with the same class.
 
 <!-- source: checkbox.md -->
@@ -5057,6 +5253,14 @@ Native button props pass through. An empty trigger gets the theme icons and a lo
 Place `Status` outside `Trigger`. Leave it empty for localized “Copied” and “Copy failed”
 messages that clear after `timeout`. Omit it for [visually hidden feedback](how-it-works.md#lu-clipboard).
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Control`, `Value`, `Indicator`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 <!-- source: collapsible.md -->
 
 # Collapsible
@@ -5198,6 +5402,12 @@ Native props pass through, including `class`, `style`, `aria-*`, `data-*`, handl
 
 A disabled `Trigger` gets `aria-disabled="true"` and `tabindex="-1"`.
 See [Headless](#headless) for the panel's animation hooks.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Panel` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: color-field.md -->
 
@@ -5434,6 +5644,12 @@ Takes span props except `children`. With `alpha`, a checkerboard can show throug
 Renders `<output aria-live="off" data-value="">` so screen readers do not double-announce alongside
 `<input type="color">`. Without a render function, the client script keeps its text updated on
 server pages too.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Swatch` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: combobox.md -->
 
@@ -5782,7 +5998,7 @@ Use [Select](select.md) for a choice people can change without it.
 With JavaScript, going back to the form restores the last selection. Reset returns to the
 selection the server rendered.
 
-> **Script:** 9.74 kB Brotli.
+> **Script:** 9.77 kB Brotli.
 > The [element](how-it-works.md#lu-combobox) upgrades in place once per page without
 > the Lumiose runtime, also in islands. It shares placement and dismissal with Menu and Popover.
 
@@ -5878,6 +6094,14 @@ roles, ARIA references, commands and anchors.
 - **`Group`**: `aria-labelledby` points at its `GroupLabel` while one renders.
 - **`List`**: named by the `Label`, or inside a [Field](field.md) by the field's label.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Clear` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Clear` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's Combobox.** The top layer and CSS anchors replace `Portal`,
 `Positioner`, `Backdrop` and `Arrow`. Style `[aria-selected="true"]` for the mark.
 No `Value`, `Icon`, `ItemIndicator`, `Row`, `Collection` or `Separator`. Use markup for
@@ -5886,7 +6110,7 @@ options and `label` for filtering, `itemToStringLabel` for unmounted values.
 
 Chips update without an island. Combobox has its own `Label` alongside `Field.Label`.
 Arrows skip disabled options as in Zag. No controlled `inputValue`, `actionsRef`,
-`render` or `autoHighlight`. [Autocomplete](autocomplete.md) supports `autoHighlight`
+or `autoHighlight`. [Autocomplete](autocomplete.md) supports `autoHighlight`
 and `inline` for free text.
 
 <!-- source: command.md -->
@@ -6260,6 +6484,15 @@ Takes `PlacementProps` (`side`, `align`, `sideOffset`, `alignOffset`). Defaults 
 
 See [How it works](how-it-works.md#lu-command) for cancelling dismissal on selection.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `LinkItem` | — | A function that forwards props to the native link. |
+| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status`, `Separator`, `Shortcut` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 <!-- source: context-menu.md -->
 
 # Context Menu
@@ -6466,6 +6699,15 @@ handlers, `ref`) and passes them through.
   [Menu's props](menu.md#api): `disabled`, `label`, `closeOnClick`, `checked` and
   `onCheckedChange`, `value` and `onValueChange`, and `bind:`.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | — | A function that forwards props to the native button. |
+| `nativeButton` | `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `LinkItem` | — | A function that forwards props to the native link. |
+| `render` | `Trigger`, `Popup`, `Group`, `GroupLabel`, `RadioGroup`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 <!-- source: date-field.md -->
 
 # Date Field
@@ -6646,6 +6888,13 @@ Every native `<button>` prop passes through. Its default `aria-label` comes from
 `aria-label` or `aria-labelledby`. Leave children empty to draw `--lu-icon-calendar` (or
 `--lu-icon-clock` for `type="time"`) in the default theme, or pass children to replace the icon.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+
 <!-- source: dialog.md -->
 
 # Dialog
@@ -6781,7 +7030,7 @@ The trigger, the close buttons, Escape and outside clicks use native HTML. A liv
 `aria-expanded`, `open`, `onOpenChange` and `bind:open` need an island.
 Even `open={true}` waits for hydration.
 
-> **Script:** 1.66 kB Brotli, once per page without the Lumiose runtime, including in islands.
+> **Script:** 1.65 kB Brotli, once per page without the Lumiose runtime, including in islands.
 > It handles [focus, dismissal and nested dialogs](how-it-works.md#native-dialogs) for every `<dialog>`.
 
 ## Related
@@ -6820,13 +7069,21 @@ and the labelling attributes. The parts own `command`, `commandfor` and the
 - **`Title`** and **`Description`** supply the ids for `aria-labelledby` and `aria-describedby`
   only when present. An island tracks changes. Without a title, give `Popup` an `aria-label`.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Close` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's Dialog.** One component covers both Dialog and AlertDialog through
 `role="alertdialog"` on `Dialog.Root`. No `Portal`, `Backdrop`, or `Viewport` parts: native
 `<dialog>` renders in the browser's top layer, where `::backdrop` styles the layer behind it.
 Dialogs are always modal (`showModal()`), `closedby` (`"any"`, `"closerequest"`, `"none"`)
 controls Escape and outside-click dismissal, and native `autofocus` controls initial focus; there
 are no `modal`, `disablePointerDismissal`, `initialFocus`, `finalFocus`, `actionsRef`, detached
-trigger `handle`/`payload`, `onOpenChangeComplete`, or `render` props (use `on:close` and
+trigger `handle`/`payload`, `onOpenChangeComplete` props (use `on:close` and
 `event.currentTarget.returnValue` on `Dialog.Popup`).
 
 <!-- source: drawer.md -->
@@ -6980,7 +7237,7 @@ As in [Dialog](dialog.md#without-javascript-and-the-client-script), the trigger,
 the close buttons, Escape and outside clicks work in server HTML. CSS places the panel at its edge.
 `open`, `onOpenChange` and `bind:open` need an island.
 
-> **Script:** 3.22 kB Brotli in total. Drawer adds 1.57 kB to Dialog.
+> **Script:** 3.23 kB Brotli in total. Drawer adds 1.58 kB to Dialog.
 > Both load once without the Lumiose runtime, also in islands. Drawer shares animation code
 > with Toast and tracks pointer events for mouse and pen. Touch events take over from
 > scrolling only when a swipe starts.
@@ -7023,6 +7280,14 @@ Close buttons pass their `value` to the dialog.
   links and fields. The toasts' region has it, so a toast's swipe never swipes a drawer it sits in.
 - A swipe starts only in the drawer's box: a drag that starts on the backdrop does nothing. A
   mouse or pen drag in `Content` selects its text and never swipes (a touch swipe still does).
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Close` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Content`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Drawer.** No snap points, swipe area to open from the edge,
 indented backgrounds, virtual keyboard provider, detached triggers (`createHandle`) or
@@ -7228,6 +7493,14 @@ Empty buttons use the theme's icons and localized Edit, Save and Cancel labels.
 Pass text or an icon to replace them. `EditTrigger` names itself and the label
 through `aria-labelledby`, so “Rename” becomes “Rename Document title”.
 An `aria-label` or `aria-labelledby` you pass replaces both.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `EditTrigger`, `SubmitTrigger`, `CancelTrigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `EditTrigger`, `SubmitTrigger`, `CancelTrigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Area`, `Control`, `Preview` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: field.md -->
 
@@ -7461,6 +7734,12 @@ children point at the control's `id`, whether you set it or let Field generate i
 > A control that streams in a later `<Suspense>` boundary than its label keeps the label's name,
 > but the label's `for` waits for the
 > [script](#without-javascript-and-the-fields-script).
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Field.** The control is native and so is validation: `validate`
 returns one message (not a list) and gets no other form values, and there is no `dirty`, `touched`,
@@ -7748,6 +8027,14 @@ Inside a [Field](field.md), `Input` inherits `id`, `name`, `disabled`, `aria-des
 Each rejected entry in `FileUploadRejection` has `{ file: File, errors: FileUploadRejectionCode[] }`
 where codes are `"file-invalid-type"`, `"file-too-large"`, and `"too-many-files"`. See
 [How it works](how-it-works.md#lu-file-upload) for DOM events and invoker commands.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Clear`, `ItemRemove` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Clear`, `ItemRemove` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Dropzone`, `ItemName`, `ItemSize` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: form.md -->
 
@@ -8120,6 +8407,12 @@ Inside a [Field](field.md), they inherit `id`, `name`, `disabled`, `aria-describ
 - `Item` accepts `value: string` (replaces `<trigger><query>`), `label?: string`,
   `keywords?: string` and `disabled?: boolean`.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Popup`, `List`, `Group`, `GroupLabel`, `Item`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 <!-- source: input.md -->
 
 # Input
@@ -8394,6 +8687,12 @@ from `Field.Root` while the inner [Input](input.md) receives `id`, `name`, `disa
 | `align` | `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` | `"inline-start"` | Which edge of the frame the addon sits on |
 
 Every native `<div>` prop passes through: `class`, `style`, `id`, `role`, `aria-*`, `data-*`.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Addon` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: listbox.md -->
 
@@ -8774,6 +9073,14 @@ Override the localized “Pause” and “Play” names with `pauseLabel` and `p
 The accessible name changes with the action, so the button omits `aria-pressed`.
 Leave it empty for the theme icons.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Toggle` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Toggle` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Viewport`, `Content`, `Item`, `Edge` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 <!-- source: menu.md -->
 
 # Menu
@@ -9102,12 +9409,21 @@ between triggers and popups and between labels and groups.
   Otherwise provide `aria-label`.
 - `Separator` accepts `aria-orientation` and defaults to horizontal.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `LinkItem` | — | A function that forwards props to the native link. |
+| `render` | `Popup`, `Group`, `GroupLabel`, `RadioGroup`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's Menu.** The top layer and CSS anchors replace `Portal`,
 `Positioner`, `Backdrop` and `Arrow`. Set placement on `Popup`. Pages scroll under open
 menus, popups follow their triggers and outside presses reach the page. Native buttons
 respond to Enter and Space without script. Use `[aria-checked="true"]` for indicators.
 Only submenus open on hover and the 100 ms delay is fixed. No `modal`, `openOnHover`,
-`closeParentOnClick`, detached `handle` or `payload`, `actionsRef` or `render`.
+`closeParentOnClick`, detached `handle` or `payload`, `actionsRef`.
 
 <!-- source: menubar.md -->
 
@@ -9397,6 +9713,12 @@ and `optimum`, which tell browsers which band a value is in (`aria-label` when t
 `Label`). `Value` takes `<span>` props, and its `children` may be a function
 `(formattedValue, value) => JSX.Element`.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Root`, `Value` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's Meter.** The `<meter>` element is the track and the indicator: there is
 no `Meter.Indicator`. Root has no `role`; the `<meter>` has it (`meter`).
 
@@ -9588,7 +9910,7 @@ Links work and each trigger opens its content with `popovertarget`.
 The native auto popover closes the others.
 Escape or an outside click dismisses it. `value`, `onValueChange` and `bind:value` need an island.
 
-> **Script:** 5.00 kB Brotli.
+> **Script:** 5.01 kB Brotli.
 > The [navigation element](how-it-works.md#lu-navigation-menu) adds hover, arrow keys and
 > focus dismissal once per page without the Lumiose runtime, also in islands.
 
@@ -9649,11 +9971,20 @@ Each part takes the props of the element it renders (`class`, `style`, `aria-*`,
 handlers) and passes them through: `href` and `target` on a `Link`, `disabled` and `id` on a
 `Trigger`. A `Content` keeps its own `id`, which its trigger points at (see [Ids](README.md#ids)).
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Link` | — | A function that forwards props to the native link. |
+| `render` | `Icon`, `Content` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's NavigationMenu.** Each `Content` is its own popover in the top layer,
 anchored to its trigger: there is no shared `Viewport`, `Popup`, `Positioner`, `Portal`,
 `Backdrop` or `Arrow`, and so no `--popup-width` and `--popup-height` to animate one box between
 contents. `data-activation-direction` lets a content slide in from where the previous one was. No
-`actionsRef`, `onOpenChangeComplete`, `keepMounted` or `render`.
+`actionsRef`, `onOpenChangeComplete`, `keepMounted`.
 
 <!-- source: number-field.md -->
 
@@ -9797,7 +10128,7 @@ placing Chromium's spinners in the padding. A formatted field submits its text a
 The [script](how-it-works.md#lu-number-field) adds buttons, extended keys, scrubbing,
 wheel support and clamping. It formats and submits numbers and follows form resets.
 
-> **Script:** 3.39 kB Brotli.
+> **Script:** 3.42 kB Brotli.
 
 > **Browser support:** Native number inputs and `Intl.NumberFormat` (with `formatToParts`): every supported browser.
 > Scrubbing uses pointer capture, without pointer lock.
@@ -9847,6 +10178,8 @@ wheel support and clamping. It formats and submits numbers and follows form rese
 `min`, `max`, `step`, `name`, `required`, `readonly`, `id`: the Root's). `Increment` and
 `Decrement` take `<button>` props. Their labels use the page's language. Set `lang` on `Root`
 or either button to change the language, or supply an `aria-label` on the button.
+Both steppers stay out of the tab order by default, including when you use a
+non-native button. Use the arrow keys on the input to change the value.
 The `locale` prop controls number formatting separately. Inside a
 [Field](field.md), the input takes the field's name, description and error. The label points at
 the `id` you give `Root` or the one Field generates.
@@ -9859,9 +10192,17 @@ localized `rangeUnderflow` and `rangeOverflow` errors.
 `snapOnStep` uses each step's own size. Shift takes 37 to 40 and Alt takes 1.37 to 1.4.
 Full-width and Arabic-Indic digits such as `１` and `٤` work too.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Increment`, `Decrement` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Increment`, `Decrement` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Group`, `ScrubArea` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's NumberField.** No `ScrubAreaCursor`: Base UI draws a cursor because
 its scrub area locks the pointer (which hides the real one); this scrub area keeps the real cursor
-(a resize cursor), so a drag stops at the screen's edge. No `inputRef`, no `render`. `locale` is a
+(a resize cursor), so a drag stops at the screen's edge. No `inputRef`. `locale` is a
 string, written to the element for its script.
 
 <!-- source: otp-field.md -->
@@ -9960,12 +10301,13 @@ The server fills the slots at their final size. Focus reveals the native input o
 them. It stays visible after editing or autofill, showing dots for `mask`. Typing,
 paste, arrows, Backspace, SMS autofill, length, pattern and required checks, submission
 and reset work. The [script](how-it-works.md#lu-otp-field) filters text, updates slots
-even after reset, reports completion and handles auto-submit.
+even after reset, reports completion and handles auto-submit. In an island, a code
+entered before hydration survives the upgrade, including with custom slots.
 
 Numeric codes use `dir="ltr"` even on RTL pages. Other codes follow the page unless
 you set `dir`.
 
-> **Script:** 1.55 kB Brotli.
+> **Script:** 1.61 kB Brotli.
 
 > **Browser support:** `autocomplete="one-time-code"`: Safari (iOS, macOS) and Chrome on Android offer received codes;
 > elsewhere the field is a plain one. The transparent input over the slots is 16px, so iOS Safari
@@ -10008,10 +10350,16 @@ through. `Slot` and `Separator` take `<div>` props. Inside a [Field](field.md), 
 field's name, description and error. The label points at the `id` you give `Root` or the one
 Field generates.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Slot`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's OTPField.** `Slot` replaces the per-character `Input`s; the
 `Separator` is visual (`aria-hidden`). `normalizeValue` (`(text) => text.toUpperCase()`, say)
 works in an island, where Root hands it to the element: a server page's script cannot receive a
-function. No `inputRef`, no `render`.
+function. No `inputRef`.
 
 <!-- source: pagination.md -->
 
@@ -10231,6 +10579,14 @@ for your own wording. Enabled anchor links automatically set
 `List`, `Item` and `Ellipsis` pass through native props. Leave `Ellipsis` empty for the default theme's ellipsis icon, or
 pass custom children.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Link`, `Previous`, `Next` | — | A function that forwards props to the original link or button. |
+| `nativeButton` | `Link`, `Previous`, `Next` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Ellipsis` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 <!-- source: password-field.md -->
 
 # Password Field
@@ -10345,7 +10701,7 @@ The plain masked input supports autofill, validation and submission.
 Until the [script](how-it-works.md#lu-password-field) runs the toggle stays hidden
 and unfocusable (`visibility: hidden` and `pointer-events: none`).
 
-> **Script:** 2.73 kB Brotli.
+> **Script:** 2.88 kB Brotli.
 
 > **Browser support:**
 >
@@ -10398,6 +10754,13 @@ Every native `<input>` prop passes through except `type`, `value`, `id`, `name`,
 
 Every native `<button>` prop passes through. Leave children empty to draw the default theme's
 eye/eye-off SVG masks, or pass children (text or a custom icon) to replace them.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Toggle` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Toggle` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 
 <!-- source: popover.md -->
 
@@ -10590,7 +10953,7 @@ gesture. Menu, Combobox and Tooltip share dismissal or placement code. Fallback 
 accounts for CSS `zoom` on the popup and ancestors and updates on scroll and resize.
 Opening on hover needs JavaScript. Only `openOnHover` loads [Preview Card’s](preview-card.md) hover timing.
 
-> **Script:** 4.22 kB Brotli. `openOnHover` adds 0.96 kB.
+> **Script:** 4.24 kB Brotli. `openOnHover` adds 0.96 kB.
 > The modules load once per page without the Lumiose runtime, also in islands.
 
 > **Browser support:**
@@ -10662,12 +11025,20 @@ at (see [Ids](README.md#ids)), and `popover` and `popovertarget` stay the parts'
 - **`Popup`**: native events work as on any popover: `on:toggle` and `on:beforetoggle`. A popup
   without a `Title` needs an `aria-label`.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Close` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's Popover.** No `Portal`, `Positioner`, `Backdrop`, `Viewport`, or
 `Arrow` parts: the top layer and CSS anchor positioning replace them, and placement props (`side`,
 `align`, `sideOffset`, `alignOffset`) sit directly on `Popup`. Style a modal popover's backdrop
 through `::backdrop`, and any arrow pointer with a CSS pseudo-element matching `data-side`. There
 are no detached triggers (`handle`/`payload`), `actionsRef`, `initialFocus`, `finalFocus`,
-`onOpenChangeComplete`, or `render` props.
+`onOpenChangeComplete` props.
 
 <!-- source: preview-card.md -->
 
@@ -10694,6 +11065,32 @@ export function SignalsLink() {
       <PreviewCard.Popup>
         <strong>Signals</strong>
         <p>Values that update whatever reads them.</p>
+      </PreviewCard.Popup>
+    </PreviewCard.Root>
+  );
+}
+```
+
+### Use a router link
+
+Forward the trigger props to Lumiose’s `Link`. It renders a single anchor that can
+navigate before JavaScript loads.
+
+```tsx check
+import { PreviewCard } from "#/components/ui/preview-card.tsx";
+import { Link } from "lumiose/router";
+
+export function RoutingPreview() {
+  return (
+    <PreviewCard.Root>
+      <PreviewCard.Trigger
+        render={(props) => <Link {...props} href="/docs/reference/router/" />}
+      >
+        Router reference
+      </PreviewCard.Trigger>
+      <PreviewCard.Popup>
+        <strong>Client navigation</strong>
+        <p>Prefetch routes and keep the current page marked.</p>
       </PreviewCard.Popup>
     </PreviewCard.Root>
   );
@@ -10750,7 +11147,7 @@ popover surface 8px from the link. It fades unless the user prefers reduced moti
 
 The link works and the card never opens. Use `bind:open` in an island to follow the card.
 
-> **Script:** 4.36 kB Brotli, once per page without the Lumiose runtime, also in islands.
+> **Script:** 4.37 kB Brotli, once per page without the Lumiose runtime, also in islands.
 > It sets `data-popup-open` and shares hover and focus timing, dismissal and placement with Popover.
 
 > **Browser support:** Popover and CSS anchor positioning as in [Popover](popover.md#without-javascript-and-the-client-script): the script places
@@ -10784,6 +11181,13 @@ Every other `<a>` prop passes through: `href`, `target`, `class`, `aria-*`.
 
 `side`, `align`, `sideOffset` and `alignOffset`, as on [Popover.Popup](popover.md#popoverpopup);
 every other `<div>` prop passes through.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native link. |
+| `render` | `Popup` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's PreviewCard.** The top layer and CSS anchors replace `Portal`,
 `Positioner` and `Viewport`. Style `.lu-preview-card::backdrop` directly. Use `::before` with
@@ -10966,6 +11370,12 @@ to its visually-hidden native `<progress>` (use `aria-label` when there is no `L
 `CircleTrack` and `CircleRange` take SVG `<circle>` props (such as `stroke-linecap` or
 `stroke-dasharray`) and must be rendered inside `Circle`. Size the ring through `--lu-size`
 (default `3rem`, `4rem` in `.lu-progress-circle`) and `--lu-thickness` (default `0.25rem`).
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Root`, `Value` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Progress.** The linear `<progress>` element is the track and the
 indicator: there is no `Progress.Indicator` (style the element's value pseudo-elements, or use
@@ -11317,9 +11727,17 @@ a section people should find. Pointer scrollbars are `aria-hidden`.
 language (“Jump to bottom” in English), or pass text or an icon. An external button can
 [send the same command](how-it-works.md#lu-scroll-area).
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `JumpToBottom` | — | A function that forwards props to the native button. |
+| `nativeButton` | `JumpToBottom` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Viewport`, `Content`, `Scrollbar`, `Thumb`, `Corner` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's ScrollArea.** The custom properties are `--lu-scroll-area-*` (Base
 UI's `--scroll-area-*`); the viewport is focusable while it overflows; `stickToBottom` and
-`JumpToBottom` are additions for streaming feeds; no `render`.
+`JumpToBottom` are additions for streaming feeds.
 
 <!-- source: select.md -->
 
@@ -11758,7 +12176,7 @@ import { Slider } from "@lumiose/ui"; // or "@lumiose/ui/slider"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/slider.css` (0.39 kB brotli) stacks inputs over the track.
+The optional `@lumiose/ui/slider.css` (0.41 kB brotli) stacks inputs over the track.
 Only the thumbs of a range take pointer input. Style `::-webkit-slider-thumb`,
 `::-moz-range-thumb`, `[data-orientation="vertical"]`, `:disabled` and `:focus-visible`.
 With a Track, `appearance: none` makes native tracks transparent.
@@ -11844,6 +12262,12 @@ With `thumbCollisionBehavior="swap"`, dragging past a neighbour or pressing the 
 hands the value and focus to that neighbour. Values stay ordered. Keys stop at the
 neighbour as with `"none"`. Only keys enforce `minStepsBetweenValues` in swap mode.
 [Blocked moves](how-it-works.md#lu-slider) call neither callback.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Control`, `Track`, `Indicator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Slider.** Thumbs are the range inputs themselves, so there is no hidden
 input, no `inputRef` and no `getAriaLabel` (use `aria-label` on each Thumb). `thumbAlignment`
@@ -11990,6 +12414,12 @@ When `label=""` (with no `aria-label` or `aria-labelledby`) or `aria-hidden="tru
 spinner marks itself decorative and omits `role="status"` so surrounding text (such as a button's
 label) is not announced twice. For an icon-only loading button, put `aria-label` on the button and
 `label=""` on the `Spinner` inside it (`role="status"` does not reliably name a parent button).
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Spinner` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: splitter.md -->
 
@@ -12185,6 +12615,14 @@ with `aria-label` or `aria-labelledby`.
 Pass `<button>` props except `type`. Place it in either panel, anywhere in `Root` or elsewhere
 on the page. Without children, `aria-label` or `aria-labelledby`, it uses “Toggle panel” in
 the page language. Override it with `lang` on `Root` or the button.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `CollapseTrigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `CollapseTrigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Panel`, `ResizeTrigger` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: steps.md -->
 
@@ -12417,6 +12855,15 @@ navigation without JavaScript.
 Empty indicators show a 1-based number (`data-step`) or a check when complete.
 Empty navigation buttons show `--lu-icon-chevron-right` with localized “Previous” and “Next”
 labels. Pass children to replace any of these defaults.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `PrevTrigger`, `NextTrigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `PrevTrigger`, `NextTrigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Link` | — | A function that forwards props to the native link. |
+| `render` | `Indicator`, `Title`, `Description`, `Separator`, `Content`, `CompletedContent` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: switch.md -->
 
@@ -12743,6 +13190,14 @@ If all are disabled, none is selected and the first is the tab stop.
 
 Takes the props of a `<span>` without children. Put it after the tabs inside `Tabs.List`.
 It hides when no tab can be selected.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Tab` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Tab` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `List`, `Panel`, `Indicator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Tabs.Indicator.** The `--lu-tabs-indicator-*` variables are on `Root`,
 instead of Base UI's `--active-tab-*` on the indicator, and there is no `renderBeforeHydration`:
@@ -13084,7 +13539,7 @@ Server HTML includes the region and its notices, text, roles and buttons at the 
 bottom end. Notices stay until navigation. The close button does nothing.
 Use an island to add, update and close notices through a manager.
 
-> **Script:** 2.79 kB Brotli.
+> **Script:** 2.80 kB Brotli.
 > Loaded once per page, including in islands. The [viewport](how-it-works.md#lu-toast-viewport)
 > handles the top layer, announcements, modals, timing, limits, dismissal and focus.
 
@@ -13159,9 +13614,17 @@ Override defaults such as `role`, `aria-label` and `type`. `Close` targets its r
 - **`Root`** accepts `on:close`. Call `event.preventDefault()` to keep it open with its timer stopped.
 - The themed `Action` takes `variant="primary"`, `"secondary"` or `"destructive"`. Name `Close` with text or `aria-label`.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Action`, `Close` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Action`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Root`, `Content`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's Toast.** Toasts are live regions. Base UI uses non-modal dialogs.
 Plain objects work in server HTML without a manager. The viewport uses the top layer without
-`Portal` or `Positioner`. No generic `data` payload, collapsed deck expansion (`expanded`) or `render`.
+`Portal` or `Positioner`. No generic `data` payload, collapsed deck expansion (`expanded`).
 `actionProps` accepts only the keys listed above.
 
 <!-- source: toggle.md -->
@@ -13258,7 +13721,14 @@ Every other native button prop passes through: `disabled`, `id`, `class`, `aria-
 `onClick` (`type` is always `"button"`). An `on:click` you pass runs before the press; outside a
 group, `event.preventDefault()` in it cancels the press.
 
-**Differences from Base UI's Toggle.** No `nativeButton` or `render`. `onPressedChange` gets the new
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Toggle` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Toggle` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+
+**Differences from Base UI's Toggle.** `onPressedChange` gets the new
 state only; in a group, a `pressedchange` listener can cancel the press with
 `event.preventDefault()`.
 
@@ -13338,7 +13808,7 @@ Server HTML sets `aria-pressed` and one tab stop. Toggles show their state but d
 moves focus and changes state on server pages and in islands. To submit values use
 [Checkbox Group](checkbox-group.md) or [Radio Group](radio-group.md).
 
-> **Script:** 1.03 kB Brotli.
+> **Script:** 1.05 kB Brotli.
 
 > **Browser support:** Custom elements and `aria-pressed`: every supported browser.
 
@@ -13471,7 +13941,7 @@ Base UI suggests at most one input, last.
 Tab reaches each focusable item individually. Disabled checkboxes and radios start natively disabled,
 so they cannot toggle and submit nothing. The theme dims `:disabled` and `[aria-disabled="true"]` alike.
 
-> **Script:** 1.50 kB Brotli.
+> **Script:** 1.52 kB Brotli.
 > With Button's script, it adds arrow navigation, sets one tab stop and makes disabled
 > checkboxes and radios focusable when `focusableWhenDisabled` is true.
 
@@ -13515,7 +13985,16 @@ the script keeps the input focusable and cancels activation. A checked input sti
 its value to the form. Set `focusableWhenDisabled={false}` to skip the input and omit its value
 from the form. Use this setting for types such as `range`, `file` and `color` that ignore `readonly`.
 
-**Differences from Base UI's Toolbar.** No `render` or `nativeButton`: put other triggers
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Button` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Button` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Link` | — | A function that forwards props to the native link. |
+| `render` | `Group` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
+**Differences from Base UI's Toolbar.** Put other triggers
 (`Menu.Trigger`, `Popover.Trigger`) in the toolbar directly. Disabled items are `aria-disabled`
 rather than `data-disabled` and `data-focusable`.
 
@@ -13539,6 +14018,25 @@ export function BoldButton() {
     <Tooltip.Root>
       <Tooltip.Trigger aria-label="Bold">B</Tooltip.Trigger>
       <Tooltip.Popup>Bold (Ctrl+B)</Tooltip.Popup>
+    </Tooltip.Root>
+  );
+}
+```
+
+### Describe a link
+
+The link keeps its destination and takes one tab stop. Its description is in the HTML.
+
+```tsx check
+import { Tooltip } from "#/components/ui/tooltip.tsx";
+
+export function CompositionLink() {
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger render="a" href="/ui/composition/">
+        Composing components
+      </Tooltip.Trigger>
+      <Tooltip.Popup>Learn how to share a trigger</Tooltip.Popup>
     </Tooltip.Root>
   );
 }
@@ -13575,7 +14073,8 @@ Style `class`, `:popover-open`, `[data-side]` and `[data-align]`. Adjust `--lu-s
 and `--lu-align-offset` as for [Popover](popover.md#headless), which shares the placement CSS.
 
 The [theme](themed-components.md#import-uicss) uses `lu-tooltip` on `Popup` for inverted
-colours, a 6px gap and a fade. `Trigger` uses `lu-button` and accepts `variant="primary"`,
+colours, a 6px gap and a fade. A custom trigger keeps its own appearance unless you
+pass a button variant. The default trigger uses `lu-button` and accepts `variant="primary"`,
 `"secondary"` or `"destructive"`.
 
 ## Keyboard and focus
@@ -13600,7 +14099,7 @@ since the rest of the page is inert.
 Screen readers still announce the description, though the tip never shows.
 In an island, `bind:open` keeps a signal in sync.
 
-> **Script:** 3.02 kB Brotli, once per page without the Lumiose runtime, also in islands.
+> **Script:** 3.04 kB Brotli, once per page without the Lumiose runtime, also in islands.
 > It opens and closes every tip and shares fallback placement with Popover and Menu.
 
 > **Browser support:**
@@ -13616,6 +14115,10 @@ In an island, `bind:open` keeps a signal in sync.
 - [Popover](popover.md): a popup with interactive content, opened by a click.
 
 ## API
+
+Use `<Tooltip.Trigger render="a" href="/docs">Docs</Tooltip.Trigger>` for a link.
+It keeps its destination and accessible description without JavaScript. A function can
+forward the same props to a router link or one action such as a menu trigger.
 
 ### Tooltip.Root
 
@@ -13636,8 +14139,8 @@ In an island, `bind:open` keeps a signal in sync.
 | `closeOnClick` | `boolean` | `true`  | A click (or Enter, or Space) on the trigger closes the tip.            |
 
 The trigger takes a `<button>`'s props too; an `aria-describedby` you pass is kept, after the tip.
-These props reach the client script as attributes of the trigger: `data-delay`,
-`data-close-delay`, `data-close-on-click="false"`, and `data-trigger-disabled` from `Root`'s
+These props reach the client script as attributes of the trigger: `data-tooltip-delay`,
+`data-tooltip-close-delay`, `data-tooltip-close-on-click="false"`, and `data-trigger-disabled` from `Root`'s
 `disabled`.
 
 ### Tooltip.Popup
@@ -13645,10 +14148,16 @@ These props reach the client script as attributes of the trigger: `data-delay`,
 The placement props of [Popover.Popup](popover.md#popoverpopup): `side` (default `"top"`),
 `align`, `sideOffset` and `alignOffset`.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Popup` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's Tooltip.** Every tip shares the 400 ms delay rule without
 a `Provider`. Native `popover="hint"` (or `"manual"`) and CSS anchors replace `Portal`,
 `Positioner`, `Viewport` and `Arrow`. Server HTML already sets `aria-describedby`.
-No `trackCursorAxis`, detached `handle` or `payload`, `actionsRef`, `onOpenChangeComplete` or `render`.
+No `trackCursorAxis`, detached `handle` or `payload`, `actionsRef`, `onOpenChangeComplete`.
 
 <!-- source: virtual-grid.md -->
 

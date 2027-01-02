@@ -33,7 +33,7 @@
     background: var(--lu-muted);
     cursor: not-allowed;
   }
-  .lu-date-field:is([data-disabled], :has(input:disabled)) :where(input, button) {
+  .lu-date-field:is([data-disabled], :has(input:disabled)) :where(input, [data-action]) {
     cursor: not-allowed;
   }
   .lu-date-field:is([data-readonly], :has(input[readonly])):not(
@@ -71,18 +71,18 @@
   /* Chromium only hit-tests the native icon inside the input. Extend the end padding
      under the trigger in both states so a direct click works even before hovering. */
   @supports selector(input::-webkit-calendar-picker-indicator) {
-    .lu-date-field:has(> button[data-action="picker"]) > input {
+    .lu-date-field:has(> [data-action="picker"]) > input {
       margin-inline-end: -2.25rem;
       padding-inline-end: 2.75rem;
     }
-    .lu-date-field > button[data-action="picker"] {
+    .lu-date-field > [data-action="picker"] {
       position: relative;
     }
   }
-  .lu-date-field:not(:defined):has(> button[data-action="picker"]) {
+  .lu-date-field:not(:defined):has(> [data-action="picker"]) {
     position: relative;
   }
-  .lu-date-field:not(:defined):has(> button[data-action="picker"])
+  .lu-date-field:not(:defined):has(> [data-action="picker"])
     > input::-webkit-calendar-picker-indicator {
     position: absolute;
     inset-inline-end: 0;
@@ -97,24 +97,24 @@
   }
   /* Chromium lays out the date segments and their indicator left to right even in RTL. */
   [dir="rtl"]
-    .lu-date-field:not(:defined):has(> button[data-action="picker"])
+    .lu-date-field:not(:defined):has(> [data-action="picker"])
     > input::-webkit-calendar-picker-indicator,
-  .lu-date-field[dir="rtl"]:not(:defined):has(> button[data-action="picker"])
+  .lu-date-field[dir="rtl"]:not(:defined):has(> [data-action="picker"])
     > input::-webkit-calendar-picker-indicator {
     direction: rtl;
   }
-  .lu-date-field[data-type="time"]:not(:defined):has(> button[data-action="picker"])
+  .lu-date-field[data-type="time"]:not(:defined):has(> [data-action="picker"])
     > input::-webkit-calendar-picker-indicator {
     mask-image: var(--lu-icon-clock);
   }
   @media (forced-colors: active) {
-    .lu-date-field:not(:defined):has(> button[data-action="picker"])
+    .lu-date-field:not(:defined):has(> [data-action="picker"])
       > input::-webkit-calendar-picker-indicator {
       forced-color-adjust: none;
       color: ButtonText;
     }
   }
-  .lu-date-field > :where(button[data-action="picker"]) {
+  .lu-date-field > :where([data-action="picker"]) {
     min-inline-size: 2.25rem;
     min-block-size: calc(2.25rem - 2px + 0.25rem * var(--lu-density, 0));
     margin: 0;
@@ -130,31 +130,31 @@
     line-height: 1.25;
     cursor: pointer;
   }
-  .lu-date-field > :where(button[data-action="picker"]:hover:not(:disabled)) {
+  .lu-date-field > :where([data-action="picker"]:hover:not(:disabled)) {
     background: var(--lu-muted);
     color: var(--lu-foreground);
   }
-  .lu-date-field > :where(button[data-action="picker"]:active:not(:disabled)) {
+  .lu-date-field > :where([data-action="picker"]:active:not(:disabled)) {
     background: var(--lu-border);
     color: var(--lu-foreground);
   }
-  .lu-date-field > :where(button[data-action="picker"]:focus-visible) {
+  .lu-date-field > :where([data-action="picker"]:focus-visible) {
     outline: 2px solid var(--lu-ring);
     outline-offset: -2px;
     color: var(--lu-foreground);
   }
-  .lu-date-field > :where(button[data-action="picker"]:disabled) {
+  .lu-date-field > :where([data-action="picker"]:disabled) {
     cursor: not-allowed;
     color: color-mix(in srgb, var(--lu-muted-foreground) 55%, transparent);
   }
-  .lu-date-field > :where(button[data-action="picker"]:empty)::before {
+  .lu-date-field > :where([data-action="picker"]:empty)::before {
     content: "";
     inline-size: 1rem;
     block-size: 1rem;
     background: currentColor;
     mask: var(--lu-icon-calendar) center / contain no-repeat;
   }
-  .lu-date-field[data-type="time"] > :where(button[data-action="picker"]:empty)::before {
+  .lu-date-field[data-type="time"] > :where([data-action="picker"]:empty)::before {
     mask: var(--lu-icon-clock) center / contain no-repeat;
   }
 
@@ -166,7 +166,7 @@
     .lu-date-field:is([data-disabled], :has(input:disabled)) {
       border-style: dashed;
     }
-    .lu-date-field > :where(button[data-action="picker"]:empty)::before {
+    .lu-date-field > :where([data-action="picker"]:empty)::before {
       forced-color-adjust: none;
       background: currentColor;
     }

@@ -21,8 +21,8 @@ export function OTPFieldSignals() {
       >
         <OTPField.Input aria-label="Code" />
         <OTPField.Slot />
-        <OTPField.Slot />
-        <OTPField.Slot />
+        <OTPField.Slot render="span" />
+        <OTPField.Slot render={(props) => <span {...props} />} />
         <OTPField.Slot />
       </OTPField.Root>
       {/* A code of letters and digits typed in any case: capitals, as it is printed (TASK-413). */}

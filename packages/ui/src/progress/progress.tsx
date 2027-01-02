@@ -7,6 +7,7 @@
 // for>` and screen-reader semantics, while any nested `Progress.Value` gets `aria-hidden="true"` so
 // assistive technology does not announce the value twice. No script: a progress only changes when
 // the component renders it again.
+import { Box, Inline, type PartProps } from "../render.tsx";
 import { createContext, useContext, useId } from "lumiose";
 import { withStyle } from "../placement/placement.ts";
 import { formatValue, percent } from "./value.ts";
@@ -29,7 +30,7 @@ const ProgressContext = createContext<ProgressContextValue>();
 const CircleContext = createContext<true>();
 
 /** `Progress.Root` renders a `<div>` around the parts, with `--lu-value` (0% to 100%). */
-export type ProgressRootProps = JSX.HTMLProps<HTMLElement> & {
+export type ProgressRootProps = PartProps<"Box", "div"> & {
   /** The progress so far, from `min` to `max`; `null` while it is unknown (indeterminate). */
   value: number | null;
   /** The value at the start. Default `0`. */
@@ -75,7 +76,7 @@ export type ProgressCircleTrackProps = JSX.IntrinsicElements["circle"];
 export type ProgressCircleRangeProps = JSX.IntrinsicElements["circle"];
 
 /** A `<span>` with the formatted value. */
-export type ProgressValueProps = Without<JSX.IntrinsicElements["span"], "children"> & {
+export type ProgressValueProps = Without<PartProps<"Inline", "span">, "children"> & {
   /** Renders the value your way, from the formatted value and the number. */
   children?: (formattedValue: string, value: number | null) => JSX.Element;
 };
@@ -128,7 +129,7 @@ function Root({
   };
   return (
     <ProgressContext value={context}>
-      <div
+      <Box
         {...rest}
         data-indeterminate={value === null ? "" : undefined}
         style={withStyle(style, {
@@ -136,7 +137,7 @@ function Root({
         })}
       >
         {children}
-      </div>
+      </Box>
     </ProgressContext>
   );
 }
@@ -234,9 +235,9 @@ function Value({ children, ...rest }: ProgressValueProps) {
   const progress = useProgress("Value");
   const inCircle = useContext(CircleContext);
   return (
-    <span aria-hidden={inCircle ? "true" : undefined} {...rest}>
+    <Inline aria-hidden={inCircle ? "true" : undefined} {...rest} data-value="">
       {children ? children(progress.text() ?? "", progress.value()) : progress.text()}
-    </span>
+    </Inline>
   );
 }
 

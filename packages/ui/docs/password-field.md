@@ -110,7 +110,7 @@ The plain masked input supports autofill, validation and submission.
 Until the [script](how-it-works.md#lu-password-field) runs the toggle stays hidden
 and unfocusable (`visibility: hidden` and `pointer-events: none`).
 
-> **Script:** 2.73 kB Brotli.
+> **Script:** 2.88 kB Brotli.
 
 > **Browser support:**
 >
@@ -163,3 +163,10 @@ Every native `<input>` prop passes through except `type`, `value`, `id`, `name`,
 
 Every native `<button>` prop passes through. Leave children empty to draw the default theme's
 eye/eye-off SVG masks, or pass children (text or a custom icon) to replace them.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Toggle` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Toggle` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |

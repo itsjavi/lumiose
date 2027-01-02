@@ -458,6 +458,36 @@ test("server-rendered demos work without JavaScript", async ({ browser }) => {
   await context.close();
 });
 
+for (const javaScriptEnabled of [false, true]) {
+  test.describe(`composition examples with JavaScript ${javaScriptEnabled ? "on" : "off"}`, () => {
+    test.use({ javaScriptEnabled });
+    test("keeps the summary and both links usable", async ({ page }) => {
+      await page.goto("/ui/accordion/");
+      const heading = preview(page, "accordion-3").locator("summary > h2");
+      await expect(heading).toHaveText("Delivery options");
+      await heading.click();
+      await expect(preview(page, "accordion-3").locator("details")).not.toHaveAttribute("open", "");
+
+      for (const [part, destination] of [
+        ["tooltip", "/ui/composition/"],
+        ["preview-card", "/docs/reference/router/"],
+      ] as const) {
+        await page.goto(`/ui/${part}/`);
+        const demo = preview(page, `${part}-2`);
+        const link = demo.getByRole("link");
+        await expect(link).toHaveAttribute("href", destination);
+        await expect(demo.locator("button")).toHaveCount(0);
+        if (javaScriptEnabled) {
+          await link.hover();
+          await expect(demo.locator("[popover]")).toBeVisible();
+        }
+        await link.click();
+        await expect(page).toHaveURL(destination);
+      }
+    });
+  });
+}
+
 test("island demos hydrate, and their signals follow the components", async ({ page }) => {
   await page.goto("/ui/switch");
   const airplane = preview(page, "switch-2");

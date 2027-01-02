@@ -109,6 +109,15 @@ With `focusableWhenDisabled`, the button gets `aria-disabled`. Without the scrip
 
 ## API
 
+To use a design system button, pass `render={(props) => <MyButton {...props} />}`.
+Forward every prop to one native button to keep submission, disabled state and
+invoker commands working before JavaScript loads.
+
+With `nativeButton={false}`, the callback may return a different element. It gets
+a button role, a tab stop and disabled semantics in the HTML. The script activates
+it on Enter or on release of Space. A non-native button needs JavaScript for
+commands and cannot submit or reset a form like a native button.
+
 ### Button
 
 | Prop                    | Type      | Default    |                                                                                                                     |
@@ -121,5 +130,12 @@ The themed button takes `variant="primary"`, `"secondary"` or `"destructive"`.
 Native props pass through, including `name`, `value`, `form`, `command`, `commandfor`,
 `popovertarget`, `id`, `class`, `aria-*`, `onClick`.
 
-**Differences from Base UI's Button.** It is always a `<button>`: no `nativeButton` or `render`. For
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Button` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Button` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+
+**Differences from Base UI's Button.** For
 a link that looks like a button, style an `<a>` with the same class.

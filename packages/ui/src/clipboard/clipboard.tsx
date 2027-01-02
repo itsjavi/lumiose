@@ -5,6 +5,8 @@
 // (clipboard.script.ts, decision-63) manages `data-copied` / `data-failed` feedback for `timeout`
 // ms without disabling the trigger, emits `statuschange`, and announces localized status text in
 // an external `role="status"` live region.
+import { NativeButton, type NativeProps } from "../native.tsx";
+import { Box, Inline, type PartProps } from "../render.tsx";
 import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
 import { chained } from "../batched.ts";
@@ -58,7 +60,7 @@ export interface ClipboardRootProps extends Without<ElementProps, "children" | "
 export type ClipboardLabelProps = JSX.IntrinsicElements["label"];
 
 /** A `<div>` grouping `Clipboard.Input` (or `Clipboard.Value`) and `Clipboard.Trigger` in one frame. */
-export type ClipboardControlProps = JSX.IntrinsicElements["div"];
+export type ClipboardControlProps = PartProps<"Box", "div">;
 
 /**
  * A readonly `<input type="text">` showing the copyable value so users can still select and copy
@@ -67,7 +69,7 @@ export type ClipboardControlProps = JSX.IntrinsicElements["div"];
 export type ClipboardInputProps = Without<JSX.IntrinsicElements["input"], "type" | "value" | "id">;
 
 /** A `<span>` displaying the current copyable value. */
-export type ClipboardValueProps = Without<JSX.IntrinsicElements["span"], "children"> & {
+export type ClipboardValueProps = Without<PartProps<"Inline", "span">, "children"> & {
   /** Optional custom content or render function receiving the current value. */
   children?: JSX.Element | ((value: string) => JSX.Element);
 };
@@ -76,14 +78,14 @@ export type ClipboardValueProps = Without<JSX.IntrinsicElements["span"], "childr
  * The copy button (`<button type="button">`). Hidden until `<lu-clipboard>` upgrades so no-JS
  * pages never show an inert button, and never disabled while showing copied or failed feedback.
  */
-export type ClipboardTriggerProps = JSX.IntrinsicElements["button"];
+export type ClipboardTriggerProps = NativeProps<"button">;
 
 /**
  * Swaps content cleanly between idle (`children`), copied (`copied`), and optionally failed
  * (`failed`) states without needing an island. Leave empty to draw the default theme's copy,
  * check, and error icons.
  */
-export type ClipboardIndicatorProps = JSX.IntrinsicElements["span"] & {
+export type ClipboardIndicatorProps = PartProps<"Inline", "span"> & {
   /** Content shown while `data-copied` is active. */
   copied?: JSX.Element;
   /** Content shown while `data-failed` is active. */
@@ -94,7 +96,7 @@ export type ClipboardIndicatorProps = JSX.IntrinsicElements["span"] & {
  * An explicit `role="status"` live region placed outside `Clipboard.Trigger`. Leave empty to let
  * `<lu-clipboard>` announce localized `"Copied"` / `"Copy failed"` text automatically.
  */
-export type ClipboardStatusProps = JSX.IntrinsicElements["span"];
+export type ClipboardStatusProps = PartProps<"Inline", "span">;
 
 const COPY_COMMAND = "--copy";
 
@@ -202,9 +204,9 @@ function Label({ children, ...rest }: ClipboardLabelProps) {
 function Control({ children, ...rest }: ClipboardControlProps) {
   useClipboard("Control");
   return (
-    <div {...rest} data-control="">
+    <Box {...rest} data-control="">
       {children}
-    </div>
+    </Box>
   );
 }
 
@@ -237,24 +239,22 @@ function Value({ children, ...rest }: ClipboardValueProps) {
     return children !== undefined ? children : clipboard.value();
   };
   return (
-    <span {...rest} data-value="" data-auto-value={children === undefined ? "" : undefined}>
+    <Inline {...rest} data-value="" data-auto-value={children === undefined ? "" : undefined}>
       {content()}
-    </span>
+    </Inline>
   );
 }
 
-function Trigger({ children, ...rest }: ClipboardTriggerProps) {
+function Trigger(rest: ClipboardTriggerProps) {
   const clipboard = useClipboard("Trigger");
   const target = () => clipboard.target();
   const hasCustomLabel = () =>
     rest["aria-label"] !== undefined || rest["aria-labelledby"] !== undefined;
   const fallbackLabel = () =>
-    !hasCustomLabel() && children === undefined
-      ? clipboardLabels(clipboard.lang()).copy
-      : undefined;
+    !hasCustomLabel() && !("children" in rest) ? clipboardLabels(clipboard.lang()).copy : undefined;
 
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       data-trigger=""
@@ -262,9 +262,7 @@ function Trigger({ children, ...rest }: ClipboardTriggerProps) {
       commandfor={target() ?? rest.commandfor}
       aria-label={rest["aria-label"] ?? fallbackLabel()}
       data-custom-label={hasCustomLabel() ? "" : undefined}
-    >
-      {children}
-    </button>
+    />
   );
 }
 
@@ -272,7 +270,7 @@ function Indicator({ copied, failed, children, ...rest }: ClipboardIndicatorProp
   useClipboard("Indicator");
   const isEmpty = () => children === undefined && copied === undefined && failed === undefined;
   return (
-    <span
+    <Inline
       {...rest}
       data-indicator=""
       aria-hidden={rest["aria-hidden"] ?? (isEmpty() ? "true" : undefined)}
@@ -293,21 +291,21 @@ function Indicator({ copied, failed, children, ...rest }: ClipboardIndicatorProp
           ) : undefined}
         </>
       )}
-    </span>
+    </Inline>
   );
 }
 
 function Status({ children, ...rest }: ClipboardStatusProps) {
   useClipboard("Status");
   return (
-    <span
+    <Inline
       {...rest}
       role="status"
       data-status=""
       data-auto-status={children === undefined ? "" : undefined}
     >
       {children}
-    </span>
+    </Inline>
   );
 }
 

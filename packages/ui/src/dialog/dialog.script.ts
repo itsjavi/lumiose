@@ -126,7 +126,7 @@ if (!("closedBy" in HTMLDialogElement.prototype)) {
 
 if (!("command" in HTMLButtonElement.prototype)) {
   on("click", (event) => {
-    const button = (event.target as Element).closest?.<HTMLButtonElement>("button[commandfor]");
+    const button = (event.target as Element).closest?.<HTMLButtonElement>("[commandfor]");
     const dialog = button && document.getElementById(button.getAttribute("commandfor")!);
     if (!isDialog(dialog)) return;
     const command = button!.getAttribute("command");

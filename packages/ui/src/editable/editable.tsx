@@ -6,6 +6,8 @@
 // Enter / Cmd+Enter / Ctrl+Enter commit, Escape dialog isolation + focus restoration,
 // pointerdown-guarded Cancel/Submit blur handling, `autoResize`, Field/Form wiring, and localized
 // button labels.
+import { NativeButton, type NativeProps } from "../native.tsx";
+import { Box, Inline, type PartProps } from "../render.tsx";
 import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, isServer, ref, signal, untrack, useContext, useId } from "lumiose";
 import { chained } from "../batched.ts";
@@ -109,14 +111,14 @@ export interface EditableRootProps extends Without<ElementProps, "children" | "i
 export type EditableLabelProps = JSX.IntrinsicElements["label"];
 
 /** A `<div data-area>` grouping `Editable.Preview` and `Editable.Input` / `Editable.Textarea`. */
-export type EditableAreaProps = JSX.IntrinsicElements["div"];
+export type EditableAreaProps = PartProps<"Box", "div">;
 
 /**
  * A `<span data-preview>` displaying the resting value or `placeholder` (with
  * `data-placeholder`). Without an `EditTrigger`, an activatable preview becomes a
  * `role="button"` tab stop named by the label and the value; with one, it leaves the tab order.
  */
-export type EditablePreviewProps = JSX.IntrinsicElements["span"];
+export type EditablePreviewProps = PartProps<"Inline", "span">;
 
 /**
  * The single-line native `<input>` shown while editing (and always shown without JavaScript).
@@ -138,26 +140,26 @@ export type EditableTextareaProps = Omit<
 >;
 
 /** A `<div data-control>` grouping `EditTrigger`, `SubmitTrigger`, and `CancelTrigger`. */
-export type EditableControlProps = JSX.IntrinsicElements["div"];
+export type EditableControlProps = PartProps<"Box", "div">;
 
 /**
  * A `<button type="button">` that enters edit mode, and the field's keyboard entry point at rest:
  * its name is "Edit" plus the field's label. Leave empty to paint the default theme's
  * `--lu-icon-pencil` mask with a localized `"Edit"` `aria-label`.
  */
-export type EditableEditTriggerProps = JSX.IntrinsicElements["button"];
+export type EditableEditTriggerProps = NativeProps<"button">;
 
 /**
  * A `<button type="button">` that commits the active edit. Leave empty to paint the default
  * theme's `--lu-icon-check` mask with a localized `"Save"` `aria-label`.
  */
-export type EditableSubmitTriggerProps = JSX.IntrinsicElements["button"];
+export type EditableSubmitTriggerProps = NativeProps<"button">;
 
 /**
  * A `<button type="button">` that cancels and reverts the active edit. Leave empty to paint the
  * default theme's `--lu-icon-x` mask with a localized `"Cancel"` `aria-label`.
  */
-export type EditableCancelTriggerProps = JSX.IntrinsicElements["button"];
+export type EditableCancelTriggerProps = NativeProps<"button">;
 
 interface EditableContextValue {
   rootId: string;
@@ -380,9 +382,9 @@ function Label({ children, ...rest }: EditableLabelProps) {
 function Area({ children, ...rest }: EditableAreaProps) {
   useEditable("Area");
   return (
-    <div {...rest} data-area="">
+    <Box {...rest} data-area="">
       {children}
-    </div>
+    </Box>
   );
 }
 
@@ -393,7 +395,7 @@ function Preview({ children, ...rest }: EditablePreviewProps) {
   // The client script owns `tabindex`, `role`, `aria-labelledby` and `aria-describedby`: they
   // depend on whether an EditTrigger is rendered (TASK-660). Without JavaScript it is hidden.
   return (
-    <span
+    <Inline
       {...rest}
       id={rest.id ?? `${editable.rootId}-preview`}
       data-preview=""
@@ -401,7 +403,7 @@ function Preview({ children, ...rest }: EditablePreviewProps) {
       data-custom-content={children !== undefined ? "" : undefined}
     >
       {children !== undefined ? children : display()}
-    </span>
+    </Inline>
   );
 }
 
@@ -500,9 +502,9 @@ function TextareaPart({ "on:input": nativeInput, ...rest }: EditableTextareaProp
 function Control({ children, ...rest }: EditableControlProps) {
   useEditable("Control");
   return (
-    <div {...rest} data-control="">
+    <Box {...rest} data-control="">
       {children}
-    </div>
+    </Box>
   );
 }
 
@@ -516,7 +518,7 @@ function EditTrigger({ children, ...rest }: EditableEditTriggerProps) {
   const label = () =>
     !custom() && children === undefined ? editableLabels(editable.lang()).edit : undefined;
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       id={rest.id ?? `${editable.rootId}-edit`}
@@ -526,7 +528,7 @@ function EditTrigger({ children, ...rest }: EditableEditTriggerProps) {
       disabled={rest.disabled || editable.disabled() || editable.readOnly() || undefined}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 
@@ -536,7 +538,7 @@ function SubmitTrigger({ children, ...rest }: EditableSubmitTriggerProps) {
   const label = () =>
     !custom() && children === undefined ? editableLabels(editable.lang()).save : undefined;
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       data-action="submit"
@@ -545,7 +547,7 @@ function SubmitTrigger({ children, ...rest }: EditableSubmitTriggerProps) {
       disabled={rest.disabled || editable.disabled() || editable.readOnly() || undefined}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 
@@ -555,7 +557,7 @@ function CancelTrigger({ children, ...rest }: EditableCancelTriggerProps) {
   const label = () =>
     !custom() && children === undefined ? editableLabels(editable.lang()).cancel : undefined;
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       data-action="cancel"
@@ -564,7 +566,7 @@ function CancelTrigger({ children, ...rest }: EditableCancelTriggerProps) {
       disabled={rest.disabled || editable.disabled() || editable.readOnly() || undefined}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 

@@ -324,9 +324,18 @@ between triggers and popups and between labels and groups.
   Otherwise provide `aria-label`.
 - `Separator` accepts `aria-orientation` and defaults to horizontal.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `LinkItem` | — | A function that forwards props to the native link. |
+| `render` | `Popup`, `Group`, `GroupLabel`, `RadioGroup`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's Menu.** The top layer and CSS anchors replace `Portal`,
 `Positioner`, `Backdrop` and `Arrow`. Set placement on `Popup`. Pages scroll under open
 menus, popups follow their triggers and outside presses reach the page. Native buttons
 respond to Enter and Space without script. Use `[aria-checked="true"]` for indicators.
 Only submenus open on hover and the 100 ms delay is fixed. No `modal`, `openOnHover`,
-`closeParentOnClick`, detached `handle` or `payload`, `actionsRef` or `render`.
+`closeParentOnClick`, detached `handle` or `payload`, `actionsRef`.

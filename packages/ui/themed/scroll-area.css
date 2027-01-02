@@ -15,7 +15,7 @@
     outline: 2px solid var(--lu-ring);
     outline-offset: -2px;
   }
-  .lu-scroll-area :where([data-viewport]) > :where(div) {
+  .lu-scroll-area :where([data-viewport]) > :where([data-content]) {
     padding: calc(0.75rem + 0.25rem * var(--lu-density, 0))
       calc(1rem + 0.25rem * var(--lu-density, 0));
   }

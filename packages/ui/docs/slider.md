@@ -67,7 +67,7 @@ import { Slider } from "@lumiose/ui"; // or "@lumiose/ui/slider"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/slider.css` (0.39 kB brotli) stacks inputs over the track.
+The optional `@lumiose/ui/slider.css` (0.41 kB brotli) stacks inputs over the track.
 Only the thumbs of a range take pointer input. Style `::-webkit-slider-thumb`,
 `::-moz-range-thumb`, `[data-orientation="vertical"]`, `:disabled` and `:focus-visible`.
 With a Track, `appearance: none` makes native tracks transparent.
@@ -153,6 +153,12 @@ With `thumbCollisionBehavior="swap"`, dragging past a neighbour or pressing the 
 hands the value and focus to that neighbour. Values stay ordered. Keys stop at the
 neighbour as with `"none"`. Only keys enforce `minStepsBetweenValues` in swap mode.
 [Blocked moves](how-it-works.md#lu-slider) call neither callback.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Control`, `Track`, `Indicator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Slider.** Thumbs are the range inputs themselves, so there is no hidden
 input, no `inputRef` and no `getAriaLabel` (use `aria-label` on each Thumb). `thumbAlignment`

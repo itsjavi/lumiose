@@ -51,7 +51,9 @@ describe("Accordion on the server", () => {
     expect(first!.name).toBeTruthy();
     expect(second!.name).toBe(first!.name);
     expect(first).not.toHaveProperty("open");
-    expect(html).toMatch(/<summary[^>]*><h3 class="heading">Shipping<\/h3><\/summary>/);
+    expect(html).toMatch(
+      /<summary[^>]*><h3 class="heading" data-header="">Shipping<\/h3><\/summary>/,
+    );
     const summary = attrs(html, "summary");
     const panel = attrs(html, "div", (a) => a.id === summary["aria-controls"]);
     expect(panel).toMatchObject({ role: "region", "aria-labelledby": summary.id });

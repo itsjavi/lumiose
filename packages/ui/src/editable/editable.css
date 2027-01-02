@@ -35,7 +35,7 @@
     align-items: center;
     box-sizing: border-box;
   }
-  lu-editable button[data-action] {
+  lu-editable [data-action] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -44,15 +44,15 @@
   }
   /* Keep the actions for the initial mode in the grid, out of the tab order until upgrade.
      The native editor stands in for the preview and remains usable without the script. */
-  lu-editable:not(:defined) button[data-action] {
+  lu-editable:not(:defined) [data-action] {
     visibility: hidden;
   }
   lu-editable:not(:defined) [data-preview],
   lu-editable:defined:not([data-editing]) [data-input],
-  lu-editable:not([data-editing]) button[data-action="submit"],
-  lu-editable:not([data-editing]) button[data-action="cancel"],
+  lu-editable:not([data-editing]) [data-action="submit"],
+  lu-editable:not([data-editing]) [data-action="cancel"],
   lu-editable[data-editing] [data-preview],
-  lu-editable[data-editing] button[data-action="edit"] {
+  lu-editable[data-editing] [data-action="edit"] {
     display: none !important;
   }
   @supports (field-sizing: content) {

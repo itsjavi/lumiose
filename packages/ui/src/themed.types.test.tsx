@@ -19,6 +19,14 @@ export function Typed() {
   const progress: ProgressVariant = "circle";
   return (
     <>
+      <Badge render="a" href="/changes" variant="outline" />
+      <Dialog.Title render="h4" />
+      <Dialog.Trigger render={(p) => <button {...p} />} variant={look} />
+      <Dialog.Trigger nativeButton={false} render={(p) => <div {...p} />} />
+      {/* @ts-expect-error a native action needs a forwarding function */}
+      <Dialog.Trigger render="a" />
+      {/* @ts-expect-error a fixed native dialog keeps its element */}
+      <Dialog.Popup render="div" />
       <Alert.Root variant={level} />
       <Spinner size={size} />
       <Progress.Root variant={progress} value={20} />

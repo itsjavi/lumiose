@@ -184,7 +184,7 @@ Links work and each trigger opens its content with `popovertarget`.
 The native auto popover closes the others.
 Escape or an outside click dismisses it. `value`, `onValueChange` and `bind:value` need an island.
 
-> **Script:** 5.00 kB Brotli.
+> **Script:** 5.01 kB Brotli.
 > The [navigation element](how-it-works.md#lu-navigation-menu) adds hover, arrow keys and
 > focus dismissal once per page without the Lumiose runtime, also in islands.
 
@@ -245,8 +245,17 @@ Each part takes the props of the element it renders (`class`, `style`, `aria-*`,
 handlers) and passes them through: `href` and `target` on a `Link`, `disabled` and `id` on a
 `Trigger`. A `Content` keeps its own `id`, which its trigger points at (see [Ids](README.md#ids)).
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Link` | — | A function that forwards props to the native link. |
+| `render` | `Icon`, `Content` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's NavigationMenu.** Each `Content` is its own popover in the top layer,
 anchored to its trigger: there is no shared `Viewport`, `Popup`, `Positioner`, `Portal`,
 `Backdrop` or `Arrow`, and so no `--popup-width` and `--popup-height` to animate one box between
 contents. `data-activation-direction` lets a content slide in from where the previous one was. No
-`actionsRef`, `onOpenChangeComplete`, `keepMounted` or `render`.
+`actionsRef`, `onOpenChangeComplete`, `keepMounted`.

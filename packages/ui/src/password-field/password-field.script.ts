@@ -1,3 +1,4 @@
+import { setButtonDisabled } from "../button-disabled.ts";
 // Password Field's client script (decision-62, decision-63, TASK-633): upgrades
 // `<lu-password-field>` so its toggle button switches the input between `type="password"` and
 // `type="text"` while preserving focus and caret/selection range, keeps `aria-pressed`, localized
@@ -68,7 +69,7 @@ export class PasswordFieldElement extends HTMLElement {
   }
 
   get toggle(): HTMLButtonElement | null {
-    return this.querySelector<HTMLButtonElement>('button[data-action="toggle"]');
+    return this.querySelector<HTMLButtonElement>('[data-action="toggle"]');
   }
 
   get visible(): boolean {
@@ -187,10 +188,10 @@ export class PasswordFieldElement extends HTMLElement {
     const toggle = this.toggle;
     if (toggle) {
       if (disabled && !toggle.disabled) {
-        toggle.disabled = true;
+        setButtonDisabled(toggle, true);
         this.#forcedToggleDisabled = true;
       } else if (!disabled && this.#forcedToggleDisabled) {
-        toggle.disabled = false;
+        setButtonDisabled(toggle, false);
         this.#forcedToggleDisabled = false;
       }
     }
@@ -216,7 +217,7 @@ export class PasswordFieldElement extends HTMLElement {
 
   #onMouseDown = (event: MouseEvent): void => {
     if (event.button !== 0 || !(event.target instanceof Element)) return;
-    const button = event.target.closest('button[data-action="toggle"]');
+    const button = event.target.closest('[data-action="toggle"]');
     if (!button || !this.contains(button)) return;
     const input = this.input;
     // Keep focus on the input when clicking the toggle with a pointer (no blur/caret loss).
@@ -227,7 +228,7 @@ export class PasswordFieldElement extends HTMLElement {
 
   #onClick = (event: MouseEvent): void => {
     if (!(event.target instanceof Element)) return;
-    const button = event.target.closest<HTMLButtonElement>('button[data-action="toggle"]');
+    const button = event.target.closest<HTMLButtonElement>('[data-action="toggle"]');
     if (!button || button.disabled || !this.contains(button)) return;
     this.#setVisible(!this.#visible, true);
   };

@@ -36,14 +36,14 @@
     flex: 1 1 auto;
     min-inline-size: 0;
   }
-  lu-clipboard button[data-trigger] {
+  lu-clipboard [data-trigger] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
     box-sizing: border-box;
   }
-  lu-clipboard:not(:defined) button[data-trigger] {
+  lu-clipboard:not(:defined) [data-trigger] {
     visibility: hidden;
     pointer-events: none;
   }

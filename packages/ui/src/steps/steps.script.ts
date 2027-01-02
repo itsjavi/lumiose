@@ -1,3 +1,4 @@
+import { setButtonDisabled } from "../button-disabled.ts";
 // Steps' client script (decision-62, decision-63, decision-92, TASK-650): upgrades `<lu-steps>`
 // to manage horizontal and vertical multi-step workflows (interactive client wizards, routed
 // multi-page links, and progress-only trackers). Auto-derives step `count` from `[data-item]`
@@ -191,10 +192,7 @@ export class StepsElement extends HTMLElement {
   }
 
   #isControlDisabled(el: HTMLElement): boolean {
-    return (
-      (el instanceof HTMLButtonElement && el.disabled) ||
-      el.getAttribute("aria-disabled") === "true"
-    );
+    return el.hasAttribute("disabled") || el.getAttribute("aria-disabled") === "true";
   }
 
   connectedCallback(): void {
@@ -339,9 +337,9 @@ export class StepsElement extends HTMLElement {
 
           const locked = control.hasAttribute("data-locked");
           const blocked = locked || (linear && idx > current);
-          if (control instanceof HTMLButtonElement) {
-            control.disabled = blocked;
-          } else if (control instanceof HTMLAnchorElement) {
+          if (control.hasAttribute("data-trigger")) {
+            setButtonDisabled(control as HTMLButtonElement, blocked);
+          } else if (control.hasAttribute("data-link")) {
             if (blocked) {
               const href = control.getAttribute("href");
               if (href !== null) {
@@ -416,7 +414,7 @@ export class StepsElement extends HTMLElement {
         done.hidden = !completed;
       }
 
-      for (const prevBtn of this.#own<HTMLButtonElement>("button[data-prev]")) {
+      for (const prevBtn of this.#own<HTMLButtonElement>("[data-prev]")) {
         if (current <= 0) prevBtn.setAttribute("aria-disabled", "true");
         else prevBtn.removeAttribute("aria-disabled");
         if (
@@ -428,7 +426,7 @@ export class StepsElement extends HTMLElement {
         }
       }
 
-      for (const nextBtn of this.#own<HTMLButtonElement>("button[data-next]")) {
+      for (const nextBtn of this.#own<HTMLButtonElement>("[data-next]")) {
         if (completed) nextBtn.setAttribute("aria-disabled", "true");
         else nextBtn.removeAttribute("aria-disabled");
         if (
@@ -460,7 +458,7 @@ export class StepsElement extends HTMLElement {
   // caller's click handler or the default action of a submit/reset button can run.
   #guardNavigation = (event: MouseEvent): void => {
     if (!(event.target instanceof Element)) return;
-    const button = event.target.closest("button[data-prev], button[data-next]");
+    const button = event.target.closest("[data-prev], [data-next]");
     if (button?.closest(TAG) !== this || button.getAttribute("aria-disabled") !== "true") return;
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -470,13 +468,13 @@ export class StepsElement extends HTMLElement {
     if (event.defaultPrevented || event.button !== 0 || !(event.target instanceof Element)) return;
     if (event.target.closest(TAG) !== this) return;
 
-    const prevBtn = event.target.closest<HTMLButtonElement>("button[data-prev]");
+    const prevBtn = event.target.closest<HTMLButtonElement>("[data-prev]");
     if (prevBtn && prevBtn.closest(TAG) === this) {
       if (!prevBtn.disabled) this.prev();
       return;
     }
 
-    const nextBtn = event.target.closest<HTMLButtonElement>("button[data-next]");
+    const nextBtn = event.target.closest<HTMLButtonElement>("[data-next]");
     if (nextBtn && nextBtn.closest(TAG) === this) {
       if (!nextBtn.disabled) this.next();
       return;

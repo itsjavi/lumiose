@@ -1,9 +1,12 @@
+import { NativeButton, type NativeProps } from "../native.tsx";
+import type { Without } from "../without.ts";
 // Splitter (decision-62, decision-91, TASK-637): resizable and collapsible split panels after the
 // WAI-ARIA APG Window Splitter pattern. `Root` renders `<lu-splitter>`, whose script
 // (`splitter.script.ts`) adds pointer/touch dragging, keyboard resizing (Arrow, Shift+Arrow,
 // PageUp/PageDown, Home, End, Enter), RTL axis handling, and collapse/expand toggling via
 // `CollapseTrigger` (`command="--toggle-panel"`). Without JavaScript, panels render at their
 // initial sizes (or split evenly) with complete ARIA attributes.
+import { Box, type PartProps } from "../render.tsx";
 import { labelLanguage } from "../locale/language.ts";
 import {
   createContext,
@@ -37,16 +40,6 @@ type RootElementProps = {
 };
 
 /**
- * The `<div>` props Panel passes through, without the intrinsic element brand, so `bind:collapsed`
- * applies to `Splitter.Panel`.
- */
-type DivProps = {
-  [
-    K in keyof JSX.IntrinsicElements["div"] as K extends string ? K : never
-  ]: JSX.IntrinsicElements["div"][K];
-};
-
-/**
  * `Splitter.Root` renders `<lu-splitter>`, a flex container for `Splitter.Panel` and
  * `Splitter.ResizeTrigger` parts. `bind:sizes={signal}` stands in for `sizes` and `onSizesChange`.
  */
@@ -73,7 +66,7 @@ export interface SplitterRootProps extends Omit<RootElementProps, "children" | "
  * A resizable panel inside `Splitter.Root` (`<div data-panel>`). `bind:collapsed={signal}` stands
  * in for `collapsed` and `onCollapsedChange`.
  */
-export interface SplitterPanelProps extends Omit<DivProps, "children"> {
+export type SplitterPanelProps = Without<PartProps<"Box", "div">, symbol> & {
   /** Panel identifier, used as the DOM `id` and targeted by `Splitter.CollapseTrigger`'s `panel` prop. */
   id?: string;
   /** Minimum size as a percentage (0–100) while expanded. Default `0`. */
@@ -92,36 +85,30 @@ export interface SplitterPanelProps extends Omit<DivProps, "children"> {
   onCollapsedChange?: (collapsed: boolean) => void;
   /** Panel contents. */
   children?: JSX.Element;
-}
+};
 
 /**
  * A focusable resize handle (`<div role="separator">`) placed between two `Splitter.Panel`s,
  * implementing the WAI-ARIA APG Window Splitter pattern.
  */
-export interface SplitterResizeTriggerProps extends Omit<
-  JSX.IntrinsicElements["div"],
-  "role" | "children"
-> {
+export type SplitterResizeTriggerProps = Without<PartProps<"Box", "div">, "role" | "children"> & {
   /** Disables resizing on this handle. Default `false`. */
   disabled?: boolean;
   /** Optional custom handle content; when omitted, the default theme draws a grip indicator. */
   children?: JSX.Element;
-}
+};
 
 /**
  * A toggle button (`<button type="button" command="--toggle-panel">`) that collapses or expands
  * the `Splitter.Panel` matching `panel`. May be placed inside a panel, inside `Splitter.Root`, or
  * elsewhere on the page.
  */
-export interface SplitterCollapseTriggerProps extends Omit<
-  JSX.IntrinsicElements["button"],
-  "type" | "children"
-> {
+export type SplitterCollapseTriggerProps = Without<NativeProps<"button">, "type" | "children"> & {
   /** The `id` of the `Splitter.Panel` to collapse or expand. */
   panel: string;
   /** Optional custom button label or icon; when omitted, the default theme draws a directional chevron. */
   children?: JSX.Element;
-}
+};
 
 interface PanelRecord {
   id: string;
@@ -322,7 +309,7 @@ function Panel({
   );
 
   return (
-    <div
+    <Box
       {...rest}
       ref={(node: HTMLDivElement) => {
         panelEl(node);
@@ -341,7 +328,7 @@ function Panel({
       on:collapsedchange={handleCollapsedChange}
     >
       {children}
-    </div>
+    </Box>
   );
 }
 
@@ -381,7 +368,7 @@ function ResizeTrigger({ disabled, children, ...rest }: SplitterResizeTriggerPro
   };
 
   return (
-    <div
+    <Box
       {...rest}
       id={id()}
       role="separator"
@@ -396,7 +383,7 @@ function ResizeTrigger({ disabled, children, ...rest }: SplitterResizeTriggerPro
       aria-disabled={isDisabled() ? "true" : undefined}
     >
       {children}
-    </div>
+    </Box>
   );
 }
 
@@ -410,7 +397,7 @@ function CollapseTrigger({ panel, children, ...rest }: SplitterCollapseTriggerPr
     rest["aria-labelledby"] === undefined;
 
   return (
-    <button
+    <NativeButton
       {...rest}
       type="button"
       command={TOGGLE_PANEL_COMMAND}
@@ -425,7 +412,7 @@ function CollapseTrigger({ panel, children, ...rest }: SplitterCollapseTriggerPr
       data-collapsed={collapsed() ? "" : undefined}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 

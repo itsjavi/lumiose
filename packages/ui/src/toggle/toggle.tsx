@@ -2,6 +2,7 @@
 // Toggle. Its label stays the same; its state is `aria-pressed`. Inside a ToggleGroup, the group's
 // element presses it (on server pages too) and it is one of the group's roving items; on its own,
 // the component presses it, in an island.
+import { NativeButton, type NativeProps } from "../native.tsx";
 import { effect, onCleanup, signal, untrack, useContext } from "lumiose";
 import { ToolbarContext } from "../toolbar/context.ts";
 import { ToggleGroupContext, type ToggleRecord } from "./context.ts";
@@ -12,7 +13,7 @@ import type { Without } from "../without.ts";
  * The button props Toggle passes through, without the brand of intrinsic elements' props, so that
  * `bind:pressed` applies to it.
  */
-type ButtonProps = Without<JSX.IntrinsicElements["button"], symbol | "value" | "type">;
+type ButtonProps = Without<NativeProps<"button">, symbol | "value" | "type">;
 
 /**
  * A `<button type="button" aria-pressed>`. `bind:pressed={signal}` stands in for `pressed` and
@@ -91,7 +92,7 @@ export function Toggle({
   );
 
   return (
-    <button
+    <NativeButton
       type="button"
       tabindex={stop}
       {...rest}
@@ -103,6 +104,6 @@ export function Toggle({
       on:click={handleClick}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
