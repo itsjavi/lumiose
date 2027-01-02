@@ -17,7 +17,7 @@
     "lumiose": "workspace:*"
   },
   "devDependencies": {
-    "@inlang/paraglide-js": "3.5.1",
+    "@inlang/paraglide-js": "3.5.2",
     "@inlang/plugin-message-format": "4.6.4",
     "@lumiose/cli": "workspace:*",
     "@lumiose/vite": "workspace:*",
