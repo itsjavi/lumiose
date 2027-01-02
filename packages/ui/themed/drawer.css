@@ -18,6 +18,11 @@
     color: var(--lu-popover-foreground);
     translate: var(--lu-drawer-swipe-movement-x, 0) var(--lu-drawer-swipe-movement-y, 0);
   }
+  /* Focused itself (opened by touch, or with nothing to focus inside), it draws no ring, as in Base
+     UI and shadcn/ui: WebKit matches :focus-visible there and would outline the whole popup. */
+  .lu-drawer:focus {
+    outline: none;
+  }
   .lu-drawer::backdrop {
     background: rgb(0 0 0 / 0.5);
     opacity: calc(1 - var(--lu-drawer-swipe-progress, 0));

@@ -9,6 +9,11 @@
     overflow-y: auto;
     --lu-side-offset: 0.25rem;
   }
+  /* Focused itself (opened by touch, or with nothing to focus inside), it draws no ring, as in Base
+     UI and shadcn/ui: WebKit matches :focus-visible there and would outline the whole popup. */
+  .lu-menu:focus {
+    outline: none;
+  }
   /* A submenu's first item lines up with its trigger. */
   .lu-menu[data-side^="inline-"],
   .lu-menu[data-side="left"],
