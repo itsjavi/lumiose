@@ -45,7 +45,14 @@ interface Entry {
 /** The open layers, outermost first. */
 const stack: Entry[] = [];
 /** The last press while a layer was open, and whether it counts for an outside press. */
-let press: { target: Element; main: boolean; x: number; y: number } | undefined;
+let press: { path: EventTarget[]; main: boolean; x: number; y: number } | undefined;
+
+/** The composed event path, falling back to `[event.target]` for synthetic events without one. */
+function eventPath(event: Event): EventTarget[] {
+  const path = event.composedPath?.();
+  if (path && path.length > 0) return path;
+  return event.target ? [event.target] : [];
+}
 
 /**
  * Whether no modal dialog opened after `entry` sits above it. A modal dialog opened later that
@@ -60,12 +67,21 @@ function underModals({ layer, priorModals }: Entry): boolean {
   return true;
 }
 
-/** Whether a press at `x`, `y` on `node` is outside `layer`. */
-function outside({ layer }: Entry, node: Node, x: number, y: number): boolean {
+/** Whether a press at `x`, `y` with composed `path` is outside `layer`. */
+function outside({ layer }: Entry, path: EventTarget[], x: number, y: number): boolean {
+  const node = path.find((each): each is Element => each instanceof Element);
   // A press can land on the document itself (Base UI 1.10, #6057).
-  if (!(node instanceof Element) || !node.isConnected || layer.contains(node)) return false;
+  if (!node || !node.isConnected) return false;
+  // Walk the composed path so a shadow root inside the layer, or a layer inside a shadow root,
+  // still counts as inside (Base UI 1.10, #6064).
+  if (path.some((each) => each instanceof Node && layer.contains(each))) return false;
   // Toasts persist: a press in one leaves the open layers alone (TASK-371).
-  if (node.closest("lu-toast-viewport")) return false;
+  if (
+    path.some((each) => each instanceof Element && each.localName === "lu-toast-viewport") ||
+    node.closest("lu-toast-viewport")
+  ) {
+    return false;
+  }
   const box = layer.popup.getBoundingClientRect();
   const empty = box.width === 0 && box.height === 0;
   return empty || !(x >= box.left && x <= box.right && y >= box.top && y <= box.bottom);
@@ -93,9 +109,10 @@ function prune() {
 function onPointerDown(event: PointerEvent) {
   prune();
   if (stack.length === 0) return;
+  const path = eventPath(event);
   const target = event.target as Element;
   press = {
-    target,
+    path,
     main: event.button === 0 && event.isPrimary && !onScrollbar(target, event),
     x: event.clientX,
     y: event.clientY,
@@ -106,14 +123,15 @@ function onPointerUp(event: PointerEvent) {
   const pressed = press;
   press = undefined;
   if (!pressed?.main) return;
-  const target = event.target as Element;
+  const path = eventPath(event);
+  const target = path.find((each): each is Element => each instanceof Element);
   // Innermost first: closing a layer may close the layers inside it.
   for (const entry of stack.toReversed()) {
     if (
       stack.includes(entry) &&
       underModals(entry) &&
-      outside(entry, pressed.target, pressed.x, pressed.y) &&
-      outside(entry, target, event.clientX, event.clientY)
+      outside(entry, pressed.path, pressed.x, pressed.y) &&
+      outside(entry, path, event.clientX, event.clientY)
     ) {
       entry.layer.dismiss(target);
     }

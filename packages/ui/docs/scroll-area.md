@@ -128,7 +128,7 @@ import { ScrollArea } from "@lumiose/ui"; // or "@lumiose/ui/scroll-area"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/scroll-area.css` (0.51 kB brotli) fills `Root` with `Viewport`. Once `:defined`,
+The optional `@lumiose/ui/scroll-area.css` (0.58 kB brotli) fills `Root` with `Viewport`. Once `:defined`,
 custom scrollbars replace native ones, overlaying the edges with room for `Corner`.
 
 Use `class` and the [part attributes](#anatomy), including `[data-scrollbar]`, `[data-thumb]`
@@ -137,7 +137,9 @@ and `[data-jump-to-bottom]`.
 - `Root` and `Viewport` expose `data-has-overflow-x`, `data-has-overflow-y` and
   `data-overflow-x-start` (also `-x-end`, `-y-start` and `-y-end`). For fades, read the
   pixel distances on `Viewport` from `--lu-scroll-area-overflow-x-start`,
-  `--lu-scroll-area-overflow-x-end`, `--lu-scroll-area-overflow-y-start` and `--lu-scroll-area-overflow-y-end`.
+  `--lu-scroll-area-overflow-x-end`, `--lu-scroll-area-overflow-y-start` and
+  `--lu-scroll-area-overflow-y-end` (registered with `inherits: false` so scrolling does not
+  restyle descendants; pass `inherit` on a child or pseudo-element that needs them).
 - `Root` has `[data-scrolling]`, `[data-at-bottom]`, `--lu-scroll-area-corner-width` and
   `--lu-scroll-area-corner-height`.
 - Scrollbars use `[data-orientation]`, `[data-hovering]` and `[data-scrolling]`.
@@ -168,7 +170,7 @@ With `stickToBottom`, supporting browsers start at the last line. Others start a
 Use `scrollbar-color`, `scrollbar-width` and `scrollbar-gutter` for native colour, thickness
 and space. Custom shapes, overlays and hover-only visibility need the script.
 
-> **Script:** 3.11 kB Brotli.
+> **Script:** 3.36 kB Brotli.
 > The [element](how-it-works.md#lu-scroll-area) adds draggable thumbs, track presses,
 > overflow state and live following. It scrolls to the end if needed and respects positions
 > restored by Back and Forward.

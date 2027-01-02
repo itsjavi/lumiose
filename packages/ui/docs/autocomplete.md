@@ -104,7 +104,7 @@ Focus stays in the input. `aria-activedescendant` tracks the highlighted option 
 Typing, submission, `required` and reset work without JavaScript. Only the suggestions need it.
 Use `bind:value` in an island to track the text.
 
-> **Script:** 9.46 kB Brotli.
+> **Script:** 9.71 kB Brotli.
 > The [Combobox element](how-it-works.md#lu-combobox) filters, opens, highlights
 > and fills suggestions and handles inline completion, even without an island.
 

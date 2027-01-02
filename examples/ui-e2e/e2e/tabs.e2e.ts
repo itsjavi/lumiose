@@ -340,6 +340,45 @@ test.describe("Tabs.Indicator (TASK-395, doc-9 section 8)", () => {
       ]);
     expect(side).toEqual(["2px", "0px"]);
   });
+
+  test("indicator matches the tab after a dialog scales in", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/tabs");
+    await page.addStyleTag({
+      content: `
+        #scale-dialog {
+          scale: 1;
+          transition: scale 120ms linear;
+        }
+        @starting-style {
+          #scale-dialog[open] {
+            scale: 0.5;
+          }
+        }
+      `,
+    });
+    await page.evaluate(() => {
+      const dialog = document.createElement("dialog");
+      dialog.id = "scale-dialog";
+      dialog.innerHTML = `<lu-tabs data-testid="scaled-tabs">
+        <div role="tablist" style="display:flex;gap:8px;position:relative">
+          <button type="button" role="tab" value="one" aria-selected="false" tabindex="-1">One</button>
+          <button type="button" role="tab" value="two" aria-selected="true" tabindex="0">Second tab</button>
+          <span aria-hidden="true" data-indicator></span>
+        </div>
+      </lu-tabs>`;
+      document.body.append(dialog);
+      dialog.showModal();
+    });
+    const scope = root(page, "scaled-tabs");
+    // Wait for the scale transition to finish, then confirm the indicator covers the full tab.
+    await expect
+      .poll(() =>
+        page.evaluate(() => getComputedStyle(document.getElementById("scale-dialog")!).scale),
+      )
+      .toMatch(/^(1|none)$/);
+    await covers(scope);
+  });
 });
 
 test("a server-rendered page with tabs loads only the element's script", async ({

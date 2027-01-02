@@ -150,7 +150,7 @@ Server HTML sets roles, `aria-selected`, one tab stop and the visible panel. Sel
 tab needs JavaScript. Hidden fields can still block submission, so keep required controls visible
 or give each form its own page. The theme marks selection even without the indicator.
 
-> **Script:** 1.43 kB Brotli, once per page without the Lumiose runtime, also in islands.
+> **Script:** 1.55 kB Brotli, once per page without the Lumiose runtime, also in islands.
 > It adds keyboard navigation and selection. `value`, `onValueChange` and `bind:value` need an island.
 
 ## Related

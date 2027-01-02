@@ -184,7 +184,6 @@ and Base UI where it leaves a choice.
 
 - Enter, Space or Down opens on the first enabled item. Up opens on the last.
   Up and Down move between items and wrap by default. Home and End go to the ends.
-  If the popup needs to scroll, it keeps the focused item in view as its layout changes.
 - Type a prefix to jump to the next match. Keys within 750 ms combine, including Space.
   Disabled items stay reachable by arrows and typeahead.
 - Enter or Space activates an item, including a link. Commands close all menus before
@@ -207,7 +206,7 @@ each item and links work. Escape inside a submenu leaves focus on the page, so T
 starts over from the top. Commands need JavaScript. Use `open`, `onOpenChange`,
 `bind:open`, `bind:checked` and `bind:value` in an island.
 
-> **Script:** 5.33 kB Brotli.
+> **Script:** 5.74 kB Brotli.
 > The [menu element](how-it-works.md#lu-menu) adds focus, keys, pointer handling,
 > selection and dismissal once per page without the Lumiose runtime, also in islands.
 

@@ -4094,7 +4094,7 @@ Focus stays in the input. `aria-activedescendant` tracks the highlighted option 
 Typing, submission, `required` and reset work without JavaScript. Only the suggestions need it.
 Use `bind:value` in an island to track the text.
 
-> **Script:** 9.46 kB Brotli.
+> **Script:** 9.71 kB Brotli.
 > The [Combobox element](how-it-works.md#lu-combobox) filters, opens, highlights
 > and fills suggestions and handles inline completion, even without an island.
 
@@ -4720,7 +4720,7 @@ islands, without the Lumiose runtime. It sets the attribute-less `indeterminate`
 blocks read-only changes and handles parent boxes and radio arrows. On `formdata` it appends
 `data-unchecked-value` for unchecked boxes after other values. Disabled boxes submit nothing.
 
-> **Script:** 1.09 kB Brotli.
+> **Script:** 1.31 kB Brotli.
 
 > **Browser support:** Native checkboxes, `:indeterminate` and `appearance: none` with `::before`: every supported
 > browser.
@@ -4836,7 +4836,7 @@ Native checkboxes toggle, submit each checked value under the group name and res
 The parent shows its initial state and never submits. It checks nothing until the
 [shared script](checkbox.md#without-javascript-and-the-client-script) runs.
 
-> **Script:** 1.09 kB Brotli.
+> **Script:** 1.31 kB Brotli.
 
 > **Browser support:** Every supported browser.
 
@@ -5780,7 +5780,7 @@ Use [Select](select.md) for a choice people can change without it.
 With JavaScript, going back to the form restores the last selection. Reset returns to the
 selection the server rendered.
 
-> **Script:** 9.46 kB Brotli.
+> **Script:** 9.71 kB Brotli.
 > The [element](how-it-works.md#lu-combobox) upgrades in place once per page without
 > the Lumiose runtime, also in islands. It shares placement and dismissal with Menu and Popover.
 
@@ -6412,7 +6412,7 @@ Style the trigger area yourself.
 A right-click shows the browser's own menu. The custom popup stays hidden.
 `open`, `onOpenChange` and `bind:open` need an island.
 
-> **Script:** 6.28 kB Brotli in total. Context Menu adds 0.96 kB to Menu.
+> **Script:** 6.74 kB Brotli in total. Context Menu adds 1.00 kB to Menu.
 > The [element](how-it-works.md#lu-context-menu) and Menu load once per page
 > without the Lumiose runtime, also in islands.
 
@@ -6975,7 +6975,7 @@ As in [Dialog](dialog.md#without-javascript-and-the-client-script), the trigger,
 the close buttons, Escape and outside clicks work in server HTML. CSS places the panel at its edge.
 `open`, `onOpenChange` and `bind:open` need an island.
 
-> **Script:** 3.03 kB Brotli in total. Drawer adds 1.37 kB to Dialog.
+> **Script:** 3.22 kB Brotli in total. Drawer adds 1.57 kB to Dialog.
 > Both load once without the Lumiose runtime, also in islands. Drawer shares animation code
 > with Toast and tracks pointer events for mouse and pen. Touch events take over from
 > scrolling only when a swipe starts.
@@ -8953,7 +8953,6 @@ and Base UI where it leaves a choice.
 
 - Enter, Space or Down opens on the first enabled item. Up opens on the last.
   Up and Down move between items and wrap by default. Home and End go to the ends.
-  If the popup needs to scroll, it keeps the focused item in view as its layout changes.
 - Type a prefix to jump to the next match. Keys within 750 ms combine, including Space.
   Disabled items stay reachable by arrows and typeahead.
 - Enter or Space activates an item, including a link. Commands close all menus before
@@ -8976,7 +8975,7 @@ each item and links work. Escape inside a submenu leaves focus on the page, so T
 starts over from the top. Commands need JavaScript. Use `open`, `onOpenChange`,
 `bind:open`, `bind:checked` and `bind:value` in an island.
 
-> **Script:** 5.33 kB Brotli.
+> **Script:** 5.74 kB Brotli.
 > The [menu element](how-it-works.md#lu-menu) adds focus, keys, pointer handling,
 > selection and dismissal once per page without the Lumiose runtime, also in islands.
 
@@ -9256,7 +9255,7 @@ and `lu-menu` on each [Menu.Popup](menu.md#headless). The open trigger uses
 Without the script, every trigger is a tab stop. Enter, Space or a click opens its menu through
 `popovertarget`. The browser handles outside clicks and Escape.
 
-> **Script:** 6.45 kB Brotli in total. Menubar adds 1.12 kB to Menu.
+> **Script:** 6.86 kB Brotli in total. Menubar adds 1.12 kB to Menu.
 > The [bar](how-it-works.md#lu-menubar) and Menu load once per page without the
 > Lumiose runtime, also in islands.
 
@@ -9580,7 +9579,7 @@ Links work and each trigger opens its content with `popovertarget`.
 The native auto popover closes the others.
 Escape or an outside click dismisses it. `value`, `onValueChange` and `bind:value` need an island.
 
-> **Script:** 4.75 kB Brotli.
+> **Script:** 5.00 kB Brotli.
 > The [navigation element](how-it-works.md#lu-navigation-menu) adds hover, arrow keys and
 > focus dismissal once per page without the Lumiose runtime, also in islands.
 
@@ -10582,7 +10581,7 @@ gesture. Menu, Combobox and Tooltip share dismissal or placement code. Fallback 
 accounts for CSS `zoom` on the popup and ancestors and updates on scroll and resize.
 Opening on hover needs JavaScript. Only `openOnHover` loads [Preview Card’s](preview-card.md) hover timing.
 
-> **Script:** 3.97 kB Brotli. `openOnHover` adds 0.96 kB.
+> **Script:** 4.22 kB Brotli. `openOnHover` adds 0.96 kB.
 > The modules load once per page without the Lumiose runtime, also in islands.
 
 > **Browser support:**
@@ -10742,7 +10741,7 @@ popover surface 8px from the link. It fades unless the user prefers reduced moti
 
 The link works and the card never opens. Use `bind:open` in an island to follow the card.
 
-> **Script:** 4.11 kB Brotli, once per page without the Lumiose runtime, also in islands.
+> **Script:** 4.36 kB Brotli, once per page without the Lumiose runtime, also in islands.
 > It sets `data-popup-open` and shares hover and focus timing, dismissal and placement with Popover.
 
 > **Browser support:** Popover and CSS anchor positioning as in [Popover](popover.md#without-javascript-and-the-client-script): the script places
@@ -11046,7 +11045,7 @@ Native radios support one tab stop, arrows, `required`, submission and reset.
 The [shared script](checkbox.md#without-javascript-and-the-client-script) adds `readOnly`
 and consistent arrows. Without it, WebKit stops at the ends and keeps Left and Right in RTL.
 
-> **Script:** 1.09 kB Brotli.
+> **Script:** 1.31 kB Brotli.
 
 > **Browser support:** Native radios and `role="radiogroup"` on a fieldset: every supported browser.
 
@@ -11220,7 +11219,7 @@ import { ScrollArea } from "@lumiose/ui"; // or "@lumiose/ui/scroll-area"
 ```
 
 Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md#import-the-stylesheets).
-The optional `@lumiose/ui/scroll-area.css` (0.51 kB brotli) fills `Root` with `Viewport`. Once `:defined`,
+The optional `@lumiose/ui/scroll-area.css` (0.58 kB brotli) fills `Root` with `Viewport`. Once `:defined`,
 custom scrollbars replace native ones, overlaying the edges with room for `Corner`.
 
 Use `class` and the [part attributes](#anatomy), including `[data-scrollbar]`, `[data-thumb]`
@@ -11229,7 +11228,9 @@ and `[data-jump-to-bottom]`.
 - `Root` and `Viewport` expose `data-has-overflow-x`, `data-has-overflow-y` and
   `data-overflow-x-start` (also `-x-end`, `-y-start` and `-y-end`). For fades, read the
   pixel distances on `Viewport` from `--lu-scroll-area-overflow-x-start`,
-  `--lu-scroll-area-overflow-x-end`, `--lu-scroll-area-overflow-y-start` and `--lu-scroll-area-overflow-y-end`.
+  `--lu-scroll-area-overflow-x-end`, `--lu-scroll-area-overflow-y-start` and
+  `--lu-scroll-area-overflow-y-end` (registered with `inherits: false` so scrolling does not
+  restyle descendants; pass `inherit` on a child or pseudo-element that needs them).
 - `Root` has `[data-scrolling]`, `[data-at-bottom]`, `--lu-scroll-area-corner-width` and
   `--lu-scroll-area-corner-height`.
 - Scrollbars use `[data-orientation]`, `[data-hovering]` and `[data-scrolling]`.
@@ -11260,7 +11261,7 @@ With `stickToBottom`, supporting browsers start at the last line. Others start a
 Use `scrollbar-color`, `scrollbar-width` and `scrollbar-gutter` for native colour, thickness
 and space. Custom shapes, overlays and hover-only visibility need the script.
 
-> **Script:** 3.11 kB Brotli.
+> **Script:** 3.36 kB Brotli.
 > The [element](how-it-works.md#lu-scroll-area) adds draggable thumbs, track presses,
 > overflow state and live following. It scrolls to the end if needed and respects positions
 > restored by Back and Forward.
@@ -12499,7 +12500,7 @@ Enter leaves it unchanged.
 Native toggling, submission, `required`, reset and `disabled` work without a script.
 An off switch submits nothing.
 
-> **Script:** 1.09 kB Brotli, shared with [Checkbox](checkbox.md#without-javascript-and-the-client-script).
+> **Script:** 1.31 kB Brotli, shared with [Checkbox](checkbox.md#without-javascript-and-the-client-script).
 > It adds `readOnly` and `uncheckedValue`.
 
 ## Related
@@ -12682,7 +12683,7 @@ Server HTML sets roles, `aria-selected`, one tab stop and the visible panel. Sel
 tab needs JavaScript. Hidden fields can still block submission, so keep required controls visible
 or give each form its own page. The theme marks selection even without the indicator.
 
-> **Script:** 1.43 kB Brotli, once per page without the Lumiose runtime, also in islands.
+> **Script:** 1.55 kB Brotli, once per page without the Lumiose runtime, also in islands.
 > It adds keyboard navigation and selection. `value`, `onValueChange` and `bind:value` need an island.
 
 ## Related
@@ -13590,7 +13591,7 @@ since the rest of the page is inert.
 Screen readers still announce the description, though the tip never shows.
 In an island, `bind:open` keeps a signal in sync.
 
-> **Script:** 2.86 kB Brotli, once per page without the Lumiose runtime, also in islands.
+> **Script:** 3.02 kB Brotli, once per page without the Lumiose runtime, also in islands.
 > It opens and closes every tip and shares fallback placement with Popover and Menu.
 
 > **Browser support:**

@@ -87,7 +87,7 @@ Enter leaves it unchanged.
 Native toggling, submission, `required`, reset and `disabled` work without a script.
 An off switch submits nothing.
 
-> **Script:** 1.09 kB Brotli, shared with [Checkbox](checkbox.md#without-javascript-and-the-client-script).
+> **Script:** 1.31 kB Brotli, shared with [Checkbox](checkbox.md#without-javascript-and-the-client-script).
 > It adds `readOnly` and `uncheckedValue`.
 
 ## Related

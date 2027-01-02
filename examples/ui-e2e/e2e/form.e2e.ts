@@ -344,6 +344,38 @@ test.describe("Checkbox, Checkbox Group, Radio Group and Switch", () => {
     await page.keyboard.press("Shift+Tab");
     await expect(radio("Small")).toBeFocused();
   });
+
+  test("Tab and Shift+Tab reach an enabled radio when the checked radio is disabled (Base UI #6193)", async ({
+    page,
+  }) => {
+    await ready(page);
+    await page.evaluate(() => {
+      const wrap = document.createElement("div");
+      wrap.innerHTML = `<button type="button" id="before-cd">Before CD</button>
+        <fieldset role="radiogroup" aria-label="Checked disabled">
+          <input type="radio" name="cd-plan" id="cd-a" value="a" checked disabled>
+          <input type="radio" name="cd-plan" id="cd-b" value="b">
+          <input type="radio" name="cd-plan" id="cd-c" value="c">
+        </fieldset>
+        <button type="button" id="after-cd">After CD</button>`;
+      document.body.append(wrap);
+    });
+    await page.locator("#before-cd").focus();
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#cd-b")).toBeFocused();
+    await expect(page.getByRole("radiogroup", { name: "Checked disabled" })).not.toHaveAttribute(
+      "tabindex",
+    );
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#after-cd")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.locator("#cd-b")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.locator("#before-cd")).toBeFocused();
+    await expect(page.getByRole("radiogroup", { name: "Checked disabled" })).not.toHaveAttribute(
+      "tabindex",
+    );
+  });
 });
 
 test.describe("in an island", () => {

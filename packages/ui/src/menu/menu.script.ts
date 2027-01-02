@@ -55,7 +55,13 @@ export interface MenuCheckedChangeDetail {
 const enabled = (item: Element) => item.getAttribute("aria-disabled") !== "true";
 const label = (item: HTMLElement) =>
   (item.dataset.label ?? item.textContent ?? "").trim().toLowerCase();
-/** The events the element listens to on itself, besides `click` and `toggle` (capturing). */
+/** The focused element inside `node`'s shadow root when focus is there, else `document.activeElement`. */
+function activeIn(node: Node): Element | null {
+  const root = node.getRootNode();
+  if (root instanceof ShadowRoot && root.activeElement) return root.activeElement;
+  return document.activeElement;
+}
+/** The events the element listens to on itself, besides `click`, `beforetoggle` and `toggle` (capturing). */
 const EVENTS = ["keydown", "pointerdown", "pointermove", "pointerout", "focusin", "focusout"];
 const FOCUSABLE = "button, a[href], input, select, textarea, [tabindex], [contenteditable]";
 
@@ -111,7 +117,7 @@ export class MenuElement extends HTMLElement {
     const popup = this.popup;
     if (typeof value !== "boolean" || value === this.open || !popup?.isConnected) return;
     if (value) this.#show("first");
-    else this.#hide(popup.contains(document.activeElement));
+    else this.#hide(popup.contains(activeIn(this)));
   }
 
   /**
@@ -128,7 +134,8 @@ export class MenuElement extends HTMLElement {
     }
     // Before the items' own handlers, which Lumiose delegates to the document.
     this.addEventListener("click", this, true);
-    // `toggle` does not bubble: a capturing listener on the element still sees it.
+    // `beforetoggle` and `toggle` do not bubble: capturing listeners on the element still see them.
+    this.addEventListener("beforetoggle", this, true);
     this.addEventListener("toggle", this, true);
     this.addEventListener("wheel", this, { passive: true });
   }
@@ -138,9 +145,12 @@ export class MenuElement extends HTMLElement {
       this.removeEventListener(type, this);
     }
     this.removeEventListener("click", this, true);
+    this.removeEventListener("beforetoggle", this, true);
     this.removeEventListener("toggle", this, true);
     this.removeEventListener("wheel", this);
     this.#stopWatching();
+    const popup = this.popup;
+    if (popup) this.#setInert(popup, false);
     this.#listen(false);
     this.#release?.();
     this.#release = undefined;
@@ -165,6 +175,8 @@ export class MenuElement extends HTMLElement {
         return this.#onPointerMove(event as PointerEvent);
       case "pointerout":
         return this.#onPointerOut(event as PointerEvent);
+      case "beforetoggle":
+        return this.#onBeforeToggle(event as ToggleEvent);
       case "toggle":
         return this.#onToggle(event as ToggleEvent);
       case "scroll":
@@ -221,12 +233,25 @@ export class MenuElement extends HTMLElement {
     return undefined;
   }
 
+  /** Keeps a closing popup's items out of the tab order while its exit animation runs. */
+  #setInert(popup: HTMLElement, inert: boolean): void {
+    popup.inert = inert;
+    popup.toggleAttribute("inert", inert);
+  }
+
+  #onBeforeToggle(event: ToggleEvent): void {
+    const popup = this.popup;
+    if (!popup || event.target !== popup) return;
+    this.#setInert(popup, event.newState === "closed");
+  }
+
   #show(edge: Edge): void {
     const popup = this.popup!;
     // The server HTML's `popover="auto"` light-dismisses on any button and has no filters: where
     // the element runs, the popup is a manual popover dismissed by the shared layer model, which
     // also closes an open sibling submenu (a layer this one is not inside of).
     popup.setAttribute("popover", "manual");
+    this.#setInert(popup, false);
     this.#edge = edge;
     // `source` makes the trigger the invoker, as a click on it would. A context menu has none.
     (popup.showPopover as (options?: { source?: HTMLElement }) => void)({
@@ -241,7 +266,7 @@ export class MenuElement extends HTMLElement {
       dismiss: (press) => {
         // An outside press keeps focus where it landed; a close request returns it from inside.
         this.#outside = press;
-        this.#hide(!press && popup.contains(document.activeElement));
+        this.#hide(!press && popup.contains(activeIn(this)));
       },
     });
     this.#focus(edge);
@@ -255,6 +280,8 @@ export class MenuElement extends HTMLElement {
     if (child) child.#hide(false);
     // Moving focus out first keeps the popover from restoring it to whatever had it on opening.
     if (returnFocus) this.trigger?.focus({ preventScroll: true });
+    // Keep closing items out of the tab order while an exit transition keeps the popup rendered.
+    this.#setInert(this.popup!, true);
     // Now, not on `toggle` a task later: the next close request belongs to the layer below.
     this.#release?.();
     this.#release = undefined;
@@ -311,7 +338,7 @@ export class MenuElement extends HTMLElement {
   }
 
   #reveal = (): void => {
-    const active = document.activeElement;
+    const active = activeIn(this);
     if (active instanceof HTMLElement && active.closest("[role=menu]") === this.popup) {
       active.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
@@ -342,7 +369,7 @@ export class MenuElement extends HTMLElement {
       }
       // Light dismiss leaves focus on the page: back to the trigger, unless the press landed on
       // something focusable (Safari and Firefox on macOS do not focus a pressed button).
-      const active = document.activeElement;
+      const active = activeIn(this);
       if ((!active || active === document.body) && !this.#outside?.closest(FOCUSABLE)) {
         this.trigger?.focus({ preventScroll: true });
       }
@@ -552,16 +579,21 @@ export class MenuElement extends HTMLElement {
   /** The release of a press that opened the menu: on an item it runs it, outside it closes. */
   #onRelease(event: PointerEvent): void {
     const pressedAt = this.#pressedAt;
-    const target = event.target as Element;
     if (pressedAt === undefined) return;
+    const rawPath = event.composedPath?.();
+    const path = rawPath && rawPath.length > 0 ? rawPath : event.target ? [event.target] : [];
+    const trigger = this.trigger;
     // A release on the trigger is a click: the menu stays open.
-    if (this.trigger?.contains(target)) return;
+    if (trigger && path.some((each) => each instanceof Node && trigger.contains(each))) return;
     this.#pressedAt = undefined;
     const popup = this.popup;
-    const item = target.closest?.<HTMLElement>(ITEM);
-    if (item && popup?.contains(item)) {
+    const item = path.find(
+      (each): each is HTMLElement =>
+        each instanceof HTMLElement && each.matches(ITEM) && popup?.contains(each) === true,
+    );
+    if (item) {
       if (event.timeStamp - pressedAt >= RELEASE_DELAY) item.click();
-    } else if (!popup?.contains(target)) {
+    } else if (!popup || !path.some((each) => each instanceof Node && popup.contains(each))) {
       this.#hide(true);
     }
   }
@@ -596,7 +628,7 @@ export class MenuElement extends HTMLElement {
 
   #highlight(item: HTMLElement, child: MenuElement | undefined): void {
     if (child && child.trigger !== item) child.#hide(false);
-    if (document.activeElement !== item) item.focus({ preventScroll: true });
+    if (activeIn(this) !== item) item.focus({ preventScroll: true });
   }
 
   /** Whether the pointer is in the triangle between its exit from the trigger and the submenu. */
@@ -625,7 +657,7 @@ export class MenuElement extends HTMLElement {
     if (!item || !this.#owns(item) || item.contains(to) || to?.closest(ITEM)) return;
     // Leaving the items clears the highlight, except on the way into an open submenu.
     if (this.#openChild()?.trigger === item) return;
-    if (document.activeElement === item) this.popup?.focus({ preventScroll: true });
+    if (activeIn(this) === item) this.popup?.focus({ preventScroll: true });
   }
 }
 

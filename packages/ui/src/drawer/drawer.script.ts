@@ -172,8 +172,38 @@ function on<K extends keyof DocumentEventMap>(
   document.addEventListener(type, listener, { capture: true, ...options });
 }
 
+const openDrawers = new Set<HTMLDialogElement>();
+let listeningTouchMove = false;
+
+function onTouchMove(event: TouchEvent): void {
+  const touch = event.touches[0];
+  if (touch && move(touch.clientX, touch.clientY)) event.preventDefault();
+}
+
+function syncTouchMove(): void {
+  for (const dialog of openDrawers) {
+    if (!dialog.isConnected || !dialog.open) openDrawers.delete(dialog);
+  }
+  const active = openDrawers.size > 0;
+  if (active === listeningTouchMove) return;
+  listeningTouchMove = active;
+  if (active) {
+    document.addEventListener("touchmove", onTouchMove, { capture: true, passive: false });
+  } else {
+    document.removeEventListener("touchmove", onTouchMove, { capture: true });
+  }
+}
+
+function trackDrawer(dialog: HTMLDialogElement, open: boolean): void {
+  if (!dialog.dataset["swipeDirection"]) return;
+  if (open) openDrawers.add(dialog);
+  else openDrawers.delete(dialog);
+  syncTouchMove();
+}
+
 // Mouse and pen: pointer events. Touch: touch events, so the swipe can take the gesture from
-// scrolling only once it is one.
+// scrolling only once it is one. The non-passive `touchmove` listener is attached only while a
+// drawer is open so normal page scrolling stays compositor-threaded.
 on("pointerdown", (event) => {
   if (event.pointerType !== "touch" && event.button === 0 && event.isPrimary) {
     start(event.target, event.clientX, event.clientY, true);
@@ -192,27 +222,49 @@ on("pointercancel", (event) => {
     drag = undefined;
   }
 });
-on("touchstart", (event) => {
-  const touch = event.touches[0];
-  if (event.touches.length === 1 && touch) {
-    start(event.target, touch.clientX, touch.clientY, false);
-  } else if (drag) end();
-});
 on(
-  "touchmove",
+  "touchstart",
   (event) => {
+    syncTouchMove();
     const touch = event.touches[0];
-    if (touch && move(touch.clientX, touch.clientY)) event.preventDefault();
+    if (event.touches.length === 1 && touch) {
+      if (start(event.target, touch.clientX, touch.clientY, false) && drag) {
+        trackDrawer(drag.dialog, true);
+      }
+    } else if (drag) end();
   },
-  { passive: false },
+  { passive: true },
 );
 on("touchend", () => end());
 on("touchcancel", () => end());
+on("beforetoggle", (event) => {
+  const dialog = event.target;
+  // `beforetoggle` fires before `dialog.open` flips to true on open, so track closing here and
+  // opening on `toggle` (or `touchstart`).
+  if (dialog instanceof HTMLDialogElement && (event as ToggleEvent).newState === "closed") {
+    trackDrawer(dialog, false);
+  }
+});
 // A drawer that opens again starts from its edge.
 on("toggle", (event) => {
   const dialog = event.target;
-  if (dialog instanceof HTMLDialogElement && dialog.open && dialog.dataset["swipeDirection"]) {
-    dialog.removeAttribute("data-swipe-dismiss");
-    reset(dialog);
+  if (dialog instanceof HTMLDialogElement && dialog.dataset["swipeDirection"]) {
+    const open = (event as ToggleEvent).newState === "open" || dialog.open;
+    trackDrawer(dialog, open);
+    if (open) {
+      dialog.removeAttribute("data-swipe-dismiss");
+      reset(dialog);
+    }
   }
 });
+on("close", (event) => {
+  const dialog = event.target;
+  if (dialog instanceof HTMLDialogElement) trackDrawer(dialog, false);
+});
+
+for (const dialog of document.querySelectorAll<HTMLDialogElement>(
+  "dialog[data-swipe-direction][open]",
+)) {
+  openDrawers.add(dialog);
+}
+syncTouchMove();

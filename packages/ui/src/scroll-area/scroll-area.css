@@ -7,6 +7,28 @@
  */
 @layer lu.core, lu.theme;
 
+/* Keep scroll-offset variables non-inheriting so scrolling does not restyle content descendants (Base UI #6390). */
+@property --lu-scroll-area-overflow-x-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --lu-scroll-area-overflow-x-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --lu-scroll-area-overflow-y-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --lu-scroll-area-overflow-y-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 @layer lu.core {
   lu-scroll-area {
     display: block;

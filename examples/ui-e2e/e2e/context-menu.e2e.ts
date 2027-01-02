@@ -134,6 +134,24 @@ test.describe("items, dismissal and focus", () => {
     await expect(area(page)).toBeFocused();
   });
 
+  test("Tab during the exit animation does not enter the closing context menu", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/context-menu");
+    await page.addStyleTag({ content: ".lu-menu { transition-duration: 500ms !important; }" });
+    await area(page).focus();
+    await page.keyboard.press("Shift+F10");
+    await expect(item(page, "Rename")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(area(page)).toBeFocused();
+    await page.keyboard.press("Tab");
+    const insideMenu = await page.evaluate(
+      () => document.activeElement?.closest("[role=menu]") !== null,
+    );
+    expect(insideMenu).toBe(false);
+  });
+
   test("a submenu opens with Arrow Right and closes with Arrow Left", async ({ page }) => {
     await page.goto("/context-menu");
     await area(page).focus();

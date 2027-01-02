@@ -184,7 +184,7 @@ Links work and each trigger opens its content with `popovertarget`.
 The native auto popover closes the others.
 Escape or an outside click dismisses it. `value`, `onValueChange` and `bind:value` need an island.
 
-> **Script:** 4.75 kB Brotli.
+> **Script:** 5.00 kB Brotli.
 > The [navigation element](how-it-works.md#lu-navigation-menu) adds hover, arrow keys and
 > focus dismissal once per page without the Lumiose runtime, also in islands.
 

@@ -227,6 +227,80 @@ test.describe("keyboard contract (APG Menu Button)", () => {
     await expect(trigger).toBeFocused();
   });
 
+  test("Tab does not enter a fading menu during its exit animation", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/menu");
+    await page.addStyleTag({ content: ".lu-menu { transition-duration: 500ms !important; }" });
+    const { trigger, menu } = actions(page);
+    const after = page.getByRole("button", { name: "After the menu" });
+
+    // Tab while open closes the menu and skips the fading popup immediately.
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await expect(menu).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(after).toBeFocused();
+    await expect(menu).toBeHidden();
+
+    // Escape followed immediately by Tab during the exit transition also skips the fading popup.
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await expect(menu).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(after).toBeFocused();
+  });
+
+  test("a press ending inside a shadow root does not dismiss a shadow-hosted menu (Base UI #6064)", async ({
+    page,
+  }) => {
+    await page.goto("/menu");
+    const box = await page.evaluate(() => {
+      const host = document.createElement("div");
+      host.id = "shadow-menu-host";
+      host.style.margin = "16px";
+      const shadow = host.attachShadow({ mode: "open" });
+      shadow.innerHTML = `<lu-menu>
+        <button type="button" id="sh-trigger" popovertarget="sh-popup" aria-haspopup="menu">Shadow menu</button>
+        <div id="sh-popup" role="menu" popover="auto">
+          <button type="button" role="menuitem" id="sh-item">Shadow item</button>
+        </div>
+      </lu-menu>`;
+      document.body.append(host);
+      const trigger = shadow.getElementById("sh-trigger")!;
+      const rect = trigger.getBoundingClientRect();
+      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+    });
+    // Mouse press + release on the trigger inside the shadow root opens and keeps the menu open.
+    await page.mouse.move(box.x, box.y);
+    await page.mouse.down();
+    await page.mouse.up();
+    const isOpen = () =>
+      page.evaluate(() =>
+        Boolean(
+          document
+            .getElementById("shadow-menu-host")!
+            .shadowRoot!.getElementById("sh-popup")!
+            .matches(":popover-open"),
+        ),
+      );
+    expect(await isOpen()).toBe(true);
+    // Press starting outside and ending inside the shadow-hosted popup also keeps it open.
+    const itemBox = await page.evaluate(() => {
+      const rect = document
+        .getElementById("shadow-menu-host")!
+        .shadowRoot!.getElementById("sh-item")!
+        .getBoundingClientRect();
+      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+    });
+    await page.mouse.move(5, 5);
+    await page.mouse.down();
+    await page.mouse.move(itemBox.x, itemBox.y);
+    await page.mouse.up();
+    expect(await isOpen()).toBe(true);
+  });
+
   test("submenus: Arrow Right and Enter open them, Arrow Left and Escape close one level", async ({
     page,
   }) => {

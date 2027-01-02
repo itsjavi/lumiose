@@ -74,7 +74,7 @@ islands, without the Lumiose runtime. It sets the attribute-less `indeterminate`
 blocks read-only changes and handles parent boxes and radio arrows. On `formdata` it appends
 `data-unchecked-value` for unchecked boxes after other values. Disabled boxes submit nothing.
 
-> **Script:** 1.09 kB Brotli.
+> **Script:** 1.31 kB Brotli.
 
 > **Browser support:** Native checkboxes, `:indeterminate` and `appearance: none` with `::before`: every supported
 > browser.

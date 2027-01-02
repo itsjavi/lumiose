@@ -329,4 +329,131 @@ describe("ScrollArea stick-to-bottom", () => {
     expect(el.stickToBottom).toBe(true);
     expect(el.stickThreshold).toBe(48);
   });
+
+  it("skips rewriting unchanged custom properties on scroll (Base UI #6390)", async () => {
+    const { root, viewport } = await setup({
+      stickToBottom: false,
+      scrollHeight: 500,
+      clientHeight: 200,
+    });
+    const rootSet = vi.spyOn(root.style, "setProperty");
+    const vpSet = vi.spyOn(viewport.style, "setProperty");
+
+    viewport.scrollTop = 50;
+    viewport.dispatchEvent(new Event("scroll", { bubbles: true }));
+
+    // Corner width/height and horizontal overflow distances did not change -> not rewritten.
+    expect(rootSet).not.toHaveBeenCalled();
+    expect(vpSet.mock.calls.map(([name]) => name)).toEqual([
+      "--lu-scroll-area-overflow-y-start",
+      "--lu-scroll-area-overflow-y-end",
+    ]);
+  });
+
+  it("defers layout measurements while mounted inside a closed <details> or hidden subtree (Base UI #6485)", async () => {
+    let resizeCb: ((entries: Partial<ResizeObserverEntry>[]) => void) | undefined;
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(cb: (entries: Partial<ResizeObserverEntry>[]) => void) {
+          resizeCb = cb;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = "Logs";
+    details.append(summary);
+
+    const root = document.createElement("lu-scroll-area") as ScrollAreaElement;
+    root.setAttribute("stick-to-bottom", "");
+    const viewport = document.createElement("div");
+    viewport.setAttribute("data-viewport", "");
+    const content = document.createElement("div");
+    viewport.append(content);
+    root.append(viewport);
+    details.append(root);
+
+    const reads = { scrollHeight: 0, clientHeight: 0, scrollWidth: 0, clientWidth: 0 };
+    Object.defineProperty(viewport, "scrollHeight", {
+      configurable: true,
+      get: () => {
+        reads.scrollHeight++;
+        return 500;
+      },
+    });
+    Object.defineProperty(viewport, "clientHeight", {
+      configurable: true,
+      get: () => {
+        reads.clientHeight++;
+        return 200;
+      },
+    });
+    Object.defineProperty(viewport, "scrollWidth", {
+      configurable: true,
+      get: () => {
+        reads.scrollWidth++;
+        return 200;
+      },
+    });
+    Object.defineProperty(viewport, "clientWidth", {
+      configurable: true,
+      get: () => {
+        reads.clientWidth++;
+        return 200;
+      },
+    });
+    viewport.scrollTo = ((arg?: ScrollToOptions) => {
+      if (arg?.top !== undefined) viewport.scrollTop = arg.top;
+    }) as typeof viewport.scrollTo;
+
+    document.body.append(details);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    // Closed <details>: zero layout getter reads on mount.
+    expect(reads).toEqual({ scrollHeight: 0, clientHeight: 0, scrollWidth: 0, clientWidth: 0 });
+    expect(viewport.style.getPropertyValue("--lu-scroll-area-overflow-y-end")).toBe("");
+
+    // Mutating content while still closed also performs zero layout reads.
+    content.append(document.createElement("p"));
+    await Promise.resolve();
+    expect(reads).toEqual({ scrollHeight: 0, clientHeight: 0, scrollWidth: 0, clientWidth: 0 });
+
+    // Opening <details> and receiving a non-zero resize initializes layout and pins to bottom.
+    details.setAttribute("open", "");
+    resizeCb!([{ target: viewport, contentRect: new DOMRect(0, 0, 200, 200) }]);
+    expect(reads.scrollHeight).toBeGreaterThan(0);
+    expect(viewport.scrollTop).toBe(300);
+    expect(root.hasAttribute("data-at-bottom")).toBe(true);
+  });
+
+  it("still updates overflow state when a visible content child collapses to 0x0", async () => {
+    let resizeCb: ((entries: Partial<ResizeObserverEntry>[]) => void) | undefined;
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(cb: (entries: Partial<ResizeObserverEntry>[]) => void) {
+          resizeCb = cb;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const { root, content, state } = await setup({
+      stickToBottom: false,
+      scrollHeight: 500,
+      clientHeight: 200,
+    });
+    expect(root.hasAttribute("data-has-overflow-y")).toBe(true);
+
+    // Content child shrinks to 0x0 while the viewport remains visible and fixed-size.
+    state.scrollHeight = 200;
+    resizeCb!([{ target: content, contentRect: new DOMRect(0, 0, 0, 0) }]);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(root.hasAttribute("data-has-overflow-y")).toBe(false);
+  });
 });

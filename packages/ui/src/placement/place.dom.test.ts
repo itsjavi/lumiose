@@ -173,3 +173,87 @@ describe("misanchored", () => {
     toggle(popup, "closed");
   });
 });
+
+describe("resizing after open (Base UI #6046)", () => {
+  it("repositions a placed popup when its size grows and unobserves it on close", async () => {
+    vi.resetModules();
+    let resized: ((entries: Partial<ResizeObserverEntry>[]) => void) | undefined;
+    let resizeObserved: Element[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: (entries: Partial<ResizeObserverEntry>[]) => void) {
+          resized = callback;
+        }
+        observe(target: Element) {
+          resizeObserved.push(target);
+        }
+        unobserve(target: Element) {
+          resizeObserved = resizeObserved.filter((each) => each !== target);
+        }
+      },
+    );
+    vi.stubGlobal("innerWidth", 800);
+    vi.stubGlobal("innerHeight", 600);
+    const { place: placePopup } = await import("./place.ts");
+
+    document.body.innerHTML = `<button id="t">Open</button>
+      <div id="p" popover data-side="top" data-align="start">Popup</div>`;
+    const trigger = document.getElementById("t")!;
+    const popup = document.getElementById("p")!;
+    trigger.getBoundingClientRect = () =>
+      DOMRect.fromRect({ x: 100, y: 400, width: 80, height: 30 });
+    let height = 80;
+    Object.defineProperty(popup, "offsetWidth", { configurable: true, get: () => 120 });
+    Object.defineProperty(popup, "offsetHeight", { configurable: true, get: () => height });
+    vi.spyOn(popup, "matches").mockImplementation((selectors) => selectors.includes("[popover]"));
+
+    placePopup(popup, trigger);
+    expect(popup.style.top).toBe("320px");
+    expect(resizeObserved).toEqual([popup]);
+
+    // Popup grows while open: top moves upward so it stays above the trigger.
+    height = 200;
+    resized!([{ target: popup }]);
+    expect(popup.style.top).toBe("200px");
+
+    // Flip case: side="bottom" grows past the space below (170px) and flips above (400px).
+    popup.dataset.side = "bottom";
+    height = 100;
+    placePopup(popup, trigger);
+    expect(popup.style.top).toBe("430px");
+    height = 260;
+    resized!([{ target: popup }]);
+    expect(popup.style.top).toBe("140px");
+
+    toggle(popup, "closed");
+    expect(resizeObserved).toEqual([]);
+  });
+
+  it("unobserves a modal dialog popup on close", async () => {
+    vi.resetModules();
+    let resizeObserved: Element[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe(target: Element) {
+          resizeObserved.push(target);
+        }
+        unobserve(target: Element) {
+          resizeObserved = resizeObserved.filter((each) => each !== target);
+        }
+      },
+    );
+    const { place: placePopup } = await import("./place.ts");
+    document.body.innerHTML = `<button id="t">Open</button>
+      <dialog id="d" open data-side="bottom" data-align="start">Popup</dialog>`;
+    const trigger = document.getElementById("t")!;
+    const dialog = document.getElementById("d") as HTMLDialogElement;
+    trigger.getBoundingClientRect = () =>
+      DOMRect.fromRect({ x: 100, y: 100, width: 80, height: 30 });
+    placePopup(dialog, trigger);
+    expect(resizeObserved).toEqual([dialog]);
+    dialog.dispatchEvent(new Event("close"));
+    expect(resizeObserved).toEqual([]);
+  });
+});

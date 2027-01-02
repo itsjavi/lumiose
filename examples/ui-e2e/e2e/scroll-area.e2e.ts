@@ -231,6 +231,56 @@ test.describe("Scroll Area", () => {
     await expect(short.locator("[data-viewport]")).toHaveAttribute("tabindex", "-1");
     await expect(short.locator("[data-scrollbar]")).toBeHidden();
   });
+
+  test("overflow distance custom properties do not inherit into descendants (Base UI #6390)", async ({
+    page,
+  }) => {
+    await ready(page);
+    const releases = region(page, "Releases");
+    await releases.evaluate((el) => {
+      el.scrollTop = 60;
+    });
+    await expect
+      .poll(() =>
+        releases.evaluate((el) =>
+          getComputedStyle(el).getPropertyValue("--lu-scroll-area-overflow-y-start").trim(),
+        ),
+      )
+      .toBe("60px");
+    const childValue = await releases.evaluate((el) =>
+      getComputedStyle(el.firstElementChild!)
+        .getPropertyValue("--lu-scroll-area-overflow-y-start")
+        .trim(),
+    );
+    expect(childValue).toBe("0px");
+  });
+
+  test("defers measurement inside closed <details> until opened (Base UI #6485)", async ({
+    page,
+  }) => {
+    await ready(page);
+    await page.evaluate(() => {
+      const details = document.createElement("details");
+      details.id = "hidden-sa-details";
+      details.innerHTML = `<summary>Hidden area</summary>
+        <lu-scroll-area id="hidden-sa" style="height: 80px; width: 200px">
+          <div data-viewport><div style="height: 300px">Tall hidden content</div></div>
+          <div data-scrollbar data-orientation="vertical"><div data-thumb></div></div>
+        </lu-scroll-area>`;
+      document.body.append(details);
+    });
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    expect(
+      await page.evaluate(() =>
+        document
+          .querySelector<HTMLElement>("#hidden-sa [data-viewport]")!
+          .style.getPropertyValue("--lu-scroll-area-overflow-y-end"),
+      ),
+    ).toBe("");
+
+    await page.locator("#hidden-sa-details summary").click();
+    await expect(page.locator("#hidden-sa")).toHaveAttribute("data-has-overflow-y", "");
+  });
 });
 
 test.describe("in an island", () => {

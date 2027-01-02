@@ -77,7 +77,7 @@ since the rest of the page is inert.
 Screen readers still announce the description, though the tip never shows.
 In an island, `bind:open` keeps a signal in sync.
 
-> **Script:** 2.86 kB Brotli, once per page without the Lumiose runtime, also in islands.
+> **Script:** 3.02 kB Brotli, once per page without the Lumiose runtime, also in islands.
 > It opens and closes every tip and shares fallback placement with Popover and Menu.
 
 > **Browser support:**

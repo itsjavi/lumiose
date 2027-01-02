@@ -79,7 +79,7 @@ Native radios support one tab stop, arrows, `required`, submission and reset.
 The [shared script](checkbox.md#without-javascript-and-the-client-script) adds `readOnly`
 and consistent arrows. Without it, WebKit stops at the ends and keeps Left and Right in RTL.
 
-> **Script:** 1.09 kB Brotli.
+> **Script:** 1.31 kB Brotli.
 
 > **Browser support:** Native radios and `role="radiogroup"` on a fieldset: every supported browser.
 

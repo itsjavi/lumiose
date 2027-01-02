@@ -1,15 +1,16 @@
 /*
- * Anchored popups (Popover, Tooltip): a `[popover]`, or a modal popover's `<dialog>`, with
- * `data-side` and `data-align` is placed next to the trigger its inline `position-anchor` names,
- * with CSS anchor positioning, from the server HTML on. It flips to the opposite side when it does
- * not fit, and hides while its trigger is scrolled out of view (`data-anchor-hidden`, which the
- * scripts' place.ts sets, as CSS covers inner scrollers in Chromium only); one beside the trigger that fits
- * on neither side goes below or above it. A popup taller than the space on both sides takes the
- * side with more room and shrinks to it, from its trigger to the viewport's edge, and scrolls
- * (TASK-428). `--lu-side-offset` is the gap to the trigger and
+ * Anchored popups (Popover, Tooltip, Menu, Combobox, and the other anchored layers): a `[popover]`,
+ * or a modal popover's `<dialog>`, with `data-side` and `data-align` is placed next to the trigger
+ * its inline `position-anchor` names, with CSS anchor positioning, from the server HTML on. It
+ * flips to the opposite side when it does not fit, and hides while its trigger is scrolled out of
+ * view (`data-anchor-hidden`, which the scripts' place.ts sets, as CSS covers inner scrollers in
+ * Chromium only); one beside the trigger that fits on neither side goes below or above it. Under
+ * CSS anchor positioning, a popup taller than the space on both sides tries below first and then
+ * above, shrinking to the first side with at least `min(8rem, 40dvh)` of room, and scrolls
+ * (TASK-428); without anchor positioning, `placement/place.ts` picks the side with more room and
+ * writes it as `--lu-available-height`. `--lu-side-offset` is the gap to the trigger and
  * `--lu-align-offset` a shift along the side (the `sideOffset` and `alignOffset` props set them; a
- * theme may too). Without anchor positioning the popup's client script places it instead
- * (placement/place.ts), and writes the room it has as `--lu-available-height`.
+ * theme may too).
  */
 @layer lu.core, lu.theme;
 
