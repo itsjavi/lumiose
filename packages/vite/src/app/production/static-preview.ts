@@ -31,22 +31,27 @@ export function staticPreviewPlugin(
       return () => {
         server.middlewares.use((req, res, next) => {
           const [path = "/", query = ""] = (req.url ?? "/").split("?", 2);
-          const isFile = (name: string) => {
-            let decoded: string;
-            try {
-              decoded = decodeURIComponent(name);
-            } catch {
-              return false;
-            }
-            if (decoded.includes("\0")) return false;
+          let decodedPath: string;
+          try {
+            decodedPath = decodeURIComponent(path);
+          } catch {
+            res.writeHead(400, { "content-type": "text/plain; charset=utf-8" }).end("Bad Request");
+            return;
+          }
+          if (decodedPath.includes("\0")) {
+            res.writeHead(400, { "content-type": "text/plain; charset=utf-8" }).end("Bad Request");
+            return;
+          }
+          const isFile = (decoded: string) => {
             const file = join(clientDir, decoded);
             // Never outside dist/client (`/../`).
             if (!file.startsWith(clientDir + sep)) return false;
             return existsSync(file) && statSync(file).isFile();
           };
-          if (path.endsWith(".html") && isFile(path)) return next();
+          if (decodedPath.endsWith(".html") && isFile(decodedPath)) return next();
           const index = `${path.replace(/\/$/, "")}/index.html`;
-          if (isFile(index)) {
+          const decodedIndex = `${decodedPath.replace(/\/$/, "")}/index.html`;
+          if (isFile(decodedIndex)) {
             req.url = query === "" ? index : `${index}?${query}`;
             return next();
           }

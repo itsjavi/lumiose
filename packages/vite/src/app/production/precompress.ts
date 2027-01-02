@@ -81,12 +81,13 @@ export function startPrecompress(dir: string, early: Iterable<string>): Precompr
     done,
     signal,
   );
+  let active = first;
   // A build that fails before `finish()` must not end with an unhandled rejection.
   first.catch(() => {});
   return {
     async abort() {
       signal.aborted = true;
-      await first.catch(() => {});
+      await Promise.allSettled([first, active]);
     },
     async finish() {
       await first;
@@ -100,7 +101,8 @@ export function startPrecompress(dir: string, early: Iterable<string>): Precompr
           else if (now.size !== before.size || now.mtimeMs !== before.mtimeMs) rest.push(file);
         }
       }
-      await compressAll(rest, done, signal);
+      active = compressAll(rest, done, signal);
+      await active;
       const result: PrecompressResult = { files: 0, bytes: 0, brotliBytes: 0 };
       for (const file of done.values()) {
         if (file.brotliBytes === undefined && file.gzipBytes === undefined) continue;
@@ -143,7 +145,11 @@ async function compressAll(
       done.set(item.file, await compress(item.file, item.size, item.mtimeMs, done.get(item.file)));
     }
   };
-  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, next));
+  const settled = await Promise.allSettled(
+    Array.from({ length: Math.min(CONCURRENCY, queue.length) }, next),
+  );
+  const failed = settled.find((result) => result.status === "rejected");
+  if (failed !== undefined) throw failed.reason;
 }
 
 /**

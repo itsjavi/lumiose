@@ -604,6 +604,7 @@ if (import.meta.hot) import.meta.hot.accept((next) => {
     const clientGraph = server.environments.client.moduleGraph;
     const files = new Set<string>([file]);
     for (const mod of modules) {
+      if (isStylesheet(mod.url)) continue;
       if (mod.file !== null) files.add(mod.file);
       if (mod.id !== null) {
         const clientMod = clientGraph.getModuleById(mod.id);
@@ -628,7 +629,9 @@ if (import.meta.hot) import.meta.hot.accept((next) => {
     for (const candidate of files) {
       for (const mod of ssrGraph.getModulesByFile(candidate) ?? []) enqueue(mod);
     }
-    for (const mod of modules) enqueue(mod);
+    for (const mod of modules) {
+      if (!isStylesheet(mod.url)) enqueue(mod);
+    }
     for (const mod of queue) {
       if (mod.file !== null && (spa.has(mod.file) || islandModuleOf(mod.file) !== undefined)) {
         return true;
@@ -653,7 +656,7 @@ if (import.meta.hot) import.meta.hot.accept((next) => {
     for (const node of graph.getModulesByFile(file) ?? []) enqueue(node);
     for (const mod of modules) {
       if (mod.id !== null) enqueue(graph.getModuleById(mod.id));
-      if (mod.file !== null) {
+      if (mod.file !== null && !isStylesheet(mod.url)) {
         for (const node of graph.getModulesByFile(mod.file) ?? []) enqueue(node);
       }
     }

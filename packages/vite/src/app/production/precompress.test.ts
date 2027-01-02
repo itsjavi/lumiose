@@ -84,15 +84,30 @@ describe("precompress", () => {
 
   it("stops pending files and waits for in-flight writes on abort()", async () => {
     const root = mkdtempSync(join(tmpdir(), "lumiose-precompress-abort-"));
-    const files = Array.from({ length: 12 }, (_, i) => `assets/chunk-${i}.js`);
+    const files = Array.from({ length: 24 }, (_, i) => `assets/chunk-${i}.js`);
     mkdirSync(join(root, "assets"), { recursive: true });
     for (const [i, name] of files.entries()) {
-      writeFileSync(join(root, name), `export const x${i} = ${i};\n`.repeat(200));
+      const lines = Array.from({ length: 400 }, (_, j) => `export const v_${i}_${j} = ${i * j};\n`);
+      writeFileSync(join(root, name), lines.join(""));
     }
-    const started = startPrecompress(root, files);
-    await started.abort();
-    // Safe to remove immediately once abort() settles, with no background writes left racing it.
-    rmSync(root, { recursive: true, force: true });
-    expect(existsSync(root)).toBe(false);
+    try {
+      const started = startPrecompress(root, files);
+      // Let at least one file begin compressing so abort() exercises both in-flight settling and
+      // skipping the remaining queue.
+      await expect
+        .poll(() => files.filter((name) => existsSync(join(root, `${name}.br`))).length, {
+          timeout: 5000,
+          interval: 2,
+        })
+        .toBeGreaterThan(0);
+      await started.abort();
+      const written = files.filter((name) => existsSync(join(root, `${name}.br`))).length;
+      expect(written).toBeLessThan(files.length);
+      // Safe to remove immediately once abort() settles, with no background writes left racing it.
+      rmSync(root, { recursive: true, force: true });
+      expect(existsSync(root)).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

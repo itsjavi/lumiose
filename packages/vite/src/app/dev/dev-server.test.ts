@@ -719,9 +719,9 @@ const virtualCss = {
     if (clean === "\\0plugin:style.css") return ".null-theme { color: navy; }";
   },
 };
-export default { plugins: [virtualCss, lumiose({ html: true })] };
+export default { plugins: [virtualCss, lumiose({ include: /\\/routes\\//, html: true })] };
 `,
-      "src/card.html": `<p>v1</p>\n`,
+      "src/card.html": `<style>.card { color: indigo; }</style><p>v1</p>\n`,
       "src/routes/page.stsx": `import "virtual:theme.css";
 import "virtual:null.css";
 import Card from "../card.html";
@@ -740,26 +740,32 @@ export default function Home() { return <main><Card /></main>; }
     });
     try {
       const html1 = await (await fetch(server.url)).text();
-      expect(html1).toContain("<p>v1</p>");
+      expect(html1).toMatch(/<p\b[^>]*>v1<\/p>/);
       // Both virtual CSS modules must be linked with intact /@id/ URLs (not truncated).
-      const links = [...html1.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(
-        (match) => match[1]!,
+      const links = [...html1.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((match) =>
+        match[1]!.replaceAll("&amp;", "&"),
       );
       expect(links).toEqual(
         expect.arrayContaining(["/@id/virtual:theme.css", "/@id/__x00__plugin:style.css"]),
       );
-      for (const href of links) {
+      for (const href of ["/@id/virtual:theme.css", "/@id/__x00__plugin:style.css"]) {
         const res = await fetch(new URL(href, server.url), { headers: { accept: "text/css" } });
         expect([href, res.status]).toEqual([href, 200]);
       }
+      // Linked CSS HMR on an .html module outside `include` must still match content.moduleFilter.
+      const cardCss = await fetch(new URL("/src/card.html.stsx?t=1", server.url), {
+        headers: { accept: "text/css,*/*;q=0.1" },
+      });
+      expect(cardCss.status).toBe(200);
+      expect(await cardCss.text()).toContain("color: indigo");
 
       // Edit src/card.html and trigger Vite's watcher pipeline: SSR runner must invalidate it.
       const cardPath = join(dir, "src/card.html");
-      writeFileSync(cardPath, "<p>v2</p>\n");
+      writeFileSync(cardPath, "<style>.card { color: indigo; }</style><p>v2</p>\n");
       server.vite.watcher.emit("change", cardPath);
       await expect
         .poll(async () => await (await fetch(server.url)).text(), { timeout: 5000 })
-        .toContain("<p>v2</p>");
+        .toMatch(/<p\b[^>]*>v2<\/p>/);
     } finally {
       await server.close();
       rmSync(dir, { recursive: true, force: true });

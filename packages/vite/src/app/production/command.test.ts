@@ -178,18 +178,18 @@ export default {
         expect(await missing.text()).toContain("<h1>Missing</h1>");
         expect(missing.headers.get("x-site")).toBe("1");
 
-        // Malformed percent-encoding and NUL bytes must return 404, not throw 500.
+        // Malformed percent-encoding and NUL bytes must return 400, not throw 500.
         const { hostname, port } = new URL(server.url);
         for (const badPath of ["/%E0%A4%A", "/%00"]) {
-          const status = await new Promise<number>((resolve, reject) => {
+          const status = await new Promise<number>((done, reject) => {
             const req = httpRequest({ host: hostname, port, path: badPath }, (res) => {
               res.resume();
-              res.on("end", () => resolve(res.statusCode ?? 0));
+              res.on("end", () => done(res.statusCode ?? 0));
             });
             req.on("error", reject);
             req.end();
           });
-          expect([badPath, status]).toEqual([badPath, 404]);
+          expect([badPath, status]).toEqual([badPath, 400]);
         }
       } finally {
         await server.close();

@@ -569,6 +569,11 @@ const browserEntries = new Map<string, string | null>();
 /** Maps a dev request URL path (below `base` or `/@fs/`) to its normalized filesystem path. */
 function requestFile(path: string, root: string, base: string): string {
   let clean = path;
+  try {
+    clean = decodeURIComponent(clean);
+  } catch {
+    // Keep the raw path when percent-encoding is malformed; Vite rejects it downstream.
+  }
   if (base !== "/" && clean.startsWith(base)) clean = `/${clean.slice(base.length)}`;
   if (clean.startsWith("/@fs/")) {
     const fsPath = clean.slice("/@fs/".length);
