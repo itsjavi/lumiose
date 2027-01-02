@@ -1,16 +1,33 @@
 ---
 id: TASK-276
 title: Decide what the spa template renders
-status: To Do
-assignee: []
+status: Done
+assignee:
+  - '@codex'
 created_date: '2026-10-14T00:31:00Z'
-updated_date: '2027-01-01T12:54:55Z'
+updated_date: '2027-01-02T18:41:17Z'
 field_updated_at:
-  assignee: '2026-12-22T03:54:24.024Z'
-  content: '2027-01-01T12:54:55.022Z'
+  status: '2027-01-02T18:41:17.459Z'
+  assignee: '2027-01-02T18:40:07.003Z'
+  content: '2027-01-02T18:41:17.459Z'
 labels: []
 dependencies: []
+modified_files:
+  - packages/create/README.md
+  - packages/create/templates/spa/src/routes/layout.stsx
+  - packages/create/src/create.test.ts
+  - packages/create/src/scaffold.ts
+  - packages/lumiose/docs/getting-started.md
+  - packages/lumiose/docs/llms-full.txt
 ordinal: 278000
+workflow_history:
+  - at: '2027-01-02T18:40:07Z'
+    from: To Do
+    status: In Progress
+  - at: '2027-01-02T18:41:17Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2]}
 ---
 
 ## Description
@@ -21,9 +38,27 @@ Found by the pre-0.4.0 docs audit (TASK-275). The spa template (packages/create/
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The user's choice is recorded and the template, its tests and its three descriptions match it
-- [ ] #2 The spa template's root layout prerenders its pages, so the build deploys to a static host with client routing after the first page
+- [x] #1 The user's choice is recorded and the template, its tests and its three descriptions match it
+- [x] #2 The spa template's root layout prerenders its pages, so the build deploys to a static host with client routing after the first page
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Prerender both pages from the root layout, update the template descriptions and check a static deployment with and without JavaScript.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Enabled root layout prerendering and aligned all three descriptions. Five SPA template tests passed. Served only dist/client in Chromium with JavaScript on and off, checked both headings, the counter and persistent navigation with no console errors. The build wrote both pages and a 404 with no server entry.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The SPA starter deploys as static files and keeps its layout during client navigation.
+<!-- SECTION:FINAL_SUMMARY:END -->
 
 ## Questions & answers
 

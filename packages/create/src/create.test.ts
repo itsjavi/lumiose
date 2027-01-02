@@ -229,9 +229,18 @@ describe.skipIf(!binding).each(TEMPLATES)("template $name", (template) => {
     expect(fmt.code, fmt.stdout).toBe(0);
     const build = await run(lumioseBin, ["build", "--format", "json"], root);
     expect(build.code, build.stderr).toBe(0);
-    // Static pages are prerendered; server and spa routes render per request (spa shells: TASK-25).
-    const { prerendered } = JSON.parse(build.stdout);
+    const { prerendered, serverEntry } = JSON.parse(build.stdout);
     if (template.mode === "static") expect(prerendered.length).toBeGreaterThan(0);
+    if (template.mode === "spa") {
+      expect(serverEntry).toBeNull();
+      for (const [file, heading] of [
+        ["index.html", "app-spa"],
+        ["about/index.html", "About"],
+      ] as const) {
+        const html = readFileSync(join(root, "dist/client", file), "utf8");
+        expect(html).toContain(`<h1>${heading}</h1>`);
+      }
+    }
   });
 
   it("routes use the template's default mode", async () => {

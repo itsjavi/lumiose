@@ -1,6 +1,8 @@
 // The root layout: in an `spa` app it stays mounted while the pages change.
 import { href, type LayoutProps } from "lumiose";
 
+export const prerender = true;
+
 export default function Layout(props: LayoutProps<"/">) {
   return (
     <div class="app">
