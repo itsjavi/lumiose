@@ -223,12 +223,6 @@ Use an island to add, update and close notices through a manager.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Action`, `Close` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Action`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Root`, `Content`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Toast.createToastManager
 
 `Toast.createToastManager()` returns a manager that islands can share.
@@ -285,6 +279,14 @@ Override defaults such as `role`, `aria-label` and `type`. `Close` targets its r
 - **`Viewport`** uses the page language. Override it with `lang` or an `aria-label` including F6.
 - **`Root`** accepts `on:close`. Call `event.preventDefault()` to keep it open with its timer stopped.
 - The themed `Action` takes `variant="primary"`, `"secondary"` or `"destructive"`. Name `Close` with text or `aria-label`.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Action`, `Close` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Action`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Root`, `Content`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Toast.** Toasts are live regions. Base UI uses non-modal dialogs.
 Plain objects work in server HTML without a manager. The viewport uses the top layer without

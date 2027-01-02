@@ -196,10 +196,6 @@ need the [element’s script](how-it-works.md#lu-inline-autocomplete), which run
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Popup`, `List`, `Group`, `GroupLabel`, `Item`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### InlineAutocomplete.Root
 
 | Prop              | Type                                                       | Default      |                                                                                       |
@@ -233,3 +229,9 @@ Inside a [Field](field.md), they inherit `id`, `name`, `disabled`, `aria-describ
   triggers (`@`, `/`, `$`) with zero hydration.
 - `Item` accepts `value: string` (replaces `<trigger><query>`), `label?: string`,
   `keywords?: string` and `disabled?: boolean`.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Popup`, `List`, `Group`, `GroupLabel`, `Item`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |

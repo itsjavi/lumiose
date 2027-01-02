@@ -118,11 +118,6 @@ a button role, a tab stop and disabled semantics in the HTML. The script activat
 it on Enter or on release of Space. A non-native button needs JavaScript for
 commands and cannot submit or reset a form like a native button.
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Button` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Button` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-
 ### Button
 
 | Prop                    | Type      | Default    |                                                                                                                     |
@@ -134,6 +129,13 @@ commands and cannot submit or reset a form like a native button.
 The themed button takes `variant="primary"`, `"secondary"` or `"destructive"`.
 Native props pass through, including `name`, `value`, `form`, `command`, `commandfor`,
 `popovertarget`, `id`, `class`, `aria-*`, `onClick`.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Button` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Button` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 
 **Differences from Base UI's Button.** For
 a link that looks like a button, style an `<a>` with the same class.

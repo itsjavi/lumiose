@@ -7,9 +7,17 @@ type Render<T> = (props: T) => JSX.Element;
 
 export type NativeProps<T extends "button" | "a"> = JSX.IntrinsicElements[T] &
   (T extends "button"
-    ? | { nativeButton?: true; render?: Render<JSX.IntrinsicElements["button"]> }
+    ? | {
+          /** Set to false when the render function returns a non-native button. Default true. */
+          nativeButton?: true;
+          /** Forward every prop to one native button or opt into non-native button behaviour. */
+          render?: Render<JSX.IntrinsicElements["button"]>;
+        }
       | { nativeButton: false; render: Render<JSX.HTMLProps<HTMLElement>> }
-    : { render?: Render<JSX.IntrinsicElements["a"]> });
+    : {
+        /** Forward the prepared props to one native link. */
+        render?: Render<JSX.IntrinsicElements["a"]>;
+      });
 
 export function NativeLink(props: Props) {
   const render = untrack(() => props.render);

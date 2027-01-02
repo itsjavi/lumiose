@@ -193,10 +193,6 @@ submission and reset. `Value` keeps the server text. A colour always has a value
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Swatch` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### ColorField.Root
 
 | Prop               | Type                             | Default     |                                                                               |
@@ -235,3 +231,9 @@ Takes span props except `children`. With `alpha`, a checkerboard can show throug
 Renders `<output aria-live="off" data-value="">` so screen readers do not double-announce alongside
 `<input type="color">`. Without a render function, the client script keeps its text updated on
 server pages too.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Swatch` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |

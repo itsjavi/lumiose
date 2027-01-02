@@ -111,10 +111,6 @@ you set `dir`.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Slot`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### OTPField.Root
 
 | Prop                               | Type                                               | Default           |                                                                                                                                                                                            |
@@ -143,6 +139,12 @@ you set `dir`.
 through. `Slot` and `Separator` take `<div>` props. Inside a [Field](field.md), the input takes the
 field's name, description and error. The label points at the `id` you give `Root` or the one
 Field generates.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Slot`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's OTPField.** `Slot` replaces the per-character `Input`s; the
 `Separator` is visual (`aria-hidden`). `normalizeValue` (`(text) => text.toUpperCase()`, say)

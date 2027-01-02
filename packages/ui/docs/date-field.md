@@ -140,11 +140,6 @@ The theme reserves its space for Chromium's native icon so the input keeps its w
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-
 ### DateField.Root
 
 | Prop       | Type                                                        | Default  |                                                                          |
@@ -180,3 +175,10 @@ Every native `<button>` prop passes through. Its default `aria-label` comes from
 (`"Choose date"`, `"Choose date and time"`, or `"Choose time"`), and can be overridden with
 `aria-label` or `aria-labelledby`. Leave children empty to draw `--lu-icon-calendar` (or
 `--lu-icon-clock` for `type="time"`) in the default theme, or pass children to replace the icon.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |

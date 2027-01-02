@@ -181,12 +181,6 @@ so neither takes focus or navigates. Omit `href` to render button controls for c
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Link`, `Previous`, `Next` | — | A function that forwards props to the original link or button. |
-| `nativeButton` | `Link`, `Previous`, `Next` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Ellipsis` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Pagination.Root
 
 | Prop              | Type     | Default        |                                                                                    |
@@ -219,3 +213,11 @@ for your own wording. Enabled anchor links automatically set
 
 `List`, `Item` and `Ellipsis` pass through native props. Leave `Ellipsis` empty for the default theme's ellipsis icon, or
 pass custom children.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Link`, `Previous`, `Next` | — | A function that forwards props to the original link or button. |
+| `nativeButton` | `Link`, `Previous`, `Next` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Ellipsis` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |

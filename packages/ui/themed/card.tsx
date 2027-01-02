@@ -1,15 +1,22 @@
+import {
+  Box,
+  FooterPart,
+  HeaderPart,
+  Subheading,
+  TextPart,
+  type PartProps,
+} from "@lumiose/ui/internal/themed";
+
 // The default theme's Card (themed/card.css), copied into the app by `lumiose ui add card`. It has
 // no headless primitive: this file is the whole component, and it is yours to edit. The theme
-// styles the parts by their elements: the header, the footer, and the content between them.
-
-type Props<Tag extends keyof JSX.IntrinsicElements> = JSX.IntrinsicElements[Tag];
+// identifies the parts by their data attributes so changing the tag keeps the styling.
 
 /** The card's surface: a `<div class="lu-card">`, then your `class`. */
-function Root({ class: className, children, ...rest }: Props<"div">) {
+function Root({ class: className, children, ...rest }: PartProps<"Box", "div">) {
   return (
-    <div {...rest} class={["lu-card", className]}>
+    <Box {...rest} class={["lu-card", className]}>
       {children}
-    </div>
+    </Box>
   );
 }
 
@@ -17,46 +24,46 @@ function Root({ class: className, children, ...rest }: Props<"div">) {
  * The top band, for the Title and the Description: a `<header>`. `role="none"` keeps it from
  * becoming the page's banner landmark.
  */
-function Header({ children, ...rest }: Props<"header">) {
+function Header({ children, ...rest }: PartProps<"Header", "header">) {
   return (
-    <header role="none" {...rest} data-header="">
+    <HeaderPart role="none" {...rest} data-header="">
       {children}
-    </header>
+    </HeaderPart>
   );
 }
 
-/** The card's heading: an `<h3>`. Edit your copy for another level. */
-function Title({ children, ...rest }: Props<"h3">) {
+/** The card's heading: an `<h3>`. Set render for a different level. */
+function Title({ children, ...rest }: PartProps<"Title", "h3">) {
   return (
-    <h3 {...rest} data-title="">
+    <Subheading {...rest} data-title="">
       {children}
-    </h3>
+    </Subheading>
   );
 }
 
 /** A line under the Title, in muted text: a `<p>`. */
-function Description({ children, ...rest }: Props<"p">) {
+function Description({ children, ...rest }: PartProps<"Text", "p">) {
   return (
-    <p {...rest} data-description="">
+    <TextPart {...rest} data-description="">
       {children}
-    </p>
+    </TextPart>
   );
 }
 
 /** The body: a `<div>`, padded like the header and the footer. */
-function Content({ children, ...rest }: Props<"div">) {
-  return <div {...rest}>{children}</div>;
+function Content({ children, ...rest }: PartProps<"Box", "div">) {
+  return <Box {...rest}>{children}</Box>;
 }
 
 /**
  * The bottom band, for actions, aligned to the end: a `<footer>`. `role="none"` keeps it from
  * becoming a contentinfo landmark next to the page's own footer.
  */
-function Footer({ children, ...rest }: Props<"footer">) {
+function Footer({ children, ...rest }: PartProps<"Footer", "footer">) {
   return (
-    <footer role="none" {...rest} data-footer="">
+    <FooterPart role="none" {...rest} data-footer="">
       {children}
-    </footer>
+    </FooterPart>
   );
 }
 

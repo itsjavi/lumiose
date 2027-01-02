@@ -120,12 +120,6 @@ Use `bind:value` in an island to track the text.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger`, `Clear` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger`, `Clear` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Autocomplete.Root
 
 | Prop                                | Type                                     | Default      |                                                                                                         |
@@ -155,6 +149,14 @@ when loading server results.
 As in [Combobox](combobox.md#the-other-parts). An `Item`'s `value` is the text it fills in (and its
 `label`, when the shown text differs, what typing matches). Inside a [Field](field.md), the input
 takes the field's id, name, description and error, and the field shows its validation.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Clear` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Clear` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Autocomplete.** The suggestions are markup, not an `items` array, and
 filtering compares their text (`mode="none"` hands it to you, as Base UI's `filter={null}`).

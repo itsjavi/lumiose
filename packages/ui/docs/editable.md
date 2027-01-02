@@ -155,12 +155,6 @@ until hover or focus. See [How it works](how-it-works.md#lu-editable) for events
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `EditTrigger`, `SubmitTrigger`, `CancelTrigger` | — | A function that forwards props to the native button. |
-| `nativeButton` | `EditTrigger`, `SubmitTrigger`, `CancelTrigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Area`, `Control`, `Preview` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Editable.Root
 
 | Prop               | Type                                         | Default   |                                                                                                |
@@ -202,3 +196,11 @@ Empty buttons use the theme's icons and localized Edit, Save and Cancel labels.
 Pass text or an icon to replace them. `EditTrigger` names itself and the label
 through `aria-labelledby`, so “Rename” becomes “Rename Document title”.
 An `aria-label` or `aria-labelledby` you pass replaces both.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `EditTrigger`, `SubmitTrigger`, `CancelTrigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `EditTrigger`, `SubmitTrigger`, `CancelTrigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Area`, `Control`, `Preview` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |

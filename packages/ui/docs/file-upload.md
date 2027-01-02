@@ -135,12 +135,6 @@ the page language used for filenames and “No file chosen”.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger`, `Clear`, `ItemRemove` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger`, `Clear`, `ItemRemove` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Dropzone`, `ItemName`, `ItemSize` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### FileUpload.Root
 
 | Prop            | Type                                          | Default    | Description                                                                   |
@@ -183,3 +177,11 @@ Inside a [Field](field.md), `Input` inherits `id`, `name`, `disabled`, `aria-des
 Each rejected entry in `FileUploadRejection` has `{ file: File, errors: FileUploadRejectionCode[] }`
 where codes are `"file-invalid-type"`, `"file-too-large"`, and `"too-many-files"`. See
 [How it works](how-it-works.md#lu-file-upload) for DOM events and invoker commands.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Clear`, `ItemRemove` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Clear`, `ItemRemove` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Dropzone`, `ItemName`, `ItemSize` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |

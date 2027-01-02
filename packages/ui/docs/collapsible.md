@@ -116,10 +116,6 @@ closed panels all use native `<details>`. CSS blocks pointer clicks on disabled 
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Panel` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Collapsible.Root
 
 | Prop           | Type                      | Default |                                                                                                                                                   |
@@ -141,3 +137,9 @@ Native props pass through, including `class`, `style`, `aria-*`, `data-*`, handl
 
 A disabled `Trigger` gets `aria-disabled="true"` and `tabindex="-1"`.
 See [Headless](#headless) for the panel's animation hooks.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Panel` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |

@@ -75,10 +75,6 @@ Server HTML includes the native `<meter>`, value, range, label and text. Meter n
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Root`, `Value` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Meter.Root
 
 | Prop               | Type                                                | Default             |                                                                                                                      |
@@ -99,6 +95,12 @@ Every other prop passes through to the `<div>`: `id`, `class`, `style`.
 and `optimum`, which tell browsers which band a value is in (`aria-label` when there is no
 `Label`). `Value` takes `<span>` props, and its `children` may be a function
 `(formattedValue, value) => JSX.Element`.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Root`, `Value` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Meter.** The `<meter>` element is the track and the indicator: there is
 no `Meter.Indicator`. Root has no `role`; the `<meter>` has it (`meter`).

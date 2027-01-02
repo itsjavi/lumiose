@@ -76,11 +76,6 @@ For form submission use [Checkbox](checkbox.md) or [Switch](switch.md).
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Toggle` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Toggle` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-
 ### Toggle
 
 | Prop              | Type                         | Default |                                                                         |
@@ -94,6 +89,13 @@ For form submission use [Checkbox](checkbox.md) or [Switch](switch.md).
 Every other native button prop passes through: `disabled`, `id`, `class`, `aria-label`, `aria-*`,
 `onClick` (`type` is always `"button"`). An `on:click` you pass runs before the press; outside a
 group, `event.preventDefault()` in it cancels the press.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Toggle` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Toggle` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 
 **Differences from Base UI's Toggle.** `onPressedChange` gets the new
 state only; in a group, a `pressedchange` listener can cancel the press with

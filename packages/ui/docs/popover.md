@@ -209,12 +209,6 @@ Opening on hover needs JavaScript. Only `openOnHover` loads [Preview Card’s](p
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger`, `Close` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Popover.Root
 
 | Prop           | Type                      | Default |                                                                                                                                                                      |
@@ -264,6 +258,14 @@ at (see [Ids](README.md#ids)), and `popover` and `popovertarget` stay the parts'
   script once it runs.
 - **`Popup`**: native events work as on any popover: `on:toggle` and `on:beforetoggle`. A popup
   without a `Title` needs an `aria-label`.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Close` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Popover.** No `Portal`, `Positioner`, `Backdrop`, `Viewport`, or
 `Arrow` parts: the top layer and CSS anchor positioning replace them, and placement props (`side`,

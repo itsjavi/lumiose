@@ -12,7 +12,16 @@ function Popup({ class: className, ...rest }: TooltipPopupProps) {
 export type TooltipTriggerProps = BaseTriggerProps & { variant?: ButtonVariant };
 
 function Trigger({ variant, class: className, ...rest }: TooltipTriggerProps) {
-  return <Base.Trigger {...rest} class={["lu-button", className]} data-variant={variant} />;
+  return (
+    <Base.Trigger
+      {...rest}
+      class={[
+        (rest.render == null || rest.render === "button" || variant !== undefined) && "lu-button",
+        className,
+      ]}
+      data-variant={variant}
+    />
+  );
 }
 
 export const Tooltip = { ...Base, Popup, Trigger };

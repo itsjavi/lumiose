@@ -116,6 +116,7 @@ const elements = {
 
 const tags = {
   Box: ["div", "span", "section", "article", "aside"],
+  Badge: ["span", "a", "button"],
   Inline: ["span", "div", "strong", "em", "small", "i"],
   Text: ["p", "span", "div", "small"],
   Title: ["h1", "h2", "h3", "h4", "h5", "h6", "p", "div", "span"],
@@ -133,7 +134,10 @@ type Renderer<P> = (props: P) => JSX.Element;
 
 /** A discriminated union keeps the literal tag's attributes, handlers and ref together. */
 export type PartProps<G extends Group, D extends Choice<G>> =
-  | (JSX.IntrinsicElements[D] & { render?: Renderer<JSX.HTMLProps<HTMLElement>> })
+  | (JSX.IntrinsicElements[D] & {
+      /** Choose a suitable HTML tag or forward the prepared props to one element. */
+      render?: Renderer<JSX.HTMLProps<HTMLElement>>;
+    })
   | { [K in Choice<G>]: JSX.IntrinsicElements[K] & { render: K } }[Choice<G>];
 
 function part(defaultTag: Tag, group: Group) {
@@ -155,6 +159,7 @@ function part(defaultTag: Tag, group: Group) {
   };
 }
 
+export const BadgePart = part("span", "Badge");
 export const Box = part("div", "Box");
 export const Inline = part("span", "Inline");
 export const TextPart = part("p", "Text");

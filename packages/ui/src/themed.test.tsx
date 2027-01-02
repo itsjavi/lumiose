@@ -58,6 +58,10 @@ import { Toolbar } from "../themed/toolbar.tsx";
 import { Tooltip } from "../themed/tooltip.tsx";
 import { Badge } from "../themed/badge.tsx";
 import { Button } from "../themed/button.tsx";
+import { ButtonGroup } from "../themed/button-group.tsx";
+import { Table } from "../themed/table.tsx";
+import { KbdGroup, Kbd } from "../themed/kbd.tsx";
+import { Skeleton } from "../themed/skeleton.tsx";
 import { Card } from "../themed/card.tsx";
 import { attrs } from "./test/html.ts";
 
@@ -565,4 +569,94 @@ describe("themed primitives", () => {
     });
     expect(html).not.toMatch(/ (?:size|variant)=/);
   });
+});
+
+it("forwards custom elements through the themed copies without losing wiring or classes", async () => {
+  const html = await renderToString(() => (
+    <>
+      <Tooltip.Root>
+        <Tooltip.Trigger render="a" class="guide" href="/guide">
+          Guide
+        </Tooltip.Trigger>
+        <Tooltip.Popup>Help</Tooltip.Popup>
+      </Tooltip.Root>
+      <Dialog.Root>
+        <Dialog.Trigger
+          variant="primary"
+          class="open"
+          nativeButton={false}
+          render={(p) => <div {...p} />}
+        >
+          Open
+        </Dialog.Trigger>
+        <Dialog.Popup>
+          <Dialog.Title render="h4">Options</Dialog.Title>
+        </Dialog.Popup>
+      </Dialog.Root>
+      <Button render={(p) => <button {...p} class={[p.class, "action"]} />} variant="secondary">
+        Apply
+      </Button>
+    </>
+  ));
+  expect(attrs(html, "a")).toMatchObject({
+    class: "guide",
+    href: "/guide",
+    "aria-describedby": attrs(html, "span").id,
+  });
+  expect(attrs(html, "div")).toMatchObject({
+    class: "lu-button open",
+    "data-variant": "primary",
+    role: "button",
+    commandfor: attrs(html, "dialog").id,
+  });
+  expect(attrs(html, "dialog")["aria-labelledby"]).toBe(attrs(html, "h4").id);
+  expect(attrs(html, "button")).toMatchObject({
+    class: "lu-button action",
+    "data-variant": "secondary",
+  });
+});
+
+it("keeps copy-in patterns named and preserves the native table and key", async () => {
+  const html = await renderToString(() => (
+    <>
+      <Card.Root render="article">
+        <Card.Header render="div">
+          <Card.Title render="h2">Release</Card.Title>
+          <Card.Description render="small">Ready</Card.Description>
+        </Card.Header>
+        <Card.Content render="section">
+          <Badge render="a" href="/release" variant="outline">
+            Changes
+          </Badge>
+          <KbdGroup render="strong">
+            <Kbd>Tab</Kbd>
+          </KbdGroup>
+        </Card.Content>
+        <Card.Footer render="div">
+          <ButtonGroup render="section" aria-label="Actions" />
+        </Card.Footer>
+      </Card.Root>
+      <Skeleton.Root render="section">
+        <Skeleton.Item render="span" />
+      </Skeleton.Root>
+      <Table.Root render={(p) => <section {...p} />} aria-label="Results">
+        <caption>Results</caption>
+      </Table.Root>
+    </>
+  ));
+  expect(attrs(html, "article").class).toBe("lu-card");
+  expect(attrs(html, "h2")).toHaveProperty("data-title");
+  expect(attrs(html, "small")).toHaveProperty("data-description");
+  expect(attrs(html, "a")).toMatchObject({
+    class: "lu-badge",
+    href: "/release",
+    "data-variant": "outline",
+  });
+  expect(attrs(html, "strong").class).toBe("lu-kbd-group");
+  expect(html).toContain('<kbd class="lu-kbd">Tab</kbd>');
+  expect(attrs(html, "section", (a) => a.role === "group")["aria-label"]).toBe("Actions");
+  expect(attrs(html, "section", (a) => a.role === "status")["aria-busy"]).toBe("true");
+  expect(attrs(html, "span").class).toBe("lu-skeleton");
+  expect(attrs(html, "section", (a) => a.role === "region").tabindex).toBe("0");
+  expect(html).toContain("<table><caption>Results</caption></table>");
 });

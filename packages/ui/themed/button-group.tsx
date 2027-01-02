@@ -1,3 +1,5 @@
+import { Box, type PartProps } from "@lumiose/ui/internal/themed";
+
 type Labelled =
   | {
       /** Accessible name. Required unless aria-labelledby points to a visible label. */
@@ -10,7 +12,7 @@ type Labelled =
       "aria-labelledby": string;
     };
 
-type ButtonGroupProps = JSX.IntrinsicElements["div"] &
+type ButtonGroupProps = PartProps<"Box", "div"> &
   Labelled & {
     /** Join the buttons in a row (the default) or a column. */
     orientation?: "horizontal" | "vertical";
@@ -24,13 +26,13 @@ export function ButtonGroup({
   ...rest
 }: ButtonGroupProps) {
   return (
-    <div
+    <Box
       {...rest}
       role="group"
       class={["lu-button-group", className]}
       data-orientation={orientation === "vertical" ? orientation : undefined}
     >
       {children}
-    </div>
+    </Box>
   );
 }

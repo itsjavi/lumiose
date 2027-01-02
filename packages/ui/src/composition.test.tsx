@@ -92,10 +92,11 @@ it("omits button defaults from tooltip links", async () => {
   expect(html).not.toContain("<button");
 });
 
+function Design(props: JSX.IntrinsicElements["button"]) {
+  return <button {...props} class={["design", props.class]} />;
+}
+
 it("forwards native commands and button-only form props to a design button", async () => {
-  function Design(props: JSX.IntrinsicElements["button"]) {
-    return <button {...props} class={["design", props.class]} />;
-  }
   const html = await renderToString(() => (
     <Dialog.Root>
       <Dialog.Trigger class="edit" render={Design}>

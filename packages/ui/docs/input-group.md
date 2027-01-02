@@ -156,10 +156,6 @@ The [script](how-it-works.md#lu-input-group) redirects addon clicks and updates
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Addon` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### InputGroup.Root
 
 `Root` passes every element prop (`class`, `style`, `id`, `aria-*`, `data-*`) to
@@ -174,3 +170,9 @@ from `Field.Root` while the inner [Input](input.md) receives `id`, `name`, `disa
 | `align` | `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` | `"inline-start"` | Which edge of the frame the addon sits on |
 
 Every native `<div>` prop passes through: `class`, `style`, `id`, `role`, `aria-*`, `data-*`.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Addon` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |

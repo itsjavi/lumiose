@@ -370,12 +370,6 @@ selection the server rendered.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger`, `Clear` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger`, `Clear` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Combobox.Root
 
 | Prop                | Type                                     | Default      |                                                                                                             |
@@ -444,6 +438,14 @@ roles, ARIA references, commands and anchors.
   everything from the keyboard. Name them with `aria-label` (or content).
 - **`Group`**: `aria-labelledby` points at its `GroupLabel` while one renders.
 - **`List`**: named by the `Label`, or inside a [Field](field.md) by the field's label.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Clear` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Clear` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Combobox.** The top layer and CSS anchors replace `Portal`,
 `Positioner`, `Backdrop` and `Arrow`. Style `[aria-selected="true"]` for the mark.

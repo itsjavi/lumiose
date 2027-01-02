@@ -12,6 +12,7 @@ Find the Lumiose docs in `node_modules/lumiose/docs/llms.txt`.
 
 - [UI components](README.md): `@lumiose/ui`: accessible, unstyled UI primitives built on native elements (`<dialog>`, popover, invoker commands, CSS anchor positioning), server-rendered without hydration.
 - [Accessibility](accessibility.md): `@lumiose/ui` targets WCAG 2.2 AA.
+- [Composition](composition.md): Change a part’s element with `render` or give one action a tooltip without nesting interactive elements.
 - [How it works](how-it-works.md): Components render native elements first, a light-DOM custom element only where the platform falls short, and a small script that a page loads only when it renders the component.
 - [Installation](installation.md): Add `@lumiose/ui` and import `@lumiose/ui/styles.css` once in the root layout.
 - [Testing](testing.md): Use Playwright to open popups, choose items, read submitted values and check accessibility in an app that uses `@lumiose/ui`.

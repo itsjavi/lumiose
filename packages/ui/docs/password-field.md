@@ -126,11 +126,6 @@ and unfocusable (`visibility: hidden` and `pointer-events: none`).
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Toggle` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Toggle` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-
 ### PasswordField.Root
 
 | Prop              | Type                         | Default |                                                                         |
@@ -168,3 +163,10 @@ Every native `<input>` prop passes through except `type`, `value`, `id`, `name`,
 
 Every native `<button>` prop passes through. Leave children empty to draw the default theme's
 eye/eye-off SVG masks, or pass children (text or a custom icon) to replace them.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Toggle` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Toggle` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |

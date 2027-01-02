@@ -166,12 +166,6 @@ the close buttons, Escape and outside clicks work in server HTML. CSS places the
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger`, `Close` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Content`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Drawer.Root
 
 | Prop             | Type                                  | Default  |                                                                                                                |
@@ -196,6 +190,14 @@ Close buttons pass their `value` to the dialog.
   links and fields. The toasts' region has it, so a toast's swipe never swipes a drawer it sits in.
 - A swipe starts only in the drawer's box: a drag that starts on the backdrop does nothing. A
   mouse or pen drag in `Content` selects its text and never swipes (a touch swipe still does).
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Close` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Content`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Drawer.** No snap points, swipe area to open from the edge,
 indented backgrounds, virtual keyboard provider, detached triggers (`createHandle`) or

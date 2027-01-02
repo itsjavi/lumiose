@@ -151,12 +151,6 @@ wheel support and clamping. It formats and submits numbers and follows form rese
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Increment`, `Decrement` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Increment`, `Decrement` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Group`, `ScrubArea` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### NumberField.Root
 
 | Prop                               | Type                                          | Default        |                                                                                        |
@@ -205,6 +199,14 @@ localized `rangeUnderflow` and `rangeOverflow` errors.
 
 `snapOnStep` uses each step's own size. Shift takes 37 to 40 and Alt takes 1.37 to 1.4.
 Full-width and Arabic-Indic digits such as `１` and `٤` work too.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Increment`, `Decrement` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Increment`, `Decrement` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Group`, `ScrubArea` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's NumberField.** No `ScrubAreaCursor`: Base UI draws a cursor because
 its scrub area locks the pointer (which hides the real one); this scrub area keeps the real cursor

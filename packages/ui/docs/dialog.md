@@ -143,12 +143,6 @@ Even `open={true}` waits for hydration.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger`, `Close` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Dialog.Root
 
 | Prop           | Type                        | Default    | Description                                                           |
@@ -175,6 +169,14 @@ and the labelling attributes. The parts own `command`, `commandfor` and the
   `on:close` reads the button value from `event.currentTarget.returnValue`. Escape leaves it unchanged.
 - **`Title`** and **`Description`** supply the ids for `aria-labelledby` and `aria-describedby`
   only when present. An island tracks changes. Without a title, give `Popup` an `aria-label`.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Close` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Dialog.** One component covers both Dialog and AlertDialog through
 `role="alertdialog"` on `Dialog.Root`. No `Portal`, `Backdrop`, or `Viewport` parts: native

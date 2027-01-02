@@ -69,6 +69,27 @@ export function SettingsSections() {
 }
 ```
 
+### Choose the heading level
+
+Use a heading that fits the surrounding page. The trigger stays a native summary.
+
+```tsx check
+import { Accordion } from "#/components/ui/accordion.tsx";
+
+export function DeliveryHeading() {
+  return (
+    <Accordion.Root defaultValue={["delivery"]}>
+      <Accordion.Item value="delivery">
+        <Accordion.Header render="h2">
+          <Accordion.Trigger>Delivery options</Accordion.Trigger>
+        </Accordion.Header>
+        <Accordion.Panel>Choose pickup or home delivery at checkout.</Accordion.Panel>
+      </Accordion.Item>
+    </Accordion.Root>
+  );
+}
+```
+
 ## Anatomy
 
 ```tsx
@@ -91,7 +112,7 @@ export function SettingsSections() {
 | `Panel`   | `<div role="region" aria-labelledby="…">`, labelled by its trigger; the browser hides it while the item is closed. |
 
 The browser exposes `<summary>` as a button with its expanded state. HTML allows a heading
-inside it, so `Header` puts the trigger label in an `<h3>` there. Use `aria-level` for another level.
+inside it, so `Header` puts the trigger label in an `<h3>` there. Use `render="h2"` for a different heading or `aria-level` to override the announced level.
 
 ## Headless
 
@@ -150,10 +171,6 @@ closed panels all use native `<details>`. CSS blocks pointer clicks on disabled 
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Header`, `Panel` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Accordion.Root
 
 | Prop            | Type                         | Default |                                                                                                                   |
@@ -184,3 +201,9 @@ Native props pass through, including `class`, `style`, `aria-*`, `data-*`, handl
 
 A disabled `Trigger` gets `aria-disabled="true"` and `tabindex="-1"`.
 See [Headless](#headless) for the panel's animation hooks.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Header`, `Panel` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |

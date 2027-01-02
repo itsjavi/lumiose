@@ -111,10 +111,6 @@ handles track presses and enforces thumb order and spacing.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Control`, `Track`, `Indicator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Slider.Root
 
 | Prop                     | Type                             | Default        |                                                                                      |
@@ -157,6 +153,12 @@ With `thumbCollisionBehavior="swap"`, dragging past a neighbour or pressing the 
 hands the value and focus to that neighbour. Values stay ordered. Keys stop at the
 neighbour as with `"none"`. Only keys enforce `minStepsBetweenValues` in swap mode.
 [Blocked moves](how-it-works.md#lu-slider) call neither callback.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Control`, `Track`, `Indicator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Slider.** Thumbs are the range inputs themselves, so there is no hidden
 input, no `inputRef` and no `getAriaLabel` (use `aria-label` on each Thumb). `thumbAlignment`

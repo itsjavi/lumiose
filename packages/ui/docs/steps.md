@@ -196,13 +196,6 @@ Previous and Next stay hidden but keep their space until the [element](how-it-wo
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger`, `PrevTrigger`, `NextTrigger` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger`, `PrevTrigger`, `NextTrigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Link` | — | A function that forwards props to the native link. |
-| `render` | `Indicator`, `Title`, `Description`, `Separator`, `Content`, `CompletedContent` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Steps.Root
 
 | Prop             | Type                         | Default        |                                                                                         |
@@ -234,3 +227,12 @@ navigation without JavaScript.
 Empty indicators show a 1-based number (`data-step`) or a check when complete.
 Empty navigation buttons show `--lu-icon-chevron-right` with localized “Previous” and “Next”
 labels. Pass children to replace any of these defaults.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `PrevTrigger`, `NextTrigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `PrevTrigger`, `NextTrigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Link` | — | A function that forwards props to the native link. |
+| `render` | `Indicator`, `Title`, `Description`, `Separator`, `Content`, `CompletedContent` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |

@@ -89,7 +89,12 @@ function componentOf(
       ref && checker.getTypeOfSymbol(ref).getNonNullableType().getAliasTypeArguments()[0];
     component.parts.push({ name, renders, elementProps: element && checker.typeToString(element) });
     for (const symbol of props.getProperties()) {
-      if (!symbol.declarations.some((decl) => decl.path.startsWith(src))) continue;
+      // Standalone themed patterns also inherit render from the shared part types.
+      if (
+        symbol.name !== "render" &&
+        !symbol.declarations.some((decl) => decl.path.startsWith(src))
+      )
+        continue;
       const prop = propOf(checker, name, symbol);
       component.props.push(prop);
       if (/^on[A-Z]/.test(prop.name)) {

@@ -26,10 +26,17 @@ export type PaginationListProps = JSX.IntrinsicElements["ul"];
 export type PaginationItemProps = JSX.IntrinsicElements["li"];
 
 type PageRenderer =
-  | { href: string; render?: NativeProps<"a">["render"]; nativeButton?: never }
+  | {
+      /** A destination chooses link mode. Omit it for a button. */
+      href: string;
+      /** Forward the prepared props to the link or button for this page. */
+      render?: NativeProps<"a">["render"];
+      nativeButton?: never;
+    }
   | {
       href?: undefined;
       render?: (p: JSX.IntrinsicElements["button"]) => JSX.Element;
+      /** In button mode, set to false for a non-native button. */
       nativeButton?: true;
     }
   | {

@@ -203,13 +203,6 @@ Escape or an outside click dismisses it. `value`, `onValueChange` and `bind:valu
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Link` | — | A function that forwards props to the native link. |
-| `render` | `Icon`, `Content` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### NavigationMenu.Root
 
 | Prop            | Type                              | Default        |                                                                                                                     |
@@ -251,6 +244,15 @@ Server HTML always starts closed: a popover only opens from its trigger or scrip
 Each part takes the props of the element it renders (`class`, `style`, `aria-*`, `data-*`, event
 handlers) and passes them through: `href` and `target` on a `Link`, `disabled` and `id` on a
 `Trigger`. A `Content` keeps its own `id`, which its trigger points at (see [Ids](README.md#ids)).
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Link` | — | A function that forwards props to the native link. |
+| `render` | `Icon`, `Content` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's NavigationMenu.** Each `Content` is its own popover in the top layer,
 anchored to its trigger: there is no shared `Viewport`, `Popup`, `Positioner`, `Portal`,

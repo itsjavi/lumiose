@@ -141,12 +141,6 @@ reserving its space and keeping it out of the tab order.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Control`, `Value`, `Indicator`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Clipboard.Root
 
 | Prop             | Type                                                      | Default |                                                                        |
@@ -190,3 +184,11 @@ Native button props pass through. An empty trigger gets the theme icons and a lo
 
 Place `Status` outside `Trigger`. Leave it empty for localized “Copied” and “Copy failed”
 messages that clear after `timeout`. Omit it for [visually hidden feedback](how-it-works.md#lu-clipboard).
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Control`, `Value`, `Indicator`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |

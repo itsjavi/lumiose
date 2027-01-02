@@ -138,12 +138,6 @@ keep their configured sizes when the script loads, including under strict CSP. S
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `CollapseTrigger` | — | A function that forwards props to the native button. |
-| `nativeButton` | `CollapseTrigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Panel`, `ResizeTrigger` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Splitter.Root
 
 | Prop            | Type                         | Default        |                                                                                      |
@@ -196,3 +190,11 @@ with `aria-label` or `aria-labelledby`.
 Pass `<button>` props except `type`. Place it in either panel, anywhere in `Root` or elsewhere
 on the page. Without children, `aria-label` or `aria-labelledby`, it uses “Toggle panel” in
 the page language. Override it with `lang` on `Root` or the button.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `CollapseTrigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `CollapseTrigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Panel`, `ResizeTrigger` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |

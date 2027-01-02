@@ -236,13 +236,6 @@ starts over from the top. Commands need JavaScript. Use `open`, `onOpenChange`,
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger`, `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger`, `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `LinkItem` | — | A function that forwards props to the native link. |
-| `render` | `Popup`, `Group`, `GroupLabel`, `RadioGroup`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Menu.Root
 
 | Prop           | Type                      | Default |                                                              |
@@ -330,6 +323,15 @@ between triggers and popups and between labels and groups.
 - `Group` and `RadioGroup` use `aria-labelledby` while `GroupLabel` renders.
   Otherwise provide `aria-label`.
 - `Separator` accepts `aria-orientation` and defaults to horizontal.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `LinkItem` | — | A function that forwards props to the native link. |
+| `render` | `Popup`, `Group`, `GroupLabel`, `RadioGroup`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Menu.** The top layer and CSS anchors replace `Portal`,
 `Positioner`, `Backdrop` and `Arrow`. Set placement on `Popup`. Pages scroll under open

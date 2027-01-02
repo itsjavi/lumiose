@@ -1,3 +1,5 @@
+import { Box, type PartProps } from "@lumiose/ui/internal/themed";
+
 type Labelled =
   | {
       /** Accessible name. Required unless aria-labelledby points to a visible label. */
@@ -9,7 +11,7 @@ type Labelled =
       /** ID of the visible label. Required unless aria-label supplies the name. */
       "aria-labelledby": string;
     };
-type RootProps = JSX.IntrinsicElements["div"] & Labelled;
+type RootProps = PartProps<"Box", "div"> & Labelled;
 
 type RowProps = JSX.IntrinsicElements["tr"] & {
   /** Highlight the row in the table body. */
@@ -24,9 +26,9 @@ type Alignment = {
 /** A labelled scroll region around a native table. Pass the caption and row groups as children. */
 function Root({ class: className, children, ...rest }: RootProps) {
   return (
-    <div {...rest} class={["lu-table", className]} role="region" tabindex={0}>
+    <Box {...rest} class={["lu-table", className]} role="region" tabindex={0}>
       <table>{children}</table>
-    </div>
+    </Box>
   );
 }
 

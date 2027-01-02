@@ -21,7 +21,7 @@ table below lists them as they land.
 These pages ship in the package, in `node_modules/@lumiose/ui/docs`, so they match the installed
 version, and the Lumiose site renders them with a live demo of each example at
 [lumiose.dev/ui](https://lumiose.dev/ui/). Start with [Installation](installation.md),
-[Themed components](themed-components.md), [Theming](theming.md), [Typography](typography.md)
+[Themed components](themed-components.md), [Composition](composition.md), [Theming](theming.md), [Typography](typography.md)
 and [Testing](testing.md). For coding agents, `llms.txt` indexes them and `llms-full.txt` holds them all.
 Run `lumiose docs ui` for the index or `lumiose docs dialog` for one page. With the MCP server,
 call `ui_components()` for export names, summaries, topics and
@@ -370,6 +370,112 @@ to run the same axe rules on a page or a single component in Playwright.
 
 - [Theming](theming.md#contrast): the default theme's contrast ratios.
 - [UI components](README.md#approach): the native-first approach behind the semantics.
+
+<!-- source: composition.md -->
+
+# Composition
+
+> Change a part’s element with `render` or give one action a tooltip without nesting interactive elements.
+
+## Choose a tag
+
+Choose a heading level that fits the page. A different heading keeps the title’s
+id and its connection to the dialog.
+
+```tsx
+<Dialog.Title render="h3">Delivery address</Dialog.Title>
+```
+
+The part’s API table lists where you can use `render`. TypeScript suggests suitable
+tags and checks their attributes, event targets and refs. For example, a
+[tooltip trigger](tooltip.md#describe-a-link) can be a link with an `href`.
+A list can use `ul` or `ol` with `li` items. Choose valid HTML for the children.
+Omit `render` to get the element in the Anatomy table.
+
+Native controls, dialog surfaces, disclosure summaries and custom elements that
+a script upgrades keep their tags. Context providers have no element to change.
+
+## Forward props to one element
+
+A function receives the prepared props, including children. Spread them onto
+one element or a component that forwards them. Pass the function itself.
+An already rendered JSX value such as `render={<h3 />}` is a type error.
+
+```tsx
+<Dialog.Trigger render={(props) => <MyButton {...props} />}>
+  Edit address
+</Dialog.Trigger>
+```
+
+Button and link parts accept only the function form. Return a native button for
+a button part and an anchor for a link part. This keeps disabled handling, form
+submission and invoker commands working in the browser. See the
+[router link example](preview-card.md#use-a-router-link).
+
+If the result must be a non-native button, set `nativeButton={false}` on the
+button part. It gets a button role and a tab stop unless the widget supplies
+more specific semantics. A disabled button gets `aria-disabled`. JavaScript
+handles clicks, Enter on keydown and Space on keyup. Use a real button for a
+form action or a dialog that must open without JavaScript.
+
+## Share a trigger
+
+Give a single action a description. Put the action inside the tooltip’s
+`render` function so the two parts share one focus stop and one accessible name.
+
+```tsx check
+import { Menu } from "#/components/ui/menu.tsx";
+import { Tooltip } from "#/components/ui/tooltip.tsx";
+
+export function FileCommands() {
+  return (
+    <Menu.Root>
+      <Tooltip.Root>
+        <Tooltip.Trigger render={(props) => <Menu.Trigger {...props} />}>
+          File
+        </Tooltip.Trigger>
+        <Tooltip.Popup>Show file actions</Tooltip.Popup>
+      </Tooltip.Root>
+      <Menu.Popup>
+        <Menu.Item>Print</Menu.Item>
+        <Menu.Item>Download</Menu.Item>
+      </Menu.Popup>
+    </Menu.Root>
+  );
+}
+```
+
+A dialog trigger, popover trigger or toggle can also share its element with a
+tooltip. Keep one action per trigger. To open a dialog from a menu, put the
+action on a menu item.
+
+## Keep the wiring
+
+The part applies defaults, your props and then the attributes it needs to work.
+A supported custom id also updates the attributes that refer to it.
+
+- Forward classes, styles, ARIA and data attributes. To add a class, use
+  `class={[props.class, "wide"]}`. Keep placement styles and anchor names intact.
+- Keep the supplied children. Writing new children replaces those from a spread.
+- A native handler you pass to the part runs before its own handler. Writing
+  the same handler key after a spread in your callback replaces the supplied one.
+- Forward refs and attachments so the part and its caller reach the same node
+  and attachment cleanups run. The part removes content overrides such as
+  `innerHTML` and `srcdoc` from the props it prepares.
+
+## Server pages and islands
+
+On a server page the callback runs on the server. An upgrade script works with
+the HTML it receives. It cannot run your callback again to create private
+elements such as automatically generated file rows.
+
+A tag name can cross an island boundary. Functions cannot be serialized as
+island props. Define the callback inside the island or render the complete
+component on the server and pass its output as children.
+
+The callback receives only props. Style live state with selectors such as
+`[aria-expanded="true"]`, `[data-highlighted]` and `:popover-open`. Inside
+an island, use signals, bindings or change handlers to drive other UI.
 
 <!-- source: how-it-works.md -->
 
@@ -1692,6 +1798,19 @@ export function Deployment() {
 Leave `variant` out for the plain look. A value the theme has no style for, such as
 `variant="danger"`, is a type error in `lumiose check`. Your `class` comes after the theme's:
 `<Button class="wide">` renders `class="lu-button wide"`.
+
+## Change a part’s element
+
+The copies forward [`render` and `nativeButton`](composition.md) to their headless
+parts. Keep using `variant` for the look. These copy-in parts also accept `render`.
+
+| Part | Example |
+| --- | --- |
+| `Badge` | `<Badge render="a" href="/news">New</Badge>` |
+| `ButtonGroup`, `KbdGroup` | `<ButtonGroup render="section" aria-label="Actions" />` |
+| `Card.Root`, `Header`, `Title`, `Description`, `Content`, `Footer` | `<Card.Title render="h2">Release</Card.Title>` |
+| `Skeleton.Root`, `Item` | `<Skeleton.Item render="span" />` |
+| `Table.Root` | `<Table.Root render="section" aria-label="Orders" />` changes the scroll region around the table. |
 
 ## The components
 
@@ -3507,6 +3626,27 @@ export function SettingsSections() {
 }
 ```
 
+### Choose the heading level
+
+Use a heading that fits the surrounding page. The trigger stays a native summary.
+
+```tsx check
+import { Accordion } from "#/components/ui/accordion.tsx";
+
+export function DeliveryHeading() {
+  return (
+    <Accordion.Root defaultValue={["delivery"]}>
+      <Accordion.Item value="delivery">
+        <Accordion.Header render="h2">
+          <Accordion.Trigger>Delivery options</Accordion.Trigger>
+        </Accordion.Header>
+        <Accordion.Panel>Choose pickup or home delivery at checkout.</Accordion.Panel>
+      </Accordion.Item>
+    </Accordion.Root>
+  );
+}
+```
+
 ## Anatomy
 
 ```tsx
@@ -3529,7 +3669,7 @@ export function SettingsSections() {
 | `Panel`   | `<div role="region" aria-labelledby="…">`, labelled by its trigger; the browser hides it while the item is closed. |
 
 The browser exposes `<summary>` as a button with its expanded state. HTML allows a heading
-inside it, so `Header` puts the trigger label in an `<h3>` there. Use `aria-level` for another level.
+inside it, so `Header` puts the trigger label in an `<h3>` there. Use `render="h2"` for a different heading or `aria-level` to override the announced level.
 
 ## Headless
 
@@ -3588,10 +3728,6 @@ closed panels all use native `<details>`. CSS blocks pointer clicks on disabled 
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Header`, `Panel` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Accordion.Root
 
 | Prop            | Type                         | Default |                                                                                                                   |
@@ -3622,6 +3758,12 @@ Native props pass through, including `class`, `style`, `aria-*`, `data-*`, handl
 
 A disabled `Trigger` gets `aria-disabled="true"` and `tabindex="-1"`.
 See [Headless](#headless) for the panel's animation hooks.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Header`, `Panel` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: alert.md -->
 
@@ -3762,10 +3904,6 @@ Choose `"polite"` or `"assertive"` for messages that appear or change after an a
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Root`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Alert.Root
 
 | Prop   | Type                               | Default    |                                                                                                           |
@@ -3778,6 +3916,12 @@ Native `<div>` props pass through, including `class`, `style`, `id`, `role`, `ar
 ### Alert.Title and Alert.Description
 
 Place both inside `Alert.Root`. They take all `<div>` and `<p>` props respectively.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Root`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: angle-slider.md -->
 
@@ -3945,10 +4089,6 @@ and follows edits without shifting the layout.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Control`, `Thumb`, `MarkerGroup`, `Marker` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### AngleSlider.Root
 
 | Prop               | Type                       | Default       |                                                                                               |
@@ -3997,6 +4137,12 @@ bounds. `Input` takes `<input>` props except the type, value, bounds, step, name
 required attributes owned by `Root`. Inside a [Field](field.md), `AngleSlider` takes the field's
 label, name, description, error, disabled, and invalid states automatically. The field's label
 points at the `id` you give `Root` or the one Field generates.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Control`, `Thumb`, `MarkerGroup`, `Marker` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: autocomplete.md -->
 
@@ -4122,12 +4268,6 @@ Use `bind:value` in an island to track the text.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger`, `Clear` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger`, `Clear` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Autocomplete.Root
 
 | Prop                                | Type                                     | Default      |                                                                                                         |
@@ -4157,6 +4297,14 @@ when loading server results.
 As in [Combobox](combobox.md#the-other-parts). An `Item`'s `value` is the text it fills in (and its
 `label`, when the shown text differs, what typing matches). Inside a [Field](field.md), the input
 takes the field's id, name, description and error, and the field shows its validation.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Clear` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Clear` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Autocomplete.** The suggestions are markup, not an `items` array, and
 filtering compares their text (`mode="none"` hands it to you, as Base UI's `filter={null}`).
@@ -4334,10 +4482,6 @@ and named, even on failure, when the browser shows a broken image.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Fallback` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Avatar.Image
 
 | Prop                    | Type                                                 | Default |                                                                                                                                                       |
@@ -4357,6 +4501,12 @@ For the DOM event, use [`on:loadingstatuschange`](how-it-works.md#lu-avatar).
 ### The other parts
 
 `Root` and `Fallback` pass through native props, including `class`, `style`, `aria-*`, `data-*` and handlers.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Fallback` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Avatar.** The image is always in the page, as with Base UI's
 `keepMounted`: it starts loading with the server HTML, supports `loading="lazy"`, and shows without
@@ -4510,11 +4660,6 @@ Every part is native HTML with ARIA attributes. No script is needed.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Link` | — | A function that forwards props to the native link. |
-| `render` | `Page`, `Ellipsis` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Breadcrumb.Root
 
 | Prop              | Type     | Default        |                                                                                    |
@@ -4540,6 +4685,13 @@ Each part renders its native HTML element and passes every prop through: `href` 
 pass custom text or an icon (`<Breadcrumb.Separator>/</Breadcrumb.Separator>`). Leave `Ellipsis`
 empty for the default theme's ellipsis icon or place it inside a menu trigger to reveal collapsed
 items.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Link` | — | A function that forwards props to the native link. |
+| `render` | `Page`, `Ellipsis` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: button.md -->
 
@@ -4663,11 +4815,6 @@ a button role, a tab stop and disabled semantics in the HTML. The script activat
 it on Enter or on release of Space. A non-native button needs JavaScript for
 commands and cannot submit or reset a form like a native button.
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Button` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Button` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-
 ### Button
 
 | Prop                    | Type      | Default    |                                                                                                                     |
@@ -4679,6 +4826,13 @@ commands and cannot submit or reset a form like a native button.
 The themed button takes `variant="primary"`, `"secondary"` or `"destructive"`.
 Native props pass through, including `name`, `value`, `form`, `command`, `commandfor`,
 `popovertarget`, `id`, `class`, `aria-*`, `onClick`.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Button` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Button` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 
 **Differences from Base UI's Button.** For
 a link that looks like a button, style an `<a>` with the same class.
@@ -5054,12 +5208,6 @@ reserving its space and keeping it out of the tab order.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Control`, `Value`, `Indicator`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Clipboard.Root
 
 | Prop             | Type                                                      | Default |                                                                        |
@@ -5103,6 +5251,14 @@ Native button props pass through. An empty trigger gets the theme icons and a lo
 
 Place `Status` outside `Trigger`. Leave it empty for localized “Copied” and “Copy failed”
 messages that clear after `timeout`. Omit it for [visually hidden feedback](how-it-works.md#lu-clipboard).
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Control`, `Value`, `Indicator`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: collapsible.md -->
 
@@ -5224,10 +5380,6 @@ closed panels all use native `<details>`. CSS blocks pointer clicks on disabled 
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Panel` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Collapsible.Root
 
 | Prop           | Type                      | Default |                                                                                                                                                   |
@@ -5249,6 +5401,12 @@ Native props pass through, including `class`, `style`, `aria-*`, `data-*`, handl
 
 A disabled `Trigger` gets `aria-disabled="true"` and `tabindex="-1"`.
 See [Headless](#headless) for the panel's animation hooks.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Panel` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: color-field.md -->
 
@@ -5447,10 +5605,6 @@ submission and reset. `Value` keeps the server text. A colour always has a value
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Swatch` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### ColorField.Root
 
 | Prop               | Type                             | Default     |                                                                               |
@@ -5489,6 +5643,12 @@ Takes span props except `children`. With `alpha`, a checkerboard can show throug
 Renders `<output aria-live="off" data-value="">` so screen readers do not double-announce alongside
 `<input type="color">`. Without a render function, the client script keeps its text updated on
 server pages too.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Swatch` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: combobox.md -->
 
@@ -5864,12 +6024,6 @@ selection the server rendered.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger`, `Clear` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger`, `Clear` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Combobox.Root
 
 | Prop                | Type                                     | Default      |                                                                                                             |
@@ -5938,6 +6092,14 @@ roles, ARIA references, commands and anchors.
   everything from the keyboard. Name them with `aria-label` (or content).
 - **`Group`**: `aria-labelledby` points at its `GroupLabel` while one renders.
 - **`List`**: named by the `Label`, or inside a [Field](field.md) by the field's label.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Clear` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Clear` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Combobox.** The top layer and CSS anchors replace `Portal`,
 `Positioner`, `Backdrop` and `Arrow`. Style `[aria-selected="true"]` for the mark.
@@ -6290,13 +6452,6 @@ their estimated height.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `LinkItem` | — | A function that forwards props to the native link. |
-| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status`, `Separator`, `Shortcut` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Command.Root
 
 | Prop                                | Type                                         | Default      |                                                                                                                      |
@@ -6327,6 +6482,15 @@ Takes `PlacementProps` (`side`, `align`, `sideOffset`, `alignOffset`). Defaults 
 | `onSelect`     | `(value: string) => void` |         | Called when this item is activated via Enter or click, with its `value`.                     |
 
 See [How it works](how-it-works.md#lu-command) for cancelling dismissal on selection.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `LinkItem` | — | A function that forwards props to the native link. |
+| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status`, `Separator`, `Shortcut` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: context-menu.md -->
 
@@ -6505,13 +6669,6 @@ A right-click shows the browser's own menu. The custom popup stays hidden.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | — | A function that forwards props to the native button. |
-| `nativeButton` | `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `LinkItem` | — | A function that forwards props to the native link. |
-| `render` | `Trigger`, `Popup`, `Group`, `GroupLabel`, `RadioGroup`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### ContextMenu.Root
 
 | Prop           | Type                      | Default |                                                                                                                                                            |
@@ -6540,6 +6697,15 @@ handlers, `ref`) and passes them through.
   `GroupLabel`, `Separator`, `SubmenuRoot` and `SubmenuTrigger`, with
   [Menu's props](menu.md#api): `disabled`, `label`, `closeOnClick`, `checked` and
   `onCheckedChange`, `value` and `onValueChange`, and `bind:`.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | — | A function that forwards props to the native button. |
+| `nativeButton` | `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `LinkItem` | — | A function that forwards props to the native link. |
+| `render` | `Trigger`, `Popup`, `Group`, `GroupLabel`, `RadioGroup`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: date-field.md -->
 
@@ -6685,11 +6851,6 @@ The theme reserves its space for Chromium's native icon so the input keeps its w
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-
 ### DateField.Root
 
 | Prop       | Type                                                        | Default  |                                                                          |
@@ -6725,6 +6886,13 @@ Every native `<button>` prop passes through. Its default `aria-label` comes from
 (`"Choose date"`, `"Choose date and time"`, or `"Choose time"`), and can be overridden with
 `aria-label` or `aria-labelledby`. Leave children empty to draw `--lu-icon-calendar` (or
 `--lu-icon-clock` for `type="time"`) in the default theme, or pass children to replace the icon.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 
 <!-- source: dialog.md -->
 
@@ -6873,12 +7041,6 @@ Even `open={true}` waits for hydration.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger`, `Close` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Dialog.Root
 
 | Prop           | Type                        | Default    | Description                                                           |
@@ -6905,6 +7067,14 @@ and the labelling attributes. The parts own `command`, `commandfor` and the
   `on:close` reads the button value from `event.currentTarget.returnValue`. Escape leaves it unchanged.
 - **`Title`** and **`Description`** supply the ids for `aria-labelledby` and `aria-describedby`
   only when present. An island tracks changes. Without a title, give `Popup` an `aria-label`.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Close` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Dialog.** One component covers both Dialog and AlertDialog through
 `role="alertdialog"` on `Dialog.Root`. No `Portal`, `Backdrop`, or `Viewport` parts: native
@@ -7085,12 +7255,6 @@ the close buttons, Escape and outside clicks work in server HTML. CSS places the
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger`, `Close` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Content`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Drawer.Root
 
 | Prop             | Type                                  | Default  |                                                                                                                |
@@ -7115,6 +7279,14 @@ Close buttons pass their `value` to the dialog.
   links and fields. The toasts' region has it, so a toast's swipe never swipes a drawer it sits in.
 - A swipe starts only in the drawer's box: a drag that starts on the backdrop does nothing. A
   mouse or pen drag in `Content` selects its text and never swipes (a touch swipe still does).
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Close` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Content`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Drawer.** No snap points, swipe area to open from the edge,
 indented backgrounds, virtual keyboard provider, detached triggers (`createHandle`) or
@@ -7279,12 +7451,6 @@ until hover or focus. See [How it works](how-it-works.md#lu-editable) for events
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `EditTrigger`, `SubmitTrigger`, `CancelTrigger` | — | A function that forwards props to the native button. |
-| `nativeButton` | `EditTrigger`, `SubmitTrigger`, `CancelTrigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Area`, `Control`, `Preview` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Editable.Root
 
 | Prop               | Type                                         | Default   |                                                                                                |
@@ -7326,6 +7492,14 @@ Empty buttons use the theme's icons and localized Edit, Save and Cancel labels.
 Pass text or an icon to replace them. `EditTrigger` names itself and the label
 through `aria-labelledby`, so “Rename” becomes “Rename Document title”.
 An `aria-label` or `aria-labelledby` you pass replaces both.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `EditTrigger`, `SubmitTrigger`, `CancelTrigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `EditTrigger`, `SubmitTrigger`, `CancelTrigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Area`, `Control`, `Preview` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: field.md -->
 
@@ -7497,10 +7671,6 @@ the Lumiose runtime, including in islands.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Field.Root
 
 | Prop                     | Type                                           | Default      |                                                                                      |
@@ -7563,6 +7733,12 @@ children point at the control's `id`, whether you set it or let Field generate i
 > A control that streams in a later `<Suspense>` boundary than its label keeps the label's name,
 > but the label's `for` waits for the
 > [script](#without-javascript-and-the-fields-script).
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Field.** The control is native and so is validation: `validate`
 returns one message (not a list) and gets no other form values, and there is no `dirty`, `touched`,
@@ -7808,12 +7984,6 @@ the page language used for filenames and “No file chosen”.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger`, `Clear`, `ItemRemove` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger`, `Clear`, `ItemRemove` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Dropzone`, `ItemName`, `ItemSize` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### FileUpload.Root
 
 | Prop            | Type                                          | Default    | Description                                                                   |
@@ -7856,6 +8026,14 @@ Inside a [Field](field.md), `Input` inherits `id`, `name`, `disabled`, `aria-des
 Each rejected entry in `FileUploadRejection` has `{ file: File, errors: FileUploadRejectionCode[] }`
 where codes are `"file-invalid-type"`, `"file-too-large"`, and `"too-many-files"`. See
 [How it works](how-it-works.md#lu-file-upload) for DOM events and invoker commands.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Clear`, `ItemRemove` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Clear`, `ItemRemove` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Dropzone`, `ItemName`, `ItemSize` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: form.md -->
 
@@ -8194,10 +8372,6 @@ need the [element’s script](how-it-works.md#lu-inline-autocomplete), which run
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Popup`, `List`, `Group`, `GroupLabel`, `Item`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### InlineAutocomplete.Root
 
 | Prop              | Type                                                       | Default      |                                                                                       |
@@ -8231,6 +8405,12 @@ Inside a [Field](field.md), they inherit `id`, `name`, `disabled`, `aria-describ
   triggers (`@`, `/`, `$`) with zero hydration.
 - `Item` accepts `value: string` (replaces `<trigger><query>`), `label?: string`,
   `keywords?: string` and `disabled?: boolean`.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Popup`, `List`, `Group`, `GroupLabel`, `Item`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: input.md -->
 
@@ -8492,10 +8672,6 @@ The [script](how-it-works.md#lu-input-group) redirects addon clicks and updates
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Addon` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### InputGroup.Root
 
 `Root` passes every element prop (`class`, `style`, `id`, `aria-*`, `data-*`) to
@@ -8510,6 +8686,12 @@ from `Field.Root` while the inner [Input](input.md) receives `id`, `name`, `disa
 | `align` | `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` | `"inline-start"` | Which edge of the frame the addon sits on |
 
 Every native `<div>` prop passes through: `class`, `style`, `id`, `role`, `aria-*`, `data-*`.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Addon` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: listbox.md -->
 
@@ -8860,12 +9042,6 @@ fades or buttons show. Clicking the strip does nothing.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Toggle` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Toggle` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Viewport`, `Content`, `Item`, `Edge` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Marquee.Root
 
 | Prop                 | Type                                    | Default   |                                                                                                                                                                                                           |
@@ -8895,6 +9071,14 @@ Fades hide without JavaScript, in forced colours and with reduced motion.
 Override the localized “Pause” and “Play” names with `pauseLabel` and `playLabel`.
 The accessible name changes with the action, so the button omits `aria-pressed`.
 Leave it empty for the theme icons.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Toggle` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Toggle` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Viewport`, `Content`, `Item`, `Edge` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: menu.md -->
 
@@ -9136,13 +9320,6 @@ starts over from the top. Commands need JavaScript. Use `open`, `onOpenChange`,
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger`, `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger`, `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `LinkItem` | — | A function that forwards props to the native link. |
-| `render` | `Popup`, `Group`, `GroupLabel`, `RadioGroup`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Menu.Root
 
 | Prop           | Type                      | Default |                                                              |
@@ -9230,6 +9407,15 @@ between triggers and popups and between labels and groups.
 - `Group` and `RadioGroup` use `aria-labelledby` while `GroupLabel` renders.
   Otherwise provide `aria-label`.
 - `Separator` accepts `aria-orientation` and defaults to horizontal.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `LinkItem` | — | A function that forwards props to the native link. |
+| `render` | `Popup`, `Group`, `GroupLabel`, `RadioGroup`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Menu.** The top layer and CSS anchors replace `Portal`,
 `Positioner`, `Backdrop` and `Arrow`. Set placement on `Popup`. Pages scroll under open
@@ -9505,10 +9691,6 @@ Server HTML includes the native `<meter>`, value, range, label and text. Meter n
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Root`, `Value` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Meter.Root
 
 | Prop               | Type                                                | Default             |                                                                                                                      |
@@ -9529,6 +9711,12 @@ Every other prop passes through to the `<div>`: `id`, `class`, `style`.
 and `optimum`, which tell browsers which band a value is in (`aria-label` when there is no
 `Label`). `Value` takes `<span>` props, and its `children` may be a function
 `(formattedValue, value) => JSX.Element`.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Root`, `Value` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Meter.** The `<meter>` element is the track and the indicator: there is
 no `Meter.Indicator`. Root has no `role`; the `<meter>` has it (`meter`).
@@ -9740,13 +9928,6 @@ Escape or an outside click dismisses it. `value`, `onValueChange` and `bind:valu
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Link` | — | A function that forwards props to the native link. |
-| `render` | `Icon`, `Content` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### NavigationMenu.Root
 
 | Prop            | Type                              | Default        |                                                                                                                     |
@@ -9788,6 +9969,15 @@ Server HTML always starts closed: a popover only opens from its trigger or scrip
 Each part takes the props of the element it renders (`class`, `style`, `aria-*`, `data-*`, event
 handlers) and passes them through: `href` and `target` on a `Link`, `disabled` and `id` on a
 `Trigger`. A `Content` keeps its own `id`, which its trigger points at (see [Ids](README.md#ids)).
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Link` | — | A function that forwards props to the native link. |
+| `render` | `Icon`, `Content` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's NavigationMenu.** Each `Content` is its own popover in the top layer,
 anchored to its trigger: there is no shared `Viewport`, `Popup`, `Positioner`, `Portal`,
@@ -9950,12 +10140,6 @@ wheel support and clamping. It formats and submits numbers and follows form rese
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Increment`, `Decrement` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Increment`, `Decrement` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Group`, `ScrubArea` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### NumberField.Root
 
 | Prop                               | Type                                          | Default        |                                                                                        |
@@ -10004,6 +10188,14 @@ localized `rangeUnderflow` and `rangeOverflow` errors.
 
 `snapOnStep` uses each step's own size. Shift takes 37 to 40 and Alt takes 1.37 to 1.4.
 Full-width and Arabic-Indic digits such as `１` and `٤` work too.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Increment`, `Decrement` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Increment`, `Decrement` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Group`, `ScrubArea` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's NumberField.** No `ScrubAreaCursor`: Base UI draws a cursor because
 its scrub area locks the pointer (which hides the real one); this scrub area keeps the real cursor
@@ -10125,10 +10317,6 @@ you set `dir`.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Slot`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### OTPField.Root
 
 | Prop                               | Type                                               | Default           |                                                                                                                                                                                            |
@@ -10157,6 +10345,12 @@ you set `dir`.
 through. `Slot` and `Separator` take `<div>` props. Inside a [Field](field.md), the input takes the
 field's name, description and error. The label points at the `id` you give `Root` or the one
 Field generates.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Slot`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's OTPField.** `Slot` replaces the per-character `Input`s; the
 `Separator` is visual (`aria-hidden`). `normalizeValue` (`(text) => text.toUpperCase()`, say)
@@ -10348,12 +10542,6 @@ so neither takes focus or navigates. Omit `href` to render button controls for c
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Link`, `Previous`, `Next` | — | A function that forwards props to the original link or button. |
-| `nativeButton` | `Link`, `Previous`, `Next` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Ellipsis` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Pagination.Root
 
 | Prop              | Type     | Default        |                                                                                    |
@@ -10386,6 +10574,14 @@ for your own wording. Enabled anchor links automatically set
 
 `List`, `Item` and `Ellipsis` pass through native props. Leave `Ellipsis` empty for the default theme's ellipsis icon, or
 pass custom children.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Link`, `Previous`, `Next` | — | A function that forwards props to the original link or button. |
+| `nativeButton` | `Link`, `Previous`, `Next` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Ellipsis` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: password-field.md -->
 
@@ -10517,11 +10713,6 @@ and unfocusable (`visibility: hidden` and `pointer-events: none`).
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Toggle` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Toggle` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-
 ### PasswordField.Root
 
 | Prop              | Type                         | Default |                                                                         |
@@ -10559,6 +10750,13 @@ Every native `<input>` prop passes through except `type`, `value`, `id`, `name`,
 
 Every native `<button>` prop passes through. Leave children empty to draw the default theme's
 eye/eye-off SVG masks, or pass children (text or a custom icon) to replace them.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Toggle` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Toggle` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 
 <!-- source: popover.md -->
 
@@ -10773,12 +10971,6 @@ Opening on hover needs JavaScript. Only `openOnHover` loads [Preview Card’s](p
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger`, `Close` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Popover.Root
 
 | Prop           | Type                      | Default |                                                                                                                                                                      |
@@ -10829,6 +11021,14 @@ at (see [Ids](README.md#ids)), and `popover` and `popovertarget` stay the parts'
 - **`Popup`**: native events work as on any popover: `on:toggle` and `on:beforetoggle`. A popup
   without a `Title` needs an `aria-label`.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Close` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's Popover.** No `Portal`, `Positioner`, `Backdrop`, `Viewport`, or
 `Arrow` parts: the top layer and CSS anchor positioning replace them, and placement props (`side`,
 `align`, `sideOffset`, `alignOffset`) sit directly on `Popup`. Style a modal popover's backdrop
@@ -10861,6 +11061,32 @@ export function SignalsLink() {
       <PreviewCard.Popup>
         <strong>Signals</strong>
         <p>Values that update whatever reads them.</p>
+      </PreviewCard.Popup>
+    </PreviewCard.Root>
+  );
+}
+```
+
+### Use a router link
+
+Forward the trigger props to Lumiose’s `Link`. It renders a single anchor that can
+navigate before JavaScript loads.
+
+```tsx check
+import { PreviewCard } from "#/components/ui/preview-card.tsx";
+import { Link } from "lumiose/router";
+
+export function RoutingPreview() {
+  return (
+    <PreviewCard.Root>
+      <PreviewCard.Trigger
+        render={(props) => <Link {...props} href="/docs/reference/router/" />}
+      >
+        Router reference
+      </PreviewCard.Trigger>
+      <PreviewCard.Popup>
+        <strong>Client navigation</strong>
+        <p>Prefetch routes and keep the current page marked.</p>
       </PreviewCard.Popup>
     </PreviewCard.Root>
   );
@@ -10930,11 +11156,6 @@ The link works and the card never opens. Use `bind:open` in an island to follow 
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger` | — | A function that forwards props to the native link. |
-| `render` | `Popup` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### PreviewCard.Root
 
 | Prop           | Type                      | Default |                                                            |
@@ -10956,6 +11177,13 @@ Every other `<a>` prop passes through: `href`, `target`, `class`, `aria-*`.
 
 `side`, `align`, `sideOffset` and `alignOffset`, as on [Popover.Popup](popover.md#popoverpopup);
 every other `<div>` prop passes through.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native link. |
+| `render` | `Popup` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's PreviewCard.** The top layer and CSS anchors replace `Portal`,
 `Positioner` and `Viewport`. Style `.lu-preview-card::backdrop` directly. Use `::before` with
@@ -11111,10 +11339,6 @@ No script is needed. A new render updates the value, for example from a signal i
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Root`, `Value` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Progress.Root
 
 | Prop               | Type                                                | Default             |                                                                                                                      |
@@ -11142,6 +11366,12 @@ to its visually-hidden native `<progress>` (use `aria-label` when there is no `L
 `CircleTrack` and `CircleRange` take SVG `<circle>` props (such as `stroke-linecap` or
 `stroke-dasharray`) and must be rendered inside `Circle`. Size the ring through `--lu-size`
 (default `3rem`, `4rem` in `.lu-progress-circle`) and `--lu-thickness` (default `0.25rem`).
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Root`, `Value` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Progress.** The linear `<progress>` element is the track and the
 indicator: there is no `Progress.Indicator` (style the element's value pseudo-elements, or use
@@ -11468,12 +11698,6 @@ and space. Custom shapes, overlays and hover-only visibility need the script.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `JumpToBottom` | — | A function that forwards props to the native button. |
-| `nativeButton` | `JumpToBottom` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Viewport`, `Content`, `Scrollbar`, `Thumb`, `Corner` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### ScrollArea.Root
 
 | Prop                    | Type                          | Default |                                                                                                |
@@ -11498,6 +11722,14 @@ a section people should find. Pointer scrollbars are `aria-hidden`.
 `JumpToBottom` targets its root. Set `lang` on the root or button to override the page
 language (“Jump to bottom” in English), or pass text or an icon. An external button can
 [send the same command](how-it-works.md#lu-scroll-area).
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `JumpToBottom` | — | A function that forwards props to the native button. |
+| `nativeButton` | `JumpToBottom` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Viewport`, `Content`, `Scrollbar`, `Thumb`, `Corner` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's ScrollArea.** The custom properties are `--lu-scroll-area-*` (Base
 UI's `--scroll-area-*`); the viewport is focusable while it overflows; `stickToBottom` and
@@ -11984,10 +12216,6 @@ handles track presses and enforces thumb order and spacing.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Control`, `Track`, `Indicator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Slider.Root
 
 | Prop                     | Type                             | Default        |                                                                                      |
@@ -12030,6 +12258,12 @@ With `thumbCollisionBehavior="swap"`, dragging past a neighbour or pressing the 
 hands the value and focus to that neighbour. Values stay ordered. Keys stop at the
 neighbour as with `"none"`. Only keys enforce `minStepsBetweenValues` in swap mode.
 [Blocked moves](how-it-works.md#lu-slider) call neither callback.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Control`, `Track`, `Indicator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Slider.** Thumbs are the range inputs themselves, so there is no hidden
 input, no `inputRef` and no `getAriaLabel` (use `aria-label` on each Thumb). `thumbAlignment`
@@ -12164,10 +12398,6 @@ Server HTML includes the status and its visually-hidden label. Spinner needs no 
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Spinner` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Spinner
 
 | Prop    | Type     | Default     |                                                                                                                                                      |
@@ -12180,6 +12410,12 @@ When `label=""` (with no `aria-label` or `aria-labelledby`) or `aria-hidden="tru
 spinner marks itself decorative and omits `role="status"` so surrounding text (such as a button's
 label) is not announced twice. For an icon-only loading button, put `aria-label` on the button and
 `label=""` on the `Spinner` inside it (`role="status"` does not reliably name a parent button).
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Spinner` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: splitter.md -->
 
@@ -12323,12 +12559,6 @@ keep their configured sizes when the script loads, including under strict CSP. S
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `CollapseTrigger` | — | A function that forwards props to the native button. |
-| `nativeButton` | `CollapseTrigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Panel`, `ResizeTrigger` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Splitter.Root
 
 | Prop            | Type                         | Default        |                                                                                      |
@@ -12381,6 +12611,14 @@ with `aria-label` or `aria-labelledby`.
 Pass `<button>` props except `type`. Place it in either panel, anywhere in `Root` or elsewhere
 on the page. Without children, `aria-label` or `aria-labelledby`, it uses “Toggle panel” in
 the page language. Override it with `lang` on `Root` or the button.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `CollapseTrigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `CollapseTrigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Panel`, `ResizeTrigger` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: steps.md -->
 
@@ -12582,13 +12820,6 @@ Previous and Next stay hidden but keep their space until the [element](how-it-wo
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger`, `PrevTrigger`, `NextTrigger` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Trigger`, `PrevTrigger`, `NextTrigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Link` | — | A function that forwards props to the native link. |
-| `render` | `Indicator`, `Title`, `Description`, `Separator`, `Content`, `CompletedContent` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Steps.Root
 
 | Prop             | Type                         | Default        |                                                                                         |
@@ -12620,6 +12851,15 @@ navigation without JavaScript.
 Empty indicators show a 1-based number (`data-step`) or a check when complete.
 Empty navigation buttons show `--lu-icon-chevron-right` with localized “Previous” and “Next”
 labels. Pass children to replace any of these defaults.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `PrevTrigger`, `NextTrigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `PrevTrigger`, `NextTrigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Link` | — | A function that forwards props to the native link. |
+| `render` | `Indicator`, `Title`, `Description`, `Separator`, `Content`, `CompletedContent` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 <!-- source: switch.md -->
 
@@ -12907,12 +13147,6 @@ or give each form its own page. The theme marks selection even without the indic
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Tab` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Tab` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `List`, `Panel`, `Indicator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Tabs.Root
 
 | Prop            | Type                         | Default               |                                                  |
@@ -12952,6 +13186,14 @@ If all are disabled, none is selected and the first is the tab stop.
 
 Takes the props of a `<span>` without children. Put it after the tabs inside `Tabs.List`.
 It hides when no tab can be selected.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Tab` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Tab` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `List`, `Panel`, `Indicator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Tabs.Indicator.** The `--lu-tabs-indicator-*` variables are on `Root`,
 instead of Base UI's `--active-tab-*` on the indicator, and there is no `renderBeforeHydration`:
@@ -13311,12 +13553,6 @@ Use an island to add, update and close notices through a manager.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Action`, `Close` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Action`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Root`, `Content`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Toast.createToastManager
 
 `Toast.createToastManager()` returns a manager that islands can share.
@@ -13373,6 +13609,14 @@ Override defaults such as `role`, `aria-label` and `type`. `Close` targets its r
 - **`Viewport`** uses the page language. Override it with `lang` or an `aria-label` including F6.
 - **`Root`** accepts `on:close`. Call `event.preventDefault()` to keep it open with its timer stopped.
 - The themed `Action` takes `variant="primary"`, `"secondary"` or `"destructive"`. Name `Close` with text or `aria-label`.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Action`, `Close` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Action`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Root`, `Content`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Toast.** Toasts are live regions. Base UI uses non-modal dialogs.
 Plain objects work in server HTML without a manager. The viewport uses the top layer without
@@ -13459,11 +13703,6 @@ For form submission use [Checkbox](checkbox.md) or [Switch](switch.md).
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Toggle` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Toggle` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-
 ### Toggle
 
 | Prop              | Type                         | Default |                                                                         |
@@ -13477,6 +13716,13 @@ For form submission use [Checkbox](checkbox.md) or [Switch](switch.md).
 Every other native button prop passes through: `disabled`, `id`, `class`, `aria-label`, `aria-*`,
 `onClick` (`type` is always `"button"`). An `on:click` you pass runs before the press; outside a
 group, `event.preventDefault()` in it cancels the press.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Toggle` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Toggle` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 
 **Differences from Base UI's Toggle.** `onPressedChange` gets the new
 state only; in a group, a `pressedchange` listener can cancel the press with
@@ -13706,13 +13952,6 @@ so they cannot toggle and submit nothing. The theme dims `:disabled` and `[aria-
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Button` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Button` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `Link` | — | A function that forwards props to the native link. |
-| `render` | `Group` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Toolbar.Root
 
 | Prop          | Type                         | Default        |                                                                        |
@@ -13742,6 +13981,15 @@ the script keeps the input focusable and cancels activation. A checked input sti
 its value to the form. Set `focusableWhenDisabled={false}` to skip the input and omit its value
 from the form. Use this setting for types such as `range`, `file` and `color` that ignore `readonly`.
 
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Button` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Button` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Link` | — | A function that forwards props to the native link. |
+| `render` | `Group` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 **Differences from Base UI's Toolbar.** Put other triggers
 (`Menu.Trigger`, `Popover.Trigger`) in the toolbar directly. Disabled items are `aria-disabled`
 rather than `data-disabled` and `data-focusable`.
@@ -13766,6 +14014,25 @@ export function BoldButton() {
     <Tooltip.Root>
       <Tooltip.Trigger aria-label="Bold">B</Tooltip.Trigger>
       <Tooltip.Popup>Bold (Ctrl+B)</Tooltip.Popup>
+    </Tooltip.Root>
+  );
+}
+```
+
+### Describe a link
+
+The link keeps its destination and takes one tab stop. Its description is in the HTML.
+
+```tsx check
+import { Tooltip } from "#/components/ui/tooltip.tsx";
+
+export function CompositionLink() {
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger render="a" href="/ui/composition/">
+        Composing components
+      </Tooltip.Trigger>
+      <Tooltip.Popup>Learn how to share a trigger</Tooltip.Popup>
     </Tooltip.Root>
   );
 }
@@ -13802,7 +14069,8 @@ Style `class`, `:popover-open`, `[data-side]` and `[data-align]`. Adjust `--lu-s
 and `--lu-align-offset` as for [Popover](popover.md#headless), which shares the placement CSS.
 
 The [theme](themed-components.md#import-uicss) uses `lu-tooltip` on `Popup` for inverted
-colours, a 6px gap and a fade. `Trigger` uses `lu-button` and accepts `variant="primary"`,
+colours, a 6px gap and a fade. A custom trigger keeps its own appearance unless you
+pass a button variant. The default trigger uses `lu-button` and accepts `variant="primary"`,
 `"secondary"` or `"destructive"`.
 
 ## Keyboard and focus
@@ -13848,10 +14116,6 @@ Use `<Tooltip.Trigger render="a" href="/docs">Docs</Tooltip.Trigger>` for a link
 It keeps its destination and accessible description without JavaScript. A function can
 forward the same props to a router link or one action such as a menu trigger.
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Trigger`, `Popup` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Tooltip.Root
 
 | Prop                    | Type                      | Default |                                                                                                                                                                                                      |
@@ -13879,6 +14143,12 @@ These props reach the client script as attributes of the trigger: `data-tooltip-
 
 The placement props of [Popover.Popup](popover.md#popoverpopup): `side` (default `"top"`),
 `align`, `sideOffset` and `alignOffset`.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Popup` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Tooltip.** Every tip shares the 400 ms delay rule without
 a `Provider`. Native `popover="hint"` (or `"manual"`) and CSS anchors replace `Portal`,

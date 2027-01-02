@@ -162,12 +162,6 @@ or give each form its own page. The theme marks selection even without the indic
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Tab` | — | A function that forwards props to the native button. |
-| `nativeButton` | `Tab` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `List`, `Panel`, `Indicator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Tabs.Root
 
 | Prop            | Type                         | Default               |                                                  |
@@ -207,6 +201,14 @@ If all are disabled, none is selected and the first is the tab stop.
 
 Takes the props of a `<span>` without children. Put it after the tabs inside `Tabs.List`.
 It hides when no tab can be selected.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Tab` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Tab` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `List`, `Panel`, `Indicator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Tabs.Indicator.** The `--lu-tabs-indicator-*` variables are on `Root`,
 instead of Base UI's `--active-tab-*` on the indicator, and there is no `renderBeforeHydration`:

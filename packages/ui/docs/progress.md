@@ -144,10 +144,6 @@ No script is needed. A new render updates the value, for example from a signal i
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `Root`, `Value` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### Progress.Root
 
 | Prop               | Type                                                | Default             |                                                                                                                      |
@@ -175,6 +171,12 @@ to its visually-hidden native `<progress>` (use `aria-label` when there is no `L
 `CircleTrack` and `CircleRange` take SVG `<circle>` props (such as `stroke-linecap` or
 `stroke-dasharray`) and must be rendered inside `Circle`. Size the ring through `--lu-size`
 (default `3rem`, `4rem` in `.lu-progress-circle`) and `--lu-thickness` (default `0.25rem`).
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Root`, `Value` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 **Differences from Base UI's Progress.** The linear `<progress>` element is the track and the
 indicator: there is no `Progress.Indicator` (style the element's value pseudo-elements, or use

@@ -124,14 +124,14 @@
           "name": "render",
           "type": "\"div\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"p\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Accordion.Panel",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [
@@ -189,7 +189,7 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Alert.Root",
@@ -204,14 +204,14 @@
           "name": "render",
           "type": "\"div\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"p\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Alert.Description",
           "name": "render",
           "type": "\"div\" | \"p\" | \"small\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [],
@@ -409,28 +409,28 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "AngleSlider.Thumb",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "AngleSlider.MarkerGroup",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "AngleSlider.Marker",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "AngleSlider.Marker",
@@ -672,35 +672,35 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Autocomplete.Trigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Autocomplete.Clear",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Autocomplete.Clear",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Autocomplete.Popup",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Autocomplete.Popup",
@@ -736,7 +736,7 @@
           "name": "render",
           "type": "\"div\" | \"ol\" | \"ul\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Autocomplete.List",
@@ -772,7 +772,7 @@
           "name": "render",
           "type": "\"div\" | \"li\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Autocomplete.Item",
@@ -800,28 +800,28 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Autocomplete.GroupLabel",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Autocomplete.Empty",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Autocomplete.Status",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [
@@ -891,7 +891,7 @@
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Avatar.Fallback",
@@ -975,21 +975,21 @@
           "name": "render",
           "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward the prepared props to one native link."
         },
         {
           "part": "Breadcrumb.Page",
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Breadcrumb.Ellipsis",
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [],
@@ -1028,14 +1028,14 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Button",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Button",
@@ -1354,14 +1354,14 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Clipboard.Value",
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Clipboard.Value",
@@ -1375,21 +1375,21 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Clipboard.Trigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Clipboard.Indicator",
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Clipboard.Indicator",
@@ -1410,7 +1410,7 @@
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [
@@ -1517,7 +1517,7 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [
@@ -1687,7 +1687,7 @@
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "ColorField.Swatch",
@@ -1901,28 +1901,28 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Combobox.Trigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Combobox.Clear",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Combobox.Clear",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Combobox.Chips",
@@ -1936,7 +1936,7 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Combobox.Popup",
@@ -1972,7 +1972,7 @@
           "name": "render",
           "type": "\"div\" | \"ol\" | \"ul\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Combobox.List",
@@ -2008,7 +2008,7 @@
           "name": "render",
           "type": "\"div\" | \"li\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Combobox.Item",
@@ -2036,28 +2036,28 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Combobox.GroupLabel",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Combobox.Empty",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Combobox.Status",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [
@@ -2247,21 +2247,21 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Command.Trigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Command.Popup",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Command.Popup",
@@ -2297,42 +2297,42 @@
           "name": "render",
           "type": "\"div\" | \"ol\" | \"ul\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Command.Empty",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Command.Status",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Command.Group",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Command.GroupLabel",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Command.Item",
           "name": "render",
           "type": "\"div\" | \"li\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Command.Item",
@@ -2382,7 +2382,7 @@
           "name": "render",
           "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward the prepared props to one native link."
         },
         {
           "part": "Command.LinkItem",
@@ -2432,14 +2432,14 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Command.Shortcut",
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [
@@ -2597,14 +2597,14 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "ContextMenu.Popup",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "ContextMenu.Popup",
@@ -2640,14 +2640,14 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "ContextMenu.Item",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "ContextMenu.Item",
@@ -2676,7 +2676,7 @@
           "name": "render",
           "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward the prepared props to one native link."
         },
         {
           "part": "ContextMenu.LinkItem",
@@ -2698,14 +2698,14 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "ContextMenu.CheckboxItem",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "ContextMenu.CheckboxItem",
@@ -2755,7 +2755,7 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "ContextMenu.RadioGroup",
@@ -2783,14 +2783,14 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "ContextMenu.RadioItem",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "ContextMenu.RadioItem",
@@ -2826,21 +2826,21 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "ContextMenu.GroupLabel",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "ContextMenu.Separator",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "ContextMenu.SubmenuRoot",
@@ -2876,14 +2876,14 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "ContextMenu.SubmenuTrigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "ContextMenu.SubmenuTrigger",
@@ -3081,14 +3081,14 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "DateField.Trigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         }
       ],
       "events": [
@@ -3185,42 +3185,42 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Dialog.Trigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Dialog.Title",
           "name": "render",
           "type": "\"div\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"p\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Dialog.Description",
           "name": "render",
           "type": "\"div\" | \"p\" | \"small\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Dialog.Close",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Dialog.Close",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         }
       ],
       "events": [
@@ -3324,49 +3324,49 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Drawer.Trigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Drawer.Content",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Drawer.Title",
           "name": "render",
           "type": "\"div\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"p\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Drawer.Description",
           "name": "render",
           "type": "\"div\" | \"p\" | \"small\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Drawer.Close",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Drawer.Close",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         }
       ],
       "events": [
@@ -3618,63 +3618,63 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Editable.Preview",
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Editable.Control",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Editable.EditTrigger",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Editable.EditTrigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Editable.SubmitTrigger",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Editable.SubmitTrigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Editable.CancelTrigger",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Editable.CancelTrigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         }
       ],
       "events": [
@@ -3844,7 +3844,7 @@
           "name": "render",
           "type": "\"div\" | \"p\" | \"small\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Field.Error",
@@ -4094,35 +4094,35 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "FileUpload.Trigger",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "FileUpload.Trigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "FileUpload.Clear",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "FileUpload.Clear",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "FileUpload.Item",
@@ -4136,28 +4136,28 @@
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "FileUpload.ItemSize",
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "FileUpload.ItemRemove",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "FileUpload.ItemRemove",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         }
       ],
       "events": [
@@ -4449,7 +4449,7 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "InlineAutocomplete.Popup",
@@ -4485,7 +4485,7 @@
           "name": "render",
           "type": "\"div\" | \"ol\" | \"ul\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "InlineAutocomplete.List",
@@ -4528,7 +4528,7 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "InlineAutocomplete.Group",
@@ -4542,14 +4542,14 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "InlineAutocomplete.Item",
           "name": "render",
           "type": "\"div\" | \"li\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "InlineAutocomplete.Item",
@@ -4584,14 +4584,14 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "InlineAutocomplete.Status",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [
@@ -4739,7 +4739,7 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "InputGroup.Addon",
@@ -5046,28 +5046,28 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Marquee.Content",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Marquee.Item",
           "name": "render",
           "type": "\"div\" | \"li\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Marquee.Edge",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Marquee.Edge",
@@ -5081,14 +5081,14 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Marquee.Toggle",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Marquee.Toggle",
@@ -5247,21 +5247,21 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Menu.Trigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Menu.Popup",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Menu.Popup",
@@ -5297,14 +5297,14 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Menu.Item",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Menu.Item",
@@ -5333,7 +5333,7 @@
           "name": "render",
           "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward the prepared props to one native link."
         },
         {
           "part": "Menu.LinkItem",
@@ -5355,14 +5355,14 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Menu.CheckboxItem",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Menu.CheckboxItem",
@@ -5412,28 +5412,28 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Menu.Group",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Menu.GroupLabel",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Menu.RadioGroup",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Menu.RadioGroup",
@@ -5461,14 +5461,14 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Menu.RadioItem",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Menu.RadioItem",
@@ -5533,14 +5533,14 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Menu.SubmenuTrigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Menu.SubmenuTrigger",
@@ -5687,7 +5687,7 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Meter.Root",
@@ -5741,7 +5741,7 @@
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Meter.Value",
@@ -5873,28 +5873,28 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "NavigationMenu.Trigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "NavigationMenu.Icon",
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "NavigationMenu.Content",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "NavigationMenu.Content",
@@ -5930,7 +5930,7 @@
           "name": "render",
           "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward the prepared props to one native link."
         },
         {
           "part": "NavigationMenu.Link",
@@ -6184,42 +6184,42 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "NumberField.Increment",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "NumberField.Increment",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "NumberField.Decrement",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "NumberField.Decrement",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "NumberField.ScrubArea",
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "NumberField.ScrubArea",
@@ -6439,14 +6439,14 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "OTPField.Separator",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "OTPField.Separator",
@@ -6543,21 +6543,21 @@
           "name": "href",
           "type": "string",
           "required": false,
-          "description": ""
+          "description": "A destination chooses link mode. Omit it for a button."
         },
         {
           "part": "Pagination.Link",
           "name": "render",
           "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes> | ((p: HTMLProps<HTMLButtonElement> & ButtonAttributes) => Renderable) | ((p: HTMLProps<HTMLElement>) => Renderable)",
           "required": false,
-          "description": ""
+          "description": "Forward the prepared props to the link or button for this page."
         },
         {
           "part": "Pagination.Link",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "In button mode, set to false for a non-native button."
         },
         {
           "part": "Pagination.Link",
@@ -6578,21 +6578,21 @@
           "name": "href",
           "type": "string",
           "required": false,
-          "description": ""
+          "description": "A destination chooses link mode. Omit it for a button."
         },
         {
           "part": "Pagination.Previous",
           "name": "render",
           "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes> | ((p: HTMLProps<HTMLButtonElement> & ButtonAttributes) => Renderable) | ((p: HTMLProps<HTMLElement>) => Renderable)",
           "required": false,
-          "description": ""
+          "description": "Forward the prepared props to the link or button for this page."
         },
         {
           "part": "Pagination.Previous",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "In button mode, set to false for a non-native button."
         },
         {
           "part": "Pagination.Previous",
@@ -6606,21 +6606,21 @@
           "name": "href",
           "type": "string",
           "required": false,
-          "description": ""
+          "description": "A destination chooses link mode. Omit it for a button."
         },
         {
           "part": "Pagination.Next",
           "name": "render",
           "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes> | ((p: HTMLProps<HTMLButtonElement> & ButtonAttributes) => Renderable) | ((p: HTMLProps<HTMLElement>) => Renderable)",
           "required": false,
-          "description": ""
+          "description": "Forward the prepared props to the link or button for this page."
         },
         {
           "part": "Pagination.Next",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "In button mode, set to false for a non-native button."
         },
         {
           "part": "Pagination.Next",
@@ -6634,7 +6634,7 @@
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [],
@@ -6790,14 +6790,14 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "PasswordField.Toggle",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "PasswordField.Toggle",
@@ -6910,14 +6910,14 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Popover.Trigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Popover.Trigger",
@@ -6976,28 +6976,28 @@
           "name": "render",
           "type": "\"div\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"p\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Popover.Description",
           "name": "render",
           "type": "\"div\" | \"p\" | \"small\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Popover.Close",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Popover.Close",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         }
       ],
       "events": [
@@ -7083,7 +7083,7 @@
           "name": "render",
           "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward the prepared props to one native link."
         },
         {
           "part": "PreviewCard.Trigger",
@@ -7106,7 +7106,7 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "PreviewCard.Popup",
@@ -7210,7 +7210,7 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Progress.Root",
@@ -7264,7 +7264,7 @@
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Progress.Value",
@@ -7471,21 +7471,21 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "ScrollArea.Content",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "ScrollArea.Scrollbar",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "ScrollArea.Scrollbar",
@@ -7506,28 +7506,28 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "ScrollArea.Corner",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "ScrollArea.JumpToBottom",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "ScrollArea.JumpToBottom",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         }
       ],
       "events": [
@@ -7920,21 +7920,21 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Slider.Track",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Slider.Indicator",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         }
       ],
       "events": [
@@ -7991,7 +7991,7 @@
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Spinner",
@@ -8125,7 +8125,7 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Splitter.Panel",
@@ -8186,7 +8186,7 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Splitter.ResizeTrigger",
@@ -8208,14 +8208,14 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Splitter.CollapseTrigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Splitter.CollapseTrigger",
@@ -8408,21 +8408,21 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Steps.Trigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Steps.Link",
           "name": "render",
           "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward the prepared props to one native link."
         },
         {
           "part": "Steps.Link",
@@ -8436,35 +8436,35 @@
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Steps.Title",
           "name": "render",
           "type": "\"div\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"p\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Steps.Description",
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Steps.Separator",
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Steps.Content",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Steps.Content",
@@ -8478,35 +8478,35 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Steps.PrevTrigger",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Steps.PrevTrigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Steps.NextTrigger",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Steps.NextTrigger",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         }
       ],
       "events": [
@@ -8717,7 +8717,7 @@
           "name": "render",
           "type": "\"div\" | \"ol\" | \"ul\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Tabs.List",
@@ -8747,14 +8747,14 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Tabs.Tab",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Tabs.Tab",
@@ -8768,14 +8768,14 @@
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Tabs.Panel",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Tabs.Panel",
@@ -8963,7 +8963,7 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Toast.Root",
@@ -8985,49 +8985,49 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Toast.Title",
           "name": "render",
           "type": "\"div\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"p\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Toast.Description",
           "name": "render",
           "type": "\"div\" | \"p\" | \"small\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Toast.Action",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Toast.Action",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Toast.Close",
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Toast.Close",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         }
       ],
       "events": [{ "part": "Toast.Root", "name": "on:close" }],
@@ -9075,14 +9075,14 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Toggle",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Toggle",
@@ -9297,14 +9297,14 @@
           "name": "nativeButton",
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Set to false when the render function returns a non-native button. Default true."
         },
         {
           "part": "Toolbar.Button",
           "name": "render",
           "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward every prop to one native button or opt into non-native button behaviour."
         },
         {
           "part": "Toolbar.Button",
@@ -9318,7 +9318,7 @@
           "name": "render",
           "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
           "required": false,
-          "description": ""
+          "description": "Forward the prepared props to one native link."
         },
         {
           "part": "Toolbar.Input",
@@ -9333,7 +9333,7 @@
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Toolbar.Group",
@@ -9431,7 +9431,7 @@
           "name": "render",
           "type": "\"a\" | \"button\" | \"div\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Tooltip.Trigger",
@@ -9462,7 +9462,7 @@
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
-          "description": ""
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
         },
         {
           "part": "Tooltip.Popup",
@@ -9948,14 +9948,57 @@
       "summary": "lumiose ui add card",
       "imports": ["import { Card } from \"#/components/ui/card.tsx\";"],
       "parts": [
-        { "name": "Card.Root", "renders": "div", "elementProps": "HTMLDivElement" },
-        { "name": "Card.Header", "renders": "header", "elementProps": "HTMLElement" },
-        { "name": "Card.Title", "renders": "h3", "elementProps": "HTMLHeadingElement" },
-        { "name": "Card.Description", "renders": "p", "elementProps": "HTMLParagraphElement" },
-        { "name": "Card.Content", "renders": "div", "elementProps": "HTMLDivElement" },
-        { "name": "Card.Footer", "renders": "footer", "elementProps": "HTMLElement" }
+        { "name": "Card.Root", "renders": "div" },
+        { "name": "Card.Header", "renders": "header" },
+        { "name": "Card.Title", "renders": "h3" },
+        { "name": "Card.Description", "renders": "p" },
+        { "name": "Card.Content", "renders": "div" },
+        { "name": "Card.Footer", "renders": "footer" }
       ],
-      "props": [],
+      "props": [
+        {
+          "part": "Card.Root",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Card.Header",
+          "name": "render",
+          "type": "\"div\" | \"header\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Card.Title",
+          "name": "render",
+          "type": "\"div\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"p\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Card.Description",
+          "name": "render",
+          "type": "\"div\" | \"p\" | \"small\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Card.Content",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Card.Footer",
+          "name": "render",
+          "type": "\"div\" | \"footer\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        }
+      ],
       "events": [],
       "styling": ["lu-card"],
       "capabilities": {
@@ -9971,8 +10014,15 @@
       "topic": "ui/themed-components",
       "summary": "lumiose ui add badge",
       "imports": ["import { Badge } from \"#/components/ui/badge.tsx\";"],
-      "parts": [{ "name": "Badge", "renders": "span", "elementProps": "HTMLSpanElement" }],
+      "parts": [{ "name": "Badge", "renders": "span" }],
       "props": [
+        {
+          "part": "Badge",
+          "name": "render",
+          "type": "\"a\" | \"button\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
         {
           "part": "Badge",
           "name": "variant",
@@ -10013,8 +10063,16 @@
       "topic": "ui/themed-components",
       "summary": "lumiose ui add kbd",
       "imports": ["import { KbdGroup } from \"#/components/ui/kbd.tsx\";"],
-      "parts": [{ "name": "KbdGroup", "renders": "span", "elementProps": "HTMLSpanElement" }],
-      "props": [],
+      "parts": [{ "name": "KbdGroup", "renders": "span" }],
+      "props": [
+        {
+          "part": "KbdGroup",
+          "name": "render",
+          "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        }
+      ],
       "events": [],
       "styling": ["lu-kbd-group"],
       "capabilities": {
@@ -10033,11 +10091,17 @@
       "parts": [
         {
           "name": "ButtonGroup",
-          "renders": "div role=\"group\" (requires aria-label or aria-labelledby)",
-          "elementProps": "HTMLDivElement"
+          "renders": "div role=\"group\" (requires aria-label or aria-labelledby)"
         }
       ],
       "props": [
+        {
+          "part": "ButtonGroup",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
         {
           "part": "ButtonGroup",
           "name": "aria-label",
@@ -10103,14 +10167,20 @@
       "parts": [
         {
           "name": "Table.Root",
-          "renders": "table inside a focusable region (requires aria-label or aria-labelledby)",
-          "elementProps": "HTMLDivElement"
+          "renders": "table inside a focusable region (requires aria-label or aria-labelledby)"
         },
         { "name": "Table.Row", "renders": "tr", "elementProps": "HTMLTableRowElement" },
         { "name": "Table.Head", "renders": "th", "elementProps": "HTMLTableCellElement" },
         { "name": "Table.Cell", "renders": "td", "elementProps": "HTMLTableCellElement" }
       ],
       "props": [
+        {
+          "part": "Table.Root",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
         {
           "part": "Table.Root",
           "name": "aria-label",
@@ -10165,16 +10235,25 @@
       "parts": [
         {
           "name": "Skeleton.Root",
-          "renders": "div role=\"status\" aria-busy=\"true\" with a localized name",
-          "elementProps": "HTMLDivElement"
+          "renders": "div role=\"status\" aria-busy=\"true\" with a localized name"
         },
-        {
-          "name": "Skeleton.Item",
-          "renders": "div aria-hidden=\"true\"",
-          "elementProps": "HTMLDivElement"
-        }
+        { "name": "Skeleton.Item", "renders": "div aria-hidden=\"true\"" }
       ],
       "props": [
+        {
+          "part": "Skeleton.Root",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
+        {
+          "part": "Skeleton.Item",
+          "name": "render",
+          "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": "Choose a suitable HTML tag or forward the prepared props to one element."
+        },
         {
           "part": "Skeleton.Item",
           "name": "shape",

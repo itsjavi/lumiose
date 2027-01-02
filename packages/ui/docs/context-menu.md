@@ -173,13 +173,6 @@ A right-click shows the browser's own menu. The custom popup stays hidden.
 
 ## API
 
-| Prop | On | Default | Description |
-| --- | --- | --- | --- |
-| `render` | `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | — | A function that forwards props to the native button. |
-| `nativeButton` | `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
-| `render` | `LinkItem` | — | A function that forwards props to the native link. |
-| `render` | `Trigger`, `Popup`, `Group`, `GroupLabel`, `RadioGroup`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
-
 ### ContextMenu.Root
 
 | Prop           | Type                      | Default |                                                                                                                                                            |
@@ -208,3 +201,12 @@ handlers, `ref`) and passes them through.
   `GroupLabel`, `Separator`, `SubmenuRoot` and `SubmenuTrigger`, with
   [Menu's props](menu.md#api): `disabled`, `label`, `closeOnClick`, `checked` and
   `onCheckedChange`, `value` and `onValueChange`, and `bind:`.
+
+### Composition
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | — | A function that forwards props to the native button. |
+| `nativeButton` | `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `LinkItem` | — | A function that forwards props to the native link. |
+| `render` | `Trigger`, `Popup`, `Group`, `GroupLabel`, `RadioGroup`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
