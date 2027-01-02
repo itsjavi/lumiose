@@ -113,6 +113,19 @@ test("focus and selection remain distinct in forced colors and RTL", async ({ pa
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
+test.describe("touch", () => {
+  test.use({ hasTouch: true });
+  test("a tap toggles just the touched label", async ({ page }) => {
+    await page.goto("/listbox");
+    const list = page.getByRole("listbox", { name: "Project labels" });
+    const chosen = list.getByRole("option", { selected: true });
+    await list.getByText("Design").tap();
+    await expect(chosen).toHaveText(["Bug", "Design", "Documentation"]);
+    await list.getByText("Bug").tap();
+    await expect(chosen).toHaveText(["Design", "Documentation"]);
+  });
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("submits only the initial choices through hidden inputs", async ({ page }) => {
