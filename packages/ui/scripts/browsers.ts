@@ -63,7 +63,8 @@ export const browserSupport: Record<string, string> = {
   "context-menu": `- **CSS anchor positioning**: ${anchors}. Elsewhere the script
   places the popup at the pointer.
 - **Long press**: iOS fires no \`contextmenu\` on one, so the script times it; Android's
-  \`contextmenu\` after a long press is ignored.
+  \`contextmenu\` after a long press is ignored. Lifting the finger runs no item: iOS would
+  otherwise click the item that opened under it.
 - **The ContextMenu key and Shift+F10**: Windows and Linux keyboards; on macOS, only Shift+F10
   where the keyboard has F10.`,
   "date-field": `- **\`input.showPicker()\`**: Chrome and Edge 99, Firefox 101, Safari 16. Where it is blocked or

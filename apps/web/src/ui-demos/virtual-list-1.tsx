@@ -1,6 +1,7 @@
 // Generated from packages/ui/docs/virtual-list.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
 import { VirtualList, type Virtualizer } from "@lumiose/ui";
+import { Button } from "../../../../packages/ui/themed/button.tsx";
 
 const PEOPLE = Array.from({ length: 1000 }, (_, i) => ({
   id: `p${i + 1}`,
@@ -12,13 +13,12 @@ export function PeopleList() {
   let list: Virtualizer | undefined;
   return (
     <div style={{ display: "grid", gap: "0.5rem", "inline-size": "100%" }}>
-      <button
-        type="button"
-        style={{ "justify-self": "start", padding: "0.5rem 0.75rem" }}
+      <Button
+        style={{ "justify-self": "start" }}
         onClick={() => list?.scrollToIndex(499, { align: "start" })}
       >
         Go to person 500
-      </button>
+      </Button>
       <div
         ref={(el) => (box = el)}
         role="region"

@@ -111,6 +111,47 @@ test.describe("opening", () => {
     expect(Math.abs(box.x - point.x)).toBeLessThanOrEqual(3);
   });
 
+  test("a long press selects no text, and lifting the finger runs no item", async ({ page }) => {
+    await page.goto("/context-menu");
+    const target = area(page);
+    const root = page.locator("lu-context-menu").filter({ has: target }).first();
+    const box = (await target.boundingBox())!;
+    const init = { pointerType: "touch", isPrimary: true, pointerId: 7 };
+    const point = { ...init, clientX: box.x + 50, clientY: box.y + 30 };
+    /** `user-select` on the area and the menu (their descendants' `auto` follows it). */
+    const userSelect = () =>
+      root.evaluate((el) => [...el.children].map((child) => getComputedStyle(child).userSelect));
+    /** Dispatches the `touchend` that follows a lift: whether it was cancelled. */
+    const touchEnd = () =>
+      target.evaluate((el) => {
+        // Desktop Firefox has no `TouchEvent`: an event with no touches left stands in for one.
+        const event = new Event("touchend", { bubbles: true, cancelable: true });
+        Object.defineProperty(event, "touches", { value: [] });
+        el.dispatchEvent(event);
+        return event.defaultPrevented;
+      });
+
+    // A short tap: text stays selectable, and its click is left alone.
+    await target.dispatchEvent("pointerdown", point);
+    await expect(root).toHaveAttribute("data-pressing", "");
+    expect(new Set(await userSelect())).toEqual(new Set(["none"]));
+    await target.dispatchEvent("pointerup", point);
+    await expect(root).not.toHaveAttribute("data-pressing");
+    expect(await userSelect()).not.toContain("none");
+    expect(await touchEnd()).toBe(false);
+
+    // A long press: iOS would click the item that opened under the finger on release.
+    await target.dispatchEvent("pointerdown", point);
+    await expect(menu(page)).toBeVisible();
+    expect(new Set(await userSelect())).toEqual(new Set(["none"]));
+    await target.dispatchEvent("pointerup", point);
+    expect(await touchEnd()).toBe(true);
+    await expect(root).not.toHaveAttribute("data-pressing");
+    await expect(menu(page)).toBeVisible();
+    // The next touch's release is its own.
+    expect(await touchEnd()).toBe(false);
+  });
+
   test("a disabled area keeps the browser's menu", async ({ page }) => {
     await page.goto("/context-menu");
     const prevented = await area(page, "disabled").evaluate((el) => {

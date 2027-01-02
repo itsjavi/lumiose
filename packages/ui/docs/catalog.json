@@ -2472,6 +2472,7 @@
         }
       ],
       "styling": [
+        "data-pressing",
         "--lu-context-x",
         "--lu-context-y",
         ":popover-open",

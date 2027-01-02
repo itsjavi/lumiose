@@ -313,6 +313,11 @@
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
   }
+  /* Focused itself (opened by touch, or with nothing to focus inside), it draws no ring, as in Base
+     UI and shadcn/ui: WebKit matches :focus-visible there and would outline the whole popup. */
+  .lu-dialog:focus {
+    outline: none;
+  }
   .lu-dialog::backdrop {
     background: rgb(0 0 0 / 0.5);
   }
@@ -388,6 +393,11 @@
     box-shadow: var(--lu-shadow-overlay, none);
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
+  }
+  /* Focused itself (opened by touch, or with nothing to focus inside), it draws no ring, as in Base
+     UI and shadcn/ui: WebKit matches :focus-visible there and would outline the whole popup. */
+  .lu-popover:focus {
+    outline: none;
   }
   .lu-popover :where(h2) {
     margin: 0 0 calc(0.25rem + 0.125rem * var(--lu-density, 0));
@@ -788,6 +798,11 @@
     max-block-size: min(24rem, var(--lu-available-height, 100dvh - 1rem));
     overflow-y: auto;
     --lu-side-offset: 0.25rem;
+  }
+  /* Focused itself (opened by touch, or with nothing to focus inside), it draws no ring, as in Base
+     UI and shadcn/ui: WebKit matches :focus-visible there and would outline the whole popup. */
+  .lu-menu:focus {
+    outline: none;
   }
   /* A submenu's first item lines up with its trigger. */
   .lu-menu[data-side^="inline-"],
@@ -1982,6 +1997,11 @@
     background: var(--lu-popover);
     color: var(--lu-popover-foreground);
     translate: var(--lu-drawer-swipe-movement-x, 0) var(--lu-drawer-swipe-movement-y, 0);
+  }
+  /* Focused itself (opened by touch, or with nothing to focus inside), it draws no ring, as in Base
+     UI and shadcn/ui: WebKit matches :focus-visible there and would outline the whole popup. */
+  .lu-drawer:focus {
+    outline: none;
   }
   .lu-drawer::backdrop {
     background: rgb(0 0 0 / 0.5);

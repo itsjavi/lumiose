@@ -10,6 +10,10 @@
 //   anchor positioning places it with Menu's flips; elsewhere ../placement/place.ts does.
 // - A long press on a touch screen (500ms without moving 10px, one finger) opens it at the
 //   finger: iOS fires no `contextmenu`, and the `contextmenu` Android fires after it is ignored.
+//   While the finger is down, `data-pressing` on the element stops its area and menu from
+//   selecting text: iOS would select the word under the finger, the menu's item once it opens.
+//   Lifting that finger runs nothing: its `touchend` is cancelled, or iOS would click the item
+//   that opened under it.
 // - The keyboard (WCAG 2.5.1): Shift+F10 or the ContextMenu key, with focus in the trigger area,
 //   opens it at the focused element and focuses its first item.
 // - Focus: a keyboard opening focuses the first item, a pointer one the popup (Menu's rules). With
@@ -44,6 +48,10 @@ interface Press {
 
 export class ContextMenuElement extends HTMLElement {
   #press: Press | undefined;
+  /** The touch that is down in the area, until it lifts (`data-pressing`). */
+  #touch: number | undefined;
+  /** Whether the touch that is down, or just lifted, opened the menu. */
+  #held = false;
   /** The element focused before the menu opened, to return focus to. */
   #previous: HTMLElement | null = null;
   /** When a long press opened the menu: the `contextmenu` that follows it on Android is ignored. */
@@ -59,6 +67,7 @@ export class ContextMenuElement extends HTMLElement {
       this.addEventListener(type, this);
     }
     this.addEventListener("pointercancel", this);
+    this.addEventListener("touchend", this);
     // The menu's `openchange` does not bubble: a capturing listener still sees it.
     this.addEventListener("openchange", this, true);
   }
@@ -68,8 +77,10 @@ export class ContextMenuElement extends HTMLElement {
       this.removeEventListener(type, this);
     }
     this.removeEventListener("pointercancel", this);
+    this.removeEventListener("touchend", this);
     this.removeEventListener("openchange", this, true);
     this.#cancel();
+    this.#release();
   }
 
   handleEvent(event: Event): void {
@@ -120,12 +131,16 @@ export class ContextMenuElement extends HTMLElement {
         }
         if (inMenu || pointer.pointerType === "mouse" || !pointer.isPrimary) return;
         const { clientX: x, clientY: y, pointerId } = pointer;
+        this.#touch = pointerId;
+        this.#held = false;
+        this.setAttribute("data-pressing", "");
         this.#press = {
           pointer: pointerId,
           x,
           y,
           timer: setTimeout(() => {
             this.#press = undefined;
+            this.#held = true;
             this.#pressedAt = performance.now();
             this.#open(x, y, false);
           }, LONG_PRESS),
@@ -139,9 +154,28 @@ export class ContextMenuElement extends HTMLElement {
         if (Math.hypot(pointer.clientX - press.x, pointer.clientY - press.y) > SLOP) this.#cancel();
         break;
       }
-      default:
-        if (this.#press?.pointer === (event as PointerEvent).pointerId) this.#cancel();
+      case "touchend":
+        // Without its mouse events and click (iOS), the release leaves the open menu alone.
+        if (this.#held && (event as TouchEvent).touches.length === 0) {
+          this.#held = false;
+          event.preventDefault();
+        }
+        break;
+      default: {
+        // `pointerup` or `pointercancel`.
+        const { pointerId } = event as PointerEvent;
+        if (this.#press?.pointer === pointerId) this.#cancel();
+        if (this.#touch !== pointerId) return;
+        // A cancelled touch ends with no `touchend` to cancel.
+        if (event.type === "pointercancel") this.#held = false;
+        this.#release();
+      }
     }
+  }
+
+  #release(): void {
+    this.#touch = undefined;
+    this.removeAttribute("data-pressing");
   }
 
   #cancel(): void {
