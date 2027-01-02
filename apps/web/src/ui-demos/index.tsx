@@ -55,6 +55,8 @@ import { BookSearch } from "./input-1.tsx";
 import { DocsSearchField } from "./input-group-1.tsx";
 import { MessageComposer } from "./input-group-2.tsx";
 import { Help } from "./installation-1.tsx";
+import { ProjectLabels } from "./listbox-1.tsx";
+import { Destination } from "./listbox-2.tsx";
 import { PartnerMarquee } from "./marquee-1.tsx";
 import { NewsMarquee } from "./marquee-2.tsx";
 import { StatusTickerMarquee } from "./marquee-3.tsx";
@@ -105,6 +107,9 @@ import { TimeRange } from "./themed-components-2.tsx";
 import { Receipts } from "./themed-components-3.tsx";
 import { RecentInvoices } from "./themed-components-4.tsx";
 import { LoadingAccount } from "./themed-components-5.tsx";
+import { EmptyInbox } from "./themed-components-6.tsx";
+import { EmptyCalendar } from "./themed-components-7.tsx";
+import { FilterTasks } from "./themed-components-8.tsx";
 import { DeploymentCard } from "./theming-1.tsx";
 import { StatusBadges } from "./theming-2.tsx";
 import { ShortcutHints } from "./theming-3.tsx";
@@ -241,6 +246,10 @@ function demoById(id: string) {
       return <MessageComposer client:visible />;
     case "installation-1":
       return <Help />;
+    case "listbox-1":
+      return <ProjectLabels />;
+    case "listbox-2":
+      return <Destination client:visible />;
     case "marquee-1":
       return <PartnerMarquee />;
     case "marquee-2":
@@ -341,6 +350,12 @@ function demoById(id: string) {
       return <RecentInvoices />;
     case "themed-components-5":
       return <LoadingAccount />;
+    case "themed-components-6":
+      return <EmptyInbox />;
+    case "themed-components-7":
+      return <EmptyCalendar />;
+    case "themed-components-8":
+      return <FilterTasks client:visible />;
     case "theming-1":
       return <DeploymentCard />;
     case "theming-2":

@@ -326,6 +326,7 @@ describe("@lumiose/ui docs contract", () => {
       "Badge",
       "ButtonGroup",
       "Card",
+      "Empty",
       "Kbd",
       "KbdGroup",
       "Label",

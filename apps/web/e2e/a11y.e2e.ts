@@ -81,6 +81,16 @@ const OPEN_DEMOS: { name: string; path: string; open: (page: Page) => Promise<vo
     },
   },
   {
+    name: "Listbox",
+    path: "/ui/listbox",
+    open: async (page) => {
+      const list = page.locator(".hero .preview").getByRole("listbox");
+      await list.press("ArrowDown");
+      await list.press("Space");
+      await expect(list.getByRole("option", { selected: true })).toHaveCount(3);
+    },
+  },
+  {
     name: "Combobox",
     path: "/ui/combobox",
     open: async (page) => {

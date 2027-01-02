@@ -130,6 +130,7 @@ export class MenuElement extends HTMLElement {
     this.addEventListener("click", this, true);
     // `toggle` does not bubble: a capturing listener on the element still sees it.
     this.addEventListener("toggle", this, true);
+    this.addEventListener("wheel", this, { passive: true });
   }
 
   disconnectedCallback(): void {
@@ -138,6 +139,8 @@ export class MenuElement extends HTMLElement {
     }
     this.removeEventListener("click", this, true);
     this.removeEventListener("toggle", this, true);
+    this.removeEventListener("wheel", this);
+    this.#stopWatching();
     this.#listen(false);
     this.#release?.();
     this.#release = undefined;
@@ -152,7 +155,10 @@ export class MenuElement extends HTMLElement {
       case "click":
         return this.#onClick(event as MouseEvent);
       case "pointerdown":
+        this.#stopWatching();
         return this.#onPress(event as PointerEvent);
+      case "wheel":
+        return this.#stopWatching();
       case "pointerup":
         return this.#onRelease(event as PointerEvent);
       case "pointermove":
@@ -284,9 +290,32 @@ export class MenuElement extends HTMLElement {
         : edge === "last"
           ? (runnable.at(-1) ?? items.at(-1))
           : undefined;
-    if (item) item.focus();
+    if (item) this.#focusItem(item);
     else this.popup?.focus({ preventScroll: true });
   }
+
+  #focusItem(item: HTMLElement): void {
+    // Recomputing a CSS anchor fallback can reset scrollTop to zero even when the popup
+    // ends up the same size (WebKit and Chromium, TASK-601). ResizeObserver misses that.
+    this.popup?.addEventListener("scroll", this.#onScroll);
+    item.focus();
+  }
+
+  #onScroll = (event: Event): void => {
+    if ((event.target as HTMLElement).scrollTop === 0) this.#reveal();
+  };
+
+  /** Let the user scroll away from the focused item until the next keyboard move. */
+  #stopWatching(): void {
+    this.popup?.removeEventListener("scroll", this.#onScroll);
+  }
+
+  #reveal = (): void => {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active.closest("[role=menu]") === this.popup) {
+      active.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  };
 
   #onToggle(event: ToggleEvent): void {
     const popup = this.popup;
@@ -298,17 +327,12 @@ export class MenuElement extends HTMLElement {
       this.#edge = undefined;
       this.#place();
       this.#focus(edge);
-      // The popup may shrink to the room beside its trigger after an item took focus (its opening
-      // transition): the focused item stays in view (TASK-428).
-      this.#resize ??= new ResizeObserver(() => {
-        const active = document.activeElement;
-        if (active instanceof HTMLElement && active.closest("[role=menu]") === this.popup) {
-          active.scrollIntoView({ block: "nearest" });
-        }
-      });
+      // The popup may shrink to the room beside its trigger after an item took focus (TASK-428).
+      this.#resize ??= new ResizeObserver(this.#reveal);
       this.#resize.observe(popup);
     } else {
       this.#resize?.disconnect();
+      this.#stopWatching();
       this.#listen(false);
       this.#release?.();
       clearTimeout(this.#intentTimer);
@@ -375,6 +399,9 @@ export class MenuElement extends HTMLElement {
       case "End":
         next = items.at(-1);
         break;
+      case "PageUp":
+      case "PageDown":
+        return this.#stopWatching();
       case rtl ? "ArrowRight" : "ArrowLeft":
         if (this.#parent()) {
           event.preventDefault();
@@ -411,7 +438,7 @@ export class MenuElement extends HTMLElement {
     }
     if (next) {
       event.preventDefault();
-      next.focus();
+      this.#focusItem(next);
     }
   }
 

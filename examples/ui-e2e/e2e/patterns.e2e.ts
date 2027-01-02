@@ -57,3 +57,14 @@ test.describe("without JavaScript", () => {
     );
   });
 });
+
+test("Empty fits narrow RTL layouts and its action works from the keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/patterns");
+  await page.evaluate(() => (document.documentElement.dir = "rtl"));
+  await expect(page.getByRole("heading", { level: 2, name: "No overdue invoices" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 3, name: "No saved reports" })).toBeVisible();
+  await page.getByRole("link", { name: "View invoices" }).press("Enter");
+  await expect(page).toHaveURL(/#invoices$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});

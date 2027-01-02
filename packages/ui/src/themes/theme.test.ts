@@ -16,7 +16,7 @@ const css = readFileSync(DEFAULT_THEME_FILE, "utf8");
 // The reviewed theme rules, including M20 semantic colours, type, spacing and effects.
 // After an intentional change inspect the generated diff and update the hash with
 // `node packages/ui/scripts/theme.ts --rules-hash packages/ui/src/themes/default.css`.
-const RULES = "0c27da5b4c9be9391b31a52e157b24330b886d92f8fd8b1dce3125f504a9df3f";
+const RULES = "54ac6978124c16a47fe9a38cd918e2734efa97e6f3f4dfb47a096249a35c72d6";
 
 describe("themes/default.css", () => {
   it("is current: run `pnpm --filter @lumiose/ui theme:gen`", () => {

@@ -24,7 +24,7 @@ import type {
 import type { ServerEnv } from "lumiose/internal/app/server/context.ts";
 import type { RequestHandler, TrailingSlash } from "lumiose/internal/app/server/handler.ts";
 import type { BuildHandler } from "lumiose/internal/app/server/serve.ts";
-import { escapeAttr } from "lumiose/internal/server/node.ts";
+import { escapeAttr, escapeText } from "lumiose/internal/server/node.ts";
 import { hasActions } from "lumiose/internal/app/server/actions.ts";
 import { sameSiteLocation } from "lumiose/internal/app/server/static-files.ts";
 
@@ -195,7 +195,22 @@ export async function prerender(options: PrerenderOptions): Promise<PrerenderedF
       }
       result = { path: "/404", file, kind };
     } else if (kind === "page" && isRedirect(response.status) && location !== null) {
-      body = new TextEncoder().encode(redirectPage(new URL(location, url).href, url.origin));
+      let resolved: URL;
+      try {
+        resolved = new URL(location, url);
+      } catch {
+        problems.push(
+          `${where}: responded ${response.status} with invalid location ${JSON.stringify(location)}.`,
+        );
+        continue;
+      }
+      if (resolved.protocol !== "http:" && resolved.protocol !== "https:") {
+        problems.push(
+          `${where}: responded ${response.status} with unsupported redirect scheme ${JSON.stringify(resolved.protocol)}.`,
+        );
+        continue;
+      }
+      body = new TextEncoder().encode(redirectPage(resolved.href, url.origin));
       result = { path: target.path, file, kind: "redirect" };
     } else if (response.status !== 200) {
       problems.push(
@@ -351,8 +366,9 @@ function redirectPage(location: string, origin: string): string {
   const target = location.startsWith(`${origin}/`)
     ? sameSiteLocation(location.slice(origin.length))
     : location;
-  const link = escapeAttr(target);
-  return `<!doctype html><html><head><meta charset="utf-8"><title>Redirecting…</title><meta http-equiv="refresh" content="0;url=${link}"><meta name="robots" content="noindex"><link rel="canonical" href="${link}"></head><body><a href="${link}">${link}</a></body></html>`;
+  const attr = escapeAttr(target);
+  const text = escapeText(target);
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Redirecting…</title><meta http-equiv="refresh" content="0;url=${attr}"><meta name="robots" content="noindex"><link rel="canonical" href="${attr}"></head><body><a href="${attr}">${text}</a></body></html>`;
 }
 
 function describe(error: unknown): string {

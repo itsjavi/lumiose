@@ -13,6 +13,7 @@
 
   /* Rows meet the edge of the popup. Limit scooped corners to the space around the label
      so the first and last items stay readable even in compact menus. */
+  .lu-listbox :where([role="listbox"]),
   .lu-menu,
   .lu-combobox :where([popover]),
   .lu-inline-autocomplete :where([popover]),
@@ -51,6 +52,7 @@
 
   /* Keep picker rows out of the trigger. WebKit copies options into selectedcontent. */
   .lu-menu :where([role^="menuitem"]),
+  .lu-listbox :where([role="option"]),
   .lu-combobox :where([role="option"], [role="gridcell"]),
   .lu-inline-autocomplete :where([role="option"]),
   .lu-command :where([role="option"], [role="gridcell"]),
@@ -70,6 +72,7 @@
     corner-shape: var(--lu-corner-shape, round);
   }
   .lu-menu :where([role^="menuitem"]),
+  .lu-listbox :where([role="option"]),
   .lu-combobox :where([role="option"], [role="gridcell"]),
   .lu-inline-autocomplete :where([role="option"]),
   .lu-command :where([role="option"], [role="gridcell"]) {
@@ -87,6 +90,7 @@
   /* Group labels and `<optgroup>` wrappers: declared before disabled dimming and inverted
      highlight so grouped `<option>` states win in the cascade. */
   .lu-menu :where([role="group"] > [role="presentation"]),
+  .lu-listbox :where([role="group"] > [role="presentation"]),
   .lu-combobox :where([role="group"] > [role="presentation"]),
   .lu-inline-autocomplete :where([role="group"] > [role="presentation"]),
   .lu-command :where([role="group"] > [role="presentation"]),
@@ -98,6 +102,7 @@
     line-height: var(--lu-group-label-line-height);
   }
   .lu-menu :where([role="group"] > [role="presentation"]),
+  .lu-listbox :where([role="group"] > [role="presentation"]),
   .lu-combobox :where([role="group"] > [role="presentation"]),
   .lu-inline-autocomplete :where([role="group"] > [role="presentation"]),
   .lu-command :where([role="group"] > [role="presentation"]) {
@@ -123,6 +128,7 @@
      ring (TASK-455, L34). */
   .lu-menu :where([role^="menuitem"][aria-disabled="true"]),
   .lu-combobox :where(:is([role="option"], [role="gridcell"])[aria-disabled="true"]),
+  .lu-listbox :where([role="option"][aria-disabled="true"]),
   .lu-inline-autocomplete :where([role="option"][aria-disabled="true"]),
   .lu-command :where(:is([role="option"], [role="gridcell"])[aria-disabled="true"]),
   .lu-select :where(option:disabled:not(selectedcontent *)) {
@@ -143,6 +149,7 @@
     ),
   .lu-combobox
     :where(:is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])),
+  .lu-listbox :where([role="option"][data-highlighted]:not([aria-disabled="true"])),
   .lu-inline-autocomplete :where([role="option"][data-highlighted]:not([aria-disabled="true"])),
   .lu-command
     :where(:is([role="option"], [role="gridcell"])[data-highlighted]:not([aria-disabled="true"])),
@@ -156,6 +163,7 @@
      empty gutter so narrow multi-column tiles stay centered and unclipped, showing a compact mark
      and inset frame only when selected. */
   .lu-menu :where([role="menuitemcheckbox"], [role="menuitemradio"])::before,
+  .lu-listbox :where([role="option"])::before,
   .lu-combobox :where([role="option"])::before {
     content: "";
     flex: none;
@@ -163,6 +171,7 @@
     block-size: var(--lu-item-mark-size);
   }
   .lu-menu :where([role="menuitemcheckbox"][aria-checked="true"])::before,
+  .lu-listbox :where([role="option"][aria-selected="true"])::before,
   .lu-combobox :where([role="option"][aria-selected="true"])::before {
     background: currentColor;
     mask: var(--lu-icon-check) center / contain no-repeat;
@@ -177,6 +186,10 @@
             [aria-expanded="true"],
             [aria-disabled="true"]
           )
+      )::before,
+    .lu-listbox
+      :where(
+        [role="option"][aria-selected="true"]:not([data-highlighted], [aria-disabled="true"])
       )::before,
     .lu-combobox
       :where(

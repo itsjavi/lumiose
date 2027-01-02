@@ -168,4 +168,40 @@ describe("styleTags", () => {
       `<link rel="stylesheet" href="${url("missing")}"`,
     );
   });
+
+  it("keeps stylesheets separate instead of merging or inlining when a later one has @import", async () => {
+    const clientDir = mkdtempSync(join(tmpdir(), "lumiose-styles-import-"));
+    dirs.push(clientDir);
+    mkdirSync(join(clientDir, "assets"));
+    writeFileSync(join(clientDir, "assets/reset.css"), "body{margin:0}");
+    writeFileSync(
+      join(clientDir, "assets/fonts.css"),
+      '@import url("https://example.com/font.css");.h{font-family:Custom}',
+    );
+    writeFileSync(join(clientDir, "assets/page.css"), ".page{color:teal}");
+
+    const reset = "/assets/reset.css";
+    const fonts = "/assets/fonts.css";
+    const page = "/assets/page.css";
+    const tags = await styleTags(
+      [
+        [reset, fonts],
+        [reset, page],
+      ],
+      [],
+      { clientDir, base: "/", assetsDir: "assets" },
+    );
+    // Shared prefix is only reset; fonts stays separate (not concatenated after reset).
+    expect(tags.shared).toEqual({ href: reset, covers: [reset] });
+    const withImport = await styleTags([[reset, fonts]], [], {
+      clientDir,
+      base: "/",
+      assetsDir: "assets",
+    });
+    // Both stylesheets together would put @import after body{margin:0}: neither merged nor inlined.
+    const rendered = stylesheetTags([reset, fonts], withImport);
+    expect(rendered).toContain(`<link rel="stylesheet" href="${reset}"`);
+    expect(rendered).toContain(`<link rel="stylesheet" href="${fonts}"`);
+    expect(rendered).not.toContain("<style");
+  });
 });

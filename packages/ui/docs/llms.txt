@@ -15,7 +15,7 @@ Find the Lumiose docs in `node_modules/lumiose/docs/llms.txt`.
 - [How it works](how-it-works.md): Components render native elements first, a light-DOM custom element only where the platform falls short, and a small script that a page loads only when it renders the component.
 - [Installation](installation.md): Add `@lumiose/ui` and import `@lumiose/ui/styles.css` once in the root layout.
 - [Testing](testing.md): Use Playwright to open popups, choose items, read submitted values and check accessibility in an app that uses `@lumiose/ui`.
-- [Themed components](themed-components.md): `lumiose ui add` copies the default theme's components into your app, with their variants typed, plus Card, Badge, Kbd, KbdGroup, ButtonGroup, Label, Table and Skeleton.
+- [Themed components](themed-components.md): `lumiose ui add` copies the default theme's components into your app, with their variants typed, plus Card, Badge, Kbd, KbdGroup, ButtonGroup, Label, Empty, Table and Skeleton.
 - [Theming](theming.md): `@lumiose/ui` is unstyled: its stylesheets hold only what the components need to work.
 - [Typography](typography.md): Style individual headings, text, links and code, or typeset a whole article with `lu-prose`.
 - [Virtualizer](virtualizer.md): A headless virtualizer for long lists, tables and grids in islands: `createVirtualizer()` computes which rows are near the viewport and where they go, and your component renders, places and styles them.
@@ -48,6 +48,7 @@ Find the Lumiose docs in `node_modules/lumiose/docs/llms.txt`.
 - [Inline Autocomplete](inline-autocomplete.md): Inline Autocomplete suggests mentions, commands or variables at the text cursor.
 - [Input](input.md): Use Input for a single line of text, a search box or another native input type.
 - [Input Group](input-group.md): Use an input group to put an icon, a keyboard hint or an action in the same frame as a text field.
+- [Listbox](listbox.md): Keep the options visible while people choose one or several values.
 - [Marquee](marquee.md): Marquee scrolls a row of logos, announcements or updates at a steady speed.
 - [Menu](menu.md): Menu opens a list of actions and links from a button.
 - [Menubar](menubar.md): Menubar groups application menus such as File, Edit and View into one tab stop.

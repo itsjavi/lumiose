@@ -209,6 +209,27 @@
       ]
     },
     {
+      "name": "listbox",
+      "type": "registry:ui",
+      "title": "Listbox",
+      "description": "An always-visible list for choosing one or several values.",
+      "dependencies": ["@lumiose/ui"],
+      "registryDependencies": [
+        "https://lumiose.dev/r/tokens.json",
+        "https://lumiose.dev/r/items.json"
+      ],
+      "files": [
+        {
+          "path": "themed/listbox.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/listbox.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "autocomplete",
       "type": "registry:ui",
       "title": "Autocomplete",
@@ -870,6 +891,30 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "empty",
+      "type": "registry:ui",
+      "title": "Empty",
+      "description": "An empty state with a title, optional media and actions.",
+      "registryDependencies": ["https://lumiose.dev/r/tokens.json"],
+      "files": [
+        {
+          "path": "themed/empty.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "themed/empty.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "lumiose": {
+          "variants": {
+            "Empty.Media": ["icon"]
+          }
+        }
+      }
     },
     {
       "name": "badge",

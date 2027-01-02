@@ -140,7 +140,8 @@ export class Content {
    * file) outside `server.fs.allow` that no module imports (./fs-access.ts).
    */
   assertLoadingAllowed(environment: Environment, file: string): void {
-    if (!this.#imported.has(file)) assertLoadingAllowed(environment, file);
+    const normalized = normalizePath(resolve(file));
+    if (!this.#imported.has(normalized)) assertLoadingAllowed(environment, normalized);
   }
 
   /** The `.stsx` source of a content module (reads the file). */
@@ -184,10 +185,14 @@ export class Content {
           }
           if (MODULE_REQUEST.test(id)) {
             // A module id (`/abs/post.md.stsx`) or a dev URL (`/src/post.md.stsx`), maybe with
-            // a query (its CSS module).
+            // a query (its CSS module). Normalize before matching entries, publicDir, and fs.allow.
             const query = id.indexOf("?");
             const [path, search] = query === -1 ? [id, ""] : [id.slice(0, query), id.slice(query)];
-            for (const candidate of [path, normalizePath(resolve(content.#root, `.${path}`))]) {
+            const candidates = [
+              ...(isAbsolute(path) ? [normalizePath(resolve(path))] : []),
+              normalizePath(resolve(content.#root, `.${path}`)),
+            ];
+            for (const candidate of candidates) {
               if (isAbsolute(candidate) && content.isModule(candidate)) {
                 if (existsSync(sourceFile(candidate))) return candidate + search;
               }
@@ -201,7 +206,7 @@ export class Content {
           if (resolved === null || resolved.external || content.#kind(resolved.id) === null) {
             return null;
           }
-          content.#imported.add(resolved.id);
+          content.#imported.add(normalizePath(resolve(resolved.id)));
           return content.moduleId(resolved.id);
         },
       },
@@ -229,7 +234,7 @@ export class Content {
             // Compiled by the main plugin's transform, like any `.stsx` module.
             return { code: result.code };
           }
-          const file = id.replace(/\?.*$/, "");
+          const file = normalizePath(resolve(id.replace(/\?.*$/, "")));
           if (content.#kind(file) === null) return null;
           content.assertLoadingAllowed(this.environment, file);
           let result: ContentSource;
@@ -296,9 +301,9 @@ function lineColumn(text: string, offset: number): { line: number; column: numbe
   return { line: before.split("\n").length, column: before.length - lineStart };
 }
 
-/** The file of a content module id (`<file>.md.stsx` → `<file>.md`). */
+/** The normalized file of a content module id (`<file>.md.stsx` → `<file>.md`). */
 function sourceFile(id: string): string {
-  return id.replace(/[?#].*$/, "").replace(/\.stsx$/, "");
+  return normalizePath(resolve(id.replace(/[?#].*$/, "").replace(/\.stsx$/, "")));
 }
 
 /** HTML files Vite builds or serves as pages: the root `index.html` and HTML build inputs. */

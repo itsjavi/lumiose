@@ -31,6 +31,9 @@ export default function Home() {
           <a href="/menu">Menu</a> (<a href="/menu/island">in an island</a>)
         </li>
         <li>
+          <a href="/listbox">Listbox</a>
+        </li>
+        <li>
           <a href="/combobox">Combobox</a> (<a href="/combobox/island">in an island</a>)
         </li>
         <li>

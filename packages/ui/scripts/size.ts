@@ -73,6 +73,12 @@ const COMPONENTS: Component[] = [
     css: "menu/menu.css",
   },
   {
+    name: "listbox",
+    module: "listbox/listbox.tsx",
+    scripts: ["listbox/listbox.script.ts"],
+    css: "listbox/listbox.css",
+  },
+  {
     name: "combobox",
     module: "combobox/combobox.tsx",
     scripts: ["combobox/combobox.script.ts"],
