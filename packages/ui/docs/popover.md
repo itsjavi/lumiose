@@ -209,6 +209,10 @@ Opening on hover needs JavaScript. Only `openOnHover` loads [Preview Card’s](p
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Popover.Root
 
 | Prop           | Type                      | Default |                                                                                                                                                                      |
@@ -264,4 +268,4 @@ at (see [Ids](README.md#ids)), and `popover` and `popovertarget` stay the parts'
 `align`, `sideOffset`, `alignOffset`) sit directly on `Popup`. Style a modal popover's backdrop
 through `::backdrop`, and any arrow pointer with a CSS pseudo-element matching `data-side`. There
 are no detached triggers (`handle`/`payload`), `actionsRef`, `initialFocus`, `finalFocus`,
-`onOpenChangeComplete`, or `render` props.
+`onOpenChangeComplete` props.

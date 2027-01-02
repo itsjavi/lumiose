@@ -141,6 +141,10 @@ reserving its space and keeping it out of the tab order.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Control`, `Value`, `Indicator`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Clipboard.Root
 
 | Prop             | Type                                                      | Default |                                                                        |

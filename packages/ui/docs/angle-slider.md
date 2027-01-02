@@ -162,6 +162,10 @@ and follows edits without shifting the layout.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Control`, `Thumb`, `MarkerGroup`, `Marker` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### AngleSlider.Root
 
 | Prop               | Type                       | Default       |                                                                                               |

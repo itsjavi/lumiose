@@ -3,6 +3,7 @@
 // role, the range and `aria-valuetext` with the formatted value; its native `low`, `high` and
 // `optimum` pass through. The Root around it holds the label and the value text, and sets
 // `--lu-value`. No script.
+import { Box, Inline, type PartProps } from "../render.tsx";
 import { createContext, useContext, useId } from "lumiose";
 import { withStyle } from "../placement/placement.ts";
 import { formatValue, percent } from "../progress/value.ts";
@@ -21,7 +22,7 @@ interface MeterContextValue {
 const MeterContext = createContext<MeterContextValue>();
 
 /** `Meter.Root` renders a `<div>` around the parts, with `--lu-value` (0% to 100%). */
-export type MeterRootProps = JSX.HTMLProps<HTMLElement> & {
+export type MeterRootProps = PartProps<"Box", "div"> & {
   /** The measured value, from `min` to `max`. */
   value: number;
   /** The bottom of the range. Default `0`. */
@@ -50,7 +51,7 @@ export type MeterTrackProps = Without<
 >;
 
 /** A `<span>` with the formatted value. */
-export type MeterValueProps = Without<JSX.IntrinsicElements["span"], "children"> & {
+export type MeterValueProps = Without<PartProps<"Inline", "span">, "children"> & {
   /** Renders the value your way, from the formatted value and the number. */
   children?: (formattedValue: string, value: number) => JSX.Element;
 };
@@ -86,12 +87,12 @@ function Root({
   };
   return (
     <MeterContext value={context}>
-      <div
+      <Box
         {...rest}
         style={withStyle(style, { "--lu-value": `${percent(value, low(), high())}%` })}
       >
         {children}
-      </div>
+      </Box>
     </MeterContext>
   );
 }
@@ -123,9 +124,9 @@ function Track(props: MeterTrackProps) {
 function Value({ children, ...rest }: MeterValueProps) {
   const meter = useMeter("Value");
   return (
-    <span {...rest} data-value="">
+    <Inline {...rest} data-value="">
       {children ? children(meter.text(), meter.value()) : meter.text()}
-    </span>
+    </Inline>
   );
 }
 

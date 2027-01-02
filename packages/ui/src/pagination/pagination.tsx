@@ -6,6 +6,7 @@
 // type="button">` when `href` is omitted (natively `disabled` when disabled), Previous and Next
 // wrap Link with default labels and `rel="prev"` / `rel="next"`, and Ellipsis is a hidden gap
 // indicator. Zero client JavaScript and no core CSS of its own.
+import { Inline, type PartProps } from "../render.tsx";
 import { paginationLabel, stepsLabels } from "../locale/labels.ts";
 import { labelLanguage } from "../locale/language.ts";
 import { createContext, Dynamic, useContext } from "lumiose";
@@ -55,7 +56,7 @@ export type PaginationNextProps = Omit<PaginationLinkProps, "active">;
  * skipped page numbers. Leave it empty for the default theme's ellipsis icon, or pass custom
  * children.
  */
-export type PaginationEllipsisProps = JSX.IntrinsicElements["span"];
+export type PaginationEllipsisProps = PartProps<"Inline", "span">;
 
 const PaginationLanguage = createContext<() => string | undefined>();
 
@@ -153,9 +154,9 @@ function Next({ children, rel, href, disabled, ...rest }: PaginationNextProps) {
 
 function Ellipsis({ children, ...rest }: PaginationEllipsisProps) {
   return (
-    <span role="presentation" aria-hidden="true" {...rest}>
+    <Inline role="presentation" aria-hidden="true" {...rest}>
       {children}
-    </span>
+    </Inline>
   );
 }
 

@@ -4,6 +4,15 @@
 // `Command.Dialog` wrapper. `<lu-command>` (command.script.ts, decision-63) owns filtering,
 // keyboard navigation, grouping, empty states, and popover lifecycle.
 import {
+  mergeRefs,
+  liveProps,
+  Box,
+  Inline,
+  ListItem,
+  ListPart,
+  type PartProps,
+} from "../render.tsx";
+import {
   createContext,
   effect,
   isServer,
@@ -82,28 +91,28 @@ export interface CommandRootProps extends Without<ElementProps, "id" | "children
 export type CommandTriggerProps = JSX.IntrinsicElements["button"];
 
 /** A `<div popover role="dialog">` anchored to `Command.Trigger` for popover mode. */
-export type CommandPopupProps = Without<JSX.IntrinsicElements["div"], "id"> & PlacementProps;
+export type CommandPopupProps = Without<PartProps<"Box", "div">, "id"> & PlacementProps;
 
 /** The `<input role="combobox">` that filters the command list and holds keyboard focus. */
 export type CommandInputProps = Without<JSX.IntrinsicElements["input"], "type" | "value">;
 
 /** The `<div role="listbox">` container for groups, items, link items, and separators. */
-export type CommandListProps = Without<JSX.IntrinsicElements["div"], "id">;
+export type CommandListProps = Without<PartProps<"List", "div">, "id">;
 
 /** A `<div role="status">` shown automatically when no items match the current query. */
-export type CommandEmptyProps = Without<JSX.IntrinsicElements["div"], "id">;
+export type CommandEmptyProps = Without<PartProps<"Box", "div">, "id">;
 
 /** A `<div role="status">` for loading or result-count announcements. */
-export type CommandStatusProps = JSX.IntrinsicElements["div"];
+export type CommandStatusProps = PartProps<"Box", "div">;
 
 /** A `<div role="group">` of items, named by its `Command.GroupLabel`. */
-export type CommandGroupProps = JSX.IntrinsicElements["div"];
+export type CommandGroupProps = PartProps<"Box", "div">;
 
 /** A `<div role="presentation">` heading that labels its enclosing `Command.Group`. */
-export type CommandGroupLabelProps = JSX.IntrinsicElements["div"];
+export type CommandGroupLabelProps = PartProps<"Box", "div">;
 
 /** An interactive action item (`<div role="option">`). */
-export type CommandItemProps = Without<JSX.IntrinsicElements["div"], "onSelect"> & {
+export type CommandItemProps = Without<PartProps<"Item", "div">, "onSelect"> & {
   /** Unique identifier passed to `onSelect` and matched when filtering. */
   value: string;
   /** Display label used for filtering when the visible text differs. */
@@ -135,10 +144,10 @@ export type CommandLinkItemProps = Without<JSX.IntrinsicElements["a"], "onSelect
 };
 
 /** A decorative divider hairline (`<div role="presentation">`) between groups or items. */
-export type CommandSeparatorProps = JSX.IntrinsicElements["div"];
+export type CommandSeparatorProps = PartProps<"Box", "div">;
 
 /** A decorative keyboard shortcut hint (`<span aria-hidden="true">`) aligned at inline end. */
-export type CommandShortcutProps = JSX.IntrinsicElements["span"];
+export type CommandShortcutProps = PartProps<"Inline", "span">;
 
 interface CommandContextValue {
   id: string;
@@ -281,7 +290,7 @@ function Popup({
 }: CommandPopupProps) {
   const command = useCommand();
   return (
-    <div
+    <Box
       aria-modal="false"
       aria-labelledby={
         rest["aria-label"] || rest["aria-labelledby"]
@@ -292,10 +301,12 @@ function Popup({
       role="dialog"
       id={command.popupId}
       popover="auto"
-      {...placement({ side, align, sideOffset, alignOffset, style }, command.id, "bottom", "start")}
+      {...liveProps(() =>
+        placement({ side, align, sideOffset, alignOffset, style }, command.id, "bottom", "start"),
+      )}
     >
       {isServer ? command.list.content(children) : children}
-    </div>
+    </Box>
   );
 }
 
@@ -332,9 +343,9 @@ function ListElement({
   const { virtual, role } = untrack(() => command.list);
   const isGrid = () => role() === "grid";
   return (
-    <div
+    <ListPart
       {...rest}
-      ref={listEl}
+      ref={mergeRefs(listEl, rest.ref)}
       id={command.listId}
       role={role()}
       data-virtual={virtual() ? "" : undefined}
@@ -343,7 +354,7 @@ function ListElement({
       aria-colcount={isGrid() ? virtual()!.columns() : undefined}
     >
       {isServer ? content : children}
-    </div>
+    </ListPart>
   );
 }
 
@@ -377,18 +388,18 @@ function List(props: CommandListProps) {
 function Empty({ children, ...rest }: CommandEmptyProps) {
   const command = useCommand();
   return (
-    <div {...rest} id={command.emptyId} role="status" hidden>
+    <Box {...rest} id={command.emptyId} role="status" hidden>
       {children}
-    </div>
+    </Box>
   );
 }
 
 function Status({ children, ...rest }: CommandStatusProps) {
   useCommand();
   return (
-    <div {...rest} role="status">
+    <Box {...rest} role="status">
       {children}
-    </div>
+    </Box>
   );
 }
 
@@ -399,9 +410,9 @@ function GroupElement({
 }: CommandGroupProps & { group: { labelId: string; labels: Signal<number> } }) {
   const content = isServer ? untrack(() => children) : undefined;
   return (
-    <div aria-labelledby={group.labels() > 0 ? group.labelId : undefined} {...rest} role="group">
+    <Box aria-labelledby={group.labels() > 0 ? group.labelId : undefined} {...rest} role="group">
       {isServer ? content : children}
-    </div>
+    </Box>
   );
 }
 
@@ -422,9 +433,9 @@ function GroupLabel({ children, ...rest }: CommandGroupLabelProps) {
   if (rest.id) group.labelId = rest.id;
   register(group.labels);
   return (
-    <div role="presentation" {...rest} id={group.labelId}>
+    <Box role="presentation" {...rest} id={group.labelId}>
       {children}
-    </div>
+    </Box>
   );
 }
 
@@ -449,7 +460,7 @@ function Item({
   );
 
   return (
-    <div
+    <ListItem
       {...rest}
       id={rest.id ?? itemId}
       role={isGrid() ? "gridcell" : "option"}
@@ -465,7 +476,7 @@ function Item({
       on:itemselect={handleItemSelect}
     >
       {children}
-    </div>
+    </ListItem>
   );
 }
 
@@ -517,15 +528,15 @@ function LinkItem({
 function Separator(props: CommandSeparatorProps) {
   useCommand();
   // Decorative inside `role="listbox"`: ARIA forbids `role="separator"` as a listbox child.
-  return <div {...props} role="presentation" data-separator="" />;
+  return <Box {...props} role="presentation" data-separator="" />;
 }
 
 function Shortcut({ children, ...rest }: CommandShortcutProps) {
   useCommand();
   return (
-    <span {...rest} aria-hidden="true" data-shortcut="">
+    <Inline {...rest} aria-hidden="true" data-shortcut="">
       {children}
-    </span>
+    </Inline>
   );
 }
 

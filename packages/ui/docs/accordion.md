@@ -150,6 +150,10 @@ closed panels all use native `<details>`. CSS blocks pointer clicks on disabled 
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Header`, `Panel` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Accordion.Root
 
 | Prop            | Type                         | Default |                                                                                                                   |

@@ -138,6 +138,10 @@ keep their configured sizes when the script loads, including under strict CSP. S
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Panel`, `ResizeTrigger` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Splitter.Root
 
 | Prop            | Type                         | Default        |                                                                                      |

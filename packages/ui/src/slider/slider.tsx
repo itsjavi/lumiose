@@ -5,6 +5,7 @@
 // nearest thumb on a press on the track, adds Page Up and Page Down, and keeps `--lu-slider-start`,
 // `--lu-slider-end` and the value text current. The `value` prop drives the thumbs when it changes;
 // their `input` and `change` events report back through `onValueChange` and `onValueCommitted`.
+import { Box, type PartProps } from "../render.tsx";
 import { createContext, effect, onCleanup, ref, signal, untrack, useContext, useId } from "lumiose";
 import {
   controlId,
@@ -106,13 +107,13 @@ export type SliderValueProps = Without<JSX.IntrinsicElements["output"], "childre
  * The `<div>` that holds the track and the thumbs, stacked; presses on it move a thumb. With two
  * thumbs or more it is a `role="group"` the Label names.
  */
-export type SliderControlProps = JSX.IntrinsicElements["div"];
+export type SliderControlProps = PartProps<"Box", "div">;
 
 /** The `<div>` rail of the track. */
-export type SliderTrackProps = JSX.IntrinsicElements["div"];
+export type SliderTrackProps = PartProps<"Box", "div">;
 
 /** The `<div>` that fills the selected part of the track, from `--lu-slider-start` to `--lu-slider-end`. */
-export type SliderIndicatorProps = JSX.IntrinsicElements["div"];
+export type SliderIndicatorProps = PartProps<"Box", "div">;
 
 /** A thumb: a native `<input type="range">`, the next value of the slider in order. */
 export type SliderThumbProps = Omit<
@@ -308,7 +309,7 @@ function Control({ children, ...rest }: SliderControlProps) {
   const range = untrack(() => slider.values().length > 1);
   const labelled = untrack(() => slider.labels.count > 0);
   return (
-    <div
+    <Box
       role={range ? "group" : undefined}
       aria-labelledby={
         range && labelled && rest["aria-label"] === undefined ? slider.labelId : undefined
@@ -317,22 +318,22 @@ function Control({ children, ...rest }: SliderControlProps) {
       data-control=""
     >
       {children}
-    </div>
+    </Box>
   );
 }
 
 function Track({ children, ...rest }: SliderTrackProps) {
   useSlider("Track");
   return (
-    <div {...rest} data-track="">
+    <Box {...rest} data-track="">
       {children}
-    </div>
+    </Box>
   );
 }
 
 function Indicator(props: SliderIndicatorProps) {
   useSlider("Indicator");
-  return <div {...props} data-indicator="" />;
+  return <Box {...props} data-indicator="" />;
 }
 
 function Thumb(props: SliderThumbProps) {

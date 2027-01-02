@@ -107,6 +107,10 @@ so they cannot toggle and submit nothing. The theme dims `:disabled` and `[aria-
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Group` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Toolbar.Root
 
 | Prop          | Type                         | Default        |                                                                        |

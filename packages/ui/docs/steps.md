@@ -196,6 +196,10 @@ Previous and Next stay hidden but keep their space until the [element](how-it-wo
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Indicator`, `Title`, `Description`, `Separator`, `Content`, `CompletedContent` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Steps.Root
 
 | Prop             | Type                         | Default        |                                                                                         |

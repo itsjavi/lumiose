@@ -151,6 +151,10 @@ wheel support and clamping. It formats and submits numbers and follows form rese
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Group`, `ScrubArea` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### NumberField.Root
 
 | Prop                               | Type                                          | Default        |                                                                                        |
@@ -202,5 +206,5 @@ Full-width and Arabic-Indic digits such as `１` and `٤` work too.
 
 **Differences from Base UI's NumberField.** No `ScrubAreaCursor`: Base UI draws a cursor because
 its scrub area locks the pointer (which hides the real one); this scrub area keeps the real cursor
-(a resize cursor), so a drag stops at the screen's edge. No `inputRef`, no `render`. `locale` is a
+(a resize cursor), so a drag stops at the screen's edge. No `inputRef`. `locale` is a
 string, written to the element for its script.

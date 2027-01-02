@@ -4,6 +4,7 @@
 // server HTML, loading at once (or lazily), hidden while it loads and after it fails; Fallback
 // renders a `<span>` (initials, an icon), shown until the image has loaded, after an optional
 // delay. Without JavaScript the image covers the fallback once it loads.
+import { Inline, type PartProps } from "../render.tsx";
 import { onMount, ref, untrack } from "lumiose";
 import { withStyle } from "../placement/placement.ts";
 import avatarScript from "./avatar.script.ts?client";
@@ -30,7 +31,7 @@ export type AvatarImageProps = JSX.IntrinsicElements["img"] & {
 };
 
 /** `Avatar.Fallback` renders a `<span>`, shown until the image has loaded. */
-export type AvatarFallbackProps = JSX.IntrinsicElements["span"] & {
+export type AvatarFallbackProps = PartProps<"Inline", "span"> & {
   /**
    * How long to wait before showing the fallback, in milliseconds: an image that loads sooner never
    * shows it. Default `0`.
@@ -87,7 +88,7 @@ function Image({
 /** What shows until the image has loaded: initials or an icon, in a `<span data-fallback>`. */
 function Fallback({ delay, style, children, ...rest }: AvatarFallbackProps) {
   return (
-    <span
+    <Inline
       {...rest}
       data-fallback
       style={
@@ -95,7 +96,7 @@ function Fallback({ delay, style, children, ...rest }: AvatarFallbackProps) {
       }
     >
       {children}
-    </span>
+    </Inline>
   );
 }
 

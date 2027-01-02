@@ -4,6 +4,7 @@
 // trigger, find-in-page and the `open` prop all end in its `toggle` event, the single source of
 // `onOpenChange`. The client script (./panel.ts) adds Base UI's animation hooks and the disabled
 // trigger. Ported from Timeless's approach (https://timeless.build).
+import { Box, type PartProps } from "../render.tsx";
 import { createContext, effect, ref, untrack, useContext, useId } from "lumiose";
 import collapsibleScript from "./collapsible.script.ts?client";
 import { chained } from "../batched.ts";
@@ -44,7 +45,7 @@ export interface CollapsibleRootProps extends Omit<DetailsProps, "open" | "child
 /** The `<summary>` that opens and closes the panel: the first child of `Collapsible.Root`. */
 export type CollapsibleTriggerProps = JSX.IntrinsicElements["summary"];
 /** The `<div>` that the trigger shows and hides. */
-export type CollapsiblePanelProps = Without<JSX.IntrinsicElements["div"], "id">;
+export type CollapsiblePanelProps = Without<PartProps<"Box", "div">, "id">;
 
 interface CollapsibleContextValue {
   triggerId: string;
@@ -141,9 +142,9 @@ function Trigger({ children, ...rest }: CollapsibleTriggerProps) {
 function Panel({ children, ...rest }: CollapsiblePanelProps) {
   const collapsible = useCollapsible();
   return (
-    <div {...rest} id={collapsible.panelId}>
+    <Box {...rest} id={collapsible.panelId}>
       {children}
-    </div>
+    </Box>
   );
 }
 

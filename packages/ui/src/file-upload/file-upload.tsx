@@ -4,6 +4,7 @@
 // (file-upload.script.ts) adds drag-and-drop (`data-dragging`), client-side `accept` /
 // `maxFileSize` / `maxFiles` validation, `DataTransfer` syncing back to the native input on drops,
 // removals and Clear, auto-list rendering on server pages, and Field integration.
+import { Box, Inline, type PartProps } from "../render.tsx";
 import { noFileLabel, removeLabel as defaultRemoveLabel } from "../locale/labels.ts";
 import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, isServer, ref, untrack, useContext, useId } from "lumiose";
@@ -80,7 +81,7 @@ export interface FileUploadRootProps extends Without<ElementProps, "children" | 
  * opens the file picker; when it holds no nested button or link, it becomes keyboard-focusable
  * (`role="button"`, `tabindex="0"`) and activates on Enter and Space.
  */
-export type FileUploadDropzoneProps = JSX.IntrinsicElements["div"];
+export type FileUploadDropzoneProps = PartProps<"Box", "div">;
 
 /**
  * A `<button type="button">` that opens the native file picker dialog. Without JavaScript
@@ -117,10 +118,10 @@ export type FileUploadItemProps = JSX.IntrinsicElements["li"] & {
 };
 
 /** A `<span>` showing the item's file name (or custom `children`). */
-export type FileUploadItemNameProps = JSX.IntrinsicElements["span"];
+export type FileUploadItemNameProps = PartProps<"Inline", "span">;
 
 /** A `<span>` showing the item's formatted file size (or custom `children`). */
-export type FileUploadItemSizeProps = JSX.IntrinsicElements["span"];
+export type FileUploadItemSizeProps = PartProps<"Inline", "span">;
 
 /**
  * A `<button type="button">` that removes its `FileUpload.Item` from the selection and syncs
@@ -277,14 +278,14 @@ function Dropzone({ children, ...rest }: FileUploadDropzoneProps) {
   const upload = useFileUpload("Dropzone");
   const field = useField();
   return (
-    <div
+    <Box
       {...rest}
       data-dropzone=""
       data-disabled={upload.disabled() ? "" : undefined}
       data-invalid={field?.invalid() ? "" : undefined}
     >
       {children}
-    </div>
+    </Box>
   );
 }
 
@@ -395,9 +396,9 @@ function Item({ file, children, ...rest }: FileUploadItemProps) {
 function ItemName({ children, ...rest }: FileUploadItemNameProps) {
   const item = useFileUploadItem("ItemName");
   return (
-    <span {...rest} data-item-name="">
+    <Inline {...rest} data-item-name="">
       {children ?? item.file()?.name}
-    </span>
+    </Inline>
   );
 }
 
@@ -408,9 +409,9 @@ function ItemSize({ children, ...rest }: FileUploadItemSizeProps) {
     return file !== undefined ? formatFileSize(file.size) : undefined;
   };
   return (
-    <span {...rest} data-item-size="">
+    <Inline {...rest} data-item-size="">
       {children ?? fallback()}
-    </span>
+    </Inline>
   );
 }
 

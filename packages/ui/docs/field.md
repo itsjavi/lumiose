@@ -166,6 +166,10 @@ the Lumiose runtime, including in islands.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Field.Root
 
 | Prop                     | Type                                           | Default      |                                                                                      |

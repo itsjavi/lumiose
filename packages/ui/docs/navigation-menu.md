@@ -203,6 +203,10 @@ Escape or an outside click dismisses it. `value`, `onValueChange` and `bind:valu
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Icon`, `Content` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### NavigationMenu.Root
 
 | Prop            | Type                              | Default        |                                                                                                                     |
@@ -249,4 +253,4 @@ handlers) and passes them through: `href` and `target` on a `Link`, `disabled` a
 anchored to its trigger: there is no shared `Viewport`, `Popup`, `Positioner`, `Portal`,
 `Backdrop` or `Arrow`, and so no `--popup-width` and `--popup-height` to animate one box between
 contents. `data-activation-direction` lets a content slide in from where the previous one was. No
-`actionsRef`, `onOpenChangeComplete`, `keepMounted` or `render`.
+`actionsRef`, `onOpenChangeComplete`, `keepMounted`.

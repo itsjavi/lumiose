@@ -193,6 +193,10 @@ submission and reset. `Value` keeps the server text. A colour always has a value
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Swatch` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### ColorField.Root
 
 | Prop               | Type                             | Default     |                                                                               |

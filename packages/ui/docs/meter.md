@@ -75,6 +75,10 @@ Server HTML includes the native `<meter>`, value, range, label and text. Meter n
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Root`, `Value` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Meter.Root
 
 | Prop               | Type                                                | Default             |                                                                                                                      |

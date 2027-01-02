@@ -11,6 +11,7 @@
 //   toast in place; a close runs its exit animation, then the manager removes it.
 //
 // Ported from Timeless's approach (https://timeless.build).
+import { Box, Heading, TextPart, type PartProps } from "../render.tsx";
 import { notificationsLabel } from "../locale/labels.ts";
 import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
@@ -105,7 +106,7 @@ export interface ToastProviderProps {
 export type ToastViewportProps = JSX.HTMLProps<ToastViewportElement>;
 
 /** A toast: a `<div role="status">`, or `role="alert"` for a high-priority one. */
-export type ToastRootProps = JSX.IntrinsicElements["div"] & {
+export type ToastRootProps = PartProps<"Box", "div"> & {
   /** The toast: one from a manager, or a plain object in server HTML. */
   toast: ToastObject | (ToastOptions & { id?: string });
   /**
@@ -114,11 +115,11 @@ export type ToastRootProps = JSX.IntrinsicElements["div"] & {
   swipeDirection?: ("up" | "down" | "left" | "right")[];
 };
 /** A `<div>` around the toast's text and buttons. */
-export type ToastContentProps = JSX.IntrinsicElements["div"];
+export type ToastContentProps = PartProps<"Box", "div">;
 /** The toast's `<h2>`: its children, or else the toast's `title`. */
-export type ToastTitleProps = JSX.IntrinsicElements["h2"];
+export type ToastTitleProps = PartProps<"Title", "h2">;
 /** The toast's `<p>`: its children, or else the toast's `description`. */
-export type ToastDescriptionProps = JSX.IntrinsicElements["p"];
+export type ToastDescriptionProps = PartProps<"Text", "p">;
 /** A `<button>` for the toast's action, with the toast's `actionProps`; nothing without them. */
 export type ToastActionProps = JSX.IntrinsicElements["button"];
 /** A `<button>` that closes the toast. Name it, with text or `aria-label`. */
@@ -344,7 +345,7 @@ function Root({
 
   return (
     <ToastItemContext value={{ toast, elementId }}>
-      <div
+      <Box
         role={toast.priority === "high" ? "alert" : "status"}
         aria-atomic="true"
         {...rest}
@@ -360,13 +361,13 @@ function Root({
         on:close={handleClose}
       >
         {children}
-      </div>
+      </Box>
     </ToastItemContext>
   );
 }
 
 function Content({ children, ...rest }: ToastContentProps) {
-  return <div {...rest}>{children}</div>;
+  return <Box {...rest}>{children}</Box>;
 }
 
 function Title({ children, ...rest }: ToastTitleProps) {
@@ -375,9 +376,9 @@ function Title({ children, ...rest }: ToastTitleProps) {
   return (
     <>
       {content() ? (
-        <h2 {...rest} data-title="">
+        <Heading {...rest} data-title="">
           {content()}
-        </h2>
+        </Heading>
       ) : null}
     </>
   );
@@ -389,9 +390,9 @@ function Description({ children, ...rest }: ToastDescriptionProps) {
   return (
     <>
       {content() ? (
-        <p {...rest} data-description="">
+        <TextPart {...rest} data-description="">
           {content()}
-        </p>
+        </TextPart>
       ) : null}
     </>
   );

@@ -94,6 +94,14 @@ In an island, `bind:open` keeps a signal in sync.
 
 ## API
 
+Use `<Tooltip.Trigger render="a" href="/docs">Docs</Tooltip.Trigger>` for a link.
+It keeps its destination and accessible description without JavaScript. A function can
+forward the same props to a router link or one action such as a menu trigger.
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Popup` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Tooltip.Root
 
 | Prop                    | Type                      | Default |                                                                                                                                                                                                      |
@@ -125,4 +133,4 @@ The placement props of [Popover.Popup](popover.md#popoverpopup): `side` (default
 **Differences from Base UI's Tooltip.** Every tip shares the 400 ms delay rule without
 a `Provider`. Native `popover="hint"` (or `"manual"`) and CSS anchors replace `Portal`,
 `Positioner`, `Viewport` and `Arrow`. Server HTML already sets `aria-describedby`.
-No `trackCursorAxis`, detached `handle` or `payload`, `actionsRef`, `onOpenChangeComplete` or `render`.
+No `trackCursorAxis`, detached `handle` or `payload`, `actionsRef`, `onOpenChangeComplete`.

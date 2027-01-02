@@ -236,6 +236,10 @@ starts over from the top. Commands need JavaScript. Use `open`, `onOpenChange`,
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Popup`, `Group`, `GroupLabel`, `RadioGroup`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Menu.Root
 
 | Prop           | Type                      | Default |                                                              |
@@ -329,4 +333,4 @@ between triggers and popups and between labels and groups.
 menus, popups follow their triggers and outside presses reach the page. Native buttons
 respond to Enter and Space without script. Use `[aria-checked="true"]` for indicators.
 Only submenus open on hover and the 100 ms delay is fixed. No `modal`, `openOnHover`,
-`closeParentOnClick`, detached `handle` or `payload`, `actionsRef` or `render`.
+`closeParentOnClick`, detached `handle` or `payload`, `actionsRef`.

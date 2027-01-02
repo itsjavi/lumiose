@@ -1318,7 +1318,7 @@ a long list and choose a different value without an island.
 ## Differences from Base UI
 
 When porting from Base UI 1.9, use the element shown in each component’s Anatomy section.
-There is no polymorphic `render` prop or `asChild`. Native dialogs and popovers use the
+Parts that accept `render` list it in their API table. There is no `asChild`. Native dialogs and popovers use the
 browser’s top layer. Use `::backdrop` and placement props on the popup in place of separate
 `Portal`, `Backdrop` and `Positioner` parts.
 
@@ -3588,6 +3588,10 @@ closed panels all use native `<details>`. CSS blocks pointer clicks on disabled 
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Header`, `Panel` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Accordion.Root
 
 | Prop            | Type                         | Default |                                                                                                                   |
@@ -3757,6 +3761,10 @@ Choose `"polite"` or `"assertive"` for messages that appear or change after an a
 - [Field](field.md): inline validation messages attached to a form control.
 
 ## API
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Root`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Alert.Root
 
@@ -3937,6 +3945,10 @@ and follows edits without shifting the layout.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Control`, `Thumb`, `MarkerGroup`, `Marker` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### AngleSlider.Root
 
 | Prop               | Type                       | Default       |                                                                                               |
@@ -4109,6 +4121,10 @@ Use `bind:value` in an island to track the text.
 - [Input](input.md): a text field without suggestions.
 
 ## API
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Autocomplete.Root
 
@@ -4316,6 +4332,10 @@ and named, even on failure, when the browser shows a broken image.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Fallback` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Avatar.Image
 
 | Prop                    | Type                                                 | Default |                                                                                                                                                       |
@@ -4338,7 +4358,7 @@ For the DOM event, use [`on:loadingstatuschange`](how-it-works.md#lu-avatar).
 
 **Differences from Base UI's Avatar.** The image is always in the page, as with Base UI's
 `keepMounted`: it starts loading with the server HTML, supports `loading="lazy"`, and shows without
-JavaScript. Without either `src` or `srcset`, the status is `"error"`. No `render`.
+JavaScript. Without either `src` or `srcset`, the status is `"error"`.
 
 <!-- source: breadcrumb.md -->
 
@@ -4487,6 +4507,10 @@ Every part is native HTML with ARIA attributes. No script is needed.
 - [UI components](README.md): the approach, styling and the other components.
 
 ## API
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Page`, `Ellipsis` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Breadcrumb.Root
 
@@ -5013,6 +5037,10 @@ reserving its space and keeping it out of the tab order.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Control`, `Value`, `Indicator`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Clipboard.Root
 
 | Prop             | Type                                                      | Default |                                                                        |
@@ -5176,6 +5204,10 @@ closed panels all use native `<details>`. CSS blocks pointer clicks on disabled 
 - [Theming](theming.md): the default theme's classes and custom properties.
 
 ## API
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Panel` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Collapsible.Root
 
@@ -5395,6 +5427,10 @@ submission and reset. `Value` keeps the server text. A colour always has a value
 - [Form](form.md): refill behavior after failed submissions and native reset syncing.
 
 ## API
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Swatch` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### ColorField.Root
 
@@ -5809,6 +5845,10 @@ selection the server rendered.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Combobox.Root
 
 | Prop                | Type                                     | Default      |                                                                                                             |
@@ -5886,7 +5926,7 @@ options and `label` for filtering, `itemToStringLabel` for unmounted values.
 
 Chips update without an island. Combobox has its own `Label` alongside `Field.Label`.
 Arrows skip disabled options as in Zag. No controlled `inputValue`, `actionsRef`,
-`render` or `autoHighlight`. [Autocomplete](autocomplete.md) supports `autoHighlight`
+or `autoHighlight`. [Autocomplete](autocomplete.md) supports `autoHighlight`
 and `inline` for free text.
 
 <!-- source: command.md -->
@@ -6229,6 +6269,10 @@ their estimated height.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status`, `Separator`, `Shortcut` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Command.Root
 
 | Prop                                | Type                                         | Default      |                                                                                                                      |
@@ -6436,6 +6480,10 @@ A right-click shows the browser's own menu. The custom popup stays hidden.
 - [UI components](README.md): the approach, styling and the other components.
 
 ## API
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Popup`, `Group`, `GroupLabel`, `RadioGroup`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### ContextMenu.Root
 
@@ -6793,6 +6841,10 @@ Even `open={true}` waits for hydration.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Dialog.Root
 
 | Prop           | Type                        | Default    | Description                                                           |
@@ -6826,7 +6878,7 @@ and the labelling attributes. The parts own `command`, `commandfor` and the
 Dialogs are always modal (`showModal()`), `closedby` (`"any"`, `"closerequest"`, `"none"`)
 controls Escape and outside-click dismissal, and native `autofocus` controls initial focus; there
 are no `modal`, `disablePointerDismissal`, `initialFocus`, `finalFocus`, `actionsRef`, detached
-trigger `handle`/`payload`, `onOpenChangeComplete`, or `render` props (use `on:close` and
+trigger `handle`/`payload`, `onOpenChangeComplete` props (use `on:close` and
 `event.currentTarget.returnValue` on `Dialog.Popup`).
 
 <!-- source: drawer.md -->
@@ -6998,6 +7050,10 @@ the close buttons, Escape and outside clicks work in server HTML. CSS places the
 - [UI components](README.md): the approach, styling and the other components.
 
 ## API
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Content`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Drawer.Root
 
@@ -7186,6 +7242,10 @@ until hover or focus. See [How it works](how-it-works.md#lu-editable) for events
 - [Field](field.md): label, description, and validation errors around form controls.
 
 ## API
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Area`, `Control`, `Preview` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Editable.Root
 
@@ -7398,6 +7458,10 @@ the Lumiose runtime, including in islands.
   `fail()` and `actionData()`.
 
 ## API
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Field.Root
 
@@ -7705,6 +7769,10 @@ the page language used for filenames and “No file chosen”.
 - [Button](button.md): themed trigger and clear button variants.
 
 ## API
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Dropzone`, `ItemName`, `ItemSize` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### FileUpload.Root
 
@@ -8086,6 +8154,10 @@ need the [element’s script](how-it-works.md#lu-inline-autocomplete), which run
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Popup`, `List`, `Group`, `GroupLabel`, `Item`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### InlineAutocomplete.Root
 
 | Prop              | Type                                                       | Default      |                                                                                       |
@@ -8379,6 +8451,10 @@ The [script](how-it-works.md#lu-input-group) redirects addon clicks and updates
 - [Button](button.md): action buttons inside `InputGroup.Addon`.
 
 ## API
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Addon` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### InputGroup.Root
 
@@ -8744,6 +8820,10 @@ fades or buttons show. Clicking the strip does nothing.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Viewport`, `Content`, `Item`, `Edge` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Marquee.Root
 
 | Prop                 | Type                                    | Default   |                                                                                                                                                                                                           |
@@ -9014,6 +9094,10 @@ starts over from the top. Commands need JavaScript. Use `open`, `onOpenChange`,
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Popup`, `Group`, `GroupLabel`, `RadioGroup`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Menu.Root
 
 | Prop           | Type                      | Default |                                                              |
@@ -9107,7 +9191,7 @@ between triggers and popups and between labels and groups.
 menus, popups follow their triggers and outside presses reach the page. Native buttons
 respond to Enter and Space without script. Use `[aria-checked="true"]` for indicators.
 Only submenus open on hover and the 100 ms delay is fixed. No `modal`, `openOnHover`,
-`closeParentOnClick`, detached `handle` or `payload`, `actionsRef` or `render`.
+`closeParentOnClick`, detached `handle` or `payload`, `actionsRef`.
 
 <!-- source: menubar.md -->
 
@@ -9376,6 +9460,10 @@ Server HTML includes the native `<meter>`, value, range, label and text. Meter n
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Root`, `Value` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Meter.Root
 
 | Prop               | Type                                                | Default             |                                                                                                                      |
@@ -9607,6 +9695,10 @@ Escape or an outside click dismisses it. `value`, `onValueChange` and `bind:valu
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Icon`, `Content` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### NavigationMenu.Root
 
 | Prop            | Type                              | Default        |                                                                                                                     |
@@ -9653,7 +9745,7 @@ handlers) and passes them through: `href` and `target` on a `Link`, `disabled` a
 anchored to its trigger: there is no shared `Viewport`, `Popup`, `Positioner`, `Portal`,
 `Backdrop` or `Arrow`, and so no `--popup-width` and `--popup-height` to animate one box between
 contents. `data-activation-direction` lets a content slide in from where the previous one was. No
-`actionsRef`, `onOpenChangeComplete`, `keepMounted` or `render`.
+`actionsRef`, `onOpenChangeComplete`, `keepMounted`.
 
 <!-- source: number-field.md -->
 
@@ -9810,6 +9902,10 @@ wheel support and clamping. It formats and submits numbers and follows form rese
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Group`, `ScrubArea` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### NumberField.Root
 
 | Prop                               | Type                                          | Default        |                                                                                        |
@@ -9861,7 +9957,7 @@ Full-width and Arabic-Indic digits such as `１` and `٤` work too.
 
 **Differences from Base UI's NumberField.** No `ScrubAreaCursor`: Base UI draws a cursor because
 its scrub area locks the pointer (which hides the real one); this scrub area keeps the real cursor
-(a resize cursor), so a drag stops at the screen's edge. No `inputRef`, no `render`. `locale` is a
+(a resize cursor), so a drag stops at the screen's edge. No `inputRef`. `locale` is a
 string, written to the element for its script.
 
 <!-- source: otp-field.md -->
@@ -9979,6 +10075,10 @@ you set `dir`.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Slot`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### OTPField.Root
 
 | Prop                               | Type                                               | Default           |                                                                                                                                                                                            |
@@ -10011,7 +10111,7 @@ Field generates.
 **Differences from Base UI's OTPField.** `Slot` replaces the per-character `Input`s; the
 `Separator` is visual (`aria-hidden`). `normalizeValue` (`(text) => text.toUpperCase()`, say)
 works in an island, where Root hands it to the element: a server page's script cannot receive a
-function. No `inputRef`, no `render`.
+function. No `inputRef`.
 
 <!-- source: pagination.md -->
 
@@ -10197,6 +10297,10 @@ so neither takes focus or navigates. Omit `href` to render button controls for c
 - [UI components](README.md): the approach, styling and the other components.
 
 ## API
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Ellipsis` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Pagination.Root
 
@@ -10612,6 +10716,10 @@ Opening on hover needs JavaScript. Only `openOnHover` loads [Preview Card’s](p
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Popover.Root
 
 | Prop           | Type                      | Default |                                                                                                                                                                      |
@@ -10667,7 +10775,7 @@ at (see [Ids](README.md#ids)), and `popover` and `popovertarget` stay the parts'
 `align`, `sideOffset`, `alignOffset`) sit directly on `Popup`. Style a modal popover's backdrop
 through `::backdrop`, and any arrow pointer with a CSS pseudo-element matching `data-side`. There
 are no detached triggers (`handle`/`payload`), `actionsRef`, `initialFocus`, `finalFocus`,
-`onOpenChangeComplete`, or `render` props.
+`onOpenChangeComplete` props.
 
 <!-- source: preview-card.md -->
 
@@ -10762,6 +10870,10 @@ The link works and the card never opens. Use `bind:open` in an island to follow 
 - [Tooltip](tooltip.md): a short text tip on hover or focus.
 
 ## API
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Popup` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### PreviewCard.Root
 
@@ -10938,6 +11050,10 @@ No script is needed. A new render updates the value, for example from a signal i
 - [Toast](toast.md): tell the user when the task is done.
 
 ## API
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Root`, `Value` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Progress.Root
 
@@ -11292,6 +11408,10 @@ and space. Custom shapes, overlays and hover-only visibility need the script.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Viewport`, `Content`, `Scrollbar`, `Thumb`, `Corner` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### ScrollArea.Root
 
 | Prop                    | Type                          | Default |                                                                                                |
@@ -11319,7 +11439,7 @@ language (“Jump to bottom” in English), or pass text or an icon. An external
 
 **Differences from Base UI's ScrollArea.** The custom properties are `--lu-scroll-area-*` (Base
 UI's `--scroll-area-*`); the viewport is focusable while it overflows; `stickToBottom` and
-`JumpToBottom` are additions for streaming feeds; no `render`.
+`JumpToBottom` are additions for streaming feeds.
 
 <!-- source: select.md -->
 
@@ -11802,6 +11922,10 @@ handles track presses and enforces thumb order and spacing.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Control`, `Track`, `Indicator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Slider.Root
 
 | Prop                     | Type                             | Default        |                                                                                      |
@@ -11978,6 +12102,10 @@ Server HTML includes the status and its visually-hidden label. Spinner needs no 
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Spinner` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Spinner
 
 | Prop    | Type     | Default     |                                                                                                                                                      |
@@ -12132,6 +12260,10 @@ keep their configured sizes when the script loads, including under strict CSP. S
 - [Scroll Area](scroll-area.md): scrollable panel contents with custom scrollbars.
 
 ## API
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Panel`, `ResizeTrigger` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Splitter.Root
 
@@ -12385,6 +12517,10 @@ Previous and Next stay hidden but keep their space until the [element](how-it-wo
 - [Progress](progress.md): determinate and indeterminate progress bars.
 
 ## API
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Indicator`, `Title`, `Description`, `Separator`, `Content`, `CompletedContent` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Steps.Root
 
@@ -12703,6 +12839,10 @@ or give each form its own page. The theme marks selection even without the indic
 - [How it works](how-it-works.md#lu-tabs) covers the element, disabled tabs and indicator placement.
 
 ## API
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `List`, `Panel`, `Indicator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Tabs.Root
 
@@ -13102,6 +13242,10 @@ Use an island to add, update and close notices through a manager.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Root`, `Content`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Toast.createToastManager
 
 `Toast.createToastManager()` returns a manager that islands can share.
@@ -13161,7 +13305,7 @@ Override defaults such as `role`, `aria-label` and `type`. `Close` targets its r
 
 **Differences from Base UI's Toast.** Toasts are live regions. Base UI uses non-modal dialogs.
 Plain objects work in server HTML without a manager. The viewport uses the top layer without
-`Portal` or `Positioner`. No generic `data` payload, collapsed deck expansion (`expanded`) or `render`.
+`Portal` or `Positioner`. No generic `data` payload, collapsed deck expansion (`expanded`).
 `actionProps` accepts only the keys listed above.
 
 <!-- source: toggle.md -->
@@ -13486,6 +13630,10 @@ so they cannot toggle and submit nothing. The theme dims `:disabled` and `[aria-
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Group` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Toolbar.Root
 
 | Prop          | Type                         | Default        |                                                                        |
@@ -13617,6 +13765,14 @@ In an island, `bind:open` keeps a signal in sync.
 
 ## API
 
+Use `<Tooltip.Trigger render="a" href="/docs">Docs</Tooltip.Trigger>` for a link.
+It keeps its destination and accessible description without JavaScript. A function can
+forward the same props to a router link or one action such as a menu trigger.
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Popup` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Tooltip.Root
 
 | Prop                    | Type                      | Default |                                                                                                                                                                                                      |
@@ -13648,7 +13804,7 @@ The placement props of [Popover.Popup](popover.md#popoverpopup): `side` (default
 **Differences from Base UI's Tooltip.** Every tip shares the 400 ms delay rule without
 a `Provider`. Native `popover="hint"` (or `"manual"`) and CSS anchors replace `Portal`,
 `Positioner`, `Viewport` and `Arrow`. Server HTML already sets `aria-describedby`.
-No `trackCursorAxis`, detached `handle` or `payload`, `actionsRef`, `onOpenChangeComplete` or `render`.
+No `trackCursorAxis`, detached `handle` or `payload`, `actionsRef`, `onOpenChangeComplete`.
 
 <!-- source: virtual-grid.md -->
 

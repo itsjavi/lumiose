@@ -143,6 +143,10 @@ Even `open={true}` waits for hydration.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Dialog.Root
 
 | Prop           | Type                        | Default    | Description                                                           |
@@ -176,5 +180,5 @@ and the labelling attributes. The parts own `command`, `commandfor` and the
 Dialogs are always modal (`showModal()`), `closedby` (`"any"`, `"closerequest"`, `"none"`)
 controls Escape and outside-click dismissal, and native `autofocus` controls initial focus; there
 are no `modal`, `disablePointerDismissal`, `initialFocus`, `finalFocus`, `actionsRef`, detached
-trigger `handle`/`payload`, `onOpenChangeComplete`, or `render` props (use `on:close` and
+trigger `handle`/`payload`, `onOpenChangeComplete` props (use `on:close` and
 `event.currentTarget.returnValue` on `Dialog.Popup`).

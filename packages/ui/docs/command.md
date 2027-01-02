@@ -336,6 +336,10 @@ their estimated height.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status`, `Separator`, `Shortcut` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Command.Root
 
 | Prop                                | Type                                         | Default      |                                                                                                                      |

@@ -144,6 +144,10 @@ Every part is native HTML with ARIA attributes. No script is needed.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Page`, `Ellipsis` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Breadcrumb.Root
 
 | Prop              | Type     | Default        |                                                                                    |

@@ -173,6 +173,10 @@ A right-click shows the browser's own menu. The custom popup stays hidden.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger`, `Popup`, `Group`, `GroupLabel`, `RadioGroup`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### ContextMenu.Root
 
 | Prop           | Type                      | Default |                                                                                                                                                            |

@@ -5,6 +5,7 @@
 // trigger still needs its own name. Hover and keyboard focus open it through the client script,
 // which reads the trigger's delays from its attributes. Ported from Timeless's approach
 // (https://timeless.build).
+import { mergeRefs, liveProps, Inline, TooltipTarget, type PartProps } from "../render.tsx";
 import { createContext, effect, ref, useContext, useId } from "lumiose";
 import {
   anchorName,
@@ -44,7 +45,7 @@ export interface TooltipRootProps {
  * A `<button>` described by the tip (`aria-describedby`); its delays reach the client script as
  * `data-` attributes.
  */
-export type TooltipTriggerProps = JSX.IntrinsicElements["button"] & {
+export type TooltipTriggerProps = PartProps<"Trigger", "button"> & {
   /** How long the pointer rests on the trigger before the tooltip opens, in ms. Default 600. */
   delay?: number;
   /** How long the tooltip stays after the pointer leaves, in ms. Default 0. */
@@ -56,8 +57,7 @@ export type TooltipTriggerProps = JSX.IntrinsicElements["button"] & {
  * The tip: a `<span popover role="tooltip">`, placed next to the trigger. A `<span>`, so it may sit
  * next to a trigger inside a paragraph.
  */
-export type TooltipPopupProps = Without<JSX.IntrinsicElements["span"], "id"> &
-  CenteredPlacementProps;
+export type TooltipPopupProps = Without<PartProps<"Inline", "span">, "id"> & CenteredPlacementProps;
 
 interface TooltipContextValue {
   id: string;
@@ -105,8 +105,8 @@ function Trigger({ children, delay, closeDelay, closeOnClick, ...rest }: Tooltip
   const described = () =>
     [tooltip.popupId, rest["aria-describedby"]].filter(Boolean).join(" ") || undefined;
   return (
-    <button
-      type="button"
+    <TooltipTarget
+      type={rest.render == null || rest.render === "button" ? "button" : undefined}
       {...rest}
       aria-describedby={described()}
       style={withStyle(rest.style, { "anchor-name": anchorName(tooltip.id) })}
@@ -116,7 +116,7 @@ function Trigger({ children, delay, closeDelay, closeOnClick, ...rest }: Tooltip
       data-trigger-disabled={tooltip.props.disabled ? "" : undefined}
     >
       {children}
-    </button>
+    </TooltipTarget>
   );
 }
 
@@ -137,21 +137,20 @@ function Popup({
   );
 
   return (
-    <span
+    <Inline
       role="tooltip"
       {...rest}
-      {...placement({ side, align, sideOffset, alignOffset, style: rest.style }, tooltip.id, "top")}
+      {...liveProps(() =>
+        placement({ side, align, sideOffset, alignOffset, style: rest.style }, tooltip.id, "top"),
+      )}
       data-disable-hoverable-popup={tooltip.props.disableHoverablePopup ? "" : undefined}
-      ref={(element: HTMLSpanElement) => {
-        tooltip.popup(element);
-        forwarded?.(element);
-      }}
+      ref={mergeRefs(tooltip.popup, forwarded)}
       id={tooltip.popupId}
       popover="hint"
       on:toggle={handleToggle}
     >
       {children}
-    </span>
+    </Inline>
   );
 }
 

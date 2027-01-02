@@ -166,6 +166,10 @@ the close buttons, Escape and outside clicks work in server HTML. CSS places the
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Content`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Drawer.Root
 
 | Prop             | Type                                  | Default  |                                                                                                                |

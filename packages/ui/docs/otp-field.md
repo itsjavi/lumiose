@@ -111,6 +111,10 @@ you set `dir`.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Slot`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### OTPField.Root
 
 | Prop                               | Type                                               | Default           |                                                                                                                                                                                            |
@@ -143,4 +147,4 @@ Field generates.
 **Differences from Base UI's OTPField.** `Slot` replaces the per-character `Input`s; the
 `Separator` is visual (`aria-hidden`). `normalizeValue` (`(text) => text.toUpperCase()`, say)
 works in an island, where Root hands it to the element: a server page's script cannot receive a
-function. No `inputRef`, no `render`.
+function. No `inputRef`.

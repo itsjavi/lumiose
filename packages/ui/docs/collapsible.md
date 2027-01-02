@@ -116,6 +116,10 @@ closed panels all use native `<details>`. CSS blocks pointer clicks on disabled 
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Panel` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Collapsible.Root
 
 | Prop           | Type                      | Default |                                                                                                                                                   |

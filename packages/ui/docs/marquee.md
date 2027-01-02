@@ -199,6 +199,10 @@ fades or buttons show. Clicking the strip does nothing.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Viewport`, `Content`, `Item`, `Edge` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Marquee.Root
 
 | Prop                 | Type                                    | Default   |                                                                                                                                                                                                           |

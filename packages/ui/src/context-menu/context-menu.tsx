@@ -4,6 +4,7 @@
 // Menu's `<lu-menu>` and `Menu.Popup`, anchored to a zero-size element that the script moves to
 // the pointer; the items are Menu's parts, with Menu's keys, typeahead, submenus and dismissal.
 // A right-click needs the script: without JavaScript the browser shows its own menu.
+import { Box, type PartProps } from "../render.tsx";
 import {
   createContext,
   effect,
@@ -45,7 +46,7 @@ export interface ContextMenuRootProps {
  * For keyboard access, provide focusable content or give a standalone area `role="group"`,
  * `tabindex={0}` and an accessible name.
  */
-export type ContextMenuTriggerProps = JSX.IntrinsicElements["div"];
+export type ContextMenuTriggerProps = PartProps<"Box", "div">;
 
 /**
  * The `<div role="menu" popover>` of items: Menu's popup, placed at the pointer. Its placement
@@ -109,7 +110,7 @@ function Root(props: ContextMenuRootProps) {
 
 function Trigger({ children, ...rest }: ContextMenuTriggerProps) {
   useContextMenu();
-  return <div {...rest}>{children}</div>;
+  return <Box {...rest}>{children}</Box>;
 }
 
 function Popup(props: ContextMenuPopupProps) {

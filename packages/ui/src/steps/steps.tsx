@@ -6,6 +6,7 @@
 // `Steps.CompletedContent` + `Steps.PrevTrigger`/`Steps.NextTrigger`), multi-page routed steppers
 // (`Steps.Link`), progress-only trackers, `linear` enforcement, and both vertical sidebar and
 // vertical nested-item layouts.
+import { Box, Inline, InlineTitle, type PartProps } from "../render.tsx";
 import { labelLanguage } from "../locale/language.ts";
 import {
   createContext,
@@ -120,25 +121,25 @@ export type StepsLinkProps = JSX.IntrinsicElements["a"] & {
  * the 1-based step number (`data-step`) and switches to `--lu-icon-check` on `data-complete`;
  * custom children are preserved untouched.
  */
-export type StepsIndicatorProps = JSX.IntrinsicElements["span"];
+export type StepsIndicatorProps = PartProps<"Inline", "span">;
 
 /** `Steps.Title` renders `<span data-title="">` for the step's primary label. */
-export type StepsTitleProps = JSX.IntrinsicElements["span"];
+export type StepsTitleProps = PartProps<"Title", "span">;
 
 /** `Steps.Description` renders `<span data-description="">` for a secondary step subtitle. */
-export type StepsDescriptionProps = JSX.IntrinsicElements["span"];
+export type StepsDescriptionProps = PartProps<"Inline", "span">;
 
 /**
  * `Steps.Separator` renders `<span data-separator="" aria-hidden="true">`, the connector line
  * between steps reflecting the state of its item.
  */
-export type StepsSeparatorProps = JSX.IntrinsicElements["span"];
+export type StepsSeparatorProps = PartProps<"Inline", "span">;
 
 /**
  * `Steps.Content` renders `<div data-content="">`, visible when `step === index` and `hidden`
  * otherwise. Works both as a sibling of `Steps.List` and nested directly inside `Steps.Item`.
  */
-export type StepsContentProps = JSX.IntrinsicElements["div"] & {
+export type StepsContentProps = PartProps<"Box", "div"> & {
   /**
    * 0-based step index matching its `Steps.Item`. Optional: inherited from an enclosing
    * `Steps.Item` or auto-derived in render order (`0, 1, 2, …`) when omitted.
@@ -150,7 +151,7 @@ export type StepsContentProps = JSX.IntrinsicElements["div"] & {
  * `Steps.CompletedContent` renders `<div data-completed-content="">`, visible when all steps are
  * completed (`step === count`) and `hidden` otherwise.
  */
-export type StepsCompletedContentProps = JSX.IntrinsicElements["div"];
+export type StepsCompletedContentProps = PartProps<"Box", "div">;
 
 /**
  * `Steps.PrevTrigger` renders `<button type="button" data-prev="">` that steps backward and
@@ -437,7 +438,7 @@ function Indicator({ children, ...rest }: StepsIndicatorProps) {
   const item = useItem("Indicator");
   const state = () => item.state();
   return (
-    <span
+    <Inline
       {...rest}
       aria-hidden="true"
       data-indicator=""
@@ -447,25 +448,25 @@ function Indicator({ children, ...rest }: StepsIndicatorProps) {
       data-incomplete={state() === "incomplete" ? "" : undefined}
     >
       {children}
-    </span>
+    </Inline>
   );
 }
 
 function Title({ children, ...rest }: StepsTitleProps) {
   useSteps("Title");
   return (
-    <span {...rest} data-title="">
+    <InlineTitle {...rest} data-title="">
       {children}
-    </span>
+    </InlineTitle>
   );
 }
 
 function Description({ children, ...rest }: StepsDescriptionProps) {
   useSteps("Description");
   return (
-    <span {...rest} data-description="">
+    <Inline {...rest} data-description="">
       {children}
-    </span>
+    </Inline>
   );
 }
 
@@ -474,7 +475,7 @@ function Separator({ children, ...rest }: StepsSeparatorProps) {
   const item = useItem("Separator");
   const state = () => item.state();
   return (
-    <span
+    <Inline
       {...rest}
       aria-hidden="true"
       data-separator=""
@@ -484,7 +485,7 @@ function Separator({ children, ...rest }: StepsSeparatorProps) {
       data-incomplete={state() === "incomplete" ? "" : undefined}
     >
       {children}
-    </span>
+    </Inline>
   );
 }
 
@@ -495,7 +496,7 @@ function Content({ index, children, ...rest }: StepsContentProps) {
   const resolvedIndex = () => (index !== undefined ? index : item ? item.index() : allocated!);
   const state = () => stateOf(resolvedIndex(), steps.step());
   return (
-    <div
+    <Box
       {...rest}
       data-content=""
       data-index={resolvedIndex()}
@@ -505,7 +506,7 @@ function Content({ index, children, ...rest }: StepsContentProps) {
       hidden={steps.step() !== resolvedIndex() || undefined}
     >
       {children}
-    </div>
+    </Box>
   );
 }
 
@@ -516,9 +517,9 @@ function CompletedContent({ children, ...rest }: StepsCompletedContentProps) {
     return total > 0 && steps.step() >= total;
   };
   return (
-    <div {...rest} data-completed-content="" hidden={!visible() || undefined}>
+    <Box {...rest} data-completed-content="" hidden={!visible() || undefined}>
       {children}
-    </div>
+    </Box>
   );
 }
 

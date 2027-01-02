@@ -155,6 +155,10 @@ until hover or focus. See [How it works](how-it-works.md#lu-editable) for events
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Area`, `Control`, `Preview` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Editable.Root
 
 | Prop               | Type                                         | Default   |                                                                                                |

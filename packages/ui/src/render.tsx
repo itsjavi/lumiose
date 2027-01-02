@@ -139,7 +139,10 @@ function part(defaultTag: Tag, group: Group) {
         typeof render === "string" && allowed.includes(render) ? (render as Tag) : defaultTag
       ];
     };
-    return <Dynamic {...prepared} component={resolve()} />;
+    // A part is constructed once. Claim it synchronously, before the next sibling
+    // in a children array can consume its hydration position.
+    const element = <Dynamic {...prepared} component={resolve()} />;
+    return typeof element === "function" ? element() : element;
   };
 }
 
@@ -155,3 +158,18 @@ export const ListItem = part("div", "Item");
 export const TooltipTarget = part("button", "Trigger");
 export const HeaderPart = part("header", "Header");
 export const FooterPart = part("footer", "Footer");
+
+/** Component spreads take their keys once. Keep the values of a computed bag live. */
+export function liveProps(read: () => Props): Props {
+  const values = computed(read);
+  const props: Props = {};
+  for (const key of Object.keys(values())) {
+    Object.defineProperty(props, key, { enumerable: true, get: () => values()[key] });
+  }
+  return props;
+}
+
+/** Both refs receive the actual node, including when a tag changes its concrete type. */
+export function mergeRefs(own: (node: HTMLElement) => void, forwarded: unknown) {
+  return mergePartProps({ ref: own }, { ref: forwarded }).ref;
+}

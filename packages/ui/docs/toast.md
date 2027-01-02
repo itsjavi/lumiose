@@ -223,6 +223,10 @@ Use an island to add, update and close notices through a manager.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Root`, `Content`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Toast.createToastManager
 
 `Toast.createToastManager()` returns a manager that islands can share.
@@ -282,5 +286,5 @@ Override defaults such as `role`, `aria-label` and `type`. `Close` targets its r
 
 **Differences from Base UI's Toast.** Toasts are live regions. Base UI uses non-modal dialogs.
 Plain objects work in server HTML without a manager. The viewport uses the top layer without
-`Portal` or `Positioner`. No generic `data` payload, collapsed deck expansion (`expanded`) or `render`.
+`Portal` or `Positioner`. No generic `data` payload, collapsed deck expansion (`expanded`).
 `actionProps` accepts only the keys listed above.

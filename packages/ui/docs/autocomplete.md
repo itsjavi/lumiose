@@ -120,6 +120,10 @@ Use `bind:value` in an island to track the text.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Autocomplete.Root
 
 | Prop                                | Type                                     | Default      |                                                                                                         |

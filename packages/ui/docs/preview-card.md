@@ -90,6 +90,10 @@ The link works and the card never opens. Use `bind:open` in an island to follow 
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Popup` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### PreviewCard.Root
 
 | Prop           | Type                      | Default |                                                            |

@@ -5,6 +5,7 @@
 // state: the popup's `toggle` event and the items' `checkedchange` events report every change, so
 // `onOpenChange`, `onCheckedChange` and `onValueChange` hear what the keyboard, a click or a prop
 // did. Ported from Timeless's approach (https://timeless.build), with Base UI's anatomy.
+import { liveProps, Box, type PartProps } from "../render.tsx";
 import {
   createContext,
   effect,
@@ -57,7 +58,7 @@ export type MenuTriggerProps = JSX.IntrinsicElements["button"];
  * The `<div role="menu" popover>` of items, placed next to its trigger by CSS anchor positioning
  * and labelled by the trigger.
  */
-export type MenuPopupProps = Without<JSX.IntrinsicElements["div"], "id"> & {
+export type MenuPopupProps = Without<PartProps<"Box", "div">, "id"> & {
   /**
    * The trigger's side the popup goes on: `"bottom"` (default for a menu), `"top"`, `"left"`,
    * `"right"`, `"inline-start"` or `"inline-end"` (default for a submenu). It flips to the other
@@ -115,16 +116,16 @@ export type MenuCheckboxItemProps = BindableProps<"button", "disabled"> &
   };
 
 /** A `<div role="group">` of items, named by its `GroupLabel`. */
-export type MenuGroupProps = JSX.IntrinsicElements["div"];
+export type MenuGroupProps = PartProps<"Box", "div">;
 
 /** A `<div role="presentation">` that names its group. */
-export type MenuGroupLabelProps = JSX.IntrinsicElements["div"];
+export type MenuGroupLabelProps = PartProps<"Box", "div">;
 
 /**
  * A `<div role="group">` of radio items, of which one is checked. `bind:value={signal}` stands in
  * for `value` and `onValueChange`.
  */
-export type MenuRadioGroupProps = BindableProps<"div"> & {
+export type MenuRadioGroupProps = Without<PartProps<"Box", "div">, symbol> & {
   /** Checks the radio item with this `value` when it changes. Pair it with `onValueChange`. */
   value?: string;
   /** The radio item checked at first when `value` is left out. */
@@ -141,7 +142,7 @@ export type MenuRadioItemProps = Without<JSX.IntrinsicElements["button"], "disab
   };
 
 /** A `<div role="separator">` between items or groups. */
-export type MenuSeparatorProps = JSX.IntrinsicElements["div"];
+export type MenuSeparatorProps = PartProps<"Box", "div">;
 
 /**
  * The `<button role="menuitem" aria-haspopup="menu">` that opens a submenu: an item of the parent
@@ -291,7 +292,7 @@ function SubmenuTrigger({ children, disabled, label, style, ...rest }: MenuSubme
   return (
     <button
       type="button"
-      {...itemAttributes({ disabled, label })}
+      {...liveProps(() => itemAttributes({ disabled, label }))}
       {...rest}
       id={menu.triggerId}
       role="menuitem"
@@ -311,22 +312,24 @@ function Popup({ children, side, align, sideOffset, alignOffset, style, ...rest 
   const beside = () =>
     menu.submenu || menu.menubar === "vertical" || toolbar?.orientation() === "vertical";
   return (
-    <div
+    <Box
       tabindex={-1}
       aria-labelledby={menu.triggers() > 0 ? menu.triggerId : undefined}
       {...rest}
       id={menu.popupId}
       role="menu"
       popover="auto"
-      {...placement(
-        { side, align, sideOffset, alignOffset, style },
-        menu.id,
-        beside() ? "inline-end" : "bottom",
-        "start",
+      {...liveProps(() =>
+        placement(
+          { side, align, sideOffset, alignOffset, style },
+          menu.id,
+          beside() ? "inline-end" : "bottom",
+          "start",
+        ),
       )}
     >
       <ToolbarContext value={OUTSIDE_TOOLBAR}>{children}</ToolbarContext>
-    </div>
+    </Box>
   );
 }
 
@@ -335,7 +338,7 @@ function Item({ children, disabled, label, closeOnClick, ...rest }: MenuItemProp
   return (
     <button
       type="button"
-      {...itemAttributes({ disabled, label, closeOnClick })}
+      {...liveProps(() => itemAttributes({ disabled, label, closeOnClick }))}
       {...rest}
       role="menuitem"
     >
@@ -347,7 +350,7 @@ function Item({ children, disabled, label, closeOnClick, ...rest }: MenuItemProp
 function LinkItem({ children, label, closeOnClick, ...rest }: MenuLinkItemProps) {
   useMenu();
   return (
-    <a {...itemAttributes({ label, closeOnClick })} {...rest} role="menuitem">
+    <a {...liveProps(() => itemAttributes({ label, closeOnClick }))} {...rest} role="menuitem">
       {children}
     </a>
   );
@@ -373,7 +376,7 @@ function CheckboxItem({
   return (
     <button
       type="button"
-      {...itemAttributes({ disabled, label, closeOnClick })}
+      {...liveProps(() => itemAttributes({ disabled, label, closeOnClick }))}
       {...rest}
       role="menuitemcheckbox"
       aria-checked={checked ?? defaultChecked ?? false}
@@ -395,9 +398,9 @@ function GroupElement({
   // server renders once, so reading them once is the intent: `untrack` says so (no LUM2001).
   const content = isServer ? untrack(() => children) : undefined;
   return (
-    <div aria-labelledby={group.labels() > 0 ? group.labelId : undefined} {...rest} role="group">
+    <Box aria-labelledby={group.labels() > 0 ? group.labelId : undefined} {...rest} role="group">
       {isServer ? content : children}
-    </div>
+    </Box>
   );
 }
 
@@ -419,9 +422,9 @@ function GroupLabel({ children, ...rest }: MenuGroupLabelProps) {
   if (rest.id) group.labelId = rest.id;
   register(group.labels);
   return (
-    <div role="presentation" {...rest} id={group.labelId}>
+    <Box role="presentation" {...rest} id={group.labelId}>
       {children}
-    </div>
+    </Box>
   );
 }
 
@@ -472,7 +475,7 @@ function RadioItem({
   return (
     <button
       type="button"
-      {...itemAttributes({ disabled, label, closeOnClick })}
+      {...liveProps(() => itemAttributes({ disabled, label, closeOnClick }))}
       {...rest}
       role="menuitemradio"
       value={value}
@@ -484,7 +487,7 @@ function RadioItem({
 }
 
 function Separator(props: MenuSeparatorProps) {
-  return <div {...props} role="separator" />;
+  return <Box {...props} role="separator" />;
 }
 
 /**

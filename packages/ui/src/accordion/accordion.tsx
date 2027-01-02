@@ -5,6 +5,7 @@
 // keeps disabled triggers from toggling. Triggers follow normal Tab order (WAI-ARIA APG / Base UI
 // 1.6). The items' `toggle` events are the single source of `onValueChange`. Ported from
 // Timeless's approach (https://timeless.build).
+import { Box, Subheading, type PartProps } from "../render.tsx";
 import {
   createContext,
   effect,
@@ -78,11 +79,11 @@ export interface AccordionItemProps extends Omit<
  * `<summary>`, not a `<summary>` in a heading, so the `<h3>` is rendered inside the trigger. Set
  * `aria-level` for another level.
  */
-export type AccordionHeaderProps = JSX.IntrinsicElements["h3"];
+export type AccordionHeaderProps = PartProps<"Title", "h3">;
 /** The `<summary>` that opens and closes the item: put it inside `Accordion.Header`. */
 export type AccordionTriggerProps = JSX.IntrinsicElements["summary"];
 /** The `<div role="region">` that the trigger shows and hides, labelled by the trigger. */
-export type AccordionPanelProps = Without<JSX.IntrinsicElements["div"], "id">;
+export type AccordionPanelProps = Without<PartProps<"Box", "div">, "id">;
 
 interface ItemRecord {
   value: string;
@@ -250,9 +251,9 @@ function Trigger({ children, ...rest }: AccordionTriggerProps) {
       tabindex={item.disabled() ? -1 : rest.tabindex}
     >
       {header ? (
-        <h3 {...header} data-header="">
+        <Subheading {...header} data-header="">
           {children}
-        </h3>
+        </Subheading>
       ) : (
         children
       )}
@@ -263,9 +264,9 @@ function Trigger({ children, ...rest }: AccordionTriggerProps) {
 function Panel({ children, ...rest }: AccordionPanelProps) {
   const item = useItem();
   return (
-    <div role="region" {...rest} id={item.panelId} aria-labelledby={item.triggerId}>
+    <Box role="region" {...rest} id={item.panelId} aria-labelledby={item.triggerId}>
       {children}
-    </div>
+    </Box>
   );
 }
 

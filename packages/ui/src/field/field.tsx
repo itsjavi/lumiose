@@ -6,6 +6,7 @@
 // Form's `errors`, render in the HTML: they work without JavaScript. A `validate` function (an
 // island) sets the control's custom validity; when it is async, the latest edit's verdict wins and
 // a `validitychange` event on the control asks the script to show it.
+import { TextPart, type PartProps } from "../render.tsx";
 import {
   computed,
   effect,
@@ -97,7 +98,7 @@ export type FieldLabelProps = Without<JSX.IntrinsicElements["label"], "id">;
 export type FieldControlProps = InputProps;
 
 /** A `<p>` that describes the control; the control's `aria-describedby` names it. */
-export type FieldDescriptionProps = Without<JSX.IntrinsicElements["p"], "id">;
+export type FieldDescriptionProps = Without<PartProps<"Text", "p">, "id">;
 
 /**
  * Renders what `children` returns for the field's validity, again whenever it changes: an edit, a
@@ -504,9 +505,9 @@ function Description({ children, ...rest }: FieldDescriptionProps) {
     });
   }
   return (
-    <p {...rest} id={id}>
+    <TextPart {...rest} id={id}>
       {children}
-    </p>
+    </TextPart>
   );
 }
 

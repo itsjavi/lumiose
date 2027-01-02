@@ -144,6 +144,10 @@ No script is needed. A new render updates the value, for example from a signal i
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Root`, `Value` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Progress.Root
 
 | Prop               | Type                                                | Default             |                                                                                                                      |

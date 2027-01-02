@@ -181,6 +181,10 @@ so neither takes focus or navigates. Omit `href` to render button controls for c
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Ellipsis` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Pagination.Root
 
 | Prop              | Type     | Default        |                                                                                    |

@@ -7,6 +7,7 @@
 // stops into one (TASK-437 M12).
 // `disabled` reaches every item but links: Menu and Popover triggers and Toggles render
 // `aria-disabled`, and button.script.ts cancels their clicks (TASK-437 M13).
+import { Box, type PartProps } from "../render.tsx";
 import { isServer, useContext } from "lumiose";
 import { Button, type ButtonProps } from "../button/button.tsx";
 import buttonScript from "../button/button.script.ts?client";
@@ -42,7 +43,7 @@ export type ToolbarInputProps = JSX.IntrinsicElements["input"] & {
 };
 
 /** A `<div role="group">` of items, which `disabled` disables together. */
-export type ToolbarGroupProps = JSX.IntrinsicElements["div"] & {
+export type ToolbarGroupProps = PartProps<"Box", "div"> & {
   /** Disables the group's items; they stay focusable. */
   disabled?: boolean;
 };
@@ -130,14 +131,14 @@ function Group({ disabled, children, ...rest }: ToolbarGroupProps) {
   };
   return (
     <ToolbarContext value={context}>
-      <div
+      <Box
         {...rest}
         role="group"
         data-orientation={toolbar.orientation()}
         data-disabled={context.disabled() ? "" : undefined}
       >
         {children}
-      </div>
+      </Box>
     </ToolbarContext>
   );
 }

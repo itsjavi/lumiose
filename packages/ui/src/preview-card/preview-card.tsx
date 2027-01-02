@@ -4,6 +4,7 @@
 // preview-card.script.ts opens and closes with Popover's hover timing (../popover/hover.ts).
 // Without JavaScript the link is just a link. The popup's `toggle` event is the single source of
 // `onOpenChange`; the `open` prop drives it in the browser.
+import { liveProps, Box, type PartProps } from "../render.tsx";
 import { createContext, effect, ref, useContext, useId } from "lumiose";
 import {
   anchorName,
@@ -38,8 +39,7 @@ export type PreviewCardTriggerProps = JSX.IntrinsicElements["a"] & {
 };
 
 /** The card: a `<div popover="manual">` placed next to the link. */
-export type PreviewCardPopupProps = Without<JSX.IntrinsicElements["div"], "id"> &
-  CenteredPlacementProps;
+export type PreviewCardPopupProps = Without<PartProps<"Box", "div">, "id"> & CenteredPlacementProps;
 
 interface PreviewCardContextValue {
   id: string;
@@ -111,9 +111,11 @@ function Popup({
   );
 
   return (
-    <div
+    <Box
       {...rest}
-      {...placement({ side, align, sideOffset, alignOffset, style: rest.style }, card.id, "bottom")}
+      {...liveProps(() =>
+        placement({ side, align, sideOffset, alignOffset, style: rest.style }, card.id, "bottom"),
+      )}
       ref={(element: HTMLDivElement) => {
         card.popup(element);
         forwarded?.(element);
@@ -124,7 +126,7 @@ function Popup({
       on:toggle={handleToggle}
     >
       {children}
-    </div>
+    </Box>
   );
 }
 

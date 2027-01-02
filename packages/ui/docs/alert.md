@@ -135,6 +135,10 @@ Choose `"polite"` or `"assertive"` for messages that appear or change after an a
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Root`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Alert.Root
 
 | Prop   | Type                               | Default    |                                                                                                           |

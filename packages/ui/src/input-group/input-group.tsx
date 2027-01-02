@@ -6,6 +6,7 @@
 // pointer clicks on non-interactive addons to the inner text control without stealing clicks from
 // interactive addon controls such as buttons, and keeps `data-invalid` / `data-disabled` in sync
 // when controls change dynamically.
+import { Box, type PartProps } from "../render.tsx";
 import { createContext, useContext } from "lumiose";
 import { useField } from "../field/context.ts";
 import { notInside } from "../not-inside.ts";
@@ -27,7 +28,7 @@ export type InputGroupRootProps = JSX.HTMLProps<HTMLElement>;
  * focuses the group's text control without stealing clicks from interactive controls such as
  * buttons.
  */
-export type InputGroupAddonProps = JSX.IntrinsicElements["div"] & {
+export type InputGroupAddonProps = PartProps<"Box", "div"> & {
   /**
    * Which edge of the group the addon sits on: `"inline-start"` (default), `"inline-end"`,
    * `"block-start"`, or `"block-end"`.
@@ -59,9 +60,9 @@ function Addon({ align, children, ...rest }: InputGroupAddonProps) {
     throw notInside("InputGroup.Addon", "<InputGroup.Root>");
   }
   return (
-    <div {...rest} data-align={align ?? "inline-start"}>
+    <Box {...rest} data-align={align ?? "inline-start"}>
       {children}
-    </div>
+    </Box>
   );
 }
 

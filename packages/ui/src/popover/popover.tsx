@@ -10,6 +10,7 @@
 // triggers load it, TASK-541) and popover.script.ts follows. A `modal` popover is a
 // modal `<dialog>` instead, opened by the trigger's `command="show-modal"`: the page behind it is
 // inert and does not scroll, focus stays inside, and a press outside or Escape closes it.
+import { Heading, TextPart, type PartProps } from "../render.tsx";
 import {
   createContext,
   effect,
@@ -80,9 +81,9 @@ export type PopoverTriggerProps = JSX.IntrinsicElements["button"] & {
 export type PopoverPopupProps = Without<JSX.IntrinsicElements["div"], "id"> &
   CenteredPlacementProps;
 /** The `<h2>` that names the popover. */
-export type PopoverTitleProps = JSX.IntrinsicElements["h2"];
+export type PopoverTitleProps = PartProps<"Title", "h2">;
 /** The `<p>` that describes the popover. */
-export type PopoverDescriptionProps = JSX.IntrinsicElements["p"];
+export type PopoverDescriptionProps = PartProps<"Text", "p">;
 /** A `<button>` that closes the popover (`popovertargetaction="hide"`, or `command="close"`). */
 export type PopoverCloseProps = JSX.IntrinsicElements["button"];
 
@@ -289,9 +290,9 @@ function Title({ children, ...rest }: PopoverTitleProps) {
   if (rest.id) popover.titleId = rest.id;
   register(popover.titles);
   return (
-    <h2 {...rest} data-title="" id={popover.titleId}>
+    <Heading {...rest} data-title="" id={popover.titleId}>
       {children}
-    </h2>
+    </Heading>
   );
 }
 
@@ -301,9 +302,9 @@ function Description({ children, ...rest }: PopoverDescriptionProps) {
   if (rest.id) popover.descriptionId = rest.id;
   register(popover.descriptions);
   return (
-    <p {...rest} data-description="" id={popover.descriptionId}>
+    <TextPart {...rest} data-description="" id={popover.descriptionId}>
       {children}
-    </p>
+    </TextPart>
   );
 }
 

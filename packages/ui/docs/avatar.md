@@ -166,6 +166,10 @@ and named, even on failure, when the browser shows a broken image.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Fallback` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Avatar.Image
 
 | Prop                    | Type                                                 | Default |                                                                                                                                                       |
@@ -188,4 +192,4 @@ For the DOM event, use [`on:loadingstatuschange`](how-it-works.md#lu-avatar).
 
 **Differences from Base UI's Avatar.** The image is always in the page, as with Base UI's
 `keepMounted`: it starts loading with the server HTML, supports `loading="lazy"`, and shows without
-JavaScript. Without either `src` or `srcset`, the status is `"error"`. No `render`.
+JavaScript. Without either `src` or `srcset`, the status is `"error"`.

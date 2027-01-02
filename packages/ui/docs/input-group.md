@@ -156,6 +156,10 @@ The [script](how-it-works.md#lu-input-group) redirects addon clicks and updates
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Addon` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### InputGroup.Root
 
 `Root` passes every element prop (`class`, `style`, `id`, `aria-*`, `data-*`) to

@@ -135,6 +135,10 @@ the page language used for filenames and “No file chosen”.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Dropzone`, `ItemName`, `ItemSize` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### FileUpload.Root
 
 | Prop            | Type                                          | Default    | Description                                                                   |

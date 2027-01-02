@@ -227,7 +227,7 @@ a long list and choose a different value without an island.
 ## Differences from Base UI
 
 When porting from Base UI 1.9, use the element shown in each component’s Anatomy section.
-There is no polymorphic `render` prop or `asChild`. Native dialogs and popovers use the
+Parts that accept `render` list it in their API table. There is no `asChild`. Native dialogs and popovers use the
 browser’s top layer. Use `::backdrop` and placement props on the popup in place of separate
 `Portal`, `Backdrop` and `Positioner` parts.
 

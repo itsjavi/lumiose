@@ -7,6 +7,7 @@
 // (otp-field.script.ts) keeps the value to the allowed characters and shows it in the slots. The
 // `value` prop drives it when it changes; the input's `input` events and the element's
 // `valuecomplete` and `valueinvalid` report back.
+import { Box, type PartProps } from "../render.tsx";
 import { createContext, effect, isServer, ref, untrack, useContext, useId } from "lumiose";
 import { controlLabel, useInputId, describedBy, useField } from "../field/context.ts";
 import { onFormReset } from "../form/reset.ts";
@@ -101,10 +102,10 @@ export type OTPFieldInputProps = Omit<
 >;
 
 /** A `<div aria-hidden="true">` that shows one character of the code, the next in order. */
-export type OTPFieldSlotProps = Without<JSX.IntrinsicElements["div"], "children">;
+export type OTPFieldSlotProps = Without<PartProps<"Box", "div">, "children">;
 
 /** A `<div aria-hidden="true">` between slots: a dash, a gap. */
-export type OTPFieldSeparatorProps = JSX.IntrinsicElements["div"] & {
+export type OTPFieldSeparatorProps = PartProps<"Box", "div"> & {
   /** Which way it runs. Default `"horizontal"`. */
   orientation?: "horizontal" | "vertical";
 };
@@ -305,15 +306,15 @@ function Slot(props: OTPFieldSlotProps) {
   // The server HTML's character; the script keeps it from then on.
   const char = untrack(() => otp.initial[index] ?? "");
   return (
-    <div {...props} aria-hidden="true" data-slot="" data-filled={char ? "" : undefined}>
+    <Box {...props} aria-hidden="true" data-slot="" data-filled={char ? "" : undefined}>
       {char && otp.mask() ? "•" : char}
-    </div>
+    </Box>
   );
 }
 
 function Separator({ orientation, ...rest }: OTPFieldSeparatorProps) {
   useOTPField("Separator");
-  return <div {...rest} aria-hidden="true" data-orientation={orientation ?? "horizontal"} />;
+  return <Box {...rest} aria-hidden="true" data-orientation={orientation ?? "horizontal"} />;
 }
 
 /**

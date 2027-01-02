@@ -123,6 +123,10 @@ Server HTML includes the status and its visually-hidden label. Spinner needs no 
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Spinner` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Spinner
 
 | Prop    | Type     | Default     |                                                                                                                                                      |

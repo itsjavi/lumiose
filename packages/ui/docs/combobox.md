@@ -370,6 +370,10 @@ selection the server rendered.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Combobox.Root
 
 | Prop                | Type                                     | Default      |                                                                                                             |
@@ -447,5 +451,5 @@ options and `label` for filtering, `itemToStringLabel` for unmounted values.
 
 Chips update without an island. Combobox has its own `Label` alongside `Field.Label`.
 Arrows skip disabled options as in Zag. No controlled `inputValue`, `actionsRef`,
-`render` or `autoHighlight`. [Autocomplete](autocomplete.md) supports `autoHighlight`
+or `autoHighlight`. [Autocomplete](autocomplete.md) supports `autoHighlight`
 and `inline` for free text.

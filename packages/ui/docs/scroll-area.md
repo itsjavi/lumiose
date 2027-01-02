@@ -192,6 +192,10 @@ and space. Custom shapes, overlays and hover-only visibility need the script.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Viewport`, `Content`, `Scrollbar`, `Thumb`, `Corner` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### ScrollArea.Root
 
 | Prop                    | Type                          | Default |                                                                                                |
@@ -219,4 +223,4 @@ language (“Jump to bottom” in English), or pass text or an icon. An external
 
 **Differences from Base UI's ScrollArea.** The custom properties are `--lu-scroll-area-*` (Base
 UI's `--scroll-area-*`); the viewport is focusable while it overflows; `stickToBottom` and
-`JumpToBottom` are additions for streaming feeds; no `render`.
+`JumpToBottom` are additions for streaming feeds.

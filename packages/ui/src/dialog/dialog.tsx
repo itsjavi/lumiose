@@ -3,6 +3,7 @@
 // state: the trigger, a close button, Escape, a click on the backdrop and the `open` prop all end
 // in its `toggle` event, the single source of `onOpenChange`. Ported from Timeless's approach
 // (https://timeless.build); the keyboard contract is the platform's (APG Dialog pattern).
+import { Heading, TextPart, type PartProps } from "../render.tsx";
 import {
   createContext,
   effect,
@@ -47,9 +48,9 @@ export type DialogTriggerProps = JSX.IntrinsicElements["button"];
 /** The `<dialog>`. `closedby` defaults to `"any"`, or `"closerequest"` for an alert dialog. */
 export type DialogPopupProps = Without<JSX.IntrinsicElements["dialog"], "id">;
 /** The `<h2>` that names the dialog. */
-export type DialogTitleProps = JSX.IntrinsicElements["h2"];
+export type DialogTitleProps = PartProps<"Title", "h2">;
 /** The `<p>` that describes the dialog. */
-export type DialogDescriptionProps = JSX.IntrinsicElements["p"];
+export type DialogDescriptionProps = PartProps<"Text", "p">;
 /** A `<button>` that closes the dialog (`command="close"`); its `value` becomes `returnValue`. */
 export type DialogCloseProps = JSX.IntrinsicElements["button"];
 
@@ -176,9 +177,9 @@ function Title({ children, ...rest }: DialogTitleProps) {
   if (rest.id) dialog.titleId = rest.id;
   register(dialog.titles);
   return (
-    <h2 {...rest} data-title="" id={dialog.titleId}>
+    <Heading {...rest} data-title="" id={dialog.titleId}>
       {children}
-    </h2>
+    </Heading>
   );
 }
 
@@ -188,9 +189,9 @@ function Description({ children, ...rest }: DialogDescriptionProps) {
   if (rest.id) dialog.descriptionId = rest.id;
   register(dialog.descriptions);
   return (
-    <p {...rest} data-description="" id={dialog.descriptionId}>
+    <TextPart {...rest} data-description="" id={dialog.descriptionId}>
       {children}
-    </p>
+    </TextPart>
   );
 }
 

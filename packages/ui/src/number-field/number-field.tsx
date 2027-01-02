@@ -9,6 +9,7 @@
 // submits the number: a native number input cannot show grouping, a currency or a percentage.
 // The `value` prop drives the element when it changes; the input's `input` and `change` events
 // report back through `onValueChange` and `onValueCommitted`.
+import { Box, Inline, type PartProps } from "../render.tsx";
 import { numberFieldLabels } from "../locale/labels.ts";
 import { labelLanguage } from "../locale/language.ts";
 import {
@@ -123,7 +124,7 @@ export interface NumberFieldRootProps extends Omit<
 }
 
 /** A `<div>` around the input and its buttons. */
-export type NumberFieldGroupProps = JSX.IntrinsicElements["div"];
+export type NumberFieldGroupProps = PartProps<"Box", "div">;
 
 /**
  * The input: an `<input type="number">`, or with `format` an `<input type="text"
@@ -144,7 +145,7 @@ export type NumberFieldIncrementProps = JSX.IntrinsicElements["button"];
 export type NumberFieldDecrementProps = JSX.IntrinsicElements["button"];
 
 /** A `<span>` that steps the number as the pointer drags across it, often around the label. */
-export type NumberFieldScrubAreaProps = JSX.IntrinsicElements["span"] & {
+export type NumberFieldScrubAreaProps = PartProps<"Inline", "span"> & {
   /** The drag that changes the number: right goes up (`"horizontal"`, default), or up. */
   direction?: "horizontal" | "vertical";
   /** How many pixels of drag make one step. Default `2`. */
@@ -325,9 +326,9 @@ function Root({
 function Group({ children, ...rest }: NumberFieldGroupProps) {
   useNumberField("Group");
   return (
-    <div {...rest} data-group="">
+    <Box {...rest} data-group="">
       {children}
-    </div>
+    </Box>
   );
 }
 
@@ -423,14 +424,14 @@ function Decrement({ children, ...rest }: NumberFieldDecrementProps) {
 function ScrubArea({ children, direction, pixelSensitivity, ...rest }: NumberFieldScrubAreaProps) {
   useNumberField("ScrubArea");
   return (
-    <span
+    <Inline
       {...rest}
       data-scrub=""
       data-direction={direction ?? "horizontal"}
       data-pixel-sensitivity={pixelSensitivity}
     >
       {children}
-    </span>
+    </Inline>
   );
 }
 

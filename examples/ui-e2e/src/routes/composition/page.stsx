@@ -1,0 +1,10 @@
+import { Composition } from "../../islands/Composition.tsx";
+
+export default function CompositionPage() {
+  return (
+    <>
+      <h1>Composition</h1>
+      <Composition client:load />
+    </>
+  );
+}

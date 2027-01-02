@@ -162,6 +162,10 @@ or give each form its own page. The theme marks selection even without the indic
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `List`, `Panel`, `Indicator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Tabs.Root
 
 | Prop            | Type                         | Default               |                                                  |

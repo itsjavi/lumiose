@@ -111,6 +111,10 @@ handles track presses and enforces thumb order and spacing.
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Control`, `Track`, `Indicator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
+
 ### Slider.Root
 
 | Prop                     | Type                             | Default        |                                                                                      |
