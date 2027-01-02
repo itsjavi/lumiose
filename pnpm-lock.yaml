@@ -259,7 +259,7 @@ importers:
     devDependencies:
       '@axe-core/playwright':
         specifier: 4.14.1
-        version: 4.14.1(playwright-core@1.63.0)
+        version: 4.14.1(playwright-core@1.66.1)
       '@lumiose/cli':
         specifier: workspace:*
         version: link:../../packages/cli
@@ -270,8 +270,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vite
       '@playwright/test':
-        specifier: 1.63.0
-        version: 1.63.0
+        specifier: 1.66.1
+        version: 1.66.1
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
@@ -292,8 +292,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vite
       '@playwright/test':
-        specifier: 1.63.0
-        version: 1.63.0
+        specifier: 1.66.1
+        version: 1.66.1
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
@@ -392,7 +392,7 @@ importers:
         version: link:../../packages/ui-css
       next:
         specifier: 16.5.3
-        version: 16.5.3(@babel/core@7.29.13(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.63.0)(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@babel/core@7.29.13(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -506,7 +506,7 @@ importers:
         version: link:../../packages/ui-css
       remix:
         specifier: 3.5.0
-        version: 3.5.0(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)(mysql2@3.24.4(@types/node@24.19.5))(playwright@1.63.0)
+        version: 3.5.0(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)(mysql2@3.24.4(@types/node@24.19.5))(playwright@1.66.1)
     devDependencies:
       '@types/node':
         specifier: 24.19.5
@@ -588,8 +588,8 @@ importers:
   benchmarks/fullstack/harness:
     devDependencies:
       '@playwright/test':
-        specifier: 1.63.0
-        version: 1.63.0
+        specifier: 1.66.1
+        version: 1.66.1
       '@types/autocannon':
         specifier: 7.12.7
         version: 7.12.7
@@ -679,7 +679,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       remix:
         specifier: 3.5.0
-        version: 3.5.0(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)(mysql2@3.24.4(@types/node@24.19.5))(playwright@1.63.0)
+        version: 3.5.0(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)(mysql2@3.24.4(@types/node@24.19.5))(playwright@1.66.1)
       solid-js:
         specifier: 1.9.21
         version: 1.9.21
@@ -713,8 +713,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vite
       '@playwright/test':
-        specifier: 1.63.0
-        version: 1.63.0
+        specifier: 1.66.1
+        version: 1.66.1
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
@@ -738,8 +738,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vite
       '@playwright/test':
-        specifier: 1.63.0
-        version: 1.63.0
+        specifier: 1.66.1
+        version: 1.66.1
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
@@ -760,8 +760,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vite
       '@playwright/test':
-        specifier: 1.63.0
-        version: 1.63.0
+        specifier: 1.66.1
+        version: 1.66.1
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
@@ -782,8 +782,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vite
       '@playwright/test':
-        specifier: 1.63.0
-        version: 1.63.0
+        specifier: 1.66.1
+        version: 1.66.1
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
@@ -807,7 +807,7 @@ importers:
         version: 7.10.1(prisma@7.10.1(@types/node@24.19.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(magicast@0.5.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(typescript@7.1.2)
       better-auth:
         specifier: 1.7.32
-        version: 1.7.32(98d94b91e09562b56dbe4a6650b7dae2)
+        version: 1.7.32(2e6e6144a2bde5d7eeb4340634544cdb)
       lumiose:
         specifier: workspace:*
         version: link:../../packages/lumiose
@@ -819,8 +819,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vite
       '@playwright/test':
-        specifier: 1.63.0
-        version: 1.63.0
+        specifier: 1.66.1
+        version: 1.66.1
       prisma:
         specifier: 7.10.1
         version: 7.10.1(@types/node@24.19.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(magicast@0.5.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
@@ -841,8 +841,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vite
       '@playwright/test':
-        specifier: 1.63.0
-        version: 1.63.0
+        specifier: 1.66.1
+        version: 1.66.1
 
   examples/ssr-deploy:
     dependencies:
@@ -897,8 +897,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vite
       '@playwright/test':
-        specifier: 1.63.0
-        version: 1.63.0
+        specifier: 1.66.1
+        version: 1.66.1
 
   examples/ssr-i18n-paraglide:
     dependencies:
@@ -922,8 +922,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vite
       '@playwright/test':
-        specifier: 1.63.0
-        version: 1.63.0
+        specifier: 1.66.1
+        version: 1.66.1
 
   examples/ssr-realtime:
     dependencies:
@@ -944,8 +944,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vite
       '@playwright/test':
-        specifier: 1.63.0
-        version: 1.63.0
+        specifier: 1.66.1
+        version: 1.66.1
       '@types/ws':
         specifier: 8.18.2
         version: 8.18.2
@@ -966,8 +966,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vite
       '@playwright/test':
-        specifier: 1.63.0
-        version: 1.63.0
+        specifier: 1.66.1
+        version: 1.66.1
       '@tailwindcss/vite':
         specifier: 4.3.5
         version: 4.3.5(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))
@@ -1085,7 +1085,7 @@ importers:
     devDependencies:
       '@axe-core/playwright':
         specifier: 4.14.1
-        version: 4.14.1(playwright-core@1.63.0)
+        version: 4.14.1(playwright-core@1.66.1)
       '@lumiose/cli':
         specifier: workspace:*
         version: link:../../packages/cli
@@ -1093,8 +1093,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vite
       '@playwright/test':
-        specifier: 1.63.0
-        version: 1.63.0
+        specifier: 1.66.1
+        version: 1.66.1
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
@@ -1115,8 +1115,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vite
       '@playwright/test':
-        specifier: 1.63.0
-        version: 1.63.0
+        specifier: 1.66.1
+        version: 1.66.1
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
@@ -1205,8 +1205,8 @@ importers:
         specifier: 1.45.0
         version: 1.45.0
       '@playwright/test':
-        specifier: 1.63.0
-        version: 1.63.0
+        specifier: 1.66.1
+        version: 1.66.1
       '@sanity/client':
         specifier: 8.18.0
         version: 8.18.0(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(happy-dom@21.0.4)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)))
@@ -1428,8 +1428,8 @@ importers:
         specifier: workspace:*
         version: link:../vite
       '@playwright/test':
-        specifier: 1.63.0
-        version: 1.63.0
+        specifier: 1.66.1
+        version: 1.66.1
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
@@ -1472,7 +1472,7 @@ importers:
     devDependencies:
       '@axe-core/playwright':
         specifier: 4.14.1
-        version: 4.14.1(playwright-core@1.63.0)
+        version: 4.14.1(playwright-core@1.66.1)
       '@lumiose/compiler':
         specifier: workspace:*
         version: link:../compiler
@@ -1480,8 +1480,8 @@ importers:
         specifier: workspace:*
         version: link:../vite
       '@playwright/test':
-        specifier: 1.63.0
-        version: 1.63.0
+        specifier: 1.66.1
+        version: 1.66.1
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
@@ -5415,8 +5415,8 @@ packages:
     bundledDependencies:
       - napi-wasm
 
-  '@playwright/test@1.63.0':
-    resolution: {integrity: sha512-oxMK4vllB9RK5NQ2l1pq1IfOf2AvnEuj/vYGDj0H2nMtmtZpKtCwt/l00GEO6xjGfpBNAvjovvYdCm50dRQkpQ==}
+  '@playwright/test@1.66.1':
+    resolution: {integrity: sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -10073,13 +10073,13 @@ packages:
   pkg-types@2.4.0:
     resolution: {integrity: sha512-07Fys7iVx0X6TcviMOgogM1Lk33ZyqOezMnU79S+kffWqwolG/5W9V8EgQSeYCIfFTYVgssRbnH630Oa2+soBA==}
 
-  playwright-core@1.63.0:
-    resolution: {integrity: sha512-rYCsBF/M5HjUch52bbtVONEFjv6Xu8sm8h72dNlR5bzIE1fvC/bxgspzkjSfU+MweEMmPM8KJebG6nnyxo5mCg==}
+  playwright-core@1.66.1:
+    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.63.0:
-    resolution: {integrity: sha512-+7ziBLidS4NaNCdt57SUDT+wYmmd5fmiQejUic/kb+YsYSCPyOOE9sebzMjNmQrsnNpDJqd4WHvV/8lfKfUDUg==}
+  playwright@1.66.1:
+    resolution: {integrity: sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -12003,10 +12003,10 @@ snapshots:
     dependencies:
       yaml: 2.9.1
 
-  '@axe-core/playwright@4.14.1(playwright-core@1.63.0)':
+  '@axe-core/playwright@4.14.1(playwright-core@1.66.1)':
     dependencies:
       axe-core: 4.14.1
-      playwright-core: 1.63.0
+      playwright-core: 1.66.1
 
   '@azure/abort-controller@2.2.0':
     dependencies:
@@ -15315,9 +15315,9 @@ snapshots:
       is-glob: 4.0.3
       picomatch: 4.0.7
 
-  '@playwright/test@1.63.0':
+  '@playwright/test@1.66.1':
     dependencies:
-      playwright: 1.63.0
+      playwright: 1.66.1
 
   '@polka/url@1.0.0-next.29': {}
 
@@ -15696,7 +15696,7 @@ snapshots:
       - '@emnapi/core'
       - '@emnapi/runtime'
 
-  '@remix-run/cli@1.0.5(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)(mysql2@3.24.4(@types/node@24.19.5))(playwright@1.63.0)':
+  '@remix-run/cli@1.0.5(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)(mysql2@3.24.4(@types/node@24.19.5))(playwright@1.66.1)':
     dependencies:
       '@remix-run/assets': 1.0.5(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)
       '@remix-run/data-table': 1.2.1
@@ -15704,7 +15704,7 @@ snapshots:
       '@remix-run/data-table-postgres': 1.0.3
       '@remix-run/data-table-sqlite': 1.1.2
       '@remix-run/terminal': 1.0.0
-      '@remix-run/test': 1.2.2(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)(playwright@1.63.0)
+      '@remix-run/test': 1.2.2(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)(playwright@1.66.1)
       jsonc-parser: 3.3.1
       semver: 7.8.6
     transitivePeerDependencies:
@@ -15915,7 +15915,7 @@ snapshots:
 
   '@remix-run/terminal@1.0.0': {}
 
-  '@remix-run/test@1.2.2(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)(playwright@1.63.0)':
+  '@remix-run/test@1.2.2(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)(playwright@1.66.1)':
     dependencies:
       '@remix-run/node-tsx': 1.0.2(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)
       '@remix-run/terminal': 1.0.0
@@ -15930,7 +15930,7 @@ snapshots:
       source-map-js: 1.3.0
       v8-to-istanbul: 9.3.0
     optionalDependencies:
-      playwright: 1.63.0
+      playwright: 1.66.1
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
@@ -17836,7 +17836,7 @@ snapshots:
 
   before-after-hook@4.0.0: {}
 
-  better-auth@1.7.32(98d94b91e09562b56dbe4a6650b7dae2):
+  better-auth@1.7.32(2e6e6144a2bde5d7eeb4340634544cdb):
     dependencies:
       '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5)
       '@better-auth/drizzle-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
@@ -17860,7 +17860,7 @@ snapshots:
       '@sveltejs/kit': 3.7.0(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.1(@typescript-eslint/types@8.76.0))(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)))(svelte@5.63.1(@typescript-eslint/types@8.76.0))(typescript@7.1.2)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))
       '@types/react': 19.3.4
       mysql2: 3.24.4(@types/node@24.19.5)
-      next: 16.5.3(@babel/core@7.29.13(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.63.0)(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next: 16.5.3(@babel/core@7.29.13(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       prisma: 7.10.1(@types/node@24.19.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(magicast@0.5.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -19666,7 +19666,7 @@ snapshots:
 
   neotraverse@1.0.2: {}
 
-  next@16.5.3(@babel/core@7.29.13(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.63.0)(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  next@16.5.3(@babel/core@7.29.13(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@next/env': 16.5.3
       '@next/safe-image-optimization': 0.0.5
@@ -19687,7 +19687,7 @@ snapshots:
       '@next/swc-win32-arm64-msvc': 16.5.3
       '@next/swc-win32-x64-msvc': 16.5.3
       '@opentelemetry/api': 1.9.1
-      '@playwright/test': 1.63.0
+      '@playwright/test': 1.66.1
       sharp: 0.35.6(@types/node@24.19.5)
     transitivePeerDependencies:
       - '@babel/core'
@@ -20396,11 +20396,11 @@ snapshots:
       exsolve: 1.2.0
       pathe: 2.0.3
 
-  playwright-core@1.63.0: {}
+  playwright-core@1.66.1: {}
 
-  playwright@1.63.0:
+  playwright@1.66.1:
     dependencies:
-      playwright-core: 1.63.0
+      playwright-core: 1.66.1
 
   postcss-calc@11.2.3(postcss@8.5.35):
     dependencies:
@@ -20641,7 +20641,7 @@ snapshots:
 
   remeda@2.33.4: {}
 
-  remix@3.5.0(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)(mysql2@3.24.4(@types/node@24.19.5))(playwright@1.63.0):
+  remix@3.5.0(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)(mysql2@3.24.4(@types/node@24.19.5))(playwright@1.66.1):
     dependencies:
       '@remix-run/assert': 1.0.1
       '@remix-run/assets': 1.0.5(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)
@@ -20649,7 +20649,7 @@ snapshots:
       '@remix-run/auth': 1.0.4
       '@remix-run/auth-middleware': 1.0.4
       '@remix-run/bun-hmr': 0.1.0(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)
-      '@remix-run/cli': 1.0.5(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)(mysql2@3.24.4(@types/node@24.19.5))(playwright@1.63.0)
+      '@remix-run/cli': 1.0.5(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)(mysql2@3.24.4(@types/node@24.19.5))(playwright@1.66.1)
       '@remix-run/component': 1.5.0
       '@remix-run/component-hmr': 1.1.0(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)
       '@remix-run/compression-middleware': 1.0.5
@@ -20692,10 +20692,10 @@ snapshots:
       '@remix-run/static-middleware': 1.0.5
       '@remix-run/tar-parser': 1.0.1
       '@remix-run/terminal': 1.0.0
-      '@remix-run/test': 1.2.2(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)(playwright@1.63.0)
+      '@remix-run/test': 1.2.2(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)(playwright@1.66.1)
     optionalDependencies:
       mysql2: 3.24.4(@types/node@24.19.5)
-      playwright: 1.63.0
+      playwright: 1.66.1
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
