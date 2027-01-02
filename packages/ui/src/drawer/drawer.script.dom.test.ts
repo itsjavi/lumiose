@@ -1,9 +1,20 @@
 // @vitest-environment happy-dom
 // Drawer client script regressions (Base UI 1.10 parity: #6450, #6559).
-import { afterEach, beforeAll, expect, it } from "vitest";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
+
+const initialListeners: { type: string; options?: AddEventListenerOptions | boolean }[] = [];
 
 beforeAll(async () => {
-  await import("./drawer.script.ts");
+  const spy = vi.spyOn(document, "addEventListener");
+  spy.mockImplementation(function (this: Document, type, listener, options) {
+    initialListeners.push({ type, options });
+    return Document.prototype.addEventListener.call(this, type, listener, options);
+  });
+  try {
+    await import("./drawer.script.ts");
+  } finally {
+    spy.mockRestore();
+  }
 });
 
 afterEach(() => {
@@ -97,4 +108,60 @@ it("respects RTL horizontal scroll edges before starting a swipe (#6559)", () =>
   swipe(inner, 150, 100, 80, 100);
   expect(drawer.hasAttribute("data-swiping")).toBe(true);
   document.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerType: "mouse" }));
+});
+
+it("attaches the non-passive touchmove listener only while a drawer is open", () => {
+  // No open drawer on load -> zero touchmove listeners attached; touchstart is passive.
+  expect(initialListeners.filter((each) => each.type === "touchmove")).toEqual([]);
+  expect(initialListeners.find((each) => each.type === "touchstart")?.options).toMatchObject({
+    capture: true,
+    passive: true,
+  });
+
+  const added: { type: string; options?: AddEventListenerOptions | boolean }[] = [];
+  const removed: { type: string; options?: EventListenerOptions | boolean }[] = [];
+  const addSpy = vi.spyOn(document, "addEventListener");
+  const removeSpy = vi.spyOn(document, "removeEventListener");
+  addSpy.mockImplementation(function (this: Document, type, listener, options) {
+    added.push({ type, options });
+    return Document.prototype.addEventListener.call(this, type, listener, options);
+  });
+  removeSpy.mockImplementation(function (this: Document, type, listener, options) {
+    removed.push({ type, options });
+    return Document.prototype.removeEventListener.call(this, type, listener, options);
+  });
+  try {
+    document.body.innerHTML = `<dialog id="drawer" data-swipe-direction="down"><div id="body">Body</div></dialog>`;
+    const drawer = document.getElementById("drawer") as HTMLDialogElement;
+    box(drawer);
+    drawer.setAttribute("open", "");
+    drawer.dispatchEvent(Object.assign(new Event("beforetoggle"), { newState: "open" }));
+    expect(added.filter((each) => each.type === "touchmove")).toEqual([
+      { type: "touchmove", options: { capture: true, passive: false } },
+    ]);
+
+    // While open, a downward touch swipe cancels scrolling via preventDefault().
+    const startEvt = new Event("touchstart", { bubbles: true, cancelable: true }) as Event & {
+      touches: { clientX: number; clientY: number }[];
+    };
+    Object.defineProperty(startEvt, "touches", { value: [{ clientX: 100, clientY: 100 }] });
+    document.getElementById("body")!.dispatchEvent(startEvt);
+    const moveEvt = new Event("touchmove", { bubbles: true, cancelable: true }) as Event & {
+      touches: { clientX: number; clientY: number }[];
+    };
+    Object.defineProperty(moveEvt, "touches", { value: [{ clientX: 100, clientY: 150 }] });
+    document.dispatchEvent(moveEvt);
+    expect(moveEvt.defaultPrevented).toBe(true);
+    document.dispatchEvent(new Event("touchend", { bubbles: true }));
+
+    // Closing the drawer removes the non-passive touchmove listener.
+    drawer.removeAttribute("open");
+    drawer.dispatchEvent(new Event("close"));
+    expect(removed.filter((each) => each.type === "touchmove")).toEqual([
+      { type: "touchmove", options: { capture: true } },
+    ]);
+  } finally {
+    addSpy.mockRestore();
+    removeSpy.mockRestore();
+  }
 });
