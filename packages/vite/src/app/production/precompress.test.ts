@@ -81,4 +81,18 @@ describe("precompress", () => {
       rmSync(root, { recursive: true, force: true });
     }
   });
+
+  it("stops pending files and waits for in-flight writes on abort()", async () => {
+    const root = mkdtempSync(join(tmpdir(), "lumiose-precompress-abort-"));
+    const files = Array.from({ length: 12 }, (_, i) => `assets/chunk-${i}.js`);
+    mkdirSync(join(root, "assets"), { recursive: true });
+    for (const [i, name] of files.entries()) {
+      writeFileSync(join(root, name), `export const x${i} = ${i};\n`.repeat(200));
+    }
+    const started = startPrecompress(root, files);
+    await started.abort();
+    // Safe to remove immediately once abort() settles, with no background writes left racing it.
+    rmSync(root, { recursive: true, force: true });
+    expect(existsSync(root)).toBe(false);
+  });
 });

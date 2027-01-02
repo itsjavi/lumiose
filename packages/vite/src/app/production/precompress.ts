@@ -56,6 +56,8 @@ export interface Precompression {
    * result of both passes.
    */
   finish(): Promise<PrecompressResult>;
+  /** Stops queuing further files and waits for in-flight compressions to settle. */
+  abort(): Promise<void>;
 }
 
 /** What one file's copies came to, and the file as it was read. */
@@ -73,13 +75,19 @@ interface Compressed {
  */
 export function startPrecompress(dir: string, early: Iterable<string>): Precompression {
   const done = new Map<string, Compressed>();
+  const signal = { aborted: false };
   const first = compressAll(
     [...early].map((file) => join(dir, file)),
     done,
+    signal,
   );
   // A build that fails before `finish()` must not end with an unhandled rejection.
   first.catch(() => {});
   return {
+    async abort() {
+      signal.aborted = true;
+      await first.catch(() => {});
+    },
     async finish() {
       await first;
       const rest: string[] = [];
@@ -92,7 +100,7 @@ export function startPrecompress(dir: string, early: Iterable<string>): Precompr
           else if (now.size !== before.size || now.mtimeMs !== before.mtimeMs) rest.push(file);
         }
       }
-      await compressAll(rest, done);
+      await compressAll(rest, done, signal);
       const result: PrecompressResult = { files: 0, bytes: 0, brotliBytes: 0 };
       for (const file of done.values()) {
         if (file.brotliBytes === undefined && file.gzipBytes === undefined) continue;
@@ -111,9 +119,14 @@ export async function precompress(dir: string): Promise<PrecompressResult> {
 }
 
 /** Compresses `files` (absolute), `CONCURRENCY` at a time, largest first, recording each in `done`. */
-async function compressAll(files: readonly string[], done: Map<string, Compressed>): Promise<void> {
+async function compressAll(
+  files: readonly string[],
+  done: Map<string, Compressed>,
+  signal: { aborted: boolean },
+): Promise<void> {
   const queue: { file: string; size: number; mtimeMs: number }[] = [];
   for (const file of files) {
+    if (signal.aborted) return;
     if (!COMPRESSIBLE_EXTENSIONS.has(extname(file).toLowerCase())) continue;
     const stats = await stat(file).catch(() => undefined);
     if (stats === undefined || !stats.isFile() || stats.size < PRECOMPRESS_MIN_BYTES) continue;
@@ -122,7 +135,11 @@ async function compressAll(files: readonly string[], done: Map<string, Compresse
   // Largest first: a large file started last would compress alone while the other threads idle.
   queue.sort((a, b) => b.size - a.size);
   const next = async (): Promise<void> => {
-    for (let item = queue.shift(); item !== undefined; item = queue.shift()) {
+    for (
+      let item = signal.aborted ? undefined : queue.shift();
+      item !== undefined;
+      item = signal.aborted ? undefined : queue.shift()
+    ) {
       done.set(item.file, await compress(item.file, item.size, item.mtimeMs, done.get(item.file)));
     }
   };

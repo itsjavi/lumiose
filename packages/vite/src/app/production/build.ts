@@ -45,7 +45,6 @@ import { DEFAULT_ROUTES_DIR, type RouteMode } from "lumiose/internal/app/routes/
 import type { TrailingSlash } from "lumiose/internal/app/server/handler.ts";
 import { typegen } from "../typegen/index.ts";
 import { lumioseBuild, type BuildState } from "./plugin.ts";
-import { ISLANDS_ID } from "../../islands.ts";
 import { SPA_ENTRY_ID } from "../router/entry.ts";
 import { startPrecompress } from "./precompress.ts";
 import { prerender, type PrerenderedFile, type ServerEntryModule } from "./prerender.ts";
@@ -154,77 +153,96 @@ export async function build(options: BuildOptions = {}): Promise<BuildResult> {
   const client = builder.environments.client!;
   const clientDir = resolve(root, client.config.build.outDir);
   const clientOutput = await builder.build(client);
-  Object.assign(state, await islandUrls(clientOutput, root, clientDir, client.config.base));
+  Object.assign(
+    state,
+    await islandUrls(
+      clientOutput,
+      root,
+      clientDir,
+      client.config.base,
+      state.islandChunks,
+      state.hashedFiles,
+    ),
+  );
   // islandUrls removes unused entries. Only now can compression read the hashed files
   // without racing those removals.
   const precompression =
     state.platformStaticFiles === true ? undefined : startPrecompress(clientDir, state.hashedFiles);
-  // Island refs, including those of linked packages and bare specifiers (TASK-98).
-  for (const [module, fileName] of Object.entries(state.islandChunks)) {
-    state.islands[module] = client.config.base + fileName;
-  }
-  // The pages rendering an SPA preload its layouts and pages with `spaPreloads` already.
-  const spaTable = clientTable(manifest);
-  for (const file of spaTable === undefined ? [] : clientFiles(spaTable)) {
-    const url = state.islands[`/${file}`];
-    if (url !== undefined) delete state.chunkImports?.[url];
-  }
+  let serverEntry: string;
+  let entry: ServerEntryModule;
+  let prerendered: PrerenderedFile[];
+  let needsServer: string | undefined;
+  try {
+    // Island refs, including those of linked packages and bare specifiers (TASK-98).
+    for (const [module, fileName] of Object.entries(state.islandChunks)) {
+      state.islands[module] = client.config.base + fileName;
+    }
+    // The pages rendering an SPA preload its layouts and pages with `spaPreloads` already.
+    const spaTable = clientTable(manifest);
+    for (const file of spaTable === undefined ? [] : clientFiles(spaTable)) {
+      const url = state.islands[`/${file}`];
+      if (url !== undefined) delete state.chunkImports?.[url];
+    }
 
-  const ssr = builder.environments.ssr!;
-  const serverDir = resolve(root, ssr.config.build.outDir);
-  await builder.build(ssr);
-  const serverEntry = join(serverDir, "entry.js");
+    const ssr = builder.environments.ssr!;
+    const serverDir = resolve(root, ssr.config.build.outDir);
+    await builder.build(ssr);
+    serverEntry = join(serverDir, "entry.js");
 
-  logger.info("\nprerendering routes…");
-  // A fresh module instance per build (repeated builds in one process, such as tests).
-  const entry = (await import(
-    `${pathToFileURL(serverEntry).href}?t=${Date.now()}`
-  )) as ServerEntryModule;
-  const prerendered = await prerender({
-    entry,
-    clientDir,
-    defaultMode,
-    env: loadEnv(resolved.mode, resolved.envDir === false ? root : resolved.envDir, ""),
-  });
-  for (const file of prerendered) {
-    logger.info(`  ${normalizePath(relative(root, join(clientDir, file.file)))}`);
-  }
-  logger.info(`✓ ${prerendered.length} file${prerendered.length === 1 ? "" : "s"} prerendered.`);
-  // Prerendered pages in several locales get hreflang and canonical links (decision-44).
-  const localized = manifest.routes.some(
-    (route) =>
-      route.kind === "page" &&
-      (route.mode === "static" || route.prerender) &&
-      (route.localesFrom !== undefined || (route.locales?.length ?? 0) > 1),
-  );
-  if (project.site === undefined && localized) {
-    logger.warn(
-      'Prerendered localized pages got root-relative hreflang and canonical URLs, which search engines ignore: set the site\'s URL with lumiose({ site: "https://example.com" }).',
+    logger.info("\nprerendering routes…");
+    // A fresh module instance per build (repeated builds in one process, such as tests).
+    entry = (await import(
+      `${pathToFileURL(serverEntry).href}?t=${Date.now()}`
+    )) as ServerEntryModule;
+    prerendered = await prerender({
+      entry,
+      clientDir,
+      defaultMode,
+      env: loadEnv(resolved.mode, resolved.envDir === false ? root : resolved.envDir, ""),
+    });
+    for (const file of prerendered) {
+      logger.info(`  ${normalizePath(relative(root, join(clientDir, file.file)))}`);
+    }
+    logger.info(`✓ ${prerendered.length} file${prerendered.length === 1 ? "" : "s"} prerendered.`);
+    // Prerendered pages in several locales get hreflang and canonical links (decision-44).
+    const localized = manifest.routes.some(
+      (route) =>
+        route.kind === "page" &&
+        (route.mode === "static" || route.prerender) &&
+        (route.localesFrom !== undefined || (route.locales?.length ?? 0) > 1),
     );
-  }
-  {
-    // Lumiose's default headers and lumiose({ headers }) for static hosts. After `public/`: a
-    // hand-written `_headers` keeps its rules, ours follow.
-    const file = join(clientDir, "_headers");
-    const own = await readFile(file, "utf8").catch(() => "");
-    await writeFile(
-      file,
-      (own === "" || own.endsWith("\n") ? own : `${own}\n`) +
-        headersFile(project.headers, client.config.base),
-    );
-  }
-  const needsServer = await serverReason(entry, clientDir);
-  if (needsServer === undefined) {
-    await rm(serverDir, { recursive: true, force: true });
-    logger.info("✓ every route is prerendered: dist/client is the whole site (no dist/server).");
-  }
-  if (precompression !== undefined) {
-    const compressed = await precompression.finish();
-    if (compressed.files > 0) {
-      logger.info(
-        `✓ ${compressed.files} file${compressed.files === 1 ? "" : "s"} precompressed (.br, .gz): ${kb(compressed.bytes)} → ${kb(compressed.brotliBytes)} brotli.`,
+    if (project.site === undefined && localized) {
+      logger.warn(
+        'Prerendered localized pages got root-relative hreflang and canonical URLs, which search engines ignore: set the site\'s URL with lumiose({ site: "https://example.com" }).',
       );
     }
+    {
+      // Lumiose's default headers and lumiose({ headers }) for static hosts. After `public/`: a
+      // hand-written `_headers` keeps its rules, ours follow.
+      const file = join(clientDir, "_headers");
+      const own = await readFile(file, "utf8").catch(() => "");
+      await writeFile(
+        file,
+        (own === "" || own.endsWith("\n") ? own : `${own}\n`) +
+          headersFile(project.headers, client.config.base),
+      );
+    }
+    needsServer = await serverReason(entry, clientDir);
+    if (needsServer === undefined) {
+      await rm(serverDir, { recursive: true, force: true });
+      logger.info("✓ every route is prerendered: dist/client is the whole site (no dist/server).");
+    }
+    if (precompression !== undefined) {
+      const compressed = await precompression.finish();
+      if (compressed.files > 0) {
+        logger.info(
+          `✓ ${compressed.files} file${compressed.files === 1 ? "" : "s"} precompressed (.br, .gz): ${kb(compressed.bytes)} → ${kb(compressed.brotliBytes)} brotli.`,
+        );
+      }
+    }
+  } catch (error) {
+    await precompression?.abort();
+    throw error;
   }
   const result: BuildResult = {
     outDir: state.outDir,
@@ -286,6 +304,8 @@ async function islandUrls(
   root: string,
   clientDir: string,
   base: string,
+  islandChunks: Readonly<Record<string, string>>,
+  hashedFiles: Set<string>,
 ): Promise<{
   islands: Record<string, string>;
   loader: string | undefined;
@@ -299,16 +319,12 @@ async function islandUrls(
     files.filter((file): file is Rollup.OutputChunk => file.type === "chunk"),
   );
   const remove = async (chunk: Rollup.OutputChunk): Promise<void> => {
+    hashedFiles.delete(chunk.fileName);
     await rm(join(clientDir, chunk.fileName), { force: true });
     // And its directory, when that leaves it empty.
     await rmdir(dirname(join(clientDir, chunk.fileName))).catch(() => {});
   };
-  // The island manifest's lazy imports are the islands. It lives in the loader chunk, or in a chunk
-  // the loader shares with the SPA entry (TASK-25), whose own lazy imports are SPA modules.
-  const manifest = chunks.find((chunk) => chunk.moduleIds.includes(ISLANDS_ID));
-  const hasIslands =
-    manifest !== undefined &&
-    (manifest.isEntry && manifest.name === "spa" ? true : manifest.dynamicImports.length > 0);
+  const hasIslands = Object.keys(islandChunks).length > 0;
   // The SPA entry's module, with the lazy imports of the SPA's layouts and pages: in the `spa` entry
   // chunk, or in the runtime chunk that entry chunk then only imports (TASK-295: an app with more
   // entries than the loader and the SPA's).
@@ -355,7 +371,7 @@ async function islandUrls(
       if (urls.length > 0) chunkImports[base + chunk.fileName] = urls;
     };
     add(loaderChunk);
-    for (const fileName of manifest?.dynamicImports ?? []) add(byFile.get(fileName));
+    for (const fileName of new Set(Object.values(islandChunks))) add(byFile.get(fileName));
   }
   const spaPreloads: Record<string, string[]> = {};
   const spaEntry = chunks.find((chunk) => chunk.isEntry && chunk.name === "spa");
