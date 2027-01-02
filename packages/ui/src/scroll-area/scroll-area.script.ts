@@ -66,7 +66,10 @@ export class ScrollAreaElement extends HTMLElement {
   #frame = 0;
   /** The scrollbars that listen to the wheel. */
   #wheeled = new WeakSet<HTMLElement>();
+  /** Last written custom property values per element, to avoid redundant style mutations on scroll. */
+  #vars = new WeakMap<HTMLElement, Map<string, string>>();
   #settled = false;
+  #measured = false;
   #stuck = false;
   #scrollingToBottom = false;
   #atBottom: boolean | undefined;
@@ -129,7 +132,19 @@ export class ScrollAreaElement extends HTMLElement {
     this.addEventListener("pointerdown", this.#onPress);
     this.addEventListener("pointerenter", this.#onHover);
     this.addEventListener("pointerleave", this.#onHover);
-    this.#resize ??= new ResizeObserver(() => {
+    this.#resize ??= new ResizeObserver((entries) => {
+      const viewport = this.viewport;
+      if (!viewport || !this.#visible(viewport)) return;
+      if (
+        entries.length > 0 &&
+        entries.every((entry) => entry.contentRect.width === 0 && entry.contentRect.height === 0)
+      ) {
+        return;
+      }
+      if (!this.#measured) {
+        this.#initViewport(viewport);
+        return;
+      }
       if (this.stickToBottom && this.#stuck) this.#onContentChange();
       else this.#schedule();
     });
@@ -139,24 +154,7 @@ export class ScrollAreaElement extends HTMLElement {
       this.#observe();
       this.#observeMutations();
       const viewport = this.viewport;
-      if (viewport) {
-        if (this.stickToBottom) {
-          // Respect an earlier scroll, including a history entry restored at the very top.
-          // Re-reading the position also keeps the first resize from undoing restoration.
-          const navigation = performance.getEntriesByType("navigation")[0] as
-            | PerformanceNavigationTiming
-            | undefined;
-          const distance = viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop;
-          this.#stuck = distance <= 1;
-          if (!this.#stuck && viewport.scrollTop === 0 && navigation?.type !== "back_forward") {
-            this.#stuck = true;
-            this.#followBottom();
-          }
-        }
-        this.#lastScrollTop = viewport.scrollTop;
-        this.#lastScrollHeight = viewport.scrollHeight;
-      }
-      this.#update(false);
+      if (viewport && this.#visible(viewport)) this.#initViewport(viewport);
     };
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", settle, { once: true });
@@ -182,12 +180,19 @@ export class ScrollAreaElement extends HTMLElement {
     clearTimeout(this.#scrolling);
     cancelAnimationFrame(this.#frame);
     this.#settled = false;
+    this.#measured = false;
+    this.#vars = new WeakMap();
   }
 
   attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
     if (!this.#settled || oldValue === newValue) return;
+    const viewport = this.viewport;
     if (name === "stick-to-bottom") {
       this.#observeMutations();
+      if (!viewport || !this.#visible(viewport)) {
+        this.#stuck = false;
+        return;
+      }
       if (this.stickToBottom) {
         this.#stuck = true;
         this.#followBottom();
@@ -196,7 +201,7 @@ export class ScrollAreaElement extends HTMLElement {
       }
       this.#update(true);
     } else if (name === "stick-threshold" || name === "overflow-edge-threshold") {
-      this.#update(true);
+      if (viewport && this.#visible(viewport)) this.#update(true);
     }
   }
 
@@ -276,10 +281,61 @@ export class ScrollAreaElement extends HTMLElement {
     });
   }
 
+  /**
+   * Whether `viewport` is outside closed `<details>` and visible, so layout reads do not force
+   * synchronous layout of hidden or `content-visibility: hidden` subtrees (Base UI #6485).
+   */
+  #visible(viewport: HTMLElement): boolean {
+    for (let node: Element | null = viewport; node; node = node.parentElement) {
+      if (node.localName === "details" && !node.hasAttribute("open")) {
+        const summary = node.querySelector(":scope > summary");
+        if (!summary?.contains(viewport)) return false;
+      }
+    }
+    if (typeof viewport.checkVisibility === "function" && !viewport.checkVisibility()) return false;
+    return true;
+  }
+
+  #initViewport(viewport: HTMLElement): void {
+    this.#measured = true;
+    if (this.stickToBottom) {
+      // Respect an earlier scroll, including a history entry restored at the very top.
+      // Re-reading the position also keeps the first resize from undoing restoration.
+      const navigation = performance.getEntriesByType("navigation")[0] as
+        | PerformanceNavigationTiming
+        | undefined;
+      const distance = viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop;
+      this.#stuck = distance <= 1;
+      if (!this.#stuck && viewport.scrollTop === 0 && navigation?.type !== "back_forward") {
+        this.#stuck = true;
+        this.#followBottom();
+      }
+    }
+    this.#lastScrollTop = viewport.scrollTop;
+    this.#lastScrollHeight = viewport.scrollHeight;
+    this.#update(false);
+  }
+
+  #setVar(element: HTMLElement, name: string, value: string): void {
+    let cache = this.#vars.get(element);
+    if (!cache) {
+      cache = new Map();
+      this.#vars.set(element, cache);
+    }
+    if (cache.get(name) === value) return;
+    cache.set(name, value);
+    element.style.setProperty(name, value);
+  }
+
   #onContentChange(): void {
     this.#observe();
     const viewport = this.viewport;
-    if (viewport && this.stickToBottom && this.#stuck) {
+    if (!viewport || !this.#visible(viewport)) return;
+    if (!this.#measured) {
+      this.#initViewport(viewport);
+      return;
+    }
+    if (this.stickToBottom && this.#stuck) {
       if (this.#scrollingToBottom) {
         const max = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
         if (typeof viewport.scrollTo === "function") {
@@ -322,7 +378,8 @@ export class ScrollAreaElement extends HTMLElement {
     cancelAnimationFrame(this.#frame);
     this.#frame = requestAnimationFrame(() => {
       this.#observe();
-      this.#update(this.#settled);
+      const viewport = this.viewport;
+      if (viewport && this.#visible(viewport)) this.#update(this.#settled);
     });
   }
 
@@ -368,7 +425,7 @@ export class ScrollAreaElement extends HTMLElement {
       }
     }
     for (const [edge, distance] of Object.entries(distances)) {
-      viewport.style.setProperty(`--lu-scroll-area-overflow-${edge}`, `${Math.round(distance)}px`);
+      this.#setVar(viewport, `--lu-scroll-area-overflow-${edge}`, `${Math.round(distance)}px`);
     }
     // Focusable while there is something to scroll with the keyboard.
     const scrollable = has.x || has.y;
@@ -377,11 +434,13 @@ export class ScrollAreaElement extends HTMLElement {
     const vertical = this.#scrollbar("y");
     const horizontal = this.#scrollbar("x");
     for (const corner of this.#own<HTMLElement>("[data-corner]")) corner.hidden = !(has.x && has.y);
-    this.style.setProperty(
+    this.#setVar(
+      this,
       "--lu-scroll-area-corner-width",
       `${has.x && has.y && vertical ? vertical.offsetWidth : 0}px`,
     );
-    this.style.setProperty(
+    this.#setVar(
+      this,
       "--lu-scroll-area-corner-height",
       `${has.x && has.y && horizontal ? horizontal.offsetHeight : 0}px`,
     );
@@ -417,8 +476,9 @@ export class ScrollAreaElement extends HTMLElement {
     const room = Math.max(0, content - view);
     const offset = room > 0 ? (position / room) * (track - size) : 0;
     const name = vertical ? "--lu-scroll-area-thumb-height" : "--lu-scroll-area-thumb-width";
-    scrollbar.style.setProperty(name, `${size}px`);
-    thumb.style.setProperty(name, `${size}px`);
+    const value = `${size}px`;
+    this.#setVar(scrollbar, name, value);
+    this.#setVar(thumb, name, value);
     const rtl = !vertical && this.#rtl(viewport);
     thumb.style.transform = vertical
       ? `translate3d(0, ${offset}px, 0)`
