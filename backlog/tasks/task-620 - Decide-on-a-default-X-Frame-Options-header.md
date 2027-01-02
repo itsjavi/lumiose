@@ -5,11 +5,11 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2026-12-22T03:57:17Z'
-updated_date: '2027-01-02T18:42:26Z'
+updated_date: '2027-01-02T19:17:09Z'
 field_updated_at:
   status: '2027-01-02T18:42:26.846Z'
   assignee: '2027-01-02T18:37:16.590Z'
-  content: '2027-01-02T18:42:26.846Z'
+  content: '2027-01-02T19:17:09.808Z'
 labels:
   - needs-decision
 dependencies: []
@@ -23,6 +23,7 @@ modified_files:
   - packages/lumiose/docs/reference/server-entry.md
   - packages/lumiose/docs/reference/vite.md
   - packages/lumiose/docs/llms-full.txt
+  - packages/adapter-vercel/src/index.test.ts
 ordinal: 612000
 workflow_history:
   - at: '2026-12-22T03:57:19Z'
@@ -64,6 +65,8 @@ Extend the shared defaults, cover overrides and static rules, update docs and ch
 Added SAMEORIGIN to the common defaults and documented cross-origin embeds and CSP. All 19 focused tests passed. Checked pages, static assets and 404s under dev, preview and adapter-node, plus the built _headers file. The playground uses srcdoc and the showcase and examples have no cross-origin frames. Browser checks pending the Wasm toolchain.
 
 Chromium passed all nine active playground and showcase checks. The optional screenshot case was skipped.
+
+Updated both Vercel configuration assertions for SAMEORIGIN after the full check found an outdated expectation. Both targeted tests passed.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
