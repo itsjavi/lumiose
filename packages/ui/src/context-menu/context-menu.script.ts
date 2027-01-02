@@ -29,6 +29,12 @@ import { anchoring, place } from "../placement/place.ts";
 const LONG_PRESS = 500;
 const SLOP = 10;
 
+function activeIn(node: Node): Element | null {
+  const root = node.getRootNode();
+  if (root instanceof ShadowRoot && root.activeElement) return root.activeElement;
+  return document.activeElement;
+}
+
 interface Press {
   pointer: number;
   x: number;
@@ -71,7 +77,7 @@ export class ContextMenuElement extends HTMLElement {
     if (event.type === "openchange") {
       // The menu's own, not a submenu's: focus left with the popup, or stayed in it.
       if (event.target !== menu || (event as CustomEvent<{ open: boolean }>).detail.open) return;
-      const active = document.activeElement;
+      const active = activeIn(this);
       if (!active || active === document.body || menu?.contains(active)) {
         this.#previous?.focus({ preventScroll: true });
       }
@@ -158,7 +164,7 @@ export class ContextMenuElement extends HTMLElement {
   #open(x: number, y: number, keyboard: boolean): void {
     const menu = this.menu!;
     if (!menu.open) {
-      const active = document.activeElement;
+      const active = activeIn(this);
       this.#previous = active instanceof HTMLElement && active !== document.body ? active : null;
     }
     this.style.setProperty("--lu-context-x", `${x}px`);

@@ -190,3 +190,30 @@ it("ignores a press on the document itself (Base UI #6057)", () => {
   }).not.toThrow();
   expect(dismissed).toEqual([]);
 });
+
+it("keeps a layer open when a press ends inside a shadow root in the popup (Base UI #6064)", () => {
+  const outside = document.body.appendChild(document.createElement("p"));
+  const { popup, dismissed } = layer();
+  const host = popup.appendChild(document.createElement("div"));
+  const shadow = host.attachShadow({ mode: "open" });
+  const leaf = shadow.appendChild(document.createElement("button"));
+
+  press(outside, leaf, { composed: true });
+  press(leaf, leaf, { composed: true });
+  expect(dismissed).toEqual([]);
+});
+
+it("handles a layer hosted inside an open shadow root (Base UI #6064)", () => {
+  const host = document.body.appendChild(document.createElement("div"));
+  const shadow = host.attachShadow({ mode: "open" });
+  const root = shadow.appendChild(document.createElement("div"));
+  const sibling = shadow.appendChild(document.createElement("p"));
+  const { trigger, popup, dismissed } = layer(root);
+
+  press(trigger, trigger, { composed: true });
+  press(popup, popup, { composed: true });
+  expect(dismissed).toEqual([]);
+
+  press(sibling, sibling, { composed: true });
+  expect(dismissed).toEqual([sibling]);
+});

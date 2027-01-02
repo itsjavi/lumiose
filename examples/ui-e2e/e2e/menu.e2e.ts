@@ -227,6 +227,59 @@ test.describe("keyboard contract (APG Menu Button)", () => {
     await expect(trigger).toBeFocused();
   });
 
+  test("Tab does not enter a fading menu during its exit animation", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/menu");
+    await page.addStyleTag({ content: ".lu-menu { transition-duration: 500ms !important; }" });
+    const { trigger, menu } = actions(page);
+    const after = page.getByRole("button", { name: "After the menu" });
+
+    // Tab while open closes the menu and skips the fading popup immediately.
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await expect(menu).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(after).toBeFocused();
+    await expect(menu).toBeHidden();
+
+    // Escape followed immediately by Tab during the exit transition also skips the fading popup.
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await expect(menu).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(after).toBeFocused();
+  });
+
+  test("a press ending inside a shadow root in the popup does not dismiss the menu (Base UI #6064)", async ({
+    page,
+  }) => {
+    await page.goto("/menu");
+    const { trigger, menu } = actions(page);
+    await trigger.click();
+    await expect(menu).toBeVisible();
+    const target = await menu.evaluate((popup) => {
+      const host = document.createElement("div");
+      host.style.padding = "8px";
+      const shadow = host.attachShadow({ mode: "open" });
+      const inner = document.createElement("span");
+      inner.textContent = "Shadow leaf";
+      inner.style.display = "inline-block";
+      inner.style.padding = "4px";
+      shadow.append(inner);
+      popup.append(host);
+      const box = inner.getBoundingClientRect();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    });
+    // Start outside, release inside the shadow root: stays open.
+    await page.mouse.move(5, 5);
+    await page.mouse.down();
+    await page.mouse.move(target.x, target.y);
+    await page.mouse.up();
+    await expect(menu).toBeVisible();
+  });
+
   test("submenus: Arrow Right and Enter open them, Arrow Left and Escape close one level", async ({
     page,
   }) => {

@@ -350,15 +350,144 @@ describe("lu-menu: keyboard navigation", () => {
 
   it("closes on Tab and moves on from the trigger; Shift+Tab stays on the trigger", () => {
     openEdit();
+    const menu = menuOf(item("Rename"));
+    expect(menu.popup!.inert).toBe(false);
     const tab = key(active()!, "Tab");
     expect(tab.defaultPrevented).toBe(false);
-    expect(menuOf(item("Rename")).open).toBe(false);
+    expect(menu.open).toBe(false);
+    expect(menu.popup!.inert).toBe(true);
+    expect(menu.popup!.hasAttribute("inert")).toBe(true);
     expect(active()).toBe(trigger("Edit"));
 
     key(trigger("Edit"), "ArrowDown");
+    expect(menu.popup!.inert).toBe(false);
+    expect(menu.popup!.hasAttribute("inert")).toBe(false);
     const back = key(active()!, "Tab", { shiftKey: true });
     expect(back.defaultPrevented).toBe(true);
+    expect(menu.popup!.inert).toBe(true);
     expect(active()).toBe(trigger("Edit"));
+  });
+
+  it("marks closing popups and submenus inert immediately during exit transitions", () => {
+    openEdit();
+    const root = menuOf(item("Rename"));
+    const share = trigger("Share");
+    share.focus();
+    key(share, "ArrowRight");
+    const sub = menuOf(item("Email"));
+    expect(root.popup!.inert).toBe(false);
+    expect(sub.popup!.inert).toBe(false);
+
+    keys("Escape");
+    expect(sub.popup!.inert).toBe(true);
+    expect(root.popup!.inert).toBe(false);
+
+    key(share, "ArrowRight");
+    expect(sub.popup!.inert).toBe(false);
+    root.open = false;
+    expect(sub.popup!.inert).toBe(true);
+    expect(root.popup!.inert).toBe(true);
+
+    // Direct popover toggle also stays in sync, and detaching clears inert.
+    root.popup!.showPopover();
+    expect(root.popup!.inert).toBe(false);
+    root.popup!.hidePopover();
+    expect(root.popup!.inert).toBe(true);
+    root.remove();
+    expect(root.popup!.inert).toBe(false);
+  });
+
+  it("handles mouse release inside a shadow root without dismissing prematurely (Base UI #6064)", () => {
+    const host = document.body.appendChild(document.createElement("div"));
+    const shadow = host.attachShadow({ mode: "open" });
+    const container = shadow.appendChild(document.createElement("div"));
+    const onRename = vi.fn();
+    const stop = render(() => <Edit onRename={onRename} />, container);
+    flush();
+    try {
+      const edit = shadow.querySelector<HTMLElement>("[aria-haspopup=menu]")!;
+      const menu = edit.closest<MenuElement>("lu-menu")!;
+      const rename = [...shadow.querySelectorAll<HTMLElement>("[role^=menuitem]")].find(
+        (el) => el.textContent?.trim() === "Rename",
+      )!;
+      const after = shadow.querySelector<HTMLElement>("button:not([role], [aria-haspopup])")!;
+
+      // Press and release on trigger inside shadow root keeps the menu open.
+      edit.dispatchEvent(
+        new PointerEvent("pointerdown", {
+          bubbles: true,
+          composed: true,
+          button: 0,
+          isPrimary: true,
+          pointerType: "mouse",
+        }),
+      );
+      expect(menu.open).toBe(true);
+      edit.dispatchEvent(
+        new PointerEvent("pointerup", {
+          bubbles: true,
+          composed: true,
+          button: 0,
+          isPrimary: true,
+          pointerType: "mouse",
+        }),
+      );
+      expect(menu.open).toBe(true);
+
+      // Drag from trigger and release on an item inside a nested shadow root runs the item.
+      menu.open = false;
+      const innerHost = rename.appendChild(document.createElement("span"));
+      const innerShadow = innerHost.attachShadow({ mode: "open" });
+      const innerLeaf = innerShadow.appendChild(document.createElement("span"));
+      const now = vi.spyOn(performance, "now");
+      now.mockReturnValue(1000);
+      edit.dispatchEvent(
+        new PointerEvent("pointerdown", {
+          bubbles: true,
+          composed: true,
+          button: 0,
+          isPrimary: true,
+          pointerType: "mouse",
+        }),
+      );
+      expect(menu.open).toBe(true);
+      now.mockReturnValue(1300);
+      innerLeaf.dispatchEvent(
+        new PointerEvent("pointerup", {
+          bubbles: true,
+          composed: true,
+          button: 0,
+          isPrimary: true,
+          pointerType: "mouse",
+        }),
+      );
+      now.mockRestore();
+      expect(onRename).toHaveBeenCalledTimes(1);
+      expect(menu.open).toBe(false);
+
+      // Press outside inside the same shadow root dismisses the menu.
+      key(edit, "ArrowDown");
+      expect(menu.open).toBe(true);
+      after.dispatchEvent(
+        new PointerEvent("pointerdown", {
+          bubbles: true,
+          composed: true,
+          button: 0,
+          isPrimary: true,
+        }),
+      );
+      after.dispatchEvent(
+        new PointerEvent("pointerup", {
+          bubbles: true,
+          composed: true,
+          button: 0,
+          isPrimary: true,
+        }),
+      );
+      expect(menu.open).toBe(false);
+    } finally {
+      stop();
+    }
   });
 
   it("leaves the keys and items of a popover nested in the popup to it (Base UI #6070)", () => {
