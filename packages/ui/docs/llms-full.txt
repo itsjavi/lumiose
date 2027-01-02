@@ -4625,7 +4625,7 @@ islands, without the Lumiose runtime. It sets the attribute-less `indeterminate`
 blocks read-only changes and handles parent boxes and radio arrows. On `formdata` it appends
 `data-unchecked-value` for unchecked boxes after other values. Disabled boxes submit nothing.
 
-> **Script:** 1.35 kB Brotli.
+> **Script:** 1.31 kB Brotli.
 
 > **Browser support:** Native checkboxes, `:indeterminate` and `appearance: none` with `::before`: every supported
 > browser.
@@ -4741,7 +4741,7 @@ Native checkboxes toggle, submit each checked value under the group name and res
 The parent shows its initial state and never submits. It checks nothing until the
 [shared script](checkbox.md#without-javascript-and-the-client-script) runs.
 
-> **Script:** 1.35 kB Brotli.
+> **Script:** 1.31 kB Brotli.
 
 > **Browser support:** Every supported browser.
 
@@ -10804,7 +10804,7 @@ Native radios support one tab stop, arrows, `required`, submission and reset.
 The [shared script](checkbox.md#without-javascript-and-the-client-script) adds `readOnly`
 and consistent arrows. Without it, WebKit stops at the ends and keeps Left and Right in RTL.
 
-> **Script:** 1.35 kB Brotli.
+> **Script:** 1.31 kB Brotli.
 
 > **Browser support:** Native radios and `role="radiogroup"` on a fieldset: every supported browser.
 
@@ -12259,7 +12259,7 @@ Enter leaves it unchanged.
 Native toggling, submission, `required`, reset and `disabled` work without a script.
 An off switch submits nothing.
 
-> **Script:** 1.35 kB Brotli, shared with [Checkbox](checkbox.md#without-javascript-and-the-client-script).
+> **Script:** 1.31 kB Brotli, shared with [Checkbox](checkbox.md#without-javascript-and-the-client-script).
 > It adds `readOnly` and `uncheckedValue`.
 
 ## Related

@@ -102,4 +102,41 @@ it("redirects Shift+Tab to the first enabled radio when the checked radio is dis
   c.focus();
   c.dispatchEvent(new FocusEvent("focusin", { bubbles: true, relatedTarget: after }));
   expect(document.activeElement).toBe(b);
+
+  // If the first enabled radio is disabled before focusin reaches the group, redirect to the next.
+  after.focus();
+  after.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true }),
+  );
+  expect(rg.getAttribute("tabindex")).toBe("0");
+  b.disabled = true;
+  rg.focus();
+  rg.dispatchEvent(new FocusEvent("focusin", { bubbles: true, relatedTarget: after }));
+  expect(document.activeElement).toBe(c);
+  expect(rg.hasAttribute("tabindex")).toBe(false);
+  b.disabled = false;
+
+  // keyup / window.blur clean up transient tabindex when focus does not enter the group.
+  before.focus();
+  before.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }),
+  );
+  expect(rg.getAttribute("tabindex")).toBe("0");
+  document.dispatchEvent(new KeyboardEvent("keyup", { key: "Tab", bubbles: true }));
+  expect(rg.hasAttribute("tabindex")).toBe(false);
+
+  // Existing tabindex on a fieldset is preserved, and prevented Tab keydowns do not mutate it.
+  rg.setAttribute("tabindex", "-1");
+  before.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }),
+  );
+  expect(rg.getAttribute("tabindex")).toBe("-1");
+  document.dispatchEvent(new KeyboardEvent("keyup", { key: "Tab", bubbles: true }));
+  expect(rg.getAttribute("tabindex")).toBe("-1");
+  rg.removeAttribute("tabindex");
+
+  const prevented = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+  prevented.preventDefault();
+  before.dispatchEvent(prevented);
+  expect(rg.hasAttribute("tabindex")).toBe(false);
 });
