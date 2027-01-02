@@ -18,7 +18,7 @@
     "@astrojs/preact": "6.1.7",
     "@bench/data": "workspace:*",
     "@bench/ui-css": "workspace:*",
-    "astro": "7.5.5",
+    "astro": "7.5.8",
     "preact": "11.3.0"
   },
   "devDependencies": {
