@@ -28,8 +28,8 @@ Content-Security-Policy: script-src 'nonce-…'
   `<script>` and `<style>` that Lumiose or your JSX wrote, and this header (one line). They also
   get `Cache-Control: private, no-store` unless the page sets its own.
 - **Prerendered pages** get the policy as a `<meta>`, with the SHA-256 hash of each inline script
-  and style. Browsers ignore `frame-ancestors` there: send it, or `X-Frame-Options: SAMEORIGIN`,
-  as a header.
+  and style. Browsers ignore `frame-ancestors` there. Make sure your static host serves
+  the default `X-Frame-Options` header from `_headers`.
 - **`style` props and `style="…"` strings** render as rules of a nonce'd or hashed `<style>`, not
   as attributes.
 - **Raw HTML strings** (`innerHTML`) never get a nonce or a hash: a script injected through one
@@ -120,7 +120,9 @@ Each line links to its rules.
 - **[Request URLs](../reference/security.md#request-urls):** built from the server's origin, so
   a request cannot choose another host. Behind a proxy that rewrites the host, set `ORIGIN`.
 - **[Default response headers](../reference/security.md#default-response-headers):**
-  `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`.
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and
+  `X-Frame-Options: SAMEORIGIN`. For cross-origin embeds, set `headers: { "x-frame-options": "" }`
+  and allow the embedding origin in your CSP.
 - **[Server-only code](../reference/security.md#server-only-code)** (`*.server.*`, `src/server/`)
   never reaches the browser (`LUM4003`), and only `PUBLIC_*` variables reach client code.
 - **[What the page sends](../reference/security.md#what-the-page-sends):** island props, values

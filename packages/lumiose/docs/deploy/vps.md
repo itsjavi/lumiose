@@ -232,8 +232,8 @@ that URL's host. Behind a proxy, the app's `clientAddress` is the proxy's: read
   other file, prerendered pages included, gets `public, max-age=0, must-revalidate` with an `ETag`
   and `Last-Modified`, answered with `304` when unchanged. Pages rendered per request send what
   the app sets (`response().setHeader("cache-control", …)`).
-- **Headers.** `lumiose({ headers })` and the default `X-Content-Type-Options` and
-  `Referrer-Policy` go on static files and pages alike.
+- **Headers.** `lumiose({ headers })` and the default `X-Content-Type-Options`,
+  `Referrer-Policy` and `X-Frame-Options` go on static files and pages alike.
 
 So the proxy only adds TLS, HTTP/2 and connection limits. A proxy that serves `dist/client`
 itself would have to repeat the caching rules and the headers of this list. With compression on
