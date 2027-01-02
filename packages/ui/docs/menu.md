@@ -206,7 +206,7 @@ each item and links work. Escape inside a submenu leaves focus on the page, so T
 starts over from the top. Commands need JavaScript. Use `open`, `onOpenChange`,
 `bind:open`, `bind:checked` and `bind:value` in an island.
 
-> **Script:** 5.23 kB Brotli.
+> **Script:** 5.64 kB Brotli.
 > The [menu element](how-it-works.md#lu-menu) adds focus, keys, pointer handling,
 > selection and dismissal once per page without the Lumiose runtime, also in islands.
 
