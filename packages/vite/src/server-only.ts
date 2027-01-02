@@ -157,16 +157,24 @@ export function serverOnlyPlugin(options: { worker?: boolean } = {}): Plugin {
         for (const match of code.matchAll(URL_REFERENCE)) {
           const specifier = match[2]!;
           if (URL_SCHEME.test(specifier)) continue;
-          const resolved = await this.resolve(specifier, id, { skipSelf: true });
+          let resolved: { id: string; external?: boolean | "absolute" } | null = null;
+          try {
+            resolved = await this.resolve(specifier, id, { skipSelf: true });
+          } catch {
+            resolved = null;
+          }
           const fallback = specifier.startsWith("/")
             ? join(root, specifier)
             : resolve(dirname(cleanId(id)), specifier);
-          const target =
-            resolved !== null && !resolved.external && isServerOnly(resolved.id, root)
-              ? resolved.id
-              : isServerOnly(fallback, root)
-                ? fallback
-                : null;
+          let target: string | null = null;
+          if (resolved !== null && !resolved.external) {
+            if (isServerOnly(resolved.id, root)) target = resolved.id;
+            else if (existsSync(cleanId(fallback)) && isServerOnly(fallback, root)) {
+              target = fallback;
+            }
+          } else if (isServerOnly(fallback, root)) {
+            target = fallback;
+          }
           if (target !== null) {
             this.error({
               message: serverOnlyMessage([id, target], root).replace(

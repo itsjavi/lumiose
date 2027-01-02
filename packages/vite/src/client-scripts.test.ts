@@ -12,6 +12,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
+import { request as httpRequest } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join } from "node:path";
@@ -213,6 +214,24 @@ describe.skipIf(binding === undefined)("a client script the browser names in a U
       const [, envQueryStatus, envQueryBody] = await get("/.env?raw?client");
       expect(envQueryStatus).toBe(403);
       expect(envQueryBody).not.toContain("SECRET=");
+      // Un-normalized dot segments in virtual client-script IDs must return 403 (not crash Vite).
+      const rawGet = (path: string) =>
+        new Promise<readonly [string, number, string]>((resolve, reject) => {
+          const req = httpRequest({ host: "127.0.0.1", port, path }, (res) => {
+            const chunks: Buffer[] = [];
+            res.on("data", (chunk: Buffer) => chunks.push(chunk));
+            res.on("end", () =>
+              resolve([path, res.statusCode ?? 0, Buffer.concat(chunks).toString("utf8")]),
+            );
+          });
+          req.on("error", reject);
+          req.end();
+        });
+      const [, dotStatus, dotBody] = await rawGet(
+        `/@id/__x00__lumiose:client-script:${root.replaceAll("\\", "/")}/../linked/private.ts`,
+      );
+      expect(dotStatus).toBe(403);
+      expect(dotBody).not.toContain("secret = ");
       // One that a module imports loads, wherever it is (a linked package's).
       expect((await get("/main.ts"))[1]).toBe(200);
       const [, status, body] = await get(`/@id/__x00__lumiose:client-script:${linked}/imported.ts`);

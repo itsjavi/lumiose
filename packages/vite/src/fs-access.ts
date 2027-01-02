@@ -17,11 +17,11 @@ import { cleanId } from "./styles.ts";
  */
 export function assertLoadingAllowed(environment: Environment, file: string): void {
   if (environment.mode !== "dev" || environment.config.consumer !== "client") return;
-  const normalized = normalizePath(resolve(cleanId(file)));
+  const normalized = normalizePath(resolve(environment.config.root, cleanId(file)));
   if (isFileLoadingAllowed(environment.config, normalized)) return;
-  throw Object.assign(new Error(`Denied ID ${file}: it is outside server.fs.allow`), {
+  throw Object.assign(new Error(`Denied ID ${normalized}: it is outside server.fs.allow`), {
     code: "ERR_DENIED_ID",
-    id: file,
+    id: normalized,
   });
 }
 

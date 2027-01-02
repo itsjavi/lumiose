@@ -298,15 +298,34 @@ describe.skipIf(!binding)(".md and .html imports", () => {
         expect([path, status]).toEqual([path, 403]);
         expect(body).not.toMatch(/Secret|secret\(\)/);
       }
-      // Un-normalized dot segments in raw HTTP paths must also be denied, not bypass fs.allow or entries.
-      const rootUrl = `/${root.replace(/^\//, "")}`;
-      const [, traversalStatus, traversalBody] = await rawGet(
-        `${rootUrl}/../outside/notes.md.stsx?import`,
-      );
-      expect(traversalStatus).toBe(403);
-      expect(traversalBody).not.toContain("Secret");
-      const [, entryStatus] = await rawGet(`${rootUrl}/content/../index.html.stsx?import`);
+      // Un-normalized dot segments in raw HTTP paths and direct resolves must be denied or rejected.
+      const rootFsUrl = `/@fs/${root.replace(/^\//, "")}`;
+      for (const traversalPath of [
+        `${rootFsUrl}/../outside/notes.md.stsx?import`,
+        "/../outside/notes.md.stsx?import",
+        ...(process.platform === "win32"
+          ? []
+          : [`/${root.replace(/^\//, "")}/../outside/notes.md.stsx?import`]),
+      ]) {
+        const [, traversalStatus, traversalBody] = await rawGet(traversalPath);
+        expect([traversalPath, traversalStatus]).toEqual([traversalPath, 403]);
+        expect(traversalBody).not.toContain("Secret");
+      }
+      const [, entryStatus] = await rawGet("/content/../index.html.stsx?import");
       expect(entryStatus).not.toBe(200);
+      expect(
+        await server.environments.client.pluginContainer.resolveId(
+          `${root}/../outside/notes.md.stsx`,
+        ),
+      ).toMatchObject({ id: `${outside}/notes.md.stsx` });
+      await expect(
+        server.environments.client.pluginContainer.load(`${root}/../outside/notes.md.stsx`),
+      ).rejects.toMatchObject({ code: "ERR_DENIED_ID" });
+      expect(
+        await server.environments.client.pluginContainer.resolveId(
+          `${root}/content/../index.html.stsx`,
+        ),
+      ).toBeNull();
       // A file the app imports loads, as Vite's imported modules do (a linked package's file).
       const resolved = await server.environments.client.pluginContainer.resolveId(
         `${outside}/linked.md`,
