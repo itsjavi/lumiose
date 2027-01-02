@@ -1,7 +1,9 @@
 /*
  * Context Menu is Menu, opened at the pointer: `@lumiose/ui/menu.css` lays out its popup and
  * items. `<lu-context-menu>` adds no box, and the trigger area keeps iOS's callout (the long-press
- * preview) from showing over the menu.
+ * preview) from showing over the menu. While a finger is down (`data-pressing`), neither the area
+ * nor the menu selects text: iOS would select the word under the finger, or the item that opens
+ * under it, along with the long press that opens the menu.
  */
 @layer lu.core, lu.theme;
 @import "../menu/menu.css";
@@ -12,5 +14,9 @@
   }
   lu-context-menu > :not(lu-menu) {
     -webkit-touch-callout: none;
+  }
+  lu-context-menu[data-pressing] > * {
+    -webkit-user-select: none;
+    user-select: none;
   }
 }

@@ -124,6 +124,8 @@ Put `import "@lumiose/ui/styles.css";` once in the [root layout](installation.md
 The optional `@lumiose/ui/context-menu.css` entry includes Menu's layout and suppresses the iOS callout over the area.
 
 The `lu.core` layer sets `-webkit-touch-callout: none` to suppress link previews on long press.
+While a finger is down in the area, `Root` has `data-pressing` and the layer turns off text
+selection in the area and the menu, so the long press opens the menu without selecting a word.
 `Root` exposes the pointer position in pixels as `--lu-context-x` and `--lu-context-y`.
 
 Style `:popover-open`, `[data-side]`, `[data-highlighted]`, `[aria-checked]` and
@@ -150,7 +152,7 @@ Style the trigger area yourself.
 A right-click shows the browser's own menu. The custom popup stays hidden.
 `open`, `onOpenChange` and `bind:open` need an island.
 
-> **Script:** 6.74 kB Brotli in total. Context Menu adds 1.00 kB to Menu.
+> **Script:** 6.83 kB Brotli in total. Context Menu adds 1.09 kB to Menu.
 > The [element](how-it-works.md#lu-context-menu) and Menu load once per page
 > without the Lumiose runtime, also in islands.
 
@@ -159,7 +161,8 @@ A right-click shows the browser's own menu. The custom popup stays hidden.
 > - **CSS anchor positioning**: Chrome and Edge 125, Firefox 147, Safari 26. Elsewhere the script
 >   places the popup at the pointer.
 > - **Long press**: iOS fires no `contextmenu` on one, so the script times it; Android's
->   `contextmenu` after a long press is ignored.
+>   `contextmenu` after a long press is ignored. Lifting the finger runs no item: iOS would
+>   otherwise click the item that opened under it.
 > - **The ContextMenu key and Shift+F10**: Windows and Linux keyboards; on macOS, only Shift+F10
 >   where the keyboard has F10.
 
