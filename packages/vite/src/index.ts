@@ -207,7 +207,8 @@ export default function lumiose(options: LumioseOptions = {}): Plugin<LumiosePlu
     // Source locations and signal labels for the inspector; content modules are generated code.
     ...(inspector && !content?.moduleFilter.test(cleanId(file)) ? { devSource: true } : {}),
   });
-  const isLumioseFile = (file: string): boolean => include.test(file) && !isExcluded(file);
+  const isLumioseFile = (file: string): boolean =>
+    (include.test(file) || content?.moduleFilter.test(file) === true) && !isExcluded(file);
   // Server-rendered route modules (./server-routes.ts), scanned once and again after a route
   // module changes (its `mode` export may have).
   let serverRoutes: Promise<Set<string>> | undefined;
@@ -312,7 +313,11 @@ export default function lumiose(options: LumioseOptions = {}): Plugin<LumiosePlu
         // Before Vite's transform middleware: a hot-updated `<link rel="stylesheet">` of a style
         // module comes back without its query (./styles.ts `linkedStyleUrl`).
         server.middlewares.use((req, _res, next) => {
-          const url = req.url && linkedStyleUrl(req.url, req.headers.accept, isLumioseFile);
+          const url =
+            req.url &&
+            linkedStyleUrl(req.url, req.headers.accept, (path) =>
+              isLumioseFile(requestFile(path, root, server.config.base)),
+            );
           if (url) req.url = url;
           next();
         });
@@ -440,8 +445,14 @@ export default function lumiose(options: LumioseOptions = {}): Plugin<LumiosePlu
         return filled === null ? null : { code: filled, map: null };
       },
 
-      watchChange(id) {
-        styles.invalidateDependents(cleanId(id));
+      watchChange(id, change) {
+        const clean = cleanId(id);
+        styles.invalidateDependents(clean);
+        if (change.event === "delete" && islands.delete(clean, root) && devServer) {
+          const graph = devServer.environments.client.moduleGraph;
+          const manifest = graph.getModuleById(ISLANDS_ID);
+          if (manifest) graph.invalidateModule(manifest);
+        }
         if (normalizePath(id).startsWith(`${normalizePath(root)}/src/routes/`)) {
           serverRoutes = undefined;
         }
@@ -508,8 +519,12 @@ export default function lumiose(options: LumioseOptions = {}): Plugin<LumiosePlu
             // The JS this environment runs (modules with errors never run).
             if (errors.length === 0) styles.setCode(file, target, result.code);
           }
-          if (islands.add(result.meta.islands) && devServer) {
-            // A call site the manifest has not seen: the next import gets the new manifest.
+          if (
+            errors.length === 0 &&
+            islands.set(normalizePath(cleanId(id)), result.meta.islands) &&
+            devServer
+          ) {
+            // The manifest's island entries changed: the next import gets the updated manifest.
             const graph = devServer.environments.client.moduleGraph;
             const manifest = graph.getModuleById(ISLANDS_ID);
             if (manifest) graph.invalidateModule(manifest);
@@ -570,6 +585,22 @@ export default function lumiose(options: LumioseOptions = {}): Plugin<LumiosePlu
 }
 
 const browserEntries = new Map<string, string | null>();
+
+/** Maps a dev request URL path (below `base` or `/@fs/`) to its normalized filesystem path. */
+function requestFile(path: string, root: string, base: string): string {
+  let clean = path;
+  try {
+    clean = decodeURIComponent(clean);
+  } catch {
+    // Keep the raw path when percent-encoding is malformed; Vite rejects it downstream.
+  }
+  if (base !== "/" && clean.startsWith(base)) clean = `/${clean.slice(base.length)}`;
+  if (clean.startsWith("/@fs/")) {
+    const fsPath = clean.slice("/@fs/".length);
+    return normalizePath(/^[a-zA-Z]:/.test(fsPath) ? fsPath : `/${fsPath}`);
+  }
+  return normalizePath(join(root, clean));
+}
 
 /** The `browser` export of `lumiose` from its package.json (`null` when it has none). */
 function browserEntry(manifest: string): string | null {

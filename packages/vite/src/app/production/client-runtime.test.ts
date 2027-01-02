@@ -224,4 +224,23 @@ export default function Page() { return <Counter start={1} />; }
     expect(spaPage).not.toContain("/assets/spa");
     expect(await preloads("/")).toEqual([]);
   });
+
+  it("drops the empty loader chunk in a hydrating SPA with no islands", async () => {
+    const root = project({
+      "src/routes/layout.stsx": SPA_LAYOUT,
+      "src/routes/page.stsx": "export default function Home() { return <h1>Home</h1>; }\n",
+    });
+    const { clientDir, serverEntry } = await build({
+      root,
+      customLogger: createLogger("silent"),
+      logLevel: "silent",
+    });
+    const assets = readdirSync(join(clientDir, "assets"));
+    expect(assets.some((file) => file.startsWith("loader-"))).toBe(false);
+    const entry = (await import(pathToFileURL(serverEntry!).href)) as {
+      app: { loader?: string; chunkImports?: Record<string, string[]> };
+    };
+    expect(entry.app.loader).toBeUndefined();
+    expect(entry.app.chunkImports).toBeUndefined();
+  });
 });

@@ -663,4 +663,67 @@ describe.skipIf(!binding)("@lumiose/vite", () => {
     const ssr = await server.environments.ssr.transformRequest("/main.tsx");
     expect(ssr!.code).not.toContain("hmr-dom");
   });
+
+  it("serves linked CSS HMR requests for installed Lumiose packages in node_modules", async () => {
+    const response = await request(
+      `/${UI_DIR}/dist/Star.stsx?t=${Date.now()}`,
+      "text/css,*/*;q=0.1",
+    );
+    expect(response.type).toMatch(/^text\/css\b/);
+    expect(response.body).toContain(".star");
+    expect(response.body).not.toContain("export function Star");
+  });
+
+  it("drops deleted or removed islands from virtual:lumiose/islands without restarting dev", async () => {
+    const tempIsland = join(root, "TempIsland.stsx");
+    const tempCaller = join(root, "TempCaller.stsx");
+    const doomedIsland = join(root, "DoomedIsland.stsx");
+    const doomedCaller = join(root, "DoomedCaller.stsx");
+    writeFileSync(tempIsland, `export function TempIsland() { return <b>temp</b>; }\n`);
+    writeFileSync(
+      tempCaller,
+      `import { TempIsland } from "./TempIsland.stsx";
+export default function Page() { return <TempIsland client:load />; }
+`,
+    );
+    writeFileSync(doomedIsland, `export function DoomedIsland() { return <i>doomed</i>; }\n`);
+    writeFileSync(
+      doomedCaller,
+      `import { DoomedIsland } from "./DoomedIsland.stsx";
+export default function Page() { return <DoomedIsland client:load />; }
+`,
+    );
+    try {
+      await server.environments.ssr.transformRequest("/TempCaller.stsx");
+      await server.environments.ssr.transformRequest("/DoomedCaller.stsx");
+      const before = await server.environments.client.transformRequest("virtual:lumiose/islands");
+      expect(before!.code).toContain("TempIsland.stsx");
+      expect(before!.code).toContain("DoomedIsland.stsx");
+
+      // 1. Editing a caller to remove its island call site drops that island from the manifest.
+      writeFileSync(tempCaller, `export default function Page() { return <p>plain</p>; }\n`);
+      const callerMod = server.environments.ssr.moduleGraph.getModuleById(tempCaller);
+      if (callerMod) server.environments.ssr.moduleGraph.invalidateModule(callerMod);
+      await server.environments.ssr.transformRequest("/TempCaller.stsx");
+      const afterEdit =
+        await server.environments.client.transformRequest("virtual:lumiose/islands");
+      expect(afterEdit!.code).not.toContain("TempIsland.stsx");
+      expect(afterEdit!.code).toContain("DoomedIsland.stsx");
+
+      // 2. Deleting an island file triggers unlink / watchChange("delete") and drops it.
+      rmSync(doomedIsland);
+      server.watcher.emit("unlink", doomedIsland);
+      await expect
+        .poll(
+          async () =>
+            (await server.environments.client.transformRequest("virtual:lumiose/islands"))!.code,
+        )
+        .not.toContain("DoomedIsland.stsx");
+    } finally {
+      rmSync(tempIsland, { force: true });
+      rmSync(tempCaller, { force: true });
+      rmSync(doomedIsland, { force: true });
+      rmSync(doomedCaller, { force: true });
+    }
+  });
 });
