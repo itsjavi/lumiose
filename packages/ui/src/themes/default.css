@@ -3682,7 +3682,9 @@
 
   @media (forced-colors: active) {
     :is(table.lu-table, .lu-table > :where(table))
-      :where(tbody tr:is([data-selected], [aria-selected="true"]) > :is(th, td):first-child)::before {
+      :where(
+        tbody tr:is([data-selected], [aria-selected="true"]) > :is(th, td):first-child
+      )::before {
       border-inline-start-color: Highlight;
     }
   }
