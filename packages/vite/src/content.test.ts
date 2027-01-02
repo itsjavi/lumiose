@@ -5,7 +5,7 @@
 import { linkLumiose } from "./test-links.ts";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { createServer as createHttpServer } from "node:http";
+import { createServer as createHttpServer, request as httpRequest } from "node:http";
 import type { AddressInfo } from "node:net";
 import { dirname, join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -270,6 +270,18 @@ describe.skipIf(!binding)(".md and .html imports", () => {
       const response = await fetch(`http://127.0.0.1:${port}${path}`);
       return [path, response.status, await response.text()] as const;
     };
+    const rawGet = (path: string) =>
+      new Promise<readonly [string, number, string]>((resolve, reject) => {
+        const req = httpRequest({ host: "127.0.0.1", port, path }, (res) => {
+          const chunks: Buffer[] = [];
+          res.on("data", (chunk: Buffer) => chunks.push(chunk));
+          res.on("end", () =>
+            resolve([path, res.statusCode ?? 0, Buffer.concat(chunks).toString("utf8")]),
+          );
+        });
+        req.on("error", reject);
+        req.end();
+      });
     // Vite's /@fs/ URL of a file: on Windows the path starts with a drive letter (C:/…), not a slash.
     const fsUrl = `/@fs/${outside.replace(/^\//, "")}`;
     try {
@@ -286,6 +298,15 @@ describe.skipIf(!binding)(".md and .html imports", () => {
         expect([path, status]).toEqual([path, 403]);
         expect(body).not.toMatch(/Secret|secret\(\)/);
       }
+      // Un-normalized dot segments in raw HTTP paths must also be denied, not bypass fs.allow or entries.
+      const rootUrl = `/${root.replace(/^\//, "")}`;
+      const [, traversalStatus, traversalBody] = await rawGet(
+        `${rootUrl}/../outside/notes.md.stsx?import`,
+      );
+      expect(traversalStatus).toBe(403);
+      expect(traversalBody).not.toContain("Secret");
+      const [, entryStatus] = await rawGet(`${rootUrl}/content/../index.html.stsx?import`);
+      expect(entryStatus).not.toBe(200);
       // A file the app imports loads, as Vite's imported modules do (a linked package's file).
       const resolved = await server.environments.client.pluginContainer.resolveId(
         `${outside}/linked.md`,

@@ -6,7 +6,9 @@
 // As in Vite, only the dev server's client environment is checked: server environments and
 // builds read any file.
 
-import { isFileLoadingAllowed, type DevEnvironment, type Environment } from "vite";
+import { resolve } from "node:path";
+import { isFileLoadingAllowed, normalizePath, type DevEnvironment, type Environment } from "vite";
+import { cleanId } from "./styles.ts";
 
 /**
  * Throws when the dev server's client environment loads `file` outside `server.fs.allow`. The
@@ -15,7 +17,8 @@ import { isFileLoadingAllowed, type DevEnvironment, type Environment } from "vit
  */
 export function assertLoadingAllowed(environment: Environment, file: string): void {
   if (environment.mode !== "dev" || environment.config.consumer !== "client") return;
-  if (isFileLoadingAllowed(environment.config, file)) return;
+  const normalized = normalizePath(resolve(cleanId(file)));
+  if (isFileLoadingAllowed(environment.config, normalized)) return;
   throw Object.assign(new Error(`Denied ID ${file}: it is outside server.fs.allow`), {
     code: "ERR_DENIED_ID",
     id: file,

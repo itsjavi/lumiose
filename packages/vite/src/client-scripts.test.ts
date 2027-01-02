@@ -198,6 +198,7 @@ describe.skipIf(binding === undefined)("a client script the browser names in a U
       for (const file of [`${linked}/private.ts`, env]) {
         for (const path of [
           `${fsUrl(file)}?client`,
+          `${fsUrl(file)}?raw?client`,
           `/@id/__x00__lumiose:client-script:${file}`,
           `/@id/__x00__lumiose:client-script-lazy:${file}`,
           // Last: the requests above must not have let the file itself through.
@@ -208,6 +209,10 @@ describe.skipIf(binding === undefined)("a client script the browser names in a U
           expect(body).not.toMatch(/secret = |SECRET=/);
         }
       }
+      // Query suffixes on root-relative denied files must also be refused.
+      const [, envQueryStatus, envQueryBody] = await get("/.env?raw?client");
+      expect(envQueryStatus).toBe(403);
+      expect(envQueryBody).not.toContain("SECRET=");
       // One that a module imports loads, wherever it is (a linked package's).
       expect((await get("/main.ts"))[1]).toBe(200);
       const [, status, body] = await get(`/@id/__x00__lumiose:client-script:${linked}/imported.ts`);
