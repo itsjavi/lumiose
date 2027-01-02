@@ -8,6 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { linkLumiose } from "../../test-links.ts";
+import { request as httpRequest } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
@@ -176,6 +177,20 @@ export default {
         expect(missing.status).toBe(404);
         expect(await missing.text()).toContain("<h1>Missing</h1>");
         expect(missing.headers.get("x-site")).toBe("1");
+
+        // Malformed percent-encoding and NUL bytes must return 404, not throw 500.
+        const { hostname, port } = new URL(server.url);
+        for (const badPath of ["/%E0%A4%A", "/%00"]) {
+          const status = await new Promise<number>((resolve, reject) => {
+            const req = httpRequest({ host: hostname, port, path: badPath }, (res) => {
+              res.resume();
+              res.on("end", () => resolve(res.statusCode ?? 0));
+            });
+            req.on("error", reject);
+            req.end();
+          });
+          expect([badPath, status]).toEqual([badPath, 404]);
+        }
       } finally {
         await server.close();
       }

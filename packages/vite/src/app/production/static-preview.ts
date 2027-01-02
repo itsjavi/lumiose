@@ -32,7 +32,14 @@ export function staticPreviewPlugin(
         server.middlewares.use((req, res, next) => {
           const [path = "/", query = ""] = (req.url ?? "/").split("?", 2);
           const isFile = (name: string) => {
-            const file = join(clientDir, decodeURIComponent(name));
+            let decoded: string;
+            try {
+              decoded = decodeURIComponent(name);
+            } catch {
+              return false;
+            }
+            if (decoded.includes("\0")) return false;
+            const file = join(clientDir, decoded);
             // Never outside dist/client (`/../`).
             if (!file.startsWith(clientDir + sep)) return false;
             return existsSync(file) && statSync(file).isFile();
