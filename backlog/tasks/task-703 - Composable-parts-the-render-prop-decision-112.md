@@ -1,12 +1,15 @@
 ---
 id: TASK-703
 title: 'Composable parts: the render prop (decision-112)'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2027-01-01T12:54:06Z'
-updated_date: '2027-01-01T13:19:54Z'
+updated_date: '2027-01-02T18:42:32Z'
 field_updated_at:
-  content: '2027-01-01T13:19:54.315Z'
+  content: '2027-01-02T18:42:32.029Z'
+  status: '2027-01-02T18:42:32.029Z'
+  assignee: '2027-01-02T18:42:32.029Z'
 labels:
   - ui
   - dx
@@ -24,6 +27,9 @@ ordinal: 697000
 workflow_history:
   - at: '2027-01-01T12:54:09Z'
     status: To Do
+  - at: '2027-01-02T18:42:32Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -37,6 +43,12 @@ Build decision-112 (supersedes decision-109) from doc-18's map: category A parts
 - [ ] #1 Every category A and B part in doc-18's appendix takes render as decision-112 describes, and no category C part does
 - [ ] #2 Subtasks 703.1 to 703.5 are Done
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Implement decision-112 through the five ordered subtasks and verify the inventory, browser behaviour and themed registry.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
