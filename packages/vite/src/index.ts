@@ -254,10 +254,26 @@ export default function lumiose(options: LumioseOptions = {}): Plugin<LumiosePlu
         // decision-29: the dev server does not serve server-only files over HTTP (`/@fs/`, `?raw`);
         // the ssr environment still loads them. Both are the user's to override.
         if (config.server?.fs?.deny === undefined) {
-          // Anchored at the project: dependencies (lumiose's own `src/server/` helpers) stay served.
-          const base = globEscape(normalizePath(resolve(config.root ?? process.cwd())));
+          // Anchored at the project and linked Lumiose packages: installed dependencies (lumiose's
+          // own `src/server/` helpers) stay served.
+          const installed = new Set(packages.installed().map((p) => p.dir));
+          const dirs = [
+            normalizePath(resolve(config.root ?? process.cwd())),
+            ...packages
+              .lumiose()
+              .filter((p) => !installed.has(p.dir))
+              .map((p) => p.dir),
+          ];
           out.server = {
-            fs: { deny: [...VITE_FS_DENY, `${base}/**/*.server.*`, `${base}/src/server/**`] },
+            fs: {
+              deny: [
+                ...VITE_FS_DENY,
+                ...dirs.flatMap((dir) => {
+                  const base = globEscape(dir);
+                  return [`${base}/**/*.server.*`, `${base}/src/server/**`];
+                }),
+              ],
+            },
           };
         }
         // LUM4003 in web worker bundles too (./server-only.ts).

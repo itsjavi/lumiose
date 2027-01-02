@@ -37,6 +37,9 @@ export { like };
 `,
   // TASK-170 bypasses.
   "src/asset.ts": `export const secrets = new URL("./server/secrets.ts", import.meta.url).href;\n`,
+  "src/asset-bare.ts": `export const secrets = new URL("server/secrets.ts", import.meta.url).href;\n`,
+  "src/asset-alias.ts": `export const secrets = new URL("@/server/secrets.ts", import.meta.url).href;\n`,
+  "src/asset-comma.ts": `export const secrets = new URL("./server/secrets.ts", import.meta.url,).href;\n`,
   "src/worker.ts": `import { like } from "./lib/db.server.ts";\nself.onmessage = () => like();\n`,
   "src/spawn.ts": `export const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });\n`,
   "src/raw.ts": `import code from "./server/secrets.ts?raw";\nexport { code };\n`,
@@ -68,19 +71,20 @@ afterAll(() => {
   if (base) rmSync(base, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 
-function clientBuild(input: string) {
+function clientBuild(input: string, extra: Record<string, unknown> = {}) {
   return build({
     root,
     configFile: false,
     logLevel: "silent",
     plugins: [lumiose()],
+    ...extra,
     build: { write: false, rolldownOptions: { input: join(root, input) } },
   });
 }
 
 /** The error message of a client build of `input` ("built" when it succeeds). */
-function failure(input: string): Promise<string> {
-  return clientBuild(input).then(
+function failure(input: string, extra?: Record<string, unknown>): Promise<string> {
+  return clientBuild(input, extra).then(
     () => "built",
     (thrown: unknown) => (thrown as Error).message,
   );
@@ -103,6 +107,17 @@ describe.skipIf(!binding)("LUM4003", () => {
 
   it("closes the bypasses: new URL, workers, ?raw, packages outside the root, symlinks (TASK-170)", async () => {
     expect(await failure("src/asset.ts")).toContain(
+      'LUM4003: src/server/secrets.ts is server-only, but client code references it with new URL("./server/secrets.ts", import.meta.url)',
+    );
+    expect(await failure("src/asset-bare.ts")).toContain(
+      'LUM4003: src/server/secrets.ts is server-only, but client code references it with new URL("server/secrets.ts", import.meta.url)',
+    );
+    expect(
+      await failure("src/asset-alias.ts", { resolve: { alias: { "@": join(root, "src") } } }),
+    ).toContain(
+      'LUM4003: src/server/secrets.ts is server-only, but client code references it with new URL("@/server/secrets.ts", import.meta.url)',
+    );
+    expect(await failure("src/asset-comma.ts")).toContain(
       'LUM4003: src/server/secrets.ts is server-only, but client code references it with new URL("./server/secrets.ts", import.meta.url)',
     );
     expect(await failure("src/spawn.ts")).toContain("LUM4003: src/lib/db.server.ts is server-only");
@@ -183,6 +198,55 @@ describe.skipIf(!binding)("decision-29 defaults", () => {
     const own = await config({ envPrefix: "APP_", server: { fs: { deny: [".env"] } } });
     expect(own.envPrefix).toBe("APP_");
     expect(own.server.fs.deny).toEqual([".env"]);
+  });
+
+  it("denies non-JS server-only files of linked Lumiose workspace packages over HTTP", async () => {
+    const ws = normalizePath(realpathSync.native(mkdtempSync(join(tmpdir(), "lumiose-fs-deny-"))));
+    try {
+      const appDir = join(ws, "app");
+      const pkgDir = join(ws, "kit");
+      mkdirSync(join(appDir, "node_modules"), { recursive: true });
+      mkdirSync(join(pkgDir, "src/server"), { recursive: true });
+      writeFileSync(
+        join(appDir, "package.json"),
+        JSON.stringify({ name: "app", dependencies: { kit: "workspace:*" } }),
+      );
+      writeFileSync(
+        join(pkgDir, "package.json"),
+        JSON.stringify({ name: "kit", dependencies: { lumiose: "*" } }),
+      );
+      writeFileSync(join(pkgDir, "src/server/keys.txt"), "TOP_SECRET_KEY\n");
+      writeFileSync(join(pkgDir, "config.server.json"), '{"secret":true}\n');
+      linkLumiose(appDir);
+      symlinkSync(pkgDir, join(appDir, "node_modules/kit"));
+
+      const server = await createServer({
+        root: appDir,
+        configFile: false,
+        logLevel: "silent",
+        plugins: [lumiose()],
+        server: { port: 0, host: "127.0.0.1", fs: { allow: [ws] } },
+        optimizeDeps: { noDiscovery: true },
+      });
+      try {
+        expect(server.config.server.fs.deny).toEqual(
+          expect.arrayContaining([`${pkgDir}/**/*.server.*`, `${pkgDir}/src/server/**`]),
+        );
+        await server.listen();
+        const address = server.httpServer!.address();
+        const port = typeof address === "object" && address !== null ? address.port : 0;
+        const fsBase = `/@fs/${pkgDir.replace(/^\//, "")}`;
+        for (const path of [`${fsBase}/src/server/keys.txt`, `${fsBase}/config.server.json`]) {
+          const response = await fetch(`http://127.0.0.1:${port}${path}`);
+          expect([path, response.status]).toEqual([path, 403]);
+          expect(await response.text()).not.toMatch(/TOP_SECRET_KEY|"secret":true/);
+        }
+      } finally {
+        await server.close();
+      }
+    } finally {
+      rmSync(ws, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    }
   });
 });
 
