@@ -208,7 +208,7 @@ document.addEventListener("focusin", (event) => {
   const radios = [...group.querySelectorAll<HTMLInputElement>("input[type=radio]")].filter(
     (each) => each.name === radio.name && each.closest("[role=radiogroup]") === group,
   );
-  if (radios.some((each) => each.checked)) return;
+  if (radios.some((each) => each.checked && !each.matches(":disabled"))) return;
   const first = radios.find((each) => !each.matches(":disabled"));
   if (first && first !== radio) first.focus();
 });

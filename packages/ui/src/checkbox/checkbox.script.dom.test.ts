@@ -67,3 +67,18 @@ it("forgets the parent's last output once the user changes a child", () => {
   box("b").checked = false;
   expect(toggles(1)).toEqual([["a", "b", "c"]]);
 });
+
+it("redirects Shift+Tab to the first enabled radio when the checked radio is disabled (Base UI #6193)", () => {
+  document.body.innerHTML = `<button id="after">After</button>
+    <fieldset role="radiogroup">
+      <input type="radio" name="plan" id="r-a" checked disabled>
+      <input type="radio" name="plan" id="r-b">
+      <input type="radio" name="plan" id="r-c">
+    </fieldset>`;
+  const after = document.getElementById("after") as HTMLButtonElement;
+  const b = document.getElementById("r-b") as HTMLInputElement;
+  const c = document.getElementById("r-c") as HTMLInputElement;
+  c.focus();
+  c.dispatchEvent(new FocusEvent("focusin", { bubbles: true, relatedTarget: after }));
+  expect(document.activeElement).toBe(b);
+});
