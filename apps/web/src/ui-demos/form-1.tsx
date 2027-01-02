@@ -1,6 +1,8 @@
 // Generated from packages/ui/docs/form.md by apps/web/scripts/ui-demos.ts: do not edit.
 // Change the example there and run `pnpm --filter @lumiose/web ui:demos`.
-import { Field, Form } from "@lumiose/ui";
+import { Form } from "@lumiose/ui";
+import { Field } from "../../../../packages/ui/themed/field.tsx";
+import { Button } from "../../../../packages/ui/themed/button.tsx";
 import { actionData, fail, type ActionContext } from "lumiose";
 
 export const actions = {
@@ -28,12 +30,14 @@ export function SignupForm() {
       values={failed?.values}
       style={{ display: "grid", gap: "0.75rem" }}
     >
-      <Field.Root name="username" style={{ display: "grid", gap: "0.5rem" }}>
+      <Field.Root name="username">
         <Field.Label>Username</Field.Label>
         <Field.Control required minlength={3} autocomplete="username" />
         <Field.Error />
       </Field.Root>
-      <button type="submit">Sign up</button>
+      <Button type="submit" variant="primary">
+        Sign up
+      </Button>
     </Form>
   );
 }
