@@ -1,6 +1,6 @@
 import { renderToString } from "lumiose";
 import { expect, it } from "vitest";
-import { Accordion, Combobox, Dialog, Menu, Tooltip } from "./index.ts";
+import { Accordion, Button, Combobox, Dialog, Menu, Pagination, Tooltip } from "./index.ts";
 import { attrs } from "./test/html.ts";
 
 it("registers custom headings and descriptions before naming a dialog", async () => {
@@ -90,4 +90,60 @@ it("omits button defaults from tooltip links", async () => {
   ));
   expect(attrs(html, "a")).not.toHaveProperty("type");
   expect(html).not.toContain("<button");
+});
+
+it("forwards native commands and button-only form props to a design button", async () => {
+  function Design(props: JSX.IntrinsicElements["button"]) {
+    return <button {...props} class={["design", props.class]} />;
+  }
+  const html = await renderToString(() => (
+    <Dialog.Root>
+      <Dialog.Trigger class="edit" render={Design}>
+        Edit
+      </Dialog.Trigger>
+      <Dialog.Popup>
+        <Button type="submit" form="editor" disabled render={Design}>
+          Apply
+        </Button>
+        <Dialog.Close render={Design}>Cancel</Dialog.Close>
+      </Dialog.Popup>
+    </Dialog.Root>
+  ));
+  expect(attrs(html, "button")).toMatchObject({
+    class: "design edit",
+    command: "show-modal",
+    commandfor: attrs(html, "dialog").id,
+  });
+  expect(attrs(html, "button", (a) => a.type === "submit")).toMatchObject({
+    form: "editor",
+    disabled: "",
+  });
+  expect(attrs(html, "button", (a) => a.command === "close").commandfor).toBe(
+    attrs(html, "dialog").id,
+  );
+});
+
+it("gives a non-native trigger its initial disabled state without button attributes", async () => {
+  const html = await renderToString(() => (
+    <Button disabled nativeButton={false} render={(p) => <div {...p} />}>
+      Save
+    </Button>
+  ));
+  expect(attrs(html, "div")).toEqual({
+    "data-non-native-button": "",
+    role: "button",
+    tabindex: "-1",
+    "aria-disabled": "true",
+  });
+});
+
+it("types pagination controls according to the presence of href", async () => {
+  const html = await renderToString(() => (
+    <Pagination.Root>
+      <Pagination.Previous render={(p) => <button {...p} />} />
+      <Pagination.Next href="/next" render={(p) => <a {...p} />} />
+    </Pagination.Root>
+  ));
+  expect(attrs(html, "button").type).toBe("button");
+  expect(attrs(html, "a").href).toBe("/next");
 });

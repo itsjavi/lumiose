@@ -5,6 +5,7 @@
 // data attributes and CSS variables, and follows appended or resized content when `stickToBottom`
 // is set. The Viewport scrolls natively, is focusable while it overflows (keyboard scrolling) and
 // traps nothing; without JavaScript its native scrollbars show.
+import { NativeButton, type NativeProps } from "../native.tsx";
 import { Box, type PartProps } from "../render.tsx";
 import { jumpToBottomLabel } from "../locale/labels.ts";
 import { labelLanguage } from "../locale/language.ts";
@@ -74,7 +75,7 @@ export type ScrollAreaCornerProps = PartProps<"Box", "div">;
  * (`command="--scroll-to-bottom"`). Hidden automatically while `data-at-bottom` is set on
  * `ScrollArea.Root`. An empty button uses the page's language (`"Jump to bottom"` in English).
  */
-export type ScrollAreaJumpToBottomProps = JSX.IntrinsicElements["button"];
+export type ScrollAreaJumpToBottomProps = NativeProps<"button">;
 
 interface ScrollAreaContextValue {
   id: string;
@@ -166,7 +167,7 @@ function Corner(props: ScrollAreaCornerProps) {
 function JumpToBottom({ children, ...rest }: ScrollAreaJumpToBottomProps) {
   const area = useScrollArea();
   return (
-    <button
+    <NativeButton
       type="button"
       aria-label={
         children === undefined
@@ -179,7 +180,7 @@ function JumpToBottom({ children, ...rest }: ScrollAreaJumpToBottomProps) {
       commandfor={area.id}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 

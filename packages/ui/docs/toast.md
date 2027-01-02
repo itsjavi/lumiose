@@ -225,6 +225,8 @@ Use an island to add, update and close notices through a manager.
 
 | Prop | On | Default | Description |
 | --- | --- | --- | --- |
+| `render` | `Action`, `Close` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Action`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 | `render` | `Root`, `Content`, `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Toast.createToastManager

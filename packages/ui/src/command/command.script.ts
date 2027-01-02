@@ -70,7 +70,7 @@ const itemKeywords = (item: HTMLElement): string[] => {
 };
 
 const isModifiedLinkClick = (event: MouseEvent, item: HTMLElement): boolean =>
-  item.localName === "a" &&
+  item.hasAttribute("href") &&
   (event.metaKey ||
     event.ctrlKey ||
     event.shiftKey ||
@@ -764,12 +764,8 @@ export class CommandElement extends HTMLElement {
 
   // Native links stay in the tab order until the input owns keyboard navigation.
   #prepareLinks(root: Element): void {
-    const links = "a[role=option], a[role=gridcell]";
-    if (
-      root instanceof HTMLAnchorElement &&
-      root.matches(ITEM) &&
-      root.closest("lu-command") === this
-    ) {
+    const links = "[href][role=option], [href][role=gridcell], [data-link]";
+    if (root instanceof HTMLElement && root.matches(links) && root.closest("lu-command") === this) {
       root.tabIndex = -1;
     }
     for (const link of root.querySelectorAll<HTMLAnchorElement>(links)) {

@@ -1,3 +1,4 @@
+import { setButtonDisabled } from "../button-disabled.ts";
 // Editable's client script (decision-62, decision-63, decision-92, TASK-648): upgrades
 // `<lu-editable>` to switch between resting preview mode and active editing mode for both
 // `<input>` and `<textarea>` controls. Handles click/dblclick/focus/none activation plus
@@ -648,10 +649,10 @@ export class EditableElement extends HTMLElement {
     const blockEdit = disabled || readOnly;
     for (const button of this.#own<HTMLButtonElement>("[data-action]")) {
       if (blockEdit && !button.disabled) {
-        button.disabled = true;
+        setButtonDisabled(button, true);
         this.#forcedDisabled.add(button);
       } else if (!blockEdit && this.#forcedDisabled.has(button)) {
-        button.disabled = false;
+        setButtonDisabled(button, false);
         this.#forcedDisabled.delete(button);
       }
     }

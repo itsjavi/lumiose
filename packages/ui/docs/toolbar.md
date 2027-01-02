@@ -109,6 +109,9 @@ so they cannot toggle and submit nothing. The theme dims `:disabled` and `[aria-
 
 | Prop | On | Default | Description |
 | --- | --- | --- | --- |
+| `render` | `Button` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Button` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Link` | — | A function that forwards props to the native link. |
 | `render` | `Group` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Toolbar.Root
@@ -140,6 +143,6 @@ the script keeps the input focusable and cancels activation. A checked input sti
 its value to the form. Set `focusableWhenDisabled={false}` to skip the input and omit its value
 from the form. Use this setting for types such as `range`, `file` and `color` that ignore `readonly`.
 
-**Differences from Base UI's Toolbar.** No `render` or `nativeButton`: put other triggers
+**Differences from Base UI's Toolbar.** Put other triggers
 (`Menu.Trigger`, `Popover.Trigger`) in the toolbar directly. Disabled items are `aria-disabled`
 rather than `data-disabled` and `data-focusable`.

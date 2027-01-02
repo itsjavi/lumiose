@@ -138,7 +138,7 @@ placing Chromium's spinners in the padding. A formatted field submits its text a
 The [script](how-it-works.md#lu-number-field) adds buttons, extended keys, scrubbing,
 wheel support and clamping. It formats and submits numbers and follows form resets.
 
-> **Script:** 3.38 kB Brotli.
+> **Script:** 3.55 kB Brotli.
 
 > **Browser support:** Native number inputs and `Intl.NumberFormat` (with `formatToParts`): every supported browser.
 > Scrubbing uses pointer capture, without pointer lock.
@@ -153,6 +153,8 @@ wheel support and clamping. It formats and submits numbers and follows form rese
 
 | Prop | On | Default | Description |
 | --- | --- | --- | --- |
+| `render` | `Increment`, `Decrement` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Increment`, `Decrement` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 | `render` | `Group`, `ScrubArea` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### NumberField.Root

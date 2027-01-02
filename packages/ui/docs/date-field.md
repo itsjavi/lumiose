@@ -140,6 +140,11 @@ The theme reserves its space for Chromium's native icon so the input keeps its w
 
 ## API
 
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+
 ### DateField.Root
 
 | Prop       | Type                                                        | Default  |                                                                          |

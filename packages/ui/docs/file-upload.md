@@ -137,6 +137,8 @@ the page language used for filenames and “No file chosen”.
 
 | Prop | On | Default | Description |
 | --- | --- | --- | --- |
+| `render` | `Trigger`, `Clear`, `ItemRemove` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Clear`, `ItemRemove` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 | `render` | `Dropzone`, `ItemName`, `ItemSize` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### FileUpload.Root

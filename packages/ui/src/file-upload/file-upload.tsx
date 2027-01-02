@@ -4,6 +4,7 @@
 // (file-upload.script.ts) adds drag-and-drop (`data-dragging`), client-side `accept` /
 // `maxFileSize` / `maxFiles` validation, `DataTransfer` syncing back to the native input on drops,
 // removals and Clear, auto-list rendering on server pages, and Field integration.
+import { NativeButton, type NativeProps } from "../native.tsx";
 import { Box, Inline, type PartProps } from "../render.tsx";
 import { noFileLabel, removeLabel as defaultRemoveLabel } from "../locale/labels.ts";
 import { labelLanguage } from "../locale/language.ts";
@@ -87,7 +88,7 @@ export type FileUploadDropzoneProps = PartProps<"Box", "div">;
  * A `<button type="button">` that opens the native file picker dialog. Without JavaScript
  * the native file input receives focus and clicks over the same button face.
  */
-export type FileUploadTriggerProps = JSX.IntrinsicElements["button"];
+export type FileUploadTriggerProps = NativeProps<"button">;
 
 /**
  * The real native `<input type="file">`. Visible and directly usable without JavaScript; hidden
@@ -103,7 +104,7 @@ export type FileUploadInputProps = Without<
  * A `<button type="button">` that clears all selected files and syncs the native input's
  * `FileList`. Hidden while no files are selected and without JavaScript.
  */
-export type FileUploadClearProps = JSX.IntrinsicElements["button"];
+export type FileUploadClearProps = NativeProps<"button">;
 
 /**
  * The `<ul>` of selected files. Leave it empty on server-rendered pages and `<lu-file-upload>`
@@ -127,7 +128,7 @@ export type FileUploadItemSizeProps = PartProps<"Inline", "span">;
  * A `<button type="button">` that removes its `FileUpload.Item` from the selection and syncs
  * the native input's `FileList`. Empty buttons render a close mark in the default theme.
  */
-export type FileUploadItemRemoveProps = JSX.IntrinsicElements["button"];
+export type FileUploadItemRemoveProps = NativeProps<"button">;
 
 interface FileUploadContextValue {
   inputId: string;
@@ -293,7 +294,7 @@ function Trigger({ children, ...rest }: FileUploadTriggerProps) {
   const upload = useFileUpload("Trigger");
   const ownDisabled = () => rest.disabled === true;
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       data-trigger=""
@@ -303,7 +304,7 @@ function Trigger({ children, ...rest }: FileUploadTriggerProps) {
       disabled={upload.disabled() || rest.disabled || undefined}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 
@@ -343,7 +344,7 @@ function Clear({ children, ...rest }: FileUploadClearProps) {
   const upload = useFileUpload("Clear");
   const ownDisabled = () => rest.disabled === true;
   return (
-    <button
+    <NativeButton
       type="button"
       hidden={upload.initialEmpty}
       {...rest}
@@ -352,7 +353,7 @@ function Clear({ children, ...rest }: FileUploadClearProps) {
       disabled={upload.disabled() || rest.disabled || undefined}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 
@@ -424,7 +425,7 @@ function ItemRemove({ children, ...rest }: FileUploadItemRemoveProps) {
     return file ? `${upload.removeLabel()} ${file.name}` : upload.removeLabel();
   };
   return (
-    <button
+    <NativeButton
       type="button"
       aria-label={label()}
       {...rest}
@@ -433,7 +434,7 @@ function ItemRemove({ children, ...rest }: FileUploadItemRemoveProps) {
       disabled={upload.disabled() || rest.disabled || undefined}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 

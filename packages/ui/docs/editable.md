@@ -157,6 +157,8 @@ until hover or focus. See [How it works](how-it-works.md#lu-editable) for events
 
 | Prop | On | Default | Description |
 | --- | --- | --- | --- |
+| `render` | `EditTrigger`, `SubmitTrigger`, `CancelTrigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `EditTrigger`, `SubmitTrigger`, `CancelTrigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 | `render` | `Area`, `Control`, `Preview` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Editable.Root

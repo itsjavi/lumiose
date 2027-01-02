@@ -122,6 +122,8 @@ Use `bind:value` in an island to track the text.
 
 | Prop | On | Default | Description |
 | --- | --- | --- | --- |
+| `render` | `Trigger`, `Clear` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Clear` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 | `render` | `Popup`, `List`, `Item`, `Group`, `GroupLabel`, `Empty`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Autocomplete.Root

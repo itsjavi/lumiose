@@ -1,11 +1,27 @@
-import { Accordion, Dialog, Menu, Toggle, Tooltip } from "@lumiose/ui";
+import {
+  Accordion,
+  Alert,
+  Breadcrumb,
+  Button,
+  Clipboard,
+  Dialog,
+  Menu,
+  Pagination,
+  Toggle,
+  Tooltip,
+} from "@lumiose/ui";
 import { effect, signal } from "lumiose";
 
 function Link(props: JSX.IntrinsicElements["a"]) {
   return <a {...props} href="/tooltip" />;
 }
 
+function DesignButton(props: JSX.IntrinsicElements["button"]) {
+  return <button {...props} data-design="" />;
+}
+
 export function Composition() {
+  const presses = signal(0);
   const ready = signal(false);
   effect(() => ready.set(true));
   return (
@@ -64,6 +80,61 @@ export function Composition() {
           </Tooltip.Trigger>
           <Tooltip.Popup class="lu-tooltip">Make bold</Tooltip.Popup>
         </Tooltip.Root>
+      </section>
+      <section>
+        <form id="example-form" action="/composition">
+          <Button type="submit" name="action" value="save" render={DesignButton}>
+            Save
+          </Button>
+          <Button disabled render={DesignButton}>
+            Unavailable
+          </Button>
+        </form>
+        <Breadcrumb.Root>
+          <Breadcrumb.List>
+            <Breadcrumb.Item>
+              <Breadcrumb.Link render={Link}>Router</Breadcrumb.Link>
+            </Breadcrumb.Item>
+          </Breadcrumb.List>
+        </Breadcrumb.Root>
+        <Dialog.Root>
+          <Dialog.Trigger nativeButton={false} render={(p) => <div {...p} />}>
+            Open panel
+          </Dialog.Trigger>
+          <Dialog.Popup class="lu-dialog">
+            <Dialog.Title>Panel</Dialog.Title>
+            <Dialog.Close render={DesignButton}>Close panel</Dialog.Close>
+          </Dialog.Popup>
+        </Dialog.Root>
+        <Button
+          nativeButton={false}
+          render={(p) => <a {...p} href="#wrong" />}
+          onClick={() => presses.update((n) => n + 1)}
+        >
+          Count
+        </Button>
+        <Button
+          nativeButton={false}
+          disabled
+          render={(p) => <div {...p} />}
+          onClick={() => presses.set(-1)}
+        >
+          Blocked
+        </Button>
+        <Alert.Root render="section">
+          <Alert.Title render="h5">Invitation</Alert.Title>
+          <Clipboard.Root value="Welcome">
+            <Clipboard.Value render="strong" />
+            <Clipboard.Trigger aria-label="Copy invitation" render={DesignButton}>
+              <Clipboard.Indicator render="i">Copy</Clipboard.Indicator>
+            </Clipboard.Trigger>
+          </Clipboard.Root>
+        </Alert.Root>
+        <Pagination.Root>
+          <Pagination.Previous render={DesignButton} />
+          <Pagination.Ellipsis render="small" />
+        </Pagination.Root>
+        <output>{presses()}</output>
       </section>
     </div>
   );

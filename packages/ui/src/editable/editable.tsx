@@ -6,6 +6,7 @@
 // Enter / Cmd+Enter / Ctrl+Enter commit, Escape dialog isolation + focus restoration,
 // pointerdown-guarded Cancel/Submit blur handling, `autoResize`, Field/Form wiring, and localized
 // button labels.
+import { NativeButton, type NativeProps } from "../native.tsx";
 import { Box, Inline, type PartProps } from "../render.tsx";
 import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, isServer, ref, signal, untrack, useContext, useId } from "lumiose";
@@ -146,19 +147,19 @@ export type EditableControlProps = PartProps<"Box", "div">;
  * its name is "Edit" plus the field's label. Leave empty to paint the default theme's
  * `--lu-icon-pencil` mask with a localized `"Edit"` `aria-label`.
  */
-export type EditableEditTriggerProps = JSX.IntrinsicElements["button"];
+export type EditableEditTriggerProps = NativeProps<"button">;
 
 /**
  * A `<button type="button">` that commits the active edit. Leave empty to paint the default
  * theme's `--lu-icon-check` mask with a localized `"Save"` `aria-label`.
  */
-export type EditableSubmitTriggerProps = JSX.IntrinsicElements["button"];
+export type EditableSubmitTriggerProps = NativeProps<"button">;
 
 /**
  * A `<button type="button">` that cancels and reverts the active edit. Leave empty to paint the
  * default theme's `--lu-icon-x` mask with a localized `"Cancel"` `aria-label`.
  */
-export type EditableCancelTriggerProps = JSX.IntrinsicElements["button"];
+export type EditableCancelTriggerProps = NativeProps<"button">;
 
 interface EditableContextValue {
   rootId: string;
@@ -517,7 +518,7 @@ function EditTrigger({ children, ...rest }: EditableEditTriggerProps) {
   const label = () =>
     !custom() && children === undefined ? editableLabels(editable.lang()).edit : undefined;
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       id={rest.id ?? `${editable.rootId}-edit`}
@@ -527,7 +528,7 @@ function EditTrigger({ children, ...rest }: EditableEditTriggerProps) {
       disabled={rest.disabled || editable.disabled() || editable.readOnly() || undefined}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 
@@ -537,7 +538,7 @@ function SubmitTrigger({ children, ...rest }: EditableSubmitTriggerProps) {
   const label = () =>
     !custom() && children === undefined ? editableLabels(editable.lang()).save : undefined;
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       data-action="submit"
@@ -546,7 +547,7 @@ function SubmitTrigger({ children, ...rest }: EditableSubmitTriggerProps) {
       disabled={rest.disabled || editable.disabled() || editable.readOnly() || undefined}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 
@@ -556,7 +557,7 @@ function CancelTrigger({ children, ...rest }: EditableCancelTriggerProps) {
   const label = () =>
     !custom() && children === undefined ? editableLabels(editable.lang()).cancel : undefined;
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       data-action="cancel"
@@ -565,7 +566,7 @@ function CancelTrigger({ children, ...rest }: EditableCancelTriggerProps) {
       disabled={rest.disabled || editable.disabled() || editable.readOnly() || undefined}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 

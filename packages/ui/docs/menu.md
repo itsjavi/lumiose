@@ -206,7 +206,7 @@ each item and links work. Escape inside a submenu leaves focus on the page, so T
 starts over from the top. Commands need JavaScript. Use `open`, `onOpenChange`,
 `bind:open`, `bind:checked` and `bind:value` in an island.
 
-> **Script:** 5.75 kB Brotli.
+> **Script:** 5.74 kB Brotli.
 > The [menu element](how-it-works.md#lu-menu) adds focus, keys, pointer handling,
 > selection and dismissal once per page without the Lumiose runtime, also in islands.
 
@@ -238,6 +238,9 @@ starts over from the top. Commands need JavaScript. Use `open`, `onOpenChange`,
 
 | Prop | On | Default | Description |
 | --- | --- | --- | --- |
+| `render` | `Trigger`, `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `LinkItem` | — | A function that forwards props to the native link. |
 | `render` | `Popup`, `Group`, `GroupLabel`, `RadioGroup`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Menu.Root

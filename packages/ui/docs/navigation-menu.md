@@ -205,6 +205,9 @@ Escape or an outside click dismisses it. `value`, `onValueChange` and `bind:valu
 
 | Prop | On | Default | Description |
 | --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `Link` | — | A function that forwards props to the native link. |
 | `render` | `Icon`, `Content` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### NavigationMenu.Root

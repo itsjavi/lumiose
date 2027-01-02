@@ -5,6 +5,7 @@
 // (date-field.script.ts, decision-63) focuses the input and calls `input.showPicker()` inside a
 // `try/catch`, and keeps `data-type`, `data-disabled`, `data-readonly`, `data-invalid`, and
 // localized trigger labels synced dynamically.
+import { NativeButton, type NativeProps } from "../native.tsx";
 import { labelLanguage } from "../locale/language.ts";
 import { createContext, ref, untrack, useContext, useId } from "lumiose";
 import { chained } from "../batched.ts";
@@ -101,7 +102,7 @@ export type DateFieldInputProps = BindableProps<
  * Draws `--lu-icon-calendar` (or `--lu-icon-clock` for `type="time"`) in the default theme when
  * `:empty`; pass children to replace the default icon.
  */
-export type DateFieldTriggerProps = JSX.IntrinsicElements["button"];
+export type DateFieldTriggerProps = NativeProps<"button">;
 
 interface DateFieldContextValue {
   inputId: string;
@@ -240,7 +241,7 @@ function Trigger({ children, ...rest }: DateFieldTriggerProps) {
     return labels.date;
   };
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       data-action="picker"
@@ -252,7 +253,7 @@ function Trigger({ children, ...rest }: DateFieldTriggerProps) {
       disabled={rest.disabled || field.disabled() || field.readOnly() || undefined}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 

@@ -1,7 +1,7 @@
 // A render callback receives element props, after the part has consumed its own options.
 // JSX spread keeps getters live. Keep the same property descriptors when composing two
 // sources that need more than the usual last-write-wins rule.
-import { computed, Dynamic } from "lumiose";
+import { computed, Dynamic, isServer } from "lumiose";
 import { chained } from "./batched.ts";
 
 type Props = Record<string, unknown>;
@@ -30,7 +30,18 @@ function combine(key: string, first: () => unknown, last: () => unknown): () => 
     return () =>
       [...new Set([first(), last()].filter(Boolean).join(" ").split(/\s+/))].join(" ") || undefined;
   if (key === "attach") return computed(() => [first(), last()].flat());
-  if (key === "ref" || /^on[:A-Z]/.test(key)) {
+  // A batched event wrapper would flush pending effects before the element is connected.
+  if (key === "ref") {
+    const assign = (node: HTMLElement) => {
+      try {
+        (last() as JSX.Ref<HTMLElement> | undefined)?.(node);
+      } finally {
+        (first() as JSX.Ref<HTMLElement> | undefined)?.(node);
+      }
+    };
+    return () => assign;
+  }
+  if (/^on[:A-Z]/.test(key)) {
     const call = chained(
       () => last() as Listener | undefined,
       function (this: unknown, event: Event) {
@@ -67,7 +78,9 @@ export function mergePartProps(...sources: Props[]): Props {
     Object.defineProperty(props, key, {
       enumerable: true,
       configurable: true,
-      get: key === "children" ? computed(read) : read,
+      // A client computed runs outside the current context provider. Let the
+      // element's insertion effect own its children and their reactive reads.
+      get: key === "children" && isServer ? computed(read) : read,
     });
   }
   return props;
@@ -123,10 +136,6 @@ export type PartProps<G extends Group, D extends Choice<G>> =
   | (JSX.IntrinsicElements[D] & { render?: Renderer<JSX.HTMLProps<HTMLElement>> })
   | { [K in Choice<G>]: JSX.IntrinsicElements[K] & { render: K } }[Choice<G>];
 
-export type NativeProps<T extends "button" | "a"> = JSX.IntrinsicElements[T] & {
-  render?: Renderer<JSX.IntrinsicElements[T]>;
-} & (T extends "button" ? { nativeButton?: boolean } : {});
-
 function part(defaultTag: Tag, group: Group) {
   return function Part(props: Props) {
     if (!("render" in props)) return elements[defaultTag](props);
@@ -171,5 +180,5 @@ export function liveProps(read: () => Props): Props {
 
 /** Both refs receive the actual node, including when a tag changes its concrete type. */
 export function mergeRefs(own: (node: HTMLElement) => void, forwarded: unknown) {
-  return mergePartProps({ ref: own }, { ref: forwarded }).ref;
+  return forwarded ? mergePartProps({ ref: own }, { ref: forwarded }).ref : own;
 }

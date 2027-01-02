@@ -183,6 +183,8 @@ so neither takes focus or navigates. Omit `href` to render button controls for c
 
 | Prop | On | Default | Description |
 | --- | --- | --- | --- |
+| `render` | `Link`, `Previous`, `Next` | — | A function that forwards props to the original link or button. |
+| `nativeButton` | `Link`, `Previous`, `Next` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 | `render` | `Ellipsis` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Pagination.Root

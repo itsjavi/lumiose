@@ -3,6 +3,7 @@
 // `Popup` with `bind:open`), and composes directly inside `Dialog.Popup` with no separate
 // `Command.Dialog` wrapper. `<lu-command>` (command.script.ts, decision-63) owns filtering,
 // keyboard navigation, grouping, empty states, and popover lifecycle.
+import { NativeButton, NativeLink, type NativeProps } from "../native.tsx";
 import {
   mergeRefs,
   liveProps,
@@ -88,7 +89,7 @@ export interface CommandRootProps extends Without<ElementProps, "id" | "children
 }
 
 /** A `<button>` that toggles `Command.Popup` (`popovertarget`, `aria-haspopup="dialog"`). */
-export type CommandTriggerProps = JSX.IntrinsicElements["button"];
+export type CommandTriggerProps = NativeProps<"button">;
 
 /** A `<div popover role="dialog">` anchored to `Command.Trigger` for popover mode. */
 export type CommandPopupProps = Without<PartProps<"Box", "div">, "id"> & PlacementProps;
@@ -128,7 +129,7 @@ export type CommandItemProps = Without<PartProps<"Item", "div">, "onSelect"> & {
 };
 
 /** A navigation link item (`<a role="option">`). Modified clicks keep the popover open. */
-export type CommandLinkItemProps = Without<JSX.IntrinsicElements["a"], "onSelect"> & {
+export type CommandLinkItemProps = Without<NativeProps<"a">, "onSelect"> & {
   /** Optional identifier passed to `onSelect`; defaults to `href`. */
   value?: string;
   /** Display label used for filtering when the visible text differs. */
@@ -263,7 +264,7 @@ function Trigger({ children, style, ...rest }: CommandTriggerProps) {
   if (rest.id) command.customTriggerId = rest.id;
   register(command.triggerIds);
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       id={rest.id ?? command.triggerId}
@@ -275,7 +276,7 @@ function Trigger({ children, style, ...rest }: CommandTriggerProps) {
       style={withStyle(style, { "anchor-name": anchorName(command.id) })}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 
@@ -504,8 +505,9 @@ function LinkItem({
   );
 
   return (
-    <a
+    <NativeLink
       {...rest}
+      data-link=""
       href={unavailable() ? undefined : href}
       id={rest.id ?? itemId}
       role={isGrid() ? "gridcell" : "option"}
@@ -521,7 +523,7 @@ function LinkItem({
       on:itemselect={handleItemSelect}
     >
       {children}
-    </a>
+    </NativeLink>
   );
 }
 

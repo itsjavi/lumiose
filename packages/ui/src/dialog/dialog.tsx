@@ -3,6 +3,7 @@
 // state: the trigger, a close button, Escape, a click on the backdrop and the `open` prop all end
 // in its `toggle` event, the single source of `onOpenChange`. Ported from Timeless's approach
 // (https://timeless.build); the keyboard contract is the platform's (APG Dialog pattern).
+import { NativeButton, type NativeProps } from "../native.tsx";
 import { Heading, TextPart, type PartProps } from "../render.tsx";
 import {
   createContext,
@@ -44,7 +45,7 @@ export interface DialogRootProps {
 }
 
 /** A `<button>` that opens the dialog (`command="show-modal"`). */
-export type DialogTriggerProps = JSX.IntrinsicElements["button"];
+export type DialogTriggerProps = NativeProps<"button">;
 /** The `<dialog>`. `closedby` defaults to `"any"`, or `"closerequest"` for an alert dialog. */
 export type DialogPopupProps = Without<JSX.IntrinsicElements["dialog"], "id">;
 /** The `<h2>` that names the dialog. */
@@ -52,7 +53,7 @@ export type DialogTitleProps = PartProps<"Title", "h2">;
 /** The `<p>` that describes the dialog. */
 export type DialogDescriptionProps = PartProps<"Text", "p">;
 /** A `<button>` that closes the dialog (`command="close"`); its `value` becomes `returnValue`. */
-export type DialogCloseProps = JSX.IntrinsicElements["button"];
+export type DialogCloseProps = NativeProps<"button">;
 
 interface DialogContextValue {
   popup: JSX.Ref<HTMLDialogElement>;
@@ -119,7 +120,7 @@ function Trigger({ children, ...rest }: DialogTriggerProps) {
   // While the modal dialog is open the trigger is inert, so the server's "false" is never wrong
   // where assistive technology can reach it; in the browser it follows the dialog.
   return (
-    <button
+    <NativeButton
       type="button"
       aria-haspopup="dialog"
       aria-expanded={dialog.open()}
@@ -128,7 +129,7 @@ function Trigger({ children, ...rest }: DialogTriggerProps) {
       commandfor={dialog.popupId}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 
@@ -198,9 +199,9 @@ function Description({ children, ...rest }: DialogDescriptionProps) {
 function Close({ children, ...rest }: DialogCloseProps) {
   const dialog = useDialog();
   return (
-    <button type="button" {...rest} command="close" commandfor={dialog.popupId}>
+    <NativeButton type="button" {...rest} command="close" commandfor={dialog.popupId}>
       {children}
-    </button>
+    </NativeButton>
   );
 }
 

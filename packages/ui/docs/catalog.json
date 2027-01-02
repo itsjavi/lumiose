@@ -668,6 +668,34 @@
           "description": "The other parts: `Label`, `Input`, the buttons, and the `List` or `Popup`."
         },
         {
+          "part": "Autocomplete.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Autocomplete.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Autocomplete.Clear",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Autocomplete.Clear",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
           "part": "Autocomplete.Popup",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
@@ -943,6 +971,13 @@
       ],
       "props": [
         {
+          "part": "Breadcrumb.Link",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
           "part": "Breadcrumb.Page",
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
@@ -988,6 +1023,20 @@
         }
       ],
       "props": [
+        {
+          "part": "Button",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Button",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
         {
           "part": "Button",
           "name": "focusableWhenDisabled",
@@ -1320,6 +1369,20 @@
           "type": "((value: string) => Renderable) | Renderable",
           "required": false,
           "description": "Optional custom content or render function receiving the current value."
+        },
+        {
+          "part": "Clipboard.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Clipboard.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
         },
         {
           "part": "Clipboard.Indicator",
@@ -1834,6 +1897,34 @@
           "description": "The other parts: `Label`, `Input`, the buttons, `Chips`, and the `List` or `Popup`."
         },
         {
+          "part": "Combobox.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Combobox.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Combobox.Clear",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Combobox.Clear",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
           "part": "Combobox.Chips",
           "name": "removeLabel",
           "type": "string",
@@ -2152,6 +2243,20 @@
           "description": "Command parts: `Trigger`, `Popup`, `Input`, `List`, `Empty`, `Status`, `Group`, `Item`, etc."
         },
         {
+          "part": "Command.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Command.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
           "part": "Command.Popup",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
@@ -2271,6 +2376,13 @@
           "type": "(value: string) => void",
           "required": false,
           "description": "Called when this item is activated via click or Enter, with its `value`."
+        },
+        {
+          "part": "Command.LinkItem",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
+          "required": false,
+          "description": ""
         },
         {
           "part": "Command.LinkItem",
@@ -2525,6 +2637,20 @@
         },
         {
           "part": "ContextMenu.Item",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "ContextMenu.Item",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "ContextMenu.Item",
           "name": "disabled",
           "type": "boolean",
           "required": false,
@@ -2547,6 +2673,13 @@
         },
         {
           "part": "ContextMenu.LinkItem",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "ContextMenu.LinkItem",
           "name": "label",
           "type": "string",
           "required": false,
@@ -2559,6 +2692,20 @@
           "required": false,
           "default": "true",
           "description": "Whether running the item closes the menu. Default `true` for items and links, `false` for checkbox and radio items."
+        },
+        {
+          "part": "ContextMenu.CheckboxItem",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "ContextMenu.CheckboxItem",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
         },
         {
           "part": "ContextMenu.CheckboxItem",
@@ -2630,6 +2777,20 @@
           "type": "(value: string) => void",
           "required": false,
           "description": "Called with the `value` of the radio item a click, Enter or Space checks."
+        },
+        {
+          "part": "ContextMenu.RadioItem",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "ContextMenu.RadioItem",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
         },
         {
           "part": "ContextMenu.RadioItem",
@@ -2709,6 +2870,20 @@
           "type": "Renderable",
           "required": false,
           "description": "The other parts: a `Trigger` (or `SubmenuTrigger`) and the `Popup`."
+        },
+        {
+          "part": "ContextMenu.SubmenuTrigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "ContextMenu.SubmenuTrigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
         },
         {
           "part": "ContextMenu.SubmenuTrigger",
@@ -2900,6 +3075,20 @@
           "type": "(value: string) => void",
           "required": false,
           "description": "Called with the new value string on every edit (and on form reset when changed)."
+        },
+        {
+          "part": "DateField.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "DateField.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
         }
       ],
       "events": [
@@ -2992,6 +3181,20 @@
           "description": "The other parts: a `Dialog.Trigger` and the `Dialog.Popup`, anywhere inside."
         },
         {
+          "part": "Dialog.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Dialog.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
           "part": "Dialog.Title",
           "name": "render",
           "type": "\"div\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"p\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
@@ -3002,6 +3205,20 @@
           "part": "Dialog.Description",
           "name": "render",
           "type": "\"div\" | \"p\" | \"small\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Dialog.Close",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Dialog.Close",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
           "description": ""
         }
@@ -3103,6 +3320,20 @@
           "description": "The other parts: a `Drawer.Trigger` and the `Drawer.Popup`, anywhere inside."
         },
         {
+          "part": "Drawer.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Drawer.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
           "part": "Drawer.Content",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
@@ -3120,6 +3351,20 @@
           "part": "Drawer.Description",
           "name": "render",
           "type": "\"div\" | \"p\" | \"small\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Drawer.Close",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Drawer.Close",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
           "description": ""
         }
@@ -3386,6 +3631,48 @@
           "part": "Editable.Control",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Editable.EditTrigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Editable.EditTrigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Editable.SubmitTrigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Editable.SubmitTrigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Editable.CancelTrigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Editable.CancelTrigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
           "description": ""
         }
@@ -3810,6 +4097,34 @@
           "description": ""
         },
         {
+          "part": "FileUpload.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "FileUpload.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "FileUpload.Clear",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "FileUpload.Clear",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
           "part": "FileUpload.Item",
           "name": "file",
           "type": "File",
@@ -3827,6 +4142,20 @@
           "part": "FileUpload.ItemSize",
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "FileUpload.ItemRemove",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "FileUpload.ItemRemove",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
           "description": ""
         }
@@ -4749,6 +5078,20 @@
         },
         {
           "part": "Marquee.Toggle",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Marquee.Toggle",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Marquee.Toggle",
           "name": "pauseLabel",
           "type": "string",
           "required": false,
@@ -4900,6 +5243,20 @@
           "description": "The other parts: a `Trigger` (or `SubmenuTrigger`) and the `Popup`."
         },
         {
+          "part": "Menu.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Menu.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
           "part": "Menu.Popup",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
@@ -4937,6 +5294,20 @@
         },
         {
           "part": "Menu.Item",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Menu.Item",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Menu.Item",
           "name": "disabled",
           "type": "boolean",
           "required": false,
@@ -4959,6 +5330,13 @@
         },
         {
           "part": "Menu.LinkItem",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Menu.LinkItem",
           "name": "label",
           "type": "string",
           "required": false,
@@ -4971,6 +5349,20 @@
           "required": false,
           "default": "true",
           "description": "Whether running the item closes the menu. Default `true` for items and links, `false` for checkbox and radio items."
+        },
+        {
+          "part": "Menu.CheckboxItem",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Menu.CheckboxItem",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
         },
         {
           "part": "Menu.CheckboxItem",
@@ -5066,6 +5458,20 @@
         },
         {
           "part": "Menu.RadioItem",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Menu.RadioItem",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Menu.RadioItem",
           "name": "disabled",
           "type": "boolean",
           "required": false,
@@ -5121,6 +5527,20 @@
           "type": "Renderable",
           "required": false,
           "description": "The other parts: a `Trigger` (or `SubmenuTrigger`) and the `Popup`."
+        },
+        {
+          "part": "Menu.SubmenuTrigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Menu.SubmenuTrigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
         },
         {
           "part": "Menu.SubmenuTrigger",
@@ -5449,6 +5869,20 @@
           "description": "The value `Root`'s `value` names this item by. Default: a generated id."
         },
         {
+          "part": "NavigationMenu.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "NavigationMenu.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
           "part": "NavigationMenu.Icon",
           "name": "render",
           "type": "\"div\" | \"em\" | \"i\" | \"small\" | \"span\" | \"strong\" | Renderer<HTMLProps<HTMLElement>>",
@@ -5490,6 +5924,13 @@
           "required": false,
           "default": "\"center\"",
           "description": "How the panel aligns with the trigger. Default `\"center\"` in a horizontal menu and `\"start\"` in a vertical one."
+        },
+        {
+          "part": "NavigationMenu.Link",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
+          "required": false,
+          "description": ""
         },
         {
           "part": "NavigationMenu.Link",
@@ -5742,6 +6183,34 @@
           "part": "NumberField.Group",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "NumberField.Increment",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "NumberField.Increment",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "NumberField.Decrement",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "NumberField.Decrement",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
           "description": ""
         },
@@ -6071,6 +6540,27 @@
       "props": [
         {
           "part": "Pagination.Link",
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Pagination.Link",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes> | ((p: HTMLProps<HTMLButtonElement> & ButtonAttributes) => Renderable) | ((p: HTMLProps<HTMLElement>) => Renderable)",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Pagination.Link",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Pagination.Link",
           "name": "active",
           "type": "boolean",
           "required": false,
@@ -6085,10 +6575,52 @@
         },
         {
           "part": "Pagination.Previous",
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Pagination.Previous",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes> | ((p: HTMLProps<HTMLButtonElement> & ButtonAttributes) => Renderable) | ((p: HTMLProps<HTMLElement>) => Renderable)",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Pagination.Previous",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Pagination.Previous",
           "name": "disabled",
           "type": "boolean",
           "required": false,
           "description": "Disables navigation: omits `href` and sets `role=\"link\"` and `aria-disabled=\"true\"` on a link (preventing navigation without JavaScript), or sets native `disabled` on a button."
+        },
+        {
+          "part": "Pagination.Next",
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Pagination.Next",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes> | ((p: HTMLProps<HTMLButtonElement> & ButtonAttributes) => Renderable) | ((p: HTMLProps<HTMLElement>) => Renderable)",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Pagination.Next",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
         },
         {
           "part": "Pagination.Next",
@@ -6255,6 +6787,20 @@
         },
         {
           "part": "PasswordField.Toggle",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "PasswordField.Toggle",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "PasswordField.Toggle",
           "name": "showLabel",
           "type": "string",
           "required": false,
@@ -6361,6 +6907,20 @@
         },
         {
           "part": "Popover.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Popover.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Popover.Trigger",
           "name": "openOnHover",
           "type": "boolean",
           "required": false,
@@ -6422,6 +6982,20 @@
           "part": "Popover.Description",
           "name": "render",
           "type": "\"div\" | \"p\" | \"small\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Popover.Close",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Popover.Close",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
           "description": ""
         }
@@ -6503,6 +7077,13 @@
           "type": "Renderable",
           "required": false,
           "description": "The other parts: the `Trigger` and the `Popup`, anywhere inside."
+        },
+        {
+          "part": "PreviewCard.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
+          "required": false,
+          "description": ""
         },
         {
           "part": "PreviewCard.Trigger",
@@ -6931,6 +7512,20 @@
           "part": "ScrollArea.Corner",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "ScrollArea.JumpToBottom",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "ScrollArea.JumpToBottom",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
           "description": ""
         }
@@ -7610,6 +8205,20 @@
         },
         {
           "part": "Splitter.CollapseTrigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Splitter.CollapseTrigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Splitter.CollapseTrigger",
           "name": "panel",
           "type": "string",
           "required": true,
@@ -7795,6 +8404,27 @@
           "description": "0-based step index. Optional: auto-derived in render order (`0, 1, 2, …`) when omitted."
         },
         {
+          "part": "Steps.Trigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Steps.Trigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Steps.Link",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
           "part": "Steps.Link",
           "name": "disabled",
           "type": "boolean",
@@ -7847,6 +8477,34 @@
           "part": "Steps.CompletedContent",
           "name": "render",
           "type": "\"article\" | \"aside\" | \"div\" | \"section\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Steps.PrevTrigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Steps.PrevTrigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Steps.NextTrigger",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Steps.NextTrigger",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
           "required": false,
           "description": ""
         }
@@ -8083,6 +8741,20 @@
           "type": "boolean",
           "required": false,
           "description": "Takes focus but cannot be selected."
+        },
+        {
+          "part": "Tabs.Tab",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Tabs.Tab",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
         },
         {
           "part": "Tabs.Tab",
@@ -8328,6 +9000,34 @@
           "type": "\"div\" | \"p\" | \"small\" | \"span\" | Renderer<HTMLProps<HTMLElement>>",
           "required": false,
           "description": ""
+        },
+        {
+          "part": "Toast.Action",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Toast.Action",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Toast.Close",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Toast.Close",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
         }
       ],
       "events": [{ "part": "Toast.Root", "name": "on:close" }],
@@ -8370,6 +9070,20 @@
         }
       ],
       "props": [
+        {
+          "part": "Toggle",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Toggle",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
         {
           "part": "Toggle",
           "name": "pressed",
@@ -8580,10 +9294,31 @@
         },
         {
           "part": "Toolbar.Button",
+          "name": "nativeButton",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Toolbar.Button",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLElement>> | Render<HTMLProps<HTMLButtonElement> & ButtonAttributes>",
+          "required": false,
+          "description": ""
+        },
+        {
+          "part": "Toolbar.Button",
           "name": "focusableWhenDisabled",
           "type": "boolean",
           "required": false,
           "description": "Keeps the button focusable while `disabled`: it becomes `aria-disabled=\"true\"` instead of natively disabled, so focus stays on it (a loading state, say) and screen readers still find it; its clicks are ignored."
+        },
+        {
+          "part": "Toolbar.Link",
+          "name": "render",
+          "type": "Render<HTMLProps<HTMLAnchorElement> & AnchorAttributes>",
+          "required": false,
+          "description": ""
         },
         {
           "part": "Toolbar.Input",

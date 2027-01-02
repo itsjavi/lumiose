@@ -1,3 +1,4 @@
+import { setButtonDisabled } from "../button-disabled.ts";
 // Steps' client script (decision-62, decision-63, decision-92, TASK-650): upgrades `<lu-steps>`
 // to manage horizontal and vertical multi-step workflows (interactive client wizards, routed
 // multi-page links, and progress-only trackers). Auto-derives step `count` from `[data-item]`
@@ -191,10 +192,7 @@ export class StepsElement extends HTMLElement {
   }
 
   #isControlDisabled(el: HTMLElement): boolean {
-    return (
-      (el instanceof HTMLButtonElement && el.disabled) ||
-      el.getAttribute("aria-disabled") === "true"
-    );
+    return el.hasAttribute("disabled") || el.getAttribute("aria-disabled") === "true";
   }
 
   connectedCallback(): void {
@@ -339,9 +337,9 @@ export class StepsElement extends HTMLElement {
 
           const locked = control.hasAttribute("data-locked");
           const blocked = locked || (linear && idx > current);
-          if (control instanceof HTMLButtonElement) {
-            control.disabled = blocked;
-          } else if (control instanceof HTMLAnchorElement) {
+          if (control.hasAttribute("data-trigger")) {
+            setButtonDisabled(control as HTMLButtonElement, blocked);
+          } else if (control.hasAttribute("data-link")) {
             if (blocked) {
               const href = control.getAttribute("href");
               if (href !== null) {

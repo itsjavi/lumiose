@@ -4,6 +4,7 @@
 // `aria-labelledby`, and `hidden` on the other panels. The element's DOM is the state: the
 // component renders it, `value` drives it when it changes, and the element's `valuechange` event
 // reports back through `onValueChange`.
+import { NativeButton, type NativeProps } from "../native.tsx";
 import { Box, Inline, ListPart, type PartProps } from "../render.tsx";
 import {
   createContext,
@@ -63,7 +64,7 @@ export type TabsListProps = PartProps<"List", "div"> & {
 };
 
 /** A `<button role="tab">`, paired with the `Tabs.Panel` of the same `value`. */
-export type TabsTabProps = Without<JSX.IntrinsicElements["button"], "value"> & {
+export type TabsTabProps = Without<NativeProps<"button">, "value"> & {
   /** Identifies the tab and its panel. */
   value: string;
   /** Takes focus but cannot be selected. */
@@ -235,7 +236,7 @@ function Tab({ children, value, disabled, ...rest }: TabsTabProps) {
     return selected() || (tabs.current() === undefined && tabs.tabs()[0] === record);
   };
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       role="tab"
@@ -247,7 +248,7 @@ function Tab({ children, value, disabled, ...rest }: TabsTabProps) {
       tabindex={stop() ? 0 : -1}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 

@@ -6,6 +6,7 @@
 // `Steps.CompletedContent` + `Steps.PrevTrigger`/`Steps.NextTrigger`), multi-page routed steppers
 // (`Steps.Link`), progress-only trackers, `linear` enforcement, and both vertical sidebar and
 // vertical nested-item layouts.
+import { NativeButton, NativeLink, type NativeProps } from "../native.tsx";
 import { Box, Inline, InlineTitle, type PartProps } from "../render.tsx";
 import { labelLanguage } from "../locale/language.ts";
 import {
@@ -104,14 +105,14 @@ export type StepsItemProps = JSX.IntrinsicElements["li"] & {
  * wizards. Sets `aria-current="step"` when active, disables jumping ahead in `linear` mode, and
  * announces a localized visually-hidden `"Completed"` status on finished steps.
  */
-export type StepsTriggerProps = JSX.IntrinsicElements["button"];
+export type StepsTriggerProps = NativeProps<"button">;
 
 /**
  * `Steps.Link` renders an `<a data-link="">` for multi-page routed steppers. Works with zero
  * JavaScript as a normal link, sets `aria-current="step"` when active, and announces a localized
  * visually-hidden `"Completed"` status on finished steps.
  */
-export type StepsLinkProps = JSX.IntrinsicElements["a"] & {
+export type StepsLinkProps = NativeProps<"a"> & {
   /** Disables navigation by omitting `href` and setting `role="link"` and `aria-disabled="true"`. */
   disabled?: boolean;
 };
@@ -158,14 +159,14 @@ export type StepsCompletedContentProps = PartProps<"Box", "div">;
  * disables at step `0`. Leave empty for the default theme's RTL-mirrored chevron and localized
  * `"Previous"` `aria-label`.
  */
-export type StepsPrevTriggerProps = JSX.IntrinsicElements["button"];
+export type StepsPrevTriggerProps = NativeProps<"button">;
 
 /**
  * `Steps.NextTrigger` renders `<button type="button" data-next="">` that steps forward up to
  * `count` and disables once completed. Leave empty for the default theme's RTL-mirrored chevron
  * and localized `"Next"` `aria-label`.
  */
-export type StepsNextTriggerProps = JSX.IntrinsicElements["button"];
+export type StepsNextTriggerProps = NativeProps<"button">;
 
 interface StepsContextValue {
   step: () => number;
@@ -391,7 +392,7 @@ function Trigger({ children, disabled, ...rest }: StepsTriggerProps) {
   const state = () => item.state();
   const blocked = () => disabled === true || (steps.linear() && item.index() > steps.step());
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       data-trigger=""
@@ -404,7 +405,7 @@ function Trigger({ children, disabled, ...rest }: StepsTriggerProps) {
     >
       {children}
       <Status />
-    </button>
+    </NativeButton>
   );
 }
 
@@ -415,7 +416,7 @@ function Link({ children, href, disabled, ...rest }: StepsLinkProps) {
   const state = () => item.state();
   const blocked = () => disabled === true || (steps.linear() && item.index() > steps.step());
   return (
-    <a
+    <NativeLink
       {...rest}
       href={blocked() ? undefined : href}
       data-href={blocked() && href !== undefined ? href : undefined}
@@ -430,7 +431,7 @@ function Link({ children, href, disabled, ...rest }: StepsLinkProps) {
     >
       {children}
       <Status />
-    </a>
+    </NativeLink>
   );
 }
 
@@ -529,7 +530,7 @@ function PrevTrigger({ children, disabled, ...rest }: StepsPrevTriggerProps) {
   const label = () =>
     !custom() && children === undefined ? stepsLabels(steps.lang()).previous : undefined;
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       data-prev=""
@@ -540,7 +541,7 @@ function PrevTrigger({ children, disabled, ...rest }: StepsPrevTriggerProps) {
       aria-disabled={steps.step() <= 0 ? "true" : undefined}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 
@@ -554,7 +555,7 @@ function NextTrigger({ children, disabled, ...rest }: StepsNextTriggerProps) {
     return total > 0 && steps.step() >= total;
   };
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       data-next=""
@@ -565,7 +566,7 @@ function NextTrigger({ children, disabled, ...rest }: StepsNextTriggerProps) {
       aria-disabled={atEnd() ? "true" : undefined}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 

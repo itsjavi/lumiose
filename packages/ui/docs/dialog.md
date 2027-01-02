@@ -145,6 +145,8 @@ Even `open={true}` waits for hydration.
 
 | Prop | On | Default | Description |
 | --- | --- | --- | --- |
+| `render` | `Trigger`, `Close` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger`, `Close` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 | `render` | `Title`, `Description` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Dialog.Root

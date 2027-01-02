@@ -146,6 +146,7 @@ Every part is native HTML with ARIA attributes. No script is needed.
 
 | Prop | On | Default | Description |
 | --- | --- | --- | --- |
+| `render` | `Link` | — | A function that forwards props to the native link. |
 | `render` | `Page`, `Ellipsis` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Breadcrumb.Root

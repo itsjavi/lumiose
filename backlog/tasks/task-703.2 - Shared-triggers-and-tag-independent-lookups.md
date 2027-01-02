@@ -1,15 +1,15 @@
 ---
 id: TASK-703.2
 title: Shared triggers and tag-independent lookups
-status: In Progress
+status: Done
 assignee:
   - '@codex'
 created_date: '2027-01-01T13:19:56Z'
-updated_date: '2027-01-02T18:48:16Z'
+updated_date: '2027-01-02T19:06:06Z'
 field_updated_at:
-  status: '2027-01-02T18:45:29.919Z'
+  status: '2027-01-02T19:06:06.218Z'
   assignee: '2027-01-02T18:45:29.919Z'
-  content: '2027-01-02T18:48:16.096Z'
+  content: '2027-01-02T19:06:06.218Z'
 labels:
   - ui
   - dx
@@ -18,6 +18,9 @@ documentation:
   - doc-18
 decisions:
   - decision-112
+modified_files:
+  - packages/ui/src/placement/place.ts
+  - packages/ui/themed/input-group.css
 parent_task_id: TASK-703
 type: feature
 ordinal: 719000
@@ -27,6 +30,10 @@ workflow_history:
   - at: '2027-01-02T18:45:29Z'
     from: To Do
     status: In Progress
+  - at: '2027-01-02T19:06:06Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2]}
 ---
 
 ## Description
@@ -37,8 +44,8 @@ Fixes decision-112 needs before parts change elements (doc-18, "Sharing a trigge
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A Menu.Trigger, a Dialog.Trigger and a Toggle that are also a Tooltip.Trigger each place both popups correctly, with e2e tests including strict CSP
-- [ ] #2 No script or default-theme selector depends on the tag of a category A or B part
+- [x] #1 A Menu.Trigger, a Dialog.Trigger and a Toggle that are also a Tooltip.Trigger each place both popups correctly, with e2e tests including strict CSP
+- [x] #2 No script or default-theme selector depends on the tag of a category A or B part
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -51,4 +58,12 @@ Combine anchor names, separate hover delays and replace tag-dependent selectors.
 
 <!-- SECTION:NOTES:BEGIN -->
 Combined anchor names for string and object styles, taught placement to match individual names, separated tooltip timing and click attributes and migrated affected selectors and theme rules. Updated selector assertions and reviewed the theme hash. Linux Chromium found the new slider grid and moved its thumb with ArrowRight. Shared trigger end-to-end checks follow the render integration.
+
+Checked the selector migration against the inventory, including input-group buttons, step controls, clipboard status and menu links. The shared Menu, Dialog and Toggle examples passed placement and interaction checks in Linux Chromium, Firefox and WebKit with inline and stylesheet anchors. Also built a production app with strict CSP, verified the nonce policy response and ran the three checks against that app in Linux Chromium.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Allow a tooltip and one action to share an element, anchor names and accessible descriptions. Locate flexible parts by role or part attributes.
+<!-- SECTION:FINAL_SUMMARY:END -->

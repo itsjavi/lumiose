@@ -164,6 +164,8 @@ or give each form its own page. The theme marks selection even without the indic
 
 | Prop | On | Default | Description |
 | --- | --- | --- | --- |
+| `render` | `Tab` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Tab` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 | `render` | `List`, `Panel`, `Indicator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Tabs.Root

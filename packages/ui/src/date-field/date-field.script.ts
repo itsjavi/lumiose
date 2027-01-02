@@ -1,3 +1,4 @@
+import { setButtonDisabled } from "../button-disabled.ts";
 // Date Field's client script (decision-62, decision-63, decision-92, TASK-646): upgrades
 // `<lu-date-field>` so its trigger button focuses the input and opens the native picker via
 // `input.showPicker()` (in a `try/catch`), keeps `data-type`, `data-disabled`, `data-readonly`,
@@ -146,13 +147,13 @@ export class DateFieldElement extends HTMLElement {
     if (trigger) {
       if (lockTrigger) {
         if (!trigger.disabled) {
-          trigger.disabled = true;
+          setButtonDisabled(trigger, true);
           this.#forcedTriggerDisabled = true;
         } else if (initial) {
           this.#forcedTriggerDisabled = true;
         }
       } else if (this.#forcedTriggerDisabled) {
-        trigger.disabled = false;
+        setButtonDisabled(trigger, false);
         this.#forcedTriggerDisabled = false;
       }
       if (!trigger.hasAttribute("data-custom-label")) {

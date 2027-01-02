@@ -5,6 +5,7 @@
 // (clipboard.script.ts, decision-63) manages `data-copied` / `data-failed` feedback for `timeout`
 // ms without disabling the trigger, emits `statuschange`, and announces localized status text in
 // an external `role="status"` live region.
+import { NativeButton, type NativeProps } from "../native.tsx";
 import { Box, Inline, type PartProps } from "../render.tsx";
 import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
@@ -77,7 +78,7 @@ export type ClipboardValueProps = Without<PartProps<"Inline", "span">, "children
  * The copy button (`<button type="button">`). Hidden until `<lu-clipboard>` upgrades so no-JS
  * pages never show an inert button, and never disabled while showing copied or failed feedback.
  */
-export type ClipboardTriggerProps = JSX.IntrinsicElements["button"];
+export type ClipboardTriggerProps = NativeProps<"button">;
 
 /**
  * Swaps content cleanly between idle (`children`), copied (`copied`), and optionally failed
@@ -244,18 +245,16 @@ function Value({ children, ...rest }: ClipboardValueProps) {
   );
 }
 
-function Trigger({ children, ...rest }: ClipboardTriggerProps) {
+function Trigger(rest: ClipboardTriggerProps) {
   const clipboard = useClipboard("Trigger");
   const target = () => clipboard.target();
   const hasCustomLabel = () =>
     rest["aria-label"] !== undefined || rest["aria-labelledby"] !== undefined;
   const fallbackLabel = () =>
-    !hasCustomLabel() && children === undefined
-      ? clipboardLabels(clipboard.lang()).copy
-      : undefined;
+    !hasCustomLabel() && !("children" in rest) ? clipboardLabels(clipboard.lang()).copy : undefined;
 
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       data-trigger=""
@@ -263,9 +262,7 @@ function Trigger({ children, ...rest }: ClipboardTriggerProps) {
       commandfor={target() ?? rest.commandfor}
       aria-label={rest["aria-label"] ?? fallbackLabel()}
       data-custom-label={hasCustomLabel() ? "" : undefined}
-    >
-      {children}
-    </button>
+    />
   );
 }
 

@@ -194,6 +194,8 @@ and space. Custom shapes, overlays and hover-only visibility need the script.
 
 | Prop | On | Default | Description |
 | --- | --- | --- | --- |
+| `render` | `JumpToBottom` | — | A function that forwards props to the native button. |
+| `nativeButton` | `JumpToBottom` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 | `render` | `Viewport`, `Content`, `Scrollbar`, `Thumb`, `Corner` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### ScrollArea.Root

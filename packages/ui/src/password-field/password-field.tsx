@@ -5,6 +5,7 @@
 // while preserving focus and caret/selection range, updates `aria-pressed` and localized Show/Hide
 // labels, reverts to `type="password"` on form submit, and syncs `data-invalid`/`data-disabled`.
 // Honors Form's never-refill rule: it never reads `useFormValues`.
+import { NativeButton, type NativeProps } from "../native.tsx";
 import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, ref, signal, untrack, useContext, useId } from "lumiose";
 import { chained } from "../batched.ts";
@@ -87,7 +88,7 @@ export type PasswordFieldInputProps = BindableProps<
  * The button that toggles password visibility. Renders default eye/eye-off SVG masks in the
  * default theme when `:empty`; pass children to replace the default icon.
  */
-export type PasswordFieldToggleProps = JSX.IntrinsicElements["button"] & {
+export type PasswordFieldToggleProps = NativeProps<"button"> & {
   /** Accessible label while the password is masked. Defaults to localized `"Show password"`. */
   showLabel?: string;
   /** Accessible label while the password is revealed. Defaults to localized `"Hide password"`. */
@@ -238,7 +239,7 @@ function Toggle({ showLabel, hideLabel, children, ...rest }: PasswordFieldToggle
   const label = () =>
     field.visible() ? (hideLabel ?? defaults().hide) : (showLabel ?? defaults().show);
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       data-action="toggle"
@@ -251,7 +252,7 @@ function Toggle({ showLabel, hideLabel, children, ...rest }: PasswordFieldToggle
       disabled={rest.disabled || field.disabled() || undefined}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 

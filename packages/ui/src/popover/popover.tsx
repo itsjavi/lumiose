@@ -10,7 +10,8 @@
 // triggers load it, TASK-541) and popover.script.ts follows. A `modal` popover is a
 // modal `<dialog>` instead, opened by the trigger's `command="show-modal"`: the page behind it is
 // inert and does not scroll, focus stays inside, and a press outside or Escape closes it.
-import { Heading, TextPart, type PartProps } from "../render.tsx";
+import { NativeButton, type NativeProps } from "../native.tsx";
+import { liveProps, Heading, TextPart, type PartProps } from "../render.tsx";
 import {
   createContext,
   effect,
@@ -65,7 +66,7 @@ export interface PopoverRootProps {
  * A `<button>` that opens and closes the popover (`popovertarget`, or `command="show-modal"` when
  * modal), and its anchor.
  */
-export type PopoverTriggerProps = JSX.IntrinsicElements["button"] & {
+export type PopoverTriggerProps = NativeProps<"button"> & {
   /**
    * Hovering the trigger with a mouse or a pen opens the popover too, and it closes once the
    * pointer has left the trigger and the popup. A click keeps it open; touch and the keyboard
@@ -85,7 +86,7 @@ export type PopoverTitleProps = PartProps<"Title", "h2">;
 /** The `<p>` that describes the popover. */
 export type PopoverDescriptionProps = PartProps<"Text", "p">;
 /** A `<button>` that closes the popover (`popovertargetaction="hide"`, or `command="close"`). */
-export type PopoverCloseProps = JSX.IntrinsicElements["button"];
+export type PopoverCloseProps = NativeProps<"button">;
 
 interface PopoverContextValue {
   id: string;
@@ -191,14 +192,18 @@ function Trigger({
       popoverHoverScript();
       return { "data-open-on-hover": "", "data-delay": delay, "data-close-delay": closeDelay };
     }
-    return {};
+    return {
+      "data-open-on-hover": undefined,
+      "data-delay": undefined,
+      "data-close-delay": undefined,
+    };
   };
   return (
-    <button
+    <NativeButton
       type="button"
       aria-haspopup="dialog"
       {...rest}
-      {...hover()}
+      {...liveProps(hover)}
       ref={(element: HTMLButtonElement) => {
         popover.trigger(element);
         forwarded?.(element);
@@ -207,7 +212,7 @@ function Trigger({
       {...opens}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 
@@ -314,9 +319,9 @@ function Close({ children, ...rest }: PopoverCloseProps) {
     ? { command: "close", commandfor: popover.popupId }
     : { popovertarget: popover.popupId, popovertargetaction: "hide" as const };
   return (
-    <button type="button" {...rest} {...closes}>
+    <NativeButton type="button" {...rest} {...closes}>
       {children}
-    </button>
+    </NativeButton>
   );
 }
 

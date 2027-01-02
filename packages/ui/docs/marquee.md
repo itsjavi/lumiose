@@ -201,6 +201,8 @@ fades or buttons show. Clicking the strip does nothing.
 
 | Prop | On | Default | Description |
 | --- | --- | --- | --- |
+| `render` | `Toggle` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Toggle` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 | `render` | `Viewport`, `Content`, `Item`, `Edge` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Marquee.Root

@@ -143,6 +143,8 @@ reserving its space and keeping it out of the tab order.
 
 | Prop | On | Default | Description |
 | --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Trigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 | `render` | `Control`, `Value`, `Indicator`, `Status` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Clipboard.Root

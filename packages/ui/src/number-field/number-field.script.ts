@@ -1,3 +1,4 @@
+import { setButtonDisabled } from "../button-disabled.ts";
 // Number Field's client script (decision-62, decision-63): it defines `<lu-number-field>`, the
 // light-DOM element NumberField.Root renders. Its input is native, so typing, `required`, the
 // form's value, reset and a disabled fieldset are the platform's:
@@ -237,7 +238,7 @@ export class NumberFieldElement extends HTMLElement {
       const limit = up ? this.#max : this.#min;
       const atLimit =
         value !== null && limit !== undefined && (up ? value >= limit : value <= limit);
-      button.disabled = !usable || atLimit;
+      setButtonDisabled(button, !usable || atLimit);
     }
   }
 

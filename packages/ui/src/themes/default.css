@@ -3842,11 +3842,11 @@
     padding-inline: 0 calc(0.75rem + 0.25rem * var(--lu-density, 0));
     cursor: text;
   }
-  .lu-input-group > :where([data-align="inline-start"]:has(button)) {
+  .lu-input-group > :where([data-align="inline-start"]:has(:is(button, [data-non-native-button]))) {
     padding-inline: 0.25rem 0;
     cursor: default;
   }
-  .lu-input-group > :where([data-align="inline-end"]:has(button)) {
+  .lu-input-group > :where([data-align="inline-end"]:has(:is(button, [data-non-native-button]))) {
     padding-inline: 0 0.25rem;
     cursor: default;
   }
@@ -3885,7 +3885,7 @@
     font-weight: 500;
     line-height: 1;
   }
-  .lu-input-group > :where([data-align]) :where(button),
+  .lu-input-group > :where([data-align]) :where(:is(button, [data-non-native-button])),
   .lu-input-group > [data-align] .lu-button:not([data-variant]) {
     display: inline-flex;
     align-items: center;
@@ -3909,7 +3909,7 @@
   }
   .lu-input-group
     > :where([data-align])
-    :where(button:hover:not(:disabled, [aria-disabled="true"])),
+    :where(:is(button, [data-non-native-button]):hover:not(:disabled, [aria-disabled="true"])),
   .lu-input-group
     > [data-align]
     .lu-button:not([data-variant]):hover:not(:disabled, [aria-disabled="true"]) {
@@ -3917,18 +3917,22 @@
   }
   .lu-input-group
     > :where([data-align])
-    :where(button:active:not(:disabled, [aria-disabled="true"])),
+    :where(:is(button, [data-non-native-button]):active:not(:disabled, [aria-disabled="true"])),
   .lu-input-group
     > [data-align]
     .lu-button:not([data-variant]):active:not(:disabled, [aria-disabled="true"]) {
     background: var(--lu-border);
   }
-  .lu-input-group > :where([data-align]) :where(button:focus-visible),
+  .lu-input-group
+    > :where([data-align])
+    :where(:is(button, [data-non-native-button]):focus-visible),
   .lu-input-group > [data-align] .lu-button:not([data-variant]):focus-visible {
     outline: 2px solid var(--lu-ring);
     outline-offset: -2px;
   }
-  .lu-input-group > [data-align] :where(button[data-variant="primary"]) {
+  .lu-input-group
+    > [data-align]
+    :where(:is(button, [data-non-native-button])[data-variant="primary"]) {
     min-block-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
     padding: calc(0.25rem + 0.125rem * var(--lu-density, 0))
       calc(0.625rem + 0.125rem * var(--lu-density, 0));
@@ -3938,7 +3942,12 @@
   }
   .lu-input-group
     > [data-align]
-    :where(button[data-variant="primary"]:hover:not(:disabled, [aria-disabled="true"])) {
+    :where(
+      :is(button, [data-non-native-button])[data-variant="primary"]:hover:not(
+          :disabled,
+          [aria-disabled="true"]
+        )
+    ) {
     background: var(
       --lu-primary-hover,
       color-mix(in srgb, var(--lu-primary) 85%, var(--lu-primary-foreground))
@@ -3946,13 +3955,20 @@
   }
   .lu-input-group
     > [data-align]
-    :where(button[data-variant="primary"]:active:not(:disabled, [aria-disabled="true"])) {
+    :where(
+      :is(button, [data-non-native-button])[data-variant="primary"]:active:not(
+          :disabled,
+          [aria-disabled="true"]
+        )
+    ) {
     background: var(
       --lu-primary-pressed,
       color-mix(in srgb, var(--lu-primary) 70%, var(--lu-primary-foreground))
     );
   }
-  .lu-input-group > [data-align] :where(button[data-variant="secondary"]) {
+  .lu-input-group
+    > [data-align]
+    :where(:is(button, [data-non-native-button])[data-variant="secondary"]) {
     min-block-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
     padding: calc(0.25rem + 0.125rem * var(--lu-density, 0))
       calc(0.625rem + 0.125rem * var(--lu-density, 0));
@@ -3962,7 +3978,12 @@
   }
   .lu-input-group
     > [data-align]
-    :where(button[data-variant="secondary"]:hover:not(:disabled, [aria-disabled="true"])) {
+    :where(
+      :is(button, [data-non-native-button])[data-variant="secondary"]:hover:not(
+          :disabled,
+          [aria-disabled="true"]
+        )
+    ) {
     background: var(
       --lu-secondary-hover,
       color-mix(in srgb, var(--lu-secondary) 90%, var(--lu-secondary-foreground))
@@ -3970,13 +3991,20 @@
   }
   .lu-input-group
     > [data-align]
-    :where(button[data-variant="secondary"]:active:not(:disabled, [aria-disabled="true"])) {
+    :where(
+      :is(button, [data-non-native-button])[data-variant="secondary"]:active:not(
+          :disabled,
+          [aria-disabled="true"]
+        )
+    ) {
     background: var(
       --lu-secondary-pressed,
       color-mix(in srgb, var(--lu-secondary) 83%, var(--lu-secondary-foreground))
     );
   }
-  .lu-input-group > [data-align] :where(button[data-variant="destructive"]) {
+  .lu-input-group
+    > [data-align]
+    :where(:is(button, [data-non-native-button])[data-variant="destructive"]) {
     min-block-size: max(24px, 1.75rem + 0.25rem * var(--lu-density, 0));
     padding: calc(0.25rem + 0.125rem * var(--lu-density, 0))
       calc(0.625rem + 0.125rem * var(--lu-density, 0));
@@ -3986,7 +4014,12 @@
   }
   .lu-input-group
     > [data-align]
-    :where(button[data-variant="destructive"]:hover:not(:disabled, [aria-disabled="true"])) {
+    :where(
+      :is(button, [data-non-native-button])[data-variant="destructive"]:hover:not(
+          :disabled,
+          [aria-disabled="true"]
+        )
+    ) {
     background: var(
       --lu-destructive-hover,
       color-mix(in srgb, var(--lu-destructive) 85%, var(--lu-destructive-foreground))
@@ -3994,21 +4027,35 @@
   }
   .lu-input-group
     > [data-align]
-    :where(button[data-variant="destructive"]:active:not(:disabled, [aria-disabled="true"])) {
+    :where(
+      :is(button, [data-non-native-button])[data-variant="destructive"]:active:not(
+          :disabled,
+          [aria-disabled="true"]
+        )
+    ) {
     background: var(
       --lu-destructive-pressed,
       color-mix(in srgb, var(--lu-destructive) 70%, var(--lu-destructive-foreground))
     );
   }
-  .lu-input-group > [data-align] :where(button[data-variant]:focus-visible) {
+  .lu-input-group
+    > [data-align]
+    :where(:is(button, [data-non-native-button])[data-variant]:focus-visible) {
     outline: 2px solid var(--lu-ring);
     outline-offset: 1px;
   }
-  .lu-input-group > [data-align] :where(button:disabled, button[aria-disabled="true"]) {
+  .lu-input-group
+    > [data-align]
+    :where(
+      :is(button, [data-non-native-button]):disabled,
+      :is(button, [data-non-native-button])[aria-disabled="true"]
+    ) {
     opacity: 0.5;
     cursor: not-allowed;
   }
-  .lu-input-group > [data-align] :where(button[aria-disabled="true"]:focus-visible) {
+  .lu-input-group
+    > [data-align]
+    :where(:is(button, [data-non-native-button])[aria-disabled="true"]:focus-visible) {
     opacity: 1;
   }
 
@@ -4035,12 +4082,20 @@
     ) {
       border-style: dashed;
     }
-    .lu-input-group > [data-align] :where(button[data-variant="primary"]),
-    .lu-input-group > [data-align] :where(button[data-variant="secondary"]),
-    .lu-input-group > [data-align] :where(button[data-variant="destructive"]) {
+    .lu-input-group
+      > [data-align]
+      :where(:is(button, [data-non-native-button])[data-variant="primary"]),
+    .lu-input-group
+      > [data-align]
+      :where(:is(button, [data-non-native-button])[data-variant="secondary"]),
+    .lu-input-group
+      > [data-align]
+      :where(:is(button, [data-non-native-button])[data-variant="destructive"]) {
       border-color: ButtonText;
     }
-    .lu-input-group > [data-align] :where(button[data-variant]:focus-visible) {
+    .lu-input-group
+      > [data-align]
+      :where(:is(button, [data-non-native-button])[data-variant]:focus-visible) {
       outline-color: CanvasText;
     }
   }

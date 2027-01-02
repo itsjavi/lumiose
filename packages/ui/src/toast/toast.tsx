@@ -11,6 +11,7 @@
 //   toast in place; a close runs its exit animation, then the manager removes it.
 //
 // Ported from Timeless's approach (https://timeless.build).
+import { NativeButton, type NativeProps } from "../native.tsx";
 import { Box, Heading, TextPart, type PartProps } from "../render.tsx";
 import { notificationsLabel } from "../locale/labels.ts";
 import { labelLanguage } from "../locale/language.ts";
@@ -121,9 +122,9 @@ export type ToastTitleProps = PartProps<"Title", "h2">;
 /** The toast's `<p>`: its children, or else the toast's `description`. */
 export type ToastDescriptionProps = PartProps<"Text", "p">;
 /** A `<button>` for the toast's action, with the toast's `actionProps`; nothing without them. */
-export type ToastActionProps = JSX.IntrinsicElements["button"];
+export type ToastActionProps = NativeProps<"button">;
 /** A `<button>` that closes the toast. Name it, with text or `aria-label`. */
-export type ToastCloseProps = JSX.IntrinsicElements["button"];
+export type ToastCloseProps = NativeProps<"button">;
 
 const DEFAULT_TIMEOUT = 5000;
 const DEFAULT_LIMIT = 3;
@@ -420,9 +421,9 @@ function Action({ children, ...rest }: ToastActionProps) {
   return (
     <>
       {props() || children ? (
-        <button type="button" {...props()} {...rest}>
+        <NativeButton type="button" {...props()} {...rest}>
           {children ?? props()?.children}
-        </button>
+        </NativeButton>
       ) : null}
     </>
   );
@@ -431,9 +432,9 @@ function Action({ children, ...rest }: ToastActionProps) {
 function Close({ children, ...rest }: ToastCloseProps) {
   const item = useToastItem();
   return (
-    <button type="button" {...rest} command={CLOSE_COMMAND} commandfor={item.elementId}>
+    <NativeButton type="button" {...rest} command={CLOSE_COMMAND} commandfor={item.elementId}>
       {children}
-    </button>
+    </NativeButton>
   );
 }
 

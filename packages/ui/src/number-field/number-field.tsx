@@ -9,6 +9,7 @@
 // submits the number: a native number input cannot show grouping, a currency or a percentage.
 // The `value` prop drives the element when it changes; the input's `input` and `change` events
 // report back through `onValueChange` and `onValueCommitted`.
+import { NativeButton, type NativeProps } from "../native.tsx";
 import { Box, Inline, type PartProps } from "../render.tsx";
 import { numberFieldLabels } from "../locale/labels.ts";
 import { labelLanguage } from "../locale/language.ts";
@@ -139,10 +140,10 @@ export type NumberFieldInputProps = Omit<
  * A `<button>` that steps the number up, out of the tab order (the arrow keys do it): a press
  * steps once, holding it repeats. The default name uses the page's language ("Increase" in English).
  */
-export type NumberFieldIncrementProps = JSX.IntrinsicElements["button"];
+export type NumberFieldIncrementProps = NativeProps<"button">;
 
 /** A `<button>` that steps the number down, like `Increment`. The default label is "Decrease" in English. */
-export type NumberFieldDecrementProps = JSX.IntrinsicElements["button"];
+export type NumberFieldDecrementProps = NativeProps<"button">;
 
 /** A `<span>` that steps the number as the pointer drags across it, often around the label. */
 export type NumberFieldScrubAreaProps = PartProps<"Inline", "span"> & {
@@ -390,7 +391,7 @@ function atLimit(field: NumberFieldContextValue, up: boolean): boolean {
 function Increment({ children, ...rest }: NumberFieldIncrementProps) {
   const field = useNumberField("Increment");
   return (
-    <button
+    <NativeButton
       type="button"
       tabindex={-1}
       aria-label={numberFieldLabels(labelLanguage(rest.lang ?? field.lang())).increase}
@@ -400,14 +401,14 @@ function Increment({ children, ...rest }: NumberFieldIncrementProps) {
       disabled={rest.disabled || field.disabled() || field.readOnly() || atLimit(field, true)}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 
 function Decrement({ children, ...rest }: NumberFieldDecrementProps) {
   const field = useNumberField("Decrement");
   return (
-    <button
+    <NativeButton
       type="button"
       tabindex={-1}
       aria-label={numberFieldLabels(labelLanguage(rest.lang ?? field.lang())).decrease}
@@ -417,7 +418,7 @@ function Decrement({ children, ...rest }: NumberFieldDecrementProps) {
       disabled={rest.disabled || field.disabled() || field.readOnly() || atLimit(field, false)}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 

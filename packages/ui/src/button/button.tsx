@@ -2,10 +2,11 @@
 // `"button"`, so a Button in a form submits only when asked to. Disabled it is natively disabled
 // (out of the tab order); with `focusableWhenDisabled` it stays focusable as
 // `aria-disabled="true"` and button.script.ts cancels its clicks.
+import { NativeButton, type NativeProps } from "../native.tsx";
 import buttonScript from "./button.script.ts?client";
 
 /** A native `<button>`, with every native prop (`type`, `name`, `value`, `form`, `command`, …). */
-export type ButtonProps = JSX.IntrinsicElements["button"] & {
+export type ButtonProps = NativeProps<"button"> & {
   /**
    * Keeps the button focusable while `disabled`: it becomes `aria-disabled="true"` instead of
    * natively disabled, so focus stays on it (a loading state, say) and screen readers still find
@@ -28,7 +29,7 @@ export function Button({ children, disabled, focusableWhenDisabled, ...rest }: B
   buttonScript();
   const soft = () => disabled === true && focusableWhenDisabled === true;
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       disabled={disabled === true && !soft()}
@@ -36,6 +37,6 @@ export function Button({ children, disabled, focusableWhenDisabled, ...rest }: B
       data-lu-disabled={soft() ? "" : undefined}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }

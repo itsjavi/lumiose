@@ -6,6 +6,7 @@
 // finite `loopCount` completion, `prefers-reduced-motion: reduce` fallback, and WCAG 2.2.2
 // Pause/Play toggle control. TASK-662 (decision-99): `pauseOnClick` pauses on a click or tap, and
 // without `Marquee.Toggle` Root renders a Pause/Play button that shows only while it has focus.
+import { NativeButton, type NativeProps } from "../native.tsx";
 import { Box, ListItem, type PartProps } from "../render.tsx";
 import { labelLanguage } from "../locale/language.ts";
 import { createContext, effect, ref, signal, untrack, useContext } from "lumiose";
@@ -115,7 +116,7 @@ export type MarqueeEdgeProps = Without<PartProps<"Box", "div">, "aria-hidden"> &
  * `"Play"` labels without `aria-pressed`, renders `--lu-icon-pause` / `--lu-icon-play` when
  * `:empty` in the default theme, and stays hidden before `:defined` (no-JS).
  */
-export type MarqueeToggleProps = JSX.IntrinsicElements["button"] & {
+export type MarqueeToggleProps = NativeProps<"button"> & {
   /** Accessible label while running. Defaults to localized `"Pause"`. */
   pauseLabel?: string;
   /** Accessible label while paused. Defaults to localized `"Play"`. */
@@ -303,7 +304,7 @@ function Toggle({ pauseLabel, playLabel, children, ...rest }: MarqueeToggleProps
     return marquee.paused() ? (playLabel ?? defaults.play) : (pauseLabel ?? defaults.pause);
   };
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       data-toggle=""
@@ -313,7 +314,7 @@ function Toggle({ pauseLabel, playLabel, children, ...rest }: MarqueeToggleProps
       data-custom-label={custom() ? "" : undefined}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 

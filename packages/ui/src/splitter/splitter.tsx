@@ -1,3 +1,4 @@
+import { NativeButton, type NativeProps } from "../native.tsx";
 import type { Without } from "../without.ts";
 // Splitter (decision-62, decision-91, TASK-637): resizable and collapsible split panels after the
 // WAI-ARIA APG Window Splitter pattern. `Root` renders `<lu-splitter>`, whose script
@@ -90,7 +91,7 @@ export type SplitterPanelProps = Without<PartProps<"Box", "div">, symbol> & {
  * A focusable resize handle (`<div role="separator">`) placed between two `Splitter.Panel`s,
  * implementing the WAI-ARIA APG Window Splitter pattern.
  */
-export type SplitterResizeTriggerProps = Omit<PartProps<"Box", "div">, "role" | "children"> & {
+export type SplitterResizeTriggerProps = Without<PartProps<"Box", "div">, "role" | "children"> & {
   /** Disables resizing on this handle. Default `false`. */
   disabled?: boolean;
   /** Optional custom handle content; when omitted, the default theme draws a grip indicator. */
@@ -102,15 +103,12 @@ export type SplitterResizeTriggerProps = Omit<PartProps<"Box", "div">, "role" | 
  * the `Splitter.Panel` matching `panel`. May be placed inside a panel, inside `Splitter.Root`, or
  * elsewhere on the page.
  */
-export interface SplitterCollapseTriggerProps extends Omit<
-  JSX.IntrinsicElements["button"],
-  "type" | "children"
-> {
+export type SplitterCollapseTriggerProps = Without<NativeProps<"button">, "type" | "children"> & {
   /** The `id` of the `Splitter.Panel` to collapse or expand. */
   panel: string;
   /** Optional custom button label or icon; when omitted, the default theme draws a directional chevron. */
   children?: JSX.Element;
-}
+};
 
 interface PanelRecord {
   id: string;
@@ -399,7 +397,7 @@ function CollapseTrigger({ panel, children, ...rest }: SplitterCollapseTriggerPr
     rest["aria-labelledby"] === undefined;
 
   return (
-    <button
+    <NativeButton
       {...rest}
       type="button"
       command={TOGGLE_PANEL_COMMAND}
@@ -414,7 +412,7 @@ function CollapseTrigger({ panel, children, ...rest }: SplitterCollapseTriggerPr
       data-collapsed={collapsed() ? "" : undefined}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 

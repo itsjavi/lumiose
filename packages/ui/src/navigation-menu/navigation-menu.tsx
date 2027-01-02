@@ -8,6 +8,7 @@
 // `value` and the activation direction. Base UI's Viewport, Positioner, Portal, Backdrop and Arrow
 // are left out: the top layer and anchor positioning place each panel, and without a portal the
 // panels cannot share one viewport.
+import { NativeButton, NativeLink, type NativeProps } from "../native.tsx";
 import { liveProps, Box, Inline, type PartProps } from "../render.tsx";
 import { createContext, Dynamic, effect, onMount, ref, untrack, useContext, useId } from "lumiose";
 import { anchorName, placement, withStyle, type PlacementProps } from "../placement/placement.ts";
@@ -59,7 +60,7 @@ export type NavigationMenuItemProps = JSX.IntrinsicElements["li"] & {
 };
 
 /** The `<button popovertarget="…">` that opens and closes its item's content. */
-export type NavigationMenuTriggerProps = JSX.IntrinsicElements["button"];
+export type NavigationMenuTriggerProps = NativeProps<"button">;
 
 /** A `<span aria-hidden="true">` inside the trigger, such as a chevron. */
 export type NavigationMenuIconProps = PartProps<"Inline", "span">;
@@ -72,7 +73,7 @@ export type NavigationMenuContentProps = Without<PartProps<"Box", "div">, "id"> 
   };
 
 /** An `<a>`: a link in the list or in a content. */
-export type NavigationMenuLinkProps = JSX.IntrinsicElements["a"] & {
+export type NavigationMenuLinkProps = NativeProps<"a"> & {
   /** The link to the current page: `aria-current="page"` and `data-active`. */
   active?: boolean;
   /** Whether following the link closes the open content. Default `false`. */
@@ -175,7 +176,7 @@ function Item({ value, children, ...rest }: NavigationMenuItemProps) {
 function Trigger({ children, style, ...rest }: NavigationMenuTriggerProps) {
   const item = useItem("Trigger");
   return (
-    <button
+    <NativeButton
       type="button"
       {...rest}
       // Nothing points at the trigger: a caller's `id` names it (TASK-441 M39).
@@ -184,7 +185,7 @@ function Trigger({ children, style, ...rest }: NavigationMenuTriggerProps) {
       style={withStyle(style, { "anchor-name": anchorName(item.id) })}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 
@@ -228,7 +229,7 @@ function Content({
 
 function Link({ children, active, closeOnClick, ...rest }: NavigationMenuLinkProps) {
   return (
-    <a
+    <NativeLink
       {...rest}
       data-link=""
       aria-current={active ? "page" : rest["aria-current"]}
@@ -236,7 +237,7 @@ function Link({ children, active, closeOnClick, ...rest }: NavigationMenuLinkPro
       data-close-on-click={closeOnClick ? "true" : undefined}
     >
       {children}
-    </a>
+    </NativeLink>
   );
 }
 

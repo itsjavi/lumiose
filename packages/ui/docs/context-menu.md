@@ -152,7 +152,7 @@ Style the trigger area yourself.
 A right-click shows the browser's own menu. The custom popup stays hidden.
 `open`, `onOpenChange` and `bind:open` need an island.
 
-> **Script:** 6.85 kB Brotli in total. Context Menu adds 1.10 kB to Menu.
+> **Script:** 6.83 kB Brotli in total. Context Menu adds 1.09 kB to Menu.
 > The [element](how-it-works.md#lu-context-menu) and Menu load once per page
 > without the Lumiose runtime, also in islands.
 
@@ -175,6 +175,9 @@ A right-click shows the browser's own menu. The custom popup stays hidden.
 
 | Prop | On | Default | Description |
 | --- | --- | --- | --- |
+| `render` | `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | — | A function that forwards props to the native button. |
+| `nativeButton` | `SubmenuTrigger`, `Item`, `CheckboxItem`, `RadioItem` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
+| `render` | `LinkItem` | — | A function that forwards props to the native link. |
 | `render` | `Trigger`, `Popup`, `Group`, `GroupLabel`, `RadioGroup`, `Separator` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### ContextMenu.Root

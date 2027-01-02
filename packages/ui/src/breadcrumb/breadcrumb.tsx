@@ -6,6 +6,7 @@
 // Ellipsis is a `<span role="presentation" aria-hidden="true">` for collapsed trails. Zero client
 // JavaScript and no core CSS of its own.
 
+import { NativeLink, type NativeProps } from "../native.tsx";
 import { Inline, type PartProps } from "../render.tsx";
 import { breadcrumbLabel } from "../locale/labels.ts";
 import { labelLanguage } from "../locale/language.ts";
@@ -23,7 +24,7 @@ export type BreadcrumbListProps = JSX.IntrinsicElements["ol"];
 export type BreadcrumbItemProps = JSX.IntrinsicElements["li"];
 
 /** `Breadcrumb.Link` renders an `<a>` to an ancestor page in the trail. */
-export type BreadcrumbLinkProps = JSX.IntrinsicElements["a"];
+export type BreadcrumbLinkProps = NativeProps<"a">;
 
 /**
  * `Breadcrumb.Page` renders a `<span aria-current="page">` for the current page at the end of the
@@ -69,9 +70,9 @@ function Item({ children, ...rest }: BreadcrumbItemProps) {
 
 function Link({ children, ...rest }: BreadcrumbLinkProps) {
   return (
-    <a {...rest} data-link="">
+    <NativeLink {...rest} data-link="">
       {children}
-    </a>
+    </NativeLink>
   );
 }
 

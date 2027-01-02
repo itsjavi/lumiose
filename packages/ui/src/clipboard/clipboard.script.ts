@@ -102,7 +102,8 @@ export class ClipboardElement extends HTMLElement {
     const input = this.input;
     if (input && input.value !== str) input.value = str;
     for (const node of this.#own<HTMLElement>("[data-value][data-auto-value]")) {
-      node.textContent = str;
+      // Replacing identical text would remove an island's hydration markers.
+      if (node.textContent !== str) node.textContent = str;
     }
   }
 
@@ -283,7 +284,10 @@ export class ClipboardElement extends HTMLElement {
   }
 
   #explicitStatus(): HTMLElement | null {
-    return this.#own<HTMLElement>("[data-status]").find((node) => !node.closest("button")) ?? null;
+    return (
+      this.#own<HTMLElement>("[data-status]").find((node) => !node.closest("[data-trigger]")) ??
+      null
+    );
   }
 
   #ensureLiveRegion(): HTMLElement | null {
@@ -391,7 +395,7 @@ export class ClipboardElement extends HTMLElement {
     if (!(target instanceof HTMLInputElement) || target !== this.input) return;
     this.#value = target.value;
     for (const node of this.#own<HTMLElement>("[data-value][data-auto-value]")) {
-      node.textContent = target.value;
+      if (node.textContent !== target.value) node.textContent = target.value;
     }
   };
 }

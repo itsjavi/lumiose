@@ -140,6 +140,8 @@ keep their configured sizes when the script loads, including under strict CSP. S
 
 | Prop | On | Default | Description |
 | --- | --- | --- | --- |
+| `render` | `CollapseTrigger` | — | A function that forwards props to the native button. |
+| `nativeButton` | `CollapseTrigger` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 | `render` | `Panel`, `ResizeTrigger` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### Splitter.Root

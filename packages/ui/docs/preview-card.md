@@ -92,6 +92,7 @@ The link works and the card never opens. Use `bind:open` in an island to follow 
 
 | Prop | On | Default | Description |
 | --- | --- | --- | --- |
+| `render` | `Trigger` | — | A function that forwards props to the native link. |
 | `render` | `Popup` | Anatomy element | A suitable HTML tag or a function that forwards the prepared props to one element. |
 
 ### PreviewCard.Root

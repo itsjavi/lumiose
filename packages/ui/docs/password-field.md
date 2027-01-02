@@ -110,7 +110,7 @@ The plain masked input supports autofill, validation and submission.
 Until the [script](how-it-works.md#lu-password-field) runs the toggle stays hidden
 and unfocusable (`visibility: hidden` and `pointer-events: none`).
 
-> **Script:** 2.73 kB Brotli.
+> **Script:** 2.88 kB Brotli.
 
 > **Browser support:**
 >
@@ -125,6 +125,11 @@ and unfocusable (`visibility: hidden` and `pointer-events: none`).
 - [Form](form.md): never-refill behaviour for password fields after failed actions.
 
 ## API
+
+| Prop | On | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `Toggle` | — | A function that forwards props to the native button. |
+| `nativeButton` | `Toggle` | `true` | Set to `false` for a non-native button. Keyboard activation needs JavaScript. |
 
 ### PasswordField.Root
 

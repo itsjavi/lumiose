@@ -6,6 +6,7 @@
 // type="button">` when `href` is omitted (natively `disabled` when disabled), Previous and Next
 // wrap Link with default labels and `rel="prev"` / `rel="next"`, and Ellipsis is a hidden gap
 // indicator. Zero client JavaScript and no core CSS of its own.
+import { NativeButton, NativeLink, type NativeProps } from "../native.tsx";
 import { Inline, type PartProps } from "../render.tsx";
 import { paginationLabel, stepsLabels } from "../locale/labels.ts";
 import { labelLanguage } from "../locale/language.ts";
@@ -24,32 +25,47 @@ export type PaginationListProps = JSX.IntrinsicElements["ul"];
 /** `Pagination.Item` renders an `<li>` around a page link, previous/next control, or ellipsis. */
 export type PaginationItemProps = JSX.IntrinsicElements["li"];
 
+type PageRenderer =
+  | { href: string; render?: NativeProps<"a">["render"]; nativeButton?: never }
+  | {
+      href?: undefined;
+      render?: (p: JSX.IntrinsicElements["button"]) => JSX.Element;
+      nativeButton?: true;
+    }
+  | {
+      href?: undefined;
+      render: (p: JSX.HTMLProps<HTMLElement>) => JSX.Element;
+      nativeButton: false;
+    }
+  | { href?: string; render?: never; nativeButton?: never };
+
 /**
  * `Pagination.Link` renders an `<a>` when `href` is set (omitting `href` with `role="link"` and
  * `aria-disabled="true"` when `disabled`) or a `<button type="button">` when `href` is omitted
  * (natively `disabled` when `disabled`).
  */
-export type PaginationLinkProps = Without<JSX.IntrinsicElements["a"], symbol> & {
-  /** The control for the current page: sets `aria-current="page"` and `data-active`. */
-  active?: boolean;
-  /**
-   * Disables navigation: omits `href` and sets `role="link"` and `aria-disabled="true"` on a link
-   * (preventing navigation without JavaScript), or sets native `disabled` on a button.
-   */
-  disabled?: boolean;
-};
+export type PaginationLinkProps = Without<JSX.IntrinsicElements["a"], symbol | "href"> &
+  PageRenderer & {
+    /** The control for the current page: sets `aria-current="page"` and `data-active`. */
+    active?: boolean;
+    /**
+     * Disables navigation: omits `href` and sets `role="link"` and `aria-disabled="true"` on a link
+     * (preventing navigation without JavaScript), or sets native `disabled` on a button.
+     */
+    disabled?: boolean;
+  };
 
 /**
  * `Pagination.Previous` renders the previous-page link or button, with a localized default label
  * ("Previous" in English) and `rel="prev"` on active anchor links.
  */
-export type PaginationPreviousProps = Omit<PaginationLinkProps, "active">;
+export type PaginationPreviousProps = Without<PaginationLinkProps, "active">;
 
 /**
  * `Pagination.Next` renders the next-page link or button, with a localized default label
  * ("Next" in English) and `rel="next"` on active anchor links.
  */
-export type PaginationNextProps = Omit<PaginationLinkProps, "active">;
+export type PaginationNextProps = Without<PaginationLinkProps, "active">;
 
 /**
  * `Pagination.Ellipsis` renders a `<span role="presentation" aria-hidden="true">` representing
@@ -97,9 +113,9 @@ function Link({ href, active, disabled, children, onClick, ...rest }: Pagination
     onClick?.(event);
   };
   return (
-    <Dynamic
-      component={isLink() ? "a" : "button"}
+    <PageControl
       {...rest}
+      component={isLink() ? NativeLink : NativeButton}
       data-page=""
       type={isLink() ? undefined : "button"}
       href={isLink() && !isDisabled() ? href : undefined}
@@ -118,18 +134,23 @@ function Link({ href, active, disabled, children, onClick, ...rest }: Pagination
       }
     >
       {children}
-    </Dynamic>
+    </PageControl>
   );
 }
 
-function Previous({ children, rel, href, disabled, ...rest }: PaginationPreviousProps) {
+function PageControl(props: Record<string, unknown> & { component: typeof NativeButton }) {
+  const element = <Dynamic {...props} />;
+  // Claim the link before a following sibling (for example Ellipsis).
+  return typeof element === "function" ? element() : element;
+}
+
+function Previous({ children, disabled, ...rest }: PaginationPreviousProps) {
   const rootLang = useContext(PaginationLanguage);
   return (
     <Link
       {...rest}
-      href={href}
       disabled={disabled}
-      rel={href !== undefined && !disabled ? (rel ?? "prev") : rel}
+      rel={rest.href !== undefined && !disabled ? (rest.rel ?? "prev") : rest.rel}
       data-action="previous"
     >
       {children ?? stepsLabels(labelLanguage(rest.lang ?? rootLang?.())).previous}
@@ -137,14 +158,13 @@ function Previous({ children, rel, href, disabled, ...rest }: PaginationPrevious
   );
 }
 
-function Next({ children, rel, href, disabled, ...rest }: PaginationNextProps) {
+function Next({ children, disabled, ...rest }: PaginationNextProps) {
   const rootLang = useContext(PaginationLanguage);
   return (
     <Link
       {...rest}
-      href={href}
       disabled={disabled}
-      rel={href !== undefined && !disabled ? (rel ?? "next") : rel}
+      rel={rest.href !== undefined && !disabled ? (rest.rel ?? "next") : rest.rel}
       data-action="next"
     >
       {children ?? stepsLabels(labelLanguage(rest.lang ?? rootLang?.())).next}

@@ -72,7 +72,7 @@ Server HTML sets `aria-pressed` and one tab stop. Toggles show their state but d
 moves focus and changes state on server pages and in islands. To submit values use
 [Checkbox Group](checkbox-group.md) or [Radio Group](radio-group.md).
 
-> **Script:** 1.03 kB Brotli.
+> **Script:** 1.05 kB Brotli.
 
 > **Browser support:** Custom elements and `aria-pressed`: every supported browser.
 

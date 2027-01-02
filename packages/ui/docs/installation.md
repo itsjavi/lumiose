@@ -290,7 +290,7 @@ components outside that Base UI set. For table styling, use
 | [Toast](toast.md#api)                                        | Use `status` or `alert` live regions in place of non-modal dialogs. The manager runs in an island.               |
 | [Toggle](toggle.md#without-javascript)                       | A standalone Toggle needs an island to change. Toggle Group can manage it on a server page.                      |
 | [Toggle Group](toggle-group.md#api)                          | Native disabled buttons drop out of the arrow-key order.                                                         |
-| [Toolbar](toolbar.md#api)                                    | Place Menu and Popover triggers directly in the bar. There is no `nativeButton` prop.                            |
+| [Toolbar](toolbar.md#api)                                    | Place Menu and Popover triggers directly in the bar. Use `nativeButton={false}` for a non-native button.         |
 | [Tooltip](tooltip.md#api)                                    | Tooltips share timing without a `Provider`. The trigger always references its description.                       |
 | [Virtual Grid](virtual-grid.md#api)                          | Extra component. Supply a cell function and fixed or responsive columns.                                         |
 | [Virtual List](virtual-list.md#api)                          | Extra component. Supply a keyed row function and a fixed or measured size.                                       |

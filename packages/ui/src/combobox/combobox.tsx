@@ -6,6 +6,7 @@
 // `change` and `openchange` events report back through `onValueChange` and `onOpenChange`. The
 // input shows the selected option's label; the form gets its value. Ported from Timeless's
 // approach (https://timeless.build).
+import { NativeButton, type NativeProps } from "../native.tsx";
 import { mergeRefs, liveProps, Box, ListItem, ListPart, type PartProps } from "../render.tsx";
 import {
   createContext,
@@ -122,13 +123,13 @@ export type ComboboxInputProps = Without<JSX.IntrinsicElements["input"], "id" | 
  * A `<button>` that opens and closes the popup (`command="--toggle"`), out of the tab order: name
  * it with `aria-label` or its content.
  */
-export type ComboboxTriggerProps = JSX.IntrinsicElements["button"];
+export type ComboboxTriggerProps = NativeProps<"button">;
 
 /**
  * A `<button>` that clears the value and the text (`command="--clear"`), out of the tab order and
  * hidden while there is nothing to clear: name it with `aria-label` or its content.
  */
-export type ComboboxClearProps = JSX.IntrinsicElements["button"];
+export type ComboboxClearProps = NativeProps<"button">;
 
 /**
  * A `<div popover>` around the `List`, for an empty state, a status or anything else beside the
@@ -395,7 +396,7 @@ function Input({ style, ...rest }: ComboboxInputProps) {
 function Trigger({ children, ...rest }: ComboboxTriggerProps) {
   const combobox = useCombobox();
   return combobox.list.control(() => (
-    <button
+    <NativeButton
       type="button"
       tabindex={-1}
       {...rest}
@@ -408,7 +409,7 @@ function Trigger({ children, ...rest }: ComboboxTriggerProps) {
       commandfor={combobox.id}
     >
       {children}
-    </button>
+    </NativeButton>
   ));
 }
 
@@ -419,7 +420,7 @@ function Clear({ children, ...rest }: ComboboxClearProps) {
     combobox.text ? !combobox.text.initial : combobox.selected().length === 0,
   );
   return (
-    <button
+    <NativeButton
       type="button"
       tabindex={-1}
       hidden={empty}
@@ -429,7 +430,7 @@ function Clear({ children, ...rest }: ComboboxClearProps) {
       commandfor={combobox.id}
     >
       {children}
-    </button>
+    </NativeButton>
   );
 }
 

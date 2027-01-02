@@ -4,6 +4,7 @@
 // preview-card.script.ts opens and closes with Popover's hover timing (../popover/hover.ts).
 // Without JavaScript the link is just a link. The popup's `toggle` event is the single source of
 // `onOpenChange`; the `open` prop drives it in the browser.
+import { NativeLink, type NativeProps } from "../native.tsx";
 import { liveProps, Box, type PartProps } from "../render.tsx";
 import { createContext, effect, ref, useContext, useId } from "lumiose";
 import {
@@ -31,7 +32,7 @@ export interface PreviewCardRootProps {
 }
 
 /** The link: an `<a href>` whose hover and keyboard focus open the card. */
-export type PreviewCardTriggerProps = JSX.IntrinsicElements["a"] & {
+export type PreviewCardTriggerProps = NativeProps<"a"> & {
   /** How long the pointer or focus rests on the link before the card opens, in ms. Default `600`. */
   delay?: number;
   /** How long the card stays after the pointer leaves the link and the card, in ms. Default `300`. */
@@ -82,7 +83,7 @@ function Root(props: PreviewCardRootProps) {
 function Trigger({ children, delay, closeDelay, style, ...rest }: PreviewCardTriggerProps) {
   const card = usePreviewCard("Trigger");
   return (
-    <a
+    <NativeLink
       {...rest}
       style={withStyle(style, { "anchor-name": anchorName(card.id) })}
       data-preview-card={card.popupId}
@@ -90,7 +91,7 @@ function Trigger({ children, delay, closeDelay, style, ...rest }: PreviewCardTri
       data-close-delay={closeDelay}
     >
       {children}
-    </a>
+    </NativeLink>
   );
 }
 
