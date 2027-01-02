@@ -2,9 +2,11 @@
 // installed UI package, including when that version differs from the CLI's (decision-101).
 import { join } from "node:path";
 import {
+  all,
   API,
   SymbolFlags,
   TypeFormatFlags,
+  type APIRequestGenerator,
   type Checker,
   type Type,
   type Symbol as TsSymbol,
@@ -20,14 +22,15 @@ import { inventory } from "./components.ts";
 
 const ui = join(import.meta.dirname, "..");
 
-function propOf(checker: Checker, part: string, symbol: TsSymbol): UiProp {
+function* propOf(checker: Checker, part: string, symbol: TsSymbol): APIRequestGenerator<UiProp> {
   const required = !(symbol.flags & SymbolFlags.Optional);
-  const tags = symbol.getJsDocTags(checker);
+  const [tags, comment, value] = yield* all(
+    symbol.getJsDocTags.gen(checker),
+    symbol.getDocumentationComment.gen(checker),
+    checker.getTypeOfSymbol.gen(symbol),
+  );
   const deprecated = tags.find((tag) => tag.name === "deprecated");
-  const description = [
-    symbol.getDocumentationComment(checker),
-    deprecated && `Deprecated. ${deprecated.text ?? ""}`,
-  ]
+  const description = [comment, deprecated && `Deprecated. ${deprecated.text ?? ""}`]
     .filter(Boolean)
     .join(" ")
     .replace(/\s+/g, " ")
@@ -39,20 +42,24 @@ function propOf(checker: Checker, part: string, symbol: TsSymbol): UiProp {
     /\bDefault: (.+?)(?:\.(?: |$)|$)/.exec(description)?.[1] ??
     /\bDefault (\d+)\./.exec(description)?.[1];
   // Strip optionality only at the top level, preserving null and callbacks returning undefined.
-  const value = checker.getTypeOfSymbol(symbol);
-  let type = checker.typeToString(value, undefined, TypeFormatFlags.NoTruncation);
+  let type = yield* checker.typeToString.gen(value, undefined, TypeFormatFlags.NoTruncation);
   if (!required && type.endsWith(" | undefined")) {
-    const present = value.getNonNullableType();
-    type = present.getCallSignatures().length
-      ? checker.typeToString(present, undefined, TypeFormatFlags.NoTruncation)
+    const present = yield* value.getNonNullableType.gen();
+    type = (yield* present.getCallSignatures.gen()).length
+      ? yield* checker.typeToString.gen(present, undefined, TypeFormatFlags.NoTruncation)
       : type.slice(0, -" | undefined".length);
   }
   return { part, name: symbol.name, type, required, default: fallback, description };
 }
 
 /** A documented prop may also be a native attribute (including aria-*) or JSX's bind:x. */
-function accepts(checker: Checker, props: Type, name: string): boolean {
-  if (props.getProperty(name)) return true;
+function* accepts(
+  checker: Checker,
+  props: Type | undefined,
+  name: string,
+): APIRequestGenerator<boolean> {
+  if (!props) return false;
+  if (yield* props.getProperty.gen(name)) return true;
   if (name.startsWith("bind:")) {
     const key = name.slice(5);
     return (
@@ -64,7 +71,20 @@ function accepts(checker: Checker, props: Type, name: string): boolean {
   return props.getIndexInfos().some((info) => checker.isTypeAssignableTo(key, info.keyType));
 }
 
+// Check the tables before formatting any types or reading JSDoc. Send the lookups
+// for a page together instead of making a compiler round trip for every row.
+function checkTable(api: API, checker: Checker, page: UiComponent, parts: Map<string, Type>) {
+  const valid = api.batch(
+    ...page.props.map(({ part, name }) => accepts(checker, parts.get(part), name)),
+  );
+  page.props.forEach(({ part, name }, index) => {
+    if (!valid[index])
+      throw new Error(`${page.topic}: API table lists unknown prop ${part}.${name}`);
+  });
+}
+
 function componentOf(
+  api: API,
   page: UiComponent,
   parts: Map<string, Type>,
   checker: Checker,
@@ -76,6 +96,7 @@ function componentOf(
     props: [],
     events: page.events.filter((event) => event.name.startsWith("on:")),
   };
+  const requests: APIRequestGenerator<UiProp>[] = [];
   for (const [name, props] of parts) {
     // The ContextMenu table groups Menu's reused parts as `Item` … `SubmenuTrigger`.
     const renders =
@@ -95,22 +116,18 @@ function componentOf(
         !symbol.declarations.some((decl) => decl.path.startsWith(src))
       )
         continue;
-      const prop = propOf(checker, name, symbol);
-      component.props.push(prop);
-      if (/^on[A-Z]/.test(prop.name)) {
-        component.events.push({
-          part: name,
-          name: prop.name,
-          type: prop.type,
-          description: prop.description,
-        });
-      }
+      requests.push(propOf(checker, name, symbol));
     }
   }
-  for (const { part, name } of page.props) {
-    const props = parts.get(part);
-    if (!props || !accepts(checker, props, name)) {
-      throw new Error(`${page.topic}: API table lists unknown prop ${part}.${name}`);
+  component.props = api.batch(...requests);
+  for (const prop of component.props) {
+    if (/^on[A-Z]/.test(prop.name)) {
+      component.events.push({
+        part: prop.part,
+        name: prop.name,
+        type: prop.type,
+        description: prop.description,
+      });
     }
   }
   return component;
@@ -213,10 +230,13 @@ export function generateUiCatalog(docs: readonly Doc[]): UiCatalog {
       if (!page) throw new Error(`No component page for ${name}`);
       byPage.set(page, parts);
     }
-    const components = pages.components.map((page) => {
+    for (const page of pages.components) {
       const parts = byPage.get(page);
       if (!parts) throw new Error(`No component export for ${page.topic}`);
-      const component = componentOf(page, parts, checker, src);
+      checkTable(api, checker, page, parts);
+    }
+    const components = pages.components.map((page) => {
+      const component = componentOf(api, page, byPage.get(page)!, checker, src);
       const { summary, serverRendered, withoutJavaScript, withoutIsland, bindings } = inventory(
         page.topic,
       );
@@ -253,7 +273,7 @@ export function generateUiCatalog(docs: readonly Doc[]): UiCatalog {
           bindings: [],
         },
       };
-      components.push(componentOf(page, parts, checker, themed));
+      components.push(componentOf(api, page, parts, checker, themed));
     }
     return { components, theme: pages.theme };
   } finally {

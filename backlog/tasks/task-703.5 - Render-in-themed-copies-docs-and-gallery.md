@@ -5,11 +5,11 @@ status: Done
 assignee:
   - '@codex'
 created_date: '2027-01-01T13:20:04Z'
-updated_date: '2027-01-02T19:14:03Z'
+updated_date: '2027-01-02T20:01:35Z'
 field_updated_at:
   status: '2027-01-02T19:14:03.223Z'
   assignee: '2027-01-02T19:06:14.323Z'
-  content: '2027-01-02T19:14:03.223Z'
+  content: '2027-01-02T20:01:35.094Z'
 labels:
   - ui
   - dx
@@ -24,6 +24,7 @@ modified_files:
   - packages/ui/docs/composition.md
   - packages/ui/src/themed.ts
   - apps/web/e2e/ui.e2e.ts
+  - packages/ui/scripts/gen-catalog.ts
 parent_task_id: TASK-703
 type: feature
 ordinal: 722000
@@ -64,6 +65,8 @@ Forward render through the themed copies, document the forms and verify the gene
 Forwarded the renderer through the themed components and the twelve stand-alone parts in the appendix. Added a Composition guide, API tables and live examples. Regenerated the catalog, llms files and gallery. All three docs checks passed. The themed tests passed (81). Checked the workspace registry against the shadcn schemas and used shadcn 4.24.1 to install Tooltip, Card and Button into a packed app, then type-checked and built it. The published registry snapshot stays with release:ui. Linux Chromium measured the same initial sizes with and without JavaScript in both themes. The heading toggled and both links navigated, the scripts showed the tooltip and card, and the gallery fit 390px. The existing Avatar fallback demo requests a missing image by design.
 
 [Heading light](../assets/task-703-accordion-light.png) · [Heading dark](../assets/task-703-accordion-dark.png) · [Tooltip light](../assets/task-703-tooltip-light.png) · [Tooltip dark](../assets/task-703-tooltip-dark.png) · [Router link light](../assets/task-703-preview-card-light.png) · [Router link dark](../assets/task-703-preview-card-dark.png)
+
+Windows CI timed out while checking the deliberately stale Number Field table. Validate all API rows before formatting the catalog and batch TypeScript requests per page. All 13 docs contract tests passed with the original timeouts. Type checking and docs:check passed. Regeneration left the catalog and docs byte-for-byte unchanged.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
