@@ -45,6 +45,7 @@ const COMPONENT_CATEGORIES: Readonly<Record<string, GalleryCategory>> = {
   "inline-autocomplete": "inputs",
   input: "inputs",
   "input-group": "inputs",
+  listbox: "inputs",
   "number-field": "inputs",
   "otp-field": "inputs",
   "password-field": "inputs",
@@ -77,6 +78,7 @@ const COMPONENT_CATEGORIES: Readonly<Record<string, GalleryCategory>> = {
   toolbar: "navigation",
   alert: "feedback",
   avatar: "feedback",
+  empty: "feedback",
   marquee: "feedback",
   meter: "feedback",
   progress: "feedback",
@@ -130,18 +132,29 @@ export function firstDemo(page: DocPage): UiDemoRef | undefined {
 
 /** Every component page with its demo, in the order of the UI's llms.txt. */
 export function uiGallery(): GalleryCell[] {
-  return uiPages()
-    .filter(isComponentPage)
-    .map((page) => {
-      const demo = firstDemo(page);
-      if (demo === undefined) {
-        throw new Error(
-          `packages/ui/docs/${page.path}.md has no live demo for the /ui gallery: give it a ` +
-            "`tsx check` example that exports one component without props.",
-        );
-      }
-      return { page, demo, category: componentCategory(page.path) };
-    });
+  const pages = uiPages();
+  const cells = pages.filter(isComponentPage).map((page) => {
+    const demo = firstDemo(page);
+    if (demo === undefined) {
+      throw new Error(
+        `packages/ui/docs/${page.path}.md has no live demo for the /ui gallery: give it a ` +
+          "`tsx check` example that exports one component without props.",
+      );
+    }
+    return { page, demo, category: componentCategory(page.path) };
+  });
+
+  // Copy-in patterns share a guide. Link directly to the section whose demo we show.
+  const guide = pages.find((page) => page.path === "themed-components")!;
+  const empty = pageExamples(guide).find((example) => example.label === "Empty");
+  const block = guide.blocks.find((entry) => entry.kind === "code" && entry.demo?.id === empty?.id);
+  if (!empty || block?.kind !== "code" || !block.demo) throw new Error("Missing Empty demo");
+  cells.push({
+    page: { ...guide, label: empty.label, url: guide.url + "#empty" },
+    demo: block.demo,
+    category: componentCategory("empty"),
+  });
+  return cells;
 }
 
 /** A live example of a page, for its "On this page" navigation. */
