@@ -51,6 +51,7 @@ import type {
   InlineAutocompleteItemSelectDetail,
   InlineAutocompleteFilter,
 } from "./inline-autocomplete/inline-autocomplete.script.ts";
+import type { ListboxElement } from "./listbox/listbox.script.ts";
 import type { InputGroupElement } from "./input-group/input-group.script.ts";
 import type {
   MarqueeElement as Marquee,
@@ -172,6 +173,9 @@ export interface InlineAutocompleteElementEventMap extends HTMLElementEventMap {
   querychange: CustomEvent<InlineAutocompleteQueryChangeDetail>;
   itemselect: CustomEvent<InlineAutocompleteItemSelectDetail>;
 }
+
+export type { ListboxElement };
+export type ListboxElementEventMap = HTMLElementEventMap;
 
 export type { InputGroupElement };
 export type InputGroupElementEventMap = HTMLElementEventMap;
@@ -375,6 +379,12 @@ declare module "lumiose/jsx-runtime" {
        * `data-disabled` when its Field or inner control is invalid or disabled.
        */
       "lu-input-group": JSX.HTMLProps<HTMLElement>;
+      /** Listbox.Root submits one entry per selected value and emits input and change. */
+      "lu-listbox": JSX.HTMLProps<ListboxElement> & {
+        name?: string;
+        multiple?: boolean;
+        disabled?: boolean;
+      };
       /**
        * Marquee's element, rendered by `Marquee.Root`. Properties `side`, `speed`, `spacing`,
        * `autoFill`, `reverse`, `paused`, `pauseOnInteraction`, `pauseOnClick`, `loopCount`; events

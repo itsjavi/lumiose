@@ -1,6 +1,6 @@
 # Themed components
 
-> `lumiose ui add` copies the default theme's components into your app, with their variants typed, plus Card, Badge, Kbd, KbdGroup, ButtonGroup, Label, Table and Skeleton. You own the files and can edit them.
+> `lumiose ui add` copies the default theme's components into your app, with their variants typed, plus Card, Badge, Kbd, KbdGroup, ButtonGroup, Label, Empty, Table and Skeleton. You own the files and can edit them.
 
 With `create-lumiose --ui`, the home page already uses Button and Card. The project has
 [the setup files](#setup-files) and imports `ui.css`. Add more components with the same command.
@@ -54,7 +54,7 @@ import "#/components/ui/ui.css";
 
 Import a component from `#/components/ui/`. A wrapper has the parts and props of the
 `@lumiose/ui` component it wraps, and adds a typed prop where the theme offers more than one look.
-Card, Kbd, ButtonGroup, Label, Table and Skeleton render native elements directly.
+Card, Kbd, ButtonGroup, Label, Empty, Table and Skeleton render native elements directly.
 
 ```tsx
 import { Button } from "#/components/ui/button.tsx";
@@ -104,7 +104,7 @@ npx lumiose ui add dialog
 Each component gives you a `.tsx` and a `.css` file. For example, `dialog` adds `dialog.tsx` and
 `dialog.css`. It also adds `button` for the trigger and close buttons. The command includes shared
 files once. Every component needs `tokens.css` for the palette, page colours, icons and spacing.
-Menu, Combobox, Select, Command and InlineAutocomplete share `items.css` for popups and list items.
+Menu, Combobox, Listbox, Select, Command and InlineAutocomplete share `items.css` for popups and list items.
 
 For text and articles, `npx lumiose ui add typography` copies [Typography](typography.md).
 It adds only CSS. Put its classes on native elements.
@@ -133,6 +133,7 @@ It adds only CSS. Put its classes on native elements.
 | `dialog`              | `Dialog`              | Popup, Trigger and Close                                                                             |
 | `drawer`              | `Drawer`              | Popup, Trigger and Close                                                                             |
 | `editable`            | `Editable`            | Root                                                                                                 |
+| `empty`               | `Empty`               | Root, Header, Media, Title, Description and Content. `variant="icon"` on Media                       |
 | `field`               | `Field`               | Root and Control                                                                                     |
 | `fieldset`            | `Fieldset`            | Root                                                                                                 |
 | `file-upload`         | `FileUpload`          | Root, Trigger and Clear                                                                              |
@@ -141,6 +142,7 @@ It adds only CSS. Put its classes on native elements.
 | `input-group`         | `InputGroup`          | Root                                                                                                 |
 | `kbd`                 | `Kbd`, `KbdGroup`     | Kbd and KbdGroup                                                                                     |
 | `label`               | `Label`               | Label. `disabled` dims it                                                                            |
+| `listbox`             | `Listbox`             | Root                                                                                                 |
 | `marquee`             | `Marquee`             | Root                                                                                                 |
 | `menu`                | `Menu`                | Popup and Trigger outside a Menubar. Inside a Menubar the bar styles its triggers                    |
 | `menubar`             | `Menubar`             | Menubar                                                                                              |
@@ -322,6 +324,94 @@ export function LoadingAccount() {
 > **Accessible name:** Omit `aria-label` and `aria-labelledby` for “Loading” in the page’s
 > language, or set `lang` on the root. The placeholders stay still with reduced motion
 > and have dashed outlines in forced colours.
+
+### Empty
+
+Run `npx lumiose ui add empty` to copy the empty state into your app.
+Group the message in `Empty.Header` and put actions in `Empty.Content`.
+
+```tsx check
+import { Empty } from "#/components/ui/empty.tsx";
+
+export function EmptyInbox() {
+  return (
+    <Empty.Root>
+      <Empty.Header>
+        <Empty.Media variant="icon">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 13 6 5h12l3 8v6H3z" />
+            <path d="M3 13h5l2 3h4l2-3h5" />
+          </svg>
+        </Empty.Media>
+        <Empty.Title>Inbox clear</Empty.Title>
+        <Empty.Description>New messages will appear here.</Empty.Description>
+      </Empty.Header>
+      <Empty.Content>
+        <a href="mailto:">Write a message</a>
+      </Empty.Content>
+    </Empty.Root>
+  );
+}
+```
+
+`Empty.Media` is plain by default. Use `variant="icon"` for a small muted background.
+`Empty.Title` defaults to an `h3`. Set `render="h2"` for another level or forward the
+props to your own element with `render={(props) => <p {...props} />}`.
+
+```tsx check
+import { Empty } from "#/components/ui/empty.tsx";
+
+export function EmptyCalendar() {
+  return (
+    <Empty.Root>
+      <Empty.Header>
+        <Empty.Media>
+          <time datetime="2027-01-08">Friday, 8 January</time>
+        </Empty.Media>
+        <Empty.Title render="h2">No meetings</Empty.Title>
+      </Empty.Header>
+    </Empty.Root>
+  );
+}
+```
+
+`Empty.Root` has no live role by default. For a message after a user action,
+keep a status region mounted and change its contents.
+
+```tsx check
+import { signal } from "lumiose";
+import { Empty } from "#/components/ui/empty.tsx";
+import { Button } from "#/components/ui/button.tsx";
+
+export function FilterTasks() {
+  const openOnly = signal(false);
+  return (
+    <div>
+      <Button on:click={() => openOnly.update((on) => !on)}>
+        {openOnly() ? "Show all tasks" : "Show open tasks"}
+      </Button>
+      <Empty.Root role="status" style={{ "min-block-size": "7rem" }}>
+        {openOnly() ? (
+          <Empty.Header>
+            <Empty.Title>No open tasks</Empty.Title>
+          </Empty.Header>
+        ) : (
+          "Send invoices (completed)"
+        )}
+      </Empty.Root>
+    </div>
+  );
+}
+```
 
 ## Make them yours
 

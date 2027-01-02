@@ -49,6 +49,16 @@ export type {
   MenuSubmenuTriggerProps,
   MenuTriggerProps,
 } from "./menu/menu.tsx";
+export { Listbox } from "./listbox/listbox.tsx";
+export type {
+  ListboxRootProps,
+  ListboxLabelProps,
+  ListboxListProps,
+  ListboxItemProps,
+  ListboxGroupProps,
+  ListboxGroupLabelProps,
+  ListboxValue,
+} from "./listbox/listbox.tsx";
 export { Combobox } from "./combobox/combobox.tsx";
 export type {
   ComboboxChipsProps,

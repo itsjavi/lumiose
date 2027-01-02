@@ -1,0 +1,52 @@
+import { Title } from "lumiose";
+import { Listbox } from "@lumiose/ui";
+import { ListboxSignals } from "../../islands/ListboxSignals.tsx";
+
+export default function Lists() {
+  return (
+    <>
+      <Title>Listbox</Title>
+      <h1>Listbox</h1>
+      <form method="get" action="/listbox">
+        <div class="grid">
+          <Listbox.Root class="lu-listbox" name="city" defaultValue="lis">
+            <Listbox.Label>Destination</Listbox.Label>
+            <Listbox.List>
+              <Listbox.Group>
+                <Listbox.GroupLabel>Portugal</Listbox.GroupLabel>
+                <Listbox.Item value="lis">Lisbon</Listbox.Item>
+                <Listbox.Item value="por">Porto</Listbox.Item>
+              </Listbox.Group>
+              <Listbox.Group>
+                <Listbox.GroupLabel>Spain</Listbox.GroupLabel>
+                <Listbox.Item value="mad">Madrid</Listbox.Item>
+                <Listbox.Item value="sev">Seville</Listbox.Item>
+              </Listbox.Group>
+            </Listbox.List>
+          </Listbox.Root>
+          <Listbox.Root class="lu-listbox" multiple name="labels" defaultValue={["bug", "docs"]}>
+            <Listbox.Label>Project labels</Listbox.Label>
+            <Listbox.List>
+              <Listbox.Item value="bug">Bug</Listbox.Item>
+              <Listbox.Item value="design">Design</Listbox.Item>
+              <Listbox.Item value="support" disabled>
+                Support
+              </Listbox.Item>
+              <Listbox.Item value="docs">Documentation</Listbox.Item>
+              <Listbox.Item value="feature">Feature</Listbox.Item>
+            </Listbox.List>
+          </Listbox.Root>
+          <ListboxSignals client:load />
+        </div>
+        <p>
+          <button class="lu-button" type="submit">
+            Submit
+          </button>{" "}
+          <button class="lu-button" type="reset">
+            Reset
+          </button>
+        </p>
+      </form>
+    </>
+  );
+}

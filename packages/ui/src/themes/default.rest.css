@@ -39,6 +39,7 @@
  *                                       and the panels
  *   .lu-menu                            a Menu.Popup (submenus too): surface, items, checkbox
  *                                       and radio marks, separators, group labels
+ *   .lu-listbox                         a Listbox.Root with an always-visible option list
  *   .lu-combobox                        a Combobox.Root: the field (label, chips, input, trigger
  *                                       and clear buttons), the popup, options, groups, states
  *   .lu-field                           a Field.Root: label, description and errors in a column
@@ -85,6 +86,7 @@
  *   .lu-textarea                        a Textarea: a multiline text field, single-frame focus
  *   .lu-inline-autocomplete             an InlineAutocomplete.Root: caret-anchored popup, shared
  *                                       selectable-item contract (no leading check gutter)
+ *   .lu-empty                           an empty state with optional media and actions
  *   .lu-card                            a structural card: surface, header, body and footer
  *   .lu-badge                           an inline status label; data-variant="secondary" |
  *                                       "outline" | "destructive"
@@ -141,6 +143,8 @@
   /* @themed menu */
 
   /* @themed combobox */
+
+  /* @themed listbox */
 
   /* @themed autocomplete */
 
@@ -261,6 +265,8 @@
   /* Theme-only structural classes (TASK-628) -------------------------------------------------- */
 
   /* @themed card */
+
+  /* @themed empty */
 
   /* @themed badge */
 

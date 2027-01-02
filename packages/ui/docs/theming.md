@@ -150,6 +150,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-dialog`              | `Dialog.Popup`                                 | Styles the backdrop, the title, the description and a `<footer role="none">` inside                          |
 | `lu-drawer`              | `Drawer.Popup`                                 | A surface against its edge (a handle on a bottom sheet), title, description, footer; slides                  |
 | `lu-editable`            | `Editable.Root`                                | Inline preview swapping to a single-line input or multiline textarea with action triggers                    |
+| `lu-empty`               | `Empty.Root`                                   | An empty state with optional media and actions                                                               |
 | `lu-field`               | `Field.Root`                                   | Stacks the label, control, description and errors; errors in a medium weight                                 |
 | `lu-fieldset`            | `Fieldset.Root`, `CheckboxGroup`, `RadioGroup` | The legend and the items in a column                                                                         |
 | `lu-file-upload`         | `FileUpload.Root`                              | A dashed dropzone, the file list and its action buttons                                                      |
@@ -166,6 +167,7 @@ It styles a few classes, which you put on the parts through their `class` prop:
 | `lu-kbd-group`           | `<span>`, `<kbd>`                              | A row of key hints (styles direct `<kbd>` children and separators)                                           |
 | `lu-label`               | `<label>`                                      | A standalone control label; dims when disabled (`data-disabled` or a `:disabled` child)                      |
 | `lu-link`                | `<a>`                                          | Underlined link with a focus ring                                                                            |
+| `lu-listbox`             | `Listbox.Root`                                 | An inline list with a checkmark on each selected option                                                      |
 | `lu-marquee`             | `Marquee.Root`                                 | Infinite-scroll strip with optional edge fades and a 36px pause/play toggle button                           |
 | `lu-menu`                | every `Menu.Popup`                             | Styles the items, their checkbox and radio marks, separators and labels                                      |
 | `lu-menubar`             | `Menubar`                                      | A bordered bar of the triggers, the open one filled; `lu-menu` on each popup                                 |
