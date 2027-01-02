@@ -69,15 +69,36 @@ it("forgets the parent's last output once the user changes a child", () => {
 });
 
 it("redirects Shift+Tab to the first enabled radio when the checked radio is disabled (Base UI #6193)", () => {
-  document.body.innerHTML = `<button id="after">After</button>
-    <fieldset role="radiogroup">
+  document.body.innerHTML = `<button id="before">Before</button>
+    <fieldset id="rg" role="radiogroup">
       <input type="radio" name="plan" id="r-a" checked disabled>
       <input type="radio" name="plan" id="r-b">
       <input type="radio" name="plan" id="r-c">
-    </fieldset>`;
+    </fieldset>
+    <button id="after">After</button>`;
+  const before = document.getElementById("before") as HTMLButtonElement;
   const after = document.getElementById("after") as HTMLButtonElement;
+  const rg = document.getElementById("rg") as HTMLFieldSetElement;
   const b = document.getElementById("r-b") as HTMLInputElement;
   const c = document.getElementById("r-c") as HTMLInputElement;
+
+  // Tab keydown from outside gives the group a transient tab stop (WebKit skips the group otherwise),
+  // and focusing the group hands focus straight to the first enabled radio and drops tabindex.
+  before.focus();
+  before.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }),
+  );
+  expect(rg.getAttribute("tabindex")).toBe("0");
+  rg.focus();
+  rg.dispatchEvent(new FocusEvent("focusin", { bubbles: true, relatedTarget: before }));
+  expect(document.activeElement).toBe(b);
+  expect(rg.hasAttribute("tabindex")).toBe(false);
+
+  // Tabbing while already inside the group does not re-add tabindex on the fieldset.
+  b.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+  expect(rg.hasAttribute("tabindex")).toBe(false);
+
+  // Shift+Tab landing on the last radio still redirects to the first enabled radio.
   c.focus();
   c.dispatchEvent(new FocusEvent("focusin", { bubbles: true, relatedTarget: after }));
   expect(document.activeElement).toBe(b);

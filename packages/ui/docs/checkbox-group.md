@@ -75,7 +75,7 @@ Native checkboxes toggle, submit each checked value under the group name and res
 The parent shows its initial state and never submits. It checks nothing until the
 [shared script](checkbox.md#without-javascript-and-the-client-script) runs.
 
-> **Script:** 1.09 kB Brotli.
+> **Script:** 1.35 kB Brotli.
 
 > **Browser support:** Every supported browser.
 

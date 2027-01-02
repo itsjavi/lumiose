@@ -198,9 +198,71 @@ document.addEventListener("reset", (event) => {
   });
 });
 
+// WebKit skips an entire native radio group on Tab / Shift+Tab when its checked radio is disabled
+// (Base UI #6193). Give such a group a transient tab stop for that Tab keystroke, then hand focus
+// straight to its first enabled radio and drop the attribute.
+const tabbableGroups = new Map<HTMLElement, HTMLInputElement>();
+function clearTabbableGroups(): void {
+  for (const group of tabbableGroups.keys()) group.removeAttribute("tabindex");
+  tabbableGroups.clear();
+}
+
+document.addEventListener("keydown", (event) => {
+  if (
+    event.key !== "Tab" ||
+    event.defaultPrevented ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey
+  ) {
+    return;
+  }
+  clearTabbableGroups();
+  const origin = event.composedPath()[0] ?? event.target;
+  const root = origin instanceof Node ? origin.getRootNode() : document;
+  const scope: Document | ShadowRoot = root instanceof ShadowRoot ? root : document;
+  const active = scope.activeElement;
+  for (const checked of scope.querySelectorAll<HTMLInputElement>(
+    "[role=radiogroup] input[type=radio]",
+  )) {
+    if (!checked.checked || !checked.matches(":disabled")) continue;
+    const group = checked.closest<HTMLElement>("[role=radiogroup]");
+    if (
+      !group ||
+      tabbableGroups.has(group) ||
+      group.hasAttribute("tabindex") ||
+      (active !== null && group.contains(active))
+    ) {
+      continue;
+    }
+    const first = [...group.querySelectorAll<HTMLInputElement>("input[type=radio]")].find(
+      (each) =>
+        each.name === checked.name &&
+        each.closest("[role=radiogroup]") === group &&
+        !each.matches(":disabled"),
+    );
+    if (first) {
+      group.setAttribute("tabindex", "0");
+      tabbableGroups.set(group, first);
+    }
+  }
+});
+
+document.addEventListener("keyup", (event) => {
+  if (event.key === "Tab") clearTabbableGroups();
+});
+window.addEventListener("blur", clearTabbableGroups);
+
 // Shift+Tab into a radio group with nothing checked lands on its last radio in Chromium and
 // WebKit: the first enabled one takes focus instead, as Tab gives it (TASK-446, L13).
 document.addEventListener("focusin", (event) => {
+  const target = event.composedPath()[0] ?? event.target;
+  const redirected = target instanceof HTMLElement ? tabbableGroups.get(target) : undefined;
+  clearTabbableGroups();
+  if (redirected) {
+    if (redirected.isConnected && !redirected.matches(":disabled")) redirected.focus();
+    return;
+  }
   const radio = event.target;
   if (!(radio instanceof HTMLInputElement) || radio.type !== "radio") return;
   const group = radio.closest<HTMLElement>("[role=radiogroup]");

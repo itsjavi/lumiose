@@ -363,9 +363,18 @@ test.describe("Checkbox, Checkbox Group, Radio Group and Switch", () => {
     await page.locator("#before-cd").focus();
     await page.keyboard.press("Tab");
     await expect(page.locator("#cd-b")).toBeFocused();
-    await page.locator("#after-cd").focus();
+    await expect(page.getByRole("radiogroup", { name: "Checked disabled" })).not.toHaveAttribute(
+      "tabindex",
+    );
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#after-cd")).toBeFocused();
     await page.keyboard.press("Shift+Tab");
     await expect(page.locator("#cd-b")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.locator("#before-cd")).toBeFocused();
+    await expect(page.getByRole("radiogroup", { name: "Checked disabled" })).not.toHaveAttribute(
+      "tabindex",
+    );
   });
 });
 
