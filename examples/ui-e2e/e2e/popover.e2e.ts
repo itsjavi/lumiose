@@ -290,6 +290,26 @@ test.describe("placement", () => {
       expect(Math.abs(scripted[side]!.dx - anchored[side]!.dx), side).toBeLessThanOrEqual(1);
       expect(Math.abs(scripted[side]!.dy - anchored[side]!.dy), side).toBeLessThanOrEqual(1);
     }
+
+    // Without CSS anchor positioning, a popup that grows after opening stays anchored (Base UI #6046).
+    const topTrigger = page.getByRole("button", { name: "top", exact: true });
+    await topTrigger.click();
+    const topTip = page.getByRole("dialog").filter({ hasText: "On the top side" });
+    await expect(topTip).toBeVisible();
+    await topTip.evaluate((el) => {
+      const extra = document.createElement("div");
+      extra.style.height = "120px";
+      extra.textContent = "Grown content";
+      el.append(extra);
+    });
+    await expect
+      .poll(async () => {
+        const a = (await topTrigger.boundingBox())!;
+        const b = (await topTip.boundingBox())!;
+        return b.y + b.height <= a.y + 1;
+      })
+      .toBe(true);
+    await page.keyboard.press("Escape");
   });
 
   test("partial anchor positioning flips a zoomed RTL popup at the viewport edge", async ({

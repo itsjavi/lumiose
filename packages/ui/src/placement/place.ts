@@ -186,6 +186,36 @@ export function place(popup: HTMLElement, trigger: Element) {
     Object.assign(popup.style, { justifySelf: "normal", alignSelf: "normal", translate: "none" });
     popup.style.setProperty("position-try-fallbacks", "none");
   }
+  if (popup.matches("[popover]:popover-open, dialog[open]")) watchSize(popup, trigger);
+}
+
+/** Open popups placed by script: re-placed when their size changes after opening (Base UI #6046). */
+const placed = new Map<HTMLElement, { trigger: Element; w: number; h: number }>();
+let resizer: ResizeObserver | undefined;
+
+function unplace(popup: HTMLElement): void {
+  if (placed.delete(popup)) resizer?.unobserve(popup);
+}
+
+function watchSize(popup: HTMLElement, trigger: Element): void {
+  if (typeof ResizeObserver !== "function") return;
+  resizer ??= new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      const target = entry.target as HTMLElement;
+      const state = placed.get(target);
+      if (!state) continue;
+      if (!target.isConnected || !target.matches("[popover]:popover-open, dialog[open]")) {
+        unplace(target);
+        continue;
+      }
+      if (target.offsetWidth !== state.w || target.offsetHeight !== state.h) {
+        place(target, state.trigger);
+      }
+    }
+  });
+  const observing = placed.has(popup);
+  placed.set(popup, { trigger, w: popup.offsetWidth, h: popup.offsetHeight });
+  if (!observing) resizer.observe(popup);
 }
 
 /** Open popups anchored in a fixed box, which `misanchored` may tell `place` to place. */
@@ -263,6 +293,7 @@ function onToggle(event: Event): void {
     }
     return;
   }
+  unplace(popup);
   if (fixedAnchored.delete(popup) && fixedAnchored.size === 0) follow(false);
   popup.removeAttribute("data-anchor-hidden");
   for (const [anchor, popups] of anchored) {
@@ -272,5 +303,13 @@ function onToggle(event: Event): void {
   }
 }
 
-// `toggle` does not bubble: the capture phase sees every popup's.
-if (typeof document !== "undefined") document.addEventListener("toggle", onToggle, true);
+function onClose(event: Event): void {
+  const popup = event.target;
+  if (popup instanceof HTMLElement && popup.matches("dialog[data-side]")) unplace(popup);
+}
+
+// `toggle` and `close` do not bubble: the capture phase sees every popup's.
+if (typeof document !== "undefined") {
+  document.addEventListener("toggle", onToggle, true);
+  document.addEventListener("close", onClose, true);
+}
