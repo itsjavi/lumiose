@@ -31,13 +31,38 @@ One entry per weekly maintenance run, newest first. Read [Pins](#pins) before up
 | `packages/lumiose/src/core`: stores, `reconcile()`, `snapshot()`, `resource()`, `optimistic()`; `dom/list.ts`, `spread.ts`, `state.ts` | 2026-12-22 (second run) |
 | the rest of `packages/lumiose/src/core` and `dom` (reactive core, async runs, hydration)                                               | 2026-12-28              |
 | `packages/lumiose/src/app/router`, `app/cache`, `app/actions` in the browser                                                           | 2026-12-22 (second run) |
-| `packages/vite/src` beyond the dev server's file access and prerendering                                                               | not yet                 |
+| `packages/vite/src` beyond the dev server's file access and prerendering                                                               | 2027-01-02              |
 | `crates/lumiose_css`, `lumiose_svg`, `lumiose_content`                                                                                 | 2026-12-31              |
 | `crates/lumiose_compiler` codegen                                                                                                      | not yet                 |
 | `packages/cli/src/mcp`, `packages/create/src/scaffold.ts`, `packages/query`                                                            | 2026-12-22 (second run) |
 | `packages/cli` otherwise, `language-server`, `eslint-plugin`, `prettier-plugin`, `vscode`                                              | not yet                 |
 | `packages/ui`: every component against Base UI 1.10                                                                                    | 2026-12-26              |
 | `packages/stsx`                                                                                                                        | not yet                 |
+
+## 2027-01-02
+
+**Pull requests**
+
+- #31 benchmarks: `astro` 7.5.8, `svelte` 5.64.0, `@sveltejs/kit` 3.7.1, `@sveltejs/adapter-node` 6.0.9, `nitro` 3.0.26123000, and `vue` 3.5.49. Left `@solidjs/start@2.2.7` on pnpm's `minimumReleaseAge` cooldown. Published benchmark results still need a quiet rerun on the reference machine.
+- #32 dependencies: `pnpm` 11.29.2, GitHub Actions `taiki-e/install-action` v2.91.16 (across four workflows), `ajv` 8.21.0, `@inlang/paraglide-js` 3.5.2, `ovsx` ^1.5.1, `tm-grammars` ^1.34.8, and `posthog-js` 1.469.0.
+- #33 a11y-parity: resolves all eight technical items from #7 with unit and Playwright regression tests and regenerated UI docs (Menu exit `inert` and Shadow DOM `composedPath()`/`activeIn()`, Radio Group checked-disabled transient `tabindex="0"` for WebKit plus Shift+Tab redirect for Base UI #6193, Tabs untransformed layout indicator metrics, Placement `ResizeObserver` repositioning for Base UI #6046 and `placement.css` comment fix, Drawer open-only non-passive `touchmove`, and Scroll Area `@property` `inherits: false` with cached custom properties and deferred hidden measurements for Base UI #6390 / #6485).
+- #34 security: hardens `@lumiose/vite` dev file access normalization and `ERR_DENIED_ID` handling, `new URL(..., import.meta.url)` server-only resolution, linked-package `server.fs.deny` rules (realpaths and `node_modules` symlinks), and prerendered redirect URL validation/escaping.
+- #35 fixes: eight bug fixes from reviewing `packages/vite/src` (virtual CSS `/@id/` links, non-stylesheet HMR invalidation for watched SSR modules, per-caller island manifest cleanup on recompile and delete, linked CSS HMR path decoding and `content.moduleFilter`, `400 Bad Request` on malformed static-preview URLs, skipping CSS combining when later stylesheets contain `@import`, settling/aborting precompression workers on build failure, and omitting empty `loader` chunks in island-free hydrating SPAs).
+- the pull request with this file.
+
+**Issues.** Commented on #7 linking #33 for the eight technical items; only the Combobox pointer-open highlight decision remains open on #7. #9 remains blocked upstream (TypeScript stable is still 7.1.2).
+
+**CI.** `main` was green across CI, UI browsers, Pages, Binaries, and nightly Fuzz runs. Note: the `Release` workflow on `v0.10.0` and `v0.11.0` failed in `vscode-open-vsx` pending Open VSX publisher agreement sign-off; `@lumiose/ui@0.5.0` released cleanly.
+
+**Pins.** Reconciled every row in [Pins](#pins) against the repository manifests and upstream registries; all existing pins still apply. Rust stable remains 1.101.0 and `@base-ui/react` remains 1.10.0.
+
+**CVE review.** Zero new advisories published between 2026-12-31 and 2027-01-02 across the covered npm packages, Node.js core, Deno, and Bun.
+
+**Skipped, or next**
+
+- Packages waiting on pnpm's `minimumReleaseAge` cooldown: `@solidjs/start@2.2.7`.
+- Open decisions/blockers: #7 Combobox pointer-open first-option highlight; #9 waiting on TypeScript 7.2; Open VSX publisher agreement for `vscode-open-vsx` releases.
+- Code review next: `crates/lumiose_compiler` codegen, `packages/stsx`, or `packages/cli` / editor packages.
 
 ## 2026-12-31
 
