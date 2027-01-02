@@ -168,3 +168,26 @@ it("scrolls a scrollable tablist to the selected tab on load (#6526)", async () 
   await Promise.resolve();
   expect(list.scrollLeft).toBe(320);
 });
+
+it("measures the indicator from untransformed layout metrics when an ancestor is scaled", async () => {
+  const tabs = mount({ selected: "b", indicator: true });
+  const list = tabs.querySelector<HTMLElement>("[role=tablist]")!;
+  const tabB = tab("b");
+  // Simulate a dialog scaled to 0.5 during its opening transition: getBoundingClientRect is
+  // halved, while offsetLeft/Top/Width/Height hold the final layout box.
+  list.getBoundingClientRect = () => box(50, 50, 150, 20);
+  tabB.getBoundingClientRect = () => box(90, 50, 50, 18);
+  Object.defineProperty(tabB, "offsetParent", { configurable: true, value: list });
+  Object.defineProperty(tabB, "offsetLeft", { configurable: true, value: 80 });
+  Object.defineProperty(tabB, "offsetTop", { configurable: true, value: 0 });
+  Object.defineProperty(tabB, "offsetWidth", { configurable: true, value: 100 });
+  Object.defineProperty(tabB, "offsetHeight", { configurable: true, value: 36 });
+  await Promise.resolve();
+  const at = (name: string) => tabs.style.getPropertyValue(`--lu-tabs-indicator-${name}`);
+  expect([at("left"), at("top"), at("width"), at("height")]).toEqual([
+    "80px",
+    "0px",
+    "100px",
+    "36px",
+  ]);
+});

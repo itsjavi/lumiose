@@ -26,6 +26,30 @@ import type { RevealEvent } from "../field/reveal.ts";
 
 const enabled = (tab: HTMLElement) => tab.getAttribute("aria-disabled") !== "true";
 
+/**
+ * Untransformed box of `tab` relative to `list`'s padding edge, via `offsetParent`. Immune to
+ * ancestor CSS transforms/scales (such as a dialog scaling in on open).
+ */
+function layoutBox(tab: HTMLElement, list: HTMLElement) {
+  let left = 0;
+  let top = 0;
+  let node: HTMLElement | null = tab;
+  while (node && node !== list) {
+    left += node.offsetLeft;
+    top += node.offsetTop;
+    const parent = node.offsetParent as HTMLElement | null;
+    if (!parent || (parent !== list && !list.contains(parent))) return undefined;
+    if (parent !== list) {
+      left += parent.clientLeft;
+      top += parent.clientTop;
+    }
+    node = parent;
+  }
+  return node === list && (tab.offsetWidth > 0 || tab.offsetHeight > 0)
+    ? { left, top, width: tab.offsetWidth, height: tab.offsetHeight }
+    : undefined;
+}
+
 export class TabsElement extends HTMLElement {
   /** The elements with an indicator, and one observer of `dir` for them all: it moves the tabs. */
   static #measured = new Set<TabsElement>();
@@ -166,14 +190,25 @@ export class TabsElement extends HTMLElement {
     const tab = this.tabs.find((each) => each.getAttribute("aria-selected") === "true");
     indicator.hidden = !tab;
     if (!tab) return;
-    const outer = list.getBoundingClientRect();
-    const inner = tab.getBoundingClientRect();
-    const left = inner.left - outer.left - list.clientLeft + list.scrollLeft;
-    const top = inner.top - outer.top - list.clientTop + list.scrollTop;
+    const box = layoutBox(tab, list);
+    let left: number;
+    let top: number;
+    let width: number;
+    let height: number;
+    if (box) {
+      ({ left, top, width, height } = box);
+    } else {
+      const outer = list.getBoundingClientRect();
+      const inner = tab.getBoundingClientRect();
+      left = inner.left - outer.left - list.clientLeft + list.scrollLeft;
+      top = inner.top - outer.top - list.clientTop + list.scrollTop;
+      width = inner.width;
+      height = inner.height;
+    }
     this.style.setProperty("--lu-tabs-indicator-left", `${left}px`);
     this.style.setProperty("--lu-tabs-indicator-top", `${top}px`);
-    this.style.setProperty("--lu-tabs-indicator-width", `${inner.width}px`);
-    this.style.setProperty("--lu-tabs-indicator-height", `${inner.height}px`);
+    this.style.setProperty("--lu-tabs-indicator-width", `${width}px`);
+    this.style.setProperty("--lu-tabs-indicator-height", `${height}px`);
   }
 
   /** Selects `tab` (nothing when it is missing or disabled), and reports a change if asked. */
